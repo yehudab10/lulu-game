@@ -1,0 +1,950 @@
+{
+"itsstraight.11eugpt+2~1": {
+"ends": [
+[
+"It's straight.",
+[
+-1.3,
+-0.2
+],
+""
+],
+[
+"I wouldn't have guessed.",
+[
+-1.5,
+-1.3
+],
+""
+]
+],
+"ipa": "ɪ t s t ɹ eɪ t aɪ w ʊ d ə n d ʌ v ɡ ɛ s t",
+"names": []
+},
+"meetingtonight.1f3nb7p~1": {
+"ends": [
+[
+"At eight there's a meeting.",
+[
+-1.1,
+-1.1
+],
+""
+],
+[
+"It says all welcome.",
+[
+-0.9,
+-1.2
+],
+""
+]
+],
+"ipa": "æ t eɪ t ð ɛ ɹ ɪ z ɐ m iː ɾ ɪ ŋ ɪ t s ɛ z ɔː l w ɛ l k ə m",
+"names": []
+},
+"isthatonpurpose.19fhuio~1": {
+"ends": [
+[
+"Is that on purpose?",
+[
+1.1,
+1.7
+],
+""
+],
+[
+"Leave it.",
+[
+-1.4,
+-0.5
+],
+""
+]
+],
+"ipa": "ɪ z ð æ ɾ ɔ n p ɜː p ə s l iː v ɪ t",
+"names": []
+},
+"whatisthisfor.cbpebh~1": {
+"ends": [
+[
+"What is this for?",
+[
+-0.9,
+-1.0
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ð ɪ s f ɔːɹ",
+"names": []
+},
+"itsayscake.jk80t0~1": {
+"ends": [
+[
+"It says there is cake.",
+[
+-2.2,
+-1.7
+],
+""
+]
+],
+"ipa": "ɪ t s ɛ z ð ɛ ɹ ɪ z k eɪ k",
+"names": []
+},
+"fourdegrees.i5xvu4~1": {
+"ends": [
+[
+"Four degrees.",
+[
+-1.5,
+-1.6
+],
+""
+],
+[
+"Leave it.",
+[
+-2.9,
+-1.6
+],
+""
+]
+],
+"ipa": "f ɔːɹ d ᵻ ɡ ɹ iː z l iː v ɪ t",
+"names": []
+},
+"yesplatz.1ssev5m~1": {
+"ends": [
+[
+"Yes.",
+[
+-2.0,
+-0.5
+],
+""
+]
+],
+"ipa": "j ɛ s",
+"names": []
+},
+"haveacar.eu5mkr~1": {
+"ends": [
+[
+"I have a car.",
+[
+-4.7,
+-2.8
+],
+""
+]
+],
+"ipa": "aɪ h ʌ v ɐ k ɑːɹ",
+"names": []
+},
+"theodora.14zrc40~1": {
+"ends": [
+[
+"It's Theodora.",
+[
+-1.2,
+-1.2
+],
+""
+]
+],
+"ipa": "ɪ t s θ iː ə d oːɹ ɹ ɐ",
+"names": []
+},
+"itsstraight.11eugpt+2~2": {
+"ends": [
+[
+"It's straight.",
+[
+-2.4,
+-1.7
+],
+""
+],
+[
+"I wouldn't have guessed.",
+[
+-1.3,
+-1.7
+],
+""
+]
+],
+"ipa": "ɪ t s t ɹ eɪ t aɪ w ʊ d ə n t ʌ v ɡ ɛ s t",
+"names": []
+},
+"meetingtonight.1f3nb7p~2": {
+"ends": [
+[
+"At eight there's a meeting.",
+[
+-2.2,
+-2.5
+],
+""
+],
+[
+"It says all welcome.",
+[
+-2.1,
+-3.4
+],
+""
+]
+],
+"ipa": "æ t eɪ t ð ɛ ɹ ɪ z ɐ m iː ɾ ɪ ŋ ɪ t s ɛ z ɔː l w ɛ l k ə m",
+"names": []
+},
+"isthatonpurpose.19fhuio~2": {
+"ends": [
+[
+"Is that on purpose?",
+[
+2.1,
+2.2
+],
+""
+],
+[
+"Leave it.",
+[
+1.2,
+1.0
+],
+"hangs"
+]
+],
+"ipa": "ɪ z ð æ ɾ ɔ n p ɜː p ə s l iː v ɪ t",
+"names": []
+},
+"whatisthisfor.cbpebh~2": {
+"ends": [
+[
+"What is this for?",
+[
+-0.6,
+-2.8
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ð ɪ s f ɔːɹ",
+"names": []
+},
+"itsayscake.jk80t0~2": {
+"ends": [
+[
+"It says there is cake.",
+[
+-2.9,
+-2.7
+],
+""
+]
+],
+"ipa": "ɪ t s ɛ z ð ɛ ɹ ɪ z k eɪ k",
+"names": []
+},
+"fourdegrees.i5xvu4~2": {
+"ends": [
+[
+"Four degrees.",
+[
+-0.8,
+-0.8
+],
+""
+],
+[
+"Leave it.",
+[
+-2.0,
+-1.4
+],
+""
+]
+],
+"ipa": "f ɔːɹ d ᵻ ɡ ɹ iː z l iː v ɪ t",
+"names": []
+},
+"yesplatz.1ssev5m~2": {
+"ends": [
+[
+"Yes.",
+[
+-3.1,
+-1.5
+],
+""
+]
+],
+"ipa": "j ɛ s",
+"names": []
+},
+"haveacar.eu5mkr~2": {
+"ends": [
+[
+"I have a car.",
+[
+-1.3,
+-1.1
+],
+""
+]
+],
+"ipa": "aɪ h æ v ɐ k ɑːɹ",
+"names": []
+},
+"theodora.14zrc40~2": {
+"ends": [
+[
+"It's Theodora.",
+[
+-0.5,
+-0.5
+],
+""
+]
+],
+"ipa": "ɪ t s θ ɪ ɐ d ɔːɹ ɹ ɐ",
+"names": []
+},
+"itsstraight.11eugpt+2~3": {
+"ends": [
+[
+"It's straight.",
+[
+-1.8,
+-0.9
+],
+""
+],
+[
+"I wouldn't have guessed.",
+[
+-1.7,
+-1.7
+],
+""
+]
+],
+"ipa": "ɪ t s t ɹ eɪ t aɪ w ʊ d ə n t ʌ v ɡ ɛ s t",
+"names": []
+},
+"meetingtonight.1f3nb7p~3": {
+"ends": [
+[
+"At eight there's a meeting.",
+[
+-2.4,
+-2.5
+],
+""
+],
+[
+"It says all welcome.",
+[
+-1.8,
+-2.0
+],
+""
+]
+],
+"ipa": "æ t eɪ t ð ɛ ɹ z ɐ m iː ɾ ɪ ŋ ɪ t s ɛ z ɔː l w ɛ l k ə m",
+"names": []
+},
+"isthatonpurpose.19fhuio~3": {
+"ends": [
+[
+"Is that on purpose?",
+[
+2.1,
+2.4
+],
+""
+],
+[
+"Leave it.",
+[
+-2.1,
+-1.3
+],
+""
+]
+],
+"ipa": "ɪ z ð æ ɾ ɔ n p ɜː p ə s l iː v ɪ t",
+"names": []
+},
+"whatisthisfor.cbpebh~3": {
+"ends": [
+[
+"What is this for?",
+[
+-1.4,
+-1.7
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ð ɪ s f ɔːɹ",
+"names": []
+},
+"itsayscake.jk80t0~3": {
+"ends": [
+[
+"It says there is cake.",
+[
+-2.1,
+-2.2
+],
+""
+]
+],
+"ipa": "ɪ t s ɛ z ð ɛ ɹ ɪ z k eɪ k",
+"names": []
+},
+"fourdegrees.i5xvu4~3": {
+"ends": [
+[
+"Four degrees.",
+[
+-1.2,
+-1.3
+],
+""
+],
+[
+"Leave it.",
+[
+-2.0,
+-0.7
+],
+""
+]
+],
+"ipa": "f oːɹ d ᵻ ɡ ɹ i z l iː v ɪ t",
+"names": []
+},
+"yesplatz.1ssev5m~3": {
+"ends": [
+[
+"Yes.",
+[
+-3.5,
+-1.3
+],
+""
+]
+],
+"ipa": "j ɛ s",
+"names": []
+},
+"haveacar.eu5mkr~3": {
+"ends": [
+[
+"I have a car.",
+[
+-0.9,
+-1.0
+],
+""
+]
+],
+"ipa": "aɪ h æ v ɐ k ɑːɹ",
+"names": []
+},
+"theodora.14zrc40~3": {
+"ends": [
+[
+"It's Theodora.",
+[
+-0.7,
+-1.1
+],
+""
+]
+],
+"ipa": "ɪ t s θ iː ə d ɔːɹ ɹ ɐ",
+"names": []
+},
+"itsstraight.11eugpt+2~4": {
+"ends": [
+[
+"It's straight.",
+[
+-2.0,
+-1.2
+],
+""
+],
+[
+"I wouldn't have guessed.",
+[
+-2.2,
+-2.9
+],
+""
+]
+],
+"ipa": "h ɪ t s t ɹ eɪ t aɪ w ʊ d ə n ʌ v ɡ ɛ s t",
+"names": []
+},
+"meetingtonight.1f3nb7p~4": {
+"ends": [
+[
+"At eight there's a meeting.",
+[
+-1.6,
+-3.0
+],
+""
+],
+[
+"It says all welcome.",
+[
+-0.8,
+-2.5
+],
+""
+]
+],
+"ipa": "æ ɾ eɪ t ð ɛ ɹ z ɐ m iː ɾ ɪ ŋ ɪ t s ɛ z ɔː l w ɛ l k ə m",
+"names": []
+},
+"isthatonpurpose.19fhuio~4": {
+"ends": [
+[
+"Is that on purpose?",
+[
+0.8,
+0.8
+],
+""
+],
+[
+"Leave it.",
+[
+-2.9,
+-1.3
+],
+""
+]
+],
+"ipa": "ɪ z ð æ ɾ ɔ n p ɜː p ə s l iː v ɪ t",
+"names": []
+},
+"whatisthisfor.cbpebh~4": {
+"ends": [
+[
+"What is this for?",
+[
+-0.3,
+-1.4
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ð ɪ s f oːɹ",
+"names": []
+},
+"itsayscake.jk80t0~4": {
+"ends": [
+[
+"It says there is cake.",
+[
+-1.8,
+-1.8
+],
+""
+]
+],
+"ipa": "ɪ t s ɛ z ð ɛ ɹ ɪ z k eɪ k",
+"names": []
+},
+"fourdegrees.i5xvu4~4": {
+"ends": [
+[
+"Four degrees.",
+[
+-1.1,
+-1.2
+],
+""
+],
+[
+"Leave it.",
+[
+-1.5,
+-0.2
+],
+""
+]
+],
+"ipa": "f oːɹ d ᵻ ɡ ɹ iː z l iː v ɪ t",
+"names": []
+},
+"yesplatz.1ssev5m~4": {
+"ends": [
+[
+"Yes.",
+[
+-2.5,
+-1.2
+],
+""
+]
+],
+"ipa": "j a s",
+"names": []
+},
+"haveacar.eu5mkr~4": {
+"ends": [
+[
+"I have a car.",
+[
+-0.9,
+-1.4
+],
+""
+]
+],
+"ipa": "aɪ h ʌ v ɐ k ɑːɹ",
+"names": []
+},
+"theodora.14zrc40~4": {
+"ends": [
+[
+"It's Theodora.",
+[
+-1.9,
+-2.2
+],
+""
+]
+],
+"ipa": "ɪ t s θ ɪ ə d ɔːɹ ɹ ɐ",
+"names": []
+},
+"itsstraight.11eugpt+2~5": {
+"ends": [
+[
+"It's straight.",
+[
+-1.3,
+-0.5
+],
+""
+],
+[
+"I wouldn't have guessed.",
+[
+-1.0,
+-1.4
+],
+""
+]
+],
+"ipa": "ɪ t s t ɹ eɪ t aɪ w ʊ d ə n t ʌ v ɡ ɛ s t",
+"names": []
+},
+"meetingtonight.1f3nb7p~5": {
+"ends": [
+[
+"At eight there's a meeting.",
+[
+-2.9,
+-3.0
+],
+""
+],
+[
+"It says all welcome.",
+[
+-0.8,
+-1.9
+],
+""
+]
+],
+"ipa": "æ ɾ eɪ t ð ɛ z ɐ m iː ɾ ɪ ŋ ɪ t s ɛ z ɔː l w ɛ l k ə m",
+"names": []
+},
+"isthatonpurpose.19fhuio~5": {
+"ends": [
+[
+"Is that on purpose?",
+[
+1.4,
+1.3
+],
+""
+],
+[
+"Leave it.",
+[
+-2.8,
+-1.8
+],
+""
+]
+],
+"ipa": "ɪ z ð æ ɾ ɔ n p ɜː p ə s l iː v ɪ t",
+"names": []
+},
+"whatisthisfor.cbpebh~5": {
+"ends": [
+[
+"What is this for?",
+[
+-0.6,
+-1.3
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ð ɪ s f ɔːɹ",
+"names": []
+},
+"itsayscake.jk80t0~5": {
+"ends": [
+[
+"It says there is cake.",
+[
+-1.3,
+-2.0
+],
+""
+]
+],
+"ipa": "ɪ t s ɛ z ð ɛ ɹ ɪ z k eɪ k",
+"names": []
+},
+"fourdegrees.i5xvu4~5": {
+"ends": [
+[
+"Four degrees.",
+[
+-1.4,
+-1.7
+],
+""
+],
+[
+"Leave it.",
+[
+-1.5,
+-1.2
+],
+""
+]
+],
+"ipa": "f oːɹ d ᵻ ɡ ɹ iː z l iː v ɪ t",
+"names": []
+},
+"yesplatz.1ssev5m~5": {
+"ends": [
+[
+"Yes.",
+[
+-1.7,
+-0.5
+],
+""
+]
+],
+"ipa": "j ɛ s",
+"names": []
+},
+"haveacar.eu5mkr~5": {
+"ends": [
+[
+"I have a car.",
+[
+-0.7,
+-1.3
+],
+""
+]
+],
+"ipa": "aɪ h æ v ɐ k ɑːɹ",
+"names": []
+},
+"theodora.14zrc40~5": {
+"ends": [
+[
+"It's Theodora.",
+[
+-1.8,
+-1.9
+],
+""
+]
+],
+"ipa": "ɪ t s θ iː ə d ɔːɹ ɹ ɐ",
+"names": []
+},
+"itsstraight.11eugpt+2~6": {
+"ends": [
+[
+"It's straight.",
+[
+-1.3,
+-0.4
+],
+""
+],
+[
+"I wouldn't have guessed.",
+[
+-3.1,
+-3.3
+],
+""
+]
+],
+"ipa": "ɪ t s t ɹ eɪ t aɪ w ʊ d ə n t ʌ v ɡ ɛ s t",
+"names": []
+},
+"meetingtonight.1f3nb7p~6": {
+"ends": [
+[
+"At eight there's a meeting.",
+[
+-1.2,
+-1.3
+],
+""
+],
+[
+"It says all welcome.",
+[
+-1.3,
+-1.5
+],
+""
+]
+],
+"ipa": "æ t eɪ t ð ɜː z ɐ m iː ɾ ɪ ŋ ɪ t s ɛ z ɔː l w ɛ l k ə m",
+"names": []
+},
+"isthatonpurpose.19fhuio~6": {
+"ends": [
+[
+"Is that on purpose?",
+[
+2.8,
+2.0
+],
+""
+],
+[
+"Leave it.",
+[
+-2.3,
+-1.1
+],
+""
+]
+],
+"ipa": "ɪ z ð æ ɾ ɔ n p ɜː p ə s l iː v ɪ t",
+"names": []
+},
+"whatisthisfor.cbpebh~6": {
+"ends": [
+[
+"What is this for?",
+[
+-0.8,
+-2.6
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ð ɪ s f ɔːɹ",
+"names": []
+},
+"itsayscake.jk80t0~6": {
+"ends": [
+[
+"It says there is cake.",
+[
+-0.0,
+-0.9
+],
+""
+]
+],
+"ipa": "ɪ t s ɛ z ð ɛ ɹ ɪ z k eɪ k",
+"names": []
+},
+"fourdegrees.i5xvu4~6": {
+"ends": [
+[
+"Four degrees.",
+[
+-0.6,
+-0.7
+],
+""
+],
+[
+"Leave it.",
+[
+-2.0,
+-1.0
+],
+""
+]
+],
+"ipa": "f oːɹ d ᵻ ɡ ɹ iː z l iː v ɪ t",
+"names": []
+},
+"yesplatz.1ssev5m~6": {
+"ends": [
+[
+"Yes.",
+[
+-2.7,
+-0.7
+],
+""
+]
+],
+"ipa": "j ɛ s",
+"names": []
+},
+"haveacar.eu5mkr~6": {
+"ends": [
+[
+"I have a car.",
+[
+-1.9,
+-1.5
+],
+""
+]
+],
+"ipa": "aɪ h æ v ɐ k ɑːɹ",
+"names": []
+},
+"theodora.14zrc40~6": {
+"ends": [
+[
+"It's Theodora.",
+[
+-1.5,
+-1.7
+],
+""
+]
+],
+"ipa": "ɪ t s θ iː ə d ɔːɹ ɹ ɐ",
+"names": []
+}
+}

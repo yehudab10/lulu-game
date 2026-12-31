@@ -1,0 +1,743 @@
+{
+"tuesdayfour.qios44~1": {
+"ends": [
+[
+"Tuesday at four.",
+[
+-2.7,
+-3.2
+],
+""
+],
+[
+"I'll look at it.",
+[
+-1.6,
+-1.6
+],
+""
+]
+],
+"ipa": "t uː z d eɪ æ t f ɔːɹ ɑː l ʊ k æ ɾ ɪ t",
+"names": []
+},
+"tuesdayfour.qios44+2~1": {
+"ends": [
+[
+"Tuesday at four.",
+[
+-1.8,
+-1.2
+],
+""
+],
+[
+"I'll look at it.",
+[
+-2.6,
+-2.3
+],
+""
+]
+],
+"ipa": "t uː z d eɪ æ t f ɔːɹ ɑː l ʊ k æ ɾ ɪ t",
+"names": []
+},
+"yoursfirst.1e2yx0p~1": {
+"ends": [
+[
+"Yours first, please.",
+[
+-0.4,
+0.7
+],
+""
+],
+[
+"For comparison.",
+[
+-0.2,
+-0.8
+],
+""
+]
+],
+"ipa": "j ɔːɹ z f ɜː s t p l iː z f ɜː k ə m p æ ɹ ɪ s ə n",
+"names": []
+},
+"cm0guy.trial~1": {
+"ends": [
+[
+"I'm EATING!",
+[
+-1.6,
+-1.3
+],
+""
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm1guy.trial~1": {
+"ends": [
+[
+"What is it now?",
+[
+1.7,
+1.8
+],
+""
+],
+[
+"I'm EATING!",
+[
+-3.0,
+-2.9
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t n aʊ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm2guy.trial~1": {
+"ends": [
+[
+"That's better.",
+[
+-0.3,
+-0.2
+],
+""
+],
+[
+"Now I can see what I'm eating.",
+[
+0.0,
+-2.2
+],
+""
+]
+],
+"ipa": "ð æ t s b ɛ ɾ ɚ n aʊ aɪ k ə n s iː w ʌ ɾ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"tuesdayfour.qios44~2": {
+"ends": [
+[
+"Tuesday at four.",
+[
+-1.5,
+-0.9
+],
+""
+],
+[
+"I'll look at it.",
+[
+-1.0,
+-0.9
+],
+""
+]
+],
+"ipa": "t uː z d eɪ æ t f ɔːɹ ɐ l ʊ k æ ɾ ɪ t",
+"names": []
+},
+"tuesdayfour.qios44+2~2": {
+"ends": [
+[
+"Tuesday at four.",
+[
+-1.6,
+-1.0
+],
+""
+],
+[
+"I'll look at it.",
+[
+-1.9,
+-1.6
+],
+""
+]
+],
+"ipa": "t uː z d eɪ æ t f ɔːɹ ɐ l ʊ k æ ɾ ɪ t",
+"names": []
+},
+"yoursfirst.1e2yx0p~2": {
+"ends": [
+[
+"Yours first, please.",
+[
+-1.1,
+-1.0
+],
+""
+],
+[
+"For comparison.",
+[
+0.0,
+0.0
+],
+""
+]
+],
+"ipa": "j ɔːɹ z f ɜː s t p l iː z f ɜː k ə m p æ ɹ ɪ s ə n",
+"names": []
+},
+"cm0guy.trial~2": {
+"ends": [
+[
+"I'm EATING!",
+[
+-2.9,
+-1.6
+],
+""
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm1guy.trial~2": {
+"ends": [
+[
+"What is it now?",
+[
+-1.8,
+-1.7
+],
+""
+],
+[
+"I'm EATING!",
+[
+-2.7,
+-1.9
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t n aʊ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm2guy.trial~2": {
+"ends": [
+[
+"That's better.",
+null,
+""
+],
+[
+"Now I can see what I'm eating.",
+[
+0.0,
+-1.1
+],
+""
+]
+],
+"ipa": "ð æ t s b ɛ ɾ ɚ n aʊ aɪ k ə n s iː w ʌ ɾ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"tuesdayfour.qios44~3": {
+"ends": [
+[
+"Tuesday at four.",
+[
+-0.8,
+-0.4
+],
+""
+],
+[
+"I'll look at it.",
+[
+-0.3,
+-0.5
+],
+""
+]
+],
+"ipa": "t uː z d eɪ æ t f ɔːɹ ɐ l ʊ k æ ɾ ɪ t",
+"names": []
+},
+"tuesdayfour.qios44+2~3": {
+"ends": [
+[
+"Tuesday at four.",
+[
+-1.7,
+-2.0
+],
+""
+],
+[
+"I'll look at it.",
+[
+-2.4,
+-1.1
+],
+""
+]
+],
+"ipa": "t uː z d eɪ æ t f oːɹ ɐ l ʊ k æ ɾ ɪ t",
+"names": []
+},
+"yoursfirst.1e2yx0p~3": {
+"ends": [
+[
+"Yours first, please.",
+[
+-1.5,
+-1.0
+],
+""
+],
+[
+"For comparison.",
+[
+-0.1,
+-0.6
+],
+""
+]
+],
+"ipa": "j ɔːɹ z f ɜː s t p l iː z f ɔːɹ k ə m p æ ɹ ɪ s ə n",
+"names": []
+},
+"cm0guy.trial~3": {
+"ends": [
+[
+"I'm EATING!",
+[
+-0.3,
+-0.7
+],
+""
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm1guy.trial~3": {
+"ends": [
+[
+"What is it now?",
+[
+5.6,
+3.8
+],
+""
+],
+[
+"I'm EATING!",
+[
+-8.3,
+-2.9
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t n aʊ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm2guy.trial~3": {
+"ends": [
+[
+"That's better.",
+[
+2.5,
+1.1
+],
+"climbs"
+],
+[
+"Now I can see what I'm eating.",
+[
+-2.0,
+-1.2
+],
+""
+]
+],
+"ipa": "ð æ t s b ɛ ɾ ɚ n aʊ aɪ k ə n s iː w ʌ ɾ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"tuesdayfour.qios44~4": {
+"ends": [
+[
+"Tuesday at four.",
+[
+-1.5,
+-1.0
+],
+""
+],
+[
+"I'll look at it.",
+[
+-0.7,
+-1.1
+],
+""
+]
+],
+"ipa": "t uː z d eɪ æ t f ɔːɹ ɐ l ʊ k æ ɾ ɪ t",
+"names": []
+},
+"tuesdayfour.qios44+2~4": {
+"ends": [
+[
+"Tuesday at four.",
+[
+-1.5,
+-1.3
+],
+""
+],
+[
+"I'll look at it.",
+[
+-1.2,
+-1.0
+],
+""
+]
+],
+"ipa": "t uː z d eɪ æ t f ɔːɹ ɐ l ʊ k æ ɾ ɪ t",
+"names": []
+},
+"yoursfirst.1e2yx0p~4": {
+"ends": [
+[
+"Yours first, please.",
+[
+-1.3,
+-0.5
+],
+""
+],
+[
+"For comparison.",
+[
+0.1,
+-0.3
+],
+""
+]
+],
+"ipa": "j oʊ z f ɜː s t p l iː z f ɜː k ə m p æ ɹ ɪ s ə n",
+"names": []
+},
+"cm0guy.trial~4": {
+"ends": [
+[
+"I'm EATING!",
+[
+-5.5,
+-2.8
+],
+""
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm1guy.trial~4": {
+"ends": [
+[
+"What is it now?",
+[
+-0.1,
+-0.3
+],
+""
+],
+[
+"I'm EATING!",
+[
+-3.3,
+-2.5
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t n aʊ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm2guy.trial~4": {
+"ends": [
+[
+"That's better.",
+[
+-2.7,
+-3.5
+],
+""
+],
+[
+"Now I can see what I'm eating.",
+[
+-3.9,
+-3.8
+],
+""
+]
+],
+"ipa": "ð æ t s b ɛ ɾ ɚ n aʊ aɪ k ə n s iː w ʌ ɾ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"tuesdayfour.qios44~5": {
+"ends": [
+[
+"Tuesday at four.",
+[
+-0.6,
+-0.4
+],
+""
+],
+[
+"I'll look at it.",
+[
+-0.7,
+-0.6
+],
+""
+]
+],
+"ipa": "t uː z d eɪ æ t f ɔːɹ ɹ aʊ l ʊ k æ ɾ ɪ t",
+"names": []
+},
+"tuesdayfour.qios44+2~5": {
+"ends": [
+[
+"Tuesday at four.",
+[
+-1.5,
+-0.7
+],
+""
+],
+[
+"I'll look at it.",
+[
+-1.1,
+-1.6
+],
+""
+]
+],
+"ipa": "t uː z d eɪ æ t f ɔːɹ ɑː l l ʊ k æ ɾ ɪ t",
+"names": []
+},
+"yoursfirst.1e2yx0p~5": {
+"ends": [
+[
+"Yours first, please.",
+[
+-1.7,
+-1.1
+],
+""
+],
+[
+"For comparison.",
+[
+0.0,
+-0.3
+],
+""
+]
+],
+"ipa": "j ɔːɹ z f ɜː s t p l iː z f ɜː k ə m p æ ɹ ɪ s ə n",
+"names": []
+},
+"cm0guy.trial~5": {
+"ends": [
+[
+"I'm EATING!",
+[
+-3.4,
+-1.5
+],
+""
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm1guy.trial~5": {
+"ends": [
+[
+"What is it now?",
+[
+-0.8,
+-1.7
+],
+""
+],
+[
+"I'm EATING!",
+[
+-2.8,
+-2.4
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t n aʊ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm2guy.trial~5": {
+"ends": [
+[
+"That's better.",
+[
+0.4,
+0.1
+],
+"hangs"
+],
+[
+"Now I can see what I'm eating.",
+[
+0.0,
+0.0
+],
+""
+]
+],
+"ipa": "ð æ t s b ɛ ɾ ɚ n aʊ aɪ k ə n s iː w ʌ ɾ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"tuesdayfour.qios44~6": {
+"ends": [
+[
+"Tuesday at four.",
+[
+-1.9,
+-0.9
+],
+""
+],
+[
+"I'll look at it.",
+[
+-3.2,
+-2.8
+],
+""
+]
+],
+"ipa": "t uː z d eɪ æ t f ɔːɹ ɐ l ʊ k æ ɾ ɪ t",
+"names": []
+},
+"tuesdayfour.qios44+2~6": {
+"ends": [
+[
+"Tuesday at four.",
+[
+-1.9,
+-0.8
+],
+""
+],
+[
+"I'll look at it.",
+[
+-0.8,
+-1.4
+],
+""
+]
+],
+"ipa": "t uː z d eɪ æ t f ɔːɹ ɐ l ʊ k æ ɾ ɪ t",
+"names": []
+},
+"yoursfirst.1e2yx0p~6": {
+"ends": [
+[
+"Yours first, please.",
+[
+-0.9,
+-1.3
+],
+""
+],
+[
+"For comparison.",
+[
+-0.6,
+-0.9
+],
+""
+]
+],
+"ipa": "j ɔːɹ z f ɜː s t p l iː z f ɜː k ə m p æ ɹ ɪ s ə n",
+"names": []
+},
+"cm0guy.trial~6": {
+"ends": [
+[
+"I'm EATING!",
+[
+-2.0,
+-2.2
+],
+""
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm1guy.trial~6": {
+"ends": [
+[
+"What is it now?",
+[
+-1.8,
+-2.3
+],
+""
+],
+[
+"I'm EATING!",
+[
+-5.3,
+-2.8
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t n aʊ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm2guy.trial~6": {
+"ends": [
+[
+"That's better.",
+[
+0.8,
+0.7
+],
+"hangs"
+],
+[
+"Now I can see what I'm eating.",
+[
+0.0,
+-1.1
+],
+""
+]
+],
+"ipa": "ð æ t s b ɛ ɾ ɚ n aʊ aɪ k ə n s iː w ʌ ɾ aɪ m iː ɾ ɪ ŋ",
+"names": []
+}
+}

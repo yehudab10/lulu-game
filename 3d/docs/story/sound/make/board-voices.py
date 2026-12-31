@@ -2,7 +2,7 @@
 import sys,os,glob,subprocess,re,numpy as np,soundfile as sf,librosa,pyworld as pw,scipy.signal as S
 L,C,O=sys.argv[1:4]; os.makedirs(O,exist_ok=True); SR=32000
 def out(n,x,peak):
-    x=x/abs(x).max()*10**(peak/20); a,b=int(.003*SR),int(.02*SR); x[:a]*=np.linspace(0,1,a); x[-b:]*=np.linspace(1,0,b); sf.write('bv.wav',x,SR); subprocess.run(['ffmpeg','-loglevel','error','-y','-i','bv.wav','-ac','1','-b:a','64k',f'{O}/{n}.mp3'],check=True)
+    x=x/abs(x).max()*10**(peak/20); a,b=int(.003*SR),int(.02*SR); x[:a]*=np.linspace(0,1,a); x[-b:]*=np.linspace(1,0,b); sf.write(f'{O}/{n}.wav',x,SR); subprocess.run(['ffmpeg','-loglevel','error','-y','-i',f'{O}/{n}.wav','-ac','1','-b:a','64k',f'{O}/{n}.mp3'],check=True)
 def world(x,k,formant,noise=0.):      # pitch k times, mouth `formant` times smaller; noise 1 = a whisper
     x=x.astype(float); f,t=pw.harvest(x,SR,f0_floor=90,f0_ceil=1000); sp=pw.cheaptrick(x,f,t,SR); ap=pw.d4c(x,f,t,SR); n=sp.shape[1]; q=np.clip(np.arange(n)/formant,0,n-1); lo=q.astype(int); hi=np.minimum(lo+1,n-1); w=q-lo; mv=lambda A:A[:,lo]*(1-w)+A[:,hi]*w; return f,np.ascontiguousarray(mv(sp)),np.ascontiguousarray(np.clip(mv(ap),0,1)),t
 def laugh():      # his-laugh-3 (CC0, a man, clean): his first syllables, three and a half times as high, climbing; the last one is cut through the middle, a gasp's worth of nothing after it

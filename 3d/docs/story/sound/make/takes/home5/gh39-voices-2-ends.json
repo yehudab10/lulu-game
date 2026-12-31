@@ -1,0 +1,1130 @@
+{
+"lookatthat.1gdcjmg+1~1": {
+"ends": [
+[
+"The bench came back once.",
+[
+-3.0,
+-4.0
+],
+""
+],
+[
+"We said, look at that.",
+[
+-8.7,
+-4.7
+],
+""
+]
+],
+"ipa": "ð ə b ɛ n ʃ k eɪ m b æ k w ʌ n s w iː s ɛ d l ʊ k ʌ ð æ t",
+"names": []
+},
+"onaspoon.fo7f74~1": {
+"ends": [
+[
+"On a spoon, love.",
+[
+-2.2,
+-4.6
+],
+""
+],
+[
+"You were dry.",
+[
+-5.8,
+-6.2
+],
+""
+],
+[
+"Do you like it there?",
+[
+2.8,
+3.5
+],
+""
+]
+],
+"ipa": "ɔ n ɐ s p uː n l ʌ v j uː w ɜː d ɹ aɪ d uː j uː l aɪ k ɪ t ð ɛ ɹ",
+"names": []
+},
+"themother.17xgeht~1": {
+"ends": [
+[
+"The mother's.",
+[
+-4.7,
+-5.5
+],
+""
+],
+[
+"She comes every evening.",
+[
+-3.5,
+-7.7
+],
+""
+]
+],
+"ipa": "ð ə m ʌ ð ɚ z ʃ iː k ʌ m z ɛ v ɹ i iː v n ɪ ŋ",
+"names": []
+},
+"foundyours2.nb81rd~1": {
+"ends": [
+[
+"You found yours!",
+[
+2.2,
+-0.1
+],
+"climbs"
+],
+[
+"Look at the little COUCH!",
+[
+-0.8,
+-1.2
+],
+""
+]
+],
+"ipa": "j uː f aʊ n d j ɔːɹ z l ʊ k æ t ð ə l ɪ ɾ əl k aʊ tʃ",
+"names": []
+},
+"foundyours2.nb81rd+2~1": {
+"ends": [
+[
+"You found yours!",
+[
+-13.0,
+-11.7
+],
+""
+],
+[
+"Look at the little COUCH!",
+[
+-1.7,
+-1.7
+],
+""
+]
+],
+"ipa": "j uː f aʊ n d j ɔːɹ z l ʊ k æ t ð ə l ɪ ɾ əl k aʊ tʃ",
+"names": []
+},
+"cm0ckb.trial~1": {
+"ends": [
+[
+"I'm EATING!",
+[
+-8.9,
+-5.8
+],
+""
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm2ckb.trial~1": {
+"ends": [
+[
+"I'm eating!",
+[
+-15.2,
+-11.7
+],
+""
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm1ckb.trial~1": {
+"ends": [
+[
+"What is it now?",
+[
+-0.9,
+-0.5
+],
+""
+],
+[
+"I'm EATING!",
+null,
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t n aʊ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm3ckb.trial~1": {
+"ends": [
+[
+"That's better.",
+[
+0.7,
+-0.0
+],
+""
+],
+[
+"Now I can see what I'm eating.",
+[
+-6.7,
+-7.7
+],
+""
+]
+],
+"ipa": "ð æ t s b ɛ ɾ ɚ n aʊ aɪ k ə n s iː w ʌ ɾ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"lookatthat.1gdcjmg+1~2": {
+"ends": [
+[
+"The bench came back once.",
+[
+-1.5,
+-3.7
+],
+""
+],
+[
+"We said, look at that.",
+[
+-9.4,
+-3.2
+],
+""
+]
+],
+"ipa": "ð ə b ɛ n tʃ k eɪ m b æ k w ʌ n s w iː s ɛ d l ʊ k æ ð æ t",
+"names": []
+},
+"onaspoon.fo7f74~2": {
+"ends": [
+[
+"On a spoon, love.",
+[
+-3.2,
+-5.9
+],
+""
+],
+[
+"You were dry.",
+[
+-4.8,
+-4.7
+],
+""
+],
+[
+"Do you like it there?",
+[
+0.9,
+4.2
+],
+""
+]
+],
+"ipa": "ɔ n ɐ s p uː n l ʌ v j uː w ɚ d ɹ aɪ d uː j uː l aɪ k ɪ t ð ɛɹ",
+"names": []
+},
+"themother.17xgeht~2": {
+"ends": [
+[
+"The mother's.",
+[
+-7.7,
+-6.7
+],
+""
+],
+[
+"She comes every evening.",
+[
+-8.8,
+-9.7
+],
+""
+]
+],
+"ipa": "ð ə m ʌ ð ɚ z ʃ iː k ʌ m z ɛ v ɹ i iː v n ɪ ŋ",
+"names": []
+},
+"foundyours2.nb81rd~2": {
+"ends": [
+[
+"You found yours!",
+[
+-10.9,
+-8.8
+],
+""
+],
+[
+"Look at the little COUCH!",
+[
+2.6,
+0.8
+],
+"climbs"
+]
+],
+"ipa": "j uː f aʊ n d j ɔːɹ z l ʊ k æ t ð ə l ɪ ɾ əl k aʊ tʃ",
+"names": []
+},
+"foundyours2.nb81rd+2~2": {
+"ends": [
+[
+"You found yours!",
+[
+6.6,
+3.3
+],
+"climbs"
+],
+[
+"Look at the little COUCH!",
+[
+1.5,
+0.7
+],
+"hangs"
+]
+],
+"ipa": "j uː f aʊ n d j oʊ z l ʊ k æ t ð ə l ɪ ɾ əl k aʊ tʃ",
+"names": []
+},
+"cm0ckb.trial~2": {
+"ends": [
+[
+"I'm EATING!",
+[
+3.0,
+2.9
+],
+"climbs"
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm2ckb.trial~2": {
+"ends": [
+[
+"I'm eating!",
+[
+0.8,
+0.1
+],
+"hangs"
+]
+],
+"ipa": "a m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm1ckb.trial~2": {
+"ends": [
+[
+"What is it now?",
+[
+0.5,
+-0.1
+],
+""
+],
+[
+"I'm EATING!",
+null,
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t n aʊ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm3ckb.trial~2": {
+"ends": [
+[
+"That's better.",
+[
+5.9,
+0.6
+],
+"climbs"
+],
+[
+"Now I can see what I'm eating.",
+[
+2.2,
+3.0
+],
+"climbs"
+]
+],
+"ipa": "ð æ t s b ɛ ɾ ɚ n aʊ aɪ k ə n s iː w ʌ ɾ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"lookatthat.1gdcjmg+1~3": {
+"ends": [
+[
+"The bench came back once.",
+[
+-3.6,
+-4.7
+],
+""
+],
+[
+"We said, look at that.",
+[
+-5.3,
+-3.0
+],
+""
+]
+],
+"ipa": "ð ə b ɛ n tʃ k eɪ m b æ k w ʌ n s w iː s ɛ d l ʊ k æ t ð æ t",
+"names": []
+},
+"onaspoon.fo7f74~3": {
+"ends": [
+[
+"On a spoon, love.",
+[
+0.5,
+-2.6
+],
+""
+],
+[
+"You were dry.",
+[
+-7.1,
+-5.9
+],
+""
+],
+[
+"Do you like it there?",
+[
+0.6,
+2.3
+],
+""
+]
+],
+"ipa": "ɔ n ɐ s p uː n l ʌ v j uː w ɚ d ɹ aɪ d uː j uː l aɪ k ɪ t ð ɛɹ ɹ",
+"names": []
+},
+"themother.17xgeht~3": {
+"ends": [
+[
+"The mother's.",
+[
+-7.2,
+-5.2
+],
+""
+],
+[
+"She comes every evening.",
+[
+-4.0,
+-7.5
+],
+""
+]
+],
+"ipa": "ð ə m ʌ ð ɚ z ʃ iː k ʌ m z ɛ v ɹ i iː v n ɪ ŋ",
+"names": []
+},
+"foundyours2.nb81rd~3": {
+"ends": [
+[
+"You found yours!",
+[
+-10.2,
+-6.4
+],
+""
+],
+[
+"Look at the little COUCH!",
+[
+1.0,
+2.1
+],
+"hangs"
+]
+],
+"ipa": "j uː f aʊ n d j ɔːɹ z l ʊ k æ t ð ə l ɪ ɾ əl k aʊ tʃ",
+"names": []
+},
+"foundyours2.nb81rd+2~3": {
+"ends": [
+[
+"You found yours!",
+[
+-9.6,
+-7.6
+],
+""
+],
+[
+"Look at the little COUCH!",
+[
+-7.0,
+-9.0
+],
+""
+]
+],
+"ipa": "j uː f aʊ n d j ɔːɹ z l ʊ k æ t ð ə l ɪ ɾ əl k aʊ tʃ",
+"names": []
+},
+"cm0ckb.trial~3": {
+"ends": [
+[
+"I'm EATING!",
+[
+-11.2,
+-8.4
+],
+""
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm2ckb.trial~3": {
+"ends": [
+[
+"I'm eating!",
+[
+3.1,
+0.8
+],
+"climbs"
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm1ckb.trial~3": {
+"ends": [
+[
+"What is it now?",
+[
+-2.7,
+-1.5
+],
+""
+],
+[
+"I'm EATING!",
+[
+1.3,
+0.1
+],
+"hangs"
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t n aʊ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm3ckb.trial~3": {
+"ends": [
+[
+"That's better.",
+[
+0.2,
+0.3
+],
+""
+],
+[
+"Now I can see what I'm eating.",
+[
+-7.5,
+-4.8
+],
+""
+]
+],
+"ipa": "ð æ t s b ɛ ɾ ɚ n aʊ aɪ k ə n s iː w ʌ ɾ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"lookatthat.1gdcjmg+1~4": {
+"ends": [
+[
+"The bench came back once.",
+[
+-2.4,
+-6.4
+],
+""
+],
+[
+"We said, look at that.",
+[
+-7.5,
+-4.4
+],
+""
+]
+],
+"ipa": "ð ə b ɛ n tʃ k eɪ m b æ k w ʌ n s w iː s ɛ d l ʊ k æ t ð æ t",
+"names": []
+},
+"onaspoon.fo7f74~4": {
+"ends": [
+[
+"On a spoon, love.",
+[
+-0.1,
+-2.0
+],
+""
+],
+[
+"You were dry.",
+[
+-3.5,
+-4.2
+],
+""
+],
+[
+"Do you like it there?",
+[
+1.8,
+0.7
+],
+""
+]
+],
+"ipa": "ɔ n ɐ s p uː n l ʌ v j uː w ɚ d ɹ aɪ d uː j uː l aɪ k ɪ t ð eɪ",
+"names": []
+},
+"themother.17xgeht~4": {
+"ends": [
+[
+"The mother's.",
+[
+-5.7,
+-4.5
+],
+""
+],
+[
+"She comes every evening.",
+[
+-4.2,
+-9.7
+],
+""
+]
+],
+"ipa": "ð ə m ʌ ð ɚ z ʃ iː k ʌ m z ɛ v ɹ i iː v n ɪ ŋ",
+"names": []
+},
+"foundyours2.nb81rd~4": {
+"ends": [
+[
+"You found yours!",
+[
+-11.5,
+-9.8
+],
+""
+],
+[
+"Look at the little COUCH!",
+[
+-7.9,
+-8.1
+],
+""
+]
+],
+"ipa": "j uː f aʊ n d j ɔːɹ z l ʊ k æ t ð ə l ɪ ɾ əl k aʊ tʃ",
+"names": []
+},
+"foundyours2.nb81rd+2~4": {
+"ends": [
+[
+"You found yours!",
+[
+-5.0,
+-4.8
+],
+""
+],
+[
+"Look at the little COUCH!",
+[
+0.2,
+-0.4
+],
+""
+]
+],
+"ipa": "j uː f aʊ n d j oʊ z l ʊ k æ t ð ə l ɪ ɾ əl k aʊ tʃ",
+"names": []
+},
+"cm0ckb.trial~4": {
+"ends": [
+[
+"I'm EATING!",
+[
+5.9,
+1.9
+],
+"climbs"
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm2ckb.trial~4": {
+"ends": [
+[
+"I'm eating!",
+[
+0.6,
+-0.1
+],
+""
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm1ckb.trial~4": {
+"ends": [
+[
+"What is it now?",
+[
+-3.1,
+-3.1
+],
+""
+],
+[
+"I'm EATING!",
+[
+0.9,
+0.9
+],
+"hangs"
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t n aʊ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm3ckb.trial~4": {
+"ends": [
+[
+"That's better.",
+[
+1.1,
+0.6
+],
+"hangs"
+],
+[
+"Now I can see what I'm eating.",
+[
+0.4,
+-0.7
+],
+""
+]
+],
+"ipa": "ð æ t s b ɛ ɾ ɚ n aʊ aɪ k ə n s iː w ʌ ɾ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"lookatthat.1gdcjmg+1~5": {
+"ends": [
+[
+"The bench came back once.",
+[
+-4.0,
+-4.2
+],
+""
+],
+[
+"We said, look at that.",
+[
+-5.8,
+-4.4
+],
+""
+]
+],
+"ipa": "ð ə b ɛ n tʃ k eɪ m b æ k w ʌ n s w iː s ɛ d l ʊ k ɐ t ð æ t",
+"names": []
+},
+"onaspoon.fo7f74~5": {
+"ends": [
+[
+"On a spoon, love.",
+[
+-3.5,
+-3.8
+],
+""
+],
+[
+"You were dry.",
+[
+-6.3,
+-6.6
+],
+""
+],
+[
+"Do you like it there?",
+[
+1.5,
+3.6
+],
+""
+]
+],
+"ipa": "ɔ n ɐ s p uː n l ʌ v j uː w ɜː d ɹ aɪ d uː j uː l aɪ k ɪ t ð ɛɹ ɹ",
+"names": []
+},
+"themother.17xgeht~5": {
+"ends": [
+[
+"The mother's.",
+[
+-5.3,
+-5.3
+],
+""
+],
+[
+"She comes every evening.",
+[
+-2.8,
+-6.0
+],
+""
+]
+],
+"ipa": "ð ə m ʌ ð ɚ z ʃ iː k ʌ m z ɛ v ɹ i iː v n ɪ ŋ",
+"names": []
+},
+"foundyours2.nb81rd~5": {
+"ends": [
+[
+"You found yours!",
+[
+-13.9,
+-13.4
+],
+""
+],
+[
+"Look at the little COUCH!",
+[
+0.9,
+0.8
+],
+"hangs"
+]
+],
+"ipa": "j uː f aʊ n d j oʊ z l ʊ k æ t ð ə l ɪ ɾ əl k aʊ tʃ",
+"names": []
+},
+"foundyours2.nb81rd+2~5": {
+"ends": [
+[
+"You found yours!",
+[
+0.4,
+0.3
+],
+"hangs"
+],
+[
+"Look at the little COUCH!",
+[
+-4.0,
+-5.2
+],
+""
+]
+],
+"ipa": "j uː f aʊ n d j ɔːɹ z l ʊ k æ t ð ə l ɪ ɾ əl k aʊ t tʃ",
+"names": []
+},
+"cm0ckb.trial~5": {
+"ends": [
+[
+"I'm EATING!",
+[
+4.3,
+2.3
+],
+"climbs"
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm2ckb.trial~5": {
+"ends": [
+[
+"I'm eating!",
+[
+-3.7,
+-1.7
+],
+""
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm1ckb.trial~5": {
+"ends": [
+[
+"What is it now?",
+[
+-6.4,
+-6.2
+],
+""
+],
+[
+"I'm EATING!",
+[
+-8.9,
+-2.8
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t n aʊ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm3ckb.trial~5": {
+"ends": [
+[
+"That's better.",
+null,
+""
+],
+[
+"Now I can see what I'm eating.",
+[
+-5.6,
+-6.3
+],
+""
+]
+],
+"ipa": "ð æ t s b ɛ ɾ ɚ n aʊ aɪ k ə n s iː w ʌ ɾ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"lookatthat.1gdcjmg+1~6": {
+"ends": [
+[
+"The bench came back once.",
+[
+-1.1,
+-3.1
+],
+""
+],
+[
+"We said, look at that.",
+[
+-4.8,
+-2.5
+],
+""
+]
+],
+"ipa": "ð ə b ɛ n tʃ ʃ k eɪ m b æ k w ʌ n s w iː s ɛ d l ʊ k ʌ t ð æ t",
+"names": []
+},
+"onaspoon.fo7f74~6": {
+"ends": [
+[
+"On a spoon, love.",
+[
+-2.0,
+-2.9
+],
+""
+],
+[
+"You were dry.",
+[
+-7.1,
+-6.1
+],
+""
+],
+[
+"Do you like it there?",
+[
+0.5,
+1.1
+],
+""
+]
+],
+"ipa": "ɔ n ɐ s p uː n l ʌ v j uː w ɚ d ɹ aɪ d uː j uː l aɪ k ɪ t ð ɛɹ ɹ",
+"names": []
+},
+"themother.17xgeht~6": {
+"ends": [
+[
+"The mother's.",
+[
+-8.2,
+-5.3
+],
+""
+],
+[
+"She comes every evening.",
+[
+-5.5,
+-9.1
+],
+""
+]
+],
+"ipa": "ð ə m ʌ ð ɚ z ʃ iː k ʌ m z ɛ v ɹ i iː v n ɪ ŋ",
+"names": []
+},
+"foundyours2.nb81rd~6": {
+"ends": [
+[
+"You found yours!",
+[
+-5.1,
+-5.0
+],
+""
+],
+[
+"Look at the little COUCH!",
+[
+-3.2,
+-4.0
+],
+""
+]
+],
+"ipa": "j uː f aʊ n d j ɔːɹ z l ʊ k æ t ð ə l ɪ ɾ əl k aʊ tʃ",
+"names": []
+},
+"foundyours2.nb81rd+2~6": {
+"ends": [
+[
+"You found yours!",
+[
+-10.2,
+-8.3
+],
+""
+],
+[
+"Look at the little COUCH!",
+[
+-1.5,
+-0.8
+],
+""
+]
+],
+"ipa": "j uː f aʊ n d j ɔːɹ z l ʊ k æ t ə l ɪ ɾ əl k aʊ tʃ",
+"names": []
+},
+"cm0ckb.trial~6": {
+"ends": [
+[
+"I'm EATING!",
+[
+0.6,
+0.7
+],
+"hangs"
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm2ckb.trial~6": {
+"ends": [
+[
+"I'm eating!",
+[
+-5.1,
+-3.3
+],
+""
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm1ckb.trial~6": {
+"ends": [
+[
+"What is it now?",
+[
+-4.0,
+-4.3
+],
+""
+],
+[
+"I'm EATING!",
+[
+-5.0,
+-3.2
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t n aʊ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm3ckb.trial~6": {
+"ends": [
+[
+"That's better.",
+null,
+""
+],
+[
+"Now I can see what I'm eating.",
+[
+-3.0,
+-3.6
+],
+""
+]
+],
+"ipa": "ð æ t s b ɛ ɾ ɚ n aʊ aɪ k ə n s iː w ʌ ɾ aɪ m iː ɾ ɪ ŋ",
+"names": []
+}
+}

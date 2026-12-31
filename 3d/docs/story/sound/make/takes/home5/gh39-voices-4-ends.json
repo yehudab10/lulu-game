@@ -1,0 +1,944 @@
+{
+"yourself5.12779ju~1": {
+"ends": [
+[
+"Put it back yourself, love.",
+[
+-3.8,
+-4.2
+],
+""
+],
+[
+"It's your turn.",
+[
+-4.4,
+-4.7
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"yourself5.12779ju+2~1": {
+"ends": [
+[
+"Put it back yourself, love.",
+[
+-6.0,
+-4.6
+],
+""
+],
+[
+"It's your turn.",
+[
+-3.3,
+-6.2
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"lookatthat.1gdcjmg~1": {
+"ends": [
+[
+"The bench came back once.",
+[
+-2.5,
+-3.1
+],
+""
+],
+[
+"We said, look at that.",
+[
+-8.4,
+-4.5
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"nosunthere.ahclk3~1": {
+"ends": [
+[
+"He never gets any sun there.",
+[
+-2.1,
+-2.9
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"alwayslookingup.89cngw~1": {
+"ends": [
+[
+"She was always looking up.",
+[
+1.7,
+0.6
+],
+"climbs"
+],
+[
+"We thought, somebody should ask her in.",
+[
+-3.6,
+-4.6
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"flagsyours.hih5p5~1": {
+"ends": [
+[
+"The flag's yours.",
+[
+-5.7,
+-6.1
+],
+""
+],
+[
+"Last Tuesday.",
+[
+-4.5,
+-6.8
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"flagsyours.hih5p5+2~1": {
+"ends": [
+[
+"The flag's yours.",
+[
+-5.4,
+-5.3
+],
+""
+],
+[
+"Last Tuesday.",
+[
+-3.3,
+-1.2
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"itneverdid.g6m256+3~1": {
+"ends": [
+[
+"It never did THAT.",
+[
+-2.8,
+-7.6
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"bytheboiler.74h09f~1": {
+"ends": [
+[
+"Who put the boiler next to me?",
+[
+-8.1,
+-12.1
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"itneverdid.g6m256~1": {
+"ends": [
+[
+"It never did THAT.",
+[
+-0.4,
+-0.1
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"itneverdid.g6m256+1~1": {
+"ends": [
+[
+"It never did THAT.",
+[
+-2.2,
+0.0
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"whoseisthat.few8s2~1": {
+"ends": [
+[
+"Whose pot is that?",
+[
+-3.8,
+-7.7
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"cantyoumove.2788d4~1": {
+"ends": [
+[
+"Can't you move it?",
+[
+1.0,
+1.3
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"andplatz.dfjlc4~1": {
+"ends": [
+[
+"And Platz?",
+[
+6.2,
+6.2
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"andplatz.dfjlc4+2~1": {
+"ends": [
+[
+"And Platz?",
+[
+-0.2,
+-0.2
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"putitback.eswmpt~1": {
+"ends": [
+[
+"Put it back.",
+[
+2.3,
+0.9
+],
+"climbs"
+],
+[
+"All of it.",
+[
+-9.9,
+-8.1
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"yourself5.12779ju~2": {
+"ends": [
+[
+"Put it back yourself, love.",
+[
+-1.8,
+-4.2
+],
+""
+],
+[
+"It's your turn.",
+[
+-4.0,
+-5.4
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"yourself5.12779ju+2~2": {
+"ends": [
+[
+"Put it back yourself, love.",
+[
+-3.6,
+-6.3
+],
+""
+],
+[
+"It's your turn.",
+[
+-3.9,
+-4.6
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"lookatthat.1gdcjmg~2": {
+"ends": [
+[
+"The bench came back once.",
+[
+-4.2,
+-5.3
+],
+""
+],
+[
+"We said, look at that.",
+[
+-7.6,
+-3.6
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"nosunthere.ahclk3~2": {
+"ends": [
+[
+"He never gets any sun there.",
+[
+-2.1,
+-6.3
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"alwayslookingup.89cngw~2": {
+"ends": [
+[
+"She was always looking up.",
+[
+-1.7,
+-4.2
+],
+""
+],
+[
+"We thought, somebody should ask her in.",
+[
+-3.8,
+-4.7
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"flagsyours.hih5p5~2": {
+"ends": [
+[
+"The flag's yours.",
+[
+-6.4,
+-5.8
+],
+""
+],
+[
+"Last Tuesday.",
+[
+-6.2,
+-6.3
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"flagsyours.hih5p5+2~2": {
+"ends": [
+[
+"The flag's yours.",
+[
+-4.7,
+-4.0
+],
+""
+],
+[
+"Last Tuesday.",
+[
+-4.3,
+-4.1
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"itneverdid.g6m256+3~2": {
+"ends": [
+[
+"It never did THAT.",
+[
+-5.7,
+-8.0
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"bytheboiler.74h09f~2": {
+"ends": [
+[
+"Who put the boiler next to me?",
+[
+-3.5,
+-9.1
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"itneverdid.g6m256~2": {
+"ends": [
+[
+"It never did THAT.",
+[
+3.4,
+2.2
+],
+"climbs"
+]
+],
+"ipa": "",
+"names": []
+},
+"itneverdid.g6m256+1~2": {
+"ends": [
+[
+"It never did THAT.",
+[
+-7.0,
+-7.4
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"whoseisthat.few8s2~2": {
+"ends": [
+[
+"Whose pot is that?",
+[
+7.3,
+1.3
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"cantyoumove.2788d4~2": {
+"ends": [
+[
+"Can't you move it?",
+[
+3.4,
+3.5
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"andplatz.dfjlc4~2": {
+"ends": [
+[
+"And Platz?",
+[
+4.1,
+4.6
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"andplatz.dfjlc4+2~2": {
+"ends": [
+[
+"And Platz?",
+[
+8.9,
+5.4
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"putitback.eswmpt~2": {
+"ends": [
+[
+"Put it back.",
+[
+2.2,
+0.3
+],
+"climbs"
+],
+[
+"All of it.",
+[
+-10.0,
+-7.0
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"yourself5.12779ju~3": {
+"ends": [
+[
+"Put it back yourself, love.",
+[
+-8.1,
+-7.3
+],
+""
+],
+[
+"It's your turn.",
+[
+-6.1,
+-6.6
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"yourself5.12779ju+2~3": {
+"ends": [
+[
+"Put it back yourself, love.",
+[
+-2.5,
+-2.6
+],
+""
+],
+[
+"It's your turn.",
+[
+-3.7,
+-5.4
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"lookatthat.1gdcjmg~3": {
+"ends": [
+[
+"The bench came back once.",
+[
+-2.4,
+-4.7
+],
+""
+],
+[
+"We said, look at that.",
+[
+-6.6,
+-6.4
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"nosunthere.ahclk3~3": {
+"ends": [
+[
+"He never gets any sun there.",
+[
+-1.8,
+-4.4
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"alwayslookingup.89cngw~3": {
+"ends": [
+[
+"She was always looking up.",
+[
+-0.6,
+-2.0
+],
+""
+],
+[
+"We thought, somebody should ask her in.",
+[
+-0.8,
+-1.8
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"flagsyours.hih5p5~3": {
+"ends": [
+[
+"The flag's yours.",
+[
+-9.9,
+-8.9
+],
+""
+],
+[
+"Last Tuesday.",
+[
+-4.1,
+-1.6
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"flagsyours.hih5p5+2~3": {
+"ends": [
+[
+"The flag's yours.",
+[
+-3.1,
+-2.4
+],
+""
+],
+[
+"Last Tuesday.",
+[
+-5.2,
+-6.6
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"itneverdid.g6m256+3~3": {
+"ends": [
+[
+"It never did THAT.",
+[
+-5.4,
+-6.2
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"bytheboiler.74h09f~3": {
+"ends": [
+[
+"Who put the boiler next to me?",
+[
+-3.1,
+-5.0
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"itneverdid.g6m256~3": {
+"ends": [
+[
+"It never did THAT.",
+[
+-2.2,
+-0.8
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"itneverdid.g6m256+1~3": {
+"ends": [
+[
+"It never did THAT.",
+[
+-7.8,
+-7.4
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"whoseisthat.few8s2~3": {
+"ends": [
+[
+"Whose pot is that?",
+[
+-5.0,
+-8.8
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"cantyoumove.2788d4~3": {
+"ends": [
+[
+"Can't you move it?",
+[
+2.6,
+2.0
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"andplatz.dfjlc4~3": {
+"ends": [
+[
+"And Platz?",
+[
+8.7,
+8.7
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"andplatz.dfjlc4+2~3": {
+"ends": [
+[
+"And Platz?",
+[
+-1.4,
+-0.8
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"putitback.eswmpt~3": {
+"ends": [
+[
+"Put it back.",
+[
+0.6,
+0.9
+],
+"hangs"
+],
+[
+"All of it.",
+[
+-12.6,
+-9.9
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"yourself5.12779ju~4": {
+"ends": [
+[
+"Put it back yourself, love.",
+[
+-7.0,
+-6.9
+],
+""
+],
+[
+"It's your turn.",
+[
+-4.2,
+-4.5
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"yourself5.12779ju+2~4": {
+"ends": [
+[
+"Put it back yourself, love.",
+[
+-2.7,
+-3.0
+],
+""
+],
+[
+"It's your turn.",
+[
+-1.9,
+-4.9
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"lookatthat.1gdcjmg~4": {
+"ends": [
+[
+"The bench came back once.",
+[
+-3.8,
+-4.4
+],
+""
+],
+[
+"We said, look at that.",
+[
+-5.1,
+-2.8
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"nosunthere.ahclk3~4": {
+"ends": [
+[
+"He never gets any sun there.",
+[
+-2.9,
+-3.3
+],
+""
+]
+],
+"ipa": "",
+"names": []
+},
+"alwayslookingup.89cngw~4": {
+"ends": [
+[
+"She was always looking up.",
+[
+-1.3,
+-1.7
+],
+""
+],
+[
+"We thought, somebody should ask her in.",
+[
+-2.8,
+-3.5
+],
+""
+]
+],
+"ipa": "",
+"names": []
+}
+}

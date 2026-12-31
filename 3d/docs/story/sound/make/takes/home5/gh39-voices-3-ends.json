@@ -1,0 +1,1862 @@
+{
+"foundyours.1tk4u9d~1": {
+"ends": [
+[
+"You found yours!",
+[
+-2.7,
+-2.7
+],
+""
+],
+[
+"Isn't it good?",
+[
+2.7,
+1.8
+],
+""
+],
+[
+"I did the lamp!",
+[
+0.0,
+-0.1
+],
+""
+]
+],
+"ipa": "j uː f aʊ n d j oʊ z ɪ z ə n ɪ t ɡ oʊ d aɪ d ɪ d ð ə l æ m p",
+"names": []
+},
+"foundyours.1tk4u9d+2~1": {
+"ends": [
+[
+"You found yours!",
+[
+-5.6,
+-5.7
+],
+""
+],
+[
+"Isn't it good?",
+[
+4.9,
+2.3
+],
+""
+],
+[
+"I did the lamp!",
+[
+-2.4,
+-2.6
+],
+""
+]
+],
+"ipa": "j uː f aʊ n d j ɔːɹ z ɪ z ə n t ɪ ɡ oʊ d aɪ d ɪ d ð ə l æ m p",
+"names": []
+},
+"youliked.1h74awc~1": {
+"ends": [
+[
+"You LIKE the boiler!",
+[
+-0.8,
+-1.5
+],
+""
+]
+],
+"ipa": "j uː l aɪ k ð ə b oːɹ l ɚ",
+"names": []
+},
+"youliked.1h74awc+2~1": {
+"ends": [
+[
+"You LIKE the boiler!",
+[
+-0.3,
+0.7
+],
+""
+]
+],
+"ipa": "j uː l aɪ k ð ə b oːɹ l ɚ",
+"names": []
+},
+"havenotpicked.v1ileb~1": {
+"ends": [
+[
+"They haven't picked up yet.",
+[
+-0.1,
+-2.6
+],
+""
+]
+],
+"ipa": "ð eɪ h æ v ə n t p ɪ k t ʌ p j ɛ t",
+"names": []
+},
+"thereyouare5.17vb1pp~1": {
+"ends": [
+[
+"There you are, love!",
+[
+0.4,
+-0.7
+],
+""
+],
+[
+"The cake was stuck.",
+[
+-3.9,
+-3.9
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ j uː ɑːɹ l ʌ v ð ə k eɪ k w ʌ z s t ʌ k",
+"names": []
+},
+"themother.17xgeht+2~1": {
+"ends": [
+[
+"The mother's.",
+[
+-6.2,
+-4.0
+],
+""
+],
+[
+"She comes every evening.",
+[
+-3.5,
+-6.9
+],
+""
+]
+],
+"ipa": "ð ə m ʌ ð ɚ z ʃ iː k ʌ m z ɛ v ɹ i iː v n ɪ ŋ",
+"names": []
+},
+"thereyouare5.17vb1pp+2~1": {
+"ends": [
+[
+"There you are, love!",
+[
+1.1,
+0.2
+],
+"hangs"
+],
+[
+"The cake was stuck.",
+[
+-4.6,
+-0.5
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ j uː ɑːɹ l ʌ v ð ə k eɪ k w ʌ z s t ʌ k",
+"names": []
+},
+"andyoudid.pdov06~1": {
+"ends": [
+[
+"And you did.",
+[
+-4.8,
+-4.2
+],
+""
+]
+],
+"ipa": "æ n d j uː d ɪ d",
+"names": []
+},
+"wevetried.1d95c7b~1": {
+"ends": [
+[
+"We've tried.",
+[
+-5.0,
+-4.7
+],
+""
+]
+],
+"ipa": "w iː v t ɹ aɪ d",
+"names": []
+},
+"youmovedme.1bywsvv+1~1": {
+"ends": [
+[
+"That's ME.",
+[
+-6.4,
+-4.3
+],
+""
+],
+[
+"You put me in there.",
+[
+-0.5,
+-1.9
+],
+""
+]
+],
+"ipa": "ð æ t s m iː j uː p ʊ t m i ɪ n ð ɛ ɹ",
+"names": []
+},
+"whyisshewalking.bydxps~1": {
+"ends": [
+[
+"That's my Bubbe.",
+[
+-0.5,
+-0.5
+],
+""
+],
+[
+"Why's she WALKING?",
+[
+-6.5,
+-8.4
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ b ɑː b i w aɪ ɪ ʃ iː w ɑː k ɪ ŋ",
+"names": [
+"Bubbe"
+]
+},
+"whyisshewalking.bydxps+1~1": {
+"ends": [
+[
+"That's my Bubbe.",
+[
+0.7,
+0.5
+],
+"hangs"
+],
+[
+"Why's she WALKING?",
+[
+-8.3,
+-9.9
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ b ɔ b i w aɪ ɪ ʃ iː w ɑː k ɪ ŋ",
+"names": [
+"Bubbe"
+]
+},
+"putitback.eswmpt+2~1": {
+"ends": [
+[
+"Put it back.",
+[
+2.2,
+0.8
+],
+"climbs"
+],
+[
+"All of it.",
+[
+-8.7,
+-6.9
+],
+""
+]
+],
+"ipa": "p ʊ ɾ ɪ t b æ k ɑː l ʌ v ɪ t",
+"names": []
+},
+"youmovedme.1bywsvv~1": {
+"ends": [
+[
+"That's ME.",
+[
+-12.9,
+-8.8
+],
+""
+],
+[
+"You put me in there.",
+[
+-2.6,
+-4.3
+],
+""
+]
+],
+"ipa": "ð æ t s m iː j uː p ʊ t m iː ɪ n ð ɛɹ",
+"names": []
+},
+"foundyours.1tk4u9d~2": {
+"ends": [
+[
+"You found yours!",
+[
+-6.6,
+-5.9
+],
+""
+],
+[
+"Isn't it good?",
+[
+-2.6,
+-3.1
+],
+"falls"
+],
+[
+"I did the lamp!",
+[
+-1.3,
+-1.4
+],
+""
+]
+],
+"ipa": "j uː f aʊ n d j oʊ z ɪ z ə n t ɪ t ɡ ʊ d aɪ d ɪ d ð ə l æ m p",
+"names": []
+},
+"foundyours.1tk4u9d+2~2": {
+"ends": [
+[
+"You found yours!",
+[
+-11.7,
+-9.6
+],
+""
+],
+[
+"Isn't it good?",
+[
+2.7,
+2.2
+],
+""
+],
+[
+"I did the lamp!",
+[
+2.1,
+1.5
+],
+"climbs"
+]
+],
+"ipa": "j uː f aʊ n d j oʊ z ɪ z ə n t ɪ t ɡ oʊ d aɪ d ɪ d ð ə l æ m p",
+"names": []
+},
+"youliked.1h74awc~2": {
+"ends": [
+[
+"You LIKE the boiler!",
+[
+-6.2,
+-6.0
+],
+""
+]
+],
+"ipa": "j uː l aɪ k ð ə b oːɹ l ɚ",
+"names": []
+},
+"youliked.1h74awc+2~2": {
+"ends": [
+[
+"You LIKE the boiler!",
+[
+-5.0,
+-5.6
+],
+""
+]
+],
+"ipa": "j uː l aɪ k ð ə b oːɹ l ɚ",
+"names": []
+},
+"havenotpicked.v1ileb~2": {
+"ends": [
+[
+"They haven't picked up yet.",
+[
+-1.5,
+-4.8
+],
+""
+]
+],
+"ipa": "ð eɪ h æ v ə n t p ɪ k t ʌ p j ɛ t",
+"names": []
+},
+"thereyouare5.17vb1pp~2": {
+"ends": [
+[
+"There you are, love!",
+[
+-2.0,
+-2.7
+],
+""
+],
+[
+"The cake was stuck.",
+[
+-5.4,
+-0.7
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ j uː ɑːɹ l ʌ v ð ə k eɪ k w ʌ z s t ʌ k",
+"names": []
+},
+"themother.17xgeht+2~2": {
+"ends": [
+[
+"The mother's.",
+[
+-3.5,
+-1.5
+],
+""
+],
+[
+"She comes every evening.",
+[
+-3.2,
+-6.5
+],
+""
+]
+],
+"ipa": "ð ə m ʌ ð ɚ z ʃ iː k ʌ m z ɛ v ɹ i iː v n ɪ ŋ",
+"names": []
+},
+"thereyouare5.17vb1pp+2~2": {
+"ends": [
+[
+"There you are, love!",
+[
+0.3,
+-0.1
+],
+""
+],
+[
+"The cake was stuck.",
+[
+-2.0,
+0.0
+],
+""
+]
+],
+"ipa": "ð eɪ j uː ɑːɹ l ʌ v ð ə k eɪ k w ʌ z s t ʌ k",
+"names": []
+},
+"andyoudid.pdov06~2": {
+"ends": [
+[
+"And you did.",
+[
+-7.2,
+-6.0
+],
+""
+]
+],
+"ipa": "æ n d j uː d ɪ d",
+"names": []
+},
+"wevetried.1d95c7b~2": {
+"ends": [
+[
+"We've tried.",
+[
+-7.7,
+-7.7
+],
+""
+]
+],
+"ipa": "w iː v t ɹ aɪ d",
+"names": []
+},
+"youmovedme.1bywsvv+1~2": {
+"ends": [
+[
+"That's ME.",
+[
+-5.4,
+-5.3
+],
+""
+],
+[
+"You put me in there.",
+[
+2.6,
+3.1
+],
+"climbs"
+]
+],
+"ipa": "ð æ t s m iː j uː p ʊ t m iː ɪ n ð ɛ",
+"names": []
+},
+"whyisshewalking.bydxps~2": {
+"ends": [
+[
+"That's my Bubbe.",
+[
+0.8,
+0.0
+],
+""
+],
+[
+"Why's she WALKING?",
+[
+-2.5,
+-4.5
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ b ɔ b i w aɪ ʃ iː w ɑː k ɪ ŋ",
+"names": [
+"Bubbe"
+]
+},
+"whyisshewalking.bydxps+1~2": {
+"ends": [
+[
+"That's my Bubbe.",
+[
+0.5,
+-0.1
+],
+""
+],
+[
+"Why's she WALKING?",
+[
+-4.1,
+-8.5
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ b ɑː v i w aɪ ʃ iː w ɑː k ɪ ŋ",
+"names": [
+"Bubbe"
+]
+},
+"putitback.eswmpt+2~2": {
+"ends": [
+[
+"Put it back.",
+[
+0.1,
+-0.6
+],
+""
+],
+[
+"All of it.",
+[
+-4.4,
+-3.4
+],
+""
+]
+],
+"ipa": "p ʊ ɾ ɪ t b æ k ɑː l ʌ v ɪ t",
+"names": []
+},
+"youmovedme.1bywsvv~2": {
+"ends": [
+[
+"That's ME.",
+[
+-8.0,
+-6.9
+],
+""
+],
+[
+"You put me in there.",
+[
+-9.2,
+-10.0
+],
+""
+]
+],
+"ipa": "ð æ t s m iː j uː p ʊ t m iː ɪ n ð ɛɹ",
+"names": []
+},
+"foundyours.1tk4u9d~3": {
+"ends": [
+[
+"You found yours!",
+[
+-4.6,
+-5.7
+],
+""
+],
+[
+"Isn't it good?",
+[
+0.1,
+-0.2
+],
+""
+],
+[
+"I did the lamp!",
+[
+-3.8,
+-3.8
+],
+""
+]
+],
+"ipa": "j uː f aʊ n d j ɔːɹ z ɪ z ə n ɪ t ɡ uː d aɪ d ɪ d ð ə l æ m p",
+"names": []
+},
+"foundyours.1tk4u9d+2~3": {
+"ends": [
+[
+"You found yours!",
+[
+-14.1,
+-12.0
+],
+""
+],
+[
+"Isn't it good?",
+[
+0.2,
+0.0
+],
+""
+],
+[
+"I did the lamp!",
+[
+-1.3,
+-1.1
+],
+""
+]
+],
+"ipa": "j uː f aʊ n d j oʊ z ɪ z ə n ɪ t ɡ ɚ d aɪ d ɪ d ð ə l æ m p",
+"names": []
+},
+"youliked.1h74awc~3": {
+"ends": [
+[
+"You LIKE the boiler!",
+[
+-12.7,
+-12.0
+],
+""
+]
+],
+"ipa": "j uː l aɪ k ð ə b oːɹ l ɚ",
+"names": []
+},
+"youliked.1h74awc+2~3": {
+"ends": [
+[
+"You LIKE the boiler!",
+[
+-15.6,
+-10.9
+],
+""
+]
+],
+"ipa": "j uː l aɪ k ð ə b oːɹ l ɚ",
+"names": []
+},
+"havenotpicked.v1ileb~3": {
+"ends": [
+[
+"They haven't picked up yet.",
+[
+-5.1,
+-9.8
+],
+""
+]
+],
+"ipa": "ð eɪ h æ v ə n t p ɪ k t ʌ p j ɛ t",
+"names": []
+},
+"thereyouare5.17vb1pp~3": {
+"ends": [
+[
+"There you are, love!",
+[
+-3.1,
+-3.0
+],
+""
+],
+[
+"The cake was stuck.",
+[
+-4.8,
+-3.6
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ j uː ɑːɹ l ʌ v ð ə k eɪ k w ʌ z s t ʌ k",
+"names": []
+},
+"themother.17xgeht+2~3": {
+"ends": [
+[
+"The mother's.",
+[
+-0.2,
+0.3
+],
+""
+],
+[
+"She comes every evening.",
+[
+-3.3,
+-7.3
+],
+""
+]
+],
+"ipa": "ð ə m ʌ ð ɚ z ʃ iː k ʌ m z ɛ v ɹ i iː v n ɪ ŋ",
+"names": []
+},
+"thereyouare5.17vb1pp+2~3": {
+"ends": [
+[
+"There you are, love!",
+[
+-1.7,
+-1.9
+],
+""
+],
+[
+"The cake was stuck.",
+[
+-3.2,
+-2.4
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ j uː ɑːɹ l ʌ v ð ə k eɪ k w ʌ z s t ʌ k",
+"names": []
+},
+"andyoudid.pdov06~3": {
+"ends": [
+[
+"And you did.",
+[
+-5.1,
+-5.1
+],
+""
+]
+],
+"ipa": "æ n d j uː d ɪ d",
+"names": []
+},
+"wevetried.1d95c7b~3": {
+"ends": [
+[
+"We've tried.",
+[
+-2.1,
+-2.1
+],
+""
+]
+],
+"ipa": "w iː v t ɹ aɪ d",
+"names": []
+},
+"youmovedme.1bywsvv+1~3": {
+"ends": [
+[
+"That's ME.",
+[
+-0.3,
+0.5
+],
+""
+],
+[
+"You put me in there.",
+[
+3.0,
+2.9
+],
+"climbs"
+]
+],
+"ipa": "ð æ t s m iː j uː p ə t m iː ɪ n ð ɛ ɹ",
+"names": []
+},
+"whyisshewalking.bydxps~3": {
+"ends": [
+[
+"That's my Bubbe.",
+[
+-2.5,
+-1.3
+],
+""
+],
+[
+"Why's she WALKING?",
+[
+-8.1,
+-3.9
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ b ʌ b eɪ w aɪ ʃ iː w ɑː k ɪ ŋ",
+"names": [
+"Bubbe"
+]
+},
+"whyisshewalking.bydxps+1~3": {
+"ends": [
+[
+"That's my Bubbe.",
+[
+0.5,
+0.0
+],
+""
+],
+[
+"Why's she WALKING?",
+[
+-4.5,
+-8.0
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ b ɑː b i w aɪ ʃ iː w ɑː k ɪ ŋ",
+"names": [
+"Bubbe"
+]
+},
+"putitback.eswmpt+2~3": {
+"ends": [
+[
+"Put it back.",
+[
+-4.8,
+-4.6
+],
+""
+],
+[
+"All of it.",
+[
+-8.0,
+-4.7
+],
+""
+]
+],
+"ipa": "p ʊ ɾ ɪ t b æ k ɑː l ʌ v ɪ t",
+"names": []
+},
+"youmovedme.1bywsvv~3": {
+"ends": [
+[
+"That's ME.",
+[
+-8.6,
+-4.7
+],
+""
+],
+[
+"You put me in there.",
+[
+-2.3,
+-3.8
+],
+""
+]
+],
+"ipa": "ð æ t s m iː j uː p ʊ t m iː ɪ n ð ɛ ɹ",
+"names": []
+},
+"foundyours.1tk4u9d~4": {
+"ends": [
+[
+"You found yours!",
+[
+-7.6,
+-6.7
+],
+""
+],
+[
+"Isn't it good?",
+[
+4.2,
+3.2
+],
+""
+],
+[
+"I did the lamp!",
+[
+-0.6,
+-0.3
+],
+""
+]
+],
+"ipa": "j uː f aʊ n d j oʊ z ɪ z ə n ɪ t ɡ oʊ d aɪ d ɪ d ð ə l æ m p",
+"names": []
+},
+"foundyours.1tk4u9d+2~4": {
+"ends": [
+[
+"You found yours!",
+[
+-12.0,
+-11.9
+],
+""
+],
+[
+"Isn't it good?",
+[
+1.4,
+0.2
+],
+""
+],
+[
+"I did the lamp!",
+[
+-8.7,
+-6.0
+],
+""
+]
+],
+"ipa": "j uː f aʊ n d j ɔːɹ z ɪ z ə n ɪ t ɡ ʊ d aɪ d ɪ d ð ə l æ m p",
+"names": []
+},
+"youliked.1h74awc~4": {
+"ends": [
+[
+"You LIKE the boiler!",
+[
+-13.7,
+-12.8
+],
+""
+]
+],
+"ipa": "j uː l aɪ k ð ə b oːɹ l ɚ",
+"names": []
+},
+"youliked.1h74awc+2~4": {
+"ends": [
+[
+"You LIKE the boiler!",
+[
+7.6,
+1.4
+],
+"climbs"
+]
+],
+"ipa": "j uː l aɪ k ð ə b oːɹ l ɚ",
+"names": []
+},
+"havenotpicked.v1ileb~4": {
+"ends": [
+[
+"They haven't picked up yet.",
+[
+-6.8,
+-8.8
+],
+""
+]
+],
+"ipa": "ð eɪ h æ v ə n t p ɪ k t ʌ p j ɛ t",
+"names": []
+},
+"thereyouare5.17vb1pp~4": {
+"ends": [
+[
+"There you are, love!",
+[
+-0.4,
+-0.8
+],
+""
+],
+[
+"The cake was stuck.",
+[
+-5.7,
+-2.4
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ j uː ɑːɹ l ʌ v ð ə k eɪ k w ʌ z s t ʌ k",
+"names": []
+},
+"themother.17xgeht+2~4": {
+"ends": [
+[
+"The mother's.",
+[
+-1.4,
+-0.6
+],
+""
+],
+[
+"She comes every evening.",
+[
+-7.9,
+-8.8
+],
+""
+]
+],
+"ipa": "ð ə m ʌ ð ɚ z ʃ iː k ʌ m z ɛ v ɹ i iː v n ɪ ŋ",
+"names": []
+},
+"thereyouare5.17vb1pp+2~4": {
+"ends": [
+[
+"There you are, love!",
+[
+-2.9,
+-2.8
+],
+""
+],
+[
+"The cake was stuck.",
+[
+-4.8,
+-1.6
+],
+""
+]
+],
+"ipa": "ð ɛ j uː ɑːɹ l ʌ v ð ə k eɪ k w ʌ z s t ʌ k",
+"names": []
+},
+"andyoudid.pdov06~4": {
+"ends": [
+[
+"And you did.",
+[
+-8.9,
+-7.3
+],
+""
+]
+],
+"ipa": "æ n d j uː d ɪ d",
+"names": []
+},
+"wevetried.1d95c7b~4": {
+"ends": [
+[
+"We've tried.",
+[
+-7.6,
+-7.4
+],
+""
+]
+],
+"ipa": "w iː v t ɹ aɪ d",
+"names": []
+},
+"youmovedme.1bywsvv+1~4": {
+"ends": [
+[
+"That's ME.",
+[
+-1.7,
+-1.4
+],
+""
+],
+[
+"You put me in there.",
+[
+1.1,
+1.2
+],
+"hangs"
+]
+],
+"ipa": "ð æ t s m iː j uː p ʊ t m iː ɪ n ð ɛɹ ɹ",
+"names": []
+},
+"whyisshewalking.bydxps~4": {
+"ends": [
+[
+"That's my Bubbe.",
+[
+-0.9,
+-0.5
+],
+""
+],
+[
+"Why's she WALKING?",
+[
+-7.1,
+-2.9
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ b oʊ b eɪ w aɪ ʃ iː w ɑː k ɪ ŋ",
+"names": [
+"Bubbe"
+]
+},
+"whyisshewalking.bydxps+1~4": {
+"ends": [
+[
+"That's my Bubbe.",
+[
+0.2,
+0.1
+],
+""
+],
+[
+"Why's she WALKING?",
+[
+-5.7,
+-10.3
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ b ɔ b i w aɪ ʃ iː w ɑː k ɪ ŋ",
+"names": [
+"Bubbe"
+]
+},
+"putitback.eswmpt+2~4": {
+"ends": [
+[
+"Put it back.",
+[
+1.2,
+1.1
+],
+"hangs"
+],
+[
+"All of it.",
+[
+-2.7,
+-0.5
+],
+""
+]
+],
+"ipa": "p ʊ ɾ ɪ t b æ k ɑː l ʌ v ɪ t",
+"names": []
+},
+"youmovedme.1bywsvv~4": {
+"ends": [
+[
+"That's ME.",
+[
+-1.3,
+-0.9
+],
+""
+],
+[
+"You put me in there.",
+[
+-10.4,
+-10.4
+],
+""
+]
+],
+"ipa": "ð æ t s m iː j uː p ʊ t m iː ɪ n ð ɛ",
+"names": []
+},
+"foundyours.1tk4u9d~5": {
+"ends": [
+[
+"You found yours!",
+[
+1.5,
+8.1
+],
+"climbs"
+],
+[
+"Isn't it good?",
+[
+0.6,
+0.5
+],
+""
+],
+[
+"I did the lamp!",
+[
+-0.5,
+-1.4
+],
+""
+]
+],
+"ipa": "j uː f aʊ n d j oʊ z ɪ z ə n ɐ ɡ ʊ d aɪ d ɪ d ð ə l æ m p",
+"names": []
+},
+"foundyours.1tk4u9d+2~5": {
+"ends": [
+[
+"You found yours!",
+[
+-9.2,
+-7.1
+],
+""
+],
+[
+"Isn't it good?",
+[
+-1.5,
+-0.5
+],
+""
+],
+[
+"I did the lamp!",
+[
+2.5,
+1.0
+],
+"climbs"
+]
+],
+"ipa": "j uː f aʊ n d j oʊ z ɪ z ə n ɪ t ɡ oʊ d aɪ d ɪ d ð ə l æ m p",
+"names": []
+},
+"youliked.1h74awc~5": {
+"ends": [
+[
+"You LIKE the boiler!",
+[
+2.6,
+1.2
+],
+"climbs"
+]
+],
+"ipa": "j uː l aɪ k ð ə b oːɹ l ɚ",
+"names": []
+},
+"youliked.1h74awc+2~5": {
+"ends": [
+[
+"You LIKE the boiler!",
+[
+-13.0,
+-11.5
+],
+""
+]
+],
+"ipa": "j uː l aɪ k ð ə b oːɹ l ɚ",
+"names": []
+},
+"havenotpicked.v1ileb~5": {
+"ends": [
+[
+"They haven't picked up yet.",
+[
+-2.3,
+-2.9
+],
+""
+]
+],
+"ipa": "ð eɪ h æ v ə n t p ɪ k t ʌ p j ɛ t",
+"names": []
+},
+"thereyouare5.17vb1pp~5": {
+"ends": [
+[
+"There you are, love!",
+[
+-1.1,
+-1.1
+],
+""
+],
+[
+"The cake was stuck.",
+[
+-5.7,
+-2.7
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ j uː ɑːɹ l ʌ v ð ə k eɪ k w ʌ z s t ʌ k",
+"names": []
+},
+"themother.17xgeht+2~5": {
+"ends": [
+[
+"The mother's.",
+[
+-6.2,
+-5.8
+],
+""
+],
+[
+"She comes every evening.",
+[
+-3.1,
+-5.5
+],
+""
+]
+],
+"ipa": "ð ə m ʌ ð ɚ z ʃ iː k ʌ m z ɛ v ɹ i iː v n ɪ ŋ",
+"names": []
+},
+"thereyouare5.17vb1pp+2~5": {
+"ends": [
+[
+"There you are, love!",
+[
+-1.1,
+-3.0
+],
+""
+],
+[
+"The cake was stuck.",
+[
+-7.1,
+-3.1
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ j uː ɑːɹ l ʌ v ð ə k eɪ k w ʌ z s t ʌ k",
+"names": []
+},
+"andyoudid.pdov06~5": {
+"ends": [
+[
+"And you did.",
+[
+-8.6,
+-7.6
+],
+""
+]
+],
+"ipa": "æ n d j uː d ɪ d",
+"names": []
+},
+"wevetried.1d95c7b~5": {
+"ends": [
+[
+"We've tried.",
+[
+-6.4,
+-6.1
+],
+""
+]
+],
+"ipa": "w iː v t ɹ aɪ d",
+"names": []
+},
+"youmovedme.1bywsvv+1~5": {
+"ends": [
+[
+"That's ME.",
+[
+-1.9,
+-0.5
+],
+""
+],
+[
+"You put me in there.",
+[
+-5.1,
+-8.9
+],
+""
+]
+],
+"ipa": "ð æ t s m iː j uː p ʊ t m iː ɪ n ð ɛ",
+"names": []
+},
+"whyisshewalking.bydxps~5": {
+"ends": [
+[
+"That's my Bubbe.",
+[
+-2.0,
+-1.3
+],
+""
+],
+[
+"Why's she WALKING?",
+[
+-7.1,
+-7.2
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ b oʊ b i w aɪ ʃ iː w ɑː k ɪ ŋ",
+"names": [
+"Bubbe"
+]
+},
+"whyisshewalking.bydxps+1~5": {
+"ends": [
+[
+"That's my Bubbe.",
+[
+-0.3,
+-0.1
+],
+""
+],
+[
+"Why's she WALKING?",
+[
+-8.1,
+-8.9
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ b ɔ b i w aɪ ɪ ʃ iː w ɑː k ɪ ŋ",
+"names": [
+"Bubbe"
+]
+},
+"putitback.eswmpt+2~5": {
+"ends": [
+[
+"Put it back.",
+[
+0.9,
+1.9
+],
+"hangs"
+],
+[
+"All of it.",
+[
+-7.3,
+-5.1
+],
+""
+]
+],
+"ipa": "p ʊ ɾ ɪ t b æ k ɑː l ʌ v ɪ t",
+"names": []
+},
+"youmovedme.1bywsvv~5": {
+"ends": [
+[
+"That's ME.",
+[
+-7.6,
+-5.7
+],
+""
+],
+[
+"You put me in there.",
+[
+-0.5,
+-2.1
+],
+""
+]
+],
+"ipa": "ð æ t s m iː j uː p ʊ t m iː ɪ n ð ɛ",
+"names": []
+},
+"foundyours.1tk4u9d~6": {
+"ends": [
+[
+"You found yours!",
+[
+-9.2,
+-5.9
+],
+""
+],
+[
+"Isn't it good?",
+[
+-4.3,
+-3.4
+],
+"falls"
+],
+[
+"I did the lamp!",
+[
+-5.9,
+-4.5
+],
+""
+]
+],
+"ipa": "j uː f aʊ n d j oʊ z ɪ z ə n ɪ t ɡ oʊ d aɪ d ɪ d ð ə l æ m p",
+"names": []
+},
+"foundyours.1tk4u9d+2~6": {
+"ends": [
+[
+"You found yours!",
+[
+-13.3,
+-10.8
+],
+""
+],
+[
+"Isn't it good?",
+[
+7.2,
+5.8
+],
+""
+],
+[
+"I did the lamp!",
+[
+-3.0,
+-2.7
+],
+""
+]
+],
+"ipa": "j uː f aʊ n d j oʊ z ɪ z ə n ɪ t ɡ ʊ d aɪ d ɪ d ð ə l æ m p",
+"names": []
+},
+"youliked.1h74awc~6": {
+"ends": [
+[
+"You LIKE the boiler!",
+[
+-11.1,
+-7.5
+],
+""
+]
+],
+"ipa": "j uː l aɪ k ð ə b oːɹ l ɚ",
+"names": []
+},
+"youliked.1h74awc+2~6": {
+"ends": [
+[
+"You LIKE the boiler!",
+[
+-6.7,
+-6.6
+],
+""
+]
+],
+"ipa": "j uː l aɪ k ð ə b ɔːɹ l ɚ",
+"names": []
+},
+"havenotpicked.v1ileb~6": {
+"ends": [
+[
+"They haven't picked up yet.",
+[
+-2.1,
+-5.0
+],
+""
+]
+],
+"ipa": "ð eɪ h æ v ə n t p ɪ k t ʌ p j ɛ t",
+"names": []
+},
+"thereyouare5.17vb1pp~6": {
+"ends": [
+[
+"There you are, love!",
+[
+-2.0,
+-3.9
+],
+""
+],
+[
+"The cake was stuck.",
+[
+-6.7,
+-2.0
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ j uː ɑːɹ l ʌ v ð ə k eɪ k w ʌ z s t ʌ k",
+"names": []
+},
+"themother.17xgeht+2~6": {
+"ends": [
+[
+"The mother's.",
+[
+-0.6,
+-0.2
+],
+""
+],
+[
+"She comes every evening.",
+[
+-5.6,
+-9.2
+],
+""
+]
+],
+"ipa": "ð ə m ʌ ð ɚ z ʃ iː k ʌ m z ɛ v ɹ i iː v n ɪ ŋ",
+"names": []
+},
+"thereyouare5.17vb1pp+2~6": {
+"ends": [
+[
+"There you are, love!",
+[
+-1.7,
+-3.5
+],
+""
+],
+[
+"The cake was stuck.",
+[
+-5.5,
+-2.9
+],
+""
+]
+],
+"ipa": "ð ɛ j uː ɑːɹ l ʌ v ð ə k eɪ k w ʌ z s t ʌ k",
+"names": []
+},
+"andyoudid.pdov06~6": {
+"ends": [
+[
+"And you did.",
+[
+-7.6,
+-6.0
+],
+""
+]
+],
+"ipa": "æ n d dʒ j uː d ɪ d",
+"names": []
+},
+"wevetried.1d95c7b~6": {
+"ends": [
+[
+"We've tried.",
+[
+-4.4,
+-4.4
+],
+""
+]
+],
+"ipa": "w iː v t ɹ aɪ d",
+"names": []
+},
+"youmovedme.1bywsvv+1~6": {
+"ends": [
+[
+"That's ME.",
+[
+-11.8,
+-9.4
+],
+""
+],
+[
+"You put me in there.",
+[
+0.5,
+0.1
+],
+"hangs"
+]
+],
+"ipa": "ð æ t s m iː j uː p ə t m iː ɪ n ð ɛ ɹ",
+"names": []
+},
+"whyisshewalking.bydxps~6": {
+"ends": [
+[
+"That's my Bubbe.",
+[
+-3.4,
+-1.9
+],
+""
+],
+[
+"Why's she WALKING?",
+[
+-7.6,
+-7.3
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ b oʊ b eɪ w aɪ ɪ ʃ iː w ɑː k ɪ ŋ",
+"names": [
+"Bubbe"
+]
+},
+"whyisshewalking.bydxps+1~6": {
+"ends": [
+[
+"That's my Bubbe.",
+[
+-0.8,
+-0.1
+],
+""
+],
+[
+"Why's she WALKING?",
+[
+-7.4,
+-7.6
+],
+""
+]
+],
+"ipa": "ð æ t s m aɪ b ɔ b i w aɪ ʃ iː w ɑː k ɪ ŋ",
+"names": [
+"Bubbe"
+]
+},
+"putitback.eswmpt+2~6": {
+"ends": [
+[
+"Put it back.",
+[
+-3.3,
+-4.0
+],
+""
+],
+[
+"All of it.",
+[
+-8.6,
+-6.0
+],
+""
+]
+],
+"ipa": "p ʊ ɾ ɪ t b æ k ɑː l ʌ v ɪ t",
+"names": []
+},
+"youmovedme.1bywsvv~6": {
+"ends": [
+[
+"That's ME.",
+[
+2.2,
+1.0
+],
+"climbs"
+],
+[
+"You put me in there.",
+[
+1.8,
+0.8
+],
+"climbs"
+]
+],
+"ipa": "ð æ t s ɛ m iː j uː p ʊ t m iː ɪ n ð ɛ ɹ",
+"names": []
+}
+}

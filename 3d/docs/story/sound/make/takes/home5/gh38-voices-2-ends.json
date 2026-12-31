@@ -1,0 +1,926 @@
+{
+"emptyapartment.n6rpad~1": {
+"ends": [
+[
+"There's an apartment.",
+[
+-13.1,
+-7.8
+],
+""
+],
+[
+"On my floor.",
+[
+-11.2,
+-8.5
+],
+""
+],
+[
+"It's empty.",
+[
+-6.1,
+-7.2
+],
+""
+]
+],
+"ipa": "ð ɛ z ə n ɐ p ɑːɹ t m ə n t h ɔ n m aɪ f l ɔːɹ ɪ t s ɛ m p t i",
+"names": []
+},
+"emptyapartment.n6rpad+1~1": {
+"ends": [
+[
+"There's an apartment.",
+[
+-7.7,
+-5.5
+],
+""
+],
+[
+"On my floor.",
+[
+-12.1,
+-9.3
+],
+""
+],
+[
+"It's empty.",
+[
+-11.4,
+-6.6
+],
+""
+]
+],
+"ipa": "ð ɛ z ə n ɐ p ɑːɹ t m ə n t ɔ n m aɪ f l oʊ ɪ t s ɛ m p t i",
+"names": []
+},
+"couldyouhelp.1nde7l6~1": {
+"ends": [
+[
+"Could you help me, please.",
+[
+-0.2,
+-0.5
+],
+""
+]
+],
+"ipa": "k ə d j uː h ɛ l p m i p l iː z",
+"names": []
+},
+"itwasontheform.1mv01go+1~1": {
+"ends": [
+[
+"Yes.",
+[
+-3.2,
+-1.8
+],
+""
+],
+[
+"It was on the form.",
+[
+-2.1,
+-2.4
+],
+""
+]
+],
+"ipa": "j ɛ s ɪ t w ʌ z ɔ n ð ə f ɔːɹ m",
+"names": []
+},
+"cm0guyb.trial~1": {
+"ends": [
+[
+"I'm EATING!",
+[
+-7.3,
+-4.2
+],
+""
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm1guyb.trial~1": {
+"ends": [
+[
+"What is it now?",
+[
+-3.9,
+-3.2
+],
+""
+],
+[
+"I'm EATING!",
+[
+-2.5,
+-0.5
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t n aʊ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm2guyb.trial~1": {
+"ends": [
+[
+"That's better.",
+[
+-1.6,
+-1.4
+],
+""
+],
+[
+"Now I can see what I'm eating.",
+[
+0.0,
+-2.6
+],
+""
+]
+],
+"ipa": "ð æ t s b ɛ ɾ ɚ n aʊ aɪ k ə n s iː w ʌ ɾ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"emptyapartment.n6rpad~2": {
+"ends": [
+[
+"There's an apartment.",
+[
+-12.4,
+-9.9
+],
+""
+],
+[
+"On my floor.",
+[
+-3.8,
+-3.6
+],
+""
+],
+[
+"It's empty.",
+[
+-11.1,
+-8.0
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ ɪ z ə n ɐ p ɑːɹ t m ə n t ɔ n m aɪ f l ɔːɹ ɪ t s ɛ m p t i",
+"names": []
+},
+"emptyapartment.n6rpad+1~2": {
+"ends": [
+[
+"There's an apartment.",
+[
+-4.0,
+-6.7
+],
+""
+],
+[
+"On my floor.",
+[
+-11.2,
+-7.1
+],
+""
+],
+[
+"It's empty.",
+[
+-6.1,
+-4.8
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ z ə n ɐ p ɑːɹ t m ə n t ɔ n m aɪ f l oʊ ɪ t s ɛ m p t i",
+"names": []
+},
+"couldyouhelp.1nde7l6~2": {
+"ends": [
+[
+"Could you help me, please.",
+[
+0.5,
+1.3
+],
+"hangs"
+]
+],
+"ipa": "k ə d uː h ɛ l p m i p l iː z",
+"names": []
+},
+"itwasontheform.1mv01go+1~2": {
+"ends": [
+[
+"Yes.",
+[
+-2.8,
+-1.4
+],
+""
+],
+[
+"It was on the form.",
+[
+-1.6,
+-1.4
+],
+""
+]
+],
+"ipa": "j ɛ s ɪ t w ʌ z ɔ n ð ə f ɔːɹ m",
+"names": []
+},
+"cm0guyb.trial~2": {
+"ends": [
+[
+"I'm EATING!",
+[
+-6.2,
+-3.0
+],
+""
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm1guyb.trial~2": {
+"ends": [
+[
+"What is it now?",
+[
+0.6,
+0.4
+],
+""
+],
+[
+"I'm EATING!",
+[
+-2.9,
+-2.1
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t n aʊ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm2guyb.trial~2": {
+"ends": [
+[
+"That's better.",
+[
+-1.4,
+-1.3
+],
+""
+],
+[
+"Now I can see what I'm eating.",
+[
+-0.1,
+-0.6
+],
+""
+]
+],
+"ipa": "ð æ t s b ɛ ɾ ɚ n aʊ aɪ k ə n s iː w ʌ ɾ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"emptyapartment.n6rpad~3": {
+"ends": [
+[
+"There's an apartment.",
+[
+-1.2,
+1.4
+],
+""
+],
+[
+"On my floor.",
+[
+0.1,
+1.5
+],
+""
+],
+[
+"It's empty.",
+[
+-10.7,
+-5.1
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ ɪ z ɐ n ɐ p ɑːɹ t m ə n t ɔ n m aɪ f l ɔːɹ ɪ t s ɛ m p t i",
+"names": []
+},
+"emptyapartment.n6rpad+1~3": {
+"ends": [
+[
+"There's an apartment.",
+[
+-15.0,
+-10.8
+],
+""
+],
+[
+"On my floor.",
+[
+1.7,
+3.2
+],
+"climbs"
+],
+[
+"It's empty.",
+[
+-3.1,
+-5.7
+],
+""
+]
+],
+"ipa": "ð ɛ z ɐ n ɐ p ɑːɹ t m ə n t ɑː n m aɪ f l ɔːɹ h ɪ t s ɛ m p t i",
+"names": []
+},
+"couldyouhelp.1nde7l6~3": {
+"ends": [
+[
+"Could you help me, please.",
+[
+-0.6,
+-0.7
+],
+""
+]
+],
+"ipa": "k ə d j uː h ɛ l p m i p l iː z",
+"names": []
+},
+"itwasontheform.1mv01go+1~3": {
+"ends": [
+[
+"Yes.",
+[
+-3.5,
+-1.3
+],
+""
+],
+[
+"It was on the form.",
+[
+-3.7,
+-3.2
+],
+""
+]
+],
+"ipa": "j ɛ s ɪ t w ʌ z ɔ n ð ə f ɔːɹ m",
+"names": []
+},
+"cm0guyb.trial~3": {
+"ends": [
+[
+"I'm EATING!",
+[
+-2.5,
+-0.9
+],
+""
+]
+],
+"ipa": "ɑː m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm1guyb.trial~3": {
+"ends": [
+[
+"What is it now?",
+[
+-0.5,
+-1.3
+],
+""
+],
+[
+"I'm EATING!",
+[
+-8.8,
+-4.8
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t n aʊ h ɐ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm2guyb.trial~3": {
+"ends": [
+[
+"That's better.",
+[
+0.0,
+-2.4
+],
+""
+],
+[
+"Now I can see what I'm eating.",
+[
+-2.9,
+-0.8
+],
+""
+]
+],
+"ipa": "ð æ t s b ɛ ɾ ɚ n aʊ aɪ k ə n s iː w ʌ ɾ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"emptyapartment.n6rpad~4": {
+"ends": [
+[
+"There's an apartment.",
+[
+0.1,
+-0.6
+],
+""
+],
+[
+"On my floor.",
+[
+-4.9,
+-3.3
+],
+""
+],
+[
+"It's empty.",
+[
+-9.8,
+-5.5
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ z ɐ n ɐ p ɑːɹ t m ə n t ɔ n m aɪ f l oːɹ ɪ t s ɛ m p t i",
+"names": []
+},
+"emptyapartment.n6rpad+1~4": {
+"ends": [
+[
+"There's an apartment.",
+[
+-7.0,
+-0.6
+],
+""
+],
+[
+"On my floor.",
+[
+-10.3,
+-6.3
+],
+""
+],
+[
+"It's empty.",
+[
+-11.0,
+-7.1
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ ɪ z ə n ɐ p ɑːɹ t m ə n t h ɔ n m aɪ f l ɔːɹ h ɪ t s ɛ m p t i",
+"names": []
+},
+"couldyouhelp.1nde7l6~4": {
+"ends": [
+[
+"Could you help me, please.",
+[
+1.6,
+1.0
+],
+"climbs"
+]
+],
+"ipa": "k ə dʒ uː h ɛ l p m i p l i z",
+"names": []
+},
+"itwasontheform.1mv01go+1~4": {
+"ends": [
+[
+"Yes.",
+[
+-2.7,
+-1.0
+],
+""
+],
+[
+"It was on the form.",
+[
+-1.9,
+-1.3
+],
+""
+]
+],
+"ipa": "j ɛ s ɪ t w ʌ z ɔ n ð ə f ɔːɹ m",
+"names": []
+},
+"cm0guyb.trial~4": {
+"ends": [
+[
+"I'm EATING!",
+[
+-3.3,
+-0.9
+],
+""
+]
+],
+"ipa": "ɐ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm1guyb.trial~4": {
+"ends": [
+[
+"What is it now?",
+[
+-5.8,
+-5.3
+],
+""
+],
+[
+"I'm EATING!",
+[
+-5.1,
+-2.1
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t n aʊ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm2guyb.trial~4": {
+"ends": [
+[
+"That's better.",
+[
+0.0,
+0.0
+],
+""
+],
+[
+"Now I can see what I'm eating.",
+[
+0.0,
+0.0
+],
+""
+]
+],
+"ipa": "ð æ t s b ɛ ɾ ɚ n aʊ aɪ k ə n s iː w ʌ ɾ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"emptyapartment.n6rpad~5": {
+"ends": [
+[
+"There's an apartment.",
+[
+-3.3,
+-1.3
+],
+""
+],
+[
+"On my floor.",
+[
+6.4,
+6.4
+],
+"climbs"
+],
+[
+"It's empty.",
+[
+-7.6,
+-7.1
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ ɪ z ɐ n ɐ p ɑːɹ t m ə n t h ɔ n m aɪ f l ɔːɹ h ɪ t s ɛ m p t i",
+"names": []
+},
+"emptyapartment.n6rpad+1~5": {
+"ends": [
+[
+"There's an apartment.",
+[
+-10.3,
+-9.4
+],
+""
+],
+[
+"On my floor.",
+[
+-7.1,
+-5.8
+],
+""
+],
+[
+"It's empty.",
+[
+-9.8,
+-5.1
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ ɪ z ə n ɐ p ɑːɹ t m ə n t ɔ n m aɪ f l ɔːɹ ɪ t s ɛ m p t i",
+"names": []
+},
+"couldyouhelp.1nde7l6~5": {
+"ends": [
+[
+"Could you help me, please.",
+[
+-0.7,
+-0.2
+],
+""
+]
+],
+"ipa": "k ə d dʒ uː h ɛ l p m i p l i z",
+"names": []
+},
+"itwasontheform.1mv01go+1~5": {
+"ends": [
+[
+"Yes.",
+[
+-3.0,
+-1.0
+],
+""
+],
+[
+"It was on the form.",
+[
+-0.9,
+-1.0
+],
+""
+]
+],
+"ipa": "j ɛ s ɪ t w ʌ z ɔ n ð ə f ɔːɹ m",
+"names": []
+},
+"cm0guyb.trial~5": {
+"ends": [
+[
+"I'm EATING!",
+[
+-5.1,
+-4.1
+],
+""
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm1guyb.trial~5": {
+"ends": [
+[
+"What is it now?",
+[
+-0.2,
+-0.4
+],
+""
+],
+[
+"I'm EATING!",
+[
+-4.1,
+-2.0
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t n aʊ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm2guyb.trial~5": {
+"ends": [
+[
+"That's better.",
+[
+-1.2,
+-0.8
+],
+""
+],
+[
+"Now I can see what I'm eating.",
+[
+-0.3,
+-2.3
+],
+""
+]
+],
+"ipa": "ð æ t s b ɛ ɾ ɚ n aʊ aɪ k ə n s iː w ʌ ɾ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"emptyapartment.n6rpad~6": {
+"ends": [
+[
+"There's an apartment.",
+[
+-5.1,
+-0.7
+],
+""
+],
+[
+"On my floor.",
+[
+-3.0,
+-2.4
+],
+""
+],
+[
+"It's empty.",
+[
+-3.6,
+-3.9
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ ɪ z ɐ n ɐ p ɑːɹ t m ə n t ɑː n m aɪ f l oʊ ɪ t s ɛ m p t i",
+"names": []
+},
+"emptyapartment.n6rpad+1~6": {
+"ends": [
+[
+"There's an apartment.",
+[
+-6.4,
+-4.3
+],
+""
+],
+[
+"On my floor.",
+[
+4.1,
+4.1
+],
+"climbs"
+],
+[
+"It's empty.",
+[
+-11.6,
+-5.9
+],
+""
+]
+],
+"ipa": "ð ɛ z ɐ n ɐ p ɑːɹ t m ə n t h ɔ n m aɪ f l ɔːɹ ɹ ɪ t s ɛ m p t i",
+"names": []
+},
+"couldyouhelp.1nde7l6~6": {
+"ends": [
+[
+"Could you help me, please.",
+[
+-0.1,
+0.1
+],
+""
+]
+],
+"ipa": "k ə d j uː h ɛ l p m i p l iː z",
+"names": []
+},
+"itwasontheform.1mv01go+1~6": {
+"ends": [
+[
+"Yes.",
+[
+-2.4,
+-1.4
+],
+""
+],
+[
+"It was on the form.",
+[
+-1.6,
+-1.8
+],
+""
+]
+],
+"ipa": "j ɛ s ɪ t w ʌ z ɔ n ð ə f ɔːɹ m",
+"names": []
+},
+"cm0guyb.trial~6": {
+"ends": [
+[
+"I'm EATING!",
+[
+-6.5,
+-2.9
+],
+""
+]
+],
+"ipa": "aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm1guyb.trial~6": {
+"ends": [
+[
+"What is it now?",
+[
+-4.0,
+-1.8
+],
+""
+],
+[
+"I'm EATING!",
+[
+-8.1,
+-4.5
+],
+""
+]
+],
+"ipa": "w ʌ ɾ ɪ z ɪ t n aʊ aɪ m iː ɾ ɪ ŋ",
+"names": []
+},
+"cm2guyb.trial~6": {
+"ends": [
+[
+"That's better.",
+[
+-0.1,
+0.0
+],
+""
+],
+[
+"Now I can see what I'm eating.",
+[
+0.0,
+-1.1
+],
+""
+]
+],
+"ipa": "ð æ t s b ɛ ɾ ɚ n aʊ aɪ k ə n s iː w ʌ ɾ aɪ m iː ɾ ɪ ŋ",
+"names": []
+}
+}

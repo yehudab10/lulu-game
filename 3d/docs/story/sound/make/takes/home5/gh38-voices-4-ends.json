@@ -1,0 +1,830 @@
+{
+"yoursfirst.1e2yx0p+2~1": {
+"ends": [
+[
+"Yours first, please.",
+[
+-2.9,
+-1.7
+],
+""
+],
+[
+"For comparison.",
+[
+-0.7,
+-1.3
+],
+""
+]
+],
+"ipa": "j ɔːɹ z f ɜː s t p l iː z f ɜː k ə m p æ ɹ ɪ s ə n",
+"names": []
+},
+"itsstraight.11eugpt~1": {
+"ends": [
+[
+"It's straight.",
+[
+0.5,
+0.5
+],
+"hangs"
+],
+[
+"I wouldn't have guessed.",
+[
+-2.8,
+-2.8
+],
+""
+]
+],
+"ipa": "ɪ t s t ɹ eɪ t aɪ w ʊ d ə n t ʌ v ɡ ɛ s t",
+"names": []
+},
+"isthatonpurpose.19fhuio+2~1": {
+"ends": [
+[
+"Is that on purpose?",
+[
+2.5,
+2.0
+],
+""
+],
+[
+"Leave it.",
+[
+-0.2,
+0.0
+],
+""
+]
+],
+"ipa": "ɪ z ð æ ɾ ɔ n p ɜː p ə s l iː v ɪ t",
+"names": []
+},
+"itwasontheform.1mv01go~1": {
+"ends": [
+[
+"Yes.",
+[
+-2.1,
+-0.7
+],
+""
+],
+[
+"It was on the form.",
+[
+-2.4,
+-2.9
+],
+""
+]
+],
+"ipa": "j ɛ s ɪ t w ʌ z ɑː n ð ə f ɔːɹ m",
+"names": []
+},
+"fourdegrees.i5xvu4+2~1": {
+"ends": [
+[
+"Four degrees.",
+[
+-0.8,
+-1.5
+],
+""
+],
+[
+"Leave it.",
+[
+-2.8,
+-1.4
+],
+""
+]
+],
+"ipa": "f oːɹ d ᵻ ɡ ɹ iː z l iː v ɪ t",
+"names": []
+},
+"lulu5.1caq7up~1": {
+"ends": [
+[
+"Lulu.",
+[
+-9.4,
+-5.6
+],
+""
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"thatsme.rd9u57+5~1": {
+"ends": [
+[
+"That's ME!",
+[
+-8.2,
+-7.1
+],
+""
+]
+],
+"ipa": "ð æ t m iː",
+"names": []
+},
+"yoursfirst.1e2yx0p+2~2": {
+"ends": [
+[
+"Yours first, please.",
+[
+-1.9,
+-1.1
+],
+""
+],
+[
+"For comparison.",
+[
+-1.2,
+-1.6
+],
+""
+]
+],
+"ipa": "j ɔːɹ z f ɜː s t p l iː z f ɔːɹ k ə m p æ ɹ ɪ s ə n",
+"names": []
+},
+"itsstraight.11eugpt~2": {
+"ends": [
+[
+"It's straight.",
+[
+-2.1,
+-0.5
+],
+""
+],
+[
+"I wouldn't have guessed.",
+[
+-0.8,
+-1.5
+],
+""
+]
+],
+"ipa": "ɪ t s t ɹ eɪ t aɪ w ʊ d ə n d ʌ v ɡ ɛ s t",
+"names": []
+},
+"isthatonpurpose.19fhuio+2~2": {
+"ends": [
+[
+"Is that on purpose?",
+[
+1.6,
+1.6
+],
+""
+],
+[
+"Leave it.",
+[
+-2.1,
+-0.4
+],
+""
+]
+],
+"ipa": "ɪ z ð æ ɾ ɔ n p ɜː p ə s l iː v ɪ t",
+"names": []
+},
+"itwasontheform.1mv01go~2": {
+"ends": [
+[
+"Yes.",
+[
+-2.7,
+-1.4
+],
+""
+],
+[
+"It was on the form.",
+[
+-1.7,
+-2.4
+],
+""
+]
+],
+"ipa": "j ɛ s ɪ t w ʌ z ɔ n ð ə f ɔːɹ m",
+"names": []
+},
+"fourdegrees.i5xvu4+2~2": {
+"ends": [
+[
+"Four degrees.",
+[
+-1.4,
+-1.5
+],
+""
+],
+[
+"Leave it.",
+[
+-2.5,
+-2.0
+],
+""
+]
+],
+"ipa": "f oːɹ d ᵻ ɡ ɹ iː z l iː v ɪ t",
+"names": []
+},
+"lulu5.1caq7up~2": {
+"ends": [
+[
+"Lulu.",
+[
+-2.8,
+-1.8
+],
+""
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"thatsme.rd9u57+5~2": {
+"ends": [
+[
+"That's ME!",
+[
+-1.1,
+-1.2
+],
+""
+]
+],
+"ipa": "d a t s m iː",
+"names": []
+},
+"yoursfirst.1e2yx0p+2~3": {
+"ends": [
+[
+"Yours first, please.",
+[
+-1.2,
+-1.2
+],
+""
+],
+[
+"For comparison.",
+[
+-0.7,
+-0.9
+],
+""
+]
+],
+"ipa": "j ɔːɹ z f ɜː s t p l iː z f ɜː k ə m p æ ɹ ɪ s ə n",
+"names": []
+},
+"itsstraight.11eugpt~3": {
+"ends": [
+[
+"It's straight.",
+[
+-1.4,
+-0.3
+],
+""
+],
+[
+"I wouldn't have guessed.",
+[
+-0.6,
+-1.3
+],
+""
+]
+],
+"ipa": "ɪ t s t ɹ eɪ t aɪ w ʊ d ə n t ʌ v ɡ ɛ s t",
+"names": []
+},
+"isthatonpurpose.19fhuio+2~3": {
+"ends": [
+[
+"Is that on purpose?",
+[
+3.4,
+4.4
+],
+""
+],
+[
+"Leave it.",
+[
+-2.5,
+-1.6
+],
+""
+]
+],
+"ipa": "ɪ z ð æ ɾ ɔ n p ɜː p ə s l iː v ɪ t",
+"names": []
+},
+"itwasontheform.1mv01go~3": {
+"ends": [
+[
+"Yes.",
+[
+-3.8,
+-2.0
+],
+""
+],
+[
+"It was on the form.",
+[
+-2.3,
+-1.8
+],
+""
+]
+],
+"ipa": "j ɛ s ɪ t w ʌ z ɔ n ð ə f ɔːɹ m",
+"names": []
+},
+"fourdegrees.i5xvu4+2~3": {
+"ends": [
+[
+"Four degrees.",
+[
+-0.7,
+-0.9
+],
+""
+],
+[
+"Leave it.",
+[
+-2.7,
+-0.9
+],
+""
+]
+],
+"ipa": "f oːɹ d ᵻ ɡ ɹ iː z l iː v ɪ t",
+"names": []
+},
+"lulu5.1caq7up~3": {
+"ends": [
+[
+"Lulu.",
+[
+1.8,
+1.8
+],
+"climbs"
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"thatsme.rd9u57+5~3": {
+"ends": [
+[
+"That's ME!",
+[
+0.3,
+0.1
+],
+""
+]
+],
+"ipa": "ð æ t s m iː",
+"names": []
+},
+"yoursfirst.1e2yx0p+2~4": {
+"ends": [
+[
+"Yours first, please.",
+[
+-0.9,
+-0.3
+],
+""
+],
+[
+"For comparison.",
+[
+-0.6,
+-0.9
+],
+""
+]
+],
+"ipa": "j ɔːɹ z f ɜː s t p l iː z f ɔːɹ k ə m p æ ɹ ɪ s ə n",
+"names": []
+},
+"itsstraight.11eugpt~4": {
+"ends": [
+[
+"It's straight.",
+[
+-0.4,
+0.1
+],
+""
+],
+[
+"I wouldn't have guessed.",
+[
+-2.2,
+-1.8
+],
+""
+]
+],
+"ipa": "ɪ t s t ɹ eɪ t aɪ w ʊ d ə n ʌ v ɡ ɛ s t",
+"names": []
+},
+"isthatonpurpose.19fhuio+2~4": {
+"ends": [
+[
+"Is that on purpose?",
+[
+-1.0,
+-1.8
+],
+""
+],
+[
+"Leave it.",
+[
+-1.6,
+-0.6
+],
+""
+]
+],
+"ipa": "ɪ z ð æ ɾ ɔ n p ɜː p ə s l iː v ɪ t",
+"names": []
+},
+"itwasontheform.1mv01go~4": {
+"ends": [
+[
+"Yes.",
+[
+-1.6,
+-0.5
+],
+""
+],
+[
+"It was on the form.",
+[
+-2.2,
+-2.7
+],
+""
+]
+],
+"ipa": "j ɛ s ɪ t w ʌ z ɔ n ð ə f ɔːɹ m",
+"names": []
+},
+"fourdegrees.i5xvu4+2~4": {
+"ends": [
+[
+"Four degrees.",
+[
+-1.1,
+-1.2
+],
+""
+],
+[
+"Leave it.",
+[
+-1.2,
+-0.1
+],
+""
+]
+],
+"ipa": "f oːɹ d ᵻ ɡ ɹ iː z l iː v ɪ t",
+"names": []
+},
+"lulu5.1caq7up~4": {
+"ends": [
+[
+"Lulu.",
+[
+1.1,
+1.0
+],
+"hangs"
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"thatsme.rd9u57+5~4": {
+"ends": [
+[
+"That's ME!",
+[
+-5.1,
+-4.8
+],
+""
+]
+],
+"ipa": "ð æ t s m i",
+"names": []
+},
+"yoursfirst.1e2yx0p+2~5": {
+"ends": [
+[
+"Yours first, please.",
+[
+-0.6,
+-0.2
+],
+""
+],
+[
+"For comparison.",
+[
+-0.2,
+-0.4
+],
+""
+]
+],
+"ipa": "j oʊ z f ɜː s t p l iː z f ɔːɹ k ə m p æ ɹ ɪ s ə n",
+"names": []
+},
+"itsstraight.11eugpt~5": {
+"ends": [
+[
+"It's straight.",
+[
+-1.4,
+-0.6
+],
+""
+],
+[
+"I wouldn't have guessed.",
+[
+-1.6,
+-1.5
+],
+""
+]
+],
+"ipa": "h ɪ t s t ɹ eɪ t aɪ w ʊ d ə n ʌ v ɡ ɛ s t",
+"names": []
+},
+"isthatonpurpose.19fhuio+2~5": {
+"ends": [
+[
+"Is that on purpose?",
+[
+2.2,
+2.3
+],
+""
+],
+[
+"Leave it.",
+[
+-4.1,
+-1.6
+],
+""
+]
+],
+"ipa": "ɪ z ð æ ɾ ɔ n p ɜː p ə s l iː v ɪ t",
+"names": []
+},
+"itwasontheform.1mv01go~5": {
+"ends": [
+[
+"Yes.",
+[
+-2.9,
+-1.6
+],
+""
+],
+[
+"It was on the form.",
+[
+-1.8,
+-2.0
+],
+""
+]
+],
+"ipa": "j ɛ s ɪ t w ʌ z ɔ n ð ə f ɔːɹ m",
+"names": []
+},
+"fourdegrees.i5xvu4+2~5": {
+"ends": [
+[
+"Four degrees.",
+[
+-1.7,
+-1.7
+],
+""
+],
+[
+"Leave it.",
+[
+-1.9,
+-1.5
+],
+""
+]
+],
+"ipa": "f oːɹ d ɪ ɡ ɹ iː z l iː v ɪ t",
+"names": []
+},
+"lulu5.1caq7up~5": {
+"ends": [
+[
+"Lulu.",
+[
+-9.0,
+-4.1
+],
+""
+]
+],
+"ipa": "l uː l uː h",
+"names": []
+},
+"thatsme.rd9u57+5~5": {
+"ends": [
+[
+"That's ME!",
+[
+-7.0,
+-6.3
+],
+""
+]
+],
+"ipa": "d a t s m iː",
+"names": []
+},
+"yoursfirst.1e2yx0p+2~6": {
+"ends": [
+[
+"Yours first, please.",
+[
+-2.5,
+-2.3
+],
+""
+],
+[
+"For comparison.",
+[
+-0.3,
+-1.0
+],
+""
+]
+],
+"ipa": "j ɔːɹ z f ɜː s t p l iː z f ɜː k ə m p æ ɹ ɪ s ə n",
+"names": []
+},
+"itsstraight.11eugpt~6": {
+"ends": [
+[
+"It's straight.",
+[
+-1.3,
+-0.2
+],
+""
+],
+[
+"I wouldn't have guessed.",
+[
+-1.2,
+-1.6
+],
+""
+]
+],
+"ipa": "ɪ t s t ɹ eɪ t aɪ w ʊ d ə n t ə v ɡ ɛ s t",
+"names": []
+},
+"isthatonpurpose.19fhuio+2~6": {
+"ends": [
+[
+"Is that on purpose?",
+[
+2.3,
+2.3
+],
+""
+],
+[
+"Leave it.",
+[
+-2.7,
+-1.3
+],
+""
+]
+],
+"ipa": "ɪ z ð æ ɾ ɔ n p ɜː p ə s l iː v ɪ t",
+"names": []
+},
+"itwasontheform.1mv01go~6": {
+"ends": [
+[
+"Yes.",
+[
+-3.6,
+-1.5
+],
+""
+],
+[
+"It was on the form.",
+[
+0.1,
+0.0
+],
+""
+]
+],
+"ipa": "j ɛ s ɪ t w ʌ z ɔ n ð ə f ɔːɹ m",
+"names": []
+},
+"fourdegrees.i5xvu4+2~6": {
+"ends": [
+[
+"Four degrees.",
+[
+-1.9,
+-2.0
+],
+""
+],
+[
+"Leave it.",
+[
+-2.1,
+-1.4
+],
+""
+]
+],
+"ipa": "f oːɹ d ᵻ ɡ ɹ iː z l iː v ɪ t",
+"names": []
+},
+"lulu5.1caq7up~6": {
+"ends": [
+[
+"Lulu.",
+[
+-8.1,
+-3.5
+],
+""
+]
+],
+"ipa": "l uː l ʉ",
+"names": []
+},
+"thatsme.rd9u57+5~6": {
+"ends": [
+[
+"That's ME!",
+[
+-4.0,
+-4.0
+],
+""
+]
+],
+"ipa": "ð æ t s m i",
+"names": []
+}
+}

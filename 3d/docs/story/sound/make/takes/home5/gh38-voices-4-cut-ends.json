@@ -1,0 +1,902 @@
+{
+"tuesdayfour.qios44+1~1": {
+"ends": [
+[
+"Tuesday at four.",
+[
+-1.6,
+-0.9
+],
+""
+],
+[
+"I'll look at it.",
+[
+-1.0,
+-1.1
+],
+""
+]
+],
+"ipa": "t uː z d eɪ æ t f ɔːɹ ɑː l ʊ k æ ɾ ɪ t",
+"names": []
+},
+"itsayscake.jk80t0+2~1": {
+"ends": [
+[
+"It says there is cake.",
+[
+-1.2,
+-1.7
+],
+""
+]
+],
+"ipa": "ɪ t s ɛ z ð ɛ ɹ ɪ z k eɪ k",
+"names": []
+},
+"fourdegrees.i5xvu4+1~1": {
+"ends": [
+[
+"Four degrees.",
+[
+-1.8,
+-2.0
+],
+""
+],
+[
+"Leave it.",
+[
+-2.3,
+-1.9
+],
+""
+]
+],
+"ipa": "f oːɹ d ᵻ ɡ ɹ iː i z l iː v ɪ t",
+"names": []
+},
+"theodora.14zrc40+2~1": {
+"ends": [
+[
+"It's Theodora.",
+[
+-1.0,
+-1.1
+],
+""
+]
+],
+"ipa": "ɪ t s θ ɪ ə d oʊ ɹ ɐ",
+"names": []
+},
+"itwasontheform.1mv01go+2~1": {
+"ends": [
+[
+"Yes.",
+[
+-2.3,
+-0.8
+],
+""
+],
+[
+"It was on the form.",
+[
+-1.6,
+-2.6
+],
+""
+]
+],
+"ipa": "j ɛ s ɪ t w ʌ z ɔ n ð ə f ɔːɹ m",
+"names": []
+},
+"theodora.14zrc40+1~1": {
+"ends": [
+[
+"It's Theodora.",
+[
+-0.9,
+-1.2
+],
+""
+]
+],
+"ipa": "ɪ t s θ iː ə d ɔːɹ ɹ ɐ",
+"names": []
+},
+"haveacar.eu5mkr+1~1": {
+"ends": [
+[
+"I have a car.",
+[
+-1.6,
+-1.6
+],
+""
+]
+],
+"ipa": "aɪ h ɛ v ɐ k ɑːɹ",
+"names": []
+},
+"lulu5.1caq7up+1~1": {
+"ends": [
+[
+"Lulu.",
+[
+8.1,
+7.5
+],
+"climbs"
+]
+],
+"ipa": "l ʉ l ʉ",
+"names": []
+},
+"lulu5.1caq7up+2~1": {
+"ends": [
+[
+"Lulu.",
+[
+-9.6,
+-7.5
+],
+""
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"tuesdayfour.qios44+1~2": {
+"ends": [
+[
+"Tuesday at four.",
+[
+-2.4,
+-1.5
+],
+""
+],
+[
+"I'll look at it.",
+[
+-1.2,
+-1.0
+],
+""
+]
+],
+"ipa": "t uː z d eɪ æ t f oːɹ ɐ l ʊ k æ ɾ ɪ t",
+"names": []
+},
+"itsayscake.jk80t0+2~2": {
+"ends": [
+[
+"It says there is cake.",
+[
+-0.3,
+-1.0
+],
+""
+]
+],
+"ipa": "ɪ t s ɛ z ð ɛ ɹ ɪ z k eɪ k",
+"names": []
+},
+"fourdegrees.i5xvu4+1~2": {
+"ends": [
+[
+"Four degrees.",
+[
+-1.0,
+-1.0
+],
+""
+],
+[
+"Leave it.",
+[
+-2.3,
+-1.5
+],
+""
+]
+],
+"ipa": "f oːɹ d ᵻ ɡ ɹ i z l iː v ɪ t",
+"names": []
+},
+"theodora.14zrc40+2~2": {
+"ends": [
+[
+"It's Theodora.",
+[
+-1.4,
+-1.8
+],
+""
+]
+],
+"ipa": "ɪ t s θ iː ə d ɔːɹ ɹ ɐ",
+"names": []
+},
+"itwasontheform.1mv01go+2~2": {
+"ends": [
+[
+"Yes.",
+[
+-2.4,
+-0.8
+],
+""
+],
+[
+"It was on the form.",
+[
+-0.8,
+-1.3
+],
+""
+]
+],
+"ipa": "j ɛ s ɪ t w ʌ z ɔ n ð ə f ɔːɹ m",
+"names": []
+},
+"theodora.14zrc40+1~2": {
+"ends": [
+[
+"It's Theodora.",
+[
+-0.3,
+-0.6
+],
+""
+]
+],
+"ipa": "ɪ t s θ iː ɐ d ɔːɹ ɹ ɐ",
+"names": []
+},
+"haveacar.eu5mkr+1~2": {
+"ends": [
+[
+"I have a car.",
+[
+-1.5,
+-0.9
+],
+""
+]
+],
+"ipa": "aɪ h æ v ɐ k ɑːɹ",
+"names": []
+},
+"lulu5.1caq7up+1~2": {
+"ends": [
+[
+"Lulu.",
+[
+2.4,
+2.4
+],
+"climbs"
+]
+],
+"ipa": "ʔ i m l uː l uː",
+"names": []
+},
+"lulu5.1caq7up+2~2": {
+"ends": [
+[
+"Lulu.",
+[
+2.0,
+-0.2
+],
+"climbs"
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"tuesdayfour.qios44+1~3": {
+"ends": [
+[
+"Tuesday at four.",
+[
+-1.3,
+-0.6
+],
+""
+],
+[
+"I'll look at it.",
+[
+-1.7,
+-1.4
+],
+""
+]
+],
+"ipa": "t uː z d eɪ æ t f ɔːɹ ɹ ɑː l ʊ k æ ɾ ɪ t",
+"names": []
+},
+"itsayscake.jk80t0+2~3": {
+"ends": [
+[
+"It says there is cake.",
+[
+-1.6,
+-1.8
+],
+""
+]
+],
+"ipa": "ɪ t s ɛ z ð ɛ ɹ ɪ z k eɪ k",
+"names": []
+},
+"fourdegrees.i5xvu4+1~3": {
+"ends": [
+[
+"Four degrees.",
+[
+-1.2,
+-1.2
+],
+""
+],
+[
+"Leave it.",
+[
+-2.3,
+-1.6
+],
+""
+]
+],
+"ipa": "f oːɹ d ᵻ ɡ ɹ iː z l iː v ɪ t",
+"names": []
+},
+"theodora.14zrc40+2~3": {
+"ends": [
+[
+"It's Theodora.",
+[
+-2.8,
+-2.4
+],
+""
+]
+],
+"ipa": "ɪ t s θ iː ɐ d ɔːɹ ɹ ɐ",
+"names": []
+},
+"itwasontheform.1mv01go+2~3": {
+"ends": [
+[
+"Yes.",
+[
+-1.8,
+-0.7
+],
+""
+],
+[
+"It was on the form.",
+[
+-1.5,
+-1.7
+],
+""
+]
+],
+"ipa": "j ɛ s ɪ t w ʌ z ɔ n ð ə f ɔːɹ m",
+"names": []
+},
+"theodora.14zrc40+1~3": {
+"ends": [
+[
+"It's Theodora.",
+[
+-4.9,
+-3.3
+],
+""
+]
+],
+"ipa": "ɪ t s ð ɪ ɐ d ɔːɹ ɹ ɐ",
+"names": []
+},
+"haveacar.eu5mkr+1~3": {
+"ends": [
+[
+"I have a car.",
+[
+-0.4,
+-0.5
+],
+""
+]
+],
+"ipa": "aɪ h ɛ v ɐ k ɑːɹ",
+"names": []
+},
+"lulu5.1caq7up+1~3": {
+"ends": [
+[
+"Lulu.",
+[
+3.9,
+3.5
+],
+"climbs"
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"lulu5.1caq7up+2~3": {
+"ends": [
+[
+"Lulu.",
+[
+-6.0,
+-4.1
+],
+""
+]
+],
+"ipa": "l uː l ʉ",
+"names": []
+},
+"tuesdayfour.qios44+1~4": {
+"ends": [
+[
+"Tuesday at four.",
+[
+-1.8,
+-1.9
+],
+""
+],
+[
+"I'll look at it.",
+[
+-0.8,
+-0.6
+],
+""
+]
+],
+"ipa": "t uː z d eɪ æ t f oʊ ɐ l ʊ k æ ɾ ɪ t",
+"names": []
+},
+"itsayscake.jk80t0+2~4": {
+"ends": [
+[
+"It says there is cake.",
+[
+-3.4,
+-2.9
+],
+""
+]
+],
+"ipa": "ɪ t s ɛ z ð ɛ ɹ ɪ z k eɪ k",
+"names": []
+},
+"fourdegrees.i5xvu4+1~4": {
+"ends": [
+[
+"Four degrees.",
+[
+-1.4,
+-1.4
+],
+""
+],
+[
+"Leave it.",
+[
+-2.3,
+-1.4
+],
+""
+]
+],
+"ipa": "f ɔːɹ d ᵻ ɡ ɹ iː z l iː v ɪ t",
+"names": []
+},
+"theodora.14zrc40+2~4": {
+"ends": [
+[
+"It's Theodora.",
+[
+-2.6,
+-3.0
+],
+""
+]
+],
+"ipa": "ɪ t s θ iː ɐ d ɔːɹ ɹ ɐ",
+"names": []
+},
+"itwasontheform.1mv01go+2~4": {
+"ends": [
+[
+"Yes.",
+[
+-3.2,
+-1.0
+],
+""
+],
+[
+"It was on the form.",
+[
+-1.1,
+-2.2
+],
+""
+]
+],
+"ipa": "j ɛ s ɪ t w ʌ z ɔ n ð ə f ɔːɹ m",
+"names": []
+},
+"theodora.14zrc40+1~4": {
+"ends": [
+[
+"It's Theodora.",
+[
+-1.3,
+-1.5
+],
+""
+]
+],
+"ipa": "ɪ s θ ɪ ə d ɔːɹ ɹ ɐ",
+"names": []
+},
+"haveacar.eu5mkr+1~4": {
+"ends": [
+[
+"I have a car.",
+[
+-1.0,
+-0.8
+],
+""
+]
+],
+"ipa": "aɪ h æ v ɐ k ɑːɹ",
+"names": []
+},
+"lulu5.1caq7up+1~4": {
+"ends": [
+[
+"Lulu.",
+[
+3.4,
+2.8
+],
+"climbs"
+]
+],
+"ipa": "l ʉ l aː",
+"names": []
+},
+"lulu5.1caq7up+2~4": {
+"ends": [
+[
+"Lulu.",
+[
+-12.2,
+-6.9
+],
+""
+]
+],
+"ipa": "v e l ʉ",
+"names": []
+},
+"tuesdayfour.qios44+1~5": {
+"ends": [
+[
+"Tuesday at four.",
+[
+-2.1,
+-1.0
+],
+""
+],
+[
+"I'll look at it.",
+[
+-0.6,
+-0.5
+],
+""
+]
+],
+"ipa": "t uː z d eɪ æ t f ɔːɹ ɑː l ʊ k æ ɾ ɪ t",
+"names": []
+},
+"itsayscake.jk80t0+2~5": {
+"ends": [
+[
+"It says there is cake.",
+[
+-1.2,
+-2.4
+],
+""
+]
+],
+"ipa": "ɪ t s ɛ z ð ɛ ɹ ɪ z k eɪ k",
+"names": []
+},
+"fourdegrees.i5xvu4+1~5": {
+"ends": [
+[
+"Four degrees.",
+[
+-1.0,
+-1.1
+],
+""
+],
+[
+"Leave it.",
+[
+-1.4,
+-1.1
+],
+""
+]
+],
+"ipa": "f ɔːɹ d ᵻ ɡ ɹ iː z l iː v ɪ t",
+"names": []
+},
+"theodora.14zrc40+2~5": {
+"ends": [
+[
+"It's Theodora.",
+[
+-4.2,
+-3.7
+],
+""
+]
+],
+"ipa": "ɪ t s ð ɪ ɐ d ɔːɹ ɹ ɐ",
+"names": []
+},
+"itwasontheform.1mv01go+2~5": {
+"ends": [
+[
+"Yes.",
+[
+-2.4,
+-0.8
+],
+""
+],
+[
+"It was on the form.",
+[
+-0.5,
+-1.0
+],
+""
+]
+],
+"ipa": "j ɛ s ɪ t w ʌ z ɔ n ð ə f ɔːɹ m",
+"names": []
+},
+"theodora.14zrc40+1~5": {
+"ends": [
+[
+"It's Theodora.",
+[
+-1.4,
+-1.6
+],
+""
+]
+],
+"ipa": "ɪ t s θ iː ɐ d ɔːɹ ɹ ɐ",
+"names": []
+},
+"haveacar.eu5mkr+1~5": {
+"ends": [
+[
+"I have a car.",
+[
+-1.3,
+-1.4
+],
+""
+]
+],
+"ipa": "aɪ h ɛ v ɐ k ɑːɹ",
+"names": []
+},
+"lulu5.1caq7up+1~5": {
+"ends": [
+[
+"Lulu.",
+[
+7.7,
+5.9
+],
+"climbs"
+]
+],
+"ipa": "l ʉ l i",
+"names": []
+},
+"lulu5.1caq7up+2~5": {
+"ends": [
+[
+"Lulu.",
+[
+-9.2,
+-2.9
+],
+""
+]
+],
+"ipa": "l uː l uː",
+"names": []
+},
+"tuesdayfour.qios44+1~6": {
+"ends": [
+[
+"Tuesday at four.",
+[
+-0.7,
+-0.2
+],
+""
+],
+[
+"I'll look at it.",
+[
+-0.5,
+-0.8
+],
+""
+]
+],
+"ipa": "t uː z d eɪ æ t f ɔːɹ ɐ l ʊ k æ ɾ ɪ t",
+"names": []
+},
+"itsayscake.jk80t0+2~6": {
+"ends": [
+[
+"It says there is cake.",
+[
+-1.4,
+-2.2
+],
+""
+]
+],
+"ipa": "ɪ t s ɛ z ð ɛ ɹ ɪ z k eɪ k",
+"names": []
+},
+"fourdegrees.i5xvu4+1~6": {
+"ends": [
+[
+"Four degrees.",
+[
+-1.8,
+-1.8
+],
+""
+],
+[
+"Leave it.",
+[
+-1.1,
+-0.6
+],
+""
+]
+],
+"ipa": "f ɔːɹ d ᵻ ɡ ɹ iː z l iː v ɪ t",
+"names": []
+},
+"theodora.14zrc40+2~6": {
+"ends": [
+[
+"It's Theodora.",
+[
+-1.5,
+-1.9
+],
+""
+]
+],
+"ipa": "ɪ t s θ ɪ ɐ d ɔːɹ ɹ ɐ",
+"names": []
+},
+"itwasontheform.1mv01go+2~6": {
+"ends": [
+[
+"Yes.",
+[
+-2.7,
+-1.7
+],
+""
+],
+[
+"It was on the form.",
+[
+-1.5,
+-1.8
+],
+""
+]
+],
+"ipa": "j ɛ s ɪ t w ʌ z ɔ n ð ə f ɔːɹ m",
+"names": []
+},
+"theodora.14zrc40+1~6": {
+"ends": [
+[
+"It's Theodora.",
+[
+-1.2,
+-1.3
+],
+""
+]
+],
+"ipa": "ɪ t s θ ɪ d ɔːɹ ɹ ɐ",
+"names": []
+},
+"haveacar.eu5mkr+1~6": {
+"ends": [
+[
+"I have a car.",
+[
+-0.5,
+-0.8
+],
+""
+]
+],
+"ipa": "aɪ h ɛ v ɐ k ɑːɹ",
+"names": []
+},
+"lulu5.1caq7up+1~6": {
+"ends": [
+[
+"Lulu.",
+[
+7.6,
+6.1
+],
+"climbs"
+]
+],
+"ipa": "l uː l i",
+"names": []
+},
+"lulu5.1caq7up+2~6": {
+"ends": [
+[
+"Lulu.",
+[
+1.0,
+0.8
+],
+"hangs"
+]
+],
+"ipa": "l uː ð uː",
+"names": []
+}
+}

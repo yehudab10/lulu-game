@@ -1,0 +1,878 @@
+{
+"lookatthat.1gdcjmg+2~1": {
+"ends": [
+[
+"The bench came back once.",
+[
+-3.9,
+-4.2
+],
+""
+],
+[
+"We said, look at that.",
+[
+-5.7,
+-5.1
+],
+""
+]
+],
+"ipa": "ð ə b ɛ n tʃ k eɪ m b æ k w ʌ n s w iː s ɛ d l ʊ k æ t ð æ t",
+"names": []
+},
+"onaspoon.fo7f74+1~1": {
+"ends": [
+[
+"On a spoon, love.",
+[
+-5.2,
+-4.7
+],
+""
+],
+[
+"You were dry.",
+[
+-5.1,
+-4.8
+],
+""
+],
+[
+"Do you like it there?",
+[
+1.9,
+2.4
+],
+""
+]
+],
+"ipa": "p s ɔ n ɐ s p uː n l ʌ v j uː w ɚ d ɹ aɪ d uː j uː l aɪ k ɪ t ð eɪ ɹ",
+"names": []
+},
+"onaspoon.fo7f74+3~1": {
+"ends": [
+[
+"On a spoon, love.",
+[
+-4.0,
+-4.0
+],
+""
+],
+[
+"You were dry.",
+[
+-5.7,
+-5.9
+],
+""
+],
+[
+"Do you like it there?",
+[
+1.1,
+-0.2
+],
+""
+]
+],
+"ipa": "ɔ n ɐ s p uː n l ʌ v j uː w ɚ d ɹ aɪ d uː j uː l aɪ k ɪ t ð eɪ ɹ",
+"names": []
+},
+"youliked.1h74awc+3~1": {
+"ends": [
+[
+"You LIKE the boiler!",
+[
+-3.1,
+-4.4
+],
+""
+]
+],
+"ipa": "j uː l aɪ k ð ə b oːɹ l ɚ j uː z t",
+"names": []
+},
+"havenotpicked.v1ileb+2~1": {
+"ends": [
+[
+"They haven't picked up yet.",
+[
+-8.6,
+-7.7
+],
+""
+]
+],
+"ipa": "ð eɪ h æ v ə n t p ɪ k t ʌ p j ɛ t",
+"names": []
+},
+"alwayslookingup.89cngw+1~1": {
+"ends": [
+[
+"She was always looking up.",
+[
+-2.0,
+-2.9
+],
+""
+],
+[
+"We thought, somebody should ask her in.",
+[
+-1.9,
+-2.1
+],
+""
+]
+],
+"ipa": "ʃ iː w ʌ z ɔː l w eɪ z l ʊ k ɪ ŋ ʌ p w iː θ ɑː t s ʌ m b ɔ d i ʃ ə d æ s k h ɚ ɹ ɪ n",
+"names": []
+},
+"bytheboiler.74h09f+2~1": {
+"ends": [
+[
+"Who put the boiler next to me?",
+[
+2.4,
+4.1
+],
+""
+]
+],
+"ipa": "h uː p ʊ t ð ə b oːɹ l ɚ n ɛ k s t ə m i",
+"names": []
+},
+"lookatthat.1gdcjmg+2~2": {
+"ends": [
+[
+"The bench came back once.",
+[
+-3.2,
+-4.6
+],
+""
+],
+[
+"We said, look at that.",
+[
+-7.0,
+-6.0
+],
+""
+]
+],
+"ipa": "ð ə b ɛ n ʃ k eɪ m b æ k w ʌ n s w iː s ɛ d l ʊ k æ ð æ t",
+"names": []
+},
+"onaspoon.fo7f74+1~2": {
+"ends": [
+[
+"On a spoon, love.",
+[
+-9.2,
+-6.4
+],
+""
+],
+[
+"You were dry.",
+[
+-9.5,
+-8.4
+],
+""
+],
+[
+"Do you like it there?",
+[
+2.2,
+2.2
+],
+""
+]
+],
+"ipa": "s ɔ n ɐ s p uː n l ʌ v j uː w ɜː d ɹ aɪ d uː j uː l aɪ k ɪ t ð ɛɹ ɹ",
+"names": []
+},
+"onaspoon.fo7f74+3~2": {
+"ends": [
+[
+"On a spoon, love.",
+[
+-5.3,
+-5.7
+],
+""
+],
+[
+"You were dry.",
+[
+-5.6,
+-5.4
+],
+""
+],
+[
+"Do you like it there?",
+[
+1.2,
+1.0
+],
+""
+]
+],
+"ipa": "ɔ n ɐ s p uː n l ʌ v j uː w ɚ d ɹ aɪ d uː j uː l aɪ k ɪ t ð ɛɹ ɹ",
+"names": []
+},
+"youliked.1h74awc+3~2": {
+"ends": [
+[
+"You LIKE the boiler!",
+[
+-4.2,
+-2.5
+],
+""
+]
+],
+"ipa": "j uː l aɪ k ð ə b oːɹ l ɚ",
+"names": []
+},
+"havenotpicked.v1ileb+2~2": {
+"ends": [
+[
+"They haven't picked up yet.",
+[
+-2.4,
+-6.0
+],
+""
+]
+],
+"ipa": "ð eɪ h æ v ə n t p ɪ k t ʌ p j ɛ t",
+"names": []
+},
+"alwayslookingup.89cngw+1~2": {
+"ends": [
+[
+"She was always looking up.",
+[
+2.5,
+1.3
+],
+"climbs"
+],
+[
+"We thought, somebody should ask her in.",
+[
+-3.3,
+-2.8
+],
+""
+]
+],
+"ipa": "ʃ iː w ʌ z ɔː l w eɪ z l ʊ k ɪ ŋ ʌ p w iː θ ɔ t s ʌ m b ʌ d i ʃ ə d æ s k h ɚ ɹ ɪ n",
+"names": []
+},
+"bytheboiler.74h09f+2~2": {
+"ends": [
+[
+"Who put the boiler next to me?",
+[
+-4.2,
+-11.4
+],
+""
+]
+],
+"ipa": "h uː p ʊ t ð ə b oɪ l ɚ n ɛ k s t ə m i",
+"names": []
+},
+"lookatthat.1gdcjmg+2~3": {
+"ends": [
+[
+"The bench came back once.",
+[
+-4.4,
+-5.6
+],
+""
+],
+[
+"We said, look at that.",
+[
+-8.9,
+-5.5
+],
+""
+]
+],
+"ipa": "ð ə b ɛ n tʃ k eɪ m b æ k w ʌ n s w iː s ɛ d l ʊ k æ t ð æ t",
+"names": []
+},
+"onaspoon.fo7f74+1~3": {
+"ends": [
+[
+"On a spoon, love.",
+[
+-1.9,
+-2.9
+],
+""
+],
+[
+"You were dry.",
+[
+-7.9,
+-6.8
+],
+""
+],
+[
+"Do you like it there?",
+[
+1.0,
+3.2
+],
+""
+]
+],
+"ipa": "ɔ n ɐ s p uː n l ʌ v j uː w ɜː d ɹ aɪ d uː j uː l aɪ k ɪ t ð ɛɹ ɹ",
+"names": []
+},
+"onaspoon.fo7f74+3~3": {
+"ends": [
+[
+"On a spoon, love.",
+[
+-5.0,
+-4.9
+],
+""
+],
+[
+"You were dry.",
+[
+-3.1,
+-3.0
+],
+""
+],
+[
+"Do you like it there?",
+[
+2.0,
+2.6
+],
+""
+]
+],
+"ipa": "s ɔ n ɐ s p uː n l ʌ v j uː w ɚ d ɹ aɪ d uː j uː l aɪ k ɪ t ð ɛɹ",
+"names": []
+},
+"youliked.1h74awc+3~3": {
+"ends": [
+[
+"You LIKE the boiler!",
+[
+0.1,
+-1.4
+],
+""
+]
+],
+"ipa": "j uː l aɪ k ð ə b oɪ l ɚ j uː z t",
+"names": []
+},
+"havenotpicked.v1ileb+2~3": {
+"ends": [
+[
+"They haven't picked up yet.",
+[
+-1.9,
+-1.4
+],
+""
+]
+],
+"ipa": "ð eɪ h æ v ə n t p ɪ k t ʌ p j ɛ t",
+"names": []
+},
+"alwayslookingup.89cngw+1~3": {
+"ends": [
+[
+"She was always looking up.",
+[
+-0.3,
+-0.8
+],
+""
+],
+[
+"We thought, somebody should ask her in.",
+[
+-1.9,
+-2.0
+],
+""
+]
+],
+"ipa": "ʃ iː w ʌ z ɔː l w eɪ z l ʊ k ɪ ŋ ʌ p w iː θ ɔ t s ʌ m b ʌ d i ʃ ə d æ s k ɚ ɹ ɪ n",
+"names": []
+},
+"bytheboiler.74h09f+2~3": {
+"ends": [
+[
+"Who put the boiler next to me?",
+[
+-4.8,
+-12.2
+],
+""
+]
+],
+"ipa": "h uː p ʊ t ð ə b oɪ l ɚ n ɛ k s t ə m i",
+"names": []
+},
+"lookatthat.1gdcjmg+2~4": {
+"ends": [
+[
+"The bench came back once.",
+[
+-2.2,
+-4.8
+],
+""
+],
+[
+"We said, look at that.",
+[
+-11.5,
+-5.3
+],
+""
+]
+],
+"ipa": "ð ə b ɛ n tʃ ʃ k eɪ m b æ k w ʌ n s w iː s ɛ d l ʊ k æ t ð æ t",
+"names": []
+},
+"onaspoon.fo7f74+1~4": {
+"ends": [
+[
+"On a spoon, love.",
+[
+-3.6,
+-3.7
+],
+""
+],
+[
+"You were dry.",
+[
+-5.4,
+-4.7
+],
+""
+],
+[
+"Do you like it there?",
+[
+1.8,
+2.1
+],
+""
+]
+],
+"ipa": "p s ɔ n ɐ s p uː n l ʌ v j uː w ɜː d ɹ aɪ d uː j uː l aɪ k ɪ t ð ɛ",
+"names": []
+},
+"onaspoon.fo7f74+3~4": {
+"ends": [
+[
+"On a spoon, love.",
+[
+-4.4,
+-4.4
+],
+""
+],
+[
+"You were dry.",
+[
+-4.2,
+-4.2
+],
+""
+],
+[
+"Do you like it there?",
+[
+1.7,
+3.8
+],
+""
+]
+],
+"ipa": "z ɔ n ɐ s p uː n l ʌ v j uː w ɜː d ɹ aɪ d uː j uː l aɪ k ɪ t ð ɛɹ",
+"names": []
+},
+"youliked.1h74awc+3~4": {
+"ends": [
+[
+"You LIKE the boiler!",
+[
+-2.6,
+-3.9
+],
+""
+]
+],
+"ipa": "j uː l aɪ k ð ə b oːɹ l ɚ j uː z",
+"names": []
+},
+"havenotpicked.v1ileb+2~4": {
+"ends": [
+[
+"They haven't picked up yet.",
+[
+-7.3,
+-8.0
+],
+""
+]
+],
+"ipa": "ð eɪ h æ v ə n t p ɪ k t ʌ p j ɛ t",
+"names": []
+},
+"alwayslookingup.89cngw+1~4": {
+"ends": [
+[
+"She was always looking up.",
+[
+0.1,
+-0.8
+],
+""
+],
+[
+"We thought, somebody should ask her in.",
+[
+-2.9,
+-4.3
+],
+""
+]
+],
+"ipa": "ʃ iː w ʌ z ɔː l w eɪ z l ʊ k ɪ ŋ ʌ p w iː θ ɔ t s ʌ m b ʌ d i ʃ ə d æ s k h ɚ ɹ ɪ n",
+"names": []
+},
+"bytheboiler.74h09f+2~4": {
+"ends": [
+[
+"Who put the boiler next to me?",
+[
+-3.4,
+-12.8
+],
+""
+]
+],
+"ipa": "h uː p ʊ t ð ə b oɪ l ɚ n ɛ k s t ə m i",
+"names": []
+},
+"lookatthat.1gdcjmg+2~5": {
+"ends": [
+[
+"The bench came back once.",
+[
+-2.7,
+-4.9
+],
+""
+],
+[
+"We said, look at that.",
+[
+-6.6,
+-4.1
+],
+""
+]
+],
+"ipa": "ð ə b ɛ n tʃ k eɪ m b æ k w ʌ n s w iː s ɛ d l ʊ k æ t ð æ t",
+"names": []
+},
+"onaspoon.fo7f74+1~5": {
+"ends": [
+[
+"On a spoon, love.",
+[
+-3.1,
+-3.4
+],
+""
+],
+[
+"You were dry.",
+[
+-6.0,
+-6.5
+],
+""
+],
+[
+"Do you like it there?",
+[
+2.6,
+3.4
+],
+""
+]
+],
+"ipa": "p s ɔ n ɐ s p uː n l ʌ v j uː w ɜː d ɹ aɪ d j uː l aɪ k ɪ t ð ɛɹ",
+"names": []
+},
+"onaspoon.fo7f74+3~5": {
+"ends": [
+[
+"On a spoon, love.",
+[
+-2.7,
+-5.6
+],
+""
+],
+[
+"You were dry.",
+[
+-5.7,
+-5.7
+],
+""
+],
+[
+"Do you like it there?",
+[
+0.5,
+2.0
+],
+""
+]
+],
+"ipa": "ɔ n ɐ s p uː n l ʌ v j uː w ɜː d ɹ aɪ d uː j uː l aɪ k ɪ t ð ɛɹ ɹ",
+"names": []
+},
+"youliked.1h74awc+3~5": {
+"ends": [
+[
+"You LIKE the boiler!",
+[
+-7.1,
+-6.8
+],
+""
+]
+],
+"ipa": "j uː l aɪ k ð ə b oːɹ l ɚ",
+"names": []
+},
+"havenotpicked.v1ileb+2~5": {
+"ends": [
+[
+"They haven't picked up yet.",
+[
+-0.7,
+-6.0
+],
+""
+]
+],
+"ipa": "ð eɪ h æ v ə n t p ɪ k t ʌ p j ɛ t",
+"names": []
+},
+"alwayslookingup.89cngw+1~5": {
+"ends": [
+[
+"She was always looking up.",
+[
+-1.0,
+-1.9
+],
+""
+],
+[
+"We thought, somebody should ask her in.",
+[
+-3.5,
+-3.3
+],
+""
+]
+],
+"ipa": "ʃ iː w ʌ z ɔː l w eɪ z l ʊ k ɪ ŋ ʌ p w iː θ ɑː t s ʌ m b ʌ d i ʃ ə d æ s k h ɚ ɹ ɪ n",
+"names": []
+},
+"bytheboiler.74h09f+2~5": {
+"ends": [
+[
+"Who put the boiler next to me?",
+[
+-6.5,
+-11.3
+],
+""
+]
+],
+"ipa": "h uː p ʊ t ð ə b oɪ l ɚ n ɛ k s t ə m i",
+"names": []
+},
+"lookatthat.1gdcjmg+2~6": {
+"ends": [
+[
+"The bench came back once.",
+[
+-4.5,
+-5.1
+],
+""
+],
+[
+"We said, look at that.",
+[
+-7.4,
+-6.2
+],
+""
+]
+],
+"ipa": "ð ə b ɛ n ʃ k eɪ m b æ k w ʌ n s w iː s ɛ d l ʊ k æ t ð æ t",
+"names": []
+},
+"onaspoon.fo7f74+1~6": {
+"ends": [
+[
+"On a spoon, love.",
+[
+-0.7,
+-2.7
+],
+""
+],
+[
+"You were dry.",
+[
+-5.0,
+-3.2
+],
+""
+],
+[
+"Do you like it there?",
+[
+1.5,
+2.8
+],
+""
+]
+],
+"ipa": "ɔ n ɐ s p uː n l ʌ v j uː w ɚ d ɹ aɪ d uː j uː l aɪ k ɪ t ð ɛ ɹ",
+"names": []
+},
+"onaspoon.fo7f74+3~6": {
+"ends": [
+[
+"On a spoon, love.",
+[
+-7.2,
+-5.8
+],
+""
+],
+[
+"You were dry.",
+[
+-5.8,
+-5.6
+],
+""
+],
+[
+"Do you like it there?",
+[
+1.0,
+1.4
+],
+""
+]
+],
+"ipa": "ɔ n ɐ s p uː n l ʌ v j uː w ɚ d ɹ aɪ d uː j uː l aɪ k ɪ t ð ɛ",
+"names": []
+},
+"youliked.1h74awc+3~6": {
+"ends": [
+[
+"You LIKE the boiler!",
+[
+2.1,
+-0.7
+],
+"climbs"
+]
+],
+"ipa": "j uː l aɪ k ð ə b oːɹ l ɚ j uː",
+"names": []
+},
+"havenotpicked.v1ileb+2~6": {
+"ends": [
+[
+"They haven't picked up yet.",
+[
+-2.1,
+-8.9
+],
+""
+]
+],
+"ipa": "ð eɪ h æ v ə n t p ɪ k t ʌ p j ɛ t",
+"names": []
+},
+"alwayslookingup.89cngw+1~6": {
+"ends": [
+[
+"She was always looking up.",
+[
+-0.2,
+-1.1
+],
+""
+],
+[
+"We thought, somebody should ask her in.",
+[
+-3.4,
+-3.6
+],
+""
+]
+],
+"ipa": "ʃ iː w ʌ z ɔː l w eɪ z l ʊ k ɪ ŋ ʌ p w iː θ ɔ t s ʌ m b ʌ d i ʃ ə d æ s k ɚ ɹ ɪ n",
+"names": []
+},
+"bytheboiler.74h09f+2~6": {
+"ends": [
+[
+"Who put the boiler next to me?",
+[
+-3.5,
+-5.0
+],
+""
+]
+],
+"ipa": "h uː p ʊ t ð ə b oɪ l ɚ n ɛ k s t ə m i",
+"names": []
+}
+}
