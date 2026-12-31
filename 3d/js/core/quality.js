@@ -115,8 +115,8 @@ function readHeld() {
 }
 let heldT = 0;
 function writeHeld() {
-    clearTimeout(heldT); const pr = A.play;
-    heldT = setTimeout(() => { if (ctx.TEST && !window.__heldTest) return; try { localStorage.setItem(HELD_KEY, JSON.stringify({ pr, sharp: A.sharp, shape: shape(), on: gfx.tier, tier: gfx.demoted, low: held && held.low, at: Date.now() })); } catch (e) { /* no room: it learns again */ } }, 1500);
+    clearTimeout(heldT); const pr = A.play, sharp = A.sharp;
+    heldT = setTimeout(() => { if (ctx.TEST && !window.__heldTest) return; try { localStorage.setItem(HELD_KEY, JSON.stringify({ pr, sharp, shape: shape(), on: gfx.tier, tier: gfx.demoted, low: held && held.low, at: Date.now() })); } catch (e) { /* no room: it learns again */ } }, 1500);
 }
 /** The first resolution of a session's play: what it held here the last time (0: nothing known, the level's own). */
 const startAt = tier => (held && held.pr && held.on === tier && held.shape === shape() ? Math.max(gfx.T.prMin, Math.min(gfx.prCap, held.pr)) : 0);

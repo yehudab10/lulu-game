@@ -15,6 +15,7 @@ import { ctx } from "../../core/ctx.js";
 import { canvasTex } from "../../world.js";
 import { L, hash01, strHash, rand, clamp, stats, soundsOn, coldNow, homeWorld, luluLine } from "./common.js";
 import { loop } from "./sounds.js";
+import { needs } from "../../core/ahead.js";
 import { P as PS, ensureSites, streetPt } from "./puddles.js";
 import { WS } from "./wind.js";
 
@@ -171,6 +172,7 @@ function ensureMesh() {
     ctx.scene.add(PU.mesh);
     return PU.mesh;
 }
+needs("play", ensureMesh);
 const coverTex = () => canvasTex(128, 128, (g, w, h) => {
     g.clearRect(0, 0, w, h);
     g.fillStyle = "#3b3a38"; g.beginPath(); g.arc(w / 2, h / 2, w / 2 - 1, 0, Math.PI * 2); g.fill();

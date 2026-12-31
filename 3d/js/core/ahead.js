@@ -7,6 +7,11 @@
 import * as THREE from "three";
 import { ctx, hook } from "./ctx.js";
 
+/** What a moment needs that no list can describe: a feature's own material. `make()` → a mesh with it (features/interiors/worldkit.js asks for its
+ *  shader while the title stands there). Into the scene with it, or not: as the feature likes; the material is the one it will use. */
+export const NEEDS = { play: [] };
+export function needs(moment, make) { NEEDS[moment].push(make); }
+
 const Q = typeof location !== "undefined" ? new URLSearchParams(location.search).get("ahead") : null;
 const BYTES = 1.5 * 1048576;
 export const AHEAD = { on: Q !== "0", roots: 0, shapes: 0, pictures: 0, mb: 0, frames: 0, worst: 0 };
