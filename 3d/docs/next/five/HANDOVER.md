@@ -4,22 +4,24 @@
 
 **Start here:** this page → `BRIEF.md` (season 1) → `../home/BRIEF.md` and `../home/the-four.md` (season 2) → "Where every piece stands" below. The agents of the old session can't be woken from another account; everything they made is on the branches named here.
 
-## STATE 2026-12-31, 11:30 UTC (read this first; what's further down is older)
+## STATE 2026-12-31, 13:15 UTC (read this first; what's further down is older)
 
-**STORY MODE IS OPEN TO EVERYBODY on lulu.boats since 07:15 UTC** (`SWITCH = true`, `OPEN` 8: season 1 whole, season 2 chapters 1 and 2). Main is ff1b999ef. Landed since the opening: front yards (88d2bcd4f), bad connections (c80aa7c67), season 2 chapter 2 (df645d2c3), slow hands at the dinner table (00a6361cd), "I'm stuck" and "Camera" hidden while the story holds the picture (b7ce93d87, `fivemin/held.js`). Not in the iPhone app. Two devices don't update by themselves until real accounts (roadmap 122). GitHub's pages answer 503 for a file now and then, also in the regular game.
+**STORY MODE IS OPEN TO EVERYBODY on lulu.boats since 07:15 UTC** (`SWITCH = true`, `OPEN` 9: season 1 whole, season 2 chapters 1 to 3). Main is ec1fa9eb7. Landed since the opening: front yards, bad connections, season 2 chapter 2, slow hands at the table, "I'm stuck" hidden while the story holds the picture, silence behind the pause menu and out of sight (4018f3430), chapter 3 (37c1d76dc), names shared between chapters (ec1fa9eb7). Not in the iPhone app. Two devices don't update by themselves until real accounts (roadmap 122).
+
+**LEARNED TODAY:** chapters loaded on the same page share ACT, COND, PLACES and SETS (`stage.js › extend`). ch8 and ch9 both had `hmout`; whoever came from chapter 2 never saw the drive of chapter 3, and no test noticed, because all of them open a chapter by itself. `fivenames` loads every open chapter on one page. After each landing play FROM THE CHAPTER BEFORE on the live site (`/home/user/w/scratch/goon4.cjs`), not only the new one by itself.
 
 **Landing next, in this order:**
-1. **Chapter 3**: `ci/home-three-land` (a3ffcb6af4303632c), the round with stubborn hands: 52947450738, 52949495170, 52951678237 all green on 81feb0d4d. Its repairs are read and agreed with. Then a neutral news note, `OPEN` 9, merge main in, squash, land.sh, livefiles.sh, play live from a finished chapter 2.
-2. **Chapter 4**: `ci/home-platz` aa061db9f, all ten scenes with voices, `OPEN` 10. The coordinator has played it through upright (12 minutes, no errors): good. Before it lands: the joystick stands in hmfour, hmcarspot, hmdouble where there's nothing to steer; a car fills the whole picture in hmdouble (aa0cfde9503343e27). Then ada20a006a8c4bdcd plays it with all hands. Lands when 5 is nearly there; 5 to 7 together, never 6 without 7.
+1. **Chapter 4**: `ci/home-platz` 7500b0473, all ten scenes with voices, `OPEN` 10. Played through by the coordinator, both things found are repaired. ada20a006a8c4bdcd is playing it with all hands and from chapter 3 into it (`ci/five-slow`); dde285227 of `ci/five-stuck` (the sound waits a second after a touch) comes along.
+2. **Chapter 5** as soon as it's joined, then 6 and 7 together (or at most a day apart; never 6 without 7).
 
 **Being built:**
-- **5.1 to 5.7** `ci/home-five` (a9a46d216cf57e032): THE MOVE BACK IN 5.7 IS THERE AND ACCEPTED. Next the seconds before it, the 2.5 s cut of the crooked couch for 5.9, then 5.3.
-- **5.8 to 5.11** `ci/home-full` (a7e69e75a726a2c48): 5.8 and 5.9 accepted (4fad070e9). Next 5.10, then 5.11, gray pictures first.
-- **Board and window** `ci/home-board` (af4431def5480d6f5): the board's look is final (2c7527334). Next Bubbe, Ima with the pot, the small man of the clock shop with a face.
-- **Chapter 6** `ci/home-turn` (a0511fc612d02016e): 6.3, the bow: the hand is accepted (3f6b9ef51). Next the bow in the window in four stages, then 6.2 and 6.4. 6.5 to 6.10 have nobody yet.
-- **Chapter 7** `ci/home-slide` (aa0cfde9503343e27, after chapter 4): the hill and the dinner accepted; then the bathroom, roofs, things rolling past, the second of silence. The rest of cold.md has nobody yet.
-- **Voices** (a22eae59b797f3a30): chapter 5, then the six sounds for 5.9.
-- **ada20a006a8c4bdcd**: `ci/five-slow` (measures of fivepart3 to 6), a faint sound that goes on behind the pause menu and in another tab, then chapter 4 with all hands.
+- **5.1 to 5.7** `ci/home-five` (a9a46d216cf57e032): 5.7 finished, move and all; the crooked couch for 5.9 as well. Now 5.3.
+- **5.8 to 5.11** `ci/home-full` (a7e69e75a726a2c48): 5.8 to 5.10 accepted (eb0164b3f). 5.11 being built, six notes given (the pot must be the same one everywhere). Then this helper joins chapter 5 (`ch11.js`).
+- **Board and window** `ci/home-board` (af4431def5480d6f5): finished (6c00eac4e). Now 6.6, 6.8, 6.10 on `ci/home-seven`, and the little brass bell for all of chapter 6.
+- **Chapter 6** `ci/home-turn` (a0511fc612d02016e): 6.3 accepted (1ebcf4286), two repairs; then 6.2 (the table opens in the middle), 6.4. `ci/home-line` (a3ffcb6af4303632c): 6.5 being built in full, then 6.7, 6.9, 6.1.
+- **Chapter 7** `ci/home-slide` f89092741 (aa0cfde9503343e27): slide, dinner, bathroom, silence accepted; next one runner (footrun.js), 7.4 in one piece, 7.3, 7.5. 7.1, 7.2, 7.6 to 7.9 have nobody yet.
+- **Voices** (a22eae59b797f3a30): chapter 5 done, chapter 6 being recorded, then chapter 7 as the page stands (no new speakers).
+- **ada20a006a8c4bdcd**: chapter 4 with all hands.
 
 **For everybody who builds something that's pressed:** `nobody-stuck.md` first.
 **Disk here:** about 9 GB free for everybody; remove finished worktrees (clean, pushed, nothing running) and old pictures. Never `voices`.
