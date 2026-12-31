@@ -5,7 +5,7 @@
 //   "round"  the light goes where she pushes it: over the sea, over Midwood, down to one small woman by a car
 //   "ground" and then she stands down there, too, and the light goes round by itself
 // Nobody can fail. A slip costs a second or two.
-import { works as onward } from "./lap.js";
+import { works as onward, given } from "./lap.js";
 import * as THREE from "three";
 import { ctx, registerState, setState } from "../../core/ctx.js";
 import { input, glyph, rumble, addTouchButton } from "../../input.js";
@@ -207,7 +207,7 @@ function seat() { T.hands = "wrestle"; T.fresh.position.set(0, 0.62, 0); T.fresh
 function wrestle(dt, Pr) {
     const s = T.st, B = BULB, g = T.fresh, x = input.moveX || 0, y = input.moveY || 0, much = v => clamp((v - B.from) / (0.36 - B.from), 0, 1), dx = input.lookDX || 0, dy = Math.abs(input.lookDY || 0), tap = !!(Pr.interact || Pr.confirm); s.t += dt; s.callT -= dt; s.sq -= dt;
     let lean = input.interactHeld ? 1 : much(Math.abs(y)), left = much(-x), right = much(x), flick = 0; const side = left > 0 ? -1 : right > 0 ? 1 : 0; if (side !== s.edge) { s.edge = side; if (side < 0) flick = B.flick; }
-    const busy = lean > 0 || side || tap || Math.abs(dx) + dy > 0.004; s.none = busy ? 0 : s.none + dt; const sure = s.t > B.sure && busy || s.none > B.alone; if (sure) { lean = 1; left = Math.max(left, right, tap ? 1 : 0.6); right = 0; if (tap) flick = 0.2; }
+    const busy = lean > 0 || side || tap || Math.abs(dx) + dy > 0.004; s.none = busy ? 0 : s.none + dt; const sure = s.t > B.sure && (busy || given()) || s.none > B.alone; if (sure) { lean = 1; left = Math.max(left, right, tap ? 1 : 0.6); right = 0; if (tap) flick = 0.2; }
     // (the hand button has no left. Pressing on a bulb that's down already is a try, too; and once she has been told, it means left)
     if (tap && s.depth >= 1 && !side && !sure) { if (s.told && s.t > s.told) flick = B.told; else s.tries += 0.5; } if (s.told && s.t > s.told && s.depth >= 1 && input.interactHeld && !tap) left = Math.max(left, B.hold);
     // down
