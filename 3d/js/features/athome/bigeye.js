@@ -42,7 +42,7 @@ export function bigEye({ low = false, hair = "#6b3a22" } = {}) {
     /** the edge of the upper lid at q, how far it's shut · of the lower one */
     const above = (q, k) => h * (1.03 * (1 - k) - 0.86 * k) * cv(q) + tilt(q), below = (q, k, s) => h * (-1.02 * (1 - s) + 0.10 * s) * cv(q) * (1 - 0.12 * k) + tilt(q);
     const draws = () => {
-        const N_ = now, open = cl(0.15 + 0.03 * sin(t * 0.9) - 0.13 * N_.wide + 0.24 * N_.squint, 0, 1), k = open + (1 - open) * shut, s = cl(0.10 + 0.16 * N_.kind + 0.36 * N_.squint - 0.08 * N_.wide + 0.10 * shut, 0, 0.8), dy = 0.05 * N_.wide;
+        const N_ = now, open = cl(0.15 + 0.03 * sin(t * 0.9) - 0.13 * N_.wide + 0.24 * N_.squint, 0, 1), k = open + (1 - open) * shut, s = cl(0.10 + 0.27 * N_.kind + 0.36 * N_.squint - 0.08 * N_.wide + 0.10 * shut, 0, 0.8), dy = 0.05 * N_.wide;
         eye.set((i, j) => { const a = ring(NA, i), p = 0.425 + 0.055 * N_.kind + 0.03 * sin(t * 1.3), r = j === 0 ? 0 : j <= 2 ? p * (j === 1 ? 1 : 1.02) : mix(p, 1, [0, 0, 0, 0.30, 0.58, 0.86, 0.96, 1.0][j]); return [lx * 0.24 + cos(a) * r * iris[0], ly * 0.20 + sin(a) * r * iris[1]]; }); spark.position.set(lx * 0.17 - 0.27, ly * 0.15 + 0.36, 0.045); small.position.x = 0.02 + 0.13 * seen[0]; small.position.y = -0.06 - 0.10 * seen[1];
         upper.set((i, j) => { const q = q_[i], e = above(q, k), f = h * 1.23 * cv(q) + tilt(q) - 0.10 * k * cv(q) + dy; return [q, j < 6 ? mix(e, f, lidUp[j]) + (j === 5 ? 0.02 : 0) : [1.75, 2.1, 2.6][j - 6], 0.10 + 0.05 * cv(q) * (j < 4 ? 1 : 0)]; });
         lower.set((i, j) => { const q = q_[i], e = below(q, k, s), f = -h * 1.30 * cv(q) + tilt(q); return [q, j < 4 ? mix(e, f, [0, 0.10, 0.45, 1][j]) : -[1.72, 2.0, 2.3, 2.6][j - 4]]; });
