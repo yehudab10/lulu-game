@@ -27,6 +27,8 @@ export class Corner {
     flick(dir = 0) { this.flicks++; this.on("tk", dir); this.later(() => this.hops(dir)); }
     /** the strip goes over like a card. Out there the row's on the other side half a second later, however fast one does it again */
     turn() { this.turns++; this.row.to = -this.row.to; const to = this.row.to; this.on("card", to); this.later(() => this.crosses(to)); }
+    /** somebody else is looking out now: it stands at x, all by itself, and whoever it belongs to is a bit further on (the picture was somewhere else: nobody's seen it going there) */
+    stands(x, man = -3.4) { const H = this.hyd, M = this.man; Object.assign(H, { x, y: 0, vy: 0, vx: 0, v: 0, on: true, z: PLACE.walk + 0.12, tilt: 0, legs: 0.55, h: 0, gone: false }); if (M.inside) return; M.x = x + man; if (M.st === "strolls") { M.goal = M.x; M.rest = 0; } else if (M.st !== "bowl" && M.st !== "brings") { M.st = "walk"; M.s = 0; } }
     comes() { if (this.car.st === "away" && !this.car.called) { this.car.called = true; this.enters(0.2); this.on("honk", 1); } }
 
     // ── the hydrant ──
@@ -89,13 +91,14 @@ export class Corner {
         if (C.st === "away") { if (!C.called) return; if (C.s >= 0) { C.x = -m.dir * (PLACE.out + 1); C.z = m.z; C.a = m.a; C.v = PACE.car; C.spun = 0; next("drive"); } }
         else if (C.st === "drive" || C.st === "sees") {
             // he drives: toward a point on the lane, a little ahead of him in the direction one drives there now
-            const ahead = (m.x - C.x) * m.dir, ok = Math.abs(wrap(C.a - m.a)); let want = PACE.car; if (C.st === "sees") { want = 0.5; look = toGap(); lean = 0.5; if (C.s > 0.28) next("drive"); }
+            // (as long as he's further out than the picture he comes in first, on the lane he's on, and briskly: whoever turns the strip again and again would otherwise send him round out there, where nobody sees it)
+            const out = Math.abs(C.x) > PLACE.slots[3] + 1.6, way = out ? -Math.sign(C.x) : m.dir, ahead = out ? 9 : (m.x - C.x) * m.dir, ok = Math.abs(wrap(C.a - (way > 0 ? 0 : PI))); let want = out ? PACE.car * 1.7 : PACE.car; if (C.st === "sees") { want = 0.5; look = toGap(); lean = 0.5; if (C.s > 0.28) next("drive"); }
             if (ahead > -0.15 || ok > 0.6) want = Math.min(want, Math.sqrt(2 * 4.2 * Math.max(0, ahead + 0.02)) + (ok > 0.5 ? PACE.turn : 0.25)); if (ok > 0.4) want = Math.min(want, PACE.turn); C.v += (want - C.v) * tau(dt, 7);
-            const cx = C.x + m.dir * 1.5, a = Math.atan2(m.z - C.z, cx - C.x); let d = wrap(a - C.a); if (Math.abs(d) > 1.2 && d < 0) d += 2 * PI;          // (always round the same way: that's the side where the row isn't, from whichever lane; and whoever turns the strip fast makes him waltz)
-            const r = C.v / PACE.round, turn = cl(d * 5, -r, r); C.a = wrap(C.a + turn * dt); C.turn += (turn - C.turn) * tau(dt, 8); C.spun += Math.abs(turn) * dt; if (Math.abs(turn) < 0.5) C.spun = Math.max(0, C.spun - dt * 1.2); C.x += Math.cos(C.a) * C.v * dt; C.z = cl(C.z + Math.sin(C.a) * C.v * dt, PLACE.road[0] - 0.25, PLACE.road[1] + 0.25); C.blink = m.dir; if (Math.abs(ahead) < 5) look = look || toGap() * 0.7;
+            const cx = C.x + way * 1.5, a = Math.atan2(PLACE.lane[way] - C.z, cx - C.x); let d = wrap(a - C.a); if (Math.abs(d) > 1.2 && d < 0) d += 2 * PI;          // (always round the same way: that's the side where the row isn't, from whichever lane; and whoever turns the strip fast makes him waltz)
+            const r = C.v / PACE.round, turn = cl(d * 5, -r, r); C.a = wrap(C.a + turn * dt); C.turn += (turn - C.turn) * tau(dt, 8); C.spun += Math.abs(turn) * dt; if (Math.abs(turn) < 0.5) C.spun = Math.max(0, C.spun - dt * 1.2); C.x += Math.cos(C.a) * C.v * dt; C.z = cl(C.z + Math.sin(C.a) * C.v * dt, PLACE.road[0] - 0.25, PLACE.road[1] + 0.25); C.blink = way; if (Math.abs(ahead) < 5) look = look || toGap() * 0.7;
             // (three times round without getting anywhere, and the world goes on turning a little longer than he does)
             if (C.spun > TURNS * 2 * PI && this.fast && this.fast.length > 3) { C.spun = 0; next("dizzy"); this.on("sigh"); }
-            else if (Math.abs(ahead) < 0.14 && ok < 0.22 && Math.abs(C.z - m.z) < 0.16) { C.v = 0; next("beside"); this.on("brake"); C.from = [C.x, C.z, C.a]; }
+            else if (!out && Math.abs(ahead) < 0.14 && ok < 0.22 && Math.abs(C.z - m.z) < 0.16) { C.v = 0; next("beside"); this.on("brake"); C.from = [C.x, C.z, C.a]; }
             else if (Math.abs(C.x) > PLACE.out + 1.5) { this.enters(1.5); }
         } else if (C.st === "beside") { const k = ease(C.s / 0.25), q = this.way(0); put([mix(C.from[0], q[0], k), mix(C.from[1], q[1], k), C.from[2] + wrap(q[2] - C.from[2]) * k]); look = toGap(); lean = 0.25; C.blink = m.dir; if (C.s > 0.55) { next("back"); C.u = 0; } }
         else if (C.st === "back") { C.u = Math.min(1, C.u + dt / (2.1 + 0.6 * (C.u > 0.7))); put(this.way(C.u)); look = wrap(PI - 0.4 * m.dir); lean = 0.45; C.blink = m.dir; if (Math.floor(C.u * 5) !== Math.floor((C.u - dt / 2.4) * 5)) this.on("tick"); if (C.u >= 1) { next("parked"); this.on("park"); C.blink = 0; C.tip = 0.03; } }
@@ -103,7 +106,7 @@ export class Corner {
         else if (C.st === "parked") { lean = C.s > 0.4 && C.s < 1.1 ? 0.6 : 0; look = C.s < 1.1 ? 0.6 * Math.sin(C.s * 5) : 0; if (C.s > 1.3) { C.slot = true; next("out"); Object.assign(H, { inside: false, x: GAP + 0.15, z: PLACE.lane[this.row.side] - 0.05 * this.row.side, h: 0, st: "glad", s: 0, side: this.row.side, s0: null }); this.on("out"); } }
         // the street beside him is empty. He looks one way, the other way, and then across
         else if (C.st === "stare") { C.v = 0; const u = C.s; lean = ease((u - 0.25) / 0.3); look = u < 0.35 ? toGap() * 0 : u < 0.75 ? -1.2 : u < 1.15 ? 1.2 : toGap(); arm = u > 1.15 ? 1 : 0; if (u > 1.0 && !C.said) { C.said = true; this.on("honk", 0); C.y = 0.10; } if (u > 1.55) { C.said = false; next("drive"); } }
-        else if (C.st === "dizzy") { C.v = 0; C.tip = 0.10 * Math.sin(C.s * 7) * cl(1 - C.s / 1.6); lean = 0.5; look = C.s * 6; if (C.s > 1.5) { next("left"); Object.assign(H, { inside: false, x: C.x, z: C.z + 0.85, h: 0, st: "keeps", s: 0 }); this.on("out"); } }
+        else if (C.st === "dizzy") { C.v = 0; C.tip = 0.10 * Math.sin(C.s * 7) * cl(1 - C.s / 1.6); lean = 0.5; look = C.s * 6; if (C.s > 1.5) { next("left"); Object.assign(H, { inside: false, x: C.x, z: C.z + 0.85, h: 0, st: "keeps", s: 0, got: false, took0: this.took }); this.on("out"); } }
         else if (C.st === "out") { const q = this.row.at(2), s = this.row.side; C.x = GAP; C.z = q.z; C.y = q.y; C.a = s > 0 ? (C.slotA ?? (C.slotA = 0)) : (C.slotA ?? (C.slotA = PI)); }
         H.lean += (lean - H.lean) * tau(dt, 12); H.look += wrap(look - H.look) * tau(dt, 13); H.arm += (arm - H.arm) * tau(dt, 14); if (C.st !== "out") C.slotA = undefined;
         if (!H.inside) this.afoot(dt);
@@ -120,9 +123,9 @@ export class Corner {
         } else if (H.st === "looks") { face(PI * 0.66); /* (at it, once, long) */ this.calm = H.s > 0.4; if (H.s > LONG.looks) { getsIn(); this.on("sigh"); C.slot = false; C.st = "leaves"; C.s = 0; this.jokes = (this.jokes || 0) + 1; } }
         else if (H.st === "keeps") {
             // in the gap, with his arms crossed: it's his. The gap goes; and he's left standing in the road, for quite a while (and nothing else moves then)
-            const q = R.at(2); if (!H.got) { if (go(GAP, q.z, 2.2) && R.k[2] >= 1) { H.got = true; H.s = 0; H.side = s; } } else { face(0); if (H.side !== s) { H.st = "left"; H.s = 0; H.k = 0; } else { this.calm = H.s > 0.5; if (H.s > LONG.keeps) H.st = "back"; } }
+            const q = R.at(2); if (this.took - H.took0 > 4 && R.k[2] >= 1) { H.st = "back"; /* (over his head and back again, and again: he gives in. For now) */ } else if (!H.got) { if (go(GAP, q.z, 2.2) && R.k[2] >= 1) { H.got = true; H.s = 0; H.side = s; } } else { face(0); if (H.side !== s) { H.st = "left"; H.s = 0; H.k = 0; } else { this.calm = H.s > 0.5; if (H.s > LONG.keeps) H.st = "back"; } }
         } else if (H.st === "left") { // (it's come back to him before he's understood that it was gone)
-            if (R.k[2] < 1) H.s = 0; else if (H.side === s) { H.st = "keeps"; H.s = 0; } else { this.calm = true; H.fall = ease((H.s - LONG.left * 0.5) / 0.5); /* (then his arms come down) */ if (H.s > LONG.left) { H.st = "back"; H.fall = 0; } }
+            if (R.k[2] < 1) H.s = 0; else if (this.took - H.took0 > 4) { H.st = "back"; H.fall = 0; } else if (H.side === s) { H.st = "keeps"; H.s = 0; } else { this.calm = true; H.fall = ease((H.s - LONG.left * 0.5) / 0.5); /* (then his arms come down) */ if (H.s > LONG.left) { H.st = "back"; H.fall = 0; } }
         } else if (H.st === "back") { H.got = false; H.y = 0; if (go(C.x, C.z + 0.85, 2.6)) { getsIn(); C.st = "drive"; C.s = 0; } }
         H.v = v; if (v) H.ph += v * dt * 3.4;
     }
@@ -130,7 +133,7 @@ export class Corner {
     sits(dt) {
         const C = this.car, H = this.him; if (C.st === "rides") { const q = this.row.at(2); C.x = GAP; C.z = q.z; C.y = q.y; H.look += (0 - H.look) * tau(dt, 8); H.lean += (0 - H.lean) * tau(dt, 8); if (q.k < 1) C.s = 0; else C.s += dt; H.arm += ((q.k < 1 ? 1 : 0) - H.arm) * tau(dt, 12); if (C.s > 5) { C.st = "parked"; C.s = 0; H.chased = 0; } }
         if (C.st === "leaves") { C.s += dt; const m = this.mark; C.u = Math.max(0, 1 - Math.max(0, C.s - 0.5) / 1.5); const q = this.way(C.u); C.x = q[0]; C.z = q[1]; C.a = q[2]; C.blink = -m.dir; if (C.u <= 0) { C.v = 1.5; C.st = "goes"; this.watches = false; } }
-        if (C.st === "goes") { const m = this.mark; C.v += (PACE.car - C.v) * tau(dt, 2); C.blink = 0; C.x += Math.cos(C.a) * C.v * dt; C.a += wrap((Math.cos(C.a) > 0 ? 0 : PI) - C.a) * tau(dt, 4); void m; if (Math.abs(C.x) > PLACE.out + 1.5) this.enters(4); }
+        if (C.st === "goes") { const m = this.mark; C.v += (PACE.car - C.v) * tau(dt, 2); C.blink = 0; C.x += Math.cos(C.a) * C.v * dt; C.a += wrap((Math.cos(C.a) > 0 ? 0 : PI) - C.a) * tau(dt, 4); void m; if (Math.abs(C.x) > PLACE.out + 1.5) this.enters(1.2); }
     }
     update(dt) {
         dt = Math.min(dt, 0.05); this.t += dt; const due = this.line.filter(l => l[0] <= this.t); if (due.length) { this.line = this.line.filter(l => l[0] > this.t); due.forEach(l => l[1]()); }
