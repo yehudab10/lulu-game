@@ -20,7 +20,7 @@ import { bigBow } from "./bigbow.js";
 import { bowFolk } from "./bowfolk.js";
 import "./turnlines.js";
 import { layout63, crowd, SHOTS63 } from "./bowroom.js";
-import { ears63 } from "./bowears.js";
+import { ears63, BELL } from "./bowears.js";
 import { spoon } from "../fivemin/guests.js";
 import { tone, noise } from "./sound.js";
 import * as talk from "../fivemin/talk.js";
@@ -50,7 +50,7 @@ export class Bow extends Scene {
     /** who's in the room, in this picture, and what of the street one sees in it */
     shows(n) { const u = this.u; u.scene(n); u.says(null); u.view.visible = n !== "laugh63"; if (n !== "tie63") u.gaze(n === "leave63" ? new V3(u.L.win, 1.2, 0.6) : new V3(u.L.win, 1.4, -5), 0); else u.gaze(new V3(0, TOP, 0.5), 0); }
     /** where one sees both who are talking, one above the other, as large as it goes: with her head out of the window, nearly */
-    near() { const Y = this.Y, a = Y.at(0, new V3()), b = Y.at(2, new V3()), W = isWide(), m = a.clone().add(b).multiplyScalar(0.5), eye = new V3(m.x - 0.30, 2.02, -0.60); m.y += W ? 0.20 : 0.10; const d = eye.distanceTo(m), high = Math.abs(a.y - b.y) + (W ? 0.86 : 1.30), fov = 2 * Math.atan(high / 2 / d) * 180 / Math.PI; const o = this.V.obj; o.updateWorldMatrix(true, false); o.localToWorld(eye); o.localToWorld(m); return [...eye.toArray(), ...m.toArray(), fov]; }
+    near() { const Y = this.Y, a = Y.at(0, new V3()), b = Y.at(2, new V3()), W = isWide(), m = a.clone().add(b).multiplyScalar(0.5), eye = new V3(m.x - 0.30, 2.02, -0.60); m.y += W ? 0.122 : 0.10; const d = eye.distanceTo(m), high = Math.abs(a.y - b.y) + (W ? 0.88 : 1.30), fov = 2 * Math.atan(high / 2 / d) * 180 / Math.PI; const o = this.V.obj; o.updateWorldMatrix(true, false); o.localToWorld(eye); o.localToWorld(m); return [...eye.toArray(), ...m.toArray(), fov]; }
     /** WHAT COMES AFTER: it goes by itself; whoever taps changes nothing. A new bow (this.run) ends the old one's evening */
     async after() {
         const run = this.run = (this.run || 0) + 1, on = () => this.run === run && !this.gone, T0 = this.t, till = s => this.when(() => !on() || this.t - T0 >= s); this.done = false; this.beat = "silence"; talk.hush(); this.Y.play(0).eyes(0); this.E.tied(); this.u.gaze(new V3(this.u.L.win, 1.5, -5), 0.5); crowd(this.u, "awed"); this.cut("win", 2.0); void till(0.5).then(() => { if (on()) { tone(74, 0.7, "sine", 0.22, 40); noise(0.3, 0.07, 260); this.W.sheds(16); } });
@@ -59,7 +59,7 @@ export class Bow extends Scene {
         // she laughs so hard that she has to hold on to the table; and in the middle of it all twenty, at once
         const D = this.D; this.beat = "laugh"; this.shows("laugh63"); crowd(this.u, "held"); this.cut("laugh"); this.E.snort(); D.hers = 1; await this.wait(AFTER.roar); if (!on()) return; this.beat = "roar"; crowd(this.u, "roar"); D.roar = 1; this.E.roars(); this.hop = 0; this.jolt = 0.6; await this.wait(AFTER.faces); if (!on()) return;
         // the window has heard them. And in the middle of it the bell; nobody turns round for it. What she's tied trembles, and half a second later the big one
-        this.shows("bell63"); crowd(this.u, "roar"); this.cut("bell"); await this.wait(AFTER.sways); if (!on()) return; this.W.sways(1).sheds(20); await this.wait(AFTER.bell); if (!on()) return; this.beat = "bell"; this.E.bell(); this.T.trembles(1); void this.wait(0.55).then(() => { if (on()) this.T.trembles(0.8); }); void this.wait(1.1).then(() => { D.roar = 0; }); await this.wait(AFTER.out); if (!on()) return;
+        this.shows("bell63"); crowd(this.u, "roar"); this.cut("bell"); await this.wait(AFTER.sways); if (!on()) return; this.W.sways(1).sheds(20); await this.wait(AFTER.bell); if (!on()) return; this.beat = "bell"; this.E.bell(); await this.wait(BELL.before); if (!on()) return; this.T.trembles(1); void this.wait(0.55).then(() => { if (on()) this.T.trembles(0.8); }); void this.wait(1.1).then(() => { D.roar = 0; }); await this.wait(AFTER.out); if (!on()) return;
         // the first ones go
         this.beat = "leave"; this.shows("leave63"); crowd(this.u, "content"); this.cut("leave"); this.E.plate(); await this.wait(0.7); if (!on()) return; this.u.says("mother"); await this.say("enoughforme"); this.u.says(null); if (!on()) return; this.E.nights(); { const [a, b] = this.u.L.leave63.out; this.u.goes("mother", [a, b], { v: 0.95 }).goes("tree1", [a, b], { v: 0.95, wait: 0.7 }).goes("tree2", [a, b], { v: 0.95, wait: 1.15 }); this.u.says(["tree1", "tree2"]); } await this.wait(AFTER.gone); if (!on()) return; this.u.says(null); this.beat = "end"; this.done = true;
     }

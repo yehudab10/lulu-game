@@ -7,7 +7,7 @@ import { parts, litBy } from "./bigbow.js";
 import { N } from "./ribbon.js";
 const V3 = THREE.Vector3, PI = Math.PI, Y1 = new V3(0, 1, 0), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = k => (k = cl(k), k * k * (3 - 2 * k)), W1 = "#ffffff";
 /** one meter of theirs in the view's own */
-const M = 0.192;
+const M = 0.205;
 /** when the first door opens, and the others: the one on the upside-down side is alone for a while */
 export const OUT = [1.0, 2.5, 2.8, 3.2];
 /** node of the house's front · which way it looks along the line · the inner side? · how far out on the edge, and its house (so that no car goes through it) · hair (and over 0.5 in trousers) · clothes · the front */
