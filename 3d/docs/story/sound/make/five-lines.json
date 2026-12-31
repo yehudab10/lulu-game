@@ -2258,6 +2258,42 @@
     "Not yet. [It is three fifty-eight.]",
     "[It is three fifty-eight.] Two more minutes."
    ]
+  },
+  "rightatyourdoor": {
+   "try": [
+    "It stops right at your door!",
+    "It stops right at your DOOR!",
+    "Lulu! [It stops right at your door!]"
+   ]
+  },
+  "closer": {
+   "try": [
+    "There. No, closer. I want the door.",
+    "There. No... closer. I want the door.",
+    "[There. No, closer. I want the door.] The door, Lulu."
+   ]
+  },
+  "thatsthursday": {
+   "as": "bride",
+   "try": [
+    "That's her! That's Thursday at four!",
+    "Look! [That's her! That's Thursday at four!]",
+    "That's her! That's THURSDAY at four!"
+   ]
+  },
+  "fish4": {
+   "try": [
+    "Now the fish.",
+    "Good. [Now the fish.]",
+    "[Now the fish.] It's over there."
+   ]
+  },
+  "idontneed": {
+   "try": [
+    "I don't need anything there. Go there anyway.",
+    "I don't need anything there... Go there anyway.",
+    "That one. [I don't need anything there. Go there anyway.]"
+   ]
   }
  }
 }

@@ -58,6 +58,8 @@ Object.assign(SAY, {
     haventeaten: ["peg", "You haven't eaten, love."], wasmyparty: ["lulu", "It was my party."], nobodyeats: ["peg", "Nobody eats at their own party. Sit. Make yourself at home."], takemine: ["gus", "Take mine. I ate yesterday."], onthevan: ["connie", "We saw you from the terrace! On the VAN!"], fineform: ["winston", "Very fine form."], yourturn2: ["winston", "It's your turn."], yourtrucks: ["lulu", "Those are YOUR trucks?"], minelove: ["peg", "Mine, love. It's on the side. There was a sign, so I get a list."], yoursisdown: ["peg", "Yours is downstairs. I took it off the list."], whosigns: ["lulu", "Who puts up the signs?"], nobodysees: ["neighbor", "Nobody gets to see her."],
     // 2.7
     thatsher: ["winston", "That's her."],
+    // 3.4
+    rightatyourdoor: ["ima", "It stops right at your DOOR!"], closer: ["ima", "There. No, closer. I want the DOOR."], thatsthursday: ["sidewalk", "That's her! That's THURSDAY AT FOUR!"], fish4: ["ima", "Now the fish."], idontneed: ["ima", "I don't need anything there. Go there anyway."],
 });
-Object.assign(WHO, { driver: ["DRIVER", "#d9b48a"] });
+Object.assign(WHO, { driver: ["DRIVER", "#d9b48a"], sidewalk: ["SIDEWALK", "#d9c9b0"] });
 export { SAY, WHO };
