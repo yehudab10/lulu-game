@@ -1116,6 +1116,8 @@ body.title-mode #screenCard.home-card { background: transparent; box-shadow: non
 #screenCard.home-card .tile.grp .t-tx, #screenCard.home-card .home-tiles .tile .t-tx { align-items: center; }
 #screenCard.home-card .tile.grp .t-l, #screenCard.home-card .home-tiles .tile .t-l { font-size: 15px; }
 #screenCard.home-card .tile.grp .t-s { display: none; }
+/* (keys or a controller: which one is it on? The title's own shadows had taken the ring away) */
+#screenCard.home-card .tile.grp.focus, #screenCard.home-card .home-tiles .tile.focus { box-shadow: var(--ring), 0 14px 28px rgba(20, 8, 30, .38); }
 /* (one tile alone under ▶ PLAY, Story Mode: a picture beside its name, not a small word on a wide white plank) */
 #screenCard.home-card .home-tiles[data-n="1"] .tile { flex-direction: row; gap: 10px; }
 #screenCard.home-card .home-tiles[data-n="1"] .tile .t-tx { flex: 0 1 auto; }

@@ -42,7 +42,8 @@ module.exports = {
       return { hero: ids("#screenCard .tile.hero"), tiles: ids("#screenCard .home-tiles .tile"), groups: ids("#screenCard .home-groups .tile"),
                chip: !!document.getElementById("shabbosChip"), text: document.querySelector("#screenCard .home").textContent }; })()`);
     t.check("title: ONE big ▶ PLAY hero", home.hero.length === 1 && home.hero[0] === "play" && /PLAY/.test(home.text), home.hero.join(","));
-    t.check("title: one small tile, 🌙 Story Mode (the owner's one exception) — 👯 Friends lives in the game now, 👧 Dina's is hidden for now", home.tiles.join() === "storymode", home.tiles.join(","));
+    const STORY = (await t.page.evaluate(async () => (await import("/3d/js/features/fivemin/switch.js")).SWITCH)) ? "storymode" : "";      // (Story Mode's tile is there when its switch is on)
+    t.check("title: one small tile, 🌙 Story Mode (the owner's one exception) — 👯 Friends lives in the game now, 👧 Dina's is hidden for now", home.tiles.join() === STORY, home.tiles.join(","));
     t.check("title: no 'More to play' overflow", !home.groups.includes("tg_play") && !/More to play/.test(home.text), home.groups.join(","));
     const labels = (await t.titleItems()).join(" | ");
     t.check("title: no Story Trip / Cruise / Parking Challenge items", !/Story Trip|Cruise|Parking Challenge/.test(labels), labels);
@@ -208,7 +209,7 @@ module.exports = {
     await g(`(ctx.shabbos.debug.date("2026-11-20T15:00"), ctx.applySettings(), L3.setState("title"), true)`);
     await t.frames(4);
     t.check("Friday: PLAY's subtitle says Erev Shabbos", await t.L(`/Erev Shabbos/.test(document.getElementById("play").textContent)`));
-    t.check("…and there's still no chip / extra tile", await t.L(`!document.getElementById("shabbosChip") && [...document.querySelectorAll("#screenCard .home-tiles .tile")].map(b => b.id).join() === "storymode"`));
+    t.check("…and there's still no chip / extra tile", await t.L(`!document.getElementById("shabbosChip") && [...document.querySelectorAll("#screenCard .home-tiles .tile")].map(b => b.id).join() === "${STORY}"`));
     await t.click(/PLAY/);
     await t.until(`__lulu3d.state === "footRun"`, "friday home", 4000);
     await t.frames(30);
