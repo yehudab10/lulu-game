@@ -21,7 +21,7 @@ export const open = o => hers({ ...o, make: Napkin });
 export class Napkin extends Stays {
     constructor(o) { super({ ...o, hour: 1 }); }
     sets() {
-        const D = this.L.def.poses, own = this.R.own; for (const [n, p] of Object.entries({ lap: LAP, nup: UP, holds: HOLDS })) { D[n] = { ...D.sit, ...p }; D[n + "Legs"] = { ...D.sit, ...p, ...OUT }; } this.A = new Across().shut(true, true); this.sits(); this.L.pose("lap" + this.pose_, 0);
+        const D = this.L.def.poses, own = this.R.own; for (const [n, p] of Object.entries({ lap: LAP, nup: UP, napholds: HOLDS })) { D[n] = { ...D.sit, ...p }; D[n + "Legs"] = { ...D.sit, ...p, ...OUT }; } this.A = new Across().shut(true, true); this.sits(); this.L.pose("lap" + this.pose_, 0);
         const s = this.sat_, me = this.life.p, a = s ? s.ry + (this.life.U.face || 0) : 0, at = (u, v) => [me.x + u * Math.cos(a) + v * Math.sin(a), me.z - u * Math.sin(a) + v * Math.cos(a)], w = innerWidth >= innerHeight, F = this.F = fountain(own), B = basket(own), long = s && s.kind === "couch" ? s.box.max.x : 0, q = this.lamp_ && this.lamp_.p.x < me.x ? 1 : -1;          /* (the fountain on the side where the lamp isn't) */
         this.place(F.obj, [at(q * (w ? 1.05 : 0.80), 0.72), at(-q * (w ? 1.05 : 0.80), 0.72)], 0.34); if (long > 0.86) { const [x, z] = at(-q * Math.min(0.62, long - 0.34), 0.04); B.position.set(x, (s.piece && s.piece.seat || 0.44) + 0.012, z); B.rotation.y = a + q * 0.3; this.set.add(B); } else this.place(B, [at(-q * 0.8, 0.45), at(q * 0.8, 0.6)], 0.29);
         this.middle(); this.blooms(w ? 7 : 5); this.potsOn(3); this.cap = cap(own); this.cloth = cloth(own); this.set.add(this.cap); this.set.add(this.cloth); this.worn = 1; this.ear = X.mouth();
@@ -29,7 +29,7 @@ export class Napkin extends Stays {
     script() {
         return async () => {
             const L = this.L, P = this.pose_; await this.wait(T.sits); this.looks(this.A); await this.wait(T.shop); this.looks(null); await this.wait(T.back);
-            this.soft_("coat-sleeve", 0.35); L.pose("nup" + P, T.off * 0.42); await this.wait(T.off * 0.46); this.worn = 0; this.soft_("sleeve", 0.4); L.pose("holds" + P, T.off * 0.5); await this.wait(T.off * 0.54); this.worn = 2; L.look(this.cloth); await this.wait(T.looks);
+            this.soft_("coat-sleeve", 0.35); L.pose("nup" + P, T.off * 0.42); await this.wait(T.off * 0.46); this.worn = 0; this.soft_("sleeve", 0.4); L.pose("napholds" + P, T.off * 0.5); await this.wait(T.off * 0.54); this.worn = 2; L.look(this.cloth); await this.wait(T.looks);
             L.look(null); this.worn = 0; L.pose("nup" + P, T.on * 0.5); this.soft_("sleeve", 0.35); await this.wait(T.on * 0.56); this.worn = 1; this.press = 0.35; L.pose("lap" + P, T.on * 0.5); await this.wait(T.still + T.on * 0.44); this.below(1.0); await this.wait(T.after); this.ends();
         };
     }

@@ -77,14 +77,15 @@ export const SCENES = {
         open: async o => { let done; const after = new Promise(r => { done = r; }), s = await (await import("./hook.js")).open({ ...await flat(), next: got => settles(got, { then: done, ...o.room }), ...o }); s.chRoom = after; return s; } },
     rooms: { need: () => Promise.all([import("./settle.js"), still()]), open: hers },
     /* chapter 2 (fivemin/ch8.js) */ evening: { ears: "homeglass", need: () => Promise.all([import("./evening.js"), import("../fivemin/guests.js").then(M => M.needGuests()), ensureModels(NEED), F.luluReady()]), open: async o => (await import("./evening.js")).open(o) },
+    newbutton: walks(() => import("./newbutton.js"), null, "homebutton"),
     // (chapter 3, scene by scene: nothing leads to it yet)
     lunch: walks(() => import("./lunch.js")), board: walks(() => import("./switchboard.js")), cards: walks(() => import("./cards.js")), thursday: walks(() => import("./thursday.js")),
     mail: room(() => import("./mail.js")), napkin: room(() => import("./napkin.js")),
     sign: walks(() => import("./sign.js"), () => Promise.all([PP.ready("lulu", "signman"), ensureModels(["lulu"])])),
 };
 /** The numbers key.md gives them: what's said in each (voices.js). The elevator is in 1.3, the hook's second half is 1.8, the wall and the evening have nobody's first line in them */
-const NR = { lamp: "1.1", paper: "1.2", lobby: "1.3", empty: "1.4", couch: "1.5", cupboard: "1.6", hook: "1.7", rooms: "1.10", sign: "1.12", lunch: "3.1", board: "3.2", eight: "3.3", cards: "3.3", mail: "3.5", napkin: "3.7", thursday: "3.8", evening: "2.1" };
-/** As they come */
+const NR = { lamp: "1.1", paper: "1.2", lobby: "1.3", empty: "1.4", couch: "1.5", cupboard: "1.6", hook: "1.7", rooms: "1.10", sign: "1.12", lunch: "3.1", board: "3.2", eight: "3.3", cards: "3.3", mail: "3.5", napkin: "3.7", thursday: "3.8", evening: "2.1", newbutton: "2.6" };
+** As they come */
 export const ORDER = ["lamp", "paper", "lobby", "empty", "couch", "cupboard", "hook", "rooms", "sign"];
 /** Chapter 2 */
 export const ORDER2 = ["evening"];
