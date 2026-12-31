@@ -12,13 +12,13 @@ import { input, rumble } from "../../input.js";
 import { hammering, given } from "../fivemin/lap.js";
 import { Bag } from "../fivemin/guests.js";
 import { CAST_, hand } from "../fivemin/upstairs.js";
-import { fullroom, needFullroom, stood, TOP, WIN, SILL, BACK } from "./fullroom.js";
+import { needFullroom, stood, TOP, WIN, SILL, BACK } from "./fullroom.js";
 import { Seven, need as need6 } from "./seven.js";
 import { roofing } from "./rooftops.js";
 import { tableLeaf } from "./leaf.js";
 import { leafTrees } from "./leaftrees.js";
 import { longStreet } from "./longstreet.js";
-import { glue } from "./glue.js";
+import { glue, glueAll } from "./glue.js";
 import { ears68 } from "./leafears.js";
 import { MOVES } from "./seascene.js";
 import { WOOD, SEAMS } from "./boardplan.js";
@@ -38,15 +38,22 @@ export const PACE = 1.60, DOT = { stops: 9.4, arm: 9.9, number: 11.2, nods: 12.3
 export class MoreLeaf extends Seven {
     constructor(o) {
         super(o); const C = this.C, w = this.wide; C.p = C.raw = this.out = 1; C.turns = 2; C.tied = true; this.past.length = 0; this.since = 0; Object.assign(this.SHOTS, LENS68);
-        this.Lf = tableLeaf(this.u, this.B, { cut: "z", w: W68 }); this.F_ = leafTrees(this.Lf, { low: this.low }); this.St = longStreet(this.V, { wide: w, low: this.low }); this.St.comes(); this.E8 = ears68(); this.said_ = []; this.things8(); this.glues(); this.birds = this.V.obj.getObjectByName("Pigeons");
+        this.Lf = tableLeaf(this.u, this.B, { cut: "z", w: W68 }); this.F_ = leafTrees(this.Lf, { low: this.low }); this.St = longStreet(this.V, { wide: w, low: this.low }); this.St.comes(); this.E8 = ears68(); this.said_ = []; this.things8(); this.glues(); this.birds = this.V.obj.getObjectByName("Pigeons"); this.bubbe = this.V.obj.getObjectByName("Bubbe");
         const p = this.V.obj.localToWorld(this.St.opens(1).at("dot", new V3())), mid = this.St.obj, e = this.V.obj.localToWorld(new V3(mid.position.x + (w ? 0.10 : 0.22), 1.42, w ? 0.25 : 0.05)); this.St.opens(0); this.SHOTS.win = { up: [e.x, e.y, e.z, e.x - 0.05, e.y - 0.20, e.z - 10, 46], wide: [e.x + 0.30, e.y, e.z, e.x + 0.18, e.y - 0.15, e.z - 10, 34] }; this.SHOTS.dot = { up: [e.x, e.y, e.z, p.x + 0.26, p.y + 0.42, p.z, 14], wide: [e.x - 0.40, e.y, e.z, p.x + 0.20, p.y + 0.30, p.z, 9.5] };
         const q = this.B.obj.localToWorld(this.B.at("pot", new V3())); this.potAt = q; this.SHOTS.pot = { up: [q.x + 0.21, q.y + 0.36, q.z + 0.90, q.x + 0.030, q.y + 0.020, q.z, 24], wide: [q.x + 0.30, q.y + 0.30, q.z + 0.95, q.x + 0.045, q.y + 0.035, q.z, 17.5] };
         this.k = { pull: 0, leaf: 0 }; this.goal = this.rests = 0; this.move = null; this.own8 = this.hold = this.let_ = false; this.beat = "bell"; this.belled = 3.2; this.at8 = new V3(0.5, TOP + 0.3, 1.9); this.cut("table"); this.light(0); this.go(() => this.plays());
     }
-    room_(wide) { return fullroom({ wide, people: false, apart: true }); }
     *makes(o) { const g = roofing(this.V, o); this.r0 = g.next().value; }
+    /** THE BOW COMES UNDONE, AND NOBODY MEANT IT TO: the seam runs right under it. As the front half comes toward her the loops slip out, and it lies down in its avenue again; half a second later the big one outside does the same (it reads the table's own line). Once the big one lies there it is simply the street under the water, and is not drawn any more */
+    unties(dt) {
+        const X = this.X, T = X.tie; if (!T) return; const p = this.k.pull; X.small.obj.position.z = this.Lf.gap; if (p > 0.10 && this.slips == null) { this.slips = 0; T.C = T.M = T.T = 0; T.tied = false; this.said_.push("undone"); } if (this.slips == null) return; this.slips += dt; const a = this.slips; T.C = T.M = T.T = T.U = 0; T.idle = 0; T.t = Math.min(T.t, 0.6 * (1 - ease(a / 0.5))); T.m = Math.min(T.m, 1 - ease((a - 0.15) / 0.75)); T.c = Math.min(T.c, 1 - ease((a - 0.55) / 0.75)); T.u = 1 - ease((a - 1.0) / 1.0);
+        const big = a < 3.3; X.bow.obj.visible = X.bow.shade.visible = big;
+    }
     /** what never moves here is drawn in one go: the board behind the seam, its half before it, the room, the leaf */
-    glues() { const at = (o, ...n) => n.map(k => { let r = null; o.traverse(m => { if (!r && m.isMesh && m.name === k) r = m; }); return r; }), B = this.B.obj, H = B.getObjectByName("TableHalf"); this.glued = [glue(B, at(B, "Glued", "stop", "Row", "lamp", "pot", "Step", "HouseDummy", "CutStays")), glue(H, at(H, "GluedHalf", "stopHalf", "TableGrayHalf", "CutGoes")), glue(this.u.obj, at(this.u.obj, "RoomGray", "KitchenDoor", "Laid")), glue(this.Lf.leaf, at(this.Lf.leaf, "LeafWood", "LeafGreen"))]; const S = at(B, "shop", "Awning"); if (S[0]) this.glued.push(glue(S[0].parent, S)); }
+    glues() {
+        const F = this.Lf, B = this.B.obj, S = this.room.scene, V = this.V.obj, was = F.leaf.visible, at = (o, ...n) => n.map(k => o.getObjectByName(k)).filter(Boolean); F.leaf.visible = true;
+        this.glued = [...glueAll(B, [B], [F.half, F.leaf, "Runners", "Oilcloth", "OilclothHalf", "Row"]), ...glueAll(F.half, [F.half], ["OilclothHalf"]), ...glueAll(F.leaf, [F.leaf]), glue(S, [...at(this.u.obj, "RoomGray", "KitchenDoor", "Laid", "TableGray"), ...at(this.fan, "Fan")]), ...(this.X.tie ? glueAll(this.X.small.knot, [this.X.small.knot]) : []), ...glueAll(V, at(V, "StopBody", "Bench", "ClockShop"))]; F.leaf.visible = was;
+    }
     /** Peg at the sink, the fan on the sill, the plate with her cake, her feet */
     things8() {
         const S = this.room.scene, L = this.u.L, mat = this.own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 })), put = (b, n, to = S) => { const m = b.done(n); this.own(m.geometry); m.material = mat; m.castShadow = false; to.add(m); return m; };
@@ -55,7 +62,7 @@ export class MoreLeaf extends Seven {
         // a small fan on the sill: a foot, a ring, and what turns in it
         const fan = this.fan = new THREE.Group(); fan.position.set(L.win - WIN / 2 + 0.30, SILL, BACK + 0.14); fan.rotation.y = 0.35; S.add(fan); { const b = new Bag(); b.cyl(0.075, 0.085, 0.025, "#5f8f86", 0, 0.013, 0, 0, 0, 0, 14).rod([0, 0.02, 0], [0, 0.15, -0.02], 0.012, "#5f8f86", 7).ball(0.035, 0.035, 0.05, "#5f8f86", 0, 0.23, -0.03, 9); b.add(new THREE.TorusGeometry(0.130, 0.006, 5, 24), "#e9ddc4", 0, 0.23, 0.01).add(new THREE.TorusGeometry(0.070, 0.004, 4, 18), "#e9ddc4", 0, 0.23, 0.02); for (let i = 0; i < 6; i++) { const a = i * PI / 3; b.rod([0, 0.23, 0.024], [Math.cos(a) * 0.130, 0.23 + Math.sin(a) * 0.130, 0.012], 0.0025, "#e9ddc4", 4); } put(b, "Fan", fan); const c = new Bag(); for (let i = 0; i < 3; i++) { const a = i * 2 * PI / 3; c.box(0.060, 0.105, 0.005, "#e2a63c", Math.sin(a) * 0.060, Math.cos(a) * 0.060, 0, 0, 0.35, -a); } c.ball(0.018, 0.018, 0.014, "#c8842c", 0, 0, 0.004, 8); this.blades = put(c, "FanBlades", fan); this.blades.position.set(0, 0.23, 0.006); }
         // her cake, on the wood to the right: with a bite in it afterward. And her red shoes
-        const cake = this.cake = new THREE.Group(); put(new Bag().cyl(0.095, 0.070, 0.014, "#f8f2e6", 0, 0.007, 0, 0, 0, 0, 20), "MyDish", cake); this.piece = put(new Bag().box(0.070, 0.046, 0.090, "#e88a8a", 0, 0.037, 0).box(0.071, 0.010, 0.091, "#fff0e0", 0, 0.037, 0).box(0.072, 0.012, 0.092, "#fff6ee", 0, 0.064, 0).ball(0.014, 0.014, 0.014, "#d83a34", -0.012, 0.078, -0.024, 7), "Piece", cake); this.rest_ = put(new Bag().box(0.070, 0.046, 0.046, "#e88a8a", 0, 0.037, -0.022).box(0.071, 0.010, 0.047, "#fff0e0", 0, 0.037, -0.022).box(0.072, 0.012, 0.047, "#fff6ee", 0, 0.064, -0.022).ball(0.014, 0.014, 0.014, "#d83a34", -0.012, 0.078, -0.024, 7).ball(0.005, 0.004, 0.005, "#e88a8a", 0.018, 0.018, 0.020, 5).ball(0.004, 0.004, 0.004, "#fff0e0", -0.016, 0.018, 0.034, 5), "Bitten", cake); this.rest_.visible = false; S.add(cake);
+        const cake = this.cake = new THREE.Group(); const dish = () => new Bag().cyl(0.095, 0.070, 0.014, "#f8f2e6", 0, 0.007, 0, 0, 0, 0, 20); this.piece = put(dish().box(0.070, 0.046, 0.090, "#e88a8a", 0, 0.037, 0).box(0.071, 0.010, 0.091, "#fff0e0", 0, 0.037, 0).box(0.072, 0.012, 0.092, "#fff6ee", 0, 0.064, 0).ball(0.014, 0.014, 0.014, "#d83a34", -0.012, 0.078, -0.024, 7), "Piece", cake); this.rest_ = put(dish().box(0.070, 0.046, 0.046, "#e88a8a", 0, 0.037, -0.022).box(0.071, 0.010, 0.047, "#fff0e0", 0, 0.037, -0.022).box(0.072, 0.012, 0.047, "#fff6ee", 0, 0.064, -0.022).ball(0.014, 0.014, 0.014, "#d83a34", -0.012, 0.078, -0.024, 7).ball(0.005, 0.004, 0.005, "#e88a8a", 0.018, 0.018, 0.020, 5).ball(0.004, 0.004, 0.004, "#fff0e0", -0.016, 0.018, 0.034, 5), "Bitten", cake); this.rest_.visible = false; S.add(cake);
         const feet = this.feet = new THREE.Group(); { const b = new Bag(); for (const [x, y, t] of [[0.055, 0, -0.22], [-0.040, 0.052, 0.30]]) { b.rod([x + t * 0.25, y + 0.065, 0.95], [x, y + 0.075, 0.035], 0.043, "#1d1a22", 9).ball(0.047, 0.078, 0.050, "#c8202a", x, y + 0.055, 0.020, 10).ball(0.045, 0.098, 0.040, "#d8242e", x - t * 0.05, y + 0.125, -0.012, 11).ball(0.034, 0.030, 0.030, "#1d1a22", x - t * 0.02, y + 0.105, 0.030, 8).box(0.060, 0.016, 0.014, "#8e1720", x, y + 0.012, 0.012); } put(b, "Feet", feet); } feet.visible = false; S.add(feet);
     }
     // ── hands
@@ -90,7 +97,7 @@ export class MoreLeaf extends Seven {
     }
     outside8(dt) {
         const S = this.St, q = this.t0 == null ? -1 : this.t - this.t0 - T68.opens; if (q > 0 && S.k < 1) S.opens(q / T68.parts); const s = this.t1 == null ? -1 : this.t - this.t1, D = DOT, r = (a, b) => cl((s - a) / b); if (S.k >= 1) { const stands = s > D.stops && s < D.goes; S.walks(stands ? 0 : PACE, s >= 0); if (stands) { S.arm(s > D.arm ? -1 : 1); if (s < D.number) S.is("holds"); else if (s < D.nods) S.is("holds", "number", ease(r(D.number, 0.45))); else if (s < D.up) S.is("number", "nods", 0.8 * Math.sin(PI * r(D.nods, 0.8))); else if (s < D.goes - 0.5) S.is("number", "upstreet", ease(r(D.up, 0.6))); else S.is("upstreet", "holds", ease(r(D.goes - 0.5, 0.5))); } } S.update(dt);
-        if (s >= 0 && this.shot === "win") { this.cut("dot", 9); } if (this.birds) this.birds.visible = this.beat !== "street" && this.beat !== "goes" && this.beat !== "end";
+        if (s >= 0 && this.shot === "win") { this.cut("dot", 9); } if (this.birds) this.birds.visible = false; /* (from the table she's behind the sill or a few points wide) */ if (this.bubbe) this.bubbe.visible = this.beat === "goes" && this.st > 0.8 || this.beat === "street" && this.shot === "win" || this.beat === "street" && this.wide && this.st < 5;
     }
     every(dt, use) {
         const T = this.Lf, m = this.move, x = input.moveX || 0, y = -(input.moveY || 0); this.since += dt; this.belled += dt; this.rests += dt; if (Math.hypot(x, y) < 0.2) this.let_ = true;
@@ -105,7 +112,7 @@ export class MoreLeaf extends Seven {
         }
         this.dt_ = dt; this.leans8(); this.hop = (this.hop ?? 9) + dt; this.B.obj.position.y = this.hop < 0.24 ? 0.003 * Math.sin(this.hop / 0.24 * PI) : 0; if (this.jolt > 0.01) { this.jolt *= Math.exp(-dt * 7); this.shake = 0.004 * this.jolt; }
         this.look8 = (this.look8 ?? 9) + dt; if (this.look8 < 4) this.B.looks(this.look8 < 3.2 ? 0.5 - 0.5 * Math.cos(this.look8 / 0.42 * PI) : 0);
-        this.light(dt); this.r0.shine(); this.K.update(dt); this.D.update(dt); this.V.update(dt); this.B.update(dt); T.update(); this.F_.update(dt); this.dz = this.nail.position.z = T.gap; this.outside8(dt); this.u.update(dt); this.draws(); this.E8.tick(dt); this.inside8(dt); this.poses8(dt); this.spot = this.move && !this.own8 && !this.hold && this.rests > 0.6 ? () => this.place(this.move, _b) : null;
+        this.light(dt); this.r0.shine(); this.K.update(dt); this.D.update(dt); this.V.update(dt); this.B.update(dt); T.update(); this.unties(dt); this.X.update(dt); this.F_.update(dt); this.dz = this.nail.position.z = T.gap; this.outside8(dt); this.u.update(dt); this.draws(); this.E8.tick(dt); this.inside8(dt); this.poses8(dt); this.spot = this.move && !this.own8 && !this.hold && this.rests > 0.6 ? () => this.place(this.move, _b) : null;
     }
     /** until it's needed it leans against the table on the right, on its long side */
     leans8() { const T = this.Lf, g = T.leaf; if (this.comes == null) { g.visible = this.shot === "leans" || this.shot === "table"; g.position.set(0.88, 0.425 - TOP, 0.88 + T.gap); g.quaternion.setFromEuler(_e.set(1.20, 0.80, 0, "YXZ")); g.scale.setScalar(1); return; } g.quaternion.identity(); if (this.k.leaf < 1) { g.visible = true; g.position.x = 1.15 * (1 - this.k.leaf) + 0.7 * (1 - ease(this.comes)); } }
