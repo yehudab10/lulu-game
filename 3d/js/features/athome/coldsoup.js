@@ -13,6 +13,7 @@ import * as talk from "../fivemin/talk.js";
 import * as thumbs from "../fivemin/thumbs.js";
 import { platz, readyPlatz, spread } from "../fivemin/platz.js";
 import { rolls } from "../fivemin/platzlunch.js";
+import { pic } from "./front.js";
 import { promptAt } from "../fivemin/night.js";
 import { waits } from "../fivemin/waits.js";
 import { crowd, readyCrowd } from "../fivemin/crowd.js";
@@ -26,8 +27,8 @@ import { Kit } from "../decor/props.js";
 import "./coldlines.js";
 void LOOPS; NEEDS.coldsoup = ["night-out", "engine-idle", "engine-off", "light-clunk", "slippers", "front-door", "sleeve", "sheet", "spoon", "soup-sip", "clock-throat", "clocks-300", "pot-home-1", "pot-home-2", "pot-home-3", "pot-home-4", "pot-home-5"];
 const PI = Math.PI, V3 = THREE.Vector3, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), tau = (dt, r) => 1 - Math.exp(-dt * r), both = f => ({ L: f(1), R: f(-1) });
-/** at: the edge of the curb, in the town's own meters (its door is east of it) · time: when · x: where they sit · still: so long nobody says a word at the beginning · turn: a spoonful, and handing it on · alone: hands off for so long, and Lulu takes hers herself · after: the second pot, and the two together, so long after the first one has set off · none: so long after Platz has counted five there's nothing on the road · strike: so long after the first clock she looks up from her watch */
-export const CS = { at: [-230.05, 201], time: 0.62, bright: { hemi: 1.75, sun: 1.0 }, x: { lulu: -0.56, ima: 0, platz: 0.55 }, still: 5, turn: [2.1, 0.75], alone: [4.5, 3.2], after: [5.0, 9.6, 10.0], none: 5.6, strike: 5.2 };
+/** at: the edge of the curb, in the town's own meters (its door is east of it) · time: when · x: where they sit · still: so long nobody says a word at the beginning · turn: a spoonful, and handing it on · alone: hands off for so long, and Lulu takes hers herself · after: the second pot, and the two together, so long after the first one has set off (between those two 1.2 s, or they touch) · none: so long after Platz has counted five there's nothing on the road · strike: so long after the first clock she looks up from her watch */
+export const CS = { at: [-230.05, 201], time: 0.62, bright: { hemi: 1.75, sun: 1.0 }, x: { lulu: -0.56, ima: 0, platz: 0.55 }, still: 5, turn: [2.1, 0.75], alone: [4.5, 3.2], after: [5.0, 9.2, 10.4], none: 5.6, strike: 5.2 };
 /** The lens: at their eyes' level, from Platz's side. Sideways it never moves. Upright the picture's too narrow for both of them and the street: road: along the curb, the way the pots come · count: from in front, when Platz counts what's lying there */
 const WIDE = [[2.95, 1.02, 2.45], [-0.72, 0.70, 0.12], 32], SHOT = {
     three: { t: [[2.30, 0.92, 1.66], [0.02, 1.00, 0.12], 50], w: WIDE },
@@ -53,6 +54,9 @@ export const need = () => Promise.all([ctx.town.load("midwood"), FOLK.ready("lul
 function spoon(own) { const k = new Kit(), m = { m: "shiny" }; k.cyl(0.0065, 0.0065, 0.18, "#D5DADE", 0, 0, 0.045, { ...m, rx: PI / 2 }, 8); k.ball(0.028, "#E8ECEF", 0, 0, 0.145, { ...m, sy: 0.36, sz: 1.25 }, 12); const o = k.build("ColdSpoon", { shadow: true }); o.traverse(q => { if (q.geometry) own(q.geometry); }); return o; }
 /** the yellow dish towel over her pot, its ends in a knot (as on the step, chapter 5) */
 function towel(own) { const k = new Kit(), c = "#e6cf8c", d = "#d9bf78"; k.cyl(0.146, 0.146, 0.034, c, 0, 0.158, 0, {}, 28); k.ball(0.144, c, 0, 0.176, 0, { sy: 0.32 }, 20); for (const g of [-1, 1]) k.box(0.085, 0.012, 0.034, d, g * 0.045, 0.232, 0.014 * g, { ry: g * 0.5, rz: g * 0.4 }); k.ball(0.026, c, 0, 0.226, 0, { sy: 0.85 }, 12); for (let i = 0; i < 14; i++) { const a = i / 14 * PI * 2; k.ball(0.021, i % 2 ? "#dcc47e" : c, Math.cos(a) * 0.143, 0.140, Math.sin(a) * 0.143, { sy: 0.9, sx: 0.7, sz: 0.7 }, 8); } const o = k.build("PotTowel", { shadow: true }); o.traverse(q => { if (q.geometry) own(q.geometry); }); return o; }
+/** a checked cloth over her knees, which are up */
+const ROAD = 0.046;          // (the asphalt lies so much higher than these meters' 0)
+const lap = f => spread(f, undefined, undefined, undefined, null, 0.27);
 class ColdSoup {
     constructor(W, o) {
         this.o = o; this.trash = []; const own = this.own = x => (this.trash.push(x), x), eve = this.eve = new Evening(W, { time: CS.time, bright: CS.bright }), root = this.root = new THREE.Group(), at = this.at = new THREE.Group(); root.name = "smColdSoup"; eve.town.root.add(root); root.add(at); at.position.set(CS.at[0], 0.03, CS.at[1]); at.rotation.y = -PI / 2; at.updateWorldMatrix(true, false); eve.car({ x: CS.at[0] - 4, z: CS.at[1] - 25, h: 0 });
@@ -106,11 +110,11 @@ class ColdSoup {
         }
     }
     // ── the pots
-    comes(k) { const o = potShut(this.own), P = rolling(k), g = new THREE.Group(), i = new THREE.Group(); o.position.y = -0.095; i.add(o); g.add(i); this.at.add(g); const q = { P, g, i, t: 0, k, a: {} }; i.scale.setScalar(P.size); this.rolls.push(q); this.M.play("pot-home-" + (k + 1), { vol: 0.95, pan: -0.25 }); return q; }
+    comes(k) { const o = potShut(this.own), P = rolling(k), g = new THREE.Group(), i = new THREE.Group(); o.position.y = -0.095; i.add(o); g.add(i); this.at.add(g); const q = { P, g, i, t: 0, k, a: {} }, s = q.s = new THREE.Mesh(this.disc || (this.disc = this.own(new THREE.PlaneGeometry(0.48, 0.48).rotateX(-PI / 2))), this.dark || (this.dark = this.own(new THREE.MeshBasicMaterial({ map: this.own(pic(64, 64, x => { const c = x.createRadialGradient(32, 32, 6, 32, 32, 31); c.addColorStop(0, "rgba(10,8,14,.75)"); c.addColorStop(0.55, "rgba(10,8,14,.55)"); c.addColorStop(1, "rgba(10,8,14,0)"); x.fillStyle = c; x.fillRect(0, 0, 64, 64); })), transparent: true, depthWrite: false })))); s.renderOrder = 3; s.scale.setScalar(P.size); this.at.add(s); i.scale.setScalar(P.size); this.rolls.push(q); this.M.play("pot-home-" + (k + 1), { vol: 0.95, pan: -0.25 }); return q; }
     rolling(dt) {
-        for (const q of this.rolls) { if (q.lies) continue; q.t += dt; const a = q.P.at(q.t, q.a), g = q.g; g.position.set(a.x, a.y, a.z); g.scale.setScalar(ease(q.t / 0.5)); g.rotation.set(0, 0, 0); const i = q.i;
+        for (const q of this.rolls) { if (q.lies) continue; q.t += dt; const a = q.P.at(q.t, q.a), g = q.g; g.position.set(a.x, a.y + ROAD, a.z); q.s.position.set(a.x, ROAD + 0.006, a.z); g.scale.setScalar(ease(q.t / 0.5)); g.rotation.set(0, 0, 0); const i = q.i;
             // on its side: its axis lies across the way it goes; standing: straight up, askew toward where its rim touches, and that runs round
-            const side = this.qq.setFromEuler(this.e1.set(a.lean, a.way, 0, "YXZ")), roll = this.q2.setFromAxisAngle(this.X, a.roll), lay = this.q3.setFromAxisAngle(this.Zz, PI / 2); side.multiply(roll).multiply(lay); const up = this.q4.setFromAxisAngle(this._a.set(Math.cos(a.turn), 0, Math.sin(a.turn)), a.tilt); i.quaternion.copy(side).slerp(up.multiply(this.q5.setFromAxisAngle(this.Y, a.way)), 1 - a.lie); if (a.over) { q.lies = true; q.last = this.t; i.quaternion.setFromAxisAngle(this.Y, a.way); g.position.y = 0.095 * q.P.size; g.scale.setScalar(1); } }
+            const side = this.qq.setFromEuler(this.e1.set(a.lean, a.way, 0, "YXZ")), roll = this.q2.setFromAxisAngle(this.X, a.roll), lay = this.q3.setFromAxisAngle(this.Zz, PI / 2); side.multiply(roll).multiply(lay); const up = this.q4.setFromAxisAngle(this._a.set(Math.cos(a.turn), 0, Math.sin(a.turn)), a.tilt); i.quaternion.copy(side).slerp(up.multiply(this.q5.setFromAxisAngle(this.Y, a.way)), 1 - a.lie); if (a.over) { q.lies = true; q.last = this.t; i.quaternion.setFromAxisAngle(this.Y, a.way); g.position.y = 0.095 * q.P.size + ROAD; g.scale.setScalar(1); } }
         const L = this.rolls.filter(q => !q.lies && q.a.x > -10); this.pots = L.length ? L[L.length - 1] : null;
     }
     e1 = new THREE.Euler(); q2 = new THREE.Quaternion(); q3 = new THREE.Quaternion(); q4 = new THREE.Quaternion(); q5 = new THREE.Quaternion(); X = new V3(1, 0, 0); Y = new V3(0, 1, 0); Zz = new V3(0, 0, 1);
@@ -137,9 +141,9 @@ class ColdSoup {
     /** the towel off, and a cloth for each of them */
     async lays() {
         const { Z, M, p, I } = this, n = this; this.sees("ima", "pot"); await Promise.all([this.hand("ima", "L", o => o.set(0.055, n.py + 0.255, 0.35), 7), this.hand("ima", "R", o => o.set(-0.055, n.py + 0.255, 0.35), 7)]); M.play("sleeve", { vol: 0.35 }); await Z.over(0.55, k => { n.shut.scale.set(1 + 0.05 * k, 1, 1 + 0.05 * k); }); M.play("sheet", { vol: 0.25, rate: 1.5 }); await Z.over(0.45, k => { n.shut.position.set(-0.05 * k, 0.16 * k, 0.05 * k); n.shut.rotation.z = 0.5 * k; }); this.opened(); I.wear({ towel: true }); this.hand("ima", "L", null, 5); this.hand("ima", "R", null, 5); this.sees("platz", [CS.x.platz, 0.2, 1.1]);
-        this.cloth = {}; const roll = (who, f) => { const c = this.cloth[who] = spread(f), r = rolls(c); r(0); M.play("sleeve", { vol: 0.25, rate: 1.2 }); return Z.over(0.85, r); }; await Z.wait(0.2); this.hand("platz", "L", o => o.set(CS.x.platz + 0.09, 0.50, 0.44), 6); await roll("platz", p); this.hand("platz", "L", null, 5); this.sees("platz", [-0.1, 0.2, 1.1]); void this.Z.over(0.4, k => { this.py = 0.475 + 0.07 * k; }); await this.hand("platz", "R", o => o.set(0.12, 0.50, 0.42), 6); await roll("ima", I); this.hand("platz", "R", null, 5); await Z.over(0.35, k => { this.py = 0.545 - 0.055 * k; }); this.sees("platz", null); this.sees("ima", null);
+        this.cloth = {}; const roll = (who, f) => { const c = this.cloth[who] = lap(f), r = rolls(c); r(0); M.play("sleeve", { vol: 0.25, rate: 1.2 }); return Z.over(0.85, r); }; await Z.wait(0.2); this.hand("platz", "L", o => o.set(CS.x.platz + 0.09, 0.50, 0.44), 6); await roll("platz", p); this.hand("platz", "L", null, 5); this.sees("platz", [-0.1, 0.2, 1.1]); void this.Z.over(0.4, k => { this.py = 0.475 + 0.07 * k; }); await this.hand("platz", "R", o => o.set(0.12, 0.50, 0.42), 6); const mine = roll("ima", I); this.cloth.ima.position.y += 0.042; await mine; this.hand("platz", "R", null, 5); await Z.over(0.35, k => { this.py = 0.545 - 0.055 * k; }); this.sees("platz", null); this.sees("ima", null);
     }
-    cloths() { this.cloth = { platz: spread(this.p), ima: spread(this.I) }; this.py = 0.49; }
+    cloths() { this.cloth = { platz: lap(this.p), ima: lap(this.I) }; this.cloth.ima.position.y += 0.042; this.py = 0.49; }
     opened() { this.shut.visible = false; this.lid.visible = false; this.full.visible = true; }
     /** One pot, no spoon. She takes it out of Lulu's hair, and doesn't look */
     async combs() {
@@ -147,7 +151,7 @@ class ColdSoup {
     }
     /** She counts, with one finger: the one on Ima's lap, and those down there. Five. Then she looks up the road, and so do the others */
     async counts() {
-        const n = this, { Z, p } = this, X = CS.x.platz, T = [[0, 0.62, 0.34], ...this.rolls.map(q => [q.g.position.x, 0.1, q.g.position.z])], at = new V3(); p.feel("aim"); this.points = true; let c = T[0]; this.hand("platz", "R", o => { at.set(c[0], c[1], c[2]).sub(this._e.set(X - 0.16, 0.80, 0.12)).normalize().multiplyScalar(0.36 + (n.stab || 0)); return o.set(X - 0.16, 0.80, 0.12).add(at); }, 9); for (let i = 0; i < T.length; i++) { c = T[i]; this.sees("platz", T[i]); await Z.over(0.24, () => 0); await Z.over(0.30, k => { n.stab = 0.05 * Math.sin(k * PI); }); this.count = i + 1; } this.five = this.t;
+        const n = this, { Z, p } = this, X = CS.x.platz, T = [[0, 0.62, 0.55], ...this.rolls.map(q => [q.g.position.x, 0.1, q.g.position.z])], at = new V3(); p.feel("aim"); this.points = true; let c = T[0]; this.hand("platz", "R", o => { at.set(c[0], c[1], c[2]).sub(this._e.set(X - 0.08, 0.72, 0.10)); at.y *= 0.35; at.normalize().multiplyScalar(0.40 + (n.stab || 0)); return o.set(X - 0.08, 0.72, 0.10).add(at); }, 9); for (let i = 0; i < T.length; i++) { c = T[i]; this.sees("platz", T[i]); await Z.over(0.24, () => 0); await Z.over(0.30, k => { n.stab = 0.05 * Math.sin(k * PI); }); this.count = i + 1; } this.five = this.t;
         await Z.wait(0.35); this.points = false; this.hand("platz", "R", null, 4); p.feel("level"); this.sees("platz", "road"); await Z.wait(0.5); this.shot = "road"; this.sees("ima", "road"); await Z.wait(0.45); this.sees("lulu", "road"); this.L.feel("calm"); void X;
     }
     // ── once a frame

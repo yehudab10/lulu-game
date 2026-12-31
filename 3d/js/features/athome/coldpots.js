@@ -4,10 +4,10 @@
 /** Its radius, how high it is. It has two handles: that's what clanks, twice a turn */
 export const R = 0.153, H = 0.19;
 /** What comes, one after another. from: how far up the street · lane: how far out · bow: so far before the end it begins to swing over to the curb · to: where it lies in the end · v: how fast at first, how fast when it begins to circle · ring: how big the circle is · size */
-export const POTS = [
-    { from: -15, lane: 3.0, to: [-0.02, 0.98], v: [5.6, 1.35], ring: 0.42, size: 1 }, { from: -14, lane: 2.7, to: [-0.50, 0.90], v: [5.4, 1.25], ring: 0.36, size: 0.94 },
-    { from: -14, lane: 3.2, to: [0.40, 1.02], v: [5.4, 1.35], ring: 0.40, size: 0.88 }, { from: -15.4, lane: 2.7, to: [-0.24, 1.36], v: [5.6, 1.25], ring: 0.34, size: 0.97 },          // (these two together)
-    { from: -10.6, lane: 2.5, bow: 8.4, to: [0.16, 1.34], v: [3.3, 1.0], ring: 0.20, size: 0.56 },          // (the smallest one, a good while after)
+export const POTS = [          // (the first one goes farthest, the others stop short of it: none of them rolls through one that's already there)
+    { from: -14.6, lane: 3.0, to: [0.55, 1.03], v: [5.6, 1.35], ring: 0.32, size: 1 }, { from: -14, lane: 2.7, to: [0.02, 0.97], v: [5.4, 1.25], ring: 0.24, size: 0.94 },
+    { from: -14.9, lane: 2.5, to: [-0.51, 0.90], v: [5.4, 1.25], ring: 0.23, size: 0.88 }, { from: -15.4, lane: 3.3, to: [-0.27, 1.42], v: [5.6, 1.25], ring: 0.25, size: 0.97 },          // (these two together)
+    { from: -11.0, lane: 2.5, bow: 8.4, to: [-0.72, 1.36], v: [3.3, 1.0], ring: 0.17, size: 0.56 },          // (the smallest one, a good while after)
 ];
 const PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = k => (k = cl(k), k * k * (3 - 2 * k)), lerp = (a, b, k) => a + (b - a) * k;
 /** The wobble at the end: how long, how many turns of the rim a second at first and at the end, how askew at first */
@@ -30,3 +30,5 @@ export function pot(k) {
         a.y = lerp(H * o.size / 2 + r * Math.sin(a.tilt) * 0.9, r + 0.012 * Math.abs(Math.sin(a.roll)) * cl(a.v), a.lie); return a;
     } };
 }
+/** the closest any of them comes to one that's lying there already: middle to middle, less both of their radii (m) */
+export function closest() { let m = 9, who = null; const P = POTS.map((_, k) => pot(k)), a = {}, b = {}; for (let k = 1; k < P.length; k++) for (let j = 0; j < k; j++) { if (k === 3 && j === 2) continue; P[j].at(99, b); const x = b.x, z = b.z; for (let t = 0; t < P[k].secs; t += 0.02) { P[k].at(t, a); const d = Math.hypot(a.x - x, a.z - z) - P[k].r - P[j].r; if (d < m) { m = d; who = [k, j, +t.toFixed(2)]; } } } return [+m.toFixed(3), who]; }
