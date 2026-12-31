@@ -15,7 +15,7 @@ module.exports = (name, beats, tier) => ({
         for (let k = 1; k < 120; k++) { if (!await t.until(`${X}.S.beat !== "${b}" || ${X}.S.t > ${1 + k * STEP}`, `${who} ${b} ${k * STEP}`, 60000)) break; if (await t.L(`${X}.S.beat !== "${b}"`)) break;
           L.push(await p.evaluate(() => { const L3 = __lulu3d, r = L3.renderer, gl = r.getContext(), px = new Uint8Array(4), now = () => (L3.TC.clock ? L3.TC.clock.real() : performance.now()), ms = []; let c = 0, q = 0; for (let i = 0; i < 3; i++) { const a = now(); L3.drawNow(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); ms.push(now() - a); c = r.info.render.calls; q = r.info.render.triangles; } ms.sort((x, y) => x - y); return [c, q, ms[1]]; })); }
         const at = (i, f) => { const s = L.map(q => q[i]).sort((x, y) => x - y); return Math.round(s[Math.min(s.length - 1, Math.floor(s.length * f))] || 0); }; rows[who + " " + b] = L;
-        console.log(`    COST ${tier} ${who} ${b}: ${L.length * STEP} s · draws ${at(0, 0.5)} / most ${at(0, 1)} · triangles ${at(1, 0.5)} / most ${at(1, 1)} · ms ${at(2, 0.5)} / 90% ${at(2, 0.9)} / most ${at(2, 1)}`);
+        console.log(`    COST ${tier} ${who} ${b}: ${L.length * STEP} s · draws ${at(0, 0.5)} / most ${at(0, 1)} · triangles ${at(1, 0.5)} / most ${at(1, 1)} · ms ${at(2, 0.5)} / 90% ${at(2, 0.9)} / most ${at(2, 1)} · ${L.map(q => Math.round(q[2])).join(" ")}`);
       }
     }
     sv.close();

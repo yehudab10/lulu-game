@@ -76,7 +76,7 @@ const DEF = {
     tick(N, dt, h) { if (N.alone) talk.tick(dt); /* (in the story run.js does) */ if (N.shot === "lamp") lamp(N, dt); else if (N.G.root.visible) street(N, dt, h); },
     lights(N) { const s = N.set.sun, h = N.set.hemi, G = N.G, w = N.shot; if (!G.root.visible) return; h.intensity = w === "wall" ? 1.5 : 0.62; if (w === "wall") { s.color.set("#b4c6ee"); s.position.set(-1.0, 1.7, -0.9); } else { s.color.set("#ffd9a8"); s.position.set(-1, 1.2, w === "puts" ? 1.5 : -1.6); } /* (the moon, on the slope) */ s.intensity = { hug: 0.42, bowl: 0.42, all: 0.38, stays: 0.32, wall: 1.5, puts: 0.45 }[w] || 0; G.front.intensity = { hug: 3.4, bowl: 3.4, all: 5.2, stays: 3.6 }[w] || 0; G.front.position.set(w === "stays" ? 0.7 : -1.0, 1.95, w === "all" ? -1.1 : -0.7); G.bright = w === "wall" || w === "puts" ? 9 : w === "stays" ? 6 : 8; },
     draws(N, dt) {
-        rolls(N, dt); N.h[1].obj.visible = !N.low || N.place !== "all" || N.roll > 69;      // (an old phone draws the bride instead of the second neighbor)
+        rolls(N, dt); N.h[0].obj.visible = N.h[1].obj.visible = !N.low || N.place !== "all";      // (an old phone draws the bride instead of the two neighbors at the edge)
         const S = N.S; if (N.shot === "road") return;
         // out there the light lies on the road, and nobody's on it. Long, short, short
         N.sig = N.sig < 0 ? -1 : N.sig + dt; const t = N.sig, on = t < 0 || t > 4.6 ? 1 : [[0.5, 1.7], [2.2, 2.7], [3.2, 3.7]].some(([a, b]) => t >= a && t < b) ? 1.25 : 0.03; N.shine = lerp(N.shine ?? 1, on, tau(dt, 16)); const w = 0.012 * sin(N.t * 0.23); S.light(10, -585, -4 + 90 * w, 6, 6.5, N.shine);
@@ -129,7 +129,7 @@ function street(N, dt, h) {
 function gulps(N) { N.gulp = 0; N.drank = N.lowers = false; N.lu.pose("sip", 0.45); N.log.push("eats"); }
 /** The last ones, along the street behind everybody: a white veil at the end, and she's asleep. */
 function rolls(N, dt) {
-    if (!N.G.root.visible) { N.w8.obj.visible = N.stick.visible = false; return; } if (N.roll > 70) return; N.roll += SOUP.last * dt * (1 - 0.64 * ease((N.roll - 21) / 6) * (1 - ease((N.roll - 42) / 8))); for (const [i, back] of LAST) { const q = N.list[i]; q.x = N.at.x + IN.from + N.roll - back; q.y = SOUP.high - 0.14; q.z = N.at.z + IN.z; q.h = PI / 2; q.on = 1; q.lamp = 1; if (N.roll > 69) { q.x = 0; q.z = 6000; q.y = -60; q.on = 0; q.mine = false; } }
+    if (N.roll > 70) return; N.roll += SOUP.last * dt * (1 - 0.64 * ease((N.roll - 21) / 6) * (1 - ease((N.roll - 42) / 8))); for (const [i, back] of LAST) { const q = N.list[i]; q.x = N.at.x + IN.from + N.roll - back; q.y = SOUP.high - 0.14; q.z = N.at.z + IN.z; q.h = PI / 2; q.on = 1; q.lamp = 1; if (N.roll > 69) { q.x = 0; q.z = 6000; q.y = -60; q.on = 0; q.mine = false; } }
     const q = N.list[100], b = N.w8, v = N.S.veil, on = N.roll < 69; b.obj.visible = N.stick.visible = on; if (v.children[1]) v.children[1].visible = false; if (!on) return; v.scale.setScalar(0.78); b.obj.position.set(q.x, q.y + 0.60, q.z); b.obj.rotation.set(0, q.h, 0.03 * sin(N.t * 0.9)); b.update(dt, { wind: 0.4 }); N.stick.position.set(q.x + 0.265, q.y + 2.0, q.z);
 }
 /** The light out there means her. */
@@ -161,7 +161,7 @@ async function asks(N) {
 }
 /** The road, once more, the other way. No line, no other car. */
 async function back(N) {
-    const alive = () => sea.st === N; N.phase = "back"; N.lone = true; N.G.show(false); for (const o of N.fine) o.layers.enable(0); N.noLulu = false; N.ears = 1; N.stopAt = Infinity; const from = 170; N.s = from; N.want = N.v = LINE.v; const g = N.coins; N.next = g.findIndex(c => -c.z > from - 40); N.rung = N.next; while (N.next < g.length && -g[N.next].z < from + 17) { const q = g[N.next++]; N.gold.add(q.x, q.z, true, 0); } while (N.rung < g.length && -g[N.rung].z < from + 1.2) N.gold.ring(N.rung++); for (const q of N.list) if (q.mine) { q.mine = false; q.x = 0; q.z = 6000; q.y = -60; q.on = 0; }
+    const alive = () => sea.st === N; N.phase = "back"; N.lone = true; N.G.show(false); N.w8.obj.visible = N.stick.visible = false; N.roll = 71; /* (whoever was still rolling in is home) */ for (const o of N.fine) o.layers.enable(0); N.noLulu = false; N.ears = 1; N.stopAt = Infinity; const from = 170; N.s = from; N.want = N.v = LINE.v; const g = N.coins; N.next = g.findIndex(c => -c.z > from - 40); N.rung = N.next; while (N.next < g.length && -g[N.next].z < from + 17) { const q = g[N.next++]; N.gold.add(q.x, q.z, true, 0); } while (N.rung < g.length && -g[N.rung].z < from + 1.2) N.gold.ring(N.rung++); for (const q of N.list) if (q.mine) { q.mine = false; q.x = 0; q.z = 6000; q.y = -60; q.on = 0; }
     N.L.feel && N.L.feel("calm"); cut("road"); N.log.push("alone"); await wait(0.15); if (!alive()) return; void fade(0, 0.5); await wait(SOUP.road); if (!alive()) return;
     // and for eight seconds we're up there
     const R = N.up, M = N.mi, how = facts().waited || "once"; N.how = how; N.lt = 0; N.phase = "lamp"; N.ears = 0; cut("lamp"); N.shot = "lamp"; faces(R.set.camera, M); R.set.show(); lamp(N, 0); N.log.push("lamp " + how); await wait(SOUP.lamp); if (!alive()) return; await fade(1, 0.9);

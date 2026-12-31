@@ -35,14 +35,14 @@ export function makeWater({ low = false, line, tower = SEA.tower, isle: rock = t
 ${NOISE}${LIGHT}${SKY}
 vec2 side(float z){float q=clamp(-z/uEnd,0.,1.)*511.,i=floor(q);return mix(texture2D(uX,vec2((i+.5)/512.,.5)).xy,texture2D(uX,vec2((min(i+1.,511.)+.5)/512.,.5)).xy,q-i);}
 void main(){vec2 q=vW.xz;vec3 V=normalize(uCam-vW);float D=length(uCam-vW),fine=exp(-D*.035),mid=exp(-D*.006);
-float w1=vn(q*vec2(.22,.34)+vec2(uT*.35,uT*.22)),w2=vn(q*vec2(1.3,1.7)+vec2(-uT*.8,uT*.6)),w3=vn(q*5.3+vec2(uT*1.7,-uT*1.2));
+float w1=vn(q*vec2(.22,.34)+vec2(uT*.35,uT*.22)),w2=vn(q*vec2(1.3,1.7)+vec2(-uT*.8,uT*.6)),w3=fine<.015?.5:vn(q*5.3+vec2(uT*1.7,-uT*1.2));      // (nothing is reckoned where it doesn't show: half of a phone's picture is this)
 // (without rain it lies stiller: a mirror)
 float still=mix(1.,.36,uClear);vec3 n=normalize(vec3(((w1-.5)*.10+(w2-.5)*.13*mid+(w3-.5)*.10*fine)*still,1.,((w1-.5)*.12-(w2-.5)*.12*mid+(w3-.5)*.10*fine)*still));
 float F=.025+.90*pow(1.-max(0.,dot(n,V)),4.5);vec3 R=reflect(-V,n);vec3 sky=uClear<.001?mix(vec3(.030,.041,.066),vec3(.007,.010,.018),smoothstep(0.,.38,R.y)):skyAt(R,.35+.3*w1);
 if(uClear>.001){F=mix(F,min(1.,F*1.15+.10),uClear);/* (a star in it hardly wavers: with the whole wave it was a scratch) */ vec3 R2=reflect(-V,normalize(vec3(n.x*.16,1.,n.z*.30)));sky+=vec3(.80,.90,1.)*stars(R2,420.)*opened(max(R2.y,0.),.5)*1.25*smoothstep(3.,26.,D)*exp(-D*.0022);}
 vec3 c=mix(vec3(.0030,.0052,.0085)+vec3(.001,.004,.006)*uClear,sky,F);
 // the moon's road on it: where a small wave could turn it toward whoever looks
-if(uClear>.001){vec3 h=normalize(V+uMoon);vec2 sl=h.xz/h.y+(n.xz)*.9;float g=exp(-dot(sl*vec2(1.,.55),sl*vec2(1.,.55))*110.),sp=vn(q*vec2(1.1,2.6)+vec2(uT*.9,-uT*1.3))*vn(q*vec2(.31,.77)-vec2(uT*.3,uT*.45));c+=vec3(.92,.90,.78)*g*opened(uMoon.y,.5)*mix(.30,smoothstep(.16,.52,sp)*1.5,exp(-D*.0035))*.62;}
+if(uClear>.001){vec3 h=normalize(V+uMoon);vec2 sl=h.xz/h.y+(n.xz)*.9;float g=exp(-dot(sl*vec2(1.,.55),sl*vec2(1.,.55))*110.);if(g>.004){float sp=vn(q*vec2(1.1,2.6)+vec2(uT*.9,-uT*1.3))*vn(q*vec2(.31,.77)-vec2(uT*.3,uT*.45));c+=vec3(.92,.90,.78)*g*opened(uMoon.y,.5)*mix(.30,smoothstep(.16,.52,sp)*1.5,exp(-D*.0035))*.62;}}
 // drops: small rings that open and are gone
 if(D<34.&&uStorm>.01){vec2 g=q*1.15,i=floor(g),f=fract(g)-.5;float h=h1(i),t=fract(uT*(.55+.4*h)+h*7.);vec2 o=(vec2(h1(i+3.1),h1(i+9.7))-.5)*.5;float r=length(f-o),rr=(r-t*.42)*26.,e=exp(-rr*rr)*(1.-t)*step(1.-.65*uStorm,h);c+=vec3(.09,.12,.17)*e*fine*1.6*(.5+F*2.);}
 // the road underneath: seen where light lies, and a little from far up, where one looks straight through
@@ -50,14 +50,14 @@ float z=clamp(q.y,-uEnd,0.);vec2 xs=side(z);float x=xs.x,sl=(side(z-1.).x-x),dd=
 float L=lying(q),deep=max(0.,dot(V,vec3(0.,1.,0.)));vec3 bed=mix(vec3(.030,.070,.075),vec3(.150,.150,.145)*(.75+.5*w2),road)+vec3(.55,.40,.10)*dash*road;
 c+=road*uRoad*(vec3(.0075,.0100,.0145)*(.25+uUp)+vec3(.10,.075,.02)*dash*uUp*.35)*smoothstep(-uGo-520.,-uGo-40.,q.y);
 // (uWet: from close by the light lies on ripples, not on a floor)
-float rip=vn(q*vec2(1.0,2.3)+vec2(uT*.45,-uT*.7))*.58+vn(q*vec2(3.1,6.6)+vec2(-uT*1.1,uT*.9))*.42;L*=mix(1.,.16+3.1*rip*rip*rip+.9*smoothstep(.62,.80,rip),uWet*exp(-D*.022));
-c+=L*(bed*(.55+.9*deep)*vec3(1.,.95,.82)+vec3(1.,.95,.82)*(.05+.28*pow(vn(q*vec2(.9,1.6)+vec2(uT*.7,uT*.4)),3.)+.4*F));
+if(L>.002){float rip=vn(q*vec2(1.0,2.3)+vec2(uT*.45,-uT*.7))*.58+vn(q*vec2(3.1,6.6)+vec2(-uT*1.1,uT*.9))*.42;L*=mix(1.,.16+3.1*rip*rip*rip+.9*smoothstep(.62,.80,rip),uWet*exp(-D*.022));
+c+=L*(bed*(.55+.9*deep)*vec3(1.,.95,.82)+vec3(1.,.95,.82)*(.05+.28*pow(vn(q*vec2(.9,1.6)+vec2(uT*.7,uT*.4)),3.)+.4*F));}
 // the gold lies under the water, and lights it from below: a warm heart, and green around it, that dances with the waves
 if(uLit.z>.001){float up=-q.y,al=(fract(xs.y+.5)-.5)*5.2,on=smoothstep(uLit.x-3.,uLit.x+1.,up)*(1.-smoothstep(uLit.y-3.,uLit.y+1.,up));if(on>.001&&dd<9.){float r2=dd*dd+al*al,far=smoothstep(90.,330.,D),dance=.34+1.5*w2*w2+.8*w3*fine*w2,here=1.+1.6*exp(-(up-uLit.w)*(up-uLit.w)*.012);
 vec3 g=vec3(1.,.60,.14)*mix(exp(-r2*2.4)*1.5,exp(-dd*dd*1.3)*.34,far)+vec3(.13,.74,.34)*mix(exp(-r2*.42)*.62,exp(-dd*dd*.36)*.30,far)+vec3(.02,.30,.27)*exp(-dd*dd*.075)*.34;g*=mix(.62,1.,smoothstep(2.,30.,D));c+=g*dance*here*on*uLit.z*(1.-.45*F);}}
 // where she drives the water is white: behind each wheel a stripe that closes again
 vec2 m=q-uMe.xy;vec2 fw=vec2(sin(uMe.z),cos(uMe.z));float al=-dot(m,fw),ac=abs(dot(m,vec2(fw.y,-fw.x)));float wk=(ac-.82-al*.05)*2.2,wake=al<.2||al>60.?0.:exp(-wk*wk)*smoothstep(.2,1.6,al)*exp(-al*.13)*uMe.w;c+=vec3(.20,.25,.31)*wake*(.35+w3*.9)*(1.-uUp);
-{vec3 hz=skyAt(vec3(-V.x,.004,-V.z),.5);c=mix(c,mix(vec3(.026,.036,.058)*.9,hz,step(.001,uClear)),(1.-exp(-D*.0011))*(1.-uUp)*mix(1.,.55,uClear));}gl_FragColor=vec4(c,1.);${END}}` }))); sea.renderOrder = -3;
+if(D>30.){vec3 hz=uClear<.001?vec3(.026,.036,.058)*.9:skyAt(vec3(-V.x,.004,-V.z),.5);c=mix(c,hz,(1.-exp(-(D-30.)*.0011))*(1.-uUp)*mix(1.,.55,uClear));}gl_FragColor=vec4(c,1.);${END}}` }))); sea.renderOrder = -3;
     // the sky: while it rains nothing, a little less black near the water
     dome(add, shader);
 

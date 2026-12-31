@@ -311,6 +311,8 @@ export function addTouchButton(def) {
     touchButtons.push({ def, el: b });
     return b;
 }
+/** A finger on something that stands for a button without being one (a prompt that hangs on the thing itself): press(action) · press(action, false) lets go. */
+export function press(action, down = true) { if (down) { touch.edges.add(action); touch.held.add(action); setDevice("touch"); } else touch.held.delete(action); }
 /**
  * The touch BRAKE pedal also reverses (from a stop / rolling back) — its label says
  * which one it does right now. `vF` = the forward speed (m/s) of the car the pedal
