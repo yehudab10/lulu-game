@@ -17,20 +17,22 @@ import { Indoors } from "./indoors.js";
 import { Hand } from "./hand.js";
 import { Cord, MOST } from "./cord.js";
 import { Hum } from "./hum.js";
-import { sundown, onTable, SHOP } from "./sundown.js";
+import { sundown, onTable, SHOP, GAP } from "./sundown.js";
+import { brassBell } from "./brassbell.js";
 import { tone, noise } from "./sound.js";
 export const need = () => Promise.all([needEmpty(), needUpstairs("lulu")]);
 export const open = async (o = {}) => { await need(); return new Seven(o); };
 /** the clock that belongs to where the cord is: one number, as everywhere out there */
 export const hourAt = p => p < 1 ? lerp(16, 19, p) : lerp(19, 20.4, (p - 1) / (MOST - 1));
-export const LENS = { cord: { up: [0.34, 1.86, 3.46, -0.16, 1.22, -1.0, 60], wide: [0.10, 1.72, 3.42, 0.16, 1.16, -1.0, 47] } };
+/** low and near: so that the rim of the lamp ends above the window and doesn't hang in it, and over the roofs there's sky for the sun to go down in */
+export const LENS = { cord: { up: [0.26, 1.45, 2.55, -0.16, 0.94, -1.0, 60], wide: [0.24, 1.36, 2.95, 0.12, 1.02, -1.0, 40] } };
 /** where the cord comes down (over the front edge of the table), the nail in that edge; how far the end goes, how far the lamp */
-const AT = { up: [0.40, 1.49], wide: [0.62, 1.44] }, NAILY = TOP - 0.03, ENDY = 1.34, GOES = 0.56, SINKS = 0.30, WOUND = 0.0165;
+const AT = { up: [0.27, 1.51], wide: [0.62, 1.44] }, NAILY = TOP - 0.03, ENDY = 1.34, GOES = 0.56, SINKS = 0.22, LIFTS = { up: 0.12, wide: 0.24 }, WOUND = 0.0165;
 export class Seven extends Scene {
     constructor(o) {
         super(o); const s = this.room = makeSet({ light: "indoor", shadows: gfx.T.shadows, sky: "#2a1c14" }), low = this.low = !gfx.T.shadows, wide = this.wide = isWide(); this.L = { v: 0, x: 0, y: 0, z: 0, h: 0, way: [] }; this.said_ = []; this.mine = []; this.past = []; this.loud = this.swing = this.sv = this.wob = 0; this.hand2 = new V3();
-        const u = this.u = fullroom({ wide, people: false }); s.add(u.obj); u.lights(s); u.scene("empty"); u.dummies(false); this.B = bigBoard({ wide, low, light: true, loose: true }); this.V = windowView({ wide, low, loose: true }); this.V.stop(1); this.V.shopStands(1, AFTER);          /* (5.10 has been: the shop's beside the bakery, the row has moved up) */ this.B.shop({ ...SHOP, y: 0 }).awning(0).row(1); for (let i = 0; i < 40; i++) this.V.update(0.05); u.board.add(this.B.obj); u.view.add(this.V.obj); u.update(1 / 30);
-        this.C = new Cord({ on: (n, a) => this.happens(n, a) }); this.H = new Hum(); this.out = this.C.p; this.D = sundown(this.V, { wide, low }); this.D.onStir = (n, p) => this.stirs(n, p); this.T = onTable(this.B, { wide }); this.cord(wide); const h = this.hand_ = new Hand({ size: 1.02, sleeve: 1.3, thin: 0.8 }); h.grip = { g: 0.5, ix: 0.55, th: 0.62 }; s.add(h.g); this.tip = new V3(this.x + 0.2, 0.9, this.z + 0.1);
+        const u = this.u = fullroom({ wide, people: false }); s.add(u.obj); u.lights(s); u.scene("empty"); u.dummies(false); this.B = bigBoard({ wide, low, light: true, loose: true }); this.V = windowView({ wide, low, loose: true, gap: GAP }); this.V.stop(1); this.V.shopStands(1, AFTER);          /* (5.10 has been: the shop's beside the bakery, the row has moved up) */ this.B.shop({ ...SHOP, y: 0 }).awning(0).row(1); for (let i = 0; i < 40; i++) this.V.update(0.05); u.board.add(this.B.obj); u.view.add(this.V.obj); u.update(1 / 30);
+        this.K = brassBell(u); this.C = new Cord({ on: (n, a) => this.happens(n, a) }); this.H = new Hum(); this.out = this.C.p; this.D = sundown(this.V, { wide, low }); this.D.onStir = (n, p) => this.stirs(n, p); this.T = onTable(this.B, { wide }); this.cord(wide); const h = this.hand_ = new Hand({ size: 1.02, sleeve: 1.3, thin: 0.8 }); h.grip = { g: 0.5, ix: 0.55, th: 0.62 }; s.add(h.g); this.tip = new V3(this.x + 0.2, 0.9, this.z + 0.1);
         this.SHOTS = LENS; this.use(s, null); this.cut("cord"); this.light(0); this.finger();
     }
     own(q) { this.mine.push(q); return q; }
@@ -66,7 +68,7 @@ export class Seven extends Scene {
     // ── the light: the table at once, the street half a second later
     light(dt) {
         const C = this.C, Q = this.past; Q.push([this.t, C.p]); while (Q.length > 1 && Q[1][0] <= this.t - HALF) Q.shift(); this.out += cl(Q[0][1] - this.out, -1.3 * dt, 1.3 * dt); if (this.lit_ === undefined || Math.abs(this.out - this.lit_) > 0.0005) { this.lit_ = this.out; this.V.hour(hourAt(this.out)); this.D.sets(this.out); } this.T.sets(C.p);
-        const d = -SINKS * C.p, [x, y, z] = this.at0, s = Math.sin(0.05 * this.swing) * (HIGH - y); this.lamp.position.set(s, d, 0); const a = this.room.three && this.room.three[0]; if (a) a.position.set(x + s, y - 0.1 + d, z);
+        const d = LIFTS[this.wide ? "wide" : "up"] - SINKS * C.p, [x, y, z] = this.at0, s = Math.sin(0.05 * this.swing) * (HIGH - y); this.lamp.position.set(s, d, 0); const a = this.room.three && this.room.three[0]; if (a) a.position.set(x + s, y - 0.1 + d, z);
     }
     /** her hand: on the end of the cord while anybody pulls it; otherwise near by */
     poses(dt) {
@@ -76,9 +78,9 @@ export class Seven extends Scene {
     every(dt, use) {
         const C = this.C, x = input.moveX || 0, y = input.moveY || 0; if (this.again) { this.again = false; C.back(); this.said_.length = 0; } this.sticks = !C.tied && Math.hypot(x, y) > 0.25 && !given(); if (!given()) C.stick(x, y, dt); else C.rest = false; if (use) { if (C.tied) { if (this.since > 0.8) this.again = true; } else C.flick("press"); } C.update(dt, given()); works(C.p + C.turns, 0.03); this.since = (this.since || 0) + dt;
         const a = Math.abs(C.moving); this.loud += ((C.tied ? cl(1 - this.since / 3) * 0.7 : C.inIt ? 0.85 : cl(a * 3) * 0.8 + (C.held ? 0.18 : 0)) - this.loud) * tau(dt, C.inIt ? 6 : 3.5); this.H.at(C.inIt ? 0 : cl(Math.abs(C.p - 1) / 0.8, 0.005), this.loud); this.sv += (-this.swing * 38 - this.sv * 2.2) * dt; this.swing += this.sv * dt; this.wob = C.inIt ? 0 : cl(a * 1.4) * Math.sin(this.t * 34);
-        this.light(dt); this.D.update(dt); this.V.update(dt); this.B.update(dt); this.u.update(dt); this.draws(); this.poses(dt); const q = this.next(); this.spot = q && this.hand2.copy(q);
+        this.light(dt); this.K.update(dt); this.D.update(dt); this.V.update(dt); this.B.update(dt); this.u.update(dt); this.draws(); this.poses(dt); const q = this.next(); this.spot = q && this.hand2.copy(q);
     }
-    away() { this.unhand(); this.H.free(); this.hand_.free(); this.D.dispose(); this.T.dispose(); this.G.removeFromParent(); this.fringe.removeFromParent(); this.mine.forEach(o => o.dispose()); this.B.dispose(); this.V.dispose(); this.u.dispose(); this.room.dispose(); }
+    away() { this.unhand(); this.H.free(); this.hand_.free(); this.K.dispose(); this.D.dispose(); this.T.dispose(); this.G.removeFromParent(); this.fringe.removeFromParent(); this.mine.forEach(o => o.dispose()); this.B.dispose(); this.V.dispose(); this.u.dispose(); this.room.dispose(); }
 }
 const [_a, _b, _c, _d, _e, _f, _g, _h] = Array.from({ length: 8 }, () => new V3());
 Seven.prototype.px = Indoors.prototype.px; Seven.prototype.ray = Indoors.prototype.ray;
