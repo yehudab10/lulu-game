@@ -241,6 +241,7 @@ export const VOICES = {
     needsweight: ["1lsvoi0", 1.76],
     dotheleft: ["1ti3wbm", 1.6],
     pullyourhouse: ["1qyyg58", 3.61],
+    thankyou75: ["1xe56ci", 0.78],
     hornsallowed: ["1o3td83", 1.04],
     aleg7: ["vj72ga", 1.2],
     needaleg: ["1prvq5b", 1.05],
@@ -321,7 +322,7 @@ export const SCENES = {
     "7.2": ["gentle7", "stophelping", "noleg"],
     "7.3": ["foryoutoo", "takehandsoff"],
     "7.4": ["nojacket", "goodevening7", "goodevening7b", "goodevening7c"],
-    "7.5": ["needsweight", "dotheleft", "pullyourhouse", "hornsallowed", "aleg7", "needaleg"],
+    "7.5": ["needsweight", "dotheleft", "pullyourhouse", "thankyou75", "hornsallowed", "aleg7", "needaleg"],
     "7.6": ["gottencold", "wholetime", "inthearea", "shouldbesix", "itiseight", "clearatable"],
     "7.8": ["lobby6", "thebigone", "forthepainters", "thepaintersarehere", "myhouse7", "takeit7", "didyouknow", "sinceyesterday", "didntshelikeit", "heresatable", "needsdusting", "isthisaman", "oneminute7", "usingthis", "sitalready"],
 };

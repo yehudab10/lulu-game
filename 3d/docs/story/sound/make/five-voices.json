@@ -5837,6 +5837,13 @@
 "seed": 3,
 "where": "room"
 },
+"thankyou75": {
+"mark": "1xe56ci",
+"said": "Thank you.",
+"secs": 0.78,
+"seed": 2,
+"where": "street"
+},
 "thatishers": {
 "mark": "1vb7k9y",
 "said": "That's hers, you know.",

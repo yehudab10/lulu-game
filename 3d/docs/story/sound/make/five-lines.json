@@ -3274,7 +3274,7 @@
    ],
    "pick": "1ti3wbm~2"
   },
-  "thankyou75": {"try": ["Thank you.", "Oh. [Thank you.]", "Hm? Yes. [Thank you.] Good night."], "lu": -23},
+  "thankyou75": {"try": ["Thank you.", "Oh. [Thank you.]", "Hm? Yes. [Thank you.] Good night."], "pick": "1xe56ci~2", "lu": -23},
 "pullyourhouse": {
    "try": [
     "It's Lulu. We're pulling your house. So you know.",
