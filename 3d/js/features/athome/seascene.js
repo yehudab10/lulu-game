@@ -46,7 +46,7 @@ export class Sea extends Scene {
         const h = this.hand_ = new Hand({ size: 1.02, sleeve: 1.3, thin: 0.8 }); h.grip = { g: 0.5, ix: 0.4, th: 0.5 }; s.add(h.g); this.at = new V3(-1.2, TOP + 0.1, 0.9); this.SHOTS = { ...LENS62, ...this.SH }; this.use(s, null); this.k = { pull: 0, leaf: 0, sea: 0 }; this.v = { pull: 0, leaf: 0, sea: 0 }; this.move = "pull"; this.own = false; this.goal = 0; this.hold = false; this.rests = 0; this.beat = "pull"; u.scene("table62"); u.update(1 / 30); this.cut("table"); this.finger(); this.spot = () => this.place(this.move, _b);
     }
     /** where the hand has something to do */
-    place(m, v) { const T = this.T; if (m === "pull") return T.end(v); if (m === "leaf") { T.at(cl(this.k.leaf), v); v.z += T.L - 0.10; if (v.z > 1.30) v.z = 1.30; return v; } return this.Be.finger(v); }
+    place(m, v) { const T = this.T; if (m === "pull") return T.end(v); if (m === "leaf") { T.at(cl(this.k.leaf), v); v.z += T.L - 0.10; for (let i = 0; i < 30 && (v.z > 1.30 || this.px(v)[1] > innerHeight - 70); i++) v.z -= 0.04; return v; } return this.Be.finger(v); }
     /** the finger goes along; the table's heavy, the leaf slides, the cloth bunches up */
     drags(d) { const m = this.move, M = MOVES[m]; if (!m || this.own) return; this.rests = 0; this.goal = cl((this.goal || 0) + d / M.far); }
     does() { if (this.asks) { this.asks.hit = true; return; } if (this.move && !this.own) { this.own = true; this.rests = 0; } }
