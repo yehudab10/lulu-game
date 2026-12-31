@@ -2,7 +2,7 @@
 //   Two taps one after the other, and in the picture nothing has moved in between: that mustn't happen anywhere. (Moved: the sign is somewhere else or gone, or what's under and round it looks different.) And every scene's over in good time.
 //   A tap that takes hold of something and one that lets it go again on the same spot are two such taps: that's how 5.3, 5.4 and 5.11 were found.
 // TAPS_SCENE=sea: only that one.
-const ROW = [["onlylamp", 45], ["lamproom", 80], ["sea", 110], ["bow", 90], ["doagain", 100], ["rolls", 70, "&to=rolls"], ["line", 125], ["seven", 130], ["moreleaf", 150], ["forwhat", 150], ["stuck", 85]];
+const ROW = [["onlylamp", 45], ["lamproom", 80], ["sea", 110], ["bow", 90], ["doagain", 100], ["rolls", 70, "&to=rolls"], ["line", 125], ["seven", 130], ["moreleaf", 150], ["forwhat", 150], ["stuck", 85], ["goodnight", 60]];
 module.exports = {
   name: "hometaps6", hasTouch: true, save2d: { totalCoins: 777 }, save3d: { settings: { quality: "low" } }, viewport: { width: 390, height: 844 },
   async run(t) {

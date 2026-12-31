@@ -14,7 +14,7 @@ import { rollsears } from "./lineears.js";
 import "./turnlines.js";
 import { hangs } from "./hairspoon.js";
 /** seconds. low: from down in the water · still: nobody's touched anything, then she goes up to the front · most: so long somebody walks about, then she goes there too · after: the honk, till it's over */
-export const T65 = { low: 3.6, still: 12, most: 34, after: 1.9 };
+export const T65 = { low: 3.6, still: 12, most: 34, after: 1.1 };
 const START = [9.6, 2.30];
 export const need = () => Promise.all([needAvenue(), F.luluReady()]);
 export const open = async (o = {}) => { await need(); return new Rolls(o); };
@@ -47,13 +47,13 @@ export class Rolls extends Scene {
     }
     /** up to the front, past everybody */
     async front() {
-        const L = this.L; /* (not close past his shoulder: along outside of them all, and in only at the door; and there one sees her from the front already) */ const near = L.go([...(this.at ? L.x > 0.15 && L.z < 3.4 ? [[Math.min(L.x, 1.3), 2.45]] : [] : L.z > 3.4 ? [[1.4, Math.max(L.z, 6)]] : [[Math.min(L.x, 8), 2.4]]), [-0.12, 2.42], FRONT], this.at ? 1.5 : 1.75, PI); await this.when(() => L.x < 0.3 && L.z < 2.0, 14); this.cut("miss"); await near; const M = this.A.line[0]; await this.wait(0.5); await this.say("theresaline"); L.turn = 1.05; L.f.look(new V3(M.x, 1.5, M.z)); await this.wait(0.25); L.f.feel({ smile: 0.75, browL: 0.5, browR: 0.5, squint: 0.2 }); await this.say("madethesea"); await this.wait(0.35); M.p.feel({ smile: 0.55, sad: 0.35, browL: 0.35, browR: 0.35, head: [0.03, 0, 0.10] }); await this.say("nicesea");
+        const L = this.L; /* (not close past his shoulder: along outside of them all, and in only at the door; and there one sees her from the front already) */ const near = L.go([...(this.at ? L.x > 0.15 && L.z < 3.4 ? [[Math.min(L.x, 1.3), 2.45]] : [] : L.z > 3.4 ? [[1.4, Math.max(L.z, 6)]] : [[Math.min(L.x, 8), 2.4]]), [-0.12, 2.42], FRONT], this.at ? 1.7 : 2.0, PI); await this.when(() => L.x < 0.3 && L.z < 2.0, 14); this.cut("miss"); await near; const M = this.A.line[0]; await this.wait(0.15); await this.say("theresaline"); L.turn = 1.05; L.f.look(new V3(M.x, 1.5, M.z)); await this.wait(0.25); L.f.feel({ smile: 0.75, browL: 0.5, browR: 0.5, squint: 0.2 }); await this.say("madethesea"); await this.wait(0.2); M.p.feel({ smile: 0.55, sad: 0.35, browL: 0.35, browR: 0.35, head: [0.03, 0, 0.10] }); await this.say("nicesea");
         // he's quite right. (And there they stand, all eight of them, and nobody minds)
-        this.cut("pink"); L.f.feel({ wide: 0.45, press: 0.35, browL: 0.6, browR: 0.6, still: 1 }); await this.wait(0.7); this.pinkTo = 1; await this.wait(0.7); L.turn = -0.9; L.f.look(new V3(-1.4, 0.5, 2.4)); L.f.feel({ press: 0.75, sad: 0.45, heavy: 0.3, browL: 0.45, browR: 0.45, head: [0.10, 0, 0] }); await this.wait(1.25);
+        this.cut("pink"); L.f.feel({ wide: 0.45, press: 0.35, browL: 0.6, browR: 0.6, still: 1 }); await this.wait(0.4); this.pinkTo = 1; await this.wait(0.6); L.turn = -0.9; L.f.look(new V3(-1.4, 0.5, 2.4)); L.f.feel({ press: 0.75, sad: 0.45, heavy: 0.3, browL: 0.45, browR: 0.45, head: [0.10, 0, 0] }); await this.wait(0.8);
     }
     /** home, down the middle of the road, and something comes along behind her */
     async home() {
-        const L = this.L, R = this.A.red; L.f.feel({ press: 0.7, sad: 0.35, heavy: 0.25, head: [0.09, 0, 0] }); L.f.look(null); L.put(-0.4, MID + 0.10, PI / 2); this.cut("home"); void L.go([[3.4, MID + 0.10]], 1.18, PI / 2); this.rolls = { x: -13.5, to: -3.6, v: 4.2 }; await this.when(() => this.rolls.to - this.rolls.x < 0.05, 6); await this.wait(0.35);
+        const L = this.L, R = this.A.red; L.f.feel({ press: 0.7, sad: 0.35, heavy: 0.25, head: [0.09, 0, 0] }); L.f.look(null); L.put(-0.4, MID + 0.10, PI / 2); this.cut("home"); void L.go([[3.4, MID + 0.10]], 1.18, PI / 2); this.rolls = { x: -10.0, to: -3.6, v: 4.8 }; await this.when(() => this.rolls.to - this.rolls.x < 0.05, 6); await this.wait(0.15);
         this.E.honk(); R.put(R.x, 0.025); rumble(0.4, 0.3, 90); await this.wait(0.12); this.hop = 0; L.stop(); L.f.feel({ wide: 1, browL: 1, browR: 1, oo: 0.7 }); this.E.splash(); for (let i = 0; i < 3; i++) this.A.ring(L.x + 0.1 * i, L.z, 1.3); await this.wait(0.42); L.f.look(new V3(R.x + 0.3, 1.1, MID)); L.turn = PI / 2 + 0.75; await this.wait(0.75); L.f.feel({ press: 0.6, wide: 0.3, browL: 0.5, browR: 0.5 }); this.pinkTo = 1.3; L.f.look(null); void L.go([[5.4, MID + 0.10]], 1.75); await this.wait(T65.after - 0.75);
     }
     every(dt, use) {

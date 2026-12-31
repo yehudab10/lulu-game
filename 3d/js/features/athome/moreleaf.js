@@ -5,7 +5,7 @@
 //     pull    ✋ the front half toward us          bow     out in the window the big bow lies down          leaf    ✋ in it goes. THE SAME MOVE AS IN 6.2 (seascene.js › MOVES: as far, as fast, the same sound); only the directions are others
 //     clack   in the middle of a ring, and the ring breaks off. Half a second later the row across the way parts (longstreet.js)
 //     hers    TEN SECONDS that belong to nobody but her, and nothing makes them shorter: blossoms, the houses' tune, a bite of cake, her feet up. Nothing in it is odd
-//     window  the long street, the dot. It's walking
+//     window  ✋ her plate, and she gets up with it: the long street, the dot. It's walking
 // THERE'S NO WAY THROUGH HERE ON WHICH THE LEAF WASN'T DONE: whatever a hand does or doesn't, after WAITS she does it by herself, without looking.
 import * as THREE from "three";
 import { input, rumble } from "../../input.js";
@@ -33,7 +33,7 @@ export const LENS68 = { table: { up: [0.10, 1.95, 2.60, -0.12, 0.86, -0.55, 60],
 /** the two moves: which way on the screen (x to the right, y down); everything else is 6.2's. waits: seconds nobody does anything before she does it */
 export const MOVES68 = { pull: { ...MOVES.pull, way: [0, 1], waits: 6 }, leaf: { ...MOVES.leaf, way: [-1, 0], waits: 4 } };
 /** seconds. every: from one bell to the next · opens: from the clack till the row begins to part, how long that takes · HERS: from the clack to her first step toward the window · there: how long that takes · look: how long one looks · after: how long one still sees the avenue once the bow lies in it */
-export const T68 = { every: 4, opens: 0.5, parts: 2.2, hers: 10, there: 2.6, look: 23.5, enough: 14, after: 1.4 };
+export const T68 = { every: 4, opens: 0.5, parts: 2.2, hers: 10, there: 2.4, plate: 4.5, look: 22.2, enough: 14, after: 1.4 };
 /** what the dot does, from the moment the lens is at the window: [from second, what]. In between she goes on walking, always as fast */
 export const PACE = 1.60, DOT = { stops: 9.4, arm: 9.9, number: 11.2, nods: 12.3, up: 13.5, goes: 15.2 };
 export class MoreLeaf extends Seven {
@@ -98,8 +98,10 @@ export class MoreLeaf extends Seven {
     }
     async hers() {
         const at = s => this.when(() => this.t - this.t0 >= s); await at(0.6); this.cut("hers", 3); await at(1.0); this.E8.wind(1); await at(4.2); this.feet.visible = true; this.E8.feet(); this.said_.push("feet"); await at(6.4); this.said_.push("bites"); this.bites = 0; await at(6.95); this.piece.visible = false; this.rest_.visible = true; this.E8.bite(); rumble(0.25, 0.15, 50); await at(T68.hers);
-        // she gets up and goes to the window, with her plate
-        this.beat = "goes"; this.gone8 = this.t - this.t0; this.said_.push("goes"); this.E8.feet(); this.feet.visible = false; this.cake.visible = false; this.E8.puts(); this.St.near(true); this.cut("win", T68.there); await this.wait(T68.there); this.beat = "street"; this.t1 = this.t; 
+        this.gone8 = this.t - this.t0;
+        // ✋ her plate: she gets up and goes to the window with it. (The ten seconds are over by then. Whoever leaves it stands there a little longer, and then she does it)
+        { const v = new V3(); await this.hand(() => v.copy(this.cake.position).setY(TOP + 0.06), T68.plate); } this.said_.push("plate");
+        this.beat = "goes"; this.said_.push("goes"); this.E8.feet(); this.feet.visible = false; this.cake.visible = false; this.E8.puts(); this.St.near(true); this.cut("win", T68.there); await this.wait(T68.there); this.beat = "street"; this.t1 = this.t; 
         await this.when(() => this.t - this.t1 >= T68.look); this.beat = "end"; this.done = true; this.said_.push("end"); if (this.o.end) this.o.end();
     }
     outside8(dt) {

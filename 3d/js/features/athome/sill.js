@@ -3,7 +3,7 @@
 //     window     she stands behind it with her cake          HAND: push (a tap, a drag, the stick, the button; nobody: she does it)
 //     climbs     out onto the fire escape; the lens goes back until it's the postcard
 //     tomato     from the next roof, on a baker's peel       HAND: take it (the same four; nobody: she does it)
-//     lasts      the same picture. The trumpet begins again. The cake's eaten, somebody's asleep in a deck chair
+//     lasts      the same picture. The trumpet begins again. The cake's eaten, somebody's asleep in a deck chair. They wave to her to come over          HAND: wave back (the same four; nobody: she does it)
 //     nurse      the window below: she comes home, looks at the sky, at her watch, at the sky. The blind. Lulu's foot stops
 //     after      the same picture once more, and it's still seven
 // Nothing says that anything's wrong: nobody stops dancing, no sound turns minor, the light doesn't change. That it doesn't is all there is.
@@ -16,7 +16,7 @@ export const NEAR = {
     /** (closer and closer while she looks; but no farther than both faces are in it, till the blind's down) */ watch: { up: { eye: [0.78, -0.15, -6.0], to: [0.06, -0.52, 0], fov: 54 }, wide: { eye: [0.80, -0.12, -6.0], to: [0.05, -0.54, 0], fov: 53 } },
 };
 /** how long nobody has to do anything before she does it herself; how long each part lasts, in seconds */
-export const LASTS = { alone: 4.5, climbs: 2.0, back: 3.4, card: 6.2, comes: 2.2, has: 4.6, lasts: 9.5, nurse: 13.2, after: 6.0 };
+export const LASTS = { alone: 4.5, climbs: 2.0, back: 3.4, card: 6.2, comes: 2.2, has: 4.6, lasts: 3.4, nurse: 12.0, after: 3.0 };
 export function sill(C, { wide, hears = () => {} }) {
     const W = wide ? "wide" : "up", card = { ...C.shot }, p = [0, 0, 0]; let act = "", s = 0, k = 0, v = 0, idle = 0, let_ = false, went = false; const S = { over: false, get act() { return act; }, get s() { return s; }, get k() { return k; }, asks: null, tap() { idle = 0; went = true; }, drag(d) { idle = 0; k = Math.min(1, k + d / 170); if (k > 0.45) went = true; }, update };
     const look = (a, b = a, q = 0) => { C.shot = { eye: a.eye.map((n, i) => lerp(n, b.eye[i], q)), to: a.to.map((n, i) => lerp(n, b.to[i], q)), fov: lerp(a.fov, b.fov, q) }; }, on = n => { act = n; s = k = v = idle = 0; went = let_ = false; S.asks = null; };
@@ -24,7 +24,7 @@ export function sill(C, { wide, hears = () => {} }) {
         window: { in() { C.wings(0).sits(0).does("cardin", 0); look(NEAR.window[W]); }, at(dt, I) { asking(dt, I, 0.7, [0, 0.42, -0.10]); if (s > 0.5 && (k > 0.02 || went) && C.her.cur.name === "cardin") C.does("cardpush", 0.25, "smile"); if (went && !S.rung) { S.rung = true; hears("window"); } C.wings(ease(k)); if (k >= 1) go("climbs"); } },
         climbs: { in() { S.rung = S.down = false; C.does("cardin", 0.35, "laugh"); }, at() { const q = s / LASTS.climbs; C.sits(q); if (q >= 0.50 && !S.down) { S.down = true; C.does("card", 0.70, "laugh"); } look(NEAR.window[W], card, ease((s - 0.5) / LASTS.back)); if (s > LASTS.climbs && !S.sat) { S.sat = true; hears("grating"); C.does("card", 0.4, "smile"); } const t = s - LASTS.back - 0.5; C.acts.waves = cl((t + 0.9) / 0.35) - cl((t - 2.2) / 0.4); C.waves(t > 0.3 && t < 2.9); if (t > LASTS.card) go("tomato"); } },
         tomato: { in() { C.waves(false).does("card", 0).man(true).peel(0.001).tomato("peel"); look(NEAR.tomato[W]); C.acts.waves = 0; hears("peel"); }, at(dt, I) { const a = s - LASTS.comes; if (!S.has) { C.peel(cl(s / LASTS.comes, 0.001)); if (a > 0) { const q = C.tomatoAt(S.v ||= C.her.obj.position.clone()); asking(dt, I, 0.45, [q.x + 0.06, q.y - 0.30, q.z]); } if (k > 0 && C.her.cur.name === "card") C.does("cardtake", 0.4, "smile"); if (k >= 1) { S.has = s; S.asks = null; C.tomato("hand").does("cardhas", 0.5, "laugh"); hears("tomato"); } } else { const b = s - S.has; C.peel(1 - cl((b - 0.5) / 1.3)); C.acts.waves = cl((b - 1.9) / 0.35) - cl((b - 4.2) / 0.3); C.waves(b > 2.4 && b < 4.2); if (b > LASTS.has) go("lasts"); } } },
-        lasts: { in() { C.waves(false).peel(0).man(false).tomato("").eaten(true).does("card", 0, "smile"); C.acts.asleep = true; look(card); hears("again"); }, at() { if (s > LASTS.lasts) go("nurse"); } },
+        lasts: { in() { C.waves(false).peel(0).man(false).tomato("").eaten(true).does("card", 0, "smile"); C.acts.asleep = true; look(card); hears("again"); S.waved = 0; }, at(dt, I) { if (!S.waved) { const h = C.her.obj.position; if (s > 0.8) asking(dt, I, 0.3, [h.x, h.y + 1.15, h.z]); if (went || k >= 1) { S.waved = s; S.asks = null; } return; } /* (she waves back. She's only just got to finish something) */ const b = s - S.waved; C.acts.waves = cl(b / 0.35) - cl((b - 2.6) / 0.4); C.waves(b < 2.6); if (b > LASTS.lasts) { C.waves(false); C.acts.waves = 0; go("nurse"); } } },
         nurse: { in() { C.crowd(false).nurse(0); look(NEAR.nurse[W]); hears("home"); }, at() { C.nurse(s); look(NEAR.nurse[W], NEAR.watch[W], ease((s - 1.5) / 6)); if (s > 8.6 && !S.shut) { S.shut = true; hears("blind"); } if (s > 9.2) C.taps(0); if (s > LASTS.nurse) go("after"); } },
         after: { in() { C.crowd(true).does("carddown", 0, "calm"); look(card); }, at() { if (s > LASTS.after) S.over = true; } },
     };

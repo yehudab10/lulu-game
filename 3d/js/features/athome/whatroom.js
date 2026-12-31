@@ -1,5 +1,5 @@
 // features/athome/whatroom.js — WHO'S IN THE ROOM IN 6.7 (chapter 6, "WHAT IS IT FOR?"), in the full room's own measures (fullroom.js). Five are left, and one of them's in the kitchen; each time the door has been open for a while there are fewer.
-//     CROWD: whom fullroom has to bring · layout67(u, D)     the pictures, all with the table as it is: call67 (Lulu at the telephone) · sit67 (they sit here and there, a long way from each other) · pack67 (Connie's plate on Winston's) · two67, leg67, gus67 (the door, open) · blow67 (Lulu by the table) · wakes67 · dust67 (Gus and his cloth)
+//     CROWD: whom fullroom has to bring · layout67(u, D)     the pictures, all with the table as it is: call67 (Lulu at the telephone) · sit67 (they sit here and there, a long way from each other) · pack67 (Connie's plate on Winston's) · two67, gus67 (the door, open) · six67 (he goes past behind the table, his leg with him) · blow67 (Lulu by the table) · dust67 (Gus and his cloth)
 //     D (what the scene turns): t: seconds · takes, at: the receiver (bowphone.js) · hat: 0 on his head … 1 on his knees · folds: { connie, winston } 0 … 1 · gone: { connie, winston, six, gus } · wakes: 0 … 1 · dusts, palm, nod: 0 … 1
 //     things67(u, B, D)     T.update(dt) · T.plates · T.pencil(k) · T.pegs.takes(name, k), T.pegs.at(name) · T.hall: lights(0 dark … 1), shadows(which, k) · T.clock · T.cloud (hangs in the window) · T.dispose()
 import * as THREE from "three";
@@ -39,12 +39,11 @@ export function layout67(u, D) {
     D.out = [[m, -2.42], [m + 0.02, -3.32], [d1 + 0.85, -3.40]]; D.sill = m; const arm = 0.25;
     const his = (k, p) => ({ ...stood, L: DOWN(k, 1), R: hand(k, -1, [0.245, 1.02, 0.20], [1, -0.4, -0.8], [-0.85, 0.10, 0.45], [0, -0.3, -0.95], { g: 0.5 }) }), hers = (k, p) => ({ ...stood, R: DOWN(k, -1), L: hand(k, 1, [0.250, 0.985, 0.205], [1, -0.7, -0.4], [0.25, 0.10, 0.93], [0.05, -0.99, 0.1], { g: 0.35 }) }), side = w ? ["gus"] : [];
     u.adds("two67", more({ people: { ...there(...side), winston: N(m - arm, -2.30, PI, his, { mood: TIRED.kind, live: S_ => { const k = ease(D.turn || 0); S_.turn[1] += 0.40 * k; S_.spine[1] += 0.36 * k; S_.chest[1] += 0.40 * k; } }), connie: N(m + arm - 0.02, -2.28, PI, hers, { mood: TIRED.calm }) } }));
-    u.adds("leg67", more({ people: { ...there(...side), six: N(m - 0.62, -1.15, PI - 0.35, (k, p) => { const a = p.def.poses.walk; return { ...a, live: undefined, L: { ...a.L }, R: { ...a.R }, ...stood }; }, { mood: "friendly" }) } }));
+    const X6 = D.sixAt = w ? [-1.70, -2.16] : [-1.30, -2.16]; u.adds("six67", more({ people: { ...there(...(w ? ["gus", ...back] : [])), six: N(...X6, PI / 2, (k, p) => { const a = p.def.poses.walk; return { ...a, live: undefined, L: { ...a.L }, R: { ...a.R }, ...stood }; }, { mood: "friendly" }) } }));
     u.adds("gus67", more({ people: { gus: N(m - 0.22, -1.72, PI - 0.2, "hangs", { mood: TIRED.kind }) } }));
     // Lulu by the table: her cheeks are full · and then nobody's looked
     u.adds("blow67", more({ people: {}, lulu: { xz: [0.02, 1.80], ry: PI, mood: { cheeks: 1, press: 0.35, wide: 0.2, browL: 0.5, browR: 0.5 }, look: [L.win, 1.7, BACK], how: (k, p) => ({ ...stood, spine: [0.07, 0, 0], chest: [0.06, 0, 0], L: REST(k, 1, 0.26, TOP + 0.030, 0.33), R: REST(k, -1, 0.26, TOP + 0.030, 0.33) }) } }));
     u.adds("bare67", more({ people: there(...(w ? ["gus", "six", ...back] : [])) }));
-    u.adds("wakes67", more({ people: there("six") }));
     // Gus: there's no dust on it
     const G_ = D.gusAt = w ? [1.06, -1.62, -0.42] : [0.80, -1.68, -0.36]; u.adds("dust67", more({ people: { gus: N(...G_, (k, p) => ({ ...stood, L: REST(k, 1, 0.24, TOP + 0.03, 0.26) }), { mood: TIRED.gus, live: (S_, q, p) => { const k = p.obj.scale.y, a = ease(D.dusts || 0) * (1 - ease((D.palm || 0) * 2)), h = ease((D.palm || 0) * 2 - 1) * (1 - ease(D.back || 0)), rest = hand(k, -1, [0.20, 0.80, 0.10], [1, -0.1, -0.7], [-0.1, -0.95, 0.2], [-0.8, 0, -0.4], { g: 0.3 }), wipe = hand(k, -1, [0.10 + 0.045 * sin(D.t * 5.2), 0.955, 0.40], [1, -0.4, -0.4], [-0.25, -0.40, 0.88], [0, -0.92, -0.35], { g: 0.45, ix: 0.4 }), palm = hand(k, -1, [0.13, 0.985, 0.36], [1, -0.7, -0.4], [-0.10, 0.02, 1], [0, 1, -0.02], { g: 0.10, th: 0.1 }); const R = { ...rest }; for (const n of ["h", "e", "f", "p"]) R[n] = mix(mix(rest[n], wipe[n], a), palm[n], h); if (h > 0 && h < 1) { R.f = mix(rest.f, palm.f, ease(h * 1.5)); } R.g = 0.3 + 0.15 * a - 0.2 * h; R.th = 0.5 - 0.4 * h; S_.R = R; S_.spine[0] += 0.16 * a; S_.chest[0] += 0.14 * a; S_.head[0] += 0.14 * a + 0.20 * sin(PI * cl(D.nod || 0)); } }) } }));
     return u;
@@ -64,8 +63,6 @@ export const shots67 = (u, D, T) => {
         door: { up: [0.02, 2.02, 1.62, 1.58, 0.98, -2.40, 47], wide: [1.55, 1.90, 1.95, 3.24, 0.98, -2.30, 38] },
         blows: { up: [0.26, 1.62, -0.30, 0.02, 1.28, 1.80, 44], wide: [0.40, 1.52, -0.35, 0.10, 1.24, 1.80, 38] },
         gap: { up: [cx + 0.70, 1.60, 1.10, cx + 0.72, 0.80, cz - 0.08, 54], wide: [cx - 0.95, 1.52, 0.10, cx + 0.62, 0.86, cz + 0.05, 44] },
-        wakes: { up: [sx + 1.75, 1.28, sz + 1.05, sx + 0.10, 0.98, sz - 0.05, 44], wide: [sx + 1.75, 1.26, sz + 1.10, sx + 0.25, 1.00, sz - 0.15, 37] },
-        clock: { up: [x - 0.12, 1.76, z + 1.45, x - 0.10, 1.80, z, 34], wide: [x - 0.10, 1.74, z + 1.45, x + 0.10, 1.84, z, 28] },
         dust: { up: [0.10, 1.52, 1.95, G_[0] - 0.08, 1.00, G_[1] + 0.2, 40], wide: [0.10, 1.48, 1.95, G_[0] - 0.35, 1.02, G_[1] + 0.2, 34] },
         gusface: { up: [G_[0] - 0.62, 1.34, G_[1] + 1.75, G_[0] + 0.05, 1.16, G_[1], 37], wide: [G_[0] - 0.75, 1.34, G_[1] + 1.75, G_[0] - 0.32, 1.17, G_[1], 30] },
         pencil: { up: [0.40, 1.20, 1.32, 0.600, 0.775, 0.55, 35], wide: [0.36, 1.12, 1.30, 0.54, 0.785, 0.55, 26] },
