@@ -31,8 +31,8 @@ const hangsout = (lean = 1, foot = 0) => (k, p) => ({ hips: [0, -0.02, 0.16 * le
 
 /** the lens goes to where she sets it down */
 const aims = (u, x) => { const c = u.cams.down10; c.at[0] = x * 0.75 + (u.wide ? 0.20 : 0.16); c.to[0] = x; };
-/** and the one at the kitchen window is as high as the shop hangs just then (he sits under the caption, not behind it) */
-const level = (u, y) => { const c = u.cams.eats10, w = u.wide; c.at[1] = (w ? 1.40 : 1.30) + y; c.to[1] = (w ? 1.76 : 1.44) + y; };
+/** and the one at the kitchen window goes where the shop hangs just then (he sits under the caption, not behind it, and never at the edge) */
+const level = (u, [x, y]) => { const c = u.cams.eats10, w = u.wide; x += u.L.win; c.at[0] = x - (w ? 0.15 : 0.07); c.to[0] = x + (w ? 0.01 : 0.19); c.at[1] = (w ? 1.40 : 1.30) + y; c.to[1] = (w ? 1.76 : 1.44) + y; };
 export function layout10(S, D) {
     const u = S.u, w = u.wide, L = u.L, X = L.win, win = L.window.people, N = (x, z, ry, how, more = {}) => ({ xz: [x, z], ry, how, ...more }), s = S.B.at("shop", new V()); s.y += TOP; D.home = s.clone();
     // ── it stands in the shade of the big house. Winston bends down to it
@@ -47,7 +47,7 @@ export function layout10(S, D) {
     // ── down on the bit of park, in front
     u.adds("down10", { glass: true, cam: w ? { at: [0.20, 1.46, 1.70], to: [0, 0.80, 0.42], fov: 40 } : { at: [0.16, 1.52, 1.74], to: [0, 0.84, 0.44], fov: 56 }, lulu: null, people: flank }); if (D.at !== undefined) aims(u, D.at);
     // ── there's a gap where it was, and the row moves up
-    u.adds("gap", { glass: true, cam: w ? { at: [s.x + 0.10, TOP + 0.26, s.z + 0.62], to: [s.x + 0.13, TOP + 0.05, s.z], fov: 34 } : { at: [s.x + 0.12, TOP + 0.32, s.z + 0.66], to: [s.x + 0.11, TOP + 0.06, s.z], fov: 42 }, lulu: null, people: {} });
+    u.adds("gap", { glass: true, cam: w ? { at: [s.x + 0.10, TOP + 0.26, s.z + 0.62], to: [s.x + 0.13, TOP + 0.05, s.z], fov: 34 } : { at: [s.x + 0.05, TOP + 0.34, s.z + 0.74], to: [s.x + 0.05, TOP + 0.06, s.z], fov: 46 }, lulu: null, people: {} });
     // ── they're all hanging out of the window. (And at the edge, behind them, somebody small is on a chair)
     const out = { peg: N(X - 0.90, -2.40, PI, hangsout(1)), robe: N(X - 0.46, -2.42, PI - 0.1, hangsout(0.92, 1)), connie: N(X + 0.02, -2.40, PI, hangsout(1)), tree1: N(X + 0.44, -2.42, PI + 0.1, hangsout(0.95)), winston: N(X + 0.90, -2.40, PI, hangsout(0.9, -1)), six: N(X - 1.16, -1.92, PI - 0.35, cranes), tree2: N(X + 1.24, -1.96, PI + 0.4, cranes), mother: N(X + 1.62, -2.10, PI + 0.7, "baby"), kid0: N(X - 0.22, -2.36, PI, "hangs") };
     const lamp = D.lamp = new V(-0.655, TOP + 0.09, -0.50), kx = -1.29, kz = -0.58; D.kid = [kx, kz, Math.atan2(lamp.x - kx, lamp.z - kz)];
@@ -105,7 +105,7 @@ export async function goespast(S, { hears = () => {} } = {}) {
     void S.when(() => S.A.V.flying && D.near > 0.02, 30).then(() => { if (D.set) return; hears("comes"); u().gaze(win(), 0.5); all(M.awed); });
     { let seen = 0, t = S.t; const t0 = S.t; await S.when(() => { const now = S.t; seen = D.near > 0.9 ? seen + (now - t) : 0; t = now; if (D.idle > 4 || now - t0 > 14) { D.to = { x: lerp(D.to.x, GO.mid, 0.05), y: lerp(D.to.y, GO.high, 0.05) }; } return seen > SECS10.seen; }, 30); }
     // the small man. He's the calm one. (What she holds goes on moving, but slowly)
-    D.eats = Math.max(D.pos.y, 0.10); D.slow = true; await S.wait(0.35); { const v = new V(); S.A.V.at("shop", v); D.eaty = v.y; level(u(), v.y); } show("eats10"); { const t1 = S.t; await S.wait(0.7); S.A.disturbed(); void S.wait(0.55).then(() => hears("opens")); await S.when(() => D.eating, 2.5); await say("imeating5"); await S.when(() => S.t - t1 > SECS10.near); }
+    D.eats = Math.max(D.pos.y, 0.10); D.slow = true; await S.wait(0.35); { const v = new V(); S.A.V.at("shop", v); D.eaty = [v.x, v.y]; level(u(), D.eaty); } show("eats10"); { const t1 = S.t; await S.wait(0.7); S.A.disturbed(); void S.wait(0.55).then(() => hears("opens")); await S.when(() => D.eating, 2.5); await say("imeating5"); await S.when(() => S.t - t1 > SECS10.near); }
     D.to = { x: D.pos.x, y: D.pos.y }; D.slow = false; D.idle = 0; if (D.f) D.f = null; show("carry"); u().gaze(win(), 0); all(M.awed); D.free = true; { const t2 = S.t, q = S.asks = { where: chimney, hit: false }; await S.when(() => q.hit || D.idle > SECS10.idle || S.t - t2 > SECS10.most); S.set10 = q.hit; if (S.asks === q) S.asks = null; } D.free = D.mine = false; D.f = null;
     // set down, where there's light. A thump, large, and every window on the avenue hums
     { const x = cl(D.home.x + D.pos.x, PARK.x0, PARK.x1) - D.home.x, z = PARK.z - D.home.z; D.at = D.home.x + x; aims(u(), D.at); show("down10"); u().gaze(D.home.clone(), 0); D.pos.x = x; await over(0.85, k => { const e = ease(k); D.pos.y = 0.24 * (1 - e * e); D.pos.z = lerp(z - 0.20, z, ease(k * 1.4)); }); D.set = true; hears("set"); S.A.puts(S.P10.spot({})); await S.wait(0.25); await over(0.45, k => { D.hand = 1 - k; }); await S.when(() => D.thump !== undefined, 2); await S.wait(1.0); }
