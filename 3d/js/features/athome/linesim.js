@@ -9,6 +9,8 @@ export const HALF = 0.5, FAR = -1, NEAR = 1, PI = Math.PI, cl = (x, a = 0, b = 1
 export const PLACE = { road: [-13.85, -10.35], row: { [FAR]: -13.10, [NEAR]: -11.10 }, lane: { [FAR]: -11.75, [NEAR]: -12.45 }, slots: [-6.6, -3.65, -0.7, 2.25, 5.2], bakery: 1.35, home: -3.95, walk: -14.75, wall: -16.5, out: 10.5 };
 /** how fast: him on foot (a little faster every time he's looked round) · the car: along the road, in a turn; how tight it turns · the row: so long a hop takes, so much later the next one hops, how high (over the roof of whoever's in the way) */
 export const PACE = { man: [1.15, 1.45, 1.85, 2.3], car: 3.4, turn: 2.6, round: 0.62, hop: 0.52, next: 0.075, high: 2.15 };
+/** how long he keeps the gap · how long he stands there once it's gone · how long he looks at what's beside his car: each of them longer than feels right, and nothing else moves then */
+export const LONG = { keeps: 3.2, left: 2.6, looks: 3.4 };
 const SLOT = 2.95, GAP = PLACE.slots[2], TURNS = 2.2;
 export class Corner {
     constructor(on = () => {}) {
@@ -115,10 +117,12 @@ export class Corner {
             else { face(s > 0 ? 0.25 : PI - 0.25); this.done = H.s > 1.2; const Y = this.hyd; if (this.friends && H.s > 1.4) this.watches = true;
                 // THE LAST THING: somebody comes along for a walk, stops to have a look at how nicely he's parked; and beside him stops what's with him
                 if (H.s > 1.6 && s < 0 && Y.on && Math.abs(Y.x - C.x) < 1.8 && Math.abs(Y.v) < 0.1 && this.man.st === "strolls" && this.man.rest) { H.st = "looks"; H.s = 0; } }
-        } else if (H.st === "looks") { face(H.s < 1.3 ? PI * 0.72 : 0.15); /* (at it; and then at nobody) */ if (H.s > 2.6) { getsIn(); this.on("sigh"); C.slot = false; C.st = "leaves"; C.s = 0; this.jokes = (this.jokes || 0) + 1; } }
+        } else if (H.st === "looks") { face(PI * 0.66); /* (at it, once, long) */ this.calm = H.s > 0.4; if (H.s > LONG.looks) { getsIn(); this.on("sigh"); C.slot = false; C.st = "leaves"; C.s = 0; this.jokes = (this.jokes || 0) + 1; } }
         else if (H.st === "keeps") {
-            // in the gap, with his arms crossed. The gap goes, and he goes along with it: it's his
-            const q = R.at(2); if (!H.got) { if (go(GAP, q.z, 2.2) && R.k[2] >= 1) { H.got = true; H.s = 0; } } else { H.x = GAP; H.z = q.z; H.y = q.y; face(0); if (H.s > 2.2 && q.k >= 1) { H.y = 0; H.st = "back"; } }
+            // in the gap, with his arms crossed: it's his. The gap goes; and he's left standing in the road, for quite a while (and nothing else moves then)
+            const q = R.at(2); if (!H.got) { if (go(GAP, q.z, 2.2) && R.k[2] >= 1) { H.got = true; H.s = 0; H.side = s; } } else { face(0); if (H.side !== s) { H.st = "left"; H.s = 0; H.k = 0; } else { this.calm = H.s > 0.5; if (H.s > LONG.keeps) H.st = "back"; } }
+        } else if (H.st === "left") { // (it's come back to him before he's understood that it was gone)
+            if (R.k[2] < 1) H.s = 0; else if (H.side === s) { H.st = "keeps"; H.s = 0; } else { this.calm = true; H.fall = ease((H.s - LONG.left * 0.5) / 0.5); /* (then his arms come down) */ if (H.s > LONG.left) { H.st = "back"; H.fall = 0; } }
         } else if (H.st === "back") { H.got = false; H.y = 0; if (go(C.x, C.z + 0.85, 2.6)) { getsIn(); C.st = "drive"; C.s = 0; } }
         H.v = v; if (v) H.ph += v * dt * 3.4;
     }
@@ -130,6 +134,6 @@ export class Corner {
     }
     update(dt) {
         dt = Math.min(dt, 0.05); this.t += dt; const due = this.line.filter(l => l[0] <= this.t); if (due.length) { this.line = this.line.filter(l => l[0] > this.t); due.forEach(l => l[1]()); }
-        const R = this.row; R.card += cl(R.to - R.card, -dt / 0.09, dt / 0.09); this.walker(dt); this.hydrant(dt); this.rows(dt); this.drives(dt); this.sits(dt); return this;
+        const R = this.row; R.card += cl(R.to - R.card, -dt / 0.09, dt / 0.09); const calm = this.calm && this.hyd.y <= 0 && this.hyd.vy <= 0; this.calm = false; if (calm) { this.man.v *= Math.exp(-dt * 14); this.hyd.v *= Math.exp(-dt * 14); this.hyd.legs += (0.55 - this.hyd.legs) * tau(dt, 14); } else { this.walker(dt); this.hydrant(dt); } this.still = calm; this.rows(dt); this.drives(dt); this.sits(dt); return this;
     }
 }

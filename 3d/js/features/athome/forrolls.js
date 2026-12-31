@@ -30,7 +30,7 @@ export const SHOTS65 = {
     door: both([0.36, 1.42, 3.45, -0.46, 1.16, 1.2, 46], [0.45, 1.36, 3.40, -0.15, 1.12, 1.2, 36]),
 };
 /** where her cheeks are, from the bone of her head */
-export const PINK = [0.098, 0.060, 0.178], FLUSH = new THREE.Color("#ff8f9c");
+export const PINK = [0.092, 0.108, 0.186], FLUSH = new THREE.Color("#ff8f9c");
 export class Rolls extends Scene {
     constructor(o) {
         super(o); const low = !gfx.T.shadows, s = this.room = makeSet({ light: "dusk", shadows: gfx.T.shadows, sky: "#bfd4e6", fog: [46, 92] }); s.hemi.color.set("#f3efe6"); s.hemi.groundColor.set("#b9a58c"); s.hemi.intensity = 1.55; s.sun.color.set("#ffdca4"); s.sun.intensity = 2.3; s.sun.position.set(-16, 15, 20); s.sun.target.position.set(1, 0, 1); s.sun.target.updateMatrixWorld(); s.keyLevel = 0; Object.assign(s.sun.shadow.camera, { left: -14, right: 14, top: 12, bottom: -10, near: 1, far: 60 }); s.sun.shadow.camera.updateProjectionMatrix(); s.scene.fog.color.set("#f2dcc0"); s.scene.background = this.dusk(); s.camera.far = 160;
