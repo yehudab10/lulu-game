@@ -57,7 +57,7 @@ export class Switchboard extends Scene {
     /** down onto the lamp and up again. Sideways she's only got the corner to look in at: she leans over to where her elbow is wanted */
     elbows(dt) {
         const A = this.arm_, w = isWide(), S = this.S_; if (!A) return; A.t += dt; const [x, y] = S.at(A.i), k = A.t < 0.22 ? soft(A.t / 0.22) : 1 - soft((A.t - 0.42) / 0.4), J = this.joint;
-        const lean = w ? Math.max(0, x + (x > 0 ? -0.24 : 0.24) - J[0]) * k : 0; this.F_.obj.position.x = this.fx0 + lean * this.fk;
+        /* (on a phone the line lies beside her: as long as there is one, she stays where she is and reaches farther) */ this.lk = (this.lk ?? 1) + ((talk.speaking() && innerHeight <= 500 ? 0 : 1) - (this.lk ?? 1)) * Math.min(1, dt * 12); const lean = w ? Math.max(0, x + (x > 0 ? -0.24 : 0.24) - J[0]) * k * this.lk : 0; this.F_.obj.position.x = this.fx0 + lean * this.fk;
         const ex = w ? J[0] + lean + (x > J[0] + lean ? 0.115 : -0.115) : J[0] + (x < J[0] ? -0.19 : 0.19), ey = J[1], X = lerp(ex, x, k), Y = lerp(ey, y - 0.015, k), dx = ex - X, dy = ey - Y; this.arm.visible = k > 0; this.arm.position.set(X, Y, 0.11); this.bars.scale.set(Math.max(0.10, Math.hypot(dx, dy)), 1, 1); this.bars.rotation.z = Math.atan2(dy, dx); this.fore.rotation.set(0, -0.25, PI / 2 + (dx < 0 ? -1 : 1) * (Math.abs(x) > S.w / 2 - 0.13 ? 0.06 : 0.42)); this.fore.position.z = 0.03; this.nap.visible = k > 0.4; if (A.t > 0.85) { this.arm_ = null; this.arm.visible = false; this.F_.obj.position.x = this.fx0; }
     }
 
