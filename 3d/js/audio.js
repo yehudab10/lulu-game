@@ -83,8 +83,8 @@ export function unlockAudio() {
     }
     // "suspended" (autoplay policy) or iOS's "interrupted" (a call, an ad, the app backgrounded)
     if (ctx.state !== "running" && ctx.state !== "closed") ctx.resume().catch(() => {});
-    if (musicOn && music && music.paused) music.play().catch(() => {});
     probeVolume();
+    sync();
 }
 
 /**
@@ -461,18 +461,23 @@ export function limiterOn() { return !!limiter; }
 export function isMuted() { return muted; }
 
 // ── music ────────────────────────────────────────────────────────────
-// A change of track is a short CROSSFADE (getting out of the car, walking into a scene…), and each track keeps its
-// own <audio> element, so it picks up where it left off instead of starting over. Where the browser won't let a
-// page set an element's volume (iOS), the switch is the old instant one.
-const MUSIC_VOL = 0.32, XFADE = 0.7;       // s
+// ONE SONG AT A TIME, ONE OWNER (ci/music-overlap). `music` is what the game WANTS (setMusic only writes that down);
+// `heard` is the one <audio> we have started, and only sync() / change() / begin() below start or stop anything:
+//   • a change of track: the old song goes down (OUT), then the new one comes up (IN). They never sound together. (It was a
+//     0.7 s crossfade: two songs in two keys at every car and shop door, and while a room was being built the page stood
+//     still in the middle of it, so both went on for as long as that took.)
+//   • whatever is wanted when the old one has gone is what starts: car → street → shop in one breath, or the game's
+//     pick with the 📻 station right behind it, is one change, not three songs that each get a syllable out
+//   • a song that starts although nobody wants it any more is stopped at once (track() listens): play() comes through
+//     late on a phone, and iOS itself starts a song again after a call, an ad or a while in the background
+//   • an iPhone won't let a page set a song's volume (an iPad will): there a change is a clean cut
+// Each track keeps its own <audio> element, so it picks up where it left off instead of starting over.
+const MUSIC_VOL = 0.32, OUT = 0.2, IN = 0.35, SETTLE = 60;       // (s, s, ms: how long a wish must hold where nothing can be faded)
 const tracks = new Map();                  // src → <audio>
-const fadeOuts = new Set();                // elements on their way out
-// What we last set each element's volume to. NEVER read el.volume back: on an iPhone a page can't set it, and a set
-// reads back for one task and is 1 again after — a fade that counted on the read never ended, so every track that
-// had been "faded out" kept playing under the next one.
-const level = new WeakMap();
-let musicVol = MUSIC_VOL, fadeIn = false, fadeTimer = null, canFade = null, probing = false;
-function setVol(el, v) { level.set(el, v); try { el.volume = mSources.has(el) ? v : v * vDuck; } catch (e) { /* read-only volume */ } }
+let heard = null, lvl = 0, from = 0;       // the song we started, its level, the level it started going down from
+let musicVol = MUSIC_VOL, timer = null, last = 0, since = 0, canFade = null, probing = false;
+// What we last set is `lvl`. NEVER read el.volume back: on an iPhone a page can't set it, and a set reads back for one task and is 1 again after.
+function setLvl(v) { lvl = v; if (heard) try { heard.volume = Math.max(0, Math.min(1, mSources.has(heard) ? v : v * vDuck)); } catch (e) { /* read-only volume */ } }
 /** Friends are talking (features/voice): the whole game steps back a little under them. k 1 = as ever … 0.5. (A song that runs through the game's own chain is
  *  already under the master: not twice. On an iPhone a song that doesn't can't be turned down at all: only the sounds step back there.) */
 let vDuck = 1;
@@ -481,11 +486,10 @@ export function duckVoice(k = 1) {
     if (k === vDuck) return;
     vDuck = k;
     if (master && !muted) { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0.9 * k, ctx.currentTime, 0.06); }
-    for (const el of tracks.values()) if (!el.paused) setVol(el, volOf(el));
+    if (heard) setLvl(lvl);
 }
 export const voiceDuck = () => vDuck;
-const volOf = el => (level.has(el) ? level.get(el) : MUSIC_VOL);
-/** Once: can this browser set an element's volume at all? (Asked a moment after the set: see `level`.) Until we know, no crossfades. */
+/** Once: can this browser set an element's volume at all? (Asked a moment after the set: see `lvl`.) Until we know, no fades. */
 function probeVolume() {
     if (canFade != null || probing) return;
     probing = true;
@@ -495,51 +499,75 @@ function probeVolume() {
         setTimeout(() => { try { canFade = Math.abs(p.volume - 0.5) < 0.01; } catch (e) { canFade = false; } }, 150);
     } catch (e) { canFade = false; }
 }
-let fadeLast = 0;
-function fadeStep() {
-    // by the clock, not by the tick: on a slow device the timer fires late, and the fade must still take XFADE
-    const t = performance.now(), dt = Math.min(0.3, Math.max(0.01, (t - fadeLast) / 1000));
-    fadeLast = t;
-    const step = dt / XFADE * MUSIC_VOL;
-    for (const el of fadeOuts) {
-        const v = volOf(el) - step;
-        if (v <= 0.001) { el.pause(); setVol(el, 0); fadeOuts.delete(el); } else setVol(el, v);
-    }
-    if (fadeIn && music) {
-        const v = Math.min(musicVol, volOf(music) + step);
-        setVol(music, v);
-        if (v >= musicVol - 0.001) fadeIn = false;
-    } else fadeIn = false;
-    if (!fadeOuts.size && !fadeIn) { clearInterval(fadeTimer); fadeTimer = null; }
+/** May music sound at all right now? (switched on, she has tapped once, no ad, the page isn't in the background) */
+const may = () => musicOn && !!ctx && !held && !(typeof document !== "undefined" && document.hidden);
+const wish = () => (may() ? music : null);
+/** How loud the song that's on should be (on foot on an iPad / iPhone it is a little further off instead of muffled: see plainMusic). */
+const goal = () => musicVol * (muffle > 0.001 && plainMusic() ? 1 - 0.45 * muffle : 1);
+const quiet = el => { try { el.pause(); } catch (e) { /* gone */ } };
+/** A song began to sound: by our play(), late or not, or by the phone's own idea. Not the one that's wanted → stopped. */
+function check(el) { if (el !== heard || !may()) quiet(el); }
+function play(el) {
+    el.muted = muted;
+    let p = null; try { p = el.play(); } catch (e) { return; }
+    if (p && p.then) p.then(() => check(el), () => { /* not allowed yet (her next tap asks again) or stopped before it began */ });
 }
-/** opts: { loop (true) } — features/broadway's songs play once and are put on the beat (musicAt / musicSeek). */
-export function setMusic(src, { loop = true } = {}) {
+function tick(on) { if (on === !!timer) return; if (on) { last = performance.now(); timer = setInterval(change, 40); } else { clearInterval(timer); timer = null; } }
+/** Everything stops, now. */
+function hush() { tick(false); const el = heard; heard = null; lvl = 0; if (el) quiet(el); for (const t of tracks.values()) if (t !== el && !t.paused) quiet(t); }
+/** The wanted song starts (or none does). `at` = the level it begins at. */
+function begin(at) {
+    if (askRadio && !asking) { asking = true; try { askRadio(); } catch (e) { console.error("[audio] radio", e); } asking = false; }      // (the 📻's last word: features/hustle/radio.js)
+    const el = wish(), old = heard;
+    heard = null;
+    if (old && old !== el) quiet(old);                 // (always, also when it says it's paused: iOS remembers whom to start again)
+    for (const t of tracks.values()) if (t !== el && !t.paused) quiet(t);
+    if (!el) return hush();
+    heard = el; setLvl(at == null ? goal() : at); play(el);
+}
+/** One step of a change, by the clock (a slow device's timer comes late: the change is over when it should be, never later). */
+function change() {
+    const t = performance.now(), dt = Math.max(0.01, (t - last) / 1000), el = wish(), fades = canFade === true && !muted;
+    last = t;
+    if (!may()) return hush();
+    if (heard !== el) {
+        if (heard && fades && !heard.paused && lvl > 0.004) { setLvl(Math.max(0, lvl - from * dt / OUT)); if (lvl > 0.004) return; }
+        else if (t - since < SETTLE) return;
+        begin(fades ? 0 : null);
+    }
+    const g = goal(); from = g;
+    if (heard && fades && lvl < g) { setLvl(Math.min(g, lvl + g * Math.min(0.12, dt) / IN)); if (lvl < g) return; }
+    else if (heard) setLvl(g);
+    from = lvl; tick(false);
+}
+/** Something other than the wish has changed (a tap, sound on / off, an ad, the app in the background and back). */
+function sync() {
+    if (!may()) return hush();
+    if (heard && heard === music) { if (heard.paused && !heard.ended) play(heard); }
+    else if (music && !timer) begin();
+}
+/** opts: { loop (true), cut (false: no fade, right away — a game that is played on the beat) } — features/broadway's songs play once and are put on the beat (musicAt / musicSeek). */
+export function setMusic(src, { loop = true, cut = false } = {}) {
     if (music && music.dataset.src === src) return;
-    const old = music;
-    music = null; fadeIn = false;
     probeVolume();
-    if (!src) { if (old) old.pause(); return; }
+    if (!src) { music = null; hush(); return; }
     let el = tracks.get(src);
     if (!el) el = track(src, false);
     if (el.loop !== loop) el.loop = loop;
-    fadeOuts.delete(el);
-    const cross = !!old && musicOn && !!ctx && !muted && canFade === true && !old.paused;
-    if (old) { if (cross) fadeOuts.add(old); else old.pause(); }
-    // one song at a time, whatever happened before: anything that isn't the new track or on its way out is stopped
-    for (const t of tracks.values()) if (t !== el && !fadeOuts.has(t) && !t.paused) t.pause();
-    musicVol = MUSIC_VOL;
-    setVol(el, cross ? 0 : MUSIC_VOL);
-    el.muted = muted;
-    music = el;
-    if (musicOn && ctx) el.play().catch(() => {});
-    if (cross) { fadeIn = true; if (!fadeTimer) { fadeLast = performance.now(); fadeTimer = setInterval(fadeStep, 40); } }
+    if (heard === music || !timer) { from = lvl; since = performance.now(); }          // (a change begins: this is where the old song starts going down)
+    music = el; musicVol = MUSIC_VOL;
+    if (!may()) return hush();
+    if (cut) { tick(false); begin(); } else if (!timer) tick(true);
 }
+/** features/hustle/radio.js: asked right before a song starts — a station she picked may want another one. */
+let askRadio = null, asking = false;
+export function onSong(fn) { askRadio = fn; }
 /** Tests: ask again whether volume can be set (after a test swaps in a browser that can't). */
-export function debugReprobe() { canFade = null; probing = false; probeVolume(); }
-/** Tests: every music element that is sounding right now ([{src, vol}]) and whether this browser can fade. */
-export function musicPlaying() { return { canFade, fading: fadeOuts.size, playing: [...tracks.values()].filter(t => !t.paused).map(t => ({ src: t.dataset.src, vol: +volOf(t).toFixed(3) })) }; }
+export function debugReprobe() { canFade = null; probing = false; plain = null; probeVolume(); }
+/** Tests: every music element that is sounding right now ([{src, vol}]), whether this browser can fade, and whether a change is going on. */
+export function musicPlaying() { return { canFade, fading: timer ? 1 : 0, playing: [...tracks.values()].filter(t => !t.paused).map(t => ({ src: t.dataset.src, vol: +(t === heard ? lvl : MUSIC_VOL).toFixed(3) })) }; }
 
-/** The music track playing now (its url as passed to setMusic) or null. */
+/** The music track the game wants now (its url as passed to setMusic) or null. */
 export function musicSrc() { return music ? music.dataset.src : null; }
 /** Seconds until the track that's playing reaches its end (it loops), or null while its length isn't known yet.
  *  The 📻 radio uses it to play a song to its end and then start the next one (features/hustle/radio.js). */
@@ -551,44 +579,44 @@ export function musicLeft() {
 /** Have a track ready before it's wanted (loads it, plays nothing). */
 export function preloadMusic(src) { if (!tracks.has(src)) track(src, true); }
 // (from another site — the app's copy asks lulu.boats for the theater's songs —: asked for openly, or the muffle's WebAudio chain hears silence)
-function track(src, load) { const el = new Audio(); if (/^https?:/.test(src)) el.crossOrigin = "anonymous"; if (load) el.preload = "auto"; el.src = src; el.dataset.src = src; el.loop = true; tracks.set(src, el); return el; }
+function track(src, load) {
+    const el = new Audio(); if (/^https?:/.test(src)) el.crossOrigin = "anonymous"; if (load) el.preload = "auto"; el.src = src; el.dataset.src = src; el.loop = true;
+    for (const e of ["play", "playing"]) el.addEventListener(e, () => check(el));
+    tracks.set(src, el); return el;
+}
 /** Where the playing track is (s; null: nothing, or it isn't sounding) · put it at s. */
-export const musicAt = () => (music && !music.paused && music.readyState > 1 ? music.currentTime : null);
+export const musicAt = () => (music && music === heard && !music.paused && music.readyState > 1 ? music.currentTime : null);
 export function musicSeek(s) { if (music) { try { music.currentTime = Math.max(0, s); } catch (e) { /* not loaded yet: the next look puts it right */ } } }
-/** Start the track that's playing from its beginning (the radio's next song starts at the top, not where it was left). */
+/** Start the wanted track from its beginning (the radio's next song starts at the top, not where it was left). */
 export function restartMusic() { if (music) { try { music.currentTime = 0; } catch (e) { /* not seekable yet: it starts at 0 anyway */ } } }
 
 /** Music on / off to match the save (⚙️ 🎵 Music OFF came back ON after a reload — nothing read it back; ci/sweep-phone). */
 export function setMusicOn(on) { if (!!on !== musicOn) toggleMusic(); return musicOn; }
 
-export function toggleMusic() {
-    musicOn = !musicOn;
-    for (const el of fadeOuts) el.pause();
-    fadeOuts.clear();
-    if (music) { if (musicOn) music.play().catch(() => {}); else music.pause(); }
-    return musicOn;
-}
+export function toggleMusic() { musicOn = !musicOn; sync(); return musicOn; }
 
 /** An ad is on screen: every sound stops where it is (the music element pauses, the AudioContext — engine, sfx,
- *  positional voices — is suspended); holdAll(false) picks it all up again. (features/native/ads.js) */
+ *  positional voices — is suspended); holdAll(false) picks it all up again. What the game asks for meanwhile (another
+ *  song, a tap on the ad that also reaches the page) waits for that. (features/native/ads.js) */
 let held = null;
 export function holdAll(on) {
     if (on) {
         if (held) return;
-        held = { music: music && !music.paused ? music : null, ctx: !!ctx && ctx.state === "running" };
-        for (const el of fadeOuts) el.pause();
-        fadeOuts.clear();
-        if (held.music) held.music.pause();
-        if (held.ctx) ctx.suspend().catch(() => {});
+        held = {};
+        hush();
+        if (ctx && ctx.state === "running") ctx.suspend().catch(() => {});
     } else {
         if (!held) return;
-        const h = held; held = null;
-        if (h.music && h.music === music && musicOn) h.music.play().catch(() => {});
-        if (h.ctx && ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+        held = null;
+        // (whatever it was before: an ad's own sound makes iOS "interrupt" the context, before or after our hold)
+        if (ctx && ctx.state !== "running" && ctx.state !== "closed") ctx.resume().catch(() => {});
+        sync();
     }
 }
 /** Tests: is the sound held (by an ad)? */
 export function audioHeld() { return !!held; }
+// the page goes into the background: the song waits (Safari played it on under another app), and goes on when she's back
+if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (ctx) sync(); });
 
 /** Music dips a little under a dialogue line (core/dialog.js) — only from the normal level (a pause / the phone's own
  *  deeper duck, a crossfade, a new track are left alone), and back up only if nothing else moved it meanwhile. */
@@ -602,18 +630,29 @@ export function duckDialog(on) {
 }
 export function duckMusic(v) {
     musicVol = v;
-    if (music && !fadeIn) setVol(music, v);        // (mid-crossfade the fade simply ends at the new level)
+    if (heard && !timer) { setLvl(goal()); from = lvl; }        // (in the middle of a change the new song simply comes up to the new level)
 }
 
 // ── muffled music (on foot the car radio is "out there") ────────────────
 // Routed through WebAudio only once a muffle is first asked for (the element plays
 // directly until then); each <audio> element gets its MediaElementSource once.
-let muffle = 0, mChain = null;
+// NOT on Apple's browsers (iPhone, iPad, Safari). There the song would go through a small buffer that the phone's player
+// fills and the page's sound thread empties, each by its own clock: whenever one of the two stops (a call, an ad, the app
+// in the background, another sample rate over Bluetooth, a busy moment while a room is built) the page reads holes or old
+// bits, heard as crackling in the song; and on an iPhone, where the volume can't be set, the song came into the mix at full
+// level and pumped the limiter. Its own player is never disturbed by the game. On foot it is turned down a little instead.
+let muffle = 0, mChain = null, plain = null;
 const mSources = new WeakMap();
+function plainMusic() {
+    if (plain == null) { const ua = typeof navigator !== "undefined" ? navigator.userAgent || "" : ""; plain = /iP(hone|ad|od)/.test(ua) || (/AppleWebKit/.test(ua) && /Mac OS X/.test(ua) && !/Chrom(e|ium)\//.test(ua)); }
+    return plain;
+}
 /** 0 = clear … 1 = heavily muffled (lowpass ~450 Hz). Cheap to call every frame. */
 export function setMusicMuffle(amount = 0) {
     amount = Math.max(0, Math.min(1, amount || 0));
     if (!ctx) { muffle = amount; return; }
+    if (plainMusic() || canFade === false) { if (Math.abs(amount - muffle) >= 0.002) { muffle = amount; if (heard && canFade === true && !timer) tick(true); } return; }
+    if (canFade == null) return;      // (a moment later we know; asked every frame)
     if (amount > 0.001 && music && ctx.state === "running" && (!mChain || mChain.el !== music)) routeMusic();
     if (!mChain || Math.abs(amount - muffle) < 0.002) { muffle = amount; return; }
     muffle = amount;
@@ -641,6 +680,5 @@ export function musicMuffleInfo() {
 export function setMuted(m) {
     muted = m;
     if (master) { master.gain.cancelScheduledValues(0); master.gain.value = m ? 0 : 0.9 * vDuck; }
-    if (music) music.muted = m;
-    for (const el of fadeOuts) el.muted = m;
+    for (const el of tracks.values()) el.muted = m;
 }
