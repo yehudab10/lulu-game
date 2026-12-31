@@ -1,0 +1,500 @@
+{
+"toomuchlasagna.dx2os0~1": {
+"ends": [
+[
+"I made lasagna for forty.",
+[
+-3.1,
+-1.5
+],
+""
+],
+[
+"It was Thursday they're coming.",
+[
+-1.7,
+-1.7
+],
+""
+]
+],
+"ipa": "aɪ m eɪ d l ə z ɑː n j ɐ f ɔːɹ f ɔːɹ ɾ i ɪ t w ʌ z θ ɜː z d eɪ ð ɛɹ k ʌ m ɪ ŋ",
+"names": []
+},
+"toomuchlasagna.dx2os0+1~1": {
+"ends": [
+[
+"I made lasagna for forty.",
+[
+-5.3,
+-2.1
+],
+""
+],
+[
+"It was Thursday they're coming.",
+[
+-2.8,
+-2.6
+],
+""
+]
+],
+"ipa": "aɪ m eɪ d l ə z ɑː n j ɐ f ɚ f ɔːɹ ɾ i ɪ t w ʌ z θ ɜː z d eɪ ð ɛɹ k ʌ m ɪ ŋ",
+"names": []
+},
+"nz1nura.trial~1": {
+"ends": [
+[
+"Good night.",
+null,
+""
+],
+[
+"Sleep well.",
+null,
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t s l iː p w ɛ l",
+"names": []
+},
+"nz0nura.trial~1": {
+"ends": [
+[
+"Every evening there's a spot!",
+[
+-1.6,
+-4.6
+],
+""
+],
+[
+"I'm so lucky!",
+[
+-3.7,
+-4.3
+],
+""
+]
+],
+"ipa": "ɛ v ɹ i iː v n ɪ ŋ ð ɛ z ɐ s p ɑː t h aɪ m s oʊ l ʌ k i",
+"names": []
+},
+"toomuchlasagna.dx2os0~2": {
+"ends": [
+[
+"I made lasagna for forty.",
+[
+-2.8,
+-1.3
+],
+""
+],
+[
+"It was Thursday they're coming.",
+[
+-1.5,
+-1.4
+],
+""
+]
+],
+"ipa": "aɪ m eɪ d l ə z ɑː ɲ ɐ f ɚ f ɔːɹ ɾ i ɪ t w ʌ z θ ɜː z d eɪ ð ɜː k ʌ m ɪ ŋ",
+"names": []
+},
+"toomuchlasagna.dx2os0+1~2": {
+"ends": [
+[
+"I made lasagna for forty.",
+[
+-0.7,
+1.3
+],
+""
+],
+[
+"It was Thursday they're coming.",
+[
+-5.9,
+-1.8
+],
+""
+]
+],
+"ipa": "aɪ m eɪ d l ə z ɑː n j ɐ f ɜː f oːɹ ɾ i ɪ t w ʌ z t ɜː z d eɪ ð ɛɹ k ʌ m ɪ ŋ",
+"names": []
+},
+"nz1nura.trial~2": {
+"ends": [
+[
+"Good night.",
+null,
+""
+],
+[
+"Sleep well.",
+null,
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t s l iː p w ɛ l",
+"names": []
+},
+"nz0nura.trial~2": {
+"ends": [
+[
+"Every evening there's a spot!",
+[
+-0.9,
+-3.1
+],
+""
+],
+[
+"I'm so lucky!",
+[
+-4.0,
+-4.8
+],
+""
+]
+],
+"ipa": "ɛ v ɹ i iː v n ɪ ŋ ð ɛ ɹ z ɐ s p ɑː t h aɪ m s oʊ l ʌ k i",
+"names": []
+},
+"toomuchlasagna.dx2os0~3": {
+"ends": [
+[
+"I made lasagna for forty.",
+[
+1.1,
+-1.4
+],
+""
+],
+[
+"It was Thursday they're coming.",
+[
+-8.4,
+-6.1
+],
+""
+]
+],
+"ipa": "h aɪ m eɪ d l ə z ɑː n j ɐ f ɜː f ɔːɹ ɾ i ɪ t w ʌ z θ ɜː z d eɪ ð ɛɹ k ʌ m ɪ ŋ",
+"names": []
+},
+"toomuchlasagna.dx2os0+1~3": {
+"ends": [
+[
+"I made lasagna for forty.",
+[
+0.6,
+0.8
+],
+"hangs"
+],
+[
+"It was Thursday they're coming.",
+[
+-5.6,
+-6.5
+],
+""
+]
+],
+"ipa": "aɪ m eɪ d l ə z ɑː n j ɐ f ɚ f ɔːɹ ɾ i ɪ t w ʌ z θ ɜː z d eɪ ð ɛɹ k ʌ m ɪ ŋ",
+"names": []
+},
+"nz1nura.trial~3": {
+"ends": [
+[
+"Good night.",
+null,
+""
+],
+[
+"Sleep well.",
+null,
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t s l iː p w ɛ l",
+"names": []
+},
+"nz0nura.trial~3": {
+"ends": [
+[
+"Every evening there's a spot!",
+[
+2.6,
+0.5
+],
+"climbs"
+],
+[
+"I'm so lucky!",
+[
+-7.2,
+-5.0
+],
+""
+]
+],
+"ipa": "ɛ v ɹ i iː v n ɪ ŋ ð ɛ z ɐ s p ɑː t h aɪ m s oʊ l ʌ k i",
+"names": []
+},
+"toomuchlasagna.dx2os0~4": {
+"ends": [
+[
+"I made lasagna for forty.",
+[
+-2.5,
+0.0
+],
+""
+],
+[
+"It was Thursday they're coming.",
+[
+-8.3,
+-7.4
+],
+""
+]
+],
+"ipa": "aɪ m eɪ d l ə z ɑː n j ɐ f ɚ f ɔːɹ ɾ i ɪ t w ʌ z t ɜː z d eɪ ð ɛɹ k ʌ m ɪ ŋ",
+"names": []
+},
+"toomuchlasagna.dx2os0+1~4": {
+"ends": [
+[
+"I made lasagna for forty.",
+[
+-1.5,
+-0.8
+],
+""
+],
+[
+"It was Thursday they're coming.",
+[
+-2.1,
+-2.0
+],
+""
+]
+],
+"ipa": "aɪ m eɪ d l ə z ɑː n j ɐ f ɜː f ɔːɹ ɾ i ɪ t w ʌ z θ ɜː z d eɪ ð ɜː k ʌ m ɪ ŋ",
+"names": []
+},
+"nz1nura.trial~4": {
+"ends": [
+[
+"Good night.",
+null,
+""
+],
+[
+"Sleep well.",
+null,
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t s l iː p w ɛ l",
+"names": []
+},
+"nz0nura.trial~4": {
+"ends": [
+[
+"Every evening there's a spot!",
+[
+-2.4,
+-6.0
+],
+""
+],
+[
+"I'm so lucky!",
+[
+-6.4,
+-8.4
+],
+""
+]
+],
+"ipa": "ɛ v ɹ i iː v n ɪ ŋ ð ɛ z ɐ s p ɑː t aɪ m s oʊ l ʌ k i",
+"names": []
+},
+"toomuchlasagna.dx2os0~5": {
+"ends": [
+[
+"I made lasagna for forty.",
+[
+-0.2,
+1.5
+],
+""
+],
+[
+"It was Thursday they're coming.",
+[
+-3.0,
+-2.0
+],
+""
+]
+],
+"ipa": "aɪ m eɪ d l ə z ɑː n j ɐ f ɚ f oːɹ ɾ i ɪ t w ʌ z θ ɜː z d eɪ ð ɛɹ k ʌ m ɪ ŋ",
+"names": []
+},
+"toomuchlasagna.dx2os0+1~5": {
+"ends": [
+[
+"I made lasagna for forty.",
+[
+3.5,
+2.8
+],
+"climbs"
+],
+[
+"It was Thursday they're coming.",
+[
+-2.2,
+-2.5
+],
+""
+]
+],
+"ipa": "aɪ m eɪ d l ə z ɑː n j ɐ f ɚ f ɔːɹ ɾ i ɪ t w ʌ z θ ɜː z d eɪ ð ɜː k ʌ m ɪ ŋ",
+"names": []
+},
+"nz1nura.trial~5": {
+"ends": [
+[
+"Good night.",
+null,
+""
+],
+[
+"Sleep well.",
+null,
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t s l iː p w ɛ l",
+"names": []
+},
+"nz0nura.trial~5": {
+"ends": [
+[
+"Every evening there's a spot!",
+[
+-4.0,
+-6.9
+],
+""
+],
+[
+"I'm so lucky!",
+[
+-5.6,
+-8.9
+],
+""
+]
+],
+"ipa": "ɛ v ɹ i iː v n ɪ ŋ ð ɛ ɹ z ɐ s p ɑː t aɪ m s oʊ l ʌ k i",
+"names": []
+},
+"toomuchlasagna.dx2os0~6": {
+"ends": [
+[
+"I made lasagna for forty.",
+[
+-3.4,
+-1.5
+],
+""
+],
+[
+"It was Thursday they're coming.",
+[
+-1.5,
+-2.0
+],
+""
+]
+],
+"ipa": "aɪ m eɪ d l ə z ɑː n j ɐ f ɚ f ɔːɹ ɾ i ɪ t w ʌ z θ ɜː z d eɪ ð ɚ k ʌ m ɪ ŋ",
+"names": []
+},
+"toomuchlasagna.dx2os0+1~6": {
+"ends": [
+[
+"I made lasagna for forty.",
+[
+-1.9,
+-2.7
+],
+""
+],
+[
+"It was Thursday they're coming.",
+[
+-5.0,
+-3.6
+],
+""
+]
+],
+"ipa": "aɪ m eɪ d l ə z ɑː n j ᵻ f ɚ f ɔːɹ ɾ i ɪ t w ʌ z θ ɜː z d eɪ ð ɛɹ k ʌ m ɪ ŋ",
+"names": []
+},
+"nz1nura.trial~6": {
+"ends": [
+[
+"Good night.",
+[
+3.1,
+1.6
+],
+"climbs"
+],
+[
+"Sleep well.",
+[
+-4.3,
+-3.5
+],
+""
+]
+],
+"ipa": "ɡ ə d n aɪ t s l iː p w ɛ l",
+"names": []
+},
+"nz0nura.trial~6": {
+"ends": [
+[
+"Every evening there's a spot!",
+[
+-4.2,
+-7.3
+],
+""
+],
+[
+"I'm so lucky!",
+[
+-7.2,
+-7.2
+],
+""
+]
+],
+"ipa": "ɛ v ɹ i iː v n ɪ ŋ ð ɛ ɹ ɪ z ɐ s p ɑː t aɪ m s oʊ l ʌ k i",
+"names": []
+}
+}
