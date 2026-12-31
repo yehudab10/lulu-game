@@ -31,6 +31,7 @@ class NewButton extends Scene {
     constructor(o) {
         super(o); this.from = o.from ?? (o.then ? "" : Q().get("from") || ""); const s = this.room = makeSet({ light: "indoor", shadows: gfx.T.shadows, sky: "#1c1512" }), own = this.own = x => { s.own(x); return x; }; s.keyLevel = 0; Object.assign(s.sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 0.5, far: 9 }); s.sun.shadow.camera.updateProjectionMatrix();
         this.M = mouth(); this.hum = 0; this.full = 0; this.lines = []; this.did = []; this.min = 99; this._v = new V3();
+        this.lower = { peg: [1.3, 1], gus: [1.2, 1.4], connie: [0, 1.7] };
         const R = this.ride = new Ride(this, own, { small: o.small || 1 }); s.add(R.obj);
         this.L = { x: 0.02, z: 4.10, h: PI, v: 0, way: null }; this.moves_(); this.use(s, null); this.go(() => this.plays());
     }
