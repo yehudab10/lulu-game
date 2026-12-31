@@ -35,6 +35,10 @@ export const CAKE = { at: 0.5, wait: 4.5 }, /** who sits where on the thread onc
 /** How wide the pictures from the water are */
 const FOV = { t: 62, w: 46 };
 const V = THREE.Vector3, PI = Math.PI, clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = clamp(k); return k * k * (3 - 2 * k); }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r), _a = new V(), _b = new V(), _c = new V(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Quaternion(), UP = new V(0, 1, 0);
+/** …and what comes up to them from the water: nothing; and when the gold lies under it */
+const DEEP = new THREE.Color("#07090d"), UNDER = new THREE.Color("#0c1018"), GLOW = new THREE.Color("#4f9a78");
+/** The sky in the cars' paint: in the rain, and when it has opened (the same as sealine.js has from there on) */
+const STORM = ["#0d131f", "#1d2738"].map(c => new THREE.Color(c)), MOON = ["#16233d", "#3a527c"].map(c => new THREE.Color(c));
 let N = null; export const water = { get on() { return !!N; }, get st() { return N; } };
 Object.assign(X.NEEDS, { water: ["rain-roof", "rain-ground", "tires-wet", "wipers", "sea-storm", "wind-low", "coin", "splash", "water-run", "relay", "foil"] });
 export const need = () => { X.load("water"); X.load("ringcars"); return Promise.all([F.luluReady(), FOLK.ready("getz"), ensureModels(["lulu", "fiveTow", "fiveCart"])]); };
@@ -45,7 +49,7 @@ export function enter() {
     const own = new THREE.PointLight("#ffd9e0", 0, 9, 1.4); own.position.set(0, 4.2, 0); car.add(own);      // (from above the others go dark; she doesn't)
     const gold = new Gold(way.coins.length, (u, v, o) => o.set(u, 0.02, v)); S.scene.add(gold.obj);
     N = { S, L, own, car, body, way, gold, low, M: X.mouth(), t: 0, ht: 0, phase: "come", head: AT.gap - 0.46, v: SPEED.ring, idle: 0, near: null, me: { x: 0, z: 0, h: 0 }, list: Array.from({ length: RING.cars + 1 }, () => ({ x: 0, z: 0, h: 0, lamp: 1, brake: 0, on: 1 })), beam: { a: 2.2, on: 1, lie: 0, ahead: 0 }, sy: 0, turn: 0, up: 0, next: 0, rung: 0, toot: null, hello: 0, pulse: [], cam: new V(), look: new V(), fov: 60, snap: true, box: null, runs: [] };
-    const r = RING.r + 27, a = AT.gap - 0.10; N.me.x = Math.cos(a) * r; N.me.z = -Math.sin(a) * r; N.me.h = Math.atan2(-N.me.x, -N.me.z) + 0.10; N.from = { ...N.me }; N.folk = ringFolk(S, low); N.sky = [CAR_U.uSkyHi, CAR_U.uSkyLo, CAR_U.uGround].map(u => [u, u.value.clone()]); CAR_U.uSkyHi.value.set("#0d131f"); CAR_U.uSkyLo.value.set("#1d2738"); CAR_U.uGround.value.set("#07090d");
+    const r = RING.r + 27, a = AT.gap - 0.10; N.me.x = Math.cos(a) * r; N.me.z = -Math.sin(a) * r; N.me.h = Math.atan2(-N.me.x, -N.me.z) + 0.10; N.from = { ...N.me }; N.folk = ringFolk(S, low); N.sky = [CAR_U.uSkyHi, CAR_U.uSkyLo, CAR_U.uGround].map(u => [u, u.value.clone()]); CAR_U.uSkyHi.value.copy(STORM[0]); CAR_U.uSkyLo.value.copy(STORM[1]); CAR_U.uGround.value.copy(DEEP);
     A.setMusic(null); faces(S.cam); setState("smWater");
 }
 registerState("smWater", {
@@ -100,7 +104,7 @@ function tick(dt, Pr) {
         if (N.wait) { N.wait -= dt; if (N.wait <= 0) { N.wait = 0; phase("answer"); } }
     } else if (ph === "answer") {
         // (far away it goes out, and on: long, short, short. Then it comes over the water, and lies on her car)
-        const t = N.ht; B.on = t < 0.6 ? 0 : t < 3.2 ? (blinks(t - 0.6, 1.3) ? 1 : 0) : 1; B.ahead = ease((t - 2.7) / 1.5); if (t > 4.0) { phase("round"); for (let i = 1; i <= RING.cars; i++) { const q = N.list[i], w = (((N.head - Math.atan2(-q.z, q.x)) % (2 * PI)) + 2 * PI) % (2 * PI); answers(i, 0.15 + w / (2 * PI) * WAIT.round); } }
+        const t = N.ht; B.on = t < 0.6 ? 0 : t < 3.2 ? (blinks(t - 0.6, 1.3) ? 1 : 0) : 1; B.ahead = ease((t - 2.7) / 1.5); if (t > 4.0) { B.on = B.ahead = 1; phase("round"); for (let i = 1; i <= RING.cars; i++) { const q = N.list[i], w = (((N.head - Math.atan2(-q.z, q.x)) % (2 * PI)) + 2 * PI) % (2 * PI); answers(i, 0.15 + w / (2 * PI) * WAIT.round); } }
     } else if (ph === "round") { if (N.ht > WAIT.round + 0.5) phase("out"); }
     else if (ph === "out") {      // (…and it goes ahead of her, out of the ring)
         B.go = ease(N.ht / 1.4); if (N.ht > 0.5) N.near = true; const nudge = N.ht > WAIT.out && N.idle > 1.5 || N.ht > WAIT.out * 2; if (nudge && !N.nudged) { N.nudged = N.t; answers(1); rumble(0.35, 0.1, 160); }
@@ -165,7 +169,7 @@ const PIC = {
 }, SHOT = { come: "wait", gap: "wait", in: "ring", ring: "cake", stops: "lies", hello: "face", answer: "face", round: "face", out: "out", line: "out" }, CUT = new Set(["face", "out"]), _w = new THREE.Color("#fff0cf");
 /** Behind her car; and then up. The higher, the more it's about the whole thing: the ring, the thread, and a bit of the dark where it's going. */
 function view(dt) {
-    const { S, me } = N, c = S.cam, t = tall(), shot = SHOT[N.phase]; if (N.phase === "line") { N.shot = "line"; const k = OPENING.view(N, dt, N.t - N.out); N.own.intensity = 6 * k; S.set.sun.position.set(c.position.x - me.x, 0, c.position.z - me.z).normalize().multiplyScalar(6).setY(5); S.set.sun.intensity = 0.9; return; }
+    const { S, me } = N, c = S.cam, t = tall(), shot = SHOT[N.phase]; if (N.phase === "line") { N.shot = "line"; const k = OPENING.view(N, dt, N.t - N.out); N.own.intensity = 6 * k; { const q = OPENING.far(N.t - N.out).clear; N.sky[0][0].value.copy(STORM[0]).lerp(MOON[0], q); N.sky[1][0].value.copy(STORM[1]).lerp(MOON[1], q); /* (the gold lights them from below, too: undersides, bumpers, chins) */ const g = ease((N.t - N.out - 0.4) / 1.6) * (1 - k); N.sky[2][0].value.copy(DEEP).lerp(GLOW, g); S.set.hemi.groundColor.copy(UNDER).lerp(GLOW, 0.8 * g); } S.set.sun.position.set(c.position.x - me.x, 0, c.position.z - me.z).normalize().multiplyScalar(6).setY(5); S.set.sun.intensity = 0.9; return; }
     const H = N.h = N.h === undefined ? me.h : N.h + wrap(me.h - N.h) * tau(dt, N.phase === "in" ? 1.5 : 2.4), fx = Math.sin(H), fz = Math.cos(H), rx = -fz, rz = fx, P = PIC[shot][t ? "t" : "w"]; if (shot !== N.shot) { if (CUT.has(shot) && N.shot) { N.P = null; N.h = me.h; } N.shot = shot; }
     if (!N.P) N.P = P.slice(); for (let i = 0; i < P.length; i++) N.P[i] += (P[i] - N.P[i]) * tau(dt, 1.3); const q = N.P;
     if (shot === "face") {      // (from in front: her, the man behind her, and over them, far away, the tower)
@@ -179,7 +183,7 @@ function view(dt) {
 /** Out of the ring there's nothing: for more than a second one really hears nothing (1), until the first coin. Then all of it comes back, slowly. */
 const hushed = () => (N.phase !== "line" ? 0 : N.rung ? 1 - ease((N.t - (N.first ||= N.t) - 0.5) / 2.6) : ease((N.t - N.out - 0.35) / 0.5));
 function sounds() {
-    const { M, me } = N, up = N.up, d = (1 - up) * (1 - 0.94 * hushed()); M.tick(); const B = N.beam, toHer = Math.atan2(me.x - SEA.tower[0], -(me.z - SEA.tower[1])), still = /stops|hello|answer/.test(N.phase) ? 1 - 0.6 * ease(((B.k || 0) - 0.35) / 0.6) : 1; X.lens(M, B.v ? 1 - (B.k || 0) : 1, { vol: 1.3 * d, off: wrap(B.a - toHer) }); /* (where the light comes to rest, everything steps back) */ const rn = N.rain ?? 1; M.to("rain-roof", 0.42 * d * still * rn, { tc: 0.6 }); M.to("rain-ground", 0.20 * d * still * rn, { tc: 0.6, wide: 1 }); const h = 1 - 0.92 * hushed(); M.to("tires-wet", clamp(me.v / 12) * 0.5 * (1 - up * 0.92) * h, { tc: 0.2 }); M.to("wipers", 0.30 * d * d * still, { tc: 0.5 }); { const near = N.phase === "line" ? 0.55 : /come|gap/.test(N.phase) ? 0.35 : 0.8; M.to("engines", near * 0.5 * d * still, { tc: hushed() ? 0.3 : 0.9 }); M.to("engines-far", 0.40 * up * (N.whole ? 0.6 : 1), { tc: 1.5 }); } M.to("sea-storm", (0.05 + 0.10 * up) * h, { tc: h < 0.9 ? 0.3 : 1.2, wide: 1, hz: 900 }); M.to("wind-low", (0.06 + 0.12 * up) * h, { tc: h < 0.9 ? 0.3 : 1.2, wide: 1 }); M.to("water-run", clamp(me.v / 10) * 0.32 * (1 - up * 0.9) * h, { tc: 0.2 });
+    const { M, me } = N, up = N.up, d = (1 - up) * (1 - 0.94 * hushed()); M.tick(); const B = N.beam, toHer = Math.atan2(me.x - SEA.tower[0], -(me.z - SEA.tower[1])), still = /stops|hello|answer/.test(N.phase) ? 1 - 0.6 * ease(((B.k || 0) - 0.35) / 0.6) : 1; X.lens(M, B.v ? 1 - (B.k || 0) : 1, { vol: 1.3 * d, off: wrap(B.a - toHer) }); /* (where the light comes to rest, everything steps back) */ const rn = N.rain ?? 1; M.to("rain-roof", 0.42 * d * still * rn, { tc: 0.6 }); M.to("rain-ground", 0.20 * d * still * rn, { tc: 0.6, wide: 1 }); const h = 1 - 0.92 * hushed(); M.to("tires-wet", clamp(me.v / 12) * 0.5 * (1 - up * 0.92) * h, { tc: 0.2 }); M.to("wipers", 0.30 * d * d * still * rn, { tc: 0.5 }); { const near = N.phase === "line" ? 0.55 : /come|gap/.test(N.phase) ? 0.35 : 0.8; M.to("engines", near * 0.5 * d * still, { tc: hushed() ? 0.3 : 0.9 }); M.to("engines-far", 0.40 * up * (N.whole ? 0.6 : 1), { tc: 1.5 }); } M.to("sea-storm", (0.05 + 0.10 * up) * h, { tc: h < 0.9 ? 0.3 : 1.2, wide: 1, hz: 900 }); M.to("wind-low", (0.06 + 0.12 * up) * h, { tc: h < 0.9 ? 0.3 : 1.2, wide: 1 }); M.to("water-run", clamp(me.v / 10) * 0.32 * (1 - up * 0.9) * h, { tc: 0.2 });
 }
 
 const ORDER = ["come", "gap", "in", "ring", "stops", "hello", "answer", "round", "out", "line"], since = p => ORDER.indexOf(N.phase) >= ORDER.indexOf(p);

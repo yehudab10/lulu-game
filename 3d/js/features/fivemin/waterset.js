@@ -19,6 +19,8 @@ export const carOf = i => (i === 1 ? { shape: "minivan", col: "#2e6a52" } : i ==
 export function makeWater({ low = false, line, tower = SEA.tower, isle: rock = true, cars: many = RING.cars } = {}) {
     const set = makeSet({ light: "night", sky: "#04060b", fov: 60, shadows: false }), scene = set.scene, cam = set.camera; scene.userData.vignette = false; scene.userData.bloom = { thr: 1.15, knee: 0.4, k: 0.30 }; set.keyLevel = 0; cam.near = 0.1; cam.far = 4200;
     set.hemi.color.set("#4e6796"); set.hemi.groundColor.set("#0c1018"); set.hemi.intensity = 1.0; set.sun.color.set("#c9d6ff"); set.sun.intensity = 0.9; set.sun.position.set(2, 3, 9);
+    // (how much further ahead than on a car the lamps are: a truck's would be inside it)
+    const NOSE = Float32Array.from({ length: many + 1 }, (_, i) => { const w = carOf(i); return w.none || w.truck ? 1.44 : 0; });
     const U = { uT: num(0), uCam: { value: new V3() }, uPx: num(1000), uMin: num(2), uUp: num(0), uA: { value: new THREE.Vector2(0, 0) }, uB: { value: new THREE.Vector2(0, -1) }, uW: num(3), uOn: num(0), uX: num(null), uEnd: num(line.end), uRoad: num(0), uMe: { value: new THREE.Vector4(0, 0, 0, 0) }, uWind: { value: new V3(-3, -24, 2) }, uFall: { value: new V3() }, uFlash: num(0), uGo: num(0), uWet: num(0), uLit: { value: new THREE.Vector4(0, 0, 0, 0) }, ...skyU() };      // (uLit: from … to how many metres up the line there's gold under the water, how bright, where one is just now)
     const shader = o => new THREE.ShaderMaterial(Object.assign({ uniforms: U, defines: { OCT: low ? 2 : 3 }, fog: false }, o)), glow = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
     const add = (m, p = scene) => { m.traverse(o => { if (o.isMesh || o.isPoints || o.isLineSegments) { set.own(o.geometry, o.material); o.frustumCulled = false; } }); p.add(m); return m; };
@@ -37,7 +39,7 @@ float w1=vn(q*vec2(.22,.34)+vec2(uT*.35,uT*.22)),w2=vn(q*vec2(1.3,1.7)+vec2(-uT*
 // (without rain it lies stiller: a mirror)
 float still=mix(1.,.36,uClear);vec3 n=normalize(vec3(((w1-.5)*.10+(w2-.5)*.13*mid+(w3-.5)*.10*fine)*still,1.,((w1-.5)*.12-(w2-.5)*.12*mid+(w3-.5)*.10*fine)*still));
 float F=.025+.90*pow(1.-max(0.,dot(n,V)),4.5);vec3 R=reflect(-V,n);vec3 sky=uClear<.001?mix(vec3(.030,.041,.066),vec3(.007,.010,.018),smoothstep(0.,.38,R.y)):skyAt(R,.35+.3*w1);
-if(uClear>.001){F=mix(F,min(1.,F*1.15+.10),uClear);sky+=vec3(.80,.90,1.)*stars(normalize(R),230.)*opened(max(R.y,0.),.5)*1.5*exp(-D*.0022);}
+if(uClear>.001){F=mix(F,min(1.,F*1.15+.10),uClear);/* (a star in it hardly wavers: with the whole wave it was a scratch) */ vec3 R2=reflect(-V,normalize(vec3(n.x*.16,1.,n.z*.30)));sky+=vec3(.80,.90,1.)*stars(R2,420.)*opened(max(R2.y,0.),.5)*1.25*smoothstep(3.,26.,D)*exp(-D*.0022);}
 vec3 c=mix(vec3(.0030,.0052,.0085)+vec3(.001,.004,.006)*uClear,sky,F);
 // the moon's road on it: where a small wave could turn it toward whoever looks
 if(uClear>.001){vec3 h=normalize(V+uMoon);vec2 sl=h.xz/h.y+(n.xz)*.9;float g=exp(-dot(sl*vec2(1.,.55),sl*vec2(1.,.55))*110.),sp=vn(q*vec2(1.1,2.6)+vec2(uT*.9,-uT*1.3))*vn(q*vec2(.31,.77)-vec2(uT*.3,uT*.45));c+=vec3(.92,.90,.78)*g*opened(uMoon.y,.5)*mix(.30,smoothstep(.16,.52,sp)*1.5,exp(-D*.0035))*.62;}
@@ -51,8 +53,8 @@ c+=road*uRoad*(vec3(.0075,.0100,.0145)*(.25+uUp)+vec3(.10,.075,.02)*dash*uUp*.35
 float rip=vn(q*vec2(1.0,2.3)+vec2(uT*.45,-uT*.7))*.58+vn(q*vec2(3.1,6.6)+vec2(-uT*1.1,uT*.9))*.42;L*=mix(1.,.16+3.1*rip*rip*rip+.9*smoothstep(.62,.80,rip),uWet*exp(-D*.022));
 c+=L*(bed*(.55+.9*deep)*vec3(1.,.95,.82)+vec3(1.,.95,.82)*(.05+.28*pow(vn(q*vec2(.9,1.6)+vec2(uT*.7,uT*.4)),3.)+.4*F));
 // the gold lies under the water, and lights it from below: a warm heart, and green around it, that dances with the waves
-if(uLit.z>.001){float up=-q.y,al=(fract(xs.y+.5)-.5)*5.2,on=smoothstep(uLit.x-3.,uLit.x+1.,up)*(1.-smoothstep(uLit.y-3.,uLit.y+1.,up));if(on>.001&&dd<9.){float r2=dd*dd+al*al,far=smoothstep(90.,330.,D),dance=.55+1.1*w2*w2+.7*w3*fine*w2,here=1.+1.6*exp(-(up-uLit.w)*(up-uLit.w)*.012);
-vec3 g=vec3(1.,.60,.14)*mix(exp(-r2*2.4)*1.5,exp(-dd*dd*1.3)*.34,far)+vec3(.13,.74,.34)*mix(exp(-r2*.42)*.62,exp(-dd*dd*.36)*.30,far)+vec3(.02,.30,.27)*exp(-dd*dd*.075)*.34;c+=g*dance*here*on*uLit.z*(1.-.45*F);}}
+if(uLit.z>.001){float up=-q.y,al=(fract(xs.y+.5)-.5)*5.2,on=smoothstep(uLit.x-3.,uLit.x+1.,up)*(1.-smoothstep(uLit.y-3.,uLit.y+1.,up));if(on>.001&&dd<9.){float r2=dd*dd+al*al,far=smoothstep(90.,330.,D),dance=.34+1.5*w2*w2+.8*w3*fine*w2,here=1.+1.6*exp(-(up-uLit.w)*(up-uLit.w)*.012);
+vec3 g=vec3(1.,.60,.14)*mix(exp(-r2*2.4)*1.5,exp(-dd*dd*1.3)*.34,far)+vec3(.13,.74,.34)*mix(exp(-r2*.42)*.62,exp(-dd*dd*.36)*.30,far)+vec3(.02,.30,.27)*exp(-dd*dd*.075)*.34;g*=mix(.62,1.,smoothstep(2.,30.,D));c+=g*dance*here*on*uLit.z*(1.-.45*F);}}
 // where she drives the water is white: behind each wheel a stripe that closes again
 vec2 m=q-uMe.xy;vec2 fw=vec2(sin(uMe.z),cos(uMe.z));float al=-dot(m,fw),ac=abs(dot(m,vec2(fw.y,-fw.x)));float wk=(ac-.82-al*.05)*2.2,wake=al<.2||al>60.?0.:exp(-wk*wk)*smoothstep(.2,1.6,al)*exp(-al*.13)*uMe.w;c+=vec3(.20,.25,.31)*wake*(.35+w3*.9)*(1.-uUp);
 {vec3 hz=skyAt(vec3(-V.x,.004,-V.z),.5);c=mix(c,mix(vec3(.026,.036,.058)*.9,hz,step(.001,uClear)),(1.-exp(-D*.0011))*(1.-uUp)*mix(1.,.55,uClear));}gl_FragColor=vec4(c,1.);${END}}` }))); sea.renderOrder = -3;
@@ -106,7 +108,7 @@ void main(){float n=vn(vec2(v.x*7.-uT*7.,v.y*3.+v.x*4.-uT*2.)),f=vn(vec2(v.x*24.
         /** list[i] = { x, z, h, lamp: 0…1+, brake: 0…1, y, tilt: on a slope }: 0 is hers (its body is the scene's). */
         put(list) {
             order.length = 0; const c = cam.position, gz = cam.getWorldDirection(sc), ax = gz.x, az = gz.z; for (let i = 0; i < N; i++) {
-                const q = list[i], fx = Math.sin(q.h), fz = Math.cos(q.h); for (let j = 0; j < 4; j++) { const k = i * 4 + j, red = j > 1; const o = i || red ? 0 : -0.62; pos[k * 3] = q.x + fx * o; pos[k * 3 + 1] = q.y || 0; pos[k * 3 + 2] = q.z + fz * o; dir[k * 4] = fx; dir[k * 4 + 1] = fz; dir[k * 4 + 2] = j % 2 ? 1 : -1; dir[k * 4 + 3] = red ? 1 : 0; amp[k] = red ? (i || U.uUp.value > 0.2 ? 0.42 + 0.9 * (q.brake || 0) : 0) : 0.9 * (i ? q.lamp : Math.max(q.lamp - 1, lerp(0.22, 1, U.uUp.value) * q.lamp)); }      // (her own car has its taillights)
+                const q = list[i], fx = Math.sin(q.h), fz = Math.cos(q.h); for (let j = 0; j < 4; j++) { const k = i * 4 + j, red = j > 1; const o = red ? 0 : i ? NOSE[i] : -0.62; pos[k * 3] = q.x + fx * o; pos[k * 3 + 1] = q.y || 0; pos[k * 3 + 2] = q.z + fz * o; dir[k * 4] = fx; dir[k * 4 + 1] = fz; dir[k * 4 + 2] = j % 2 ? 1 : -1; dir[k * 4 + 3] = red ? 1 : 0; amp[k] = red ? (i || U.uUp.value > 0.2 ? 0.42 + 0.9 * (q.brake || 0) : 0) : 0.9 * (i ? q.lamp : Math.max(q.lamp - 1, lerp(0.22, 1, U.uUp.value) * q.lamp)); }      // (her own car has its taillights)
                 throwM.setMatrixAt(i, M.compose(P.set(q.x + fx * 2.3, 0.03 + (q.y || 0), q.z + fz * 2.3), slope(q), sc.set(1, Math.max(0.001, q.lamp), 1))); if (i) { const d = Math.hypot(q.x - c.x, q.z - c.z); if (d < SEA.far && c.y < 95 && ((q.x - c.x) * ax + (q.z - c.z) * az > -3.5 || c.y > 14)) { q.d = d; q.i = i; order.push(q); } }
             }
             { const b = list[N - 1], k = PN - 4; pos[k * 3] = b.x; pos[k * 3 + 1] = b.y || 0; pos[k * 3 + 2] = b.z; dir.set([Math.sin(b.h), Math.cos(b.h), 0, 2], k * 4); amp[k] = veiled ? 0.95 : 0; const n = Math.hypot(b.x - c.x, b.z - c.z); veil.visible = veiled && n < 160 && c.y < 90; veil.position.set(b.x, b.y || 0, b.z); veil.rotation.y = b.h; }

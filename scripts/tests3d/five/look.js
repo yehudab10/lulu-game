@@ -1,11 +1,10 @@
 // PICTURES, not a test (only on this branch): (name, [[beat, facts, tier, before, [[what, when], …]], …]): each upright and sideways, at the same moment; prints draws and triangles.
 const X = "__lulu3d.ctx.five";
 module.exports = (name, parts, gray) => ({
-  name, save2d: { totalCoins: 777, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "high" } }, hasTouch: true, viewport: { width: 390, height: 844 },
+  name, save2d: { totalCoins: 777, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: parts[0][2] } }, hasTouch: true, viewport: { width: 390, height: 844 },
   async run(t) {
     const p = t.page, origin = new URL(p.url()).origin;
     for (const [beat, facts, tier, before, shots] of parts) {
-      await p.evaluate(q => { const s = JSON.parse(localStorage.getItem("lulu3dSave") || "{}"); s.settings = Object.assign(s.settings || {}, { quality: q }); localStorage.setItem("lulu3dSave", JSON.stringify(s)); }, tier);
       await p.goto(origin + "/3d/storymode.html?test&storymode=1"); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && ${X}`, "the story's page", 120000)) return;
       await p.evaluate(async () => { const at = "/3d/js/features/fivemin/"; window.__B = await import(at + "bigwater.js"); window.__Q = await import(at + "sealine.js"); window.__R = await import(at + "rope.js"); window.__E = await import(at + "everybody.js"); window.__L = await import(at + "lastrise.js"); window.__N = () => __B.water.st || __Q.sea.st || __R.rope.st || (__E.now && __E.now()) || (__L.now && __L.now()) || null;
         const C = __lulu3d.ctx, hold = st => { if (st.__raw) return; const raw = st.__raw = st.update; st.update = (dt, P) => raw.call(st, window.__frozen ? 0 : dt, window.__frozen ? {} : P); }; window.__hold = () => { for (const s of Object.values(C.states)) if (s.update) hold(s); }; });

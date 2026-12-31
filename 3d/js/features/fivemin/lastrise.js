@@ -61,7 +61,7 @@ for(int i=0;i<7;i++){vec2 e=w.xz-uCars[i].xy;float a=-dot(e,uCars[i].zw)-2.3;c+=
 /** The last of the day: a strip of it along the edge of the sea, under the clouds. (In 6.2 it's gone.) */
 function dusk(P) { const m = new THREE.Mesh(new THREE.SphereGeometry(3560, 128, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { uT: P.S.U.uT }, defines: { OCT: 4 }, vertexShader: "varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: `varying vec3 p;uniform float uT;
 ${NOISE}
-void main(){vec3 d=normalize(p);float u=max(d.y,0.),c=fbm(d.xz/(u+.14)*1.3+vec2(uT*.012,0.)),e=fbm(vec2(atan(d.x,d.z)*9.,u*46.)+uT*.01);vec3 k=mix(vec3(.050,.070,.112),vec3(.010,.015,.030),smoothstep(0.,.40,u));k*=.55+.9*c;float away=.45+.55*smoothstep(-.3,1.,dot(normalize(d.xz),normalize(vec2(-.55,-1.))));k+=vec3(.150,.135,.135)*exp(-pow((u-.012)*34.,2.))*away*(.35+.9*e);k+=vec3(.16,.075,.045)*exp(-pow((u-.004)*90.,2.))*away*e;gl_FragColor=vec4(k,1.);${END}}` })); m.renderOrder = -4; m.frustumCulled = false; P.scene.add(m); P.set.own(m.geometry, m.material); return m; }
+void main(){vec3 d=normalize(p);float u=max(d.y,0.),c=fbm(d.xz/(u+.14)*1.3+vec2(uT*.012,0.)),e=fbm(vec2(atan(d.x,d.z)*9.,u*46.)+uT*.01);vec3 k=mix(vec3(.050,.070,.112),vec3(.010,.015,.030),smoothstep(0.,.40,u));k*=.55+.9*c;float away=.45+.55*smoothstep(-.3,1.,dot(normalize(d.xz),normalize(vec2(-.55,-1.))));k+=vec3(.300,.150,.080)*exp(-pow((u-.012)*34.,2.))*away*(.35+.9*e);k+=vec3(.42,.155,.045)*exp(-pow((u-.004)*90.,2.))*away*e;gl_FragColor=vec4(k,1.);${END}}` })); m.renderOrder = -4; m.frustumCulled = false; P.scene.add(m); P.set.own(m.geometry, m.material); return m; }
 
 /** What a hundred cars' lamps leave on the water: long, shaky, toward whoever looks; yellow where they come, red where they go */
 function shimmer(P) {
@@ -95,7 +95,7 @@ function tick(dt) {
     if (t > RISE.long && !N.ends) { N.ends = true; N.log.push("over"); const n = N; void fade(1, 0.8).then(() => { n.over = true; if (n.empty) n.empty(); }); }
 }
 /** First right behind her, up over the crest; then the lens rises and goes on ahead, till it all lies there. */
-const FROM = { t: { back: 7.6, up: 2.35, side: 0.5, aim: [13, 1.5], fov: 54 }, w: { back: 6.6, up: 1.9, side: 1.0, aim: [13, 1.5], fov: 38 } }, TO = { t: { at: [-45, 100, 300], look: [-73, 44, 0], fov: 57 }, w: { at: [-36, 72, 222], look: [-66, 27, -20], fov: 33 } };
+const FROM = { t: { back: 7.6, up: 2.35, side: 0.5, aim: [13, 1.5], fov: 54 }, w: { back: 6.6, up: 1.9, side: 1.0, aim: [13, 1.5], fov: 38 } }, TO = { t: { at: [-45, 100, 300], look: [-84, 44, 0], fov: 57 }, w: { at: [-36, 72, 222], look: [-66, 27, -20], fov: 33 } };
 export const LENS = { FROM, TO };
 function view(dt) {
     const cam = N.P.cam, up = cam.aspect < 1, a = FROM[up ? "t" : "w"], b = TO[up ? "t" : "w"], t = N.t, k = N.k = ease((t - RISE.low) / RISE.up), me = on(N.s, 2.4, _q), s = Math.sin(me.h), c = Math.cos(me.h);

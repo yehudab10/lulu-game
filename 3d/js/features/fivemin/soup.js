@@ -15,7 +15,7 @@ import { makeStreet, WALL, TABLE } from "./soupset.js";
 import { makeHold, ROAD } from "./holdset.js";
 import * as ALOFT from "./aloft.js";
 const V = THREE.Vector3, PI = Math.PI, sin = Math.sin, _a = new V(), _b = new V(), _q = new THREE.Quaternion();
-/** at: the wall's middle (m from where the water begins), high: how far up · ask: when they ask about the lady (s with the bowl in her hand) · light, down: so long after that the light says it, she puts it down by herself · last: how fast the last ones roll in (m/s) · road, lamp: how long the road back and the lamp room are */
+/** at: the wall's middle (m from where the water begins), high: how far up · ask: when they ask about the lady (s with the bowl in her hand) · light, down: so long after that the light says it, she puts it down by herself · last: how fast the last ones roll in (m/s; slower while the bride goes by behind them) · road, lamp: how long the road back and the lamp room are */
 export const SOUP = { at: 99, high: 9, ask: 1.9, light: 2.2, down: 5.5, last: 5.4, road: 6.0, lamp: 8 };
 const y = z => SOUP.high * ease((z - 45) / 42), x = z => (z > 0 ? -5 * ease(z / 90) : 9 * sin(z / 120));
 // (a road that goes on: where she drives back it begins far from the shore)
@@ -74,9 +74,9 @@ const DEF = {
         try { R.set.camera.position.set(0, 27, 1); R.set.camera.updateMatrixWorld(); ctx.renderer.compile(R.set.scene, R.set.camera); } catch (e) { /* (then it's made when it's looked at) */ }
     },
     tick(N, dt, h) { if (N.alone) talk.tick(dt); /* (in the story run.js does) */ if (N.shot === "lamp") lamp(N, dt); else if (N.G.root.visible) street(N, dt, h); },
-    lights(N) { const s = N.set.sun, h = N.set.hemi, G = N.G, w = N.shot; if (!G.root.visible) return; h.intensity = w === "wall" ? 1.5 : 0.62; s.color.set("#ffd9a8"); s.position.set(-1, 1.2, w === "wall" || w === "puts" ? 1.5 : -1.6); s.intensity = { hug: 0.42, bowl: 0.42, all: 0.38, stays: 0.32, wall: 0.18, puts: 0.45 }[w] || 0; G.front.intensity = { hug: 3.4, bowl: 3.4, all: 5.2, stays: 3.6 }[w] || 0; G.front.position.set(w === "stays" ? 0.7 : -1.0, 1.95, w === "all" ? -1.1 : -0.7); G.bright = w === "wall" || w === "puts" ? 9 : w === "stays" ? 6 : 8; },
+    lights(N) { const s = N.set.sun, h = N.set.hemi, G = N.G, w = N.shot; if (!G.root.visible) return; h.intensity = w === "wall" ? 1.5 : 0.62; if (w === "wall") { s.color.set("#b4c6ee"); s.position.set(-1.0, 1.7, -0.9); } else { s.color.set("#ffd9a8"); s.position.set(-1, 1.2, w === "puts" ? 1.5 : -1.6); } /* (the moon, on the slope) */ s.intensity = { hug: 0.42, bowl: 0.42, all: 0.38, stays: 0.32, wall: 1.5, puts: 0.45 }[w] || 0; G.front.intensity = { hug: 3.4, bowl: 3.4, all: 5.2, stays: 3.6 }[w] || 0; G.front.position.set(w === "stays" ? 0.7 : -1.0, 1.95, w === "all" ? -1.1 : -0.7); G.bright = w === "wall" || w === "puts" ? 9 : w === "stays" ? 6 : 8; },
     draws(N, dt) {
-        rolls(N, dt);
+        rolls(N, dt); N.h[1].obj.visible = !N.low || N.place !== "all" || N.roll > 69;      // (an old phone draws the bride instead of the second neighbor)
         const S = N.S; if (N.shot === "road") return;
         // out there the light lies on the road, and nobody's on it. Long, short, short
         N.sig = N.sig < 0 ? -1 : N.sig + dt; const t = N.sig, on = t < 0 || t > 4.6 ? 1 : [[0.5, 1.7], [2.2, 2.7], [3.2, 3.7]].some(([a, b]) => t >= a && t < b) ? 1.25 : 0.03; N.shine = lerp(N.shine ?? 1, on, tau(dt, 16)); const w = 0.012 * sin(N.t * 0.23); S.light(10, -585, -4 + 90 * w, 6, 6.5, N.shine);
@@ -129,7 +129,7 @@ function street(N, dt, h) {
 function gulps(N) { N.gulp = 0; N.drank = N.lowers = false; N.lu.pose("sip", 0.45); N.log.push("eats"); }
 /** The last ones, along the street behind everybody: a white veil at the end, and she's asleep. */
 function rolls(N, dt) {
-    if (!N.G.root.visible) { N.w8.obj.visible = N.stick.visible = false; return; } if (N.roll > 70) return; N.roll += SOUP.last * dt * (1 - 0.35 * ease((N.roll - 34) / 14)); for (const [i, back] of LAST) { const q = N.list[i]; q.x = N.at.x + IN.from + N.roll - back; q.y = SOUP.high - 0.14; q.z = N.at.z + IN.z; q.h = PI / 2; q.on = 1; q.lamp = 1; if (N.roll > 69) { q.x = 0; q.z = 6000; q.y = -60; q.on = 0; q.mine = false; } }
+    if (!N.G.root.visible) { N.w8.obj.visible = N.stick.visible = false; return; } if (N.roll > 70) return; N.roll += SOUP.last * dt * (1 - 0.52 * ease((N.roll - 21) / 6) * (1 - ease((N.roll - 42) / 8))); for (const [i, back] of LAST) { const q = N.list[i]; q.x = N.at.x + IN.from + N.roll - back; q.y = SOUP.high - 0.14; q.z = N.at.z + IN.z; q.h = PI / 2; q.on = 1; q.lamp = 1; if (N.roll > 69) { q.x = 0; q.z = 6000; q.y = -60; q.on = 0; q.mine = false; } }
     const q = N.list[100], b = N.w8, v = N.S.veil, on = N.roll < 69; b.obj.visible = N.stick.visible = on; if (v.children[1]) v.children[1].visible = false; if (!on) return; b.obj.position.set(q.x, q.y + 0.60, q.z); b.obj.rotation.set(0, q.h, 0.03 * sin(N.t * 0.9)); b.update(dt, { wind: 0.4 }); N.stick.position.set(q.x + 0.265, q.y + 2.0, q.z);
 }
 /** The light out there means her. */
@@ -145,7 +145,7 @@ export async function eat() {
     // the hug
     atTable(N); for (const f of [A, K]) f.pose("soup", 0); for (const f of [G1, G2]) f.pose("stand", 0); I.pose("bowl", 0).feel("warm"); A.feel("smile"); K.feel("calm"); D.pose("hangs", 0).feel("smile"); L.pose("holds", 0).feel("smile"); N.held = N.nobowl = true; cut("hug"); N.phase = "hug"; N.M.play("soup-hug", { take: 1 }); looks(N); L.look(null); D.look(null); await wait(2.1); if (!alive()) return;
     // the bowl: it's hot
-    D.obj.rotation.set(0, 0, 0); atTable(N); D.pose("stand", 0).feel("smile"); L.pose("stands", 0).feel("late"); puts(L, -0.06, 1.5, [0.10, 0.75]); puts(I, 0.70, 1.58, [0.22, 0.98]); puts(K, -0.05, 2.35, [0.2, 1.2]); puts(D, -0.42, 1.30, [0.1, 1.0]); I.pose("bowl", 0); N.p.get(I).v = 0.8; cut("bowl"); N.M.play("soup-wool"); looks(N); L.look(headOf(I)); I.look(N.G.root.localToWorld(new V(0.25, 1.16, 0.7))); await wait(0.25); if (!alive()) return; puts(I, 0.62, 1.52, [0.12, 0.98], false); I.look(headOf(L)); L.pose("soup", 0.6); await wait(0.6); if (!alive()) return; hands(N, I); I.wear({ bowl: false }); N.nobowl = false; N.M.play("soup-given", { late: 0.15 }); I.pose("stand", 0.6).feel("warm"); L.look(N.G.root.localToWorld(new V(-0.02, 1.12, 0.75))); await says("eatwhile", I); if (!alive()) return; await wait(0.2); if (!alive()) return;
+    D.obj.rotation.set(0, 0, 0); atTable(N); D.pose("stand", 0).feel("smile"); L.pose("stands", 0).feel("late"); puts(L, -0.06, 1.5, [0.10, 0.75]); puts(I, 0.70, 1.58, [0.22, 0.98]); puts(K, -0.05, 2.35, [0.2, 1.2]); puts(D, -0.42, 1.30, [0.1, 1.0]); I.pose("bowl", 0); N.p.get(I).v = 0.8; cut("bowl"); N.M.play("soup-wool"); looks(N); L.look(headOf(I)); I.look(headOf(L)); await wait(0.25); if (!alive()) return; puts(I, 0.62, 1.52, [0.12, 0.98], false); I.look(headOf(L)); L.pose("soup", 0.6); await wait(0.6); if (!alive()) return; hands(N, I); I.wear({ bowl: false }); N.nobowl = false; N.M.play("soup-given", { late: 0.15 }); I.pose("stand", 0.6).feel("warm"); L.look(N.G.root.localToWorld(new V(-0.02, 1.12, 0.75))); await says("eatwhile", I); if (!alive()) return; await wait(0.2); if (!alive()) return;
     // everything here is warm, and it all works
     atTable(N); L.feel("fed"); looks(N); cut("all"); N.phase = "eat"; N.st = 0; void asks(N); await when(() => N.done); if (!alive()) return; N.near = null; N.phase = "puts"; N.log.push(N.done === "hand" ? "down" : "down by herself"); N.gulp = -1; N.tip = 0;
     // a wall just wide enough for a bowl
