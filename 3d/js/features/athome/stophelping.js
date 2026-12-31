@@ -54,7 +54,7 @@ export class Helps extends Scene {
     }
     near() {
         const q = this.R.items, c = q.connie, w = this.wide, h = this.herend, both = P => ({ up: P, wide: P }); return {
-            lulu: { up: [0.02, 1.62, 0.55, 0.12, 1.20, 2.25, 46], wide: [-0.10, 1.55, 0.40, 0.30, 1.16, 2.25, 34] }, connie: both([c.home - 0.42, 1.50, c.z - 1.60, c.home + 0.02, w ? 1.345 : 1.26, c.z, w ? 36 : 45]) /* (the curlers have to be under the words, not behind them) */,
+            lulu: { up: [0.02, 1.62, 0.52, 0.09, 1.22, 2.25, 50], wide: [-0.10, 1.55, 0.40, 0.30, 1.16, 2.25, 34] }, connie: both([c.home - 0.42, 1.50, c.z - 1.60, c.home + 0.02, w ? 1.345 : 1.26, c.z, w ? 36 : 45]) /* (the curlers have to be under the words, not behind them) */,
             lean: both(w ? [-0.60, 1.62, 3.9, -1.10, 0.92, 0.1, 36] : [-1.15, 1.72, 4.45, -1.50, 0.90, 0.1, 54]), under: { up: [-0.86, 0.46, 3.55, -0.94, 0.50, 1.6, 44], wide: [-0.72, 0.42, 3.4, -0.80, 0.44, 1.6, 34] },
             above: both(w ? [h[0] + 0.55, 2.55, 1.35, h[0] + 0.75, 0.62, 0.16, 40] : [h[0] + 0.50, 2.65, 1.30, h[0] + 0.52, 0.62, 0.12, 46]) };
     }
