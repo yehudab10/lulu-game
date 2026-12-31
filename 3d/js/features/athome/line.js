@@ -30,6 +30,8 @@ export const open = async (o = {}) => { await need(o); return new Line(o); };
 export const LENS = { line: { up: [0.51, 1.80, 1.80, 0.04, 0.78, -1.85, 41], wide: [0.80, 1.50, 1.40, 0.22, 0.52, -1.85, 32] } };
 /** (it's knocking: the lens goes over to where it's coming from, and nearer) */
 LENS.knocks = { up: [0.12, 1.46, 1.10, -0.13, 0.87, -0.20, 40], wide: [0.40, 1.36, 1.16, -0.02, 0.86, -0.30, 32] };
+/** (he's in, at last: nearer to the window, and a bit to the left, so that the post isn't in front of what stops beside him) */
+LENS.joke = { up: [0.02, 1.56, 0.85, -0.10, 0.90, -1.85, 41], wide: [0.22, 1.46, 0.95, 0.06, 0.80, -1.85, 32] };
 /** THE SECONDS. hydrant: so long at the most until the strip's turn · of the strip, as long as it's being played with: Connie · the man in the apron · turns: then he gets his place at last (enough: she's played with it, and has let go of it), last: so long that takes at the most, and then it knocks · quiet: from the moment the broom's gone to the first word */
 /** where the hydrant stands while the man in the apron looks at it (and how much further on is the one it belongs to) */
 const LOOKED = { up: [-2.6, -4.4], wide: [-2.0, -5.0] };
@@ -74,7 +76,7 @@ export class Line extends Scene {
             // (whoever keeps on turning it over goes on doing so; whoever has stopped doesn't have to wait for the others)
             await this.when(() => this.S_ >= T65.turns || C.had && this.S_ >= T65.enough && this.t - (this.last || 0) > T65.lets || this.t > most, 80); await this.when(() => C.had, 12);
             // THE LAST TURN comes to its end, and at last he gets his place. (Whoever taps now flicks the hydrant: something always happens.) And then somebody comes along for a walk
-            this.closing = true; await this.when(() => !C.row.go && !C.line.length && C.him.st !== "left", 6); if (C.row.side > 0) C.turn(); C.hurries(); const n = C.jokes || 0; const ok = await this.when(() => (C.jokes || 0) > n, T65.last) || C.him.st === "looks" && await this.when(() => (C.jokes || 0) > n, 4); this.why = ok ? "" : [C.car.st, C.him.st, C.man.st, C.friends, C.row.side, C.car.x.toFixed(1), C.man.x.toFixed(1), C.hyd.x.toFixed(1)].join(" "); await this.wait(0.8); this.closing = false;
+            this.closing = true; await this.when(() => !C.row.go && !C.line.length && C.him.st !== "left", 6); if (C.row.side > 0) C.turn(); C.hurries(); const n = C.jokes || 0; void this.when(() => C.car.st === "parked" || C.car.st === "out", T65.last).then(() => { if (this.closing && this.shot === "line") this.cut("joke", 2.2); }); const ok = await this.when(() => (C.jokes || 0) > n, T65.last) || C.him.st === "looks" && await this.when(() => (C.jokes || 0) > n, 4); this.why = ok ? "" : [C.car.st, C.him.st, C.man.st, C.friends, C.row.side, C.car.x.toFixed(1), C.man.x.toFixed(1), C.hyd.x.toFixed(1)].join(" "); await this.wait(0.8); this.closing = false;
         }
         if (from < 2) await this.knocking(); if (from < 3) await this.hers(); await this.leaves(); this.done = true; if (o.know) o.know("broom", true); if (o.end) o.end();
     }
@@ -87,7 +89,7 @@ export class Line extends Scene {
     back() { if (this.gone || this.beat !== "play") return; this.shows("play65"); this.cut("line"); }
     /** very small, from the building; the board doesn't know yet where it's coming from, and the fun goes on. And she bends down */
     async knocking() {
-        if (this.shot !== "line") { this.shows("play65"); this.cut("line"); } this.beat = "knock"; this.knock = 0; this.E.knocks(1); this.fun = Math.max(this.fun, 0.7); await this.wait(0.95); this.spot = null; this.cut("knocks", 1.3); await this.wait(0.8); await this.hand(() => this.B.obj.localToWorld(_h.set(HOUSE[isWide() ? "wide" : "up"][0], HOUSE.h * 0.62, HOUSE[isWide() ? "wide" : "up"][1] + HOUSE.d / 2)), T65.bends);
+        if (this.shot !== "line" && this.shot !== "joke") { this.shows("play65"); this.cut("line"); } this.beat = "knock"; this.knock = 0; this.E.knocks(1); this.fun = Math.max(this.fun, 0.7); await this.wait(0.95); this.spot = null; this.cut("knocks", 1.3); await this.wait(0.8); await this.hand(() => this.B.obj.localToWorld(_h.set(HOUSE[isWide() ? "wide" : "up"][0], HOUSE.h * 0.62, HOUSE[isWide() ? "wide" : "up"][1] + HOUSE.d / 2)), T65.bends);
         // down there: it goes on knocking till two fingers come
         const B = this.H_; this.beat = "broom"; this.hand_.g.visible = false; Object.assign(this.SHOTS, B.SHOTS); this.use(B.set, null); B.set.camera.near = 0.008; this.cut("broom"); await this.wait(0.9); await this.hand(() => B.hold(_h), T65.takes); B.take(() => { this.E.quiet(); this.beat = "quiet"; this.t0 = this.t; this.fun = 0; rumble(0.3, 0.2, 25); }); await this.when(() => B.gone, 3); await this.wait(0.15);
     }
