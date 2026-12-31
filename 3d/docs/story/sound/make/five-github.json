@@ -1,201 +1,277 @@
 {
- "machines": 1,
- "seeds": 6,
- "batch": 4,
- "jobs": [
-  {
-   "name": "leaveit6.1bq1k1w",
-   "voice": "n6",
-   "text": "LEAVE it! Lulu! Leave it like THAT!",
-   "line": "LEAVE it! Lulu! Leave it like THAT!",
-   "who": "man",
-   "said": "LEAVE it! Lulu! Leave it like THAT!"
-  },
-  {
-   "name": "leaveit6.1bq1k1w+1",
-   "voice": "n6",
-   "text": "LEAVE it! Lulu! Leave it like THAT!",
-   "line": "LEAVE it! Lulu! Leave it like THAT!",
-   "who": "man",
-   "said": "Leave it! Lulu! Leave it like that!"
-  },
-  {
-   "name": "goodnight6.wa6zg6",
-   "voice": "l5b",
-   "text": "Good night, Mrs. Adler.",
-   "line": "Good night, Mrs. Adler.",
-   "who": "lulu",
-   "said": "Good night, Mrs. Adler."
-  },
-  {
-   "name": "goodnight6.wa6zg6+1",
-   "voice": "l5b",
-   "text": "Good night, Mrs. Adler.",
-   "line": "Good night, Mrs. Adler.",
-   "who": "lulu",
-   "said": "Shh. Good night, Mrs. Adler.",
-   "part": [
-    "Shh. ",
-    "Good night, Mrs. Adler."
-   ]
-  },
-  {
-   "name": "goodnight6.wa6zg6+w",
-   "voice": "l5w",
-   "text": "Good night, Mrs. Adler.",
-   "line": "Good night, Mrs. Adler.",
-   "who": "lulu",
-   "said": "Good night, Mrs. Adler."
-  },
-  {
-   "name": "goodnight6.wa6zg6+w1",
-   "voice": "l5w",
-   "text": "Good night, Mrs. Adler.",
-   "line": "Good night, Mrs. Adler.",
-   "who": "lulu",
-   "said": "Shh. Good night, Mrs. Adler.",
-   "part": [
-    "Shh. ",
-    "Good night, Mrs. Adler."
-   ]
-  },
-  {
-   "name": "gnncon.trial",
-   "voice": "con",
-   "text": "Good night! Good night!",
-   "line": "Good night! Good night!",
-   "who": "con",
-   "said": "Good night! Good night!"
-  },
-  {
-   "name": "gnngus.trial",
-   "voice": "gus",
-   "text": "Good night! Good night!",
-   "line": "Good night! Good night!",
-   "who": "gus",
-   "said": "Good night! Good night!"
-  },
-  {
-   "name": "gnnwom.trial",
-   "voice": "wom",
-   "text": "Good night! Good night!",
-   "line": "Good night! Good night!",
-   "who": "wom",
-   "said": "Good night! Good night!"
-  },
-  {
-   "name": "gnnguy.trial",
-   "voice": "guy",
-   "text": "Good night! Good night!",
-   "line": "Good night! Good night!",
-   "who": "guy",
-   "said": "Good night! Good night!"
-  },
-  {
-   "name": "gnnnurb.trial",
-   "voice": "nurb",
-   "text": "Good night! Good night!",
-   "line": "Good night! Good night!",
-   "who": "nurb",
-   "said": "Good night! Good night!"
-  },
-  {
-   "name": "gnnw5.trial",
-   "voice": "w5",
-   "text": "Good night! Good night!",
-   "line": "Good night! Good night!",
-   "who": "w5",
-   "said": "Good night! Good night!"
-  },
-  {
-   "name": "gnnkam.trial",
-   "voice": "kam",
-   "text": "Good night! Good night!",
-   "line": "Good night! Good night!",
-   "who": "kam",
-   "said": "Good night! Good night!"
-  },
-  {
-   "name": "gnnguyb.trial",
-   "voice": "guyb",
-   "text": "Good night! Good night!",
-   "line": "Good night! Good night!",
-   "who": "guyb",
-   "said": "Good night! Good night!"
-  },
-  {
-   "name": "gnna5.trial",
-   "voice": "a5",
-   "text": "Good night! Good night!",
-   "line": "Good night! Good night!",
-   "who": "a5",
-   "said": "Good night! Good night!"
-  },
-  {
-   "name": "gnnt5.trial",
-   "voice": "t5",
-   "text": "Good night! Good night!",
-   "line": "Good night! Good night!",
-   "who": "t5",
-   "said": "Good night! Good night!"
-  },
-  {
-   "name": "cinh5.trial",
-   "voice": "h5",
-   "text": "Come in!",
-   "line": "Come in!",
-   "who": "h5",
-   "said": "Come in!"
-  },
-  {
-   "name": "cint5.trial",
-   "voice": "t5",
-   "text": "Come in!",
-   "line": "Come in!",
-   "who": "t5",
-   "said": "Come in!"
-  },
-  {
-   "name": "cins5.trial",
-   "voice": "s5",
-   "text": "Come in!",
-   "line": "Come in!",
-   "who": "s5",
-   "said": "Come in!"
-  },
-  {
-   "name": "cinguyb.trial",
-   "voice": "guyb",
-   "text": "Come in!",
-   "line": "Come in!",
-   "who": "guyb",
-   "said": "Come in!"
-  },
-  {
-   "name": "helt5.trial",
-   "voice": "t5",
-   "text": "Hello? ... Hello?",
-   "line": "Hello? ... Hello?",
-   "who": "t5",
-   "said": "Hello? ... Hello?"
-  },
-  {
-   "name": "helh5.trial",
-   "voice": "h5",
-   "text": "Hello? ... Hello?",
-   "line": "Hello? ... Hello?",
-   "who": "h5",
-   "said": "Hello? ... Hello?"
-  },
-  {
-   "name": "helguyb.trial",
-   "voice": "guyb",
-   "text": "Hello? ... Hello?",
-   "line": "Hello? ... Hello?",
-   "who": "guyb",
-   "said": "Hello? ... Hello?"
-  }
- ],
- "castmachines": 0,
- "cast": []
+"machines": 1,
+"seeds": 6,
+"batch": 4,
+"jobs": [
+{
+"name": "nojacket.1h8x9lj",
+"voice": "i5",
+"text": "You're out without a JACKET.",
+"line": "You're out without a JACKET.",
+"who": "ima",
+"said": "You're out without a JACKET."
+},
+{
+"name": "nojacket.1h8x9lj+1",
+"voice": "i5",
+"text": "You're out without a JACKET.",
+"line": "You're out without a JACKET.",
+"who": "ima",
+"said": "You're out without a jacket."
+},
+{
+"name": "nojacket.1h8x9lj+2",
+"voice": "i5",
+"text": "You're out without a JACKET.",
+"line": "You're out without a JACKET.",
+"who": "ima",
+"said": "Lulu. You're out without a jacket.",
+"part": [
+"Lulu. ",
+"You're out without a jacket."
+]
+},
+{
+"name": "nojacket.1h8x9lj+3",
+"voice": "i5",
+"text": "You're out without a JACKET.",
+"line": "You're out without a JACKET.",
+"who": "ima",
+"said": "Look at you. You're out without a jacket.",
+"part": [
+"Look at you. ",
+"You're out without a jacket."
+]
+},
+{
+"name": "pullyourhouse.1qyyg58",
+"voice": "l5b",
+"text": "It's Lulu. We're pulling your house. So you know.",
+"line": "It's Lulu. We're pulling your house. So you know.",
+"who": "lulu",
+"said": "It's Lulu. We're pulling your house. So you know."
+},
+{
+"name": "pullyourhouse.1qyyg58+1",
+"voice": "l5b",
+"text": "It's Lulu. We're pulling your house. So you know.",
+"line": "It's Lulu. We're pulling your house. So you know.",
+"who": "lulu",
+"said": "It's Lulu... We're pulling your house. So you know."
+},
+{
+"name": "pullyourhouse.1qyyg58+2",
+"voice": "l5b",
+"text": "It's Lulu. We're pulling your house. So you know.",
+"line": "It's Lulu. We're pulling your house. So you know.",
+"who": "lulu",
+"said": "Hello? It's Lulu. We're pulling your house. So you know.",
+"part": [
+"Hello? ",
+"It's Lulu. We're pulling your house. So you know."
+]
+},
+{
+"name": "gottencold.if24aj",
+"voice": "i5",
+"text": "It's gotten cold.",
+"line": "It's gotten cold.",
+"who": "ima",
+"said": "It's gotten cold."
+},
+{
+"name": "gottencold.if24aj+1",
+"voice": "i5",
+"text": "It's gotten cold.",
+"line": "It's gotten cold.",
+"who": "ima",
+"said": "Oh. It's gotten cold.",
+"part": [
+"Oh. ",
+"It's gotten cold."
+]
+},
+{
+"name": "gottencold.if24aj+2",
+"voice": "i5",
+"text": "It's gotten cold.",
+"line": "It's gotten cold.",
+"who": "ima",
+"said": "It's gotten cold, the soup."
+},
+{
+"name": "inthearea.rexi0q",
+"voice": "i5",
+"text": "I was in the area.",
+"line": "I was in the area.",
+"who": "ima",
+"said": "I was in the area."
+},
+{
+"name": "inthearea.rexi0q+1",
+"voice": "i5",
+"text": "I was in the area.",
+"line": "I was in the area.",
+"who": "ima",
+"said": "Oh, well. I was in the area.",
+"part": [
+"Oh, well. ",
+"I was in the area."
+]
+},
+{
+"name": "inthearea.rexi0q+2",
+"voice": "i5",
+"text": "I was in the area.",
+"line": "I was in the area.",
+"who": "ima",
+"said": "Mm. I was in the area.",
+"part": [
+"Mm. ",
+"I was in the area."
+]
+},
+{
+"name": "shouldbesix.k8v43l",
+"voice": "i5",
+"text": "There should be six.",
+"line": "There should be six.",
+"who": "ima",
+"said": "There should be six."
+},
+{
+"name": "shouldbesix.k8v43l+1",
+"voice": "i5",
+"text": "There should be six.",
+"line": "There should be six.",
+"who": "ima",
+"said": "Two, three. There should be six.",
+"part": [
+"Two, three. ",
+"There should be six."
+]
+},
+{
+"name": "clearatable.ix253r",
+"voice": "i5",
+"text": "Go on up. Clear a table.",
+"line": "Go on up. Clear a table.",
+"who": "ima",
+"said": "Go on up. Clear a table."
+},
+{
+"name": "clearatable.ix253r+1",
+"voice": "i5",
+"text": "Go on up. Clear a table.",
+"line": "Go on up. Clear a table.",
+"who": "ima",
+"said": "Go on. Go on up. Clear a table.",
+"part": [
+"Go on. ",
+"Go on up. Clear a table."
+]
+},
+{
+"name": "heresatable.3dczih",
+"voice": "i5",
+"text": "Here's a table!",
+"line": "Here's a table!",
+"who": "ima",
+"said": "Here's a table!"
+},
+{
+"name": "heresatable.3dczih+1",
+"voice": "i5",
+"text": "Here's a table!",
+"line": "Here's a table!",
+"who": "ima",
+"said": "Look! Here's a table!",
+"part": [
+"Look! ",
+"Here's a table!"
+]
+},
+{
+"name": "heresatable.3dczih+2",
+"voice": "i5",
+"text": "Here's a table!",
+"line": "Here's a table!",
+"who": "ima",
+"said": "Over here! Here's a table!",
+"part": [
+"Over here! ",
+"Here's a table!"
+]
+},
+{
+"name": "usingthis.1bci0ey",
+"voice": "i5",
+"text": "Is anybody using this?",
+"line": "Is anybody using this?",
+"who": "ima",
+"said": "Is anybody using this?"
+},
+{
+"name": "usingthis.1bci0ey+1",
+"voice": "i5",
+"text": "Is anybody using this?",
+"line": "Is anybody using this?",
+"who": "ima",
+"said": "Excuse me. Is anybody using this?",
+"part": [
+"Excuse me. ",
+"Is anybody using this?"
+]
+},
+{
+"name": "sitalready.1n8e4ct",
+"voice": "i5",
+"text": "Sit. Everybody. It's cold already.",
+"line": "Sit. Everybody. It's cold already.",
+"who": "ima",
+"said": "Sit. Everybody. It's cold already."
+},
+{
+"name": "sitalready.1n8e4ct+1",
+"voice": "i5",
+"text": "Sit. Everybody. It's cold already.",
+"line": "Sit. Everybody. It's cold already.",
+"who": "ima",
+"said": "Sit, sit. Sit. Everybody. It's cold already.",
+"part": [
+"Sit, sit. ",
+"Sit. Everybody. It's cold already."
+]
+},
+{
+"name": "pullyourhouse.1qyyg58+w",
+"voice": "l5w",
+"text": "It's Lulu. We're pulling your house. So you know.",
+"line": "It's Lulu. We're pulling your house. So you know.",
+"who": "lulu",
+"said": "It's Lulu. We're pulling your house. So you know."
+},
+{
+"name": "pullyourhouse.1qyyg58+w1",
+"voice": "l5w",
+"text": "It's Lulu. We're pulling your house. So you know.",
+"line": "It's Lulu. We're pulling your house. So you know.",
+"who": "lulu",
+"said": "It's Lulu... We're pulling your house. So you know."
+},
+{
+"name": "pullyourhouse.1qyyg58+w2",
+"voice": "l5w",
+"text": "It's Lulu. We're pulling your house. So you know.",
+"line": "It's Lulu. We're pulling your house. So you know.",
+"who": "lulu",
+"said": "Hello? It's Lulu. We're pulling your house. So you know.",
+"part": [
+"Hello? ",
+"It's Lulu. We're pulling your house. So you know."
+]
+}
+],
+"castmachines": 0,
+"cast": []
 }
