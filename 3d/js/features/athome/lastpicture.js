@@ -42,7 +42,7 @@ export class LastPicture extends Stays {
     }
     script() {
         return async () => {
-            if (this.dawn) { await this.dawn.plays(); this.looks(null); this.dawn.free(); this.dawn = null; }
+            if (this.dawn) { await this.dawn.plays(); this.looks(null); this.dawn.drops(); this.dawn = null; }
             this.part = "still"; await this.wait(this.from_ === "bell" ? 0.6 : T.still); if (this.from_ !== "card") { this.part = "bell"; this.bell(0.6); await this.wait(T.rings); this.part = "ending"; await this.end_.plays(); } this.seen_(); await this.wait(T.last); await this.card(); this.ends();
         };
     }
@@ -78,5 +78,5 @@ export class LastPicture extends Stays {
         const w = this.asks && this.asks.where, cam = V ? V.camera : c; if (w && !ctx.paused && (V || this.lens_) && cam) promptAt(glyph("interact"), typeof w === "function" ? w() : w, cam, 0);
     }
     every(dt, use) { this.end_.every(dt, use); }
-    away() { dark(0); if (this.el) this.el.remove(); if (this.dawn) this.dawn.free(); if (this.end_.away) this.end_.away(); }
+    away() { dark(0); if (this.el) this.el.remove(); if (this.dawn) this.dawn.drops(); if (this.end_.away) this.end_.away(); }
 }

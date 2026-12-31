@@ -62,5 +62,6 @@ export class Morning extends Scene {
         else { f.feel("content"); f.holds({ rule: false }); p.pose("stand", 0.3); f.look(null); await this.wait(T.nod); this.cut("plate"); p.go([[-2.4, 7.0]], 1.3); }
         await this.wait(T.plate); this.use(this.hall, null); this.set.show(); this.cut("paper"); await this.wait(T.lobby);
     }
-    free() { if (this.gone) return; if (this.lad) this.lad.removeFromParent(); this.free_(); this.hall.dispose(); this.street.dispose(); }
+    /** (not free(): that word is Scene's, whether she may walk) */
+    drops() { if (this.gone) return; if (this.lad) this.lad.removeFromParent(); this.free_(); this.hall.dispose(); this.street.dispose(); }
 }
