@@ -6,6 +6,7 @@ import { ctx, hook } from "../../core/ctx.js";
 import * as old from "./oldstreet.js";
 import * as side from "./otherside.js";
 import * as dry from "./drying.js";
+import { lot } from "./lot.js";
 import * as talk from "./talk.js";
 import * as P from "./props.js";
 import { ears, fetchHome, hear } from "./ears.js";
@@ -115,7 +116,8 @@ export function make(W, from = "") {
     T = { W, S, town, M, w, sh, wave, here, o, under, frame, low, rt: [rt(), rt()], t: 0, ring: 0, ringT: 0, lulu: P.driver(), drops: 0, col: 0, cost: { draws: 0, tris: 0, second: 0 }, move: null, size: new THREE.Vector2(), ears: ears("puddle"), w_: { x: 0, z: 0, fx: 1, fz: 0, a: 0 }, P0: { x: 0, z: 0 }, u: { x: 1, z: 0 }, k: 1, idle: 0, self: false, still: 0, tram: null, sunny: 0, home2: new Homeward(WET.street, 60), ahead: new Homeward(WET.street, WET.to - 8), dry: null, bus: null,
         rows: ROWS_.filter(r => r.side > 0).map(r => [r.at, r.at + r.shops.reduce((q, [, n]) => q + n, 0)]), at, along, narrow: () => (tall() ? -1.5 : 0),
         wide(v) { o.wide.set(v, v > 0 ? 0.5 : tall() ? 0.9 : 0.35); this.wv = v; for (const k of ["BAKERY", "LAUNDRY"]) { const m = o.movers[k]; m.position.z = Math.sign(m.position.z) * o.front; } } };
-    frameOn(street(WET.street), 1, null); at(); T.wide(T.narrow()); T.gone = kerb(town, st); if (ctx.foot) ctx.foot.stay = true; side.make(T); if (from === "old") side.enter(); if (from === "dry") { carry(street(dry.WAY.street), 1, dry.WAY.at); dry.begin(T); } return { T, tick, controls, dispose, ready: side.ready };
+    frameOn(street(WET.street), 1, null); at(); T.wide(T.narrow()); T.gone = kerb(town, st); if (ctx.foot) ctx.foot.stay = true; T.lot = lot(); if (T.lot) T.lot.g.visible = false;          // (made in the dark; it's there when the sun comes out)
+    side.make(T); if (from === "old") side.enter(); if (from === "dry") { side.none(); carry(street(dry.WAY.street), 1, dry.WAY.at); dry.begin(T); } return { T, tick, controls, dispose, ready: side.ready };
 }
 /** It's early: only a car here and there at the edge of today's street. The rest of the kerb is empty on this side of the holidays of the street cleaner. (Merged into the town's meshes: folded away here, and put back when she leaves.) */
 function kerb(town, st) { const out = [], stay = []; for (const pc of town.pcars || []) { const a = pc.x - st.px, b = pc.z - st.pz, x = a * st.ux + b * st.uz, z = a * st.rx + b * st.rz; if (Math.abs(z) > 7 || x < WET.from || x > WET.to) continue; if (pc.gone || pc.live) continue; if (Math.abs(z) > 3.7 && (x < -152 || x > 2) && !stay.some(q => Math.abs(q[0] - x) < (q[1] * z > 0 ? 34 : 13))) { stay.push([x, z]); continue; } pc.gone = true; hideTagged(pc.tag, true); for (const c of pc.cols) c.off = true; out.push(pc); } return out; }
@@ -203,7 +205,7 @@ hook("prerender", (dt, cam) => {
     for (const i of [on && 0, up && 1]) if (i !== false) { if (T.rt[i].width !== w || T.rt[i].height !== h) T.rt[i].setSize(w, h); picture(cam, i); }
     for (const [u, i] of [[T.w.u, 0], [T.sh.u, 1], [T.wave.u, 1]]) { u.pic.value = T.rt[i].texture; u.res.value.copy(T.size); if (T.low) u.soft.value.set(0.28 / w, 0.72 / h, 0.72 / w, -0.28 / h); }
 }, -200);
-export function dispose() { if (!T) return; const t = T; T = null; for (const pc of t.gone) { pc.gone = false; hideTagged(pc.tag, false); for (const c of pc.cols) c.off = false; } if (ctx.foot) ctx.foot.stay = false; t.lulu.free(); t.W.mirel = null; t.ears.stop(); t.here.removeFromParent(); side.dispose(); if (t.dry) dry.dispose(); if (t.bus) busOff(t); for (const m of [t.w.mesh, t.sh.mesh, t.wave.mesh]) { m.geometry.dispose(); m.material.dispose(); } t.M.t.dispose(); t.o.dispose(); for (const r of t.rt) r.dispose(); t.town.coinMesh.visible = true; }
+export function dispose() { if (!T) return; const t = T; T = null; for (const pc of t.gone) { pc.gone = false; hideTagged(pc.tag, false); for (const c of pc.cols) c.off = false; } if (ctx.foot) ctx.foot.stay = false; t.lulu.free(); t.W.mirel = null; t.ears.stop(); t.here.removeFromParent(); side.dispose(); if (t.dry) dry.dispose(); if (t.lot) t.lot.dispose(); if (t.bus) busOff(t); for (const m of [t.w.mesh, t.sh.mesh, t.wave.mesh]) { m.geometry.dispose(); m.material.dispose(); } t.M.t.dispose(); t.o.dispose(); for (const r of t.rt) r.dispose(); t.town.coinMesh.visible = true; }
 
 // ── the bus ── (whoever keeps out of the water gets it from the side)
 function busOn() {

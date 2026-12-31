@@ -10,6 +10,9 @@ import * as P from "./props.js";
 import { hear } from "./ears.js";
 import * as talk from "./talk.js";
 import { overhead } from "./overhead.js";
+import * as dry from "./drying.js";
+import { street, streetPoint, toWorld } from "../town/plan.js";
+import { skyWait } from "../atmos/life.js";
 import { beside, Rehearsal, things } from "../../core/rehearse.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), PI = Math.PI;
 /** secs: half a circle; wide: how far the houses stand back when one drives between them (kerb 5.6, fronts 9.0, as in today's street); in / meet / out: where she comes up, meets the two girls, goes back (metres along the old street); top: how fast. */
@@ -63,8 +66,8 @@ const without = fn => { const h = [O.T.here, ctx.car.obj, O.sky.mesh].map(o => [
 const PIC = { get scene() { return ctx.scene; }, cam: () => ctx.camera, target: () => kindOf(), under: without }, SCR = { get scene() { return ctx.scene; }, cam: () => ctx.camera, target: () => null, under: fn => fn(), loose: true }, PIC2 = { get scene() { return ctx.scene; }, cam: () => ctx.camera, target: () => kindOf(), under: without, loose: true };
 const target = () => O.rt || (O.rt = new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, ...kindOf() })), above = () => { const g = overhead(SIDE.in - 8, SIDE.out + 40); g.g.traverse(o => { if (o.material) o.material.userData.shadowOnly = true; }); /* (never on the screen itself: core/warm.js needn't make it for that) */ return g; };
 const town = () => things(ctx.scene.children.filter(o => !keep(o))), _s = new THREE.Sphere(), _at = new THREE.Vector3();
-/** What of the town stands round where she comes up over there (she was never quite there). */
-const round = r => { _at.set(SIDE.in, 0, 0).applyMatrix4(O.T.here.matrixWorld); return town().filter(o => { const g = o.geometry; if (!g || !g.attributes.position) return false; if (!g.boundingSphere) g.computeBoundingSphere(); _s.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); return _s.center.distanceTo(_at) < _s.radius + r; }); };
+/** What of the town stands round where she comes up (over there; or `at`: back in today). */
+const round = (r, at) => { if (at) _at.copy(at); else _at.set(SIDE.in, 0, 0).applyMatrix4(O.T.here.matrixWorld); return town().filter(o => { const g = o.geometry; if (!g || !g.attributes.position) return false; if (!g.boundingSphere) g.computeBoundingSphere(); _s.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); return _s.center.distanceTo(_at) < _s.radius + r; }); };
 function* getReady(q) {
     if (!q.hurry) yield 45; let l = town(); yield "frame"; yield* q.shaders(l, PIC); yield* q.draws(l, PIC);
     if (!O.two) { const t = O.T.o.twin(); yield* q.shaders(t.g.children, SCR); O.two = t; O.root.add(t.g); yield "frame"; } yield* q.draws([O.g.mesh, O.sky.mesh], SCR); yield* q.draws(O.two.g.children, SCR, true);
@@ -73,14 +76,20 @@ function* getReady(q) {
     l = round(70); yield "frame"; yield* q.draws(l, PIC, true);
     // (and whatever else comes into the street until she's at the edge; the room for the picture only shortly before)
     while (O && O.side === "today" && !O.go) { if (O.px && (O.wait || O.T.tram || O.T.tramGone)) { const t = target(); if (t.width !== O.px[0] || t.height !== O.px[1]) { t.setSize(...O.px); ctx.renderer.initRenderTarget(t); yield "frame"; } } q.ready = true; yield O.wait ? 0 : 30; l = town(); yield "frame"; yield* q.shaders(l, PIC); yield* q.draws(l, PIC); }
+    // over there: the way back
+    q.ready = true; while (O && (O.side !== "old" || O.go)) yield 5; if (!O || O.over) return; yield 60; q.ready = false;
+    { const s = street(dry.WAY.street), p = streetPoint(s, dry.WAY.at, 0, {}), w = toWorld(p.x, p.z, {}), at = new THREE.Vector3(w.x, 0, w.z); l = round(80, at); yield "frame"; yield* q.shaders(l, PIC); yield* q.draws(l, PIC, true); yield* q.shaders(l, SCR); yield* q.draws(l, SCR); if (O.T.lot) { l = things([O.T.lot.g]); yield* q.shaders(l, PIC); yield* q.shaders(l, SCR); yield* q.draws(l, PIC, true); yield* q.draws(l, SCR); } yield* dry.ahead(q, PIC, SCR); }
+    while (O && !O.over) { q.ready = true; yield O.wait ? 0 : 30; if (O.go) continue; l = town(); yield "frame"; yield* q.shaders(l, PIC); yield* q.draws(l, PIC); }
 }
 /** (all of it at once: whatever isn't there yet) */
 export function warm() { if (!O || O.over) return; if (!O.two) { O.two = O.T.o.twin(); O.root.add(O.two.g); } target(); if (!O.folk) { O.folk = folk(); for (const p of O.folk.next) p(); } if (!O.folk.g.parent) O.root.add(O.folk.g); if (!O.over_) { O.over_ = above(); ctx.scene.add(O.over_.g); } }
 /** Resolves once everything is there. A scene that begins over here is still dark then; so it is where the browser can't build a shader beside the game. (null: nobody has to wait) */
-export const ready = () => (O && !O.q.ready && (O.side === "old" || !beside()) ? new Promise(res => { O.q.hurry = true; O.wait = { t: 0, go: res }; }) : null);
+export const ready = () => (O && !O.q.ready && (O.side === "old" || !beside()) ? new Promise(res => { O.q.hurry = true; O.wait = { t: 0, go: res, dark: true }; }) : null);
 hook("prerender", () => { if (!O || !O.q || ctx.state !== "playing") return; O.q.tick(); }, 9000.5);
 /** Another graphics level: other shaders. */
-on("gfx", () => { if (!O || O.over || O.tier === (ctx.gfx && ctx.gfx.tier)) return; O.tier = ctx.gfx && ctx.gfx.tier; if (O.rt) { O.rt.dispose(); O.rt = null; target(); } O.q.end(); if (O.side === "today" && !O.go) { O.q = new Rehearsal(getReady); O.q.hurry = !!O.wait; } });
+on("gfx", () => { if (!O || O.over || O.tier === (ctx.gfx && ctx.gfx.tier)) return; O.tier = ctx.gfx && ctx.gfx.tier; if (O.rt) { O.rt.dispose(); O.rt = null; target(); } O.q.end(); if (!O.go) { O.q = new Rehearsal(getReady); O.q.hurry = !!O.wait; } });
+/** Whoever begins in the sun afterwards needs none of it. */
+export function none() { O.q.end(); }
 /** She's back in today for good: nothing of it is needed any more. */
 function letGo() { if (O.q) O.q.end(); if (O.folk) { O.folk.dispose(); O.folk = null; } if (O.over_) { O.over_.dispose(); O.over_ = null; } if (O.two) { O.two.g.removeFromParent(); } if (O.rt) { O.rt.dispose(); O.rt = null; O.g.u.pic.value = null; } }
 
@@ -93,7 +102,7 @@ export function enter() { warm(); O.side = "old"; O.off = 0; O.root.visible = O.
 // ── half a circle ──
 /** in: down, into 1962. back: up again; `set()` puts her on whatever street she comes up on, in the first moment, while only the puddles show it. → done */
 export function tip(way, set) {
-    return new Promise(res => { const go = () => { if (!O) return; warm(); O.go = { way, t: 0, set, swapped: false, res }; hear(way === "in" ? "puddle.tip" : "puddle.back"); }; if (way === "in" && !O.q.ready) { O.q.hurry = true; O.wait = { t: 0, go }; } else go(); });      // (she was faster than it: the car rolls on through the water until it's there)
+    return new Promise(res => { const go = () => { if (!O) return; warm(); O.go = { way, t: 0, set, swapped: false, res }; hear(way === "in" ? "puddle.tip" : "puddle.back"); }; if (!O.q.ready) { O.q.hurry = true; O.wait = { t: 0, go }; } else go(); });      // (she was faster than it: the car rolls on through the water until it's there)
 }
 const place = () => { const T = O.T; O.root.rotation.x = O.side === "old" ? 0 : PI; O.root.position.set(O.off, 0, 0); };
 function rolling(dt) {
@@ -135,7 +144,7 @@ export const girls = () => (O && O.folk ? O.folk.gi.x - (O.T.w_.x - O.off) : 1e9
 export const past = () => !!O && O.side === "old" && girls() < -7;
 
 export function tick(dt) {
-    if (!O) return; O.t += dt; if (O.wait && (O.q.ready || (O.wait.t += dt) > WAIT)) { const w = O.wait; O.wait = null; w.go(); } rolling(dt); if (!O.go && O.stir > 0) O.stir = Math.max(0, O.stir - dt * 2.4); if (O.two && O.root.visible) { const x = O.T.w_.x - O.off, see = ctx.gfx && ctx.gfx.tier === "low" ? 90 : 135; for (const b of O.T.o.bits) b.visible = Math.abs(b.userData.mid - x) < see; O.two.sync(); } people(dt);
+    if (!O) return; O.t += dt; if (!O.over && (O.go || O.side === "old" || O.T.tram)) skyWait(20); if (O.wait && (O.q.ready || (O.wait.t += dt) > (O.side === "old" ? 2.5 : WAIT))) { const w = O.wait; O.wait = null; w.go(); } rolling(dt); if (!O.go && O.stir > 0) O.stir = Math.max(0, O.stir - dt * 2.4); if (O.two && O.root.visible) { const x = O.T.w_.x - O.off, see = ctx.gfx && ctx.gfx.tier === "low" ? 90 : 135; for (const b of O.T.o.bits) b.visible = Math.abs(b.userData.mid - x) < see; O.two.sync(); } people(dt);
     O.lift = lerp(O.lift || 0, O.side === "old" && !O.go ? 1 : 0, 1 - Math.exp(-dt * 1.6));
     O.close = lerp(O.close, O.side === "old" && O.said && girls() > -0.6 ? 1 : 0, 1 - Math.exp(-dt * 1.2));
 }
@@ -191,6 +200,6 @@ function today(cam, size, fine) {
 /** Called by puddle.js right before the draw. → true: it has made the picture for the water itself */
 export function draw(cam, size, fine) {
     if (O) O.px = [Math.max(4, Math.round(size.x * fine)), Math.max(4, Math.round(size.y * fine))]; if (!O || !O.root.visible) return false; const u = O.g.u, T = O.T; u.stir.value = O.stir * 3; u.dry.value = tall() ? 0.05 : 0; O.root.updateWorldMatrix(true, true); u.eye.value.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(_m.copy(O.root.matrixWorld).invert()); u.car.value.set(T.w_.x - O.off, T.w_.z, T.w_.fx, T.w_.fz);
-    O.below = cam.matrixWorld.elements[13] < T.here.matrixWorld.elements[13] + SIDE.y; const me = under(); if (me) T.sh.mesh.visible = T.wave.mesh.visible = false; if (me && !(O.wait && O.side === "old")) today(cam, size, fine); light(); if (O.side === "old") for (const o of ctx.scene.children) if (o.visible && !keep(o)) { O.hid.push(o); o.visible = false; } return me;
+    O.below = cam.matrixWorld.elements[13] < T.here.matrixWorld.elements[13] + SIDE.y; const me = under(); if (me) T.sh.mesh.visible = T.wave.mesh.visible = false; if (me && !(O.wait && O.wait.dark)) today(cam, size, fine); light(); if (O.side === "old") for (const o of ctx.scene.children) if (o.visible && !keep(o)) { O.hid.push(o); o.visible = false; } return me;
 }
 export function dispose() { if (!O) return; undo(); const o = O; o.q.end(); O = null; if (o.folk) o.folk.dispose(); if (o.over_) o.over_.dispose(); o.g.mesh.geometry.dispose(); o.g.mesh.material.dispose(); o.sky.mesh.removeFromParent(); o.sky.mesh.geometry.dispose(); o.sky.mesh.material.dispose(); o.root.removeFromParent(); if (o.rt) o.rt.dispose(); }

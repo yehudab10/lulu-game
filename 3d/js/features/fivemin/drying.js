@@ -15,7 +15,7 @@ import { street, streetPoint, streetCoords, toLocal, toWorld, PL } from "../town
 import { cloneWithColors, models } from "../../models.js";
 import { playHorn } from "../garage/sound.js";
 import { hear } from "./ears.js";
-import { lot } from "./lot.js";
+import { things } from "../../core/rehearse.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), PI = Math.PI;
 /** by: the way Mirel takes her there: past the lot, up to the shops, down the long street where the van is; each at the latest after so long on the move (s), wherever she is by then. Never the wrong way up a one-way street: past the lot they stand double-parked on the other side, and she scraped along them for 45 s. No van yet at the end of it: once more round the block. */
 const BY = [["E 8th St", 116, 62], ["Avenue J", -112, 55], ["Coney Island Ave", 163, 60]];
@@ -32,8 +32,13 @@ const CARS = [["town_carsvc", "E 8th St", -20, 1], ["town_citybus", "Avenue K", 
 const VOICES = [["beep", 208, 0.6, 4, "lonely"], ["beep", 330, 0.6, 3, "newcar"], ["train", 262, 0.8, 1, "weheard"], ["duck", 262, 0.7, 2, null], ["beep", 262, 0.5, 0, null], ["train", 330, 1.1, 5, null]];
 
 export function begin(T_) {
-    T = T_; D = T.dry = { t: 0, k: 1, home: null, leg: 0, laps: 0, vk: 0, off1: 0, idle: 0, self: false, turned: null, cars: [], sun: 0, lesson: false, answers: 0, asked: 0, heard: 0, wait: null, van: null, look: 0, lookAt: null, pool: null, goal: { ...WAY.goal }, near: 0, pre, q: [], left: 1e9 }; go(0); D.lot = lot(); D.off = on("honk", honked);
+    T = T_; D = T.dry = { t: 0, k: 1, home: null, leg: 0, laps: 0, vk: 0, off1: 0, idle: 0, self: false, turned: null, cars: [], sun: 0, lesson: false, answers: 0, asked: 0, heard: 0, wait: null, van: null, look: 0, lookAt: null, pool: null, goal: { ...WAY.goal }, near: 0, pre, q: [], left: 1e9 }; go(0); D.lot = T.lot; if (D.lot) D.lot.g.visible = true; D.off = on("honk", honked);
     pool(); room(); for (const [kind, st, along, dir] of CARS) { const s = street(st), p = streetPoint(s, along, 0, {}), w = toWorld(p.x, p.z, {}); try { const c = ctx.town.addDriver(kind, { at: { x: w.x, z: w.z, dir }, speed: 5, cruise: 6.5 }); if (c) D.cars.push(c); } catch (e) { console.error("[story] driver", e); } }
+}
+/** What the morning needs, while she's still over there (core/rehearse.js): the cars that will be on the road, taken from the shelf, shown to the graphics card, and back on the shelf. */
+export function* ahead(q, V, V2) {
+    const F = ctx.traffic, out = []; try { for (const [k] of CARS) { const b = F.make(k); b.obj.visible = false; out.push(b); ctx.scene.add(b.obj); yield "frame"; } const l = things(out.map(b => b.obj)); yield* q.shaders(l, V); yield* q.shaders(l, V2); yield* q.draws(l, V, true); yield* q.draws(l, V2); }
+    finally { for (const b of out) F.release(b); }
 }
 /** Nobody has parked in front of Fraidy's. */
 function room() { const st = street(D.goal.street); for (const pc of T.town.pcars || []) { const c = streetCoords(st, pc.x, pc.z, {}); if (Math.abs(c.along - D.goal.along) > 15 || Math.abs(c.d) > 7 || pc.gone || pc.live) continue; pc.gone = true; hideTagged(pc.tag, true); for (const q of pc.cols) q.off = true; T.gone.push(pc); } }
@@ -135,7 +140,7 @@ function pre(cam) {
 }
 /** Is the last puddle to be drawn? (puddle.js makes its picture) */
 export const last = () => !!D && !!D.pool && D.pool.w.mesh.visible;
-export function dispose() { if (!D) return; const d = D; vanOff(); D = null; T = null; if (d.off) d.off(); A.sfxHorn(false); if (d.lot) d.lot.dispose(); if (d.flash) d.flash.free(); for (const c of d.cars) { if (ctx.traffic.cars.includes(c)) ctx.traffic.remove(c); } if (d.pool) { d.pool.w.mesh.removeFromParent(); d.pool.w.mesh.geometry.dispose(); d.pool.w.mesh.material.dispose(); d.pool.t.dispose(); d.pool.door.dispose(); } }
+export function dispose() { if (!D) return; const d = D; vanOff(); D = null; T = null; if (d.off) d.off(); A.sfxHorn(false); if (d.flash) d.flash.free(); for (const c of d.cars) { if (ctx.traffic.cars.includes(c)) ctx.traffic.remove(c); } if (d.pool) { d.pool.w.mesh.removeFromParent(); d.pool.w.mesh.geometry.dispose(); d.pool.w.mesh.material.dispose(); d.pool.t.dispose(); d.pool.door.dispose(); } }
 
 const since = (n, s) => !!D && D[n] != null && D.t - D[n] > s;
 export const COND = {

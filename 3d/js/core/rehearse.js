@@ -21,6 +21,8 @@ const size = a => (a ? ((a.data ? a.data.array : a.array) || NONE).byteLength ||
 let lost = 0; if (typeof document !== "undefined") document.addEventListener("webglcontextrestored", () => { lost++; }, true);
 /** Still part of it? (what has gone meanwhile isn't sent to the card again) · V.loose: it isn't in there yet */
 const there = (o, V) => { if (V.loose) return true; for (; o; o = o.parent) if (o === V.scene) return true; return false; };
+/** (the same thing drawn into another kind of target is another shader) */
+const into = V => { const t = V.target(); return t ? t.type + "/" + t.samples + "|" : "|"; };
 /** Does the browser build shaders beside the game? (If not, each holds up the frame that asks for it: then rather in the dark, before a scene comes up.) */
 export const beside = () => !!ctx.renderer && ctx.renderer.extensions.has("KHR_parallel_shader_compile");
 /** Everything under these that can be drawn, what's visible now first. */
@@ -41,12 +43,12 @@ export class Rehearsal {
     }
     /** (nothing of its own stays: what it has prepared belongs to the things themselves) */
     free() { if (this.used) this.one(null, this.used); /* (three.js keeps the list of what it drew last: a whole town, for good) */ this.used = null; for (const t of this.small.values()) t.dispose(); this.small.clear(); this.stage.children = []; this.asked.clear(); this.drawn.clear(); }
-    end() { this.done = this.ready = true; this.job = null; this.free(); }
+    end() { this.done = this.ready = true; const j = this.job; this.job = null; if (j) try { j.return(); } catch (e) { console.error("[rehearse]", e); } this.free(); }      // (a job that has something out clears it away in its own finally)
     /** Their shaders for V, one after the other: asked for, built, looked at. */
     *shaders(list, V) {
-        const r = ctx.renderer, L = r.info.programs; let i = 0;
+        const r = ctx.renderer, L = r.info.programs, to = into(V); let i = 0;
         for (const o of list) for (const m of mats(o, V)) {
-            const k = m.id + kind(o); if (this.asked.has(k)) { if (++i % 150 === 0) yield; continue; } if (!there(o, V)) continue; this.asked.add(k); const one = Array.isArray(o.material) ? Object.create(o, { material: { value: m } }) : o, n = L.length, was = r.getRenderTarget();
+            const k = to + m.id + kind(o); if (this.asked.has(k)) { if (++i % 150 === 0) yield; continue; } if (!there(o, V)) continue; this.asked.add(k); const one = Array.isArray(o.material) ? Object.create(o, { material: { value: m } }) : o, n = L.length, was = r.getRenderTarget();
             V.under(() => { const t = this.target(V); try { if (t) r.setRenderTarget(t); r.compile({ traverse: f => f(one), traverseVisible() { } }, V.cam(), V.scene); } finally { r.setRenderTarget(was); } });
             if (L.length > n) { this.ready = false; yield* this.built(L.slice(n)); } else yield;
         }
@@ -60,9 +62,9 @@ export class Rehearsal {
     }
     /** Each kind of thing drawn once where nobody sees it. all: every single one, for its shape's sake. */
     *draws(list, V, all = false) {
-        const r = ctx.renderer; let i = 0;
+        const r = ctx.renderer, to = into(V); let i = 0;
         for (const o of list) {
-            if (++i % 150 === 0) yield; if (!o.geometry || !o.geometry.attributes.position || o.isInstancedMesh && !o.count) continue; const M = mats(o, V); if (!M.length) continue; let fresh = all, hard = false; for (const m of M) { const k = [m.id, m.type, m.side, m.blending, m.transparent, m.depthWrite, kind(o)].join("|"); if (!this.drawn.has(k)) { this.drawn.add(k); fresh = hard = true; } } if (!fresh || !there(o, V)) continue; yield* this.textures([o], V); if (!there(o, V)) continue;
+            if (++i % 150 === 0) yield; if (!o.geometry || !o.geometry.attributes.position || o.isInstancedMesh && !o.count) continue; const M = mats(o, V); if (!M.length) continue; let fresh = all, hard = false; for (const m of M) { const k = [to, m.id, m.type, m.side, m.blending, m.transparent, m.depthWrite, kind(o)].join("|"); if (!this.drawn.has(k)) { this.drawn.add(k); fresh = hard = true; } } if (!fresh || !there(o, V)) continue; yield* this.textures([o], V); if (!there(o, V)) continue;
             const n = r.info.memory.geometries; this.one(o, V); this.count.draws++; if (r.info.memory.geometries > n) { const g = o.geometry; let b = size(g.index) + size(o.instanceMatrix) + size(o.instanceColor); for (const k in g.attributes) b += size(g.attributes[k]); this.sent += b / 1048576; } yield hard ? "hard" : undefined;          // (a kind for the first time: the driver may finish its shader now)
         }
     }
