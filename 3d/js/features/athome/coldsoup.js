@@ -136,7 +136,7 @@ class ColdSoup {
         }
         // eight
         n.hold = true; M.play("clock-throat", { vol: 0.8, pan: -0.45 }); await Z.wait(1.15); const c = M.play("clocks-300", { vol: 0.75, pan: -0.1 }); n.stops = true; n.sees("lulu", [-6, 2.6, 4.0]); L.feel("surprised"); n.sees("ima", [-5, 1.6, 5.0]); await Z.wait(1.9); n.watch = true; p.feel("level"); n.hand("platz", "L", o => o.set(CS.x.platz - 0.03, 0.565, 0.40), 6); n.hand("platz", "R", o => o.set(CS.x.platz + 0.04, 0.535, 0.45), 5); n.sees("platz", [CS.x.platz - 0.05, 0.25, 0.85]); await Z.wait(CS.strike - 1.9); if (c) c.end(2.4); n.hand("platz", "L", null, 4); n.hand("platz", "R", null, 4); n.sees("platz", "ima"); await Z.wait(0.8); await talk.say("itiseight", 0.1); n.turns_ = true; n.sees("ima", "lulu"); I.feel("warm"); n.sees("lulu", "ima"); await Z.wait(0.7); await talk.say("clearatable", 0.1); L.feel("smile"); await Z.wait(0.6); n.sees("lulu", [-2.0, 4.2, 5]); n.sees("ima", null); await Z.wait(1.5); n.done = true; n.asks = false; HUD.prompt(""); n.ended = true;
-        const o = n.o; if (o.then || o.empty) { if (o.then) o.then(); else { await stage.fade(1, 0.9); o.empty(); stage.fade(0, 0.6); } }
+        const o = n.o; if (o.then || o.empty) { await stage.fade(1, 0.9); if (o.then) o.then(); else { o.empty(); stage.fade(0, 0.6); } }
     }
     /** the towel off, and a cloth for each of them */
     async lays() {

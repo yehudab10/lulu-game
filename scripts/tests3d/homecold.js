@@ -1,0 +1,36 @@
+// SEASON 2, CHAPTER 7, AS ONE ROW (3d/js/features/fivemin/ch13.js; docs/next/home/cold.md): what's between the scenes. They have tests of their own.
+//   No name in it that another chapter has · one beat after another, whatever isn't there yet leaves itself out · 7.6 out in the town and into a room · 7.7 decides, it's written down, and whoever comes back later is in the way she has begun, never in another one · whoever does nothing goes the third way
+//   (Scenes that aren't built yet are stood in for by empty ones that end after a second. As soon as the real one is there, it isn't replaced.)
+const J = JSON.stringify, X = "__lulu3d.ctx.five", WAYS = { told: "hctold", kept: "hckept", nothing: "hcnothing" };
+module.exports = {
+    name: "homecold", save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: { width: 390, height: 844 },
+    async run(t) {
+        const p = t.page, origin = new URL(p.url()).origin, g = c => t.game(c), said = []; p.on("console", m => { if (/two things are called/.test(m.text())) said.push(m.text()); });
+        /** the story's first page; the empty scenes are in before the chapter is fetched. says: what the stand-in for 7.7 ends with */
+        const page = async says => {
+            await p.goto(origin + "/3d/storymode.html?test&storymode=1&open=13"); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && ${X}`, "the story's page", 170000)) return false;
+            await p.evaluate(async says => {
+                const C = await import("/3d/js/features/athome/chapter.js"); window.__ran = []; window.__stood = [];
+                for (const id of ["cleartable", "told", "kept", "nothing", "lastpicture"]) if (!C.SCENES[id] || id === "cleartable") { window.__stood.push(id); C.SCENES[id] = { need: async () => 0, open: async o => { let s = 0; window.__ran.push([id, o.ending]); return { set: { show() { } }, free() { }, update(dt) { s += dt; if (s > 1 && o.end) { const e = o.end; o.end = null; e(id === "cleartable" ? says : undefined); } } }; } }; }
+                const B = window.__beats = []; let was = ""; setInterval(() => { const b = __lulu3d.ctx.five.S.beat; if (b && b !== was) B.push(b); was = b; }, 15);
+            }, says); return true;
+        };
+        if (!await page("kept")) return; const errors0 = t.errors.length;
+        const r = await p.evaluate(async () => { const S = await import("/3d/js/features/fivemin/stage.js"), K = await import("/3d/js/features/fivemin/know.js"), M = []; for (let i = 1; i <= 13; i++) { const m = await import(`/3d/js/features/fivemin/ch${i}.js`); S.extend(m); M.push(m); } const Q = M[12], out = { ids: Q.CH13.beats.map(b => b.id), ways: {} }, had = K.knows("ending"); for (const e of ["told", "kept", "nothing", ""]) { K.know("ending", e); const L = ["hcsoup"]; while (L.length < 9 && L[L.length - 1] !== "hcdark") L.push(Q.after(L[L.length - 1])); out.ways[e || "none"] = L; } K.know("ending", had); return out; });
+        t.check("no name is there twice, in thirteen chapters", !said.length, said.join(" | ")); console.log("    " + r.ids.join(" "));
+        for (const e of ["told", "kept", "nothing", "none"]) t.check(`"${e}": the soup, the table, one way, the last picture`, r.ways[e].join() === ["hcsoup", "hctable", WAYS[e] || WAYS.nothing, "hclast", "hcdark"].join(), J(r.ways[e]));
+        t.check("as they come", ["hchelps", "hcedge", "hcroofs", "hcsupper", "hcbath", "hcavenue", "hcsoup", "hctable"].map(k => r.ids.indexOf(k)).every((k, i, L) => k >= 0 && (!i || k > L[i - 1])), J(r.ids));
+        // the soup, really, and then through the stand-ins to the end
+        const run = async (says, beat) => { await g(`(ctx.five.begin(13), ctx.five.play("${beat}"), 0)`); };
+        await run("kept", "hcsoup"); if (!await t.until("__lulu3d.ctx.five.S.beat === 'hcsoup' && !!(__lulu3d.ctx.stage || 1) && __ran.length === 0 && __lulu3d.state === 'playing'", "7.6, out in the town", 240000)) return;
+        if (!await t.until("__ran.some(q => q[0] === 'cleartable')", "over, and up into the room", 400000)) return; if (!await t.until(`${X}.S.done.includes(13)`, "and to the end", 120000)) return;
+        const L = await t.L("__beats.filter(b => /^hc/.test(b))"), ran = await t.L("__ran"); t.check("the way she went, and only that one", J(L.filter(b => b !== "hcdark")) === J(["hcsoup", "hctable", "hckept", "hclast"]), J(L)); if (await t.L("__stood.includes('lastpicture')")) t.check("the last picture knows which", J(ran[ran.length - 1]) === J(["lastpicture", "kept"]), J(ran));
+        // each of them: the page is closed in the middle of it; "Go on" → the same one
+        for (const e of ["told", "kept", "nothing"]) {
+            if (!await page(e)) return; await run(e, "hctable"); if (!await t.until(`${X}.S.beat === "${WAYS[e]}"`, `${e}: it goes there`, 120000)) return; await t.L("(dispatchEvent(new Event('pagehide')), 1)"); if (!await page(e === "told" ? "kept" : "told")) return;
+            const at = await p.evaluate(async () => [__lulu3d.ctx.five.S.ch, __lulu3d.ctx.five.S.beat, (await import("/3d/js/features/fivemin/know.js")).knows("ending")]); t.check(`${e}: written down`, J(at) === J([13, WAYS[e], e]), J(at));
+            const ok = await p.evaluate(() => { const b = [...document.querySelectorAll("button")].find(b => b.checkVisibility() && b.textContent.trim() === "Go on"); if (b) b.click(); return !!b; }); t.check(`${e}: "Go on" is there`, ok); if (!ok || !await t.until("__ran.length > 0", `${e}: it goes on`, 120000)) return; const one = await t.L("__ran[0]"); t.check(`${e}: in the same one`, one[0] === e || one[1] === e, J(one));
+        }
+        t.check("nothing went wrong on the way", t.errors.length === errors0, t.errors.slice(errors0, errors0 + 3).join(" | "));
+    },
+};
