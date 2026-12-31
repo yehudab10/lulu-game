@@ -117,7 +117,10 @@ const JAM = new Jam();
 hook("controls", (ctl, dt) => {
     if (!W.on) return; const hands = Math.abs(input.steer) > 0.1 || input.throttle > 0.05 || input.brake > 0.05; if (W.day) { const r = W.day.controls(ctl, dt); JAM.tick(ctl, dt, ctx.car, hands, ctx.traffic); return r; } if (W.place) { W.place.controls(ctl, dt); JAM.tick(ctl, dt, ctx.car, hands, ctx.traffic); } if (W.hold) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; }
     if (W.stop) { if (ctx.car.s > AT.tree - 22 && Math.cos(ctx.car.h - hAt(ctx.car.s)) > 0) { ctl.throttle = 0; ctl.brake = Math.max(ctl.brake, 1); ctl.hold = true; } }      // (a tree is a tree: she can turn round)
-    if (W.road) NIGHT.controls(ctl, dt, { her: W.mode === "walk" || W.mode === "wait" ? W.ms : null, light: AT.light, wait: belt() });
+    // (whoever stops for her and keeps the foot on the brake stands there. The same pedal backs up, so the car left her again, and the story went on without her. Somebody who has gone too far still backs up to her: until they're beside her)
+    if (ctl.brake > 0.05 && (S.beat === "road" || S.beat === "hitch") && W.mirel && (W.mode === "walk" || W.mode === "wait")) { const c = ctx.car, q = W.mirel.obj.position, x = q.x - c.pos.x, z = q.z - c.pos.z; if (Math.hypot(x, z) < 60 && x * Math.sin(c.h) + z * Math.cos(c.h) > -3) ctl.hold = true; }
+    // (alone: she has driven past her. The car went back there by itself and stood beside her for good, because nobody gets in any more)
+    if (W.road) NIGHT.controls(ctl, dt, { her: S.beat !== "alone" && (W.mode === "walk" || W.mode === "wait") ? W.ms : null, light: AT.light, wait: belt() });
     if (W.road) ctl.steer = Math.max(-1, Math.min(1, ctl.steer + W.road.push * GUST.steer));
     if (!W.load) return; W.lag += (ctl.steer - W.lag) * Math.min(1, dt * 3.4); W.tail += (W.lag - W.tail) * Math.min(1, dt * 1.7); ctl.steer = Math.max(-1, Math.min(1, W.lag * 1.12 - W.tail * 0.24)); ctl.throttle *= 0.86; ctl.brake *= 0.82;      // (heavy behind: it answers late and swings on)
     W.load.rotation.z = (W.lag - W.tail) * 0.09; W.load.rotation.x = Math.max(-0.05, Math.min(0.05, (ctx.car.accelLong || 0) * 0.004));

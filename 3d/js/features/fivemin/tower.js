@@ -271,7 +271,8 @@ export const down = {
     /** Both of them into the car. */
     aboard: async () => { T.mood = "go"; T.ht = 0; await new Promise(res => { T.after = res; }); await fade(1, 0.4); if (!T) return; T.S.far = false; T.S.seat(true); P.foot(T.lulu.obj, false); F.atWheel(T.lulu, T.S.car); T.mood = "car"; T.snap = true; T.fill.position.set(DIM.car[0] + 2.2, 2.4, DIM.car[1] + 3); T.fill.intensity = 11; T.S.sound.door(false); await fade(0, 0.5); },
 };
-const far2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), stepTo = (o, x, z, v, stop, dt) => { const dx = x - o.position.x, dz = z - o.position.z, d = Math.hypot(dx, dz); if (d <= stop) return 0; const s = Math.min(d - stop, v * dt); o.position.x += dx / d * s; o.position.z += dz / d * s; turnTo(o, Math.atan2(dx, dz), dt * 7); return v; };
+// (stop + a hair: exactly there is a matter of rounding, and from every second place she was on her way for good, and never undid the strap)
+const far2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), stepTo = (o, x, z, v, stop, dt) => { const dx = x - o.position.x, dz = z - o.position.z, d = Math.hypot(dx, dz); if (d <= stop + 1e-4) return 0; const s = Math.min(d - stop, v * dt); o.position.x += dx / d * s; o.position.z += dz / d * s; turnTo(o, Math.atan2(dx, dz), dt * 7); return v; };
 /** She goes round somebody who stands in her way, on the side one sees (at: where the lens is). */
 function past(m, o, at, dt) {
     const x = m.position.x - o.position.x, z = m.position.z - o.position.z, d = Math.hypot(x, z) || 1, R = 0.95; if (d > 1.7) return; const q = at || [m.position.x, m.position.z], side = (q[0] - o.position.x) * -z + (q[1] - o.position.z) * x > 0 ? 1 : -1, k = Math.min(1, (1.7 - d) / 0.5), f = (Math.sin(m.rotation.y) * -x + Math.cos(m.rotation.y) * -z) / d;
