@@ -8,7 +8,7 @@ import { rumble } from "../../input.js";
 import * as PP from "../fivemin/people.js";
 import { Scene, V3, PI, lerp, soft } from "./walkin.js";
 import { Indoors } from "./indoors.js";
-import { Hall, needHall } from "./hallset.js";
+import { Hall, needHall, atDesk } from "./hallset.js";
 import { Fein, needFein, phones, plug } from "./fein.js";
 import * as SND from "./callsounds.js";
 import * as card from "../fivemin/card.js";
@@ -28,7 +28,7 @@ export class Lunch extends Scene {
     shots() {
         this.SHOTS = {
             hall: { up: [0.16, 2.70, 4.90, 0.10, 1.62, -3.0, 52], wide: [0.10, 2.40, 4.30, 0.20, 1.62, -3.0, 40], to: { up: [0.16, 2.45, 4.10, 0.12, 1.58, -3.0, 52], wide: [0.10, 2.20, 3.60, 0.24, 1.56, -3.0, 40] }, sec: 6 },
-            fein: { up: [0.12, 1.42, 1.22, 0.10, 1.24, -0.56, 47], wide: [-0.22, 1.40, 1.05, 0.26, 1.22, -0.56, 40] },
+            fein: { up: () => atDesk(0.10), wide: [-0.22, 1.40, 1.05, 0.26, 1.22, -0.56, 40] },
             her: { up: [0.26, 1.46, -0.42, -0.46, 1.44, 0.98, 44], wide: [0.42, 1.46, -0.55, -0.30, 1.40, 0.98, 38] },
         };
     }

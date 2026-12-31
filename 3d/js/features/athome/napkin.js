@@ -24,8 +24,11 @@ export class Napkin extends Stays {
         this.shows(22, 20);
         const D = this.L.def.poses, own = this.R.own; for (const [n, p] of Object.entries({ lap: LAP, nup: UP, napholds: HOLDS })) { D[n] = { ...D.sit, ...p }; D[n + "Legs"] = { ...D.sit, ...p, ...OUT }; } this.A = new Across().shut(true, true); this.sits(); this.L.pose("lap" + this.pose_, 0);
         const s = this.sat_, me = this.life.p, a = s ? s.ry + (this.life.U.face || 0) : 0, at = (u, v) => [me.x + u * Math.cos(a) + v * Math.sin(a), me.z - u * Math.sin(a) + v * Math.cos(a)], w = innerWidth >= innerHeight, F = this.F = fountain(own), B = basket(own), long = s && s.kind === "couch" ? s.box.max.x : 0, q = this.lamp_ && this.lamp_.p.x < me.x ? 1 : -1;          /* (the fountain on the side where the lamp isn't) */
-        this.place(F.obj, [at(q * (w ? 1.05 : 0.80), 0.72), at(-q * (w ? 1.05 : 0.80), 0.72)], 0.34); if (long > 0.86) { const [x, z] = at(-q * Math.min(0.62, long - 0.34), 0.04); B.position.set(x, (s.piece && s.piece.seat || 0.44) + 0.012, z); B.rotation.y = a + q * 0.3; this.set.add(B); } else this.place(B, [at(-q * 0.8, 0.45), at(q * 0.8, 0.6)], 0.29);
-        this.middle(); this.blooms(w ? 7 : 5); this.potsOn(3); this.cap = cap(own); this.cloth = cloth(own); this.set.add(this.cap); this.set.add(this.cloth); this.worn = 1; this.ear = X.mouth();
+        const inn = (g, r, y) => w ? null : (x, z) => { const u = (x - this.mid) / this.half(y, z), hid = Math.abs(me.x - this.mid) + 0.30; return u * g > 0 && Math.abs(x - this.mid) + r < this.half(y, z) && (z > me.z || Math.abs(u) + 0.4 * r / this.half(y, z) > hid / this.half(1.0, me.z)); };
+        /* upright she's in the very middle, and on either side of her one of them, all of it in the picture and none of it behind her. (Which way she faces doesn't matter: g is the side one sees.) */
+        this.alone_ = true; this.middle(me.x, false); const side = Math.cos(a) < 0 ? -1 : 1, put = (o, g, r, y, v) => (w || !this.place(o, [[me.x + g * 0.70, me.z + 0.35]], r, 0, inn(g, r + 0.02, y))) && this.place(o, [at(g * side * v, 0.72), at(-g * side * v, 0.72)], r);
+        put(F.obj, q * side, 0.34, 0.5, w ? 1.05 : 0.80); if (long > 0.86) { const [x, z] = at(-q * Math.min(0.62, long - 0.34), 0.04); B.position.set(x, (s.piece && s.piece.seat || 0.44) + 0.012, z); B.rotation.y = a + q * 0.3; this.set.add(B); } else put(B, -q * side, 0.29, 0.3, 0.8);
+        this.blooms(w ? 7 : 5); this.potsOn(3); this.cap = cap(own); this.cloth = cloth(own); this.set.add(this.cap); this.set.add(this.cloth); this.worn = 1; this.ear = X.mouth();
     }
     script() {
         return async () => {

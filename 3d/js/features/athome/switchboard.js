@@ -13,7 +13,7 @@ import { isWide } from "./still.js";
 import { Indoors } from "./indoors.js";
 import { Board, WHO, OFFICE, HOLES, place } from "./calls.js";
 import { BoardSet, icon, GOLD, CX } from "./boardset.js";
-import { Hall, needHall, DESK } from "./hallset.js";
+import { Hall, needHall, DESK, atDesk } from "./hallset.js";
 import { Fein, needFein } from "./fein.js";
 import { Bag } from "../fivemin/guests.js";
 import * as SND from "./callsounds.js";
@@ -39,7 +39,7 @@ export class Switchboard extends Scene {
     // ── the picture: the board as big as it fits, under the strip where they talk ──
     /** → [pixels in one meter, the pixel its upper edge is at] */
     fits() { const W = innerWidth, H = innerHeight, S = this.S_; if (isWide()) { const s = Math.min(W / (S.w + 0.07), (H - 100) / (S.h + 0.03)); return [s, Math.max(80, (H - S.h * s) / 2 + 24)]; } const s = Math.min(W / (S.w + 0.035), (H - 215) / S.h), top = Math.max(184, Math.min(H * 0.36, H - S.h * s - 34)); return [s, top]; }
-    shots() { const f = () => { const [s, top] = this.fits(), y = (top - innerHeight / 2) / s; return [0, y, D, 0, y, 0, 2 * Math.atan(innerHeight / s / 2 / D) * 180 / PI]; }; this.SHOTS = { board: { up: f, wide: f }, desk: { up: [0.12, 1.42, 1.22, 0.06, 1.24, -0.56, 47], wide: [-0.22, 1.40, 1.05, 0.26, 1.22, -0.56, 40] }, near: { up: [0.12, 1.50, 1.20, 0.04, 1.12, -0.46, 40], wide: [-0.12, 1.50, 1.15, 0.06, 1.06, -0.46, 34] }, benches: { up: [0.75, 2.00, 0.05, -1.42, 0.80, -3.3, 46], wide: [0.70, 1.75, -0.75, -1.75, 0.98, -4.5, 34] } }; }
+    shots() { const f = () => { const [s, top] = this.fits(), y = (top - innerHeight / 2) / s; return [0, y, D, 0, y, 0, 2 * Math.atan(innerHeight / s / 2 / D) * 180 / PI]; }; this.SHOTS = { board: { up: f, wide: f }, desk: { up: () => atDesk(0.06), wide: [-0.22, 1.40, 1.05, 0.26, 1.22, -0.56, 40] }, near: { up: [0.12, 1.50, 1.20, 0.04, 1.12, -0.46, 40], wide: [-0.12, 1.50, 1.15, 0.06, 1.06, -0.46, 34] }, benches: { up: [0.75, 2.00, 0.05, -1.42, 0.80, -3.3, 46], wide: [0.70, 1.75, -0.75, -1.75, 0.98, -4.5, 34] } }; }
     /** Mrs. Fein over the upper edge of the board: held upright she sits above it, sideways she looks in over the corner. The lines go over her hair, never over her eyes and her sandwich */
     sits() {
         const W = innerWidth, H = innerHeight, k = W + "x" + H; if (this.finale === "after" || k === this.sat) return; this.sat = k; const [s, top] = this.fits(), w = isWide(), cy = (top - H / 2) / s, face = w ? 104 : Math.min(176, Math.max(100, (top - 88) * 0.80)), m = face / 0.36, z = -0.95, pm = s * D / (D - z), X = w ? Math.min(80, W * 0.10) : W * 0.5, Y = w ? top - face * 0.72 : 22 + face * 0.5, h = HEAD, F = this.F_.obj;
