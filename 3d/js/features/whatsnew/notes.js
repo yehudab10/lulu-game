@@ -22,6 +22,8 @@ export const NOTES = [
       text: "Turned off the way in Story Mode? Step on the gas and the car turns round by itself and takes you back. Reverse works there, too." },
     { id: "pet-aboard", date: "2026-12-31", kind: "small", emoji: "🐈", title: "Your pet comes aboard",
       text: "On the yacht at Coney Island your pet walks the plank with you now, up every stair. It thinks the ship is its own." },
+    { id: "one-song", date: "2026-12-31", kind: "small", emoji: "🎵", title: "One song at a time",
+      text: "Hop in the car, walk into a shop, change the station: the old song steps aside before the new one starts." },
     { id: "story-slow-drive", date: "2026-12-31", kind: "small", emoji: "🌙", title: "The story takes a drive",
       text: "Season two has a fourth chapter. You drive, and there's no hurry at all. Go on takes you straight there." },
     { id: "story-thursday", date: "2026-12-31", kind: "small", emoji: "🌙", title: "One more story chapter",

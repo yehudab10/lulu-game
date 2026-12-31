@@ -1281,7 +1281,7 @@ The owner's rule: the game should feel like ONE continuous place — nothing pop
   front door); a town loads from 900 m. **A warmed building is a soft cut in and out**: `ready()` → `enterInterior`
   builds the room in the same frame behind `dissolve` (`Room.loadNow`, `room.soft`), foot skips its black wash, and
   leaving melts back the same way. Not ready yet → the old emoji-on-black loading fade.
-- **Music:** `setMusic` crossfades (0.7 s) and every track resumes where it left off.
+- **Music:** `setMusic` — one song at a time: the old one goes down, then the new one comes up; every track resumes where it left off.
 - **No build hitches:** a road chunk that enters the 640 m window is built a STEP at a time (`Chunk.build` is a
   generator: the road + scenery, the bake, then one `chunk:build` listener per step; `World.update` gives it ~3 ms a
   frame — one step a frame in a `?test` run), so the worst frame is one step, not a whole chunk plus every feature's set
@@ -1332,7 +1332,11 @@ every door of `ctx.foot.spots()` in every world, in and out → at that door, sa
 
 ## Audio (`js/audio.js`)
 `sfxCoin sfxCloseCall sfxBoost sfxCrash sfxBump sfxHorn(on) sfxSiren sfxFanfare sfxSelect sfxMove`,
-`setMusic(url)` (a 0.7 s crossfade where the browser can set an element's volume — an iPhone can't, and there a set READS BACK for one task before it is 1 again, so audio.js never reads `el.volume`, counts its own levels, and stops every track that isn't the current one: test `music`; one kept `<audio>` per track; `musicSrc()` = what's playing; the 📻 radio uses it to tell the game's pick from its own) — reuse the 2D tracks: `../lulu.mp3 ../luludriving.mp3 ../dina.mp3 ../avigail.mp3
+`setMusic(url)` (it only says what is WANTED; `sync` / `change` / `begin` in audio.js alone start and stop songs, and only ONE ever sounds: the
+old song goes down 0.2 s, then what is wanted by then comes up; `{ cut: true }` = at once, for a game on the beat; an iPhone won't let a page set a
+song's volume (an iPad does): a clean cut there, and audio.js never reads `el.volume` back. A song that starts though it isn't wanted — a late
+`play()`, iOS starting it again after a call — is stopped on its own "play" event; nothing sounds under `holdAll`, with the page hidden or with
+music off, whatever is asked for meanwhile; the 📻 is asked right before a song starts, `onSong`: tests `music`, `musicdoors`, ear `scripts/lib/ear.js`; one kept `<audio>` per track; `musicSrc()` = what's playing; the 📻 radio uses it to tell the game's pick from its own) — reuse the 2D tracks: `../lulu.mp3 ../luludriving.mp3 ../dina.mp3 ../avigail.mp3
 ../parking.mp3 ../salon.mp3 ../wedding.mp3 ../prison.mp3 ../court.mp3 ../walking.mp3 ../er1.mp3 ../er2.mp3
 ../story-relax.mp3 ../story-electric.mp3 ../story-beach.mp3`, plus the one song that is 3D-only, `../dont-wanna-be-frum.mp3`
 (“I Don't Wanna Be Frum” — Dovid Dov: the radio's 🎤 DOVID DOV FM station, `features/hustle/data.js`; a new root mp3 must also go in
@@ -1421,7 +1425,8 @@ session lands on any of the station's songs. Test `score`.
 
 **Music muffle:** `A.setMusicMuffle(0..1)` routes the music `<audio>` through a MediaElementSource → lowpass
 (only once a muffle is first asked for; cheap to call every frame); `A.musicMuffleInfo()`. Feel muffles it
-while Lulu is on foot. **Rain** (atmos `sfx.rainLoop(level, "car" | "foot")`): a drum on the car vs. the open-air hiss.
+while Lulu is on foot. Never on Apple's browsers (`plainMusic`): there the song goes through a small buffer between two clocks and
+crackles whenever one of them stops; on foot it is a little quieter instead. **Rain** (atmos `sfx.rainLoop(level, "car" | "foot")`): a drum on the car vs. the open-air hiss.
 
 ## Testing
 **Determinism rule:** gate every RANDOM or surprise thing you add (spawned events, cameos,
