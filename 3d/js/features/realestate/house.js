@@ -97,7 +97,7 @@ function build(rt) {
     const bx = B.cx[n - 1];
     if (owner) {
         const tn = !visit && rec && S.rent[rec.id] && S.rent[rec.id].tenant != null ? TENANTS[S.rent[rec.id].tenant % TENANTS.length] : null;
-        V.tenant = tn; V.bx = bx; V.cache = {}; V.objs = {}; V.B = B; V.lx = lx; V.bz = bz; if (F) { V.couchX = F.couchX; V.wallC = F.wallC; V.plan = F.plan; }
+        V.tenant = tn; V.bx = bx; V.cache = {}; V.objs = {}; V.B = B; V.lx = lx; V.bz = bz; if (F) { V.couchX = F.couchX; V.wallC = F.wallC; V.plan = F.plan; V.stove = F.stove; }
         if (!F) B.put("Rug", lx + 0.2, 0.3);
         if (!tn && !F) B.put("BeanBag", lx + 0.6, -0.8, 0.4, 0.8, 0.8);
         if (!F) B.put("FloorLamp", lx + 2.2, bz + 0.45, 0, 0.3, 0.3);

@@ -508,7 +508,7 @@ export function wedding() {
 
 // ───────────────────────── 4.4 and 4.5 · the hall of windows, and the string ─────────────────────────
 /** What's inside the recordings, in seconds from their beginning (four.py says so when it has made them): they're of one piece, so that nothing in them can come apart. */
-export const ALL = { voices: 7, fall: 8.05, shut: 8.5, dark: 11.7 }, LAST = { late: { secs: 2.44 }, back: { door: 3.56, back: 4.61, up: 5.82, secs: 5.97 }, with: { secs: 2.95 } };
+export const ALL = { voices: 7, fall: 9.25, shut: 9.7, dark: 12.8 }, LAST = { late: { secs: 2.44 }, back: { door: 3.56, back: 4.61, up: 5.82, secs: 5.97 }, with: { secs: 2.95 } };
 /** What frightens in here is how quiet it is. So whatever hums or breathes stops when it has to, and it stops altogether. */
 export function windows() {
     const M = mouth(); let T = 0, dumb = 0, open = 0, pan = 0, only = false, inside = 0, draft = 0, bed = 1, by = 0;

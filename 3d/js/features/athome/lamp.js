@@ -2,6 +2,7 @@
 // One pushes it round, from anywhere in the picture: it points where the finger is. Wherever it points, there's somebody. If nobody does anything, Dina gets up and puts the laundry basket over it.
 //     const N = await open({ mirel: true | false, end() {} })   mirel: whose lamp it is (left out: Mirel's for whoever has finished season 1)   N.update(dt, P)   N.free()
 //     N.phase: "turn" (nobody has touched it) → "play" → "talk" → "end", or "turn" → "basket" → "talk" → "end" · N.met: whom she has lit herself · N.a: which way it points (radians, 0: toward the lens)
+import { works } from "../fivemin/lap.js";
 import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
 import { ensureModels } from "../../models.js";
@@ -58,7 +59,7 @@ export class Lamp {
     update(dt, P) {
         if (this.gone) return; const R = this.R, A = R.aims; this.t += dt; this.pt += dt; this.still_ += dt; if (this.t > 0.15 && !this.said.card) { this.said.card = true; card.chapter("1 · THE KEY"); } this.still.update(dt, null);
         // a stick: it's pushed round, as far as it's leaned
-        if (P && input.device !== "touch" && this.phase !== "end") { const x = Math.abs(input.moveX) > 0.18 ? input.moveX : 0; if (x) { this.begin(); this.goal = null; this.spin = 0; this.a += x * dt * 3.4; this.rest = LAMP.stays; if (!this.stick) { this.T.wob = 0.06; this.T.ph = 0; this.ears.play("home-nudge", { vol: 0.8 }); rumble(0.12, 0.25, 60); } } this.stick = !!x; if (P.confirm || P.interact) this.shove(); }
+        if (P && input.device !== "touch" && this.phase !== "end") { const x = Math.abs(input.moveX) > 0.18 ? input.moveX : 0; if (x) { works(); this.begin(); this.goal = null; this.spin = 0; this.a += x * dt * 3.4; this.rest = LAMP.stays; if (!this.stick) { this.T.wob = 0.06; this.T.ph = 0; this.ears.play("home-nudge", { vol: 0.8 }); rumble(0.12, 0.25, 60); } } this.stick = !!x; if (P.confirm || P.interact) this.shove(); }
         // ── which way ──
         const a0 = this.a; if (this.held && this.aim !== null) { this.a += off(this.aim, this.a) * soft(dt, 15); this.rest = LAMP.stays; this.still_ = 0; } else if (this.goal != null && !this.held) { const q = off(this.goal, this.a); this.a += q * soft(dt, 9); if (Math.abs(q) < 0.01) this.goal = null; } else if (Math.abs(this.spin) > 0.2) { this.a += this.spin * dt; this.spin *= Math.exp(-dt * 2.6); } else if (!this.held) { this.rest -= dt; const run = this.rest <= 0 && !(this.phase === "end"); this.mot = lerp(this.mot ?? 1, run ? 1 : 0, soft(dt, run ? 2.2 : 12)); this.a += this.w * (1 - 0.62 * this.bk) * this.mot * dt; } if (this.held) this.mot = 0;
         if (this.phase === "end") this.a += off(A.lulu, this.a) * soft(dt, 5); this.v = (this.a - a0) / Math.max(dt, 1e-3); R.turn.rotation.y = this.a; const T = this.T; R.Z.g.rotation.set(T.wob * 0.7 * sin(T.ph * 0.83 + 1), 0, T.wob * sin(T.ph)); R.Z.g.scale.set(1 + T.sq * 0.4, 1 - T.sq, 1 + T.sq * 0.4); R.Z.tick(dt);
