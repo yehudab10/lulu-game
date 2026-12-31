@@ -228,7 +228,8 @@ function water(p, dt) {
     if (!S.wet) { S.wet = true; if (ctx.time - (S.said.wet || -99) > 14) { S.said.wet = ctx.time; ctx.foot.say(F.lulu.obj, pick(winter() ? SEA_SAY.cold : SEA_SAY.warm), 2.4); } }
     if (in1 > 3.2) { const w = toWorld(p.x, SEA.z0 + 3.2); F.pos.z += (w.z - F.pos.z) * Math.min(1, dt * 9); if (F.vel) F.vel.z = Math.min(0, F.vel.z); if (ctx.time - (S.said.far || -99) > 14) { S.said.far = ctx.time; ctx.foot.say(F.lulu.obj, pick(SEA_SAY.far), 2.4); } }
 }
-addPiece("shore", root => { build(root); return { tick, dispose() { SEATS.length = 0; if (S.sea) S.sea.dispose(); if (S.hz != null && ctx.horizon) ctx.horizon.on = S.hz; S.hz = null; S.lamps = null; Object.assign(S, { sea: null, M: null, B: null, hands: null, ship: null, sand: null, wood: null }); } }; });
+addPiece("shore", root => { build(root); return { tick, dispose() { SEATS.length = 0; if (S.sea) S.sea.dispose(); if (S.hz != null && ctx.horizon) ctx.horizon.on = S.hz; 
+    for (const k in S) if (k !== "said") S[k] = null; S.wetT = 0; S.wet = false; } }; });      // (everything: one mesh kept here keeps its parents, and with them the whole place)
 on("boot", () => {
     if (ctx.atmos && ctx.atmos.addLamps) ctx.atmos.addLamps(() => (here() ? S.lamps : null));      // (pools of warm light under the strings + the pier's lamps)
     if (ctx.useit && ctx.useit.seats) ctx.useit.seats(() => (here() ? SEATS : []));
