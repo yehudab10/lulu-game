@@ -580,7 +580,7 @@ export const VOICES = {
     heyells: ["1k57woj", 4.22],
     andthen: ["1uitjw6", 0.62],
     sucheears: ["ids4cg", 3.82],
-    anhour: ["ouwp06", 3.18],
+    anhour: ["ouwp06", 3.39],
     sorryow: ["pcb5fw", 0.64],
     inslippers: ["8a0s84", 4.56],
     didsomebody: ["oenb7p", 3.44],

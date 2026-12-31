@@ -1944,6 +1944,10 @@
     "So? What did they say?",
     "[So? What did they say?] Tell me."
    ]
-  }
+  },
+  "anhour": {
+   "pick": "ouwp06~2"
+  },
+  "thatsall": {}
  }
 }
