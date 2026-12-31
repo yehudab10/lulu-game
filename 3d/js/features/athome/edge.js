@@ -2,6 +2,7 @@
 //     open(o) → the scene. storymode.html?storymode=1&athome=edge       o.from: "push" | "finger" | "mine" | "off" | "runs": it begins there (a trial)
 // FOR THE HANDS, three things, and none of them has to be found: a tap (the button) pushes the house up that's sliding past · a tap puts her finger in front of one · and then nothing: four seconds without touching anything. Every touch stops one, and behind it they bump. After twenty seconds in all she does it by herself.
 // ONE ROW OF NUMBERS (edgerow.js) for the small houses and the large ones, the window half a second later. Anybody's finger does it; nobody says so, nobody works it out. In the window there's only a house that stands still. The lamp that somebody's finger held in 5.10 leans here, too, and nobody's finger is there.
+import { hangs } from "./hairspoon.js";
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { makeSet } from "../../core/sets.js";
@@ -90,7 +91,7 @@ export class Edge extends Scene {
     sees(n) { const v = this.O.g.localToWorld(this.O.at(n, new V3())), P = isWide() ? [v.x + 0.10, v.y + 0.10, v.z + 1.75, v.x + 0.06, v.y - 0.02, v.z, 34] : [v.x + 0.06, v.y + 0.12, v.z + 1.75, v.x, v.y - 0.04, v.z, 42]; this.SHOTS[n] = { up: P, wide: P }; return n; }
     /** SHE RUNS. The elevator: L, and before the doors have shut it has arrived somewhere, tips, and opens: they're on the street already. And with that everything one hears is over */
     async runs() {
-        this.beat = "runs"; const s = this.cab_ = makeSet({ light: "indoor", shadows: gfx.T.shadows, sky: "#1c1512" }), own = x => { s.own(x); return x; }; s.keyLevel = 0; this.M = { play() { }, to() { } }; const f = this.her = PP.lulu({}); f.wear({ bag: false, shades: false }); s.add(f.obj); const R = this.ride = new Ride(this, own, { small: 1 }); s.add(R.obj); this.use(s, null); R.lights(true); f.feel({ wide: 0.4, press: 0.3, browL: 0.3, browR: 0.3 }); this.stand = { x: 0.02, z: 4.10, h: PI }; R.cab.open(0); for (const q of R.leaves) q.visible = false; this.cut("alone"); this.E.click(); R.rides = true; this.E.rumble(); await this.wait(1.1);
+        this.beat = "runs"; const s = this.cab_ = makeSet({ light: "indoor", shadows: gfx.T.shadows, sky: "#1c1512" }), own = x => { s.own(x); return x; }; s.keyLevel = 0; this.M = { play() { }, to() { } }; const f = this.her = PP.lulu({}); f.wear({ bag: false, shades: false }); s.add(f.obj); hangs(f); const R = this.ride = new Ride(this, own, { small: 1 }); s.add(R.obj); this.use(s, null); R.lights(true); f.feel({ wide: 0.4, press: 0.3, browL: 0.3, browR: 0.3 }); this.stand = { x: 0.02, z: 4.10, h: PI }; R.cab.open(0); for (const q of R.leaves) q.visible = false; this.cut("alone"); this.E.click(); R.rides = true; this.E.rumble(); await this.wait(1.1);
         this.beat = "tips"; R.rides = false; await this.over_(0.5, k => { this.tipped = ease(k); }); R.jolt = 0.05; this.shake = 0.03; rumble(0.6, 0.5, 140); await this.wait(0.5); this.beat = "opens"; R.arrives(); Object.assign(this.stand, { x: -0.14, z: 3.80, h: PI - 0.25 }); await this.wait(0.35); await this.over_(0.7, k => R.cab.open(k)); this.E.cut(); this.beat = "end"; this.done = true; if (this.o.then) this.o.then(this); if (this.o.end) this.o.end();
     }
     every(dt, use) {

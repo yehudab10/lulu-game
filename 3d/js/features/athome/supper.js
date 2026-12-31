@@ -4,6 +4,7 @@
 // NOTHING CAN GO WRONG and nothing takes longer: the clock is the same for everybody. In the back door, all the way, stands the light on the hill (hill.js).
 // Everything's in the house's own meters: she runs from z = T5.from to T5.out (−z: ahead); the street outside slides past under it.
 import "./coldlines.js";
+import { hangs } from "./hairspoon.js";
 import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
 import { gfx } from "../../core/quality.js";
@@ -61,7 +62,7 @@ export class Supper {
         // who's standing up there in the street
         this.post = mesh(sketch());
         // she
-        const Q = this.L = F.lulu(); set.add(Q.obj); Q.def = { ...Q.def, step: { ...(Q.def.step || { stride: 0.62, lift: 0.05, bob: 0.012, sway: 0.02, roll: 0.03 }), stride: 1.0, lift: 0.08, bob: 0.02 } }; const P0 = Q.def.poses; P0.athomeFlat = { ...P0.stand, stiff: true, live: S => { S.turn = [0, 0, 0]; S.spine = [0, 0, 0]; S.head = [-0.75, 0, 0]; S.fL = [0.08, 0.06, -0.06, 0, 0.5]; S.fR = [-0.08, 0.02, -0.02, 0, 0.5]; for (const [s, g] of [["L", 1], ["R", -1]]) S[s] = { h: [g * 0.20, 1.72, 0.10], e: [g, -0.2, -0.2], g: 0.1 }; } }; P0.athomeSurf = { ...P0.stand, stiff: true, live: S => { S.turn = [0.05, 0, 0]; S.spine = [0.16, 0, 0]; S.head = [-0.1, 0, 0]; S.fL = [0.17, 0.10, 0.12, 0.2, 0]; S.fR = [-0.17, 0.10, -0.12, -0.2, 0]; for (const [s, g] of [["L", 1], ["R", -1]]) S[s] = { h: [g * 0.55, 1.10 + 0.10 * Math.sin((this.time || 0) * 9 + g), 0.08], e: [g, -0.4, -0.3], g: 0.12 }; } };
+        const Q = this.L = F.lulu(); set.add(Q.obj); hangs(Q); Q.def = { ...Q.def, step: { ...(Q.def.step || { stride: 0.62, lift: 0.05, bob: 0.012, sway: 0.02, roll: 0.03 }), stride: 1.0, lift: 0.08, bob: 0.02 } }; const P0 = Q.def.poses; P0.athomeFlat = { ...P0.stand, stiff: true, live: S => { S.turn = [0, 0, 0]; S.spine = [0, 0, 0]; S.head = [-0.75, 0, 0]; S.fL = [0.08, 0.06, -0.06, 0, 0.5]; S.fR = [-0.08, 0.02, -0.02, 0, 0.5]; for (const [s, g] of [["L", 1], ["R", -1]]) S[s] = { h: [g * 0.20, 1.72, 0.10], e: [g, -0.2, -0.2], g: 0.1 }; } }; P0.athomeSurf = { ...P0.stand, stiff: true, live: S => { S.turn = [0.05, 0, 0]; S.spine = [0.16, 0, 0]; S.head = [-0.1, 0, 0]; S.fL = [0.17, 0.10, 0.12, 0.2, 0]; S.fR = [-0.17, 0.10, -0.12, -0.2, 0]; for (const [s, g] of [["L", 1], ["R", -1]]) S[s] = { h: [g * 0.55, 1.10 + 0.10 * Math.sin((this.time || 0) * 9 + g), 0.08], e: [g, -0.4, -0.3], g: 0.12 }; } };
         this.M = new THREE.Matrix4(); opens(this.K.ears); this.keys(); this.begin(); this.update(0.001, null);
     }
     /** What's on the walls and stays there: shelves with cups, a clock */

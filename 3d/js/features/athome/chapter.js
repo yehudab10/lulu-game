@@ -100,6 +100,8 @@ export const SCENES = {
     helps: { walk: true, ears: "stophelping", need: async () => (await import("./stophelping.js")).need(), open: async o => HOT(await (await import("./stophelping.js")).open(o)) },
     // (7.3: the edge)
     edge: walks(() => import("./edge.js"), null, "edge73"),
+    // (7.5: the pen, and twelve rows)
+    left: walks(() => import("./left.js"), null, "left75"),
     // (7.4: uphill, all four stretches)
     roofs: { ears: "hillrun", need: async () => (await import("./slide.js")).needSlide(), open: async o => HOT(new (await import("./slide.js")).Slide({ ...o, part: "roofs" })) }, supper: { ears: "hillsupper", need: async () => (await import("./supper.js")).needSupper(), open: async o => HOT(new (await import("./supper.js")).Supper(o)) },
     bath: { ears: "hillbath", need: async () => { await import("./bath.js"); await (await import("./supper.js")).needSupper("hillbath"); }, open: async o => HOT(new (await import("./bath.js")).Bath(o)) }, avenue: { ears: "hillrun", need: async () => (await import("./slide.js")).needSlide(), open: async o => HOT(new (await import("./slide.js")).Slide({ ...o, part: "avenue" })) },
