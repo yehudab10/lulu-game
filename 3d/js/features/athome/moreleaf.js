@@ -33,7 +33,7 @@ export const LENS68 = { table: { up: [0.10, 1.95, 2.60, -0.12, 0.86, -0.55, 60],
 /** the two moves: which way on the screen (x to the right, y down); everything else is 6.2's. waits: seconds nobody does anything before she does it */
 export const MOVES68 = { pull: { ...MOVES.pull, way: [0, 1], waits: 6 }, leaf: { ...MOVES.leaf, way: [-1, 0], waits: 4 } };
 /** seconds. every: from one bell to the next · opens: from the clack till the row begins to part, how long that takes · HERS: from the clack to her first step toward the window · there: how long that takes · look: how long one looks · after: how long one still sees the avenue once the bow lies in it */
-export const T68 = { every: 4, opens: 0.5, parts: 2.2, hers: 10, there: 2.4, plate: 4.5, look: 20.0, enough: 14, after: 1.4 };
+export const T68 = { every: 4, opens: 0.5, parts: 2.2, hers: 10, there: 2.4, plate: 4.5, look: 20.6, enough: 14, after: 1.4 };
 /** what the dot does, from the moment the lens is at the window: [from second, what]. In between she goes on walking, always as fast */
 export const PACE = 1.60, DOT = { stops: 9.4, arm: 9.9, number: 11.2, nods: 12.3, up: 13.5, goes: 15.2 };
 export class MoreLeaf extends Seven {

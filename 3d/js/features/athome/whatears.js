@@ -6,7 +6,7 @@ import { TUNE, BEAT } from "./leafears.js";
 X.NEEDS.forwhat67 = ["board-hum", "ring-night", "hang-up", "platz-breath", "kitchen-far", "plate-soft", "chair-under", "slippers-down-two", "leg-down", "slippers-down-gus", "bulb-click"];
 Object.assign(X.LOOPS, { "board-hum": 8, "platz-breath": 8, "kitchen-far": 12 }); Object.assign(X.TAKES, { "plate-soft": 5 });
 /** how long each of them can be heard on the stairs (the files are longer: 16.1, 10.2 and 22.2 s; they're let go of a flight earlier, softly): the picture stays on the open door that long */
-export const DOWN = { two: ["slippers-down-two", 10.5], leg: ["leg-down", 5.0], gus: ["slippers-down-gus", 10.5] };
+export const DOWN = { two: ["slippers-down-two", 10.5], leg: ["leg-down", 5.0], gus: ["slippers-down-gus", 8.5] };
 const HUM = 0.42;
 export function ears67() {
     void X.load("forwhat67"); const E = X.mouth(); let ring = null, down = null, open = false, wash = 0, hum = 1, last = 9; const or = (n, o, f) => { const h = E.play(n, o); if (!h && f) f(); return h; };
