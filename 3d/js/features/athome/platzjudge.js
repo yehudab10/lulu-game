@@ -4,7 +4,7 @@
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const STEPS = ["pen", "book", "cap", "back", "eyes"];
 /** m, s, m/s. stands: slower than that is standing, for so long before the line, not further from it than near · calm, wild: sideways, m/s² · thirty: with a little room, fine for so long · gap: seconds to the one in front · apart: between two steps at least · eyes: so long they're shut before it's over · most: it goes on by itself after so long, whatever anybody does · idle: standing with no reason, circle: the wheel held over: so long, then it's hers with one finger, for so long */
-export const LIKES = { stands: 0.5, stand: 0.9, near: 9, calm: 3.4, wild: 6.5, race: 19, thirty: 14.1, fine: 9, gap: 1.1, apart: 7.5, eyes: 9, most: 88, idle: 6, circle: 7, finger: 9, writes: 2.2 };
+export const LIKES = { stands: 0.5, stand: 0.9, near: 9, calm: 4.8, wild: 7.5, race: 19, thirty: 14.1, fine: 9, gap: 1.1, apart: 7.5, eyes: 9, most: 88, idle: 6, circle: 7, finger: 9, writes: 2.2 };
 export class Judge {
     constructor(L = LIKES) { this.L = L; this.t = 0; this.at = 0; this.last = -3; this.good = 0; this.n = { stop: 0, blink: 0, corner: 0, gap: 0, thirty: 0, wrong: 0, step: 0 }; this.stopAt = null; this.cor = null; this.ok = 0; this.close = 0; this.over = 0; this.wrote = -9; this.still = 0; this.wheel = 0; this.held = 0; this.hold = 0; this.shut = 0; this.done = false; this.log = []; }
     right(k) { this.n[k]++; this.good = 1; this.log.push(k); }
