@@ -2,7 +2,7 @@
 // Tipping: the old street hangs under today's road, feet to feet with it (turned round the middle line, so it's no mirror picture), and the car and the camera turn round that line, half a circle, while she drives on.
 // Then the old street stands where today's stood, today is only drawn in the puddles, and nobody sees that she has been set somewhere else along the way. Back is the other half of the circle.
 import * as THREE from "three";
-import { ctx, hook } from "../../core/ctx.js";
+import { ctx, hook, on } from "../../core/ctx.js";
 import * as old from "./oldstreet.js";
 import * as PP from "./people.js";
 import { WET } from "./puddle.js";
@@ -10,6 +10,7 @@ import * as P from "./props.js";
 import { hear } from "./ears.js";
 import * as talk from "./talk.js";
 import { overhead } from "./overhead.js";
+import { beside, Rehearsal, things } from "../../core/rehearse.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), PI = Math.PI;
 /** secs: half a circle; wide: how far the houses stand back when one drives between them (kerb 5.6, fronts 9.0, as in today's street); in / meet / out: where she comes up, meets the two girls, goes back (metres along the old street); top: how fast. */
 export const SIDE = { secs: 2.9, wide: 1.6, in: -222, meet: -23, out: 14, top: 8, y: 0.05 };
@@ -51,11 +52,37 @@ function sky() {
 export const need = () => PP.ready("girls", "skater", "hurry", "hatter", "passer");
 export function make(T) {
     const g = ground(T), k = sky(), half = !!(ctx.renderer && ctx.renderer.extensions.has("EXT_color_buffer_float")), root = new THREE.Group(); root.name = "smOtherSide"; root.visible = false; root.add(g.mesh); T.here.add(root); k.mesh.visible = false; ctx.scene.add(k.mesh);
-    O = { T, g, sky: k, root, two: null, side: "today", go: null, th: 0, off: 0, stir: 0, close: 0, t: 0, rt: null, half, cam: new THREE.PerspectiveCamera(), folk: null, met: 0, back: null, hid: [], say: 0 }; O.cam.matrixAutoUpdate = O.cam.matrixWorldAutoUpdate = false; return O;
+    O = { T, g, sky: k, root, two: null, side: "today", go: null, th: 0, off: 0, stir: 0, close: 0, t: 0, rt: null, half, cam: new THREE.PerspectiveCamera(), folk: null, met: 0, back: null, hid: [], say: 0, q: null, wait: null, tier: ctx.gfx && ctx.gfx.tier }; O.q = new Rehearsal(getReady); O.cam.matrixAutoUpdate = O.cam.matrixWorldAutoUpdate = false; return O;
 }
 export const now = () => O;
-/** Everything of the other side that's only needed once she's nearly there (a frame's work each; made while she still drives in the water). */
-export function warm() { if (!O || O.two) return; O.two = O.T.o.twin(); O.root.add(O.two.g); O.rt = new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, type: O.half ? THREE.HalfFloatType : THREE.UnsignedByteType, samples: ctx.gfx && ctx.gfx.tier === "low" ? 0 : 4 }); O.folk = folk(); O.over_ = overhead(SIDE.in - 8, SIDE.out + 40); ctx.scene.add(O.over_.g); }
+// ── what the other side needs is there before she is ── (core/rehearse.js: a little a frame, from the first water on)
+/** Nobody waits longer than so for it (s). */
+const WAIT = 8, kindOf = () => ({ type: O.half ? THREE.HalfFloatType : THREE.UnsignedByteType, samples: ctx.gfx && ctx.gfx.tier === "low" ? 0 : 4 });
+/** Today's street as the puddles show it: a picture of its own, and for that three.js makes every shader of the town a second time. As it will be then: without her car, without the water. */
+const without = fn => { const h = [O.T.here, ctx.car.obj, O.sky.mesh].map(o => [o, o.visible]); for (const [o] of h) o.visible = false; try { return fn(); } finally { for (const [o, v] of h) o.visible = v; } };
+const PIC = { get scene() { return ctx.scene; }, cam: () => ctx.camera, target: () => kindOf(), under: without }, SCR = { get scene() { return ctx.scene; }, cam: () => ctx.camera, target: () => null, under: fn => fn(), loose: true }, PIC2 = { get scene() { return ctx.scene; }, cam: () => ctx.camera, target: () => kindOf(), under: without, loose: true };
+const target = () => O.rt || (O.rt = new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false, ...kindOf() })), above = () => { const g = overhead(SIDE.in - 8, SIDE.out + 40); g.g.traverse(o => { if (o.material) o.material.userData.shadowOnly = true; }); /* (never on the screen itself: core/warm.js needn't make it for that) */ return g; };
+const town = () => things(ctx.scene.children.filter(o => !keep(o))), _s = new THREE.Sphere(), _at = new THREE.Vector3();
+/** What of the town stands round where she comes up over there (she was never quite there). */
+const round = r => { _at.set(SIDE.in, 0, 0).applyMatrix4(O.T.here.matrixWorld); return town().filter(o => { const g = o.geometry; if (!g || !g.attributes.position) return false; if (!g.boundingSphere) g.computeBoundingSphere(); _s.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); return _s.center.distanceTo(_at) < _s.radius + r; }); };
+function* getReady(q) {
+    if (!q.hurry) yield 45; let l = town(); yield "frame"; yield* q.shaders(l, PIC); yield* q.draws(l, PIC);
+    if (!O.two) { const t = O.T.o.twin(); yield* q.shaders(t.g.children, SCR); O.two = t; O.root.add(t.g); yield "frame"; } yield* q.draws([O.g.mesh, O.sky.mesh], SCR); yield* q.draws(O.two.g.children, SCR, true);
+    if (!O.over_) { const a = above(); yield "frame"; yield* q.shaders(a.g.children, PIC2); O.over_ = a; ctx.scene.add(a.g); } yield* q.draws(O.over_.g.children, PIC2, true);
+    if (!O.folk) { const g = folk(); for (const p of g.next) { p(); yield; } O.folk = g; } l = things([O.folk.g]); yield* q.shaders(l, SCR); if (!O.folk.g.parent) O.root.add(O.folk.g); yield "frame"; yield* q.draws(l, SCR, true);
+    l = round(70); yield "frame"; yield* q.draws(l, PIC, true);
+    // (and whatever else comes into the street until she's at the edge; the room for the picture only shortly before)
+    while (O && O.side === "today" && !O.go) { if (O.px && (O.wait || O.T.tram || O.T.tramGone)) { const t = target(); if (t.width !== O.px[0] || t.height !== O.px[1]) { t.setSize(...O.px); ctx.renderer.initRenderTarget(t); yield "frame"; } } q.ready = true; yield O.wait ? 0 : 30; l = town(); yield "frame"; yield* q.shaders(l, PIC); yield* q.draws(l, PIC); }
+}
+/** (all of it at once: whatever isn't there yet) */
+export function warm() { if (!O || O.over) return; if (!O.two) { O.two = O.T.o.twin(); O.root.add(O.two.g); } target(); if (!O.folk) { O.folk = folk(); for (const p of O.folk.next) p(); } if (!O.folk.g.parent) O.root.add(O.folk.g); if (!O.over_) { O.over_ = above(); ctx.scene.add(O.over_.g); } }
+/** Resolves once everything is there. A scene that begins over here is still dark then; so it is where the browser can't build a shader beside the game. (null: nobody has to wait) */
+export const ready = () => (O && !O.q.ready && (O.side === "old" || !beside()) ? new Promise(res => { O.q.hurry = true; O.wait = { t: 0, go: res }; }) : null);
+hook("prerender", () => { if (!O || !O.q || ctx.state !== "playing") return; O.q.tick(); }, 9000.5);
+/** Another graphics level: other shaders. */
+on("gfx", () => { if (!O || O.over || O.tier === (ctx.gfx && ctx.gfx.tier)) return; O.tier = ctx.gfx && ctx.gfx.tier; if (O.rt) { O.rt.dispose(); O.rt = null; target(); } O.q.end(); if (O.side === "today" && !O.go) { O.q = new Rehearsal(getReady); O.q.hurry = !!O.wait; } });
+/** She's back in today for good: nothing of it is needed any more. */
+function letGo() { if (O.q) O.q.end(); if (O.folk) { O.folk.dispose(); O.folk = null; } if (O.over_) { O.over_.dispose(); O.over_ = null; } if (O.two) { O.two.g.removeFromParent(); } if (O.rt) { O.rt.dispose(); O.rt = null; O.g.u.pic.value = null; } }
 
 /** Held upright there's only a strip of the street to see: no wider sidewalks then, so that both sides of it are in the picture. */
 const tall = () => ctx.camera.aspect < 1, wide = () => (tall() ? 0 : SIDE.wide);
@@ -66,7 +93,7 @@ export function enter() { warm(); O.side = "old"; O.off = 0; O.root.visible = O.
 // ── half a circle ──
 /** in: down, into 1962. back: up again; `set()` puts her on whatever street she comes up on, in the first moment, while only the puddles show it. → done */
 export function tip(way, set) {
-    return new Promise(res => { warm(); O.go = { way, t: 0, set, swapped: false, res }; hear(way === "in" ? "puddle.tip" : "puddle.back"); });
+    return new Promise(res => { const go = () => { if (!O) return; warm(); O.go = { way, t: 0, set, swapped: false, res }; hear(way === "in" ? "puddle.tip" : "puddle.back"); }; if (way === "in" && !O.q.ready) { O.q.hurry = true; O.wait = { t: 0, go }; } else go(); });      // (she was faster than it: the car rolls on through the water until it's there)
 }
 const place = () => { const T = O.T; O.root.rotation.x = O.side === "old" ? 0 : PI; O.root.position.set(O.off, 0, 0); };
 function rolling(dt) {
@@ -78,7 +105,7 @@ function rolling(dt) {
     const a = ease(ease(cl((G.t - stirIn) / (SIDE.secs - stirIn)))); O.th = !G.swapped ? 0 : G.way === "in" ? a * PI : PI + a * PI; if (!G.swapped && G.way === "back") O.th = 0;
     if (k >= 1) {
         O.th = 0; O.go = null; O.stir = 0.6;
-        if (G.way === "in") { T.along(T.w_.x - O.off); O.off = 0; O.side = "old"; O.t = 0; } else { O.side = "today"; O.root.visible = O.sky.mesh.visible = false; T.wide(T.narrow()); O.over = true; if (O.folk) O.folk.show(false); }
+        if (G.way === "in") { T.along(T.w_.x - O.off); O.off = 0; O.side = "old"; O.t = 0; } else { O.side = "today"; O.root.visible = O.sky.mesh.visible = false; T.wide(T.narrow()); O.over = true; letGo(); }
         place(); G.res();
     }
 }
@@ -86,11 +113,13 @@ function rolling(dt) {
 // ── everybody's out ──
 /** Along the kerbs, now on one side and now on the other, never more than about ten metres to the next: x, which side (1: on the right), how fast toward her. */
 const PASS = [[-204, 1, 0], [-198, -1, 0], [-189, 1, 0.8], [-182, -1, 0], [-172, 1, 0], [-167, -1, 0.7], [-150, -1, 0], [-141, 1, 0], [-117, -1, 0], [-108, 1, 0.8], [-99, -1, 0], [-89, 1, 0], [-72, -1, 0.8], [-64, 1, 0], [-54, -1, 0], [-45, 1, 0]];
+/** next: one of them each (called in turn, all before anybody is seen) */
 function folk() {
-    const g = new THREE.Group(); g.name = "smFolk62"; O.root.add(g); const all = [], add = (p, x, z, h, o = {}) => { p.obj.position.set(x, 0, z); p.obj.rotation.y = h; g.add(p.obj); P.foot(p.obj); const q = { p, x, z, h, x0: x, ...o }; all.push(q); return q; };
-    PASS.forEach(([x, s, v], i) => add(PP.passer(i < 8 ? i : (i * 3 + 1) % 8), x, s * (v ? 6.25 : 5.95), v ? -PI / 2 : s > 0 ? -2.6 : -0.54, { v: -v, near: 40 }));
-    const sk = add(PP.skater(), -160, -5.0, -PI / 2, { skate: true, near: 34, v: -3, c: 0 }), hu = add(PP.hurry(), -128, 5.95, -PI / 2, { v: -1.6, near: 30 }), ha = add(PP.hatter(), -130.9, -6.1, -0.45, { v: 0, near: 34 }), gi = add(PP.girls(), SIDE.meet + 16, 6.1, -PI / 2, { v: 0, near: 0 });
-    return { g, all, sk, hu, ha, gi, show(on) { g.visible = on; }, dispose() { for (const q of all) if (q.p.dispose) q.p.dispose(); g.removeFromParent(); } };
+    const g = new THREE.Group(); g.name = "smFolk62"; const all = [], next = [], add = (p, x, z, h, o = {}) => { p.obj.position.set(x, 0, z); p.obj.rotation.y = h; g.add(p.obj); P.foot(p.obj); const q = { p, x, z, h, x0: x, ...o }; all.push(q); return q; };
+    const F = { g, all, next, show(on) { g.visible = on; }, dispose() { for (const q of all) if (q.p.dispose) q.p.dispose(); g.removeFromParent(); } };
+    PASS.forEach(([x, s, v], i) => next.push(() => add(PP.passer(i < 8 ? i : (i * 3 + 1) % 8), x, s * (v ? 6.25 : 5.95), v ? -PI / 2 : s > 0 ? -2.6 : -0.54, { v: -v, near: 40 })));
+    next.push(() => { F.sk = add(PP.skater(), -160, -5.0, -PI / 2, { skate: true, near: 34, v: -3, c: 0 }); }, () => { F.hu = add(PP.hurry(), -128, 5.95, -PI / 2, { v: -1.6, near: 30 }); }, () => { F.ha = add(PP.hatter(), -130.9, -6.1, -0.45, { v: 0, near: 34 }); }, () => { F.gi = add(PP.girls(), SIDE.meet + 16, 6.1, -PI / 2, { v: 0, near: 0 }); });
+    return F;
 }
 const _h = new THREE.Vector3();
 function people(dt) {
@@ -106,7 +135,7 @@ export const girls = () => (O && O.folk ? O.folk.gi.x - (O.T.w_.x - O.off) : 1e9
 export const past = () => !!O && O.side === "old" && girls() < -7;
 
 export function tick(dt) {
-    if (!O) return; O.t += dt; rolling(dt); if (!O.go && O.stir > 0) O.stir = Math.max(0, O.stir - dt * 2.4); if (O.two && O.root.visible) { const x = O.T.w_.x - O.off, see = ctx.gfx && ctx.gfx.tier === "low" ? 90 : 135; for (const b of O.T.o.bits) b.visible = Math.abs(b.userData.mid - x) < see; O.two.sync(); } people(dt);
+    if (!O) return; O.t += dt; if (O.wait && (O.q.ready || (O.wait.t += dt) > WAIT)) { const w = O.wait; O.wait = null; w.go(); } rolling(dt); if (!O.go && O.stir > 0) O.stir = Math.max(0, O.stir - dt * 2.4); if (O.two && O.root.visible) { const x = O.T.w_.x - O.off, see = ctx.gfx && ctx.gfx.tier === "low" ? 90 : 135; for (const b of O.T.o.bits) b.visible = Math.abs(b.userData.mid - x) < see; O.two.sync(); } people(dt);
     O.lift = lerp(O.lift || 0, O.side === "old" && !O.go ? 1 : 0, 1 - Math.exp(-dt * 1.6));
     O.close = lerp(O.close, O.side === "old" && O.said && girls() > -0.6 ? 1 : 0, 1 - Math.exp(-dt * 1.2));
 }
@@ -148,7 +177,7 @@ function light() {
 }
 /** Today, for the puddles over there: straight through the road while the two are feet to feet; mirrored once the old street stands up. */
 function today(cam, size, fine) {
-    const r = ctx.renderer, v = O.cam, w = Math.max(4, Math.round(size.x * fine)), h = Math.max(4, Math.round(size.y * fine)), mir = O.side === "old"; if (O.rt.width !== w || O.rt.height !== h) O.rt.setSize(w, h); cam.updateMatrixWorld(); const y = O.T.here.matrixWorld.elements[13] + 0.12;
+    const r = ctx.renderer, v = O.cam, w = Math.max(4, Math.round(size.x * fine)), h = Math.max(4, Math.round(size.y * fine)), mir = O.side === "old"; const R = target(); if (R.width !== w || R.height !== h) R.setSize(w, h); cam.updateMatrixWorld(); const y = O.T.here.matrixWorld.elements[13] + 0.12;
     if (mir) { cam.matrixWorld.extractBasis(_a, _b, _c); _p.setFromMatrixPosition(cam.matrixWorld); _p.y = 2 * y - _p.y; _a.y *= -1; _a.negate(); _b.y *= -1; _c.y *= -1; v.matrixWorld.makeBasis(_a, _b, _c).setPosition(_p); } else v.matrixWorld.copy(cam.matrixWorld);
     // (upright one looks up the middle of the street, where today has only sky: the houses come nearer from both sides, and are a little taller)
     const up = mir && tall() ? O.lift || 0 : 0; if (up > 0.001) { _m.makeScale(1, 1 / lerp(1, 1.3, up), 1 / lerp(1, 0.6, up)); _r.copy(O.T.here.matrixWorld).multiply(_m).multiply(_m.copy(O.T.here.matrixWorld).invert()); v.matrixWorld.premultiply(_r); }
@@ -161,7 +190,7 @@ function today(cam, size, fine) {
 }
 /** Called by puddle.js right before the draw. → true: it has made the picture for the water itself */
 export function draw(cam, size, fine) {
-    if (!O || !O.root.visible) return false; const u = O.g.u, T = O.T; u.stir.value = O.stir * 3; u.dry.value = tall() ? 0.05 : 0; O.root.updateWorldMatrix(true, true); u.eye.value.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(_m.copy(O.root.matrixWorld).invert()); u.car.value.set(T.w_.x - O.off, T.w_.z, T.w_.fx, T.w_.fz);
-    O.below = cam.matrixWorld.elements[13] < T.here.matrixWorld.elements[13] + SIDE.y; const me = under(); if (me) T.sh.mesh.visible = T.wave.mesh.visible = false; if (me) today(cam, size, fine); light(); if (O.side === "old") for (const o of ctx.scene.children) if (o.visible && !keep(o)) { O.hid.push(o); o.visible = false; } return me;
+    if (O) O.px = [Math.max(4, Math.round(size.x * fine)), Math.max(4, Math.round(size.y * fine))]; if (!O || !O.root.visible) return false; const u = O.g.u, T = O.T; u.stir.value = O.stir * 3; u.dry.value = tall() ? 0.05 : 0; O.root.updateWorldMatrix(true, true); u.eye.value.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(_m.copy(O.root.matrixWorld).invert()); u.car.value.set(T.w_.x - O.off, T.w_.z, T.w_.fx, T.w_.fz);
+    O.below = cam.matrixWorld.elements[13] < T.here.matrixWorld.elements[13] + SIDE.y; const me = under(); if (me) T.sh.mesh.visible = T.wave.mesh.visible = false; if (me && !(O.wait && O.side === "old")) today(cam, size, fine); light(); if (O.side === "old") for (const o of ctx.scene.children) if (o.visible && !keep(o)) { O.hid.push(o); o.visible = false; } return me;
 }
-export function dispose() { if (!O) return; undo(); const o = O; O = null; if (o.folk) o.folk.dispose(); if (o.over_) o.over_.dispose(); o.g.mesh.geometry.dispose(); o.g.mesh.material.dispose(); o.sky.mesh.removeFromParent(); o.sky.mesh.geometry.dispose(); o.sky.mesh.material.dispose(); o.root.removeFromParent(); if (o.rt) o.rt.dispose(); }
+export function dispose() { if (!O) return; undo(); const o = O; o.q.end(); O = null; if (o.folk) o.folk.dispose(); if (o.over_) o.over_.dispose(); o.g.mesh.geometry.dispose(); o.g.mesh.material.dispose(); o.sky.mesh.removeFromParent(); o.sky.mesh.geometry.dispose(); o.sky.mesh.material.dispose(); o.root.removeFromParent(); if (o.rt) o.rt.dispose(); }

@@ -166,6 +166,7 @@ export async function setup(f) {
     try { startRun({ mode: "cruise", s: f.car ? f.car.s : AT.park, quick: true }); } finally { from = null; }
     sky(W.night); W.stop = W.saw185 = W.saw95 = W.over = 0; W.glare = false; NIGHT.reset(); if (W.night && !f.tower && !f.set && !f.place) { W.road = makeRoad(AT); dress(); W.road.set.show(); } if (f.place) W.place = PLACES[f.place].make(W); if (f.load) loadOn(); if (!f.tower) mirelTo(facts().mirel === "passed" && !f.place ? "none" : f.mirel || "none", f.mirelAt || {});
     if (f.tower) enterTower(f.tower, W); if (f.set) { rainLoop(0); (SETS[f.set] || night).enter(f.set); }
+    { const p = W.place && W.place.ready && W.place.ready(); if (p) { W.hold = true; await p; if (W.run !== mine) return; W.hold = false; } }      // (still dark: what it needs on the graphics card first)
     if (f.day) { W.lit = true; W.day = day.makeDay(); W.day.D.fadeIn = () => fade(0, 1.6); W.day.D.roundTrip = (s, then) => { fade(1, 0.5, "#ffdf9e").then(() => { if (!W.day) return; carAt(s, 1.75, 1); const c = ctx.car, v = 24; c.vx = Math.sin(c.h) * v; c.vz = Math.cos(c.h) * v; c.vF = v; if (ctx.cam) ctx.cam.snap(); then(); fade(0, 0.9, "#ffdf9e"); }); }; fade(1, 0); } else { A.setMusic(null); if (!W.itself) fade(0, 1.1); }
 }
 

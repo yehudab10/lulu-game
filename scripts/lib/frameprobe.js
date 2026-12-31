@@ -8,7 +8,7 @@ module.exports.HOOK = () => {
   const P = WebGL2RenderingContext.prototype, wrap = (f, fn) => { const o = P[f]; if (o) P[f] = function (...a) { const t = now(), r = o.apply(this, a); fn(a, FP.cur, now() - t, this); return r; }; };
   wrap("linkProgram", (a, c) => { c.prog++; });
   for (const f of ["getProgramParameter", "getShaderParameter", "getProgramInfoLog", "getActiveUniform", "getActiveAttrib", "getUniformLocation"]) wrap(f, (a, c, ms) => { c.wait += ms; if (ms > 2) c.waitN++; });
-  for (const f of ["texImage2D", "texSubImage2D", "compressedTexImage2D", "compressedTexSubImage2D", "texImage3D", "texSubImage3D"]) wrap(f, (a, c, ms) => { const b = size(a); if (b) { c.tex += b; c.texN++; c.up += ms; if (FP.on && b > 60000) c.names.push("tex " + (b / 1048576).toFixed(2)); } });
+  for (const f of ["texImage2D", "texSubImage2D", "compressedTexImage2D", "compressedTexSubImage2D", "texImage3D", "texSubImage3D"]) wrap(f, (a, c, ms) => { const b = size(a); if (b) { c.tex += b; c.texN++; c.up += ms; if (FP.on && b > 60000) c.names.push("tex " + (b / 1048576).toFixed(2) + (FP.who ? " " + (new Error().stack.match(/\/3d\/js\/[^ )]*/g) || []).slice(0, 4).map(x => x.split("/3d/js/")[1]).join(" < ") : "")); } });
   for (const f of ["bufferData", "bufferSubData"]) wrap(f, (a, c, ms) => { const b = size(a); c.buf += b; c.bufN++; c.up += ms; });
   wrap("renderbufferStorageMultisample", (a, c) => { c.rt += a[1] * a[3] * a[4] * 4; }); wrap("renderbufferStorage", (a, c) => { c.rt += a[2] * a[3] * 4; });
   let prog = 0; const seen = new Map(); let ids = 0; wrap("useProgram", a => { prog = a[0]; });
