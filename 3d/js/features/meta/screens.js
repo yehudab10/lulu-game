@@ -300,6 +300,7 @@ export function saveToCode() {
     // (the sections were for the code only: left in this device's own save, tomorrow's start would hand them back here, old text over new)
     if (save3d.player && save3d.player.sx) { delete save3d.player.sx; saveNow(); }
     s.lulu3d = three;
+    const C = ctx.storyCarry, st = C && C.pack(); if (st) s[C.part] = st;      // (Story Mode's own save and its ledger: features/fivemin/door.js)
     return SAVE_CODE_PREFIX + btoa(unescape(encodeURIComponent(JSON.stringify(s))));
 }
 const okSave = obj => obj && typeof obj === "object" && !Array.isArray(obj) && typeof obj.totalCoins === "number" ? obj : null;
@@ -369,6 +370,7 @@ export function applySave(obj) {
     const three = obj.lulu3d && typeof obj.lulu3d === "object" && !Array.isArray(obj.lulu3d) ? obj.lulu3d : null;
     const two = Object.assign({}, obj);
     delete two.lulu3d;
+    const C = ctx.storyCarry, st = C && two[C.part]; if (C) delete two[C.part];
     try { localStorage.setItem("luluSaveV2_bak", localStorage.getItem("luluSaveV2") || JSON.stringify(shared.get())); } catch (e) { /* full */ }
     try { localStorage.setItem("luluSaveV2", JSON.stringify(two)); } catch (e) { /* full */ }
     if (three) {
@@ -378,6 +380,8 @@ export function applySave(obj) {
         Object.assign(save3d, three, { settings });
     }
     saveNow();
+    // (last, so that the other two never go short of room for it. A code without one leaves the story on this device alone; one that can't be put away here goes on lying in the save, for the next code)
+    if (st && !C.unpack(st, save3d.player)) shared.update(s => { s[C.part] = st; });
     emit("meta:restored", { three: !!three });
     setTimeout(() => location.reload(), ctx.TEST ? 50 : 350);
 }
@@ -441,7 +445,7 @@ async function tryLoad(text) {
     }
     const cur = wallet.coins;
     const back = () => showLoadCode(text);
-    open(`<h2>Load this save?</h2><div class="quote">It REPLACES the progress on this device<br><b>${fmt(cur)} coins → ${fmt(obj.totalCoins)} coins</b>${obj.lulu3d ? "<br>(including 3D progress)" : ""}</div>`,
+    open(`<h2>Load this save?</h2><div class="quote">It REPLACES the progress on this device<br><b>${fmt(cur)} coins → ${fmt(obj.totalCoins)} coins</b>${obj.lulu3d ? `<br>(including 3D progress${ctx.storyDoor && obj[ctx.storyCarry.part] ? " and Story Mode" : ""})` : ""}</div>`,
         [{ label: `✔ Yes, load it ${glyph("confirm")}`, id: "mbYes", cls: "pink", action: () => { H.hideScreen(); document.body.classList.remove("meta-open"); metaToast("💾 Loading your save…", "green"); applySave(obj); } },
          { label: `✖ No, keep mine ${glyph("back")}`, cls: "alt", action: back }],
         { onBack: back, cls: "meta-book meta-code nopop", focus: 1 });

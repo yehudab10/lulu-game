@@ -20,8 +20,8 @@ import { hall, H, at, HAND } from "./hallset.js";
 /** The same hall with the lamps on, for 4.6 (strings.js): eleven steps, three windows. */
 export { shortHall } from "./hallset.js";
 const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r);
-/** v: along the string, by herself / when it pulls · more: whoever leaves it to the string is pulled faster and faster, so much on top · idle: seconds until it pulls · walk: off the string · reach: one hand's way · steps: how far back the lobby is, wherever she is · on, off: how far before a window its lamp goes on, how far behind it out · far: so far into the hall until all of them say it */
-export const GO = { v: 1.25, pull: 0.5, more: 1.5, idle: 2.6, walk: 1.45, reach: 0.62, steps: 6.3, on: 2.4, off: 2.0, far: 8.0 };
+/** v: along the string, by herself / when it pulls · more: whoever leaves it to the string is pulled faster and faster, so much on top · idle: seconds until it pulls · walk: off the string · reach: one hand's way · steps: how far back the lobby is, wherever she is · on, off: how far before a window its lamp goes on, how far behind it out · far: so far into the hall until all of them say it · enough: after so many knocks she passes two windows before there's a hand on one again (whoever knocks at each she comes to never got any farther) */
+export const GO = { v: 1.25, pull: 0.5, more: 1.5, idle: 2.6, walk: 1.45, reach: 0.62, steps: 6.3, on: 2.4, off: 2.0, far: 8.0, enough: 3 };
 const FWD = PI, SX = 0.17;          // (she looks to -z · how far left of the string she goes)
 let N = null; export const now = () => N;
 const kind = () => ({ with: "with", back: "back" })[facts().came] || "late", SAYS = { late: "backinfive", back: "backinfive", with: "comeon" };
@@ -44,7 +44,7 @@ const once = (k, f) => { if (N.done.has(k)) return false; N.done.add(k); if (f) 
 /** Without the sounds: the small tones that stand in for them. */
 const snd = (cue, f, ...a) => { const r = hear(cue, ...a); if (r === false && f) f(); return r; };
 /** The window she'd knock at: beside her, before the walls stop. */
-function nearest() { const n = N; let b = null, d = 1.55; for (let i = 0; i < H.n; i++) { const w = at(i); if (w.z > n.S.U.uBack.value - 0.8) continue; const e = Math.abs(w.z - n.p.z) + (n.last === i ? 0.4 : 0); if (e < d) { d = e; b = i; } } return n.opened ? null : b == null ? null : { i: b }; }
+function nearest() { const n = N; if (n.knocks >= GO.enough && n.p.z > (n.past ?? 0)) return null; let b = null, d = 1.55; for (let i = 0; i < H.n; i++) { const w = at(i); if (w.z > n.S.U.uBack.value - 0.8) continue; const e = Math.abs(w.z - n.p.z) + (n.last === i ? 0.4 : 0); if (e < d) { d = e; b = i; } } return n.opened ? null : b == null ? null : { i: b }; }
 /** Where the string goes: from behind the counter through the little door, and on. When there's a door at the end, down and under it. */
 function string() { const [x, y] = H.string, pts = [], z0 = N.S.back.position.z; pts.push([x + 0.5, y - 0.05, z0 + 1.6], [x + 0.10, y, z0 + 0.4]); const to = N.door != null ? N.door + 1.5 : -150; for (let z = z0 - 0.6; z > to; z -= N.door != null ? 0.8 : 2.6) pts.push([x, y - 0.018 * Math.abs(Math.sin(z * 0.6)), z]); if (N.door != null) pts.push([x, y - 0.06, N.door + 1.4], [x * 0.8, 0.52, N.door + 0.62], [x * 0.5, 0.06, N.door + 0.16], [x * 0.45, 0.014, N.door - 0.12]); N.S.rope(pts); }
 
@@ -109,7 +109,7 @@ const PH = {
 };
 /** A window says it. The tape is in ears.js; the words are up the first time, and when she has asked. */
 function says(i, w) { const n = N, heard = i < 0 ? false : hear("windows.voice", pan(w.side), Math.max(0.6, Math.hypot(w.x - n.p.x, w.z - n.p.z))); const v = !n.said.size || n.phase === "knock" || i < 0; if (i >= 0) n.said.add(i); if (v) { if (heard || i < 0) talk.show("tapefive", i < 0 ? 3.2 : 1.7); else talk.say("tapefive"); } n.times = (n.times || 0) + 1; }
-function knock(i) { const n = N, o = i + 1 < H.n ? i + 1 : i - 1; n.K = { i, j: cl(o, 0, H.n - 1) }; n.last = i; phase("knock"); n.L.pose("stand", 0.3); n.idle = 0; }
+function knock(i) { const n = N, o = i + 1 < H.n ? i + 1 : i - 1; n.K = { i, j: cl(o, 0, H.n - 1) }; n.last = i; n.past = at(i).z - H.gap * 2.5; phase("knock"); n.L.pose("stand", 0.3); n.idle = 0; }
 
 /** The walls stop. From in front of her to as far as one can see, lamp after lamp. */
 function opens() { const n = N; if (n.opened) return; n.opened = true; n.S.U.uOpen.value = 0; n.log.push("opens"); snd("windows.opens", () => noise(1.2, 0.05, 700)); n.L.feel("surprised"); }

@@ -1,0 +1,13 @@
+// Story Mode travels with the save code, 3 (fivecarry, five/carry.js): by way of the iPhone app and of Classic 2D, which show nothing of it and lose nothing
+const carry = require("./five/carry.js");
+module.exports = { name: "fivecarry3", viewport: { width: 480, height: 300 }, query: "&enable=meta", async run(t) {
+    const { J, origin, classic, device, shot, same, three, was, a0, short, long, part, done } = await carry(t);
+    // ── the iPhone app ──
+    const pdev = await device("iPhone app", {}, true), P = await pdev.tab(); await P.game(); await P.load(short); t.check("the app shows nothing of it", !(await P.L(`L3.titleLabels().some(i => i.id === "storymode")`)) && !(await P.L("!!ctx.storyDoor"))); const back = await P.code(false), bdev = await device("B2"), B2 = await bdev.tab(); await pdev.shut(); await B2.game(); await B2.load(back); let now = await shot(B2); t.check("through the iPhone app: her place, the ledger, the coins", same(three(now.story), three(was.story)) && same(now.ledger, was.ledger) && await B2.coins() === a0, J([await B2.coins(), now.ledger]).slice(0, 300));
+    // ── Classic 2D: it takes the code into the save, and gives it out again ──
+    const cdev = await device("Classic", { luluSaveV2: classic.read(long) }), C = await cdev.tab(); await C.p.goto(origin + "/classic.html", { waitUntil: "load" }); await C.p.waitForTimeout(3000); await C.p.goto(origin + "/3d/js/features/fivemin/switch.js"); const kept = await C.p.evaluate(() => JSON.parse(localStorage.getItem("luluSaveV2"))), again = classic.make(kept); t.check("Classic keeps the part, and its code has it", same(classic.read(again).storymode, part));
+    await B2.load(again); now = await shot(B2); t.check("through Classic 2D and on: her place, the ledger", same(three(now.story), three(was.story)) && same(now.ledger, was.ledger)); await bdev.shut();
+    await C.p.evaluate(s => localStorage.removeItem("lulu3dSave"), 0); await C.story(); t.check("the story opened on that device, before the regular game: she's where she was", await C.L(`ctx.five.S.ch === 4 && ctx.five.S.beat === "4.2"`) && !(await C.disk("luluSaveV2")).storymode, J([await C.L("ctx.five.S.beat"), Object.keys(await C.disk("luluSaveV2"))]));
+    await C.L(`import("/3d/js/core/save.js").then(s => { ctx.five.S.beat = "4.4"; s.saveNow(); })`); await C.put("luluSaveV2", kept); await C.game(); t.check("Classic's old tab writes the part once more: she stays where she has got to", (await shot(C)).story.fivemin.beat === "4.4" && !(await C.disk("luluSaveV2")).storymode && await C.coins() === kept.totalCoins, J([(await shot(C)).story.fivemin.beat, await C.coins(), kept.totalCoins]));
+    await cdev.shut(); await done();
+} };
