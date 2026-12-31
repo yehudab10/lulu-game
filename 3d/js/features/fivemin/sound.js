@@ -50,7 +50,7 @@ const bufs = new Map(), held = new Map(), last = {};
 /** Fetch and unpack what a place needs (call it a scene ahead); free() lets go of it again. What two places share is only there once. */
 export async function load(place) {
     const L = files(NEEDS[place] || []); held.set(place, L); const C = window.OfflineAudioContext; if (!C) return;
-    await Promise.all(L.map(async n => { if (bufs.has(n)) return; bufs.set(n, null); try { const ab = await io.fetch(n), b = ab && trim(n, await new C(1, 1, RATE(n)).decodeAudioData(ab)); if (b && [...held.values()].some(q => q.includes(n))) bufs.set(n, b); else bufs.delete(n); } catch (e) { bufs.delete(n); } }));
+    await Promise.race([new Promise(r => setTimeout(r, 1500)), Promise.all(L.map(async n => { if (bufs.has(n)) return; bufs.set(n, null); try { const ab = await io.fetch(n), b = ab && trim(n, await new C(1, 1, RATE(n)).decodeAudioData(ab)); if (b && [...held.values()].some(q => q.includes(n))) bufs.set(n, b); else bufs.delete(n); } catch (e) { bufs.delete(n); } }))]);      /* (a scene waits for its sounds, but not for good: whatever is late is heard when it comes) */
 }
 /** The wedding needs its room for the band: the people are unpacked smaller, the long far ones smallest; and nobody keeps the silence behind a sound. */
 const FAR = new Set(["room-full", "street-full", "train", "applause", "good-nights", "bus-held"]), RATE = n => (FAR.has(n) ? 16000 : NEEDS.ring.includes(n.replace(/-\d$/, "")) && !NEEDS.drive.includes(n.replace(/-\d$/, "")) ? 22050 : 32000);
