@@ -220,14 +220,14 @@
   },
   "catchagain": {
    "try": [
-    "Lululeh! Catch! Slower, it's—",
-    "LULULEH! CATCH! Slower, it's—"
+    "Lululeh! Catch! Slower, it's\u2014",
+    "LULULEH! CATCH! Slower, it's\u2014"
    ]
   },
   "thismirel": {
    "try": [
-    "Bubbe, this is Mearil, she—",
-    "Bubby, this is Mihrel, she—"
+    "Bubbe, this is Mearil, she\u2014",
+    "Bubby, this is Mihrel, she\u2014"
    ]
   },
   "bubbeshouse": {
@@ -379,9 +379,9 @@
   },
   "mireldash": {
    "try": [
-    "Mearil—",
-    "Mihrel—",
-    "[Meerel—] wait!",
+    "Mearil\u2014",
+    "Mihrel\u2014",
+    "[Meerel\u2014] wait!",
     "Meerel..."
    ],
    "pick": "6i~3"
@@ -814,7 +814,7 @@
   },
   "illbesix": {
    "try": [
-    "And I'll be—",
+    "And I'll be\u2014",
     "And I'll be..."
    ]
   },
@@ -1284,7 +1284,7 @@
   },
   "youpushit": {
    "try": [
-    "It doesn't stick. You push, and then—",
+    "It doesn't stick. You push, and then\u2014",
     "It doesn't stick. You push, and then...",
     "[It doesn't stick. You push, and then] you turn it to the left."
    ],
@@ -2058,21 +2058,24 @@
     "The Commissioner? Everybody wants the Commissioner.",
     "The Commissioner? Hm. Everybody wants the Commissioner.",
     "Mm-hm. [The Commissioner? Everybody wants the Commissioner.]"
-   ]
+   ],
+   "pick": "+2~3"
   },
   "whenisshe": {
    "try": [
     "When does she have time?",
     "So when does she have time?",
     "Okay. [When does she have time?]"
-   ]
+   ],
+   "pick": "+2~6"
   },
   "aftermylunch": {
    "try": [
     "After my lunch. I haven't finished a lunch since Tuesday.",
     "After my lunch... I haven't finished a lunch since Tuesday.",
     "Not now. [After my lunch. I haven't finished a lunch since Tuesday.]"
-   ]
+   ],
+   "pick": "woaq0f~4"
   },
   "treeoncar": {
    "as": "guy",
@@ -2080,7 +2083,8 @@
     "There's a tree on my car.",
     "Yeah, hello. [There's a tree on my car.]",
     "Hi. [There's a tree on my car.] It's a big one."
-   ]
+   ],
+   "pick": "1196qzn~5"
   },
   "wherefirewood": {
    "as": "accordion",
@@ -2088,7 +2092,8 @@
     "Where does a person get firewood?",
     "Good afternoon. [Where does a person get firewood?]",
     "Excuse me, miss. [Where does a person get firewood?]"
-   ]
+   ],
+   "pick": "+2~1"
   },
   "lostparrot": {
    "as": "woman",
@@ -2096,7 +2101,8 @@
     "I lost a parrot. He says Morris.",
     "I lost a parrot! He says, Morris.",
     "Hello? Hello! [I lost a parrot. He says Morris.]"
-   ]
+   ],
+   "pick": "+2~2"
   },
   "iammorris": {
    "as": "bagelman",
@@ -2104,7 +2110,8 @@
     "There's a bird in my kitchen. He knows my name.",
     "There's a bird in my kitchen... He knows my name.",
     "I have to speak quietly. [There's a bird in my kitchen. He knows my name.]"
-   ]
+   ],
+   "pick": "+2~1"
   },
   "toomuchlasagna": {
    "as": "gran",
@@ -2127,14 +2134,17 @@
     "It stopped. It never stopped.",
     "It stopped... It never stopped.",
     "Listen. [It stopped. It never stopped.]"
-   ]
+   ],
+   "pick": "+1~6",
+   "lu": -20.5
   },
   "thursdayfour": {
    "try": [
     "Thursday at four. Four minutes. Standing up.",
     "Thursday... at four. Four minutes. Standing up.",
     "I'm writing it down. [Thursday at four. Four minutes. Standing up.]"
-   ]
+   ],
+   "pick": "+1~3"
   },
   "dontbelate": {
    "try": [
@@ -2142,7 +2152,9 @@
     "Don't be late. Don't be early, either. I didn't say anything.",
     "Listen to me. [Don't be late. Don't be early. I didn't say anything.]",
     "Don't be late. Don't be early! I didn't say anything."
-   ]
+   ],
+   "pick": "+2~4",
+   "lu": -20.0
   },
   "shehasthursday": {
    "as": "woman",
@@ -2150,70 +2162,82 @@
     "She's got Thursday at four.",
     "Did you hear that? [She's got Thursday at four.]",
     "Look at her. [She's got Thursday at four.]"
-   ]
+   ],
+   "pick": "+1~4",
+   "lu": -20.0
   },
   "gusislosing": {
    "try": [
     "There you are, love. Gus is losing.",
     "Oh, there you are, love. Gus is losing.",
     "Come in, come in. [There you are, love. Gus is losing.]"
-   ]
+   ],
+   "pick": "+2~3"
   },
   "gusearly": {
    "try": [
     "It's early.",
     "I'm not losing. [It's early.]",
     "[It's early.] It's still early."
-   ]
+   ],
+   "pick": "+1~3"
   },
   "whatdoido": {
    "try": [
     "What do I do?",
     "Okay. [What do I do?]",
     "So... [What do I do?]"
-   ]
+   ],
+   "pick": "+2~6",
+   "lu": -19.5
   },
   "movesomething": {
    "try": [
     "You move something!",
     "It's easy! [You move something!]",
     "You move something! Ha!"
-   ]
+   ],
+   "pick": "1iv7604~1"
   },
   "yourturn3": {
    "try": [
     "It's your turn.",
     "Take your time. [It's your turn.]",
     "[It's your turn.] There's no hurry."
-   ]
+   ],
+   "pick": "+2~5"
   },
   "ifthebus": {
    "try": [
     "If the bus stopped here, my mother could come.",
     "Hm. [If the bus stopped here, my mother could come.]",
     "If the bus stopped here... my mother could come."
-   ]
+   ],
+   "pick": "+1~3"
   },
   "didiwin": {
    "try": [
     "Did I win?",
     "Wait. [Did I win?]",
     "So, did I win?"
-   ]
+   ],
+   "pick": "+1~5"
   },
   "onlytuesday": {
    "try": [
     "It's only Tuesday.",
     "No, no. [It's only Tuesday.]",
     "[It's only Tuesday.] There's no hurry."
-   ]
+   ],
+   "pick": "eosfwr~2"
   },
   "justthecorner": {
    "try": [
     "That's just the corner. The rest is upstairs.",
     "That? [That's just the corner. The rest is upstairs.]",
     "That's just the corner... The rest is upstairs."
-   ]
+   ],
+   "pick": "+2~6"
   },
   "itsallforyou": {
    "try": [
@@ -2229,7 +2253,8 @@
     "Thursday at four? This way, please.",
     "Good evening. [Thursday at four? This way, please.]",
     "Ah. [Thursday at four? This way, please.]"
-   ]
+   ],
+   "pick": "d6nlqc~4"
   },
   "whatdoyouthink": {
    "as": "radio",
@@ -2237,7 +2262,8 @@
     "Everybody's dying to know. What do you think of it?",
     "Well? [Everybody's dying to know. What do you think of it?]",
     "Everybody is dying to know... What do you think of it?"
-   ]
+   ],
+   "pick": "spuus2~2"
   },
   "itgoesup": {
    "try": [
@@ -2254,7 +2280,8 @@
     "It goes up.",
     "Oh! [It goes up.]",
     "It... goes up."
-   ]
+   ],
+   "pick": "+1~5"
   },
   "threefiftyeight": {
    "try": [
@@ -2268,14 +2295,16 @@
     "It stops right at your door!",
     "It stops right at your DOOR!",
     "Lulu! [It stops right at your door!]"
-   ]
+   ],
+   "pick": "+1~4"
   },
   "closer": {
    "try": [
     "There. No, closer. I want the door.",
     "There. No... closer. I want the door.",
     "[There. No, closer. I want the door.] The door, Lulu."
-   ]
+   ],
+   "pick": "hmnlne~6"
   },
   "thatsthursday": {
    "as": "bride",
@@ -2283,21 +2312,24 @@
     "That's her! That's Thursday at four!",
     "Look! [That's her! That's Thursday at four!]",
     "That's her! That's THURSDAY at four!"
-   ]
+   ],
+   "pick": "+2~1"
   },
   "fish4": {
    "try": [
     "Now the fish.",
     "Good. [Now the fish.]",
     "[Now the fish.] It's over there."
-   ]
+   ],
+   "pick": "fn8dug~5"
   },
   "idontneed": {
    "try": [
     "I don't need anything there. Go there anyway.",
     "I don't need anything there... Go there anyway.",
     "That one. [I don't need anything there. Go there anyway.]"
-   ]
+   ],
+   "pick": "+2~1"
   }
  }
 }

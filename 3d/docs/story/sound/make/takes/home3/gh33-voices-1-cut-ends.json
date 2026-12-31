@@ -1,0 +1,398 @@
+{
+"closer.hmnlne+2~1": {
+"ends": [
+[
+"There.",
+[
+-13.3,
+-1.3
+],
+""
+],
+[
+"No, closer.",
+[
+-4.7,
+-6.1
+],
+""
+],
+[
+"I want the DOOR.",
+[
+-4.6,
+-5.7
+],
+""
+]
+],
+"ipa": "ð eɪ n oʊ k l oʊ s ɚ aɪ w ʌ n t ð ə d oːɹ",
+"names": []
+},
+"idontneed.17xjub9+2~1": {
+"ends": [
+[
+"I don't need anything there.",
+[
+-0.4,
+-3.9
+],
+""
+],
+[
+"Go there anyway.",
+[
+-5.2,
+-8.2
+],
+""
+]
+],
+"ipa": "aɪ d oʊ t n iː d ɛ n i θ ɪ ŋ ð ɛ ɹ ɡ oʊ ð ɛ ɹ ɛ n i w eɪ",
+"names": []
+},
+"fish4.fn8dug+1~1": {
+"ends": [
+[
+"Now the fish.",
+[
+-12.7,
+-6.3
+],
+""
+]
+],
+"ipa": "n aʊ ð ə f ɪ ʃ",
+"names": []
+},
+"closer.hmnlne+2~2": {
+"ends": [
+[
+"There.",
+[
+-9.9,
+-4.5
+],
+""
+],
+[
+"No, closer.",
+[
+-5.6,
+-4.4
+],
+""
+],
+[
+"I want the DOOR.",
+[
+-11.3,
+-10.0
+],
+""
+]
+],
+"ipa": "ð eɪ n oʊ k l oʊ s ɚ aɪ w ʌ n t ð ə d oːɹ",
+"names": []
+},
+"idontneed.17xjub9+2~2": {
+"ends": [
+[
+"I don't need anything there.",
+[
+-0.6,
+-5.5
+],
+""
+],
+[
+"Go there anyway.",
+[
+-4.1,
+-8.8
+],
+""
+]
+],
+"ipa": "aɪ d oʊ n t n iː d ɛ n i θ ɪ ŋ ð ɛ ɡ oʊ ð ɛ ɹ ɛ n i w eɪ",
+"names": []
+},
+"fish4.fn8dug+1~2": {
+"ends": [
+[
+"Now the fish.",
+[
+3.6,
+2.2
+],
+"climbs"
+]
+],
+"ipa": "n aʊ ð ə f ɪ ʃ",
+"names": []
+},
+"closer.hmnlne+2~3": {
+"ends": [
+[
+"There.",
+[
+-5.3,
+-1.0
+],
+""
+],
+[
+"No, closer.",
+[
+-13.3,
+-7.0
+],
+""
+],
+[
+"I want the DOOR.",
+[
+-4.3,
+-4.0
+],
+""
+]
+],
+"ipa": "ð eɪ n oʊ k l oʊ s ɚ aɪ w ʌ n t ð ə d oːɹ",
+"names": []
+},
+"idontneed.17xjub9+2~3": {
+"ends": [
+[
+"I don't need anything there.",
+[
+-2.0,
+-2.6
+],
+""
+],
+[
+"Go there anyway.",
+[
+-4.4,
+-3.3
+],
+""
+]
+],
+"ipa": "aɪ d oʊ t n iː d ɛ n i θ ɪ ŋ ð ɛ ɡ oʊ ð ɛ ɹ ɛ n i w eɪ",
+"names": []
+},
+"fish4.fn8dug+1~3": {
+"ends": [
+[
+"Now the fish.",
+[
+7.7,
+11.3
+],
+"climbs"
+]
+],
+"ipa": "n aʊ ð ə f ɪ ʃ",
+"names": []
+},
+"closer.hmnlne+2~4": {
+"ends": [
+[
+"There.",
+[
+-9.4,
+-2.2
+],
+""
+],
+[
+"No, closer.",
+[
+-8.4,
+-7.3
+],
+""
+],
+[
+"I want the DOOR.",
+[
+-4.5,
+-4.3
+],
+""
+]
+],
+"ipa": "ð eɪ n oʊ k l oʊ s ɚ h aɪ w ʌ n t ð ə d oːɹ",
+"names": []
+},
+"idontneed.17xjub9+2~4": {
+"ends": [
+[
+"I don't need anything there.",
+[
+0.1,
+-4.3
+],
+""
+],
+[
+"Go there anyway.",
+[
+-3.4,
+-7.9
+],
+""
+]
+],
+"ipa": "h aɪ d oʊ t n iː d ɛ n i θ ɪ ŋ ð ɛ ɹ ɡ oʊ ð ɛ ɹ ɛ n i w eɪ",
+"names": []
+},
+"fish4.fn8dug+1~4": {
+"ends": [
+[
+"Now the fish.",
+[
+-6.0,
+-2.9
+],
+""
+]
+],
+"ipa": "n aʊ ð ə f ɪ ʃ",
+"names": []
+},
+"closer.hmnlne+2~5": {
+"ends": [
+[
+"There.",
+[
+-4.7,
+-1.3
+],
+""
+],
+[
+"No, closer.",
+[
+-8.5,
+-4.1
+],
+""
+],
+[
+"I want the DOOR.",
+[
+-6.4,
+-7.0
+],
+""
+]
+],
+"ipa": "ð eɪ n oʊ k l oʊ s ɚ aɪ w ɔ n t ð ə d oʊ",
+"names": []
+},
+"idontneed.17xjub9+2~5": {
+"ends": [
+[
+"I don't need anything there.",
+[
+0.1,
+-7.2
+],
+""
+],
+[
+"Go there anyway.",
+[
+-7.4,
+-10.6
+],
+""
+]
+],
+"ipa": "aɪ d oʊ t n iː d ɛ n i θ ɪ ŋ ð ɛ ɡ oʊ ð ɛ ɹ ɛ n i w eɪ",
+"names": []
+},
+"fish4.fn8dug+1~5": {
+"ends": [
+[
+"Now the fish.",
+[
+-9.5,
+-10.8
+],
+""
+]
+],
+"ipa": "n aʊ ð ə f ɪ ʃ",
+"names": []
+},
+"closer.hmnlne+2~6": {
+"ends": [
+[
+"There.",
+[
+-3.0,
+-0.3
+],
+""
+],
+[
+"No, closer.",
+[
+-10.3,
+-7.7
+],
+""
+],
+[
+"I want the DOOR.",
+[
+-7.8,
+-4.4
+],
+""
+]
+],
+"ipa": "ð ɛ n oʊ k l oʊ s ɚ aɪ w ʌ n t ð ə d oʊ",
+"names": []
+},
+"idontneed.17xjub9+2~6": {
+"ends": [
+[
+"I don't need anything there.",
+[
+-0.6,
+-7.2
+],
+""
+],
+[
+"Go there anyway.",
+[
+-6.2,
+-7.9
+],
+""
+]
+],
+"ipa": "aɪ d oʊ t n iː d ɛ n i θ ɪ ŋ ð eɪ ɹ ɡ oʊ ð ɛ ɹ ɛ n i w eɪ",
+"names": []
+},
+"fish4.fn8dug+1~6": {
+"ends": [
+[
+"Now the fish.",
+[
+11.3,
+13.3
+],
+"climbs"
+]
+],
+"ipa": "n aʊ ð ə f ɪ ʃ",
+"names": []
+}
+}

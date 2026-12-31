@@ -1,0 +1,518 @@
+{
+"idontneed.17xjub9~1": {
+"ends": [
+[
+"I don't need anything there.",
+[
+0.0,
+-5.9
+],
+""
+],
+[
+"Go there anyway.",
+[
+0.0,
+-7.8
+],
+""
+]
+],
+"ipa": "aɪ d oʊ t n iː d ɛ n i θ ɪ ŋ ð eɪ ɹ ɡ oʊ ð ɛ ɹ ɛ n i w eɪ",
+"names": []
+},
+"idontneed.17xjub9+1~1": {
+"ends": [
+[
+"I don't need anything there.",
+[
+-1.4,
+-2.4
+],
+""
+],
+[
+"Go there anyway.",
+[
+-3.3,
+-1.9
+],
+""
+]
+],
+"ipa": "aɪ d oʊ n t n iː d ɛ n i θ ɪ ŋ ð ɛ ɹ ɡ oʊ ð ɛ ɹ ɛ n i w eɪ",
+"names": []
+},
+"fish4.fn8dug~1": {
+"ends": [
+[
+"Now the fish.",
+[
+4.0,
+3.7
+],
+"climbs"
+]
+],
+"ipa": "n aʊ ð ə f ɪ ʃ",
+"names": []
+},
+"rightatyourdoor.dvkuj0~1": {
+"ends": [
+[
+"It stops right at your DOOR!",
+[
+-4.5,
+-4.8
+],
+""
+]
+],
+"ipa": "ɪ t s t ɑː p s ɹ aɪ ɾ æ t j ɔːɹ d ɔːɹ",
+"names": []
+},
+"rightatyourdoor.dvkuj0+1~1": {
+"ends": [
+[
+"It stops right at your DOOR!",
+[
+-10.2,
+-8.3
+],
+""
+]
+],
+"ipa": "ɪ t s t ɑː p s ɹ aɪ ɾ æ t j ɔːɹ d ɔːɹ",
+"names": []
+},
+"idontneed.17xjub9~2": {
+"ends": [
+[
+"I don't need anything there.",
+[
+-0.4,
+-2.2
+],
+""
+],
+[
+"Go there anyway.",
+[
+-3.5,
+-9.8
+],
+""
+]
+],
+"ipa": "aɪ d oʊ t n iː d ɛ n i θ ɪ ŋ ð ɛ ɹ ɡ oʊ ð ɛ ɹ ɛ n i w eɪ",
+"names": []
+},
+"idontneed.17xjub9+1~2": {
+"ends": [
+[
+"I don't need anything there.",
+[
+0.4,
+-6.8
+],
+""
+],
+[
+"Go there anyway.",
+[
+0.4,
+-4.8
+],
+""
+]
+],
+"ipa": "aɪ d oʊ t n iː d ɛ n i θ ɪ ŋ ð ɛ ɡ oʊ ð ɛ ɹ ɛ n i w eɪ",
+"names": []
+},
+"fish4.fn8dug~2": {
+"ends": [
+[
+"Now the fish.",
+[
+0.1,
+0.0
+],
+""
+]
+],
+"ipa": "n aʊ ð ə f ɪ ʃ",
+"names": []
+},
+"rightatyourdoor.dvkuj0~2": {
+"ends": [
+[
+"It stops right at your DOOR!",
+[
+-8.2,
+-6.2
+],
+""
+]
+],
+"ipa": "ɪ t s t ɑː p s ɹ aɪ ɾ æ t j ɔːɹ d oʊ",
+"names": []
+},
+"rightatyourdoor.dvkuj0+1~2": {
+"ends": [
+[
+"It stops right at your DOOR!",
+[
+-11.5,
+-8.7
+],
+""
+]
+],
+"ipa": "ɪ t s t ɑː p s ɹ aɪ ɾ æ t j ɔːɹ d oʊ",
+"names": []
+},
+"idontneed.17xjub9~3": {
+"ends": [
+[
+"I don't need anything there.",
+[
+5.7,
+4.4
+],
+"climbs"
+],
+[
+"Go there anyway.",
+[
+-4.5,
+-7.9
+],
+""
+]
+],
+"ipa": "aɪ d oʊ t n iː d ɛ n i θ ɪ ŋ ð ɛ ɹ ɡ oʊ ð ɛ ɹ ɛ n i w eɪ",
+"names": []
+},
+"idontneed.17xjub9+1~3": {
+"ends": [
+[
+"I don't need anything there.",
+[
+0.5,
+-2.4
+],
+""
+],
+[
+"Go there anyway.",
+[
+-1.1,
+-5.8
+],
+""
+]
+],
+"ipa": "aɪ d oʊ t n iː d ɛ n i θ ɪ ŋ ð eɪ ɹ ɡ oʊ ð ɛ ɹ ɛ n i w eɪ",
+"names": []
+},
+"fish4.fn8dug~3": {
+"ends": [
+[
+"Now the fish.",
+[
+8.1,
+10.8
+],
+"climbs"
+]
+],
+"ipa": "n aʊ ð ə f ɪ ʃ",
+"names": []
+},
+"rightatyourdoor.dvkuj0~3": {
+"ends": [
+[
+"It stops right at your DOOR!",
+[
+-6.2,
+-4.5
+],
+""
+]
+],
+"ipa": "ɪ t s t ɑː p s ɹ aɪ ɾ æ t j ɔːɹ d oʊ",
+"names": []
+},
+"rightatyourdoor.dvkuj0+1~3": {
+"ends": [
+[
+"It stops right at your DOOR!",
+[
+-9.4,
+-6.8
+],
+""
+]
+],
+"ipa": "ɪ t s t ɑː p s ɹ aɪ ɾ æ t j ɔːɹ d oʊ",
+"names": []
+},
+"idontneed.17xjub9~4": {
+"ends": [
+[
+"I don't need anything there.",
+[
+-1.4,
+-6.7
+],
+""
+],
+[
+"Go there anyway.",
+[
+-2.4,
+-7.9
+],
+""
+]
+],
+"ipa": "aɪ d oʊ t n iː d ɛ n i θ ɪ ŋ ð eɪ ɡ oʊ ð ɛ ɹ ɛ n i w eɪ",
+"names": []
+},
+"idontneed.17xjub9+1~4": {
+"ends": [
+[
+"I don't need anything there.",
+[
+-2.0,
+-5.6
+],
+""
+],
+[
+"Go there anyway.",
+[
+-1.0,
+-4.7
+],
+""
+]
+],
+"ipa": "aɪ d oʊ t n iː d ɛ n i θ ɪ ŋ ð eɪ ɹ ɡ oʊ ð ɛ ɹ ɛ n i w eɪ",
+"names": []
+},
+"fish4.fn8dug~4": {
+"ends": [
+[
+"Now the fish.",
+[
+-2.5,
+-1.8
+],
+""
+]
+],
+"ipa": "n aʊ ð ə f ɪ ʃ",
+"names": []
+},
+"rightatyourdoor.dvkuj0~4": {
+"ends": [
+[
+"It stops right at your DOOR!",
+[
+-6.2,
+-7.7
+],
+""
+]
+],
+"ipa": "ɪ t s t ɑː p s ɹ aɪ ɾ æ t j ɔːɹ d ɔːɹ",
+"names": []
+},
+"rightatyourdoor.dvkuj0+1~4": {
+"ends": [
+[
+"It stops right at your DOOR!",
+[
+-13.6,
+-7.1
+],
+""
+]
+],
+"ipa": "ɪ t s t ɑː p s ɹ aɪ ɾ æ t j ɚ d oʊ",
+"names": []
+},
+"idontneed.17xjub9~5": {
+"ends": [
+[
+"I don't need anything there.",
+[
+7.4,
+0.7
+],
+"climbs"
+],
+[
+"Go there anyway.",
+[
+-1.9,
+-4.6
+],
+""
+]
+],
+"ipa": "aɪ d oʊ t n iː d ɛ n i θ ɪ ŋ ð ɛɹ ɹ ɡ oʊ ð ɛ ɹ ɛ n i w eɪ",
+"names": []
+},
+"idontneed.17xjub9+1~5": {
+"ends": [
+[
+"I don't need anything there.",
+[
+0.7,
+-2.6
+],
+""
+],
+[
+"Go there anyway.",
+[
+-6.4,
+-8.2
+],
+""
+]
+],
+"ipa": "aɪ d oʊ n iː d ɛ n i θ ɪ ŋ ð ɛ ɡ oʊ ð ɛ ɹ ɛ n i w eɪ",
+"names": []
+},
+"fish4.fn8dug~5": {
+"ends": [
+[
+"Now the fish.",
+[
+-8.8,
+-4.3
+],
+""
+]
+],
+"ipa": "n aʊ ð ə f ɪ ʃ",
+"names": []
+},
+"rightatyourdoor.dvkuj0~5": {
+"ends": [
+[
+"It stops right at your DOOR!",
+[
+-12.1,
+-6.8
+],
+""
+]
+],
+"ipa": "ɪ t s t ɑː p s ɹ aɪ ɾ æ t j ɔːɹ d ɔːɹ",
+"names": []
+},
+"rightatyourdoor.dvkuj0+1~5": {
+"ends": [
+[
+"It stops right at your DOOR!",
+[
+2.1,
+1.5
+],
+"climbs"
+]
+],
+"ipa": "ɪ t s t ɑː p s ɹ aɪ ɾ æ t j ɔːɹ d oʊ",
+"names": []
+},
+"idontneed.17xjub9~6": {
+"ends": [
+[
+"I don't need anything there.",
+[
+-1.2,
+-2.9
+],
+""
+],
+[
+"Go there anyway.",
+[
+-1.4,
+-5.2
+],
+""
+]
+],
+"ipa": "h aɪ d ɔ t n iː d ɛ n i θ ɪ ŋ ð ɛ ɡ oʊ ð ɛ ɹ ɛ n i w eɪ",
+"names": []
+},
+"idontneed.17xjub9+1~6": {
+"ends": [
+[
+"I don't need anything there.",
+[
+-0.8,
+-10.1
+],
+""
+],
+[
+"Go there anyway.",
+[
+-5.9,
+-5.8
+],
+""
+]
+],
+"ipa": "aɪ d oʊ t n iː d ɛ n i θ ɪ ŋ ð ɛ ɡ oʊ ð ɛ ɹ ɛ n i w eɪ",
+"names": []
+},
+"fish4.fn8dug~6": {
+"ends": [
+[
+"Now the fish.",
+[
+4.6,
+4.4
+],
+"climbs"
+]
+],
+"ipa": "n aʊ ð ə f ɪ ʃ",
+"names": []
+},
+"rightatyourdoor.dvkuj0~6": {
+"ends": [
+[
+"It stops right at your DOOR!",
+[
+-14.3,
+-11.9
+],
+""
+]
+],
+"ipa": "ɪ t s t ɑː p s ɹ aɪ ɾ æ t j ɔːɹ d ɔːɹ",
+"names": []
+},
+"rightatyourdoor.dvkuj0+1~6": {
+"ends": [
+[
+"It stops right at your DOOR!",
+[
+-10.8,
+-13.7
+],
+""
+]
+],
+"ipa": "ɪ t s t ɑː p s ɹ aɪ ɾ æ t j ɔːɹ d oʊ",
+"names": []
+}
+}

@@ -1,0 +1,1247 @@
+{
+"aftermylunch.woaq0f~1": {
+"ends": [
+[
+"After my lunch.",
+[
+-0.9,
+-0.6
+],
+""
+],
+[
+"I haven't finished a lunch since Tuesday.",
+[
+-5.1,
+-4.6
+],
+""
+]
+],
+"ipa": "h æ f t ɚ m aɪ l ʌ n tʃ aɪ h æ v ə n t f ɪ n ɪ ʃ t ɐ l ʌ n tʃ s ɪ n s t uː z d eɪ",
+"names": []
+},
+"aftermylunch.woaq0f+1~1": {
+"ends": [
+[
+"After my lunch.",
+[
+-0.5,
+-0.9
+],
+""
+],
+[
+"I haven't finished a lunch since Tuesday.",
+[
+-6.6,
+-5.2
+],
+""
+]
+],
+"ipa": "h æ f t ɚ m aɪ l ʌ n tʃ aɪ h æ v ə n t f ɪ n ɪ ʃ t ɐ l ʌ n tʃ s ɪ n s t uː z d eɪ",
+"names": []
+},
+"dontbelate.zjooje+1~1": {
+"ends": [
+[
+"Don't be late.",
+[
+-0.3,
+-0.1
+],
+""
+],
+[
+"Don't be EARLY.",
+[
+0.2,
+-1.2
+],
+""
+],
+[
+"I didn't say anything.",
+[
+-3.3,
+-4.7
+],
+""
+]
+],
+"ipa": "d oʊ n t b i l eɪ t d oʊ n t b iː ɜː l i iː ð ɚ aɪ d ɪ d ə n t s eɪ n i θ ɪ ŋ",
+"names": []
+},
+"ifthebus.m83dq~1": {
+"ends": [
+[
+"If the bus stopped here, my mother could come.",
+[
+-1.2,
+-4.1
+],
+""
+]
+],
+"ipa": "ɪ f ð ə b ʌ s s t ɑː p t h ɪɹ m aɪ m ʌ ð ɚ k ə d k ʌ m",
+"names": []
+},
+"ifthebus.m83dq+2~1": {
+"ends": [
+[
+"If the bus stopped here, my mother could come.",
+[
+-0.2,
+-6.4
+],
+""
+]
+],
+"ipa": "ɪ f ð ə b ʌ s s t ɑː p t h iː m aɪ m ʌ ð ɚ k ə d k ʌ m",
+"names": []
+},
+"didiwin.cihufw~1": {
+"ends": [
+[
+"Did I win?",
+[
+4.1,
+3.7
+],
+""
+]
+],
+"ipa": "d ɨ r aɪ w ɪ n",
+"names": []
+},
+"itgoesup.1jnkmwj~1": {
+"ends": [
+[
+"It goes up.",
+[
+5.5,
+5.3
+],
+"climbs"
+]
+],
+"ipa": "ɪ t ɡ oʊ z ʌ p",
+"names": []
+},
+"whatdoido.hrwkwh~1": {
+"ends": [
+[
+"What do I do?",
+[
+-12.1,
+-10.5
+],
+""
+]
+],
+"ipa": "w ʌ ɾ uː aɪ d uː",
+"names": []
+},
+"didiwin.cihufw+2~1": {
+"ends": [
+[
+"Did I win?",
+[
+8.3,
+12.9
+],
+""
+]
+],
+"ipa": "s oʊ d ɪ d aɪ w ɪ n",
+"names": []
+},
+"wherefirewood.azbp4d~1": {
+"ends": [
+[
+"Where does a person get firewood?",
+[
+-7.8,
+-8.3
+],
+""
+]
+],
+"ipa": "w ɛɹ d ʌ z ɐ p ɜː s ə n ɡ ɛ t f aɪ w ʊ d",
+"names": []
+},
+"gusearly.12o9t2h~1": {
+"ends": [
+[
+"It's early.",
+[
+-6.6,
+-4.7
+],
+""
+]
+],
+"ipa": "ɪ t s ɜː l i",
+"names": []
+},
+"justthecorner.1rma244~1": {
+"ends": [
+[
+"That's just the corner.",
+[
+-3.6,
+-1.8
+],
+""
+],
+[
+"The rest is upstairs.",
+[
+-2.7,
+-5.5
+],
+""
+]
+],
+"ipa": "ð æ s dʒ ʌ s t ð ə k ɔːɹ n ɚ ð ə ɹ ɛ s t ɪ z ʌ p s t ɛ z",
+"names": []
+},
+"aftermylunch.woaq0f~2": {
+"ends": [
+[
+"After my lunch.",
+[
+-2.0,
+-1.6
+],
+""
+],
+[
+"I haven't finished a lunch since Tuesday.",
+[
+-3.3,
+-2.8
+],
+""
+]
+],
+"ipa": "æ f t ɚ m aɪ l ʌ n tʃ aɪ h æ v ə n t f ɪ n ɪ ʃ t ɐ l ʌ n tʃ s ɪ n s t uː z d eɪ",
+"names": []
+},
+"aftermylunch.woaq0f+1~2": {
+"ends": [
+[
+"After my lunch.",
+[
+-0.5,
+-0.4
+],
+""
+],
+[
+"I haven't finished a lunch since Tuesday.",
+[
+-3.3,
+-4.1
+],
+""
+]
+],
+"ipa": "h æ f t ɚ m aɪ l ʌ n ʃ aɪ h æ v ə n t f ɪ n ɪ ʃ t ɐ l ʌ n tʃ s ɪ n s t uː z d eɪ",
+"names": []
+},
+"dontbelate.zjooje+1~2": {
+"ends": [
+[
+"Don't be late.",
+[
+-1.6,
+-1.0
+],
+""
+],
+[
+"Don't be EARLY.",
+[
+-1.8,
+-1.8
+],
+""
+],
+[
+"I didn't say anything.",
+[
+-0.9,
+-1.8
+],
+""
+]
+],
+"ipa": "d oʊ n t p iː l eɪ t d oʊ n t p iː ɜː l i iː ð ɚ aɪ d ɪ d ə n t s eɪ ɛ n i θ ɪ ŋ",
+"names": []
+},
+"ifthebus.m83dq~2": {
+"ends": [
+[
+"If the bus stopped here, my mother could come.",
+[
+0.2,
+-3.4
+],
+""
+]
+],
+"ipa": "ɪ f ð ə b ʌ s s t ɑː p t h iː m aɪ m ʌ ð ɚ k ə d k ʌ m",
+"names": []
+},
+"ifthebus.m83dq+2~2": {
+"ends": [
+[
+"If the bus stopped here, my mother could come.",
+[
+-2.4,
+-6.0
+],
+""
+]
+],
+"ipa": "ɪ f ð ə b ʌ s t ɑː p t h iː m aɪ m ʌ ð ɚ k ə d k ʌ m",
+"names": []
+},
+"didiwin.cihufw~2": {
+"ends": [
+[
+"Did I win?",
+[
+9.4,
+9.3
+],
+""
+]
+],
+"ipa": "d ɨ r aɪ w ɪ n",
+"names": []
+},
+"itgoesup.1jnkmwj~2": {
+"ends": [
+[
+"It goes up.",
+[
+5.0,
+4.5
+],
+"climbs"
+]
+],
+"ipa": "ɪ t ɡ oʊ z ʌ p",
+"names": []
+},
+"whatdoido.hrwkwh~2": {
+"ends": [
+[
+"What do I do?",
+[
+-13.7,
+-12.1
+],
+""
+]
+],
+"ipa": "w ʌ t uː aɪ d uː",
+"names": []
+},
+"didiwin.cihufw+2~2": {
+"ends": [
+[
+"Did I win?",
+[
+7.8,
+4.3
+],
+""
+]
+],
+"ipa": "s oʊ d ɪ d aɪ w ɪ n",
+"names": []
+},
+"wherefirewood.azbp4d~2": {
+"ends": [
+[
+"Where does a person get firewood?",
+[
+-5.5,
+-7.1
+],
+""
+]
+],
+"ipa": "w ɜː d ʌ z ɐ p ɜː s ə n ɡ ɛ t f aɪ w ʊ d",
+"names": []
+},
+"gusearly.12o9t2h~2": {
+"ends": [
+[
+"It's early.",
+[
+-6.9,
+-3.8
+],
+""
+]
+],
+"ipa": "ɪ t s ɜː l i",
+"names": []
+},
+"justthecorner.1rma244~2": {
+"ends": [
+[
+"That's just the corner.",
+[
+-5.5,
+-5.4
+],
+""
+],
+[
+"The rest is upstairs.",
+[
+-5.7,
+-5.4
+],
+""
+]
+],
+"ipa": "ð æ t s dʒ ʌ s t ð ə k ɔːɹ n ɚ ð ə ɹ ɛ s t ɪ z ʌ p s t eɪ z",
+"names": []
+},
+"aftermylunch.woaq0f~3": {
+"ends": [
+[
+"After my lunch.",
+[
+-1.7,
+-1.5
+],
+""
+],
+[
+"I haven't finished a lunch since Tuesday.",
+[
+-2.6,
+-3.8
+],
+""
+]
+],
+"ipa": "æ f t ɚ m aɪ l ʌ n tʃ aɪ h æ v ə n t f ɪ n ɪ ʃ t ɐ l ʌ n tʃ s ɪ n s t uː z d eɪ",
+"names": []
+},
+"aftermylunch.woaq0f+1~3": {
+"ends": [
+[
+"After my lunch.",
+[
+1.2,
+0.3
+],
+"hangs"
+],
+[
+"I haven't finished a lunch since Tuesday.",
+[
+-4.4,
+-3.0
+],
+""
+]
+],
+"ipa": "h æ f t ɚ m aɪ l ʌ n tʃ aɪ h v ə n t f ɪ n ɪ ʃ t ɐ l ʌ n tʃ s ɪ n s t uː z d eɪ",
+"names": []
+},
+"dontbelate.zjooje+1~3": {
+"ends": [
+[
+"Don't be late.",
+[
+-2.4,
+-1.9
+],
+""
+],
+[
+"Don't be EARLY.",
+[
+2.2,
+-1.2
+],
+"climbs"
+],
+[
+"I didn't say anything.",
+[
+-2.5,
+-3.8
+],
+""
+]
+],
+"ipa": "d oʊ n t p iː l eɪ t d oʊ n t p iː ɜː l i aɪ ð ɚ aɪ d ɪ d ə n s eɪ ɛ n i θ ɪ ŋ",
+"names": []
+},
+"ifthebus.m83dq~3": {
+"ends": [
+[
+"If the bus stopped here, my mother could come.",
+[
+-2.7,
+-7.1
+],
+""
+]
+],
+"ipa": "h ɪ f ð ə b ʌ s s t ɑː p t h iː m aɪ m ʌ ð ɚ k ʊ d k ʌ m",
+"names": []
+},
+"ifthebus.m83dq+2~3": {
+"ends": [
+[
+"If the bus stopped here, my mother could come.",
+[
+0.5,
+-2.6
+],
+""
+]
+],
+"ipa": "ɪ f ð ə b ʌ s t ɑː p t h iː m aɪ m ʌ ð ɚ k ə d k ʌ m",
+"names": []
+},
+"didiwin.cihufw~3": {
+"ends": [
+[
+"Did I win?",
+[
+8.1,
+6.8
+],
+""
+]
+],
+"ipa": "d ɨ d aɪ w ɪ n",
+"names": []
+},
+"itgoesup.1jnkmwj~3": {
+"ends": [
+[
+"It goes up.",
+[
+3.4,
+3.3
+],
+"climbs"
+]
+],
+"ipa": "ɪ t ɡ oʊ z ʌ p",
+"names": []
+},
+"whatdoido.hrwkwh~3": {
+"ends": [
+[
+"What do I do?",
+[
+-12.4,
+-10.4
+],
+""
+]
+],
+"ipa": "w ʌ t uː aɪ d uː",
+"names": []
+},
+"didiwin.cihufw+2~3": {
+"ends": [
+[
+"Did I win?",
+[
+9.9,
+8.9
+],
+""
+]
+],
+"ipa": "s oʊ d ɪ d aɪ w ɪ n",
+"names": []
+},
+"wherefirewood.azbp4d~3": {
+"ends": [
+[
+"Where does a person get firewood?",
+[
+-7.2,
+-9.2
+],
+""
+]
+],
+"ipa": "w ɜː d ə z ɐ p ɜː s ə n ɡ ɛ t f aɪ w ʊ d",
+"names": []
+},
+"gusearly.12o9t2h~3": {
+"ends": [
+[
+"It's early.",
+[
+-7.1,
+-5.5
+],
+""
+]
+],
+"ipa": "ɪ t s ɜː l i",
+"names": []
+},
+"justthecorner.1rma244~3": {
+"ends": [
+[
+"That's just the corner.",
+[
+-6.3,
+-4.9
+],
+""
+],
+[
+"The rest is upstairs.",
+[
+-5.1,
+-5.2
+],
+""
+]
+],
+"ipa": "ð æ t s dʒ ʌ s t ð ə k ɔːɹ n ɚ ð ə ɹ ɛ s t ɪ z ʌ p s t eɪ z",
+"names": []
+},
+"aftermylunch.woaq0f~4": {
+"ends": [
+[
+"After my lunch.",
+[
+-1.8,
+-1.8
+],
+""
+],
+[
+"I haven't finished a lunch since Tuesday.",
+[
+-5.0,
+-4.2
+],
+""
+]
+],
+"ipa": "æ f t ɚ m aɪ l ʌ n tʃ aɪ h æ v ə n t f ɪ n ɪ ʃ t ɐ l ʌ n tʃ s ɪ n s t uː z d eɪ",
+"names": []
+},
+"aftermylunch.woaq0f+1~4": {
+"ends": [
+[
+"After my lunch.",
+[
+-4.1,
+-4.1
+],
+""
+],
+[
+"I haven't finished a lunch since Tuesday.",
+[
+-3.7,
+-4.3
+],
+""
+]
+],
+"ipa": "æ f t ɚ m aɪ l ʌ n tʃ aɪ h æ v ə n t f ɪ n ɪ ʃ t ɐ l ʌ n tʃ s ɪ n s t uː z d eɪ",
+"names": []
+},
+"dontbelate.zjooje+1~4": {
+"ends": [
+[
+"Don't be late.",
+[
+-0.1,
+-0.1
+],
+""
+],
+[
+"Don't be EARLY.",
+[
+-0.8,
+-0.3
+],
+""
+],
+[
+"I didn't say anything.",
+[
+-1.5,
+-1.8
+],
+""
+]
+],
+"ipa": "d oʊ n t b i l eɪ t d oʊ t p iː ɜː l i aɪ ð ɚ aɪ d ɪ d ə n t s eɪ n i θ ɪ ŋ",
+"names": []
+},
+"ifthebus.m83dq~4": {
+"ends": [
+[
+"If the bus stopped here, my mother could come.",
+[
+0.1,
+-4.6
+],
+""
+]
+],
+"ipa": "h ɪ f ð ə b ʌ s t ɑː p t h iː m aɪ m ʌ ð ɚ k ə d k ʌ m",
+"names": []
+},
+"ifthebus.m83dq+2~4": {
+"ends": [
+[
+"If the bus stopped here, my mother could come.",
+[
+1.5,
+-2.8
+],
+""
+]
+],
+"ipa": "ɪ f ð ə b ʌ s s t ɑː p t h iː m aɪ m ʌ ð ɚ k ə d k ʌ m",
+"names": []
+},
+"didiwin.cihufw~4": {
+"ends": [
+[
+"Did I win?",
+[
+6.2,
+5.5
+],
+""
+]
+],
+"ipa": "d ø r aɪ w ɪ n",
+"names": []
+},
+"itgoesup.1jnkmwj~4": {
+"ends": [
+[
+"It goes up.",
+[
+-4.6,
+-3.9
+],
+""
+]
+],
+"ipa": "ɪ t ɡ oʊ z ʌ p",
+"names": []
+},
+"whatdoido.hrwkwh~4": {
+"ends": [
+[
+"What do I do?",
+[
+-11.5,
+-9.7
+],
+""
+]
+],
+"ipa": "w ʌ t uː aɪ d uː",
+"names": []
+},
+"didiwin.cihufw+2~4": {
+"ends": [
+[
+"Did I win?",
+[
+10.5,
+8.3
+],
+""
+]
+],
+"ipa": "s oʊ d ɪ d aɪ w ɪ n",
+"names": []
+},
+"wherefirewood.azbp4d~4": {
+"ends": [
+[
+"Where does a person get firewood?",
+[
+-5.9,
+-6.7
+],
+""
+]
+],
+"ipa": "w d ʌ z ɐ p ɜː s ə n ɡ ɛ t f aɪ w ʊ d",
+"names": []
+},
+"gusearly.12o9t2h~4": {
+"ends": [
+[
+"It's early.",
+null,
+""
+]
+],
+"ipa": "ɪ t s ɜː l i",
+"names": []
+},
+"justthecorner.1rma244~4": {
+"ends": [
+[
+"That's just the corner.",
+[
+-6.3,
+-5.5
+],
+""
+],
+[
+"The rest is upstairs.",
+[
+-6.5,
+-4.8
+],
+""
+]
+],
+"ipa": "ð æ t s dʒ ʌ s t ð ə k ɔːɹ n ɚ ð ə ɹ ɛ s t ɪ z ʌ p s t eɪ z",
+"names": []
+},
+"aftermylunch.woaq0f~5": {
+"ends": [
+[
+"After my lunch.",
+[
+0.4,
+0.5
+],
+"hangs"
+],
+[
+"I haven't finished a lunch since Tuesday.",
+[
+-2.0,
+-3.1
+],
+""
+]
+],
+"ipa": "æ f t ɚ m aɪ l ʌ n tʃ aɪ h æ v ə n t f ɪ n ɪ ʃ t ɐ l ʌ n tʃ s ɪ n s t uː z d eɪ",
+"names": []
+},
+"aftermylunch.woaq0f+1~5": {
+"ends": [
+[
+"After my lunch.",
+[
+-0.6,
+-0.6
+],
+""
+],
+[
+"I haven't finished a lunch since Tuesday.",
+[
+-0.8,
+-1.8
+],
+""
+]
+],
+"ipa": "æ f t ɚ m aɪ l ʌ n tʃ aɪ h æ v ə n t f ɪ n ɪ ʃ t ɐ l ʌ n tʃ s ɪ n s t uː z d eɪ",
+"names": []
+},
+"dontbelate.zjooje+1~5": {
+"ends": [
+[
+"Don't be late.",
+[
+-1.8,
+-1.2
+],
+""
+],
+[
+"Don't be EARLY.",
+[
+-0.9,
+-0.5
+],
+""
+],
+[
+"I didn't say anything.",
+[
+-1.3,
+-2.2
+],
+""
+]
+],
+"ipa": "d ɔ ŋ t b iː l eɪ t d ɔ ŋ t b iː l i aɪ ð ɚ aɪ d ɪ d n t s eɪ ɛ n i θ ɪ ŋ",
+"names": []
+},
+"ifthebus.m83dq~5": {
+"ends": [
+[
+"If the bus stopped here, my mother could come.",
+[
+-2.6,
+-5.9
+],
+""
+]
+],
+"ipa": "ɪ f ð ə b ʌ s s t ɑː p t h iː ɹ m aɪ m ʌ ð ɚ k ə d k ʌ m",
+"names": []
+},
+"ifthebus.m83dq+2~5": {
+"ends": [
+[
+"If the bus stopped here, my mother could come.",
+[
+-1.4,
+-5.8
+],
+""
+]
+],
+"ipa": "ɪ f ð ə b ʌ s s t ɑː p t h iː ɹ m aɪ m ʌ ð ɚ k ʊ d k ʌ m",
+"names": []
+},
+"didiwin.cihufw~5": {
+"ends": [
+[
+"Did I win?",
+[
+5.3,
+4.8
+],
+""
+]
+],
+"ipa": "d ɪ d aɪ w ɪ n",
+"names": []
+},
+"itgoesup.1jnkmwj~5": {
+"ends": [
+[
+"It goes up.",
+[
+-3.5,
+-3.2
+],
+""
+]
+],
+"ipa": "ɪ t ɡ oʊ z ʌ p",
+"names": []
+},
+"whatdoido.hrwkwh~5": {
+"ends": [
+[
+"What do I do?",
+[
+-9.3,
+-8.8
+],
+""
+]
+],
+"ipa": "w ʌ t uː aɪ d uː",
+"names": []
+},
+"didiwin.cihufw+2~5": {
+"ends": [
+[
+"Did I win?",
+[
+8.8,
+7.1
+],
+""
+]
+],
+"ipa": "s oʊ d ɪ d aɪ w ɪ n",
+"names": []
+},
+"wherefirewood.azbp4d~5": {
+"ends": [
+[
+"Where does a person get firewood?",
+[
+-2.2,
+-6.8
+],
+""
+]
+],
+"ipa": "w ɜː d ə z ɐ p ɜː s ə n ɡ ɛ t f aɪ w ʊ d",
+"names": []
+},
+"gusearly.12o9t2h~5": {
+"ends": [
+[
+"It's early.",
+[
+-7.7,
+-6.1
+],
+""
+]
+],
+"ipa": "ɪ t s ɜː l i",
+"names": []
+},
+"justthecorner.1rma244~5": {
+"ends": [
+[
+"That's just the corner.",
+[
+-8.2,
+-5.8
+],
+""
+],
+[
+"The rest is upstairs.",
+[
+-5.2,
+-4.7
+],
+""
+]
+],
+"ipa": "ð æ t s dʒ ʌ s t ð ə k ɔːɹ n ɚ ð ə ɹ ɛ s t ɪ z ʌ p s t eɪ z",
+"names": []
+},
+"aftermylunch.woaq0f~6": {
+"ends": [
+[
+"After my lunch.",
+[
+0.5,
+0.4
+],
+"hangs"
+],
+[
+"I haven't finished a lunch since Tuesday.",
+[
+-1.6,
+-2.1
+],
+""
+]
+],
+"ipa": "æ f t ɚ m aɪ l ʌ n tʃ aɪ h æ v ə n t f ɪ n ɪ ʃ t ɐ l ʌ n tʃ s ɪ n s t uː z d eɪ",
+"names": []
+},
+"aftermylunch.woaq0f+1~6": {
+"ends": [
+[
+"After my lunch.",
+[
+-0.8,
+-0.9
+],
+""
+],
+[
+"I haven't finished a lunch since Tuesday.",
+[
+-2.2,
+-1.9
+],
+""
+]
+],
+"ipa": "æ f t ɚ m aɪ l ʌ n tʃ aɪ h æ v ə n t f ɪ n ɪ ʃ t ɐ l ʌ n tʃ s ɪ n s t uː z d eɪ",
+"names": []
+},
+"dontbelate.zjooje+1~6": {
+"ends": [
+[
+"Don't be late.",
+[
+-1.6,
+-0.6
+],
+""
+],
+[
+"Don't be EARLY.",
+[
+0.1,
+-0.3
+],
+""
+],
+[
+"I didn't say anything.",
+[
+-2.3,
+-3.0
+],
+""
+]
+],
+"ipa": "d oʊ t b iː l eɪ t d oʊ n t p iː ɜː l i iː ð ɚ aɪ d ɪ d n t s eɪ ɛ n i θ ɪ ŋ",
+"names": []
+},
+"ifthebus.m83dq~6": {
+"ends": [
+[
+"If the bus stopped here, my mother could come.",
+[
+-8.8,
+-8.8
+],
+""
+]
+],
+"ipa": "ɪ f ð ə b ʌ s s t ɑː p t h iː m aɪ m ʌ ð ɚ k ə d k ʌ m",
+"names": []
+},
+"ifthebus.m83dq+2~6": {
+"ends": [
+[
+"If the bus stopped here, my mother could come.",
+[
+-9.7,
+-7.8
+],
+""
+]
+],
+"ipa": "ɪ f ð ə b ʌ s s t ɑː p t h iː ɹ m aɪ m ʌ ð ɚ k ə d k ʌ m",
+"names": []
+},
+"didiwin.cihufw~6": {
+"ends": [
+[
+"Did I win?",
+[
+8.4,
+6.4
+],
+""
+]
+],
+"ipa": "d ɪ d aɪ w ɪ n",
+"names": []
+},
+"itgoesup.1jnkmwj~6": {
+"ends": [
+[
+"It goes up.",
+[
+-2.8,
+-2.7
+],
+""
+]
+],
+"ipa": "ɪ t ɡ oʊ z ʌ p",
+"names": []
+},
+"whatdoido.hrwkwh~6": {
+"ends": [
+[
+"What do I do?",
+[
+-13.7,
+-11.9
+],
+""
+]
+],
+"ipa": "w ʌ t uː aɪ d uː",
+"names": []
+},
+"didiwin.cihufw+2~6": {
+"ends": [
+[
+"Did I win?",
+[
+9.9,
+8.6
+],
+""
+]
+],
+"ipa": "s oʊ d ɪ d aɪ w ɪ n",
+"names": []
+},
+"wherefirewood.azbp4d~6": {
+"ends": [
+[
+"Where does a person get firewood?",
+[
+-7.8,
+-7.0
+],
+""
+]
+],
+"ipa": "w ɜː d ʌ z ɐ p ɜː s ə n ɡ ɛ t f aɪ w ʊ d",
+"names": []
+},
+"gusearly.12o9t2h~6": {
+"ends": [
+[
+"It's early.",
+[
+-6.8,
+-5.5
+],
+""
+]
+],
+"ipa": "ɪ t ɜː l i",
+"names": []
+},
+"justthecorner.1rma244~6": {
+"ends": [
+[
+"That's just the corner.",
+[
+-5.6,
+-5.8
+],
+""
+],
+[
+"The rest is upstairs.",
+[
+-5.3,
+-6.9
+],
+""
+]
+],
+"ipa": "ð æ t s dʒ ʌ s t ð ə k ɔːɹ n ɚ ð ə ɹ ɛ s t ɪ z ʌ p s t eɪ z",
+"names": []
+}
+}

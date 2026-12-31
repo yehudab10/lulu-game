@@ -1,0 +1,69 @@
+nursea_1   12.8s ok0.98 367Hz hnr15.8 melody8.6 3.1 syl/s near dina 0.47 lulu 0.46 malka 0.38 neighbor 0.36 ends 2.9!climbs -7.4 0.5 1.6!climbs 3.6!climbs 3.6!climbs -9.2 
+nursea_3   13.8s ok0.98 269Hz hnr16.6 melody8.1 2.8 syl/s near aunt 0.55 mirel 0.52 neighbor 0.51 adler 0.49 ends 0.5!hangs -3.3 -4.5 -4.7 10.0!climbs -2.2 0.6!hangs 
+nursea_5   13.2s ok0.98 346Hz hnr15.6 melody8.3 2.9 syl/s near neighbor 0.52 malka 0.52 driveway 0.52 marisol 0.47 ends -0.5 1.0!hangs -1.2 -7.1 0.3 -4.8 -7.1 
+nurseb_2   11.9s ok0.98 410Hz hnr17.2 melody10.0 3.3 syl/s near cook 0.52 dina 0.46 fraidy 0.42 neighbor 0.41 ends 2.2!climbs 0.6!hangs 1.5!hangs 6.3!climbs 1.2!hangs -14.1 -1.0 
+nurseb_4   11.2s ok1.00 354Hz hnr12.9 melody9.9 3.5 syl/s near dina 0.68 lulu 0.56 neighbor 0.39 malka 0.37 ends -1.3 0.7!hangs 1.6!climbs -11.6 6.5!climbs -5.3 -8.0 
+nurseb_6   10.8s ok1.00 294Hz hnr18.0 melody10.8 3.6 syl/s near malka 0.59 bubbe 0.5 knee 0.48 sheets 0.45 ends -0.1 -4.7 -3.7 -2.4 -4.8 -5.6 -6.7 
+nursec_1   12.5s ok1.00 340Hz hnr16.3 melody8.9 3.1 syl/s near dina 0.73 lulu 0.63 neighbor 0.5 malka 0.45 ends -5.9 -0.4 -6.3 6.3!climbs 3.2!climbs 4.1!climbs -6.9 
+nursec_3   14.9s ok0.98 333Hz hnr16.9 melody9.5 2.6 syl/s near dina 0.65 lulu 0.37 bride 0.28 cook 0.23 ends 0.7!climbs 2.9!climbs -2.3 -7.0 1.3 0.0 -0.1 
+nursec_5   11.3s ok1.00 321Hz hnr13.0 melody11.3 3.4 syl/s near bride 0.58 driveway 0.52 neighbor 0.5 malka 0.48 ends -5.3 1.4!hangs -1.0 -12.2 -3.5 -9.7 9.0!climbs 
+platze_1   12.7s ok1.00 200Hz hnr16.7 melody8.6 3.0 syl/s near neighbor 0.57 malka 0.5 mirel 0.49 marisol 0.43 ends -0.4 -1.2 -0.2 -1.5 -2.4 -2.8 
+platze_3   10.6s ok0.98 154Hz hnr 8.8 melody9.1 3.6 syl/s near adler 0.37 fein 0.35 connie 0.33 aunt 0.33 ends -3.1 -2.9 -2.3 -1.6 -2.7 -2.4 
+platze_5   10.3s ok0.96 209Hz hnr13.9 melody7.7 3.7 syl/s near malka 0.61 lulu 0.54 neighbor 0.52 knee 0.48 ends -2.9 -1.7 -6.8 -0.3 -2.8 -1.4 | You move the couch a lot, slower here please, there's a hydrant.  The circle was not necessary, it is egg, on Tuesday it was also egg.  Thank you.
+platzf_2   11.3s ok0.98 192Hz hnr11.4 melody8.0 3.4 syl/s near malka 0.48 marisol 0.46 fein 0.44 adler 0.42 ends -4.3 -0.7 -4.1 -0.7 1.7!climbs -3.1 
+platzf_4    9.8s ok1.00 213Hz hnr15.2 melody14.2 3.9 syl/s near malka 0.66 neighbor 0.6 ima 0.55 mirel 0.51 ends -0.4 -1.7 -6.8 -0.6 -11.2 -1.8 
+platzf_6   11.1s ok1.00 302Hz hnr15.0 melody9.5 3.4 syl/s near lulu 0.7 dina 0.63 malka 0.52 neighbor 0.5 ends -0.1 -0.4 0.0 -0.2 -1.9 -1.5 
+platzg_1   12.1s ok0.98 173Hz hnr14.7 melody5.8 3.1 syl/s near malka 0.6 knee 0.56 neighbor 0.54 ima 0.54 ends 1.4 4.5!climbs -3.1 5.4!climbs -0.3 -1.4 
+platzg_3   11.6s ok0.98 171Hz hnr12.3 melody8.6 3.3 syl/s near marisol 0.5 bubbe 0.48 adler 0.46 malka 0.45 ends -3.0 -0.5 -7.0 -1.0 -2.6 0.1 
+platzg_5   10.5s ok1.00 226Hz hnr13.7 melody10.6 3.6 syl/s near lulu 0.55 dina 0.55 malka 0.53 neighbor 0.47 ends -1.7 -0.8 -7.0 -2.7 -7.0 -3.2 
+platzh_2   12.7s ok0.98 189Hz hnr14.1 melody17.1 3.0 syl/s near neighbor 0.64 marisol 0.64 mirel 0.52 malka 0.51 ends -2.5 1.5!hangs -4.2 -0.9 -2.4 -1.9 
+platzh_4   11.7s ok0.98 200Hz hnr16.0 melody9.3 3.3 syl/s near marisol 0.72 bubby 0.55 knee 0.47 malka 0.45 ends -6.0 0.5 -7.4 -1.3 -3.9 -2.6 
+platzh_6   10.8s ok1.00 204Hz hnr13.0 melody6.9 3.5 syl/s near marisol 0.59 neighbor 0.58 malka 0.54 ima 0.49 ends -1.7 -1.8 -4.0 4.1!climbs 8.0!climbs -0.9 
+nursea_2   11.2s ok0.96 338Hz hnr13.5 melody8.2 3.5 syl/s near lulu 0.59 dina 0.55 neighbor 0.41 knee 0.39 ends -1.9 0.0 5.8!climbs 4.7!climbs 2.1!climbs -7.3 4.0!climbs | Every evening there's a spot. I'm so lucky.  Huh, I just got off. 12 hours, I can't feel my feet.  Every evening, right in front of my house.
+nursea_4   15.2s ok0.98 369Hz hnr13.6 melody8.9 2.6 syl/s near lulu 0.59 dina 0.54 neighbor 0.52 malka 0.51 ends 3.7!climbs -5.6 -5.6 -9.6 0.6 -7.3 -7.3 
+nursea_6   14.7s ok1.00 314Hz hnr15.2 melody8.6 2.6 syl/s near malka 0.5 lulu 0.46 mirel 0.45 driveway 0.45 ends -1.6 -0.9 3.7!climbs -6.6 -0.7 -5.2 -0.6 
+nurseb_1   13.9s ok1.00 399Hz hnr15.5 melody10.5 2.8 syl/s near dina 0.57 lulu 0.51 sheets 0.3 malka 0.22 ends -6.6 -0.1 -0.4 -5.6 -1.7 -3.3 -5.1 
+nurseb_3   11.8s ok1.00 388Hz hnr15.2 melody9.4 3.3 syl/s near bride 0.5 neighbor 0.42 cook 0.42 driveway 0.41 ends 1.3!hangs -6.1 3.5!climbs -12.8 6.2!climbs -12.6 2.5!climbs 
+nurseb_5   10.8s ok0.98 349Hz hnr14.3 melody10.4 3.6 syl/s near lulu 0.72 dina 0.61 neighbor 0.52 malka 0.48 ends -1.1 -9.5 2.3!climbs -7.5 7.0!climbs 2.1!climbs 4.9!climbs 
+nursec_2   13.5s ok0.96 275Hz hnr15.6 melody9.3 2.9 syl/s near malka 0.52 neighbor 0.5 ima 0.45 marisol 0.42 ends 0.2 -2.8 -2.7 -6.2 -2.8 -6.1 3.1!climbs | Every evening there's a spot, I'm so lucky.  I just got off, 12 hours, I can't feel my feet.  Every evening, right in front of my house.  You
+nursec_4   12.8s ok1.00 358Hz hnr17.0 melody8.7 3.0 syl/s near dina 0.64 lulu 0.57 malka 0.55 neighbor 0.54 ends -4.2 -3.4 -4.2 -5.4 -4.4 -2.3 -8.3 
+nursec_6   14.0s ok1.00 348Hz hnr18.2 melody6.5 2.8 syl/s near malka 0.59 lulu 0.56 neighbor 0.53 knee 0.47 ends 0.5 0.0 0.3 1.5!hangs 0.6!hangs -2.5 -6.8 
+platze_2   14.3s ok1.00 211Hz hnr16.8 melody5.2 2.7 syl/s near bubbe 0.47 malka 0.41 fein 0.39 adler 0.38 ends 0.0 -1.3 -1.2 -0.4 -1.8 -1.2 
+platze_4   13.2s ok0.98 169Hz hnr15.8 melody8.9 2.9 syl/s near marisol 0.62 neighbor 0.49 bubby 0.43 mirel 0.39 ends -3.2 -1.6 -3.4 -0.2 -0.4 0.3 
+platze_6   10.5s ok1.00 226Hz hnr13.7 melody8.0 3.6 syl/s near neighbor 0.61 malka 0.57 lulu 0.52 mirel 0.47 ends -3.2 -1.3 -4.6 -0.6 -2.8 -5.5 
+platzf_1   12.8s ok1.00 180Hz hnr16.8 melody10.8 3.0 syl/s near ima 0.55 neighbor 0.47 marisol 0.47 lulu 0.41 ends -0.9 -0.4 1.2!hangs -1.6 -4.6 -0.5 
+platzf_3   13.7s ok1.00 168Hz hnr13.4 melody8.9 2.8 syl/s near fein 0.48 ima 0.41 bubbe 0.39 malka 0.37 ends 0.2 1.2!hangs -4.5 0.2 -2.7 -0.5 
+platzf_5   11.8s ok1.00 195Hz hnr14.5 melody7.5 3.2 syl/s near marisol 0.58 mirel 0.5 malka 0.5 ima 0.43 ends 0.2 -1.8 -5.1 -1.4 -1.1 -2.5 
+platzg_2   10.6s ok0.98 185Hz hnr12.8 melody7.4 3.6 syl/s near marisol 0.63 bubby 0.45 malka 0.44 adler 0.42 ends -1.6 -2.5 -3.7 -1.0 -0.2 -1.1 
+platzg_4   11.1s ok1.00 231Hz hnr14.7 melody11.4 3.4 syl/s near neighbor 0.65 malka 0.63 marisol 0.62 knee 0.56 ends -3.4 -0.9 -6.5 -4.8 -7.7 -4.8 
+platzg_6   12.7s ok1.00 181Hz hnr14.4 melody9.6 3.0 syl/s near neighbor 0.61 malka 0.61 ima 0.61 mirel 0.46 ends -0.2 -0.8 -5.3 -0.2 -4.1 -2.3 
+platzh_1   12.4s ok1.00 181Hz hnr13.9 melody5.7 3.1 syl/s near malka 0.62 knee 0.61 mirel 0.57 neighbor 0.54 ends -3.6 -0.4 -1.3 -1.0 1.1!hangs -4.0 
+platzh_3   11.5s ok0.98 202Hz hnr13.7 melody9.5 3.3 syl/s near mirel 0.58 aunt 0.53 neighbor 0.51 bubbe 0.49 ends 5.3!climbs 2.0!climbs -2.9 -1.6 -3.8 -3.2 
+platzh_5   12.3s ok0.98 222Hz hnr13.7 melody7.4 3.1 syl/s near marisol 0.64 malka 0.64 mirel 0.53 neighbor 0.51 ends -3.3 -2.6 -4.6 -1.0 -6.5 -1.8 
+
+clerka_2   11.4s ok0.96 182Hz hnr11.8 melody14.0 3.4 syl/s near bunim 0.6 accordion 0.51 winston 0.45 bathrobe 0.42 ends -1.7 3.5 -9.2 7.5!climbs 3.0 -1.0 -5.6 | This is Permit. Did anybody order lunch?  No, nobody told me. I'm by myself up here.  Is there any lunch left? Anything. I'm not picky.
+clerka_4   10.6s ok1.00 148Hz hnr10.1 melody13.1 3.7 syl/s near zaidy 0.57 gus 0.52 guy2 0.49 accordion 0.46 ends -5.3 -4.1!falls 5.9!climbs -0.5 2.5 None 0.8!hangs 
+clerka_6   11.3s ok1.00 166Hz hnr13.8 melody10.9 3.4 syl/s near radio 0.57 leibish 0.56 bathrobe 0.53 six 0.45 ends -12.4 4.5 -1.9 -1.6 6.3 -8.0 -8.8 
+clerkb_1   12.7s ok1.00 320Hz hnr14.8 melody8.7 3.1 syl/s near dina 0.72 lulu 0.68 malka 0.62 neighbor 0.58 ends -1.7 4.6 5.3!climbs 5.9!climbs 7.3 -4.8 6.0!climbs 
+clerkb_3   12.1s ok0.98 237Hz hnr16.6 melody11.0 3.2 syl/s near mirel 0.68 aunt 0.66 adler 0.63 neighbor 0.59 ends -5.0 -0.3 -2.2 -1.2 -11.7!falls -7.4 -2.3 
+clerkb_5   10.8s ok0.94 372Hz hnr15.6 melody9.8 3.6 syl/s near dina 0.77 malka 0.63 lulu 0.6 driveway 0.53 ends -1.5 0.8 -9.7 -4.9 8.9 -9.2 -3.2 | Mrs. Permits, did anybody order lunch?  No, nobody told me. I'm by myself up here.  Is there any lunch left? Anything. I'm not picky.
+grana_2     9.5s ok0.98 354Hz hnr14.2 melody9.7 4.9 syl/s near lulu 0.64 bride 0.61 malka 0.56 neighbor 0.49 ends 4.8!climbs 0.1 -6.1 -2.2 -15.9 2.0!climbs 6.0!climbs 
+grana_4     9.4s ok0.98 325Hz hnr18.4 melody10.3 4.9 syl/s near connie 0.48 cook 0.43 aunt 0.4 peg 0.37 ends -0.6 -1.0 -4.1 0.4!hangs 1.1!hangs 0.5!hangs -0.3 
+grana_6    10.4s ok0.98 272Hz hnr14.8 melody14.4 4.4 syl/s near aunt 0.68 mirel 0.53 bride 0.49 marisol 0.44 ends -6.7 -2.3 -4.5 -7.3 2.6!climbs -13.6 -14.5 
+granb_1    14.1s ok0.98 319Hz hnr14.8 melody11.0 3.3 syl/s near malka 0.8 neighbor 0.66 lulu 0.62 driveway 0.61 ends -7.2 -4.4 -0.9 -0.4 -1.7 -4.9 -3.0 
+granb_3    13.9s ok0.98 337Hz hnr15.3 melody12.3 3.3 syl/s near malka 0.72 lulu 0.67 bride 0.66 driveway 0.6 ends -12.8 -5.1 -0.4 1.4!hangs -2.6 -8.3 -7.5 
+granb_5    11.9s ok0.98 307Hz hnr16.4 melody8.6 3.9 syl/s near lulu 0.71 malka 0.64 sheets 0.58 neighbor 0.54 ends -6.8 -3.8 -2.9 -5.3 -4.2 -6.3 -6.9 
+clerka_1   12.8s ok1.00 193Hz hnr15.2 melody11.1 3.1 syl/s near accordion 0.52 bathrobe 0.5 mendel 0.46 guy2 0.45 ends -10.5 3.6 2.2!climbs -3.7 3.3 -2.0 -3.4 
+clerka_3   14.7s ok0.94 188Hz hnr16.0 melody15.2 2.7 syl/s near guy2 0.43 mendel 0.4 booth 0.4 bathrobe 0.39 ends 6.7!climbs -6.7!falls -9.1 -6.3 1.9 -8.0 0.3 | Ugh, this is permanent. Did anybody order lunch?  No, nobody told me. I'm by myself up here.  Is there any lunch left?  Anything. I'm not picky.
+clerka_5   11.1s ok1.00 200Hz hnr14.6 melody14.1 3.5 syl/s near bunim 0.56 bathrobe 0.53 adler 0.42 guy2 0.41 ends -0.0 5.0 -1.1 -8.1 3.8 -5.5 5.0!climbs 
+clerkb_2   13.0s ok1.00 314Hz hnr15.5 melody11.4 3.0 syl/s near lulu 0.76 malka 0.74 dina 0.69 neighbor 0.61 ends -1.9 5.3 -11.8 -4.2 8.4 -3.7 -1.9 
+clerkb_4   13.3s ok0.96 277Hz hnr17.8 melody8.0 2.9 syl/s near mirel 0.69 neighbor 0.64 malka 0.63 adler 0.57 ends -3.2 2.8 -0.5 -2.7 3.2 0.1 -9.5 | Ugh, this is permits. Did anybody order lunch?  Ugh, no, nobody told me. I'm by myself up here.  Is there any lunch left? Anything? I'm not picky.
+clerkb_6   12.6s ok1.00 300Hz hnr17.5 melody9.6 3.1 syl/s near malka 0.79 lulu 0.73 neighbor 0.66 dina 0.65 ends 1.1!hangs 6.2 -2.4 -0.8 0.4 -4.8 -5.5 
+grana_1    13.6s ok0.98 315Hz hnr15.1 melody10.2 3.4 syl/s near bride 0.63 driveway 0.61 cook 0.56 dina 0.48 ends 1.7!climbs -9.5 -12.5 -3.2 0.6!hangs -0.2 -2.0 
+grana_3    12.0s ok0.98 382Hz hnr17.3 melody8.8 3.8 syl/s near dina 0.7 lulu 0.63 bride 0.58 neighbor 0.56 ends 8.2!climbs 5.2!climbs 0.1 -1.3 2.0!climbs -7.7 -4.5 
+grana_5    11.2s ok0.98 236Hz hnr14.7 melody16.0 4.1 syl/s near mirel 0.54 marisol 0.52 bubbe 0.52 platz 0.48 ends 2.2!climbs -4.6 10.0!climbs 0.7 2.3!climbs -11.9 -11.1 
+granb_2    12.4s ok0.98 318Hz hnr13.2 melody11.6 3.7 syl/s near driveway 0.69 fraidy 0.67 bride 0.59 cook 0.54 ends -4.2 0.7!hangs -1.9 5.5!climbs 2.6!climbs -6.6 -9.5 
+granb_4    13.8s ok0.96 291Hz hnr17.7 melody11.4 3.3 syl/s near cook 0.55 peg 0.54 sheets 0.53 adler 0.53 ends -7.0 -11.6 -7.5 -6.5 -0.3 -9.2 -7.1 | I made lasagna for 40. It was Thursday, they're coming.  Ha! Darling, you should see my kitchen. I can't close the door.  Come and eat! Bring somebody! Bring everybody!
+granb_6    14.0s ok1.00 369Hz hnr15.6 melody8.8 3.3 syl/s near bride 0.64 malka 0.61 cook 0.59 driveway 0.58 ends -4.5 -3.6 6.2!climbs -0.2 4.7!climbs -4.3 -6.6 
+
+[exited with code 0]

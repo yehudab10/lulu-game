@@ -1,0 +1,13 @@
+# a casting without the big listening model: words, nearest others among everybody in both seasons, pitch, hoarseness, melody, pauses. python cast10.py <folder> name,name [phone]   (phone: likeness with the telephone's sound on; files already in takes/home-cast can be given as folder "home")
+import sys,glob,os,json,re,numpy as np,soundfile as sf,librosa,parselmouth as P; from parselmouth.praat import call; G,N=sys.argv[1],sys.argv[2].split(','); ph='phone' in sys.argv[3:]; M='/home/user/w/voices/3d/docs/story/sound/make'; sys.path.insert(0,M); sys.argv=['x']
+from importlib import import_module; C=import_module('five-cast'); V=import_module('five-voice'); E5=import_module('five-end'); E=import_module('fun-say').ear(); from faster_whisper import WhisperModel; W=WhisperModel(glob.glob('hf/hub/models--Systran--faster-whisper-small.en/snapshots/*')[0],compute_type='int8',cpu_threads=2)
+u=lambda e:e/np.linalg.norm(e); T=lambda x:V.treat(x.astype(float),'phone') if ph else x; RF=[*dict.fromkeys(t for w,t in V.WHO.items() if w not in('tape',))]; nm={}; [nm.setdefault(t,w) for w,t in V.WHO.items()]; R={}
+for t in RF: x,sr=sf.read(f'{M}/takes-five/say/{t}.flac'); R[nm[t]]=u(E(T(x),sr))
+B={}; F=sorted(glob.glob(M+'/takes/home-cast/*.flac') if G=='home' else glob.glob(G+'/cast-*/*.wav'))
+for f in F:
+    n=os.path.basename(f).rsplit('.',1)[0]; w=n.rsplit('_',1)[0]
+    if w not in N and w[:-1] not in N and n not in N: continue
+    x,sr=sf.read(f); B[n]=e=u(E(T(x),sr)); q=sorted(((round(float(e@v),2),k) for k,v in R.items() if k!=w[:-1]),reverse=True)[:4]; txt=C.text(w).replace(' ... ',' '); h=' '.join(s.text for s in W.transcribe(np.pad(librosa.resample(x.astype('f'),orig_sr=sr,target_sr=16000),4000),language='en',condition_on_previous_text=False)[0]).strip(); k=lambda s:re.sub(r'[^a-z ]','',s.lower()).split(); import difflib; ok=difflib.SequenceMatcher(None,k(txt),k(h)).ratio()
+    s=P.Sound(x,sr); g=s.to_pitch_ac(time_step=.01,pitch_floor=70,pitch_ceiling=500).selected_array['frequency']; v=g[g>0]; st=12*np.log2(v/np.median(v)); hn=call(call(s,'To Harmonicity (cc)',.01,75,.1,1.),'Get mean',0,0); on=abs(x)>abs(x).max()*.02; ix=np.where(on)[0]; sp=(ix[-1]-ix[0])/sr
+    en=[(round(a[0],1) if a else None,b) for _,a,b in E5.sentences(x.astype(float),sr,txt,False)]
+    print(n.ljust(10),'%4.1fs ok%.2f %3.0fHz hnr%4.1f melody%.1f %.1f syl/s'%(sp,ok,np.median(v),hn,np.percentile(st,90)-np.percentile(st,10),sum(max(1,len(re.findall('[aeiouy]+',q))) for q in k(txt))/sp),'near',' '.join(f'{b} {a}' for a,b in q),'ends',' '.join(f"{a}{'!'+b if b else ''}" for a,b in en),'' if ok>.97 else '| '+h,flush=True)

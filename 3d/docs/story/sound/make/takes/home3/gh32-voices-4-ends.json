@@ -1,0 +1,698 @@
+{
+"iammorris.1k5fgq2~1": {
+"ends": [
+[
+"There's a bird in my kitchen.",
+[
+-1.3,
+-3.4
+],
+""
+],
+[
+"He knows my name.",
+[
+-2.2,
+-2.6
+],
+""
+]
+],
+"ipa": "ð ɜː z ɐ b ɜː d ɪ n m aɪ k ɪ tʃ ə n h iː n oʊ z m aɪ n eɪ m",
+"names": []
+},
+"iammorris.1k5fgq2+1~1": {
+"ends": [
+[
+"There's a bird in my kitchen.",
+[
+2.5,
+5.8
+],
+"climbs"
+],
+[
+"He knows my name.",
+[
+2.4,
+2.1
+],
+"climbs"
+]
+],
+"ipa": "ð ɛ ɹ z ɐ b ɜː d ɪ n m aɪ k ɪ tʃ ə n h iː n oʊ z m aɪ n eɪ m",
+"names": []
+},
+"treeoncar.1196qzn~1": {
+"ends": [
+[
+"There's a tree on my car.",
+[
+-2.9,
+-4.0
+],
+""
+]
+],
+"ipa": "ð ɛ z ɐ t ɹ iː ɔ n m aɪ k ɑːɹ",
+"names": []
+},
+"thursdaythisway.d6nlqc~1": {
+"ends": [
+[
+"Thursday at four?",
+[
+-4.6,
+-5.0
+],
+"falls"
+],
+[
+"This way, please.",
+[
+-1.4,
+-1.3
+],
+""
+]
+],
+"ipa": "θ ɜː z d eɪ æ t f oːɹ ð ɪ s w eɪ p l iː z",
+"names": []
+},
+"toomuchlasagna.dx2os0+1~1": {
+"ends": [
+[
+"I made lasagna for forty.",
+[
+-5.0,
+-14.1
+],
+""
+],
+[
+"It was Thursday they're coming.",
+[
+-7.4,
+-10.3
+],
+""
+]
+],
+"ipa": "aɪ m eɪ d l ə z ɑː n j ɐ f ɚ f oːɹ ɾ i ɪ t w ʌ z θ ɜː z d eɪ ð ɜː k ʌ m ɪ ŋ",
+"names": []
+},
+"threefiftyeight.4bmt5a~1": {
+"ends": [
+[
+"It is three fifty-eight.",
+[
+-2.1,
+-2.4
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɪ z θ ɹ iː f ɪ f t i eɪ t",
+"names": []
+},
+"iammorris.1k5fgq2~2": {
+"ends": [
+[
+"There's a bird in my kitchen.",
+[
+0.7,
+1.4
+],
+"hangs"
+],
+[
+"He knows my name.",
+[
+3.1,
+2.0
+],
+"climbs"
+]
+],
+"ipa": "ð ɛ z ɐ b ɜː d ɪ n m aɪ k ɪ tʃ ə n h iː n oʊ z m aɪ n eɪ m",
+"names": []
+},
+"iammorris.1k5fgq2+1~2": {
+"ends": [
+[
+"There's a bird in my kitchen.",
+[
+-8.7,
+-6.7
+],
+""
+],
+[
+"He knows my name.",
+[
+-2.8,
+-2.9
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ z ɐ b ɜː d ɪ n m aɪ k ɪ tʃ ɪ n h iː n oʊ z m aɪ n eɪ m",
+"names": []
+},
+"treeoncar.1196qzn~2": {
+"ends": [
+[
+"There's a tree on my car.",
+[
+-7.9,
+-7.7
+],
+""
+]
+],
+"ipa": "ð ɛ z ɐ t ɹ iː ɔ n m aɪ k ɑːɹ",
+"names": []
+},
+"thursdaythisway.d6nlqc~2": {
+"ends": [
+[
+"Thursday at four?",
+[
+-5.5,
+-6.0
+],
+"falls"
+],
+[
+"This way, please.",
+[
+1.8,
+1.4
+],
+"climbs"
+]
+],
+"ipa": "θ ɜː z d eɪ æ t f oʊ ð ɪ s w eɪ p l iː z",
+"names": []
+},
+"toomuchlasagna.dx2os0+1~2": {
+"ends": [
+[
+"I made lasagna for forty.",
+[
+-13.5,
+-10.9
+],
+""
+],
+[
+"It was Thursday they're coming.",
+[
+-11.2,
+-8.8
+],
+""
+]
+],
+"ipa": "aɪ m eɪ d l ɪ z ɑː n j ɐ f ɜː f oːɹ ɾ i ɪ t w ʌ z θ ɜː z d eɪ ð ɛ k ʌ m ɪ ŋ",
+"names": []
+},
+"threefiftyeight.4bmt5a~2": {
+"ends": [
+[
+"It is three fifty-eight.",
+[
+-1.9,
+-2.9
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɪ z θ ɹ iː f ɪ f t i eɪ t",
+"names": []
+},
+"iammorris.1k5fgq2~3": {
+"ends": [
+[
+"There's a bird in my kitchen.",
+[
+-7.1,
+-4.9
+],
+""
+],
+[
+"He knows my name.",
+[
+-3.5,
+-3.2
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ z ɐ b ɜː d ɪ n m aɪ k ɪ tʃ ɪ n h iː n oʊ z m aɪ n eɪ m",
+"names": []
+},
+"iammorris.1k5fgq2+1~3": {
+"ends": [
+[
+"There's a bird in my kitchen.",
+[
+-4.5,
+-4.1
+],
+""
+],
+[
+"He knows my name.",
+[
+-1.9,
+-2.0
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ z ɐ b ɜː d ɪ n m aɪ k ɪ tʃ ɪ n h iː n oʊ z m aɪ n eɪ m",
+"names": []
+},
+"treeoncar.1196qzn~3": {
+"ends": [
+[
+"There's a tree on my car.",
+[
+-5.3,
+-5.1
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ z ɐ t ɹ iː ɔ n m aɪ k ɑːɹ",
+"names": []
+},
+"thursdaythisway.d6nlqc~3": {
+"ends": [
+[
+"Thursday at four?",
+[
+0.6,
+0.2
+],
+""
+],
+[
+"This way, please.",
+[
+-2.3,
+-1.5
+],
+""
+]
+],
+"ipa": "θ ɜː z d eɪ æ t f ɔːɹ ð ɪ s w eɪ p l iː z",
+"names": []
+},
+"toomuchlasagna.dx2os0+1~3": {
+"ends": [
+[
+"I made lasagna for forty.",
+[
+3.5,
+-0.9
+],
+"climbs"
+],
+[
+"It was Thursday they're coming.",
+[
+-6.8,
+-12.7
+],
+""
+]
+],
+"ipa": "aɪ m eɪ d l ɪ z ɑː n j ɐ f ɚ f oːɹ ɾ i ɪ t w ʌ z t ɜː z d eɪ ð ɛɹ k ʌ m ɪ ŋ",
+"names": []
+},
+"threefiftyeight.4bmt5a~3": {
+"ends": [
+[
+"It is three fifty-eight.",
+[
+-1.3,
+-1.8
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɪ z θ ɹ iː f ɪ f t i eɪ t",
+"names": []
+},
+"iammorris.1k5fgq2~4": {
+"ends": [
+[
+"There's a bird in my kitchen.",
+[
+0.6,
+0.4
+],
+"hangs"
+],
+[
+"He knows my name.",
+[
+-1.7,
+-1.7
+],
+""
+]
+],
+"ipa": "ð ɛ z ɐ b ɜː d ɪ n m aɪ k ɪ tʃ ə n h iː n oʊ z m aɪ n eɪ m",
+"names": []
+},
+"iammorris.1k5fgq2+1~4": {
+"ends": [
+[
+"There's a bird in my kitchen.",
+[
+-4.7,
+-4.8
+],
+""
+],
+[
+"He knows my name.",
+[
+-3.4,
+-3.5
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ z ɐ b ɜː d ɪ n m aɪ k ɪ tʃ ə n h iː n oʊ z m aɪ n eɪ m",
+"names": []
+},
+"treeoncar.1196qzn~4": {
+"ends": [
+[
+"There's a tree on my car.",
+[
+-4.2,
+-1.1
+],
+""
+]
+],
+"ipa": "ð ɛ z ɐ t ɹ iː ɔ n m aɪ k ɑːɹ",
+"names": []
+},
+"thursdaythisway.d6nlqc~4": {
+"ends": [
+[
+"Thursday at four?",
+[
+2.5,
+2.2
+],
+""
+],
+[
+"This way, please.",
+[
+-2.7,
+-2.2
+],
+""
+]
+],
+"ipa": "θ ɜː z d eɪ æ t f oːɹ ð ɪ s w eɪ p l iː z",
+"names": []
+},
+"toomuchlasagna.dx2os0+1~4": {
+"ends": [
+[
+"I made lasagna for forty.",
+[
+-12.6,
+-13.0
+],
+""
+],
+[
+"It was Thursday they're coming.",
+[
+-3.5,
+-4.7
+],
+""
+]
+],
+"ipa": "aɪ m eɪ d l ɪ z ɑː n ɐ f ɚ f oːɹ ɾ i ɪ t w ʌ z θ ɜː z d eɪ ð ɜː k ʌ m ɪ ŋ",
+"names": []
+},
+"threefiftyeight.4bmt5a~4": {
+"ends": [
+[
+"It is three fifty-eight.",
+[
+-2.3,
+-1.7
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɪ z θ ɹ iː f ɪ f t i eɪ t",
+"names": []
+},
+"iammorris.1k5fgq2~5": {
+"ends": [
+[
+"There's a bird in my kitchen.",
+[
+-2.9,
+-4.3
+],
+""
+],
+[
+"He knows my name.",
+[
+-2.5,
+-3.8
+],
+""
+]
+],
+"ipa": "ð ɛ z ɐ b ɜː d ɪ n m aɪ k ɪ tʃ ɪ n h iː n oʊ z m aɪ n eɪ m",
+"names": []
+},
+"iammorris.1k5fgq2+1~5": {
+"ends": [
+[
+"There's a bird in my kitchen.",
+[
+-3.1,
+-2.9
+],
+""
+],
+[
+"He knows my name.",
+[
+-1.4,
+-1.7
+],
+""
+]
+],
+"ipa": "ð ɛ z ɐ b ɜː d ɪ n m aɪ k ɪ tʃ ɪ n h iː n oʊ z m aɪ n eɪ m",
+"names": []
+},
+"treeoncar.1196qzn~5": {
+"ends": [
+[
+"There's a tree on my car.",
+[
+-4.8,
+-0.6
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ z ɐ t ɹ iː ɔ n m aɪ k ɑːɹ",
+"names": []
+},
+"thursdaythisway.d6nlqc~5": {
+"ends": [
+[
+"Thursday at four?",
+[
+-4.3,
+-4.3
+],
+"falls"
+],
+[
+"This way, please.",
+[
+-2.7,
+-2.6
+],
+""
+]
+],
+"ipa": "θ ɜː z d eɪ æ t f ɔːɹ ð ɪ s w eɪ p l iː z",
+"names": []
+},
+"toomuchlasagna.dx2os0+1~5": {
+"ends": [
+[
+"I made lasagna for forty.",
+[
+2.6,
+2.1
+],
+"climbs"
+],
+[
+"It was Thursday they're coming.",
+[
+-17.8,
+-12.9
+],
+""
+]
+],
+"ipa": "aɪ m eɪ d l ə z ɑː n j ɐ f ɚ f oːɹ ɾ i ɪ t w ʌ z θ ɜː z d eɪ ð ɛɹ k ʌ m ɪ ŋ",
+"names": []
+},
+"threefiftyeight.4bmt5a~5": {
+"ends": [
+[
+"It is three fifty-eight.",
+[
+-1.2,
+-1.3
+],
+""
+]
+],
+"ipa": "h ɪ ɾ ɪ z θ ɹ iː f ɪ f t i eɪ t",
+"names": []
+},
+"iammorris.1k5fgq2~6": {
+"ends": [
+[
+"There's a bird in my kitchen.",
+[
+-3.9,
+-4.0
+],
+""
+],
+[
+"He knows my name.",
+[
+-2.1,
+-2.1
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ z ɐ b ɜː d ɪ n m aɪ k ɪ tʃ ə n h iː n oʊ z m aɪ n eɪ m",
+"names": []
+},
+"iammorris.1k5fgq2+1~6": {
+"ends": [
+[
+"There's a bird in my kitchen.",
+[
+-4.1,
+-3.2
+],
+""
+],
+[
+"He knows my name.",
+[
+-3.5,
+-3.3
+],
+""
+]
+],
+"ipa": "ð ɛ z ɐ b ɜː d ɪ n m aɪ k ɪ tʃ ə n h iː n oʊ z m aɪ n eɪ m",
+"names": []
+},
+"treeoncar.1196qzn~6": {
+"ends": [
+[
+"There's a tree on my car.",
+[
+-5.1,
+-2.4
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ z ɐ t ɹ iː ɔ n m aɪ k ɑːɹ",
+"names": []
+},
+"thursdaythisway.d6nlqc~6": {
+"ends": [
+[
+"Thursday at four?",
+[
+-10.5,
+-9.5
+],
+"falls"
+],
+[
+"This way, please.",
+[
+1.2,
+1.2
+],
+"hangs"
+]
+],
+"ipa": "θ ɜː z d eɪ æ t f oʊ ð ɪ s w eɪ p l i z",
+"names": []
+},
+"toomuchlasagna.dx2os0+1~6": {
+"ends": [
+[
+"I made lasagna for forty.",
+[
+-11.3,
+-5.7
+],
+""
+],
+[
+"It was Thursday they're coming.",
+[
+-4.7,
+-5.8
+],
+""
+]
+],
+"ipa": "aɪ m eɪ d l ə z ɑː n j ɐ f ɜː f oːɹ ɾ i ɪ t w ʌ z θ ɜː z d eɪ ð ɛɹ k ʌ m ɪ ŋ",
+"names": []
+},
+"threefiftyeight.4bmt5a~6": {
+"ends": [
+[
+"It is three fifty-eight.",
+[
+-0.9,
+-1.0
+],
+""
+]
+],
+"ipa": "ɪ ɾ ɪ z θ ɹ iː f ɪ f t i eɪ t",
+"names": []
+}
+}

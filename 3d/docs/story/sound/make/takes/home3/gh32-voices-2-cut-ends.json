@@ -1,0 +1,815 @@
+{
+"whatdoyouthink.spuus2+1~1": {
+"ends": [
+[
+"Everybody's dying to know.",
+[
+-13.9,
+-12.9
+],
+""
+],
+[
+"What do you think of it?",
+[
+-3.0,
+-3.0
+],
+""
+]
+],
+"ipa": "ɛ v ɹ i b ʌ ɾ i z d aɪ ɪ ŋ t ə n oʊ w ʌ ɾ ɪ j uː θ ɪ ŋ k ʌ v ɪ t",
+"names": []
+},
+"permitshungry.1iwtajh+1~1": {
+"ends": [
+[
+"This is Permits.",
+[
+-6.5,
+-5.8
+],
+""
+],
+[
+"Did anybody order lunch?",
+[
+4.5,
+3.8
+],
+""
+]
+],
+"ipa": "ð ɪ s ɪ z p ɜː m ɪ t s d ɪ d ɛ n i b ʌ d i ɔːɹ d ɚ l ʌ n tʃ",
+"names": []
+},
+"whenisshe.tjhcuo+2~1": {
+"ends": [
+[
+"When does she have time?",
+[
+-11.5,
+-8.6
+],
+""
+]
+],
+"ipa": "w ɛ n d ə ʃ iː h a v t aɪ m",
+"names": []
+},
+"itgoesup.1jnkmwj+2~1": {
+"ends": [
+[
+"It goes up.",
+[
+1.3,
+1.3
+],
+"hangs"
+]
+],
+"ipa": "ɪ t ɡ oʊ z ʌ p",
+"names": []
+},
+"justthecorner.1rma244+1~1": {
+"ends": [
+[
+"That's just the corner.",
+[
+-6.7,
+-5.0
+],
+""
+],
+[
+"The rest is upstairs.",
+[
+-1.2,
+-8.6
+],
+""
+]
+],
+"ipa": "ð æ t s dʒ ʌ s t ð ə k ɔːɹ n ɚ ð ə ɹ ɛ s t ɪ z ʌ p s t eɪ z",
+"names": []
+},
+"onlytuesday.eosfwr+1~1": {
+"ends": [
+[
+"It's only Tuesday.",
+[
+-5.8,
+-6.0
+],
+""
+]
+],
+"ipa": "ɪ t s oʊ n l i t uː z d eɪ",
+"names": []
+},
+"yourturn3.1tzrw4y+1~1": {
+"ends": [
+[
+"It's your turn.",
+[
+-2.6,
+-2.8
+],
+""
+]
+],
+"ipa": "ɪ s j ɔːɹ t ɜː n",
+"names": []
+},
+"itsallforyou.ztezsw+2~1": {
+"ends": [
+[
+"It's all for YOU!",
+[
+-13.8,
+-11.5
+],
+""
+]
+],
+"ipa": "ɪ t s ɔː l f ɚ j uː",
+"names": []
+},
+"whatdoyouthink.spuus2+1~2": {
+"ends": [
+[
+"Everybody's dying to know.",
+[
+-11.3,
+-11.0
+],
+""
+],
+[
+"What do you think of it?",
+[
+-15.7,
+-14.4
+],
+""
+]
+],
+"ipa": "ɛ v ɹ i b ʌ d i z d aɪ ɪ ŋ t ə n oʊ w ʌ ɾ j uː θ ɪ ŋ k ʌ v ɪ t",
+"names": []
+},
+"permitshungry.1iwtajh+1~2": {
+"ends": [
+[
+"This is Permits.",
+[
+-8.8,
+-7.7
+],
+""
+],
+[
+"Did anybody order lunch?",
+[
+8.9,
+5.9
+],
+""
+]
+],
+"ipa": "ð ɪ s ɪ z p ɜː m ɪ t s d ɪ d ɛ n i b ʌ d i oːɹ d ɚ l ʌ n tʃ",
+"names": []
+},
+"whenisshe.tjhcuo+2~2": {
+"ends": [
+[
+"When does she have time?",
+[
+-5.4,
+-5.4
+],
+""
+]
+],
+"ipa": "w ɛ n d ə ʃ iː h æ v t aɪ m",
+"names": []
+},
+"itgoesup.1jnkmwj+2~2": {
+"ends": [
+[
+"It goes up.",
+[
+1.7,
+0.6
+],
+"climbs"
+]
+],
+"ipa": "h iː ɡ oʊ z ʌ p",
+"names": []
+},
+"justthecorner.1rma244+1~2": {
+"ends": [
+[
+"That's just the corner.",
+[
+-5.9,
+-4.2
+],
+""
+],
+[
+"The rest is upstairs.",
+[
+-6.9,
+-6.7
+],
+""
+]
+],
+"ipa": "ð æ t s dʒ ʌ s t ð ə k oʊ n ɚ ð ə ɹ ɛ s t ɪ z ʌ p s t eɪ z",
+"names": []
+},
+"onlytuesday.eosfwr+1~2": {
+"ends": [
+[
+"It's only Tuesday.",
+[
+-3.1,
+-3.3
+],
+""
+]
+],
+"ipa": "ɪ s oʊ n l i t uː z d eɪ",
+"names": []
+},
+"yourturn3.1tzrw4y+1~2": {
+"ends": [
+[
+"It's your turn.",
+[
+-3.0,
+-3.6
+],
+""
+]
+],
+"ipa": "ɪ t s j ɔːɹ t ɜː n",
+"names": []
+},
+"itsallforyou.ztezsw+2~2": {
+"ends": [
+[
+"It's all for YOU!",
+[
+-9.6,
+-9.2
+],
+""
+]
+],
+"ipa": "ɪ t s ɑː l f ɚ j uː",
+"names": []
+},
+"whatdoyouthink.spuus2+1~3": {
+"ends": [
+[
+"Everybody's dying to know.",
+[
+-0.2,
+0.2
+],
+""
+],
+[
+"What do you think of it?",
+[
+-14.3,
+-11.6
+],
+""
+]
+],
+"ipa": "ɛ v ɹ i b ʌ ɾ i z d aɪ ɪ ŋ t ə n oʊ w ʌ ɾ uː θ ɪ ŋ k ʌ v ɪ t",
+"names": []
+},
+"permitshungry.1iwtajh+1~3": {
+"ends": [
+[
+"This is Permits.",
+[
+-7.4,
+-6.4
+],
+""
+],
+[
+"Did anybody order lunch?",
+[
+5.0,
+3.5
+],
+""
+]
+],
+"ipa": "ð ɪ s ɪ z p ɜː m ɪ t ts d ɪ d ɛ n i b ʌ d i ɔːɹ d ɚ l ʌ n tʃ",
+"names": []
+},
+"whenisshe.tjhcuo+2~3": {
+"ends": [
+[
+"When does she have time?",
+[
+-8.8,
+-8.6
+],
+""
+]
+],
+"ipa": "w ɛ n d ə ʃ iː h æ v t aɪ m",
+"names": []
+},
+"itgoesup.1jnkmwj+2~3": {
+"ends": [
+[
+"It goes up.",
+[
+2.4,
+2.2
+],
+"climbs"
+]
+],
+"ipa": "ɪ t ɡ oʊ z ʌ p",
+"names": []
+},
+"justthecorner.1rma244+1~3": {
+"ends": [
+[
+"That's just the corner.",
+[
+-4.4,
+-2.9
+],
+""
+],
+[
+"The rest is upstairs.",
+[
+-5.6,
+-4.6
+],
+""
+]
+],
+"ipa": "ð æ t s dʒ ʌ s t ð ə k ɔːɹ n ɚ ð ə ɹ ɛ s t ɪ z ʌ p s t eɪ z",
+"names": []
+},
+"onlytuesday.eosfwr+1~3": {
+"ends": [
+[
+"It's only Tuesday.",
+[
+-4.8,
+-6.0
+],
+""
+]
+],
+"ipa": "ɪ t s oʊ n l i t uː z d eɪ",
+"names": []
+},
+"yourturn3.1tzrw4y+1~3": {
+"ends": [
+[
+"It's your turn.",
+[
+-1.9,
+-1.7
+],
+""
+]
+],
+"ipa": "ɪ s j ɔːɹ t ɜː n",
+"names": []
+},
+"itsallforyou.ztezsw+2~3": {
+"ends": [
+[
+"It's all for YOU!",
+[
+-9.0,
+-7.2
+],
+""
+]
+],
+"ipa": "ɪ s ɔː l f ɜː j uː",
+"names": []
+},
+"whatdoyouthink.spuus2+1~4": {
+"ends": [
+[
+"Everybody's dying to know.",
+[
+-2.4,
+-5.0
+],
+""
+],
+[
+"What do you think of it?",
+[
+-5.8,
+-4.9
+],
+""
+]
+],
+"ipa": "ɛ v ɹ i b ʌ d i z d aɪ ɪ ŋ t ə n oʊ w ʌ ɾ j uː θ ɪ ŋ k ʌ v ɪ t",
+"names": []
+},
+"permitshungry.1iwtajh+1~4": {
+"ends": [
+[
+"This is Permits.",
+null,
+""
+],
+[
+"Did anybody order lunch?",
+[
+4.8,
+3.6
+],
+""
+]
+],
+"ipa": "ð ɪ s ɪ z p ɜː m ɪ t s d ɪ d ɛ n i b ʌ d i oːɹ d ɚ l ʌ n tʃ",
+"names": []
+},
+"whenisshe.tjhcuo+2~4": {
+"ends": [
+[
+"When does she have time?",
+[
+-9.9,
+-9.8
+],
+""
+]
+],
+"ipa": "w ɛ n d ʌ z ʃ iː h a v t aɪ m",
+"names": []
+},
+"itgoesup.1jnkmwj+2~4": {
+"ends": [
+[
+"It goes up.",
+[
+3.4,
+2.9
+],
+"climbs"
+]
+],
+"ipa": "ɪ t ɡ oʊ z ʌ p",
+"names": []
+},
+"justthecorner.1rma244+1~4": {
+"ends": [
+[
+"That's just the corner.",
+[
+-6.7,
+-6.3
+],
+""
+],
+[
+"The rest is upstairs.",
+[
+-5.9,
+-5.7
+],
+""
+]
+],
+"ipa": "ð æ t s dʒ ʌ s t ð ə k ɔːɹ n ɚ ð ə ɹ ɛ s t ɪ z ʌ p s t eɪ z",
+"names": []
+},
+"onlytuesday.eosfwr+1~4": {
+"ends": [
+[
+"It's only Tuesday.",
+[
+-7.3,
+-8.2
+],
+""
+]
+],
+"ipa": "ɪ t s oʊ n l i t uː z d eɪ",
+"names": []
+},
+"yourturn3.1tzrw4y+1~4": {
+"ends": [
+[
+"It's your turn.",
+[
+-2.7,
+-4.6
+],
+""
+]
+],
+"ipa": "ɪ s j ɔːɹ t ɚ n",
+"names": []
+},
+"itsallforyou.ztezsw+2~4": {
+"ends": [
+[
+"It's all for YOU!",
+[
+-10.6,
+-9.3
+],
+""
+]
+],
+"ipa": "ɪ t s ɑː l f ɜː j uː",
+"names": []
+},
+"whatdoyouthink.spuus2+1~5": {
+"ends": [
+[
+"Everybody's dying to know.",
+[
+3.1,
+-5.5
+],
+""
+],
+[
+"What do you think of it?",
+[
+-10.6,
+-4.1
+],
+""
+]
+],
+"ipa": "v ɹ i b ʌ d i z d aɪ ɪ ŋ t ə n oʊ w ʌ ɾ iː θ ɪ ŋ k ʌ v ɪ t",
+"names": []
+},
+"permitshungry.1iwtajh+1~5": {
+"ends": [
+[
+"This is Permits.",
+[
+-6.5,
+-6.3
+],
+""
+],
+[
+"Did anybody order lunch?",
+[
+3.1,
+2.0
+],
+""
+]
+],
+"ipa": "ð ɪ s ɪ z p ɜː m ɪ t s d ɪ d ɛ n i b ʌ d i oːɹ d ɚ l ʌ n tʃ",
+"names": []
+},
+"whenisshe.tjhcuo+2~5": {
+"ends": [
+[
+"When does she have time?",
+[
+-2.9,
+-5.5
+],
+""
+]
+],
+"ipa": "w ɛ n d ɐ ʃ iː h æ v t aɪ m",
+"names": []
+},
+"itgoesup.1jnkmwj+2~5": {
+"ends": [
+[
+"It goes up.",
+[
+4.3,
+4.2
+],
+"climbs"
+]
+],
+"ipa": "ɪ t ɡ oʊ z ʌ p",
+"names": []
+},
+"justthecorner.1rma244+1~5": {
+"ends": [
+[
+"That's just the corner.",
+[
+-9.8,
+-7.9
+],
+""
+],
+[
+"The rest is upstairs.",
+[
+-10.3,
+-8.1
+],
+""
+]
+],
+"ipa": "ð æ t s dʒ ʌ s t ð ə k ɔːɹ n ɚ ð ə ɹ ɛ s t ɪ z ʌ p s t eɪ z",
+"names": []
+},
+"onlytuesday.eosfwr+1~5": {
+"ends": [
+[
+"It's only Tuesday.",
+[
+-5.1,
+-6.4
+],
+""
+]
+],
+"ipa": "ɪ t s oʊ n l i t uː z d eɪ",
+"names": []
+},
+"yourturn3.1tzrw4y+1~5": {
+"ends": [
+[
+"It's your turn.",
+[
+-3.2,
+-5.0
+],
+""
+]
+],
+"ipa": "ɪ t s j ɔːɹ t ɜː n",
+"names": []
+},
+"itsallforyou.ztezsw+2~5": {
+"ends": [
+[
+"It's all for YOU!",
+[
+-6.6,
+-4.9
+],
+""
+]
+],
+"ipa": "ɪ t s ɑː l f ɚ j uː",
+"names": []
+},
+"whatdoyouthink.spuus2+1~6": {
+"ends": [
+[
+"Everybody's dying to know.",
+[
+-2.9,
+-3.4
+],
+""
+],
+[
+"What do you think of it?",
+[
+-9.9,
+-7.6
+],
+""
+]
+],
+"ipa": "v ɹ i b ʌ ɾ i z d aɪ ɪ ŋ t ə n oʊ w ʌ ɾ i j uː θ ɪ ŋ k ʌ v ɪ t",
+"names": []
+},
+"permitshungry.1iwtajh+1~6": {
+"ends": [
+[
+"This is Permits.",
+[
+-8.8,
+-8.3
+],
+""
+],
+[
+"Did anybody order lunch?",
+[
+3.8,
+2.8
+],
+""
+]
+],
+"ipa": "ð ɪ s ɪ z p ɜː m ɪ t s d ɪ d ɛ n i b ʌ d i ɔːɹ d ɚ l ʌ n tʃ",
+"names": []
+},
+"whenisshe.tjhcuo+2~6": {
+"ends": [
+[
+"When does she have time?",
+[
+-7.7,
+-7.7
+],
+""
+]
+],
+"ipa": "w ɛ n d ɐ ʃ iː h a v t aɪ m",
+"names": []
+},
+"itgoesup.1jnkmwj+2~6": {
+"ends": [
+[
+"It goes up.",
+[
+1.7,
+1.6
+],
+"climbs"
+]
+],
+"ipa": "ɪ t ɡ oʊ z ʌ p",
+"names": []
+},
+"justthecorner.1rma244+1~6": {
+"ends": [
+[
+"That's just the corner.",
+[
+-5.8,
+-2.8
+],
+""
+],
+[
+"The rest is upstairs.",
+[
+-1.2,
+-6.4
+],
+""
+]
+],
+"ipa": "ð æ t s dʒ ʌ s t ð ə k ɔːɹ n ɚ ð ə ɹ ɛ s t ɪ z ʌ p s t eɪ z",
+"names": []
+},
+"onlytuesday.eosfwr+1~6": {
+"ends": [
+[
+"It's only Tuesday.",
+[
+-2.3,
+-2.9
+],
+""
+]
+],
+"ipa": "ɪ t s oʊ n l i t uː z d eɪ",
+"names": []
+},
+"yourturn3.1tzrw4y+1~6": {
+"ends": [
+[
+"It's your turn.",
+[
+-2.6,
+-2.6
+],
+""
+]
+],
+"ipa": "ɪ t s j ɔːɹ t ɜː n",
+"names": []
+},
+"itsallforyou.ztezsw+2~6": {
+"ends": [
+[
+"It's all for YOU!",
+[
+-15.0,
+-12.9
+],
+""
+]
+],
+"ipa": "t s ɑː l f ɚ j uː",
+"names": []
+}
+}

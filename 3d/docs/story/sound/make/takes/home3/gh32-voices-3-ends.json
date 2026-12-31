@@ -1,0 +1,1490 @@
+{
+"itstopped.4m8b2t~1": {
+"ends": [
+[
+"It stopped.",
+null,
+""
+],
+[
+"It never stopped.",
+[
+0.0,
+-0.1
+],
+""
+]
+],
+"ipa": "ɪ t s t ɑː p t h æ n d n ɛ v ɚ s t ɑː p t",
+"names": []
+},
+"itstopped.4m8b2t+1~1": {
+"ends": [
+[
+"It stopped.",
+null,
+""
+],
+[
+"It never stopped.",
+[
+-1.4,
+-0.5
+],
+""
+]
+],
+"ipa": "ɪ t s t ɑː p t ɪ t n ɛ v ɚ s t ɑː p t",
+"names": []
+},
+"thursdayfour.1gfrrd0~1": {
+"ends": [
+[
+"Thursday at four.",
+[
+-2.5,
+-1.3
+],
+""
+],
+[
+"Four minutes.",
+[
+-1.1,
+-0.8
+],
+""
+],
+[
+"Standing up.",
+[
+-0.6,
+-0.5
+],
+""
+]
+],
+"ipa": "θ ɜː z d eɪ æ t f oːɹ f ɔːɹ m ɪ n ɪ t s s t æ n d ɪ ŋ ʌ p",
+"names": []
+},
+"shehasthursday.1oh0z6g~1": {
+"ends": [
+[
+"She's got THURSDAY AT FOUR.",
+[
+-4.7,
+-1.7
+],
+""
+]
+],
+"ipa": "ʃ iː z ɡ ɑː t θ ɜː z d eɪ æ t f ɔːɹ",
+"names": []
+},
+"lostparrot.1lnmem4~1": {
+"ends": [
+[
+"I lost a parrot.",
+[
+-3.2,
+-2.3
+],
+""
+],
+[
+"He says Morris.",
+[
+0.6,
+0.3
+],
+"hangs"
+]
+],
+"ipa": "aɪ l ɑː s t ɐ p æ ɹ ə t h iː s ɛ z m ɔːɹ ɹ ɪ s",
+"names": []
+},
+"lostparrot.1lnmem4+1~1": {
+"ends": [
+[
+"I lost a parrot.",
+[
+2.3,
+4.4
+],
+"climbs"
+],
+[
+"He says Morris.",
+[
+-4.6,
+-1.5
+],
+""
+]
+],
+"ipa": "aɪ l ɑː s t ɐ p ɛ ɹ ə t h iː s ɛ z m ɔː ɹ ɪ s",
+"names": []
+},
+"gusislosing.1lsdi1p~1": {
+"ends": [
+[
+"There you are, love.",
+[
+-1.6,
+-3.1
+],
+""
+],
+[
+"Gus is losing.",
+[
+-3.5,
+-5.8
+],
+""
+]
+],
+"ipa": "ð ɛ j uː ɑːɹ l ʌ v ɡ ʌ s ɪ z l uː z ɪ ŋ",
+"names": []
+},
+"gusislosing.1lsdi1p+1~1": {
+"ends": [
+[
+"There you are, love.",
+[
+-1.1,
+-2.3
+],
+""
+],
+[
+"Gus is losing.",
+[
+-2.8,
+-4.6
+],
+""
+]
+],
+"ipa": "oʊ ð ɛ ɹ j uː ɑːɹ l ʌ v ɡ ʌ s ɪ z l uː z ɪ ŋ",
+"names": []
+},
+"itgoesuptoo.1jnkmwj~1": {
+"ends": [
+[
+"It goes up.",
+[
+6.2,
+6.0
+],
+"climbs"
+]
+],
+"ipa": "ɪ t ɡ oʊ z ʌ p",
+"names": []
+},
+"itgoesuptoo.1jnkmwj+2~1": {
+"ends": [
+[
+"It goes up.",
+[
+-1.9,
+-0.5
+],
+""
+]
+],
+"ipa": "ɪ t ɡ oʊ z ʌ p",
+"names": []
+},
+"toomuchlasagna.dx2os0~1": {
+"ends": [
+[
+"I made lasagna for forty.",
+[
+1.5,
+1.5
+],
+"hangs"
+],
+[
+"It was Thursday they're coming.",
+[
+-17.1,
+-14.1
+],
+""
+]
+],
+"ipa": "aɪ m eɪ d l ə z ɑː n j ɐ f ɚ f oːɹ ɾ i ɪ t w ʌ z θ ɜː z d eɪ ð ɜː k ʌ m ɪ ŋ",
+"names": []
+},
+"movesomething.1iv7604~1": {
+"ends": [
+[
+"You move something!",
+[
+-3.2,
+-10.6
+],
+""
+]
+],
+"ipa": "j uː m uː v s ʌ m θ ɪ ŋ",
+"names": []
+},
+"movesomething.1iv7604+2~1": {
+"ends": [
+[
+"You move something!",
+[
+-2.8,
+-2.6
+],
+""
+]
+],
+"ipa": "j uː m uː v s ʌ m θ ɪ ŋ h a",
+"names": []
+},
+"itstopped.4m8b2t~2": {
+"ends": [
+[
+"It stopped.",
+null,
+""
+],
+[
+"It never stopped.",
+[
+-0.7,
+0.0
+],
+""
+]
+],
+"ipa": "h ɪ t s t ɑː p t h æ d n ɛ v ɚ s t ɑː p t",
+"names": []
+},
+"itstopped.4m8b2t+1~2": {
+"ends": [
+[
+"It stopped.",
+null,
+""
+],
+[
+"It never stopped.",
+[
+0.9,
+0.4
+],
+"hangs"
+]
+],
+"ipa": "ɪ t s t ɑː p t æ n d n ɛ v ɚ s t ɑː p t",
+"names": []
+},
+"thursdayfour.1gfrrd0~2": {
+"ends": [
+[
+"Thursday at four.",
+[
+-1.5,
+-0.6
+],
+""
+],
+[
+"Four minutes.",
+[
+-1.4,
+-1.4
+],
+""
+],
+[
+"Standing up.",
+[
+-0.6,
+-0.6
+],
+""
+]
+],
+"ipa": "θ ɜː z d eɪ æ t f ɔːɹ f oːɹ m ɪ n ɪ t s s t æ n d ɪ ŋ ʌ p",
+"names": []
+},
+"shehasthursday.1oh0z6g~2": {
+"ends": [
+[
+"She's got THURSDAY AT FOUR.",
+[
+-6.4,
+-5.9
+],
+""
+]
+],
+"ipa": "ʃ iː z ɡ ɑː t θ ɜː z d eɪ æ t f ɔːɹ",
+"names": []
+},
+"lostparrot.1lnmem4~2": {
+"ends": [
+[
+"I lost a parrot.",
+[
+-3.1,
+-3.1
+],
+""
+],
+[
+"He says Morris.",
+[
+1.4,
+1.6
+],
+"hangs"
+]
+],
+"ipa": "aɪ l ɑː s t ɐ p ɛ ɹ ə t h iː s ɛ z m ɔːɹ ɹ ɪ s",
+"names": []
+},
+"lostparrot.1lnmem4+1~2": {
+"ends": [
+[
+"I lost a parrot.",
+[
+-0.5,
+1.1
+],
+""
+],
+[
+"He says Morris.",
+[
+-3.9,
+-0.9
+],
+""
+]
+],
+"ipa": "aɪ l ɑː s t ɐ p æ ɹ ə t h iː s ɛ z m ɔː ɹ ɪ s",
+"names": []
+},
+"gusislosing.1lsdi1p~2": {
+"ends": [
+[
+"There you are, love.",
+[
+-5.6,
+-5.9
+],
+""
+],
+[
+"Gus is losing.",
+[
+-6.1,
+-6.0
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ j uː ɑːɹ l ʌ v ɡ ʌ s ɪ z l uː z ɪ ŋ",
+"names": []
+},
+"gusislosing.1lsdi1p+1~2": {
+"ends": [
+[
+"There you are, love.",
+[
+-0.5,
+-1.8
+],
+""
+],
+[
+"Gus is losing.",
+[
+-2.8,
+-4.7
+],
+""
+]
+],
+"ipa": "oʊ ð ɛ ɹ j uː ɑːɹ l ʌ v ɡ ʌ s ɪ z l uː z ɪ ŋ",
+"names": []
+},
+"itgoesuptoo.1jnkmwj~2": {
+"ends": [
+[
+"It goes up.",
+[
+-0.8,
+-0.8
+],
+""
+]
+],
+"ipa": "ɪ t ɡ oʊ z ʌ p",
+"names": []
+},
+"itgoesuptoo.1jnkmwj+2~2": {
+"ends": [
+[
+"It goes up.",
+[
+0.6,
+1.0
+],
+"hangs"
+]
+],
+"ipa": "ɪ t ɡ oʊ z ʌ p",
+"names": []
+},
+"toomuchlasagna.dx2os0~2": {
+"ends": [
+[
+"I made lasagna for forty.",
+[
+-4.7,
+-5.2
+],
+""
+],
+[
+"It was Thursday they're coming.",
+[
+-2.6,
+-3.1
+],
+""
+]
+],
+"ipa": "aɪ m eɪ d l ɪ z ɑː n j ɐ f ɚ f oːɹ ɾ i ɪ t w ʌ z θ ɜː z d eɪ ð ɛɹ k ʌ m ɪ ŋ",
+"names": []
+},
+"movesomething.1iv7604~2": {
+"ends": [
+[
+"You move something!",
+[
+0.8,
+-1.2
+],
+""
+]
+],
+"ipa": "j uː m uː v d s ʌ m p t ɪ ŋ",
+"names": []
+},
+"movesomething.1iv7604+2~2": {
+"ends": [
+[
+"You move something!",
+[
+-0.9,
+0.0
+],
+""
+]
+],
+"ipa": "j uː m uː v d s ʌ m θ ɪ ŋ h ɑː",
+"names": []
+},
+"itstopped.4m8b2t~3": {
+"ends": [
+[
+"It stopped.",
+null,
+""
+],
+[
+"It never stopped.",
+[
+-1.0,
+-0.2
+],
+""
+]
+],
+"ipa": "ɪ t s t ɑː p t æ n d n ɛ v ɚ s t ɑː p t",
+"names": []
+},
+"itstopped.4m8b2t+1~3": {
+"ends": [
+[
+"It stopped.",
+null,
+""
+],
+[
+"It never stopped.",
+[
+-1.2,
+-0.1
+],
+""
+]
+],
+"ipa": "h ɪ t s t ɑː p t æ n d n ɛ v ɚ s t ɑː p t",
+"names": []
+},
+"thursdayfour.1gfrrd0~3": {
+"ends": [
+[
+"Thursday at four.",
+[
+-2.6,
+-1.3
+],
+""
+],
+[
+"Four minutes.",
+[
+-2.2,
+-1.9
+],
+""
+],
+[
+"Standing up.",
+[
+-1.0,
+-0.8
+],
+""
+]
+],
+"ipa": "θ ɜː z d eɪ æ t f ɔːɹ f ɔːɹ m ɪ n ɪ t s s t æ n d ɪ ŋ ʌ p",
+"names": []
+},
+"shehasthursday.1oh0z6g~3": {
+"ends": [
+[
+"She's got THURSDAY AT FOUR.",
+[
+-2.7,
+-4.8
+],
+""
+]
+],
+"ipa": "ʃ iː z ɡ ɑː t θ ɜː z d eɪ æ t f ɔːɹ",
+"names": []
+},
+"lostparrot.1lnmem4~3": {
+"ends": [
+[
+"I lost a parrot.",
+[
+-6.4,
+-2.7
+],
+""
+],
+[
+"He says Morris.",
+[
+-1.4,
+-0.5
+],
+""
+]
+],
+"ipa": "aɪ l ɑː s t ɐ p ɛ ɹ ə t h iː s ɛ z m ɔːɹ ɹ ɪ s",
+"names": []
+},
+"lostparrot.1lnmem4+1~3": {
+"ends": [
+[
+"I lost a parrot.",
+[
+-5.7,
+-2.8
+],
+""
+],
+[
+"He says Morris.",
+[
+-1.8,
+4.7
+],
+"climbs"
+]
+],
+"ipa": "aɪ l ɑː s t ɐ p ɛ ɹ ə t h iː s ɛ z m oʊ ɹ ɪ s",
+"names": []
+},
+"gusislosing.1lsdi1p~3": {
+"ends": [
+[
+"There you are, love.",
+[
+-0.4,
+-1.0
+],
+""
+],
+[
+"Gus is losing.",
+[
+-2.6,
+-3.6
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ j uː ɑːɹ l ʌ v ɡ ʌ s ɪ z l uː z ɪ ŋ",
+"names": []
+},
+"gusislosing.1lsdi1p+1~3": {
+"ends": [
+[
+"There you are, love.",
+[
+-1.8,
+-2.6
+],
+""
+],
+[
+"Gus is losing.",
+[
+-3.9,
+-5.0
+],
+""
+]
+],
+"ipa": "oʊ ð ɛ ɹ j uː ɑːɹ l ʌ v ɡ ʌ s ɪ z l uː z ɪ ŋ",
+"names": []
+},
+"itgoesuptoo.1jnkmwj~3": {
+"ends": [
+[
+"It goes up.",
+[
+2.0,
+1.9
+],
+"climbs"
+]
+],
+"ipa": "ɪ t ɡ oʊ z ʌ p",
+"names": []
+},
+"itgoesuptoo.1jnkmwj+2~3": {
+"ends": [
+[
+"It goes up.",
+[
+1.0,
+0.7
+],
+"hangs"
+]
+],
+"ipa": "ɪ t ɡ oʊ z ʌ p",
+"names": []
+},
+"toomuchlasagna.dx2os0~3": {
+"ends": [
+[
+"I made lasagna for forty.",
+[
+-11.0,
+-12.0
+],
+""
+],
+[
+"It was Thursday they're coming.",
+[
+-2.2,
+1.1
+],
+""
+]
+],
+"ipa": "aɪ m eɪ d l ə z ɑː n j ɐ f ɚ f oːɹ ɾ i ɪ t w ʌ z θ ɜː z d eɪ ð ɛɹ k ʌ m ɪ ŋ",
+"names": []
+},
+"movesomething.1iv7604~3": {
+"ends": [
+[
+"You move something!",
+[
+-0.7,
+-5.3
+],
+""
+]
+],
+"ipa": "j uː m uː v s ʌ m t ɪ ŋ",
+"names": []
+},
+"movesomething.1iv7604+2~3": {
+"ends": [
+[
+"You move something!",
+[
+-13.3,
+-13.7
+],
+""
+]
+],
+"ipa": "j uː m uː v d s ʌ m θ ɪ ŋ h a",
+"names": []
+},
+"itstopped.4m8b2t~4": {
+"ends": [
+[
+"It stopped.",
+null,
+""
+],
+[
+"It never stopped.",
+[
+0.8,
+0.6
+],
+"hangs"
+]
+],
+"ipa": "h ɪ t s t ɑː p t æ n d n ɛ v ɚ s t ɑː p t",
+"names": []
+},
+"itstopped.4m8b2t+1~4": {
+"ends": [
+[
+"It stopped.",
+null,
+""
+],
+[
+"It never stopped.",
+[
+-0.5,
+-0.4
+],
+""
+]
+],
+"ipa": "h ɪ t s t ɑː p t æ d n ɛ v ɚ s t ɑː p t",
+"names": []
+},
+"thursdayfour.1gfrrd0~4": {
+"ends": [
+[
+"Thursday at four.",
+[
+-2.5,
+-2.9
+],
+""
+],
+[
+"Four minutes.",
+[
+-4.2,
+-3.1
+],
+""
+],
+[
+"Standing up.",
+[
+-1.4,
+-1.4
+],
+""
+]
+],
+"ipa": "θ ɜː z d eɪ æ t f oːɹ f oːɹ m ɪ n ɪ t s s t æ n d ɪ ŋ ʌ p",
+"names": []
+},
+"shehasthursday.1oh0z6g~4": {
+"ends": [
+[
+"She's got THURSDAY AT FOUR.",
+[
+-1.7,
+-2.3
+],
+""
+]
+],
+"ipa": "ʃ iː z ɡ ɑː t θ ɜː z d eɪ æ t f ɔːɹ",
+"names": []
+},
+"lostparrot.1lnmem4~4": {
+"ends": [
+[
+"I lost a parrot.",
+[
+-8.8,
+-7.7
+],
+""
+],
+[
+"He says Morris.",
+[
+4.1,
+3.7
+],
+"climbs"
+]
+],
+"ipa": "aɪ l ɑː s t ɐ p ɛ ɹ ᵻ t h iː s ɛ z m oʊ ɹ ɪ s",
+"names": []
+},
+"lostparrot.1lnmem4+1~4": {
+"ends": [
+[
+"I lost a parrot.",
+[
+-3.9,
+-1.9
+],
+""
+],
+[
+"He says Morris.",
+[
+-0.1,
+0.7
+],
+""
+]
+],
+"ipa": "aɪ l ɑː s t ɐ p æ ɹ ə t h iː s ɛ z m ɔːɹ ɹ ɪ s",
+"names": []
+},
+"gusislosing.1lsdi1p~4": {
+"ends": [
+[
+"There you are, love.",
+[
+-1.7,
+-1.9
+],
+""
+],
+[
+"Gus is losing.",
+[
+-1.5,
+-2.0
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ j uː ɑːɹ l ʌ v ɡ ʌ s ɪ z l uː z ɪ ŋ",
+"names": []
+},
+"gusislosing.1lsdi1p+1~4": {
+"ends": [
+[
+"There you are, love.",
+[
+0.0,
+-0.2
+],
+""
+],
+[
+"Gus is losing.",
+[
+-2.1,
+-5.0
+],
+""
+]
+],
+"ipa": "oʊ ð ɛ ɹ j uː ɑːɹ l ʌ v ɡ ʌ s ɪ z l uː z ɪ ŋ",
+"names": []
+},
+"itgoesuptoo.1jnkmwj~4": {
+"ends": [
+[
+"It goes up.",
+[
+0.8,
+0.5
+],
+"hangs"
+]
+],
+"ipa": "ɪ t ɡ oʊ z ʌ p",
+"names": []
+},
+"itgoesuptoo.1jnkmwj+2~4": {
+"ends": [
+[
+"It goes up.",
+[
+1.0,
+0.0
+],
+""
+]
+],
+"ipa": "ɪ t ɡ oʊ z ʌ p",
+"names": []
+},
+"toomuchlasagna.dx2os0~4": {
+"ends": [
+[
+"I made lasagna for forty.",
+[
+-6.9,
+-9.3
+],
+""
+],
+[
+"It was Thursday they're coming.",
+[
+-6.9,
+-6.5
+],
+""
+]
+],
+"ipa": "aɪ m eɪ d l ə z ɑː n j əl f ɜː f oːɹ ɾ i ɪ t w ʌ z θ ɜː z d eɪ ð ɜː k ʌ m ɪ ŋ",
+"names": []
+},
+"movesomething.1iv7604~4": {
+"ends": [
+[
+"You move something!",
+[
+-0.5,
+-0.9
+],
+""
+]
+],
+"ipa": "j uː m uː v d s ʌ m θ ɪ ŋ",
+"names": []
+},
+"movesomething.1iv7604+2~4": {
+"ends": [
+[
+"You move something!",
+[
+-6.6,
+-14.9
+],
+""
+]
+],
+"ipa": "j uː m uː v d s ʌ m θ ɪ ŋ h a",
+"names": []
+},
+"itstopped.4m8b2t~5": {
+"ends": [
+[
+"It stopped.",
+null,
+""
+],
+[
+"It never stopped.",
+[
+-0.8,
+-0.6
+],
+""
+]
+],
+"ipa": "ɪ t s t ɑː p t æ n d n ɛ v ɚ s t ɑː p t",
+"names": []
+},
+"itstopped.4m8b2t+1~5": {
+"ends": [
+[
+"It stopped.",
+null,
+""
+],
+[
+"It never stopped.",
+[
+1.1,
+0.9
+],
+"hangs"
+]
+],
+"ipa": "ɪ t s t ɑː p t ɪ t n ɛ v ɚ s t ɑː p t",
+"names": []
+},
+"thursdayfour.1gfrrd0~5": {
+"ends": [
+[
+"Thursday at four.",
+[
+1.8,
+0.7
+],
+"climbs"
+],
+[
+"Four minutes.",
+[
+0.9,
+0.7
+],
+"hangs"
+],
+[
+"Standing up.",
+[
+0.2,
+0.0
+],
+""
+]
+],
+"ipa": "θ ɜː z d eɪ t f ɔːɹ f oːɹ m ɪ n ɪ t s s t æ n d ɪ ŋ ʌ p",
+"names": []
+},
+"shehasthursday.1oh0z6g~5": {
+"ends": [
+[
+"She's got THURSDAY AT FOUR.",
+[
+-3.2,
+-4.4
+],
+""
+]
+],
+"ipa": "ʃ iː z ɡ ɑː t θ ɜː z d eɪ ɐ t f ɔːɹ",
+"names": []
+},
+"lostparrot.1lnmem4~5": {
+"ends": [
+[
+"I lost a parrot.",
+[
+0.6,
+1.1
+],
+"hangs"
+],
+[
+"He says Morris.",
+[
+-1.2,
+-0.7
+],
+""
+]
+],
+"ipa": "aɪ l ɑː s t ɐ p ɛ ɹ ᵻ t h iː s ɛ z m ɔːɹ ɹ ɪ s",
+"names": []
+},
+"lostparrot.1lnmem4+1~5": {
+"ends": [
+[
+"I lost a parrot.",
+[
+-2.2,
+-1.4
+],
+""
+],
+[
+"He says Morris.",
+[
+-1.6,
+-0.7
+],
+""
+]
+],
+"ipa": "aɪ l ɑː s t ɐ p æ ɹ ə t h iː s ɛ z m oʊ ɹ ɪ s",
+"names": []
+},
+"gusislosing.1lsdi1p~5": {
+"ends": [
+[
+"There you are, love.",
+[
+-1.2,
+-1.6
+],
+""
+],
+[
+"Gus is losing.",
+[
+-3.4,
+-6.2
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ j uː ɑːɹ l ʌ v ɡ ʌ s ɪ z l uː z ɪ ŋ",
+"names": []
+},
+"gusislosing.1lsdi1p+1~5": {
+"ends": [
+[
+"There you are, love.",
+[
+-0.6,
+-1.3
+],
+""
+],
+[
+"Gus is losing.",
+[
+-1.8,
+-5.0
+],
+""
+]
+],
+"ipa": "oʊ ð ɛ ɹ j uː ɑːɹ l ʌ v ɡ ʌ s ɪ z l uː z ɪ ŋ",
+"names": []
+},
+"itgoesuptoo.1jnkmwj~5": {
+"ends": [
+[
+"It goes up.",
+[
+0.8,
+0.9
+],
+"hangs"
+]
+],
+"ipa": "ɪ t ɡ oʊ z ʌ p",
+"names": []
+},
+"itgoesuptoo.1jnkmwj+2~5": {
+"ends": [
+[
+"It goes up.",
+[
+-0.8,
+-0.7
+],
+""
+]
+],
+"ipa": "ɪ t ɡ oʊ z ʌ p",
+"names": []
+},
+"toomuchlasagna.dx2os0~5": {
+"ends": [
+[
+"I made lasagna for forty.",
+[
+0.1,
+0.7
+],
+""
+],
+[
+"It was Thursday they're coming.",
+[
+-14.4,
+-12.8
+],
+""
+]
+],
+"ipa": "aɪ m eɪ d l ə z ɑː n j ə f ɜː f oːɹ ɾ i ɪ t w ʌ z θ ɜː z d eɪ ð ɛɹ k ʌ m ɪ ŋ",
+"names": []
+},
+"movesomething.1iv7604~5": {
+"ends": [
+[
+"You move something!",
+[
+0.9,
+-0.5
+],
+""
+]
+],
+"ipa": "j uː m uː v d s ʌ m θ ɪ ŋ",
+"names": []
+},
+"movesomething.1iv7604+2~5": {
+"ends": [
+[
+"You move something!",
+[
+-5.3,
+-10.3
+],
+""
+]
+],
+"ipa": "j uː m uː v d s ʌ m θ ɪ ŋ h a",
+"names": []
+},
+"itstopped.4m8b2t~6": {
+"ends": [
+[
+"It stopped.",
+null,
+""
+],
+[
+"It never stopped.",
+[
+-1.1,
+-0.3
+],
+""
+]
+],
+"ipa": "h ɪ t s t ɑː p t ɪ t n ɛ v ɚ s t ɑː p t",
+"names": []
+},
+"itstopped.4m8b2t+1~6": {
+"ends": [
+[
+"It stopped.",
+null,
+""
+],
+[
+"It never stopped.",
+[
+-0.8,
+-0.1
+],
+""
+]
+],
+"ipa": "ɪ t s t ɑː p t h ɪ d n ɛ v ɚ s t ɑː p t",
+"names": []
+},
+"thursdayfour.1gfrrd0~6": {
+"ends": [
+[
+"Thursday at four.",
+[
+-8.0,
+-6.4
+],
+""
+],
+[
+"Four minutes.",
+[
+-4.2,
+-3.6
+],
+""
+],
+[
+"Standing up.",
+[
+-2.0,
+-1.9
+],
+""
+]
+],
+"ipa": "θ ɜː z d eɪ æ t f ɔːɹ f ɔːɹ m ɪ n ɪ t s s t æ n d ɪ ŋ ʌ p",
+"names": []
+},
+"shehasthursday.1oh0z6g~6": {
+"ends": [
+[
+"She's got THURSDAY AT FOUR.",
+[
+-0.8,
+-3.5
+],
+""
+]
+],
+"ipa": "ʃ iː z ɡ ɑː t θ ɜː z d eɪ æ t f oːɹ",
+"names": []
+},
+"lostparrot.1lnmem4~6": {
+"ends": [
+[
+"I lost a parrot.",
+[
+0.2,
+0.0
+],
+""
+],
+[
+"He says Morris.",
+[
+2.7,
+2.2
+],
+"climbs"
+]
+],
+"ipa": "aɪ l ɑː s t ɐ p æ ɹ ə t h iː s ɛ z m ɔː ɹ ɪ s",
+"names": []
+},
+"lostparrot.1lnmem4+1~6": {
+"ends": [
+[
+"I lost a parrot.",
+[
+-3.8,
+-1.0
+],
+""
+],
+[
+"He says Morris.",
+[
+0.3,
+0.5
+],
+""
+]
+],
+"ipa": "aɪ l ɑː s t ɐ p ɛ ɹ ə t h iː s ɛ z m ɔː ɹ ɪ s",
+"names": []
+},
+"gusislosing.1lsdi1p~6": {
+"ends": [
+[
+"There you are, love.",
+[
+-0.8,
+-1.1
+],
+""
+],
+[
+"Gus is losing.",
+[
+-3.9,
+-4.4
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ j uː ɑːɹ l ʌ v ɡ ʌ s ɪ z l uː z ɪ ŋ",
+"names": []
+},
+"gusislosing.1lsdi1p+1~6": {
+"ends": [
+[
+"There you are, love.",
+[
+0.0,
+-1.8
+],
+""
+],
+[
+"Gus is losing.",
+[
+-2.5,
+-4.8
+],
+""
+]
+],
+"ipa": "oʊ ð ɛ ɹ j uː ɑːɹ l ʌ v ɡ ʌ s ɪ z l uː z ɪ ŋ",
+"names": []
+},
+"itgoesuptoo.1jnkmwj~6": {
+"ends": [
+[
+"It goes up.",
+[
+1.0,
+-0.2
+],
+""
+]
+],
+"ipa": "ɪ t ɡ oʊ z ʌ p",
+"names": []
+},
+"itgoesuptoo.1jnkmwj+2~6": {
+"ends": [
+[
+"It goes up.",
+[
+0.0,
+-0.1
+],
+""
+]
+],
+"ipa": "ɪ t ɡ oʊ z ʌ p",
+"names": []
+},
+"toomuchlasagna.dx2os0~6": {
+"ends": [
+[
+"I made lasagna for forty.",
+[
+-5.0,
+-5.2
+],
+""
+],
+[
+"It was Thursday they're coming.",
+[
+-2.8,
+-3.1
+],
+""
+]
+],
+"ipa": "aɪ m eɪ d l ɪ z ɑː ɲ j ɐ f ɚ f oːɹ ɾ i ɪ t w ʌ z θ ɜː z d eɪ ð ɜː k ʌ m ɪ ŋ",
+"names": []
+},
+"movesomething.1iv7604~6": {
+"ends": [
+[
+"You move something!",
+[
+-3.5,
+-10.8
+],
+""
+]
+],
+"ipa": "j uː m uː v d s ʌ m θ ɪ ŋ",
+"names": []
+},
+"movesomething.1iv7604+2~6": {
+"ends": [
+[
+"You move something!",
+[
+4.0,
+4.0
+],
+"climbs"
+]
+],
+"ipa": "j uː m uː v d s ʌ m θ ɪ ŋ h ɑː",
+"names": []
+}
+}
