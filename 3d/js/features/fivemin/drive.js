@@ -20,6 +20,7 @@ import * as TUNE from "./tune.js";
 import { Rows } from "./drrows.js";
 import { Rail, carOn, hands, inTheWay } from "./drrail.js";
 import { Walker } from "./drwalk.js";
+import { Headway, HEAD } from "./headway.js";
 import { Homeward, route } from "./homeward.js";
 import { lot } from "./lot.js";
 import { cue, promptAt } from "./night.js";
@@ -150,7 +151,7 @@ const PHASE = {
         if (N.hold) return; if (N.walk.x > -213 && !N.by) once("there", () => stands());
         const w = N.walk, d = doorAt(), near = Math.hypot(w.x - d[0], w.z - d[1]) < 1.9; N.ask = near && w.moved > 1.2 ? [d[0], 0.9, d[1]] : null; if (N.ask && (pressed() || N.want && w.v > 0)) return inside(); if (w.v || w.still < 0.1) N.idle = 0; else N.idle += dt;
         if (w.hop < 0 && Math.abs(w.x + 210.3) < 0.75 && Math.abs(w.z - 15.35) < 1.8 && Math.abs(Math.sin(w.h)) > 0.4 && w.v > 1) w.hop = 0;
-        if (N.first && me.x < -212 && N.idle > 20 || N.first && N.idle > 26) once("by", () => by()); if (w.x > -183 && w.x < -158 && w.z > -46 && w.z < 42 && !N.by && (!talk.speaking() || w.x > -172.5)) once("hole", () => { stands(); shows(); });
+        if (N.first && me.x < -212 && N.idle > 20 || N.first && (N.idle > 26 || N.walked.tick(dt, Math.hypot(w.x - DR.hole[0], w.z - DR.hole[1])) > HEAD.patience)) once("by", () => by()); if (w.x > -183 && w.x < -158 && w.z > -46 && w.z < 42 && !N.by && (!talk.speaking() || w.x > -172.5)) once("hole", () => { stands(); shows(); });
         if (N.truck.leaving) lost(dt, me); { const d = Math.hypot(w.x - DR.stop[0], w.z - DR.stop[1]); if (N.truck.off && (d < 5.5 || d < 13 && w.v < 0.5)) N.caught = true; }          // (past him is past him)
     },
     out(dt, p) { if (N.rs >= N.rail_.len - 0.02) { N.rail_ = null; go("after"); } },
@@ -222,7 +223,7 @@ function park(p) {
 // ── 3.3: gold ──
 const doorAt = () => { const p = K.at({}), l = [Math.cos(p.h), -Math.sin(p.h)]; return [p.x + l[0] * 1.55 - Math.sin(p.h) * 0.1, p.z + l[1] * 1.55 - Math.cos(p.h) * 0.1]; };
 function cardoor(open) { const D = ctx.carDoors, o = ctx.car.obj; if (!(D && D.has(o, 1) && D.swing(o, 1, open ? 1 : 0, open ? 0.35 : 0.3))) A.sfxCarDoor(open ? "open" : "shut"); }
-function feet(x, z, h) { const L = N.L; if (L.seat) L.leave(); L.steer = 0; L.hand = null; ctx.car.showDriver(false); ctx.car.driver.userData.taken = true; root().add(L.obj); P.foot(L.obj); L.pose("stand", 0); L.look(null); if (N.walk) N.walk.dispose(); N.walk = new Walker(L, N.T.town, [x, z, h], { skip: inGar, more: (x_, z_, fn) => { N.rows.near_(x_, z_, fn); const p = K.at({}); for (const k of [1.4, 0, -1.4]) fn(p.x + Math.sin(p.h) * k, p.z + Math.cos(p.h) * k, 0.9); if (N.truck.g.visible) { const t = N.truck.g; for (const k of [1.8, 0, -1.8]) fn(t.position.x + Math.sin(t.rotation.y) * k, t.position.z + Math.cos(t.rotation.y) * k, 1.1); } } }); go("foot"); }
+function feet(x, z, h) { const L = N.L; if (L.seat) L.leave(); L.steer = 0; L.hand = null; ctx.car.showDriver(false); ctx.car.driver.userData.taken = true; root().add(L.obj); P.foot(L.obj); L.pose("stand", 0); L.look(null); if (N.walk) N.walk.dispose(); N.walked = new Headway(); N.walk = new Walker(L, N.T.town, [x, z, h], { skip: inGar, more: (x_, z_, fn) => { N.rows.near_(x_, z_, fn); const p = K.at({}); for (const k of [1.4, 0, -1.4]) fn(p.x + Math.sin(p.h) * k, p.z + Math.cos(p.h) * k, 0.9); if (N.truck.g.visible) { const t = N.truck.g; for (const k of [1.8, 0, -1.8]) fn(t.position.x + Math.sin(t.rotation.y) * k, t.position.z + Math.cos(t.rotation.y) * k, 1.1); } } }); go("foot"); }
 function out() { const d = doorAt(), p = K.at({}); cardoor(true); after(0.9, () => cardoor(false)); feet(d[0], d[1], p.h); const w = N.walk; w.cy = p.h; if (N.spot && N.spot.main) { N.phase = "walks"; w.way = { pts: [[d[0] - 2.4, d[1] - 0.2], [-227.0, 38.9]], v: 2.0, then: () => { if (N && N.phase === "walks") { N.phase = "foot"; w.h = w.cy = Math.PI; } } }; } }
 const row2 = (from = 0) => N.coins.put(ROW2.slice(from).map(([x, z], i) => ({ x, z, n: 8 + from + i, wait: i * 0.05 })), 0.55);
 /** Getz's truck, for the ears: how far away, on which side of the picture (−1…1), how fast. */
