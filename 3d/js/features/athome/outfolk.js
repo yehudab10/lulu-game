@@ -48,9 +48,9 @@ export function manOut(bake) {
 }
 /** at his supper, a spoon in his hand: he eats; he sees them; he pushes the window up and says so (his mouth: "shut" … "says") */
 export function eatsOut(bake) {
-    const m = clockman().holds("spoon"), S = m.def.poses.spoon, U = m.def.poses.sash; m.def = { ...m.def, moods: { ...m.def.moods, sees: { wide: 0.75, browL: 0.8, browR: 0.6, press: 0.15 }, says: { ...m.def.moods.polite, press: 0, open: 1, wide: 0.6 } } }; m.face_.own = m.def.moods;
-    more(m, { mouthful: { ...S, head: [0.12, 0.05, 0], R: { ...S.R, h: [-0.105, 1.040, 0.255], f: [0.55, 0.62, -0.30], p: [0.55, -0.25, -0.75] } }, bowl: { ...S, head: [0.16, 0.05, 0], R: { ...S.R, h: [-0.165, 0.850, 0.280], f: [0.30, -0.35, 0.88] } }, up: { ...U, R: { ...S.R, h: [-0.255, 1.010, 0.270] } } });
-    return reads(m, bake, { name: "Eating", along: m.obj.getObjectByName("spoon"), yaw: 0, size: 0.80, looks: { bowl: { pose: "bowl", feel: "content" }, mouthful: { pose: "mouthful" }, sees: { pose: "spoon", feel: "sees" }, shut: { pose: "up", feel: "polite" }, says: { pose: "up", feel: "says" } } });
+    const m = clockman().holds("spoon"), S = m.def.poses.spoon, U = m.def.poses.sash; m.def = { ...m.def, moods: { ...m.def.moods, sees: { wide: 0.75, browL: 0.8, browR: 0.6, press: 0.15 }, grips: { wide: 0.45, browL: 0.7, browR: 0.7, press: 0.45, eyes: [0.05, -0.55] }, says: { ...m.def.moods.polite, press: 0, open: 1, wide: 0.6 } } }; m.face_.own = m.def.moods;
+    more(m, { mouthful: { ...S, head: [0.12, 0.05, 0], R: { ...S.R, h: [-0.105, 1.040, 0.255], f: [0.55, 0.62, -0.30], p: [0.55, -0.25, -0.75] } }, bowl: { ...S, head: [0.16, 0.05, 0], R: { ...S.R, h: [-0.125, 0.830, 0.240], f: [0.70, -0.52, 0.30] } }, up: { ...U, R: { ...S.R, h: [-0.255, 1.010, 0.270] } }, hold: { ...S, chest: [0.14, 0, 0], neck: [0.06, 0, 0], head: [0.16, 0.04, 0], L: { h: [0.185, 0.725, 0.150], e: [1, -0.5, -0.4], f: [-0.30, 0.05, 0.95], p: [-0.95, 0, -0.30], g: 0.30 }, R: { h: [-0.060, 0.725, 0.150], e: [-1, -0.5, -0.4], f: [0.30, 0.05, 0.95], p: [0.95, 0, -0.30], g: 0.30 } } });
+    return reads(m, bake, { name: "Eating", along: m.obj.getObjectByName("spoon"), yaw: 0, size: 0.80, looks: { bowl: { pose: "bowl", feel: "content" }, mouthful: { pose: "mouthful" }, sees: { pose: "spoon", feel: "sees" }, hold: { pose: "hold", feel: "grips" }, shut: { pose: "up", feel: "polite" }, says: { pose: "up", feel: "says" } } });
 }
 /** Ima: ringing, the pot on her other arm; and going away with nothing in her hands, at her own pace */
 export function imaOut(bake) {
