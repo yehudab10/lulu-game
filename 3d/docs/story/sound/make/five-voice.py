@@ -67,6 +67,11 @@ def where(l):
     if l['key']=='itsme5': return 'elevator'
     if b in('h5.2','h5.3','h5.5','h5.8','h5.9','h5.10','h5.11') and p!='clockman': return 'room'
     if p=='clockman': return 'street'      # (out of his own kitchen window, going past)
+    # chapter 7
+    if l['key'] in('lobby6','forthepainters','isthisaman'): return 'phone'
+    if l['key']=='heresatable': return 'next door'      # (through the floor)
+    if b in('h7.4','h7.5','h7.6') or l['key']=='myhouse7': return 'street'
+    if b[:3]=='h7.': return 'room'
     # chapter 6
     if l['key'] in('ninehours','forwhat6','lulu6'): return 'phone'
     if b in('h6.2','h6.3','h6.4','h6.5','h6.6') and p in('driveway','cook','clerk','sheets','man','baker','lineman') or l['key']=='madethesea': return 'street'      # (down there, or right across)
@@ -96,7 +101,7 @@ def where(l):
     return 'out'      # (behind Fraidy's door, too: that door is the game's, voice.js › PLACE)
 CALLERS='treeoncar wherefirewood lostparrot iammorris toomuchlasagna permitshungry'.split()      # 3.2, on the switchboard
 HUSH=dict(lulu='l5w',mirel='m5w')      # the same two, whispering (tools: v2-lines.py › whisper_)
-def hushed(l): return l['key']=='goodnight6' or l['beat'] in('5.1','5.2','5.3') and l['key'] not in('yourerunning','imworking') and l['who'] in HUSH      # four in the morning: "People are sleeping."
+def hushed(l): return l['key'] in('goodnight6','pullyourhouse') or l['beat'] in('5.1','5.2','5.3') and l['key'] not in('yourerunning','imworking') and l['who'] in HUSH      # four in the morning: "People are sleeping."
 LOT=set('thekitchen myroom wasbigger bathtub notparking ilivehere iseethat comecold couch justtonight makealeft'.split())      # said outside the car (makealeft: in chapter 3 as well, on foot)
 LOBBY=set('thatsme38 yourelate didntcall soaskme itsfriday justbunim forawalk maybewalk'.split())      # 6.7: City Hall again, the front door open
 def todo(ch,only):

@@ -3158,6 +3158,230 @@
     "Good night, Mrs. Adler.",
     "Shh. [Good night, Mrs. Adler.]"
    ]
+  },
+  "gotcake": {
+   "try": [
+    "She's got cake on her chin, love.",
+    "Look. [She's got cake on her chin, love.]"
+   ]
+  },
+  "thatsme7": {
+   "try": [
+    "That's ME.",
+    "That's me.",
+    "Oh. [That's ME.]"
+   ]
+  },
+  "gentle7": {
+   "try": [
+    "I'm being GENTLE!",
+    "I'm being gentle!",
+    "I am! [I'm being GENTLE!]"
+   ]
+  },
+  "stophelping": {
+   "try": [
+    "Stop HELPING!",
+    "Stop it! [Stop HELPING!]"
+   ]
+  },
+  "noleg": {
+   "try": [
+    "There's no leg on this end.",
+    "Huh. [There's no leg on this end.]"
+   ]
+  },
+  "foryoutoo": {
+   "try": [
+    "It works for YOU?",
+    "Wait. [It works for YOU?]",
+    "It works for you?"
+   ]
+  },
+  "takehandsoff": {
+   "try": [
+    "Love. Take your hands off.",
+    "Love... Take your hands off."
+   ]
+  },
+  "nojacket": {
+   "try": [
+    "You're out without a JACKET.",
+    "You're out without a jacket.",
+    "Lulu. [You're out without a jacket.]",
+    "Look at you. [You're out without a jacket.]"
+   ]
+  },
+  "needsweight": {
+   "try": [
+    "It needs weight. Up here.",
+    "It needs weight... Up here."
+   ]
+  },
+  "dotheleft": {
+   "try": [
+    "No. You do the left.",
+    "No... You do the left."
+   ]
+  },
+  "pullyourhouse": {
+   "try": [
+    "It's Lulu. We're pulling your house. So you know.",
+    "It's Lulu... We're pulling your house. So you know.",
+    "Hello? [It's Lulu. We're pulling your house. So you know.]"
+   ],
+   "lu": -21
+  },
+  "hornsallowed": {
+   "try": [
+    "Horns are allowed.",
+    "Yes. [Horns are allowed.]"
+   ]
+  },
+  "aleg7": {
+   "try": [
+    "This is a leg.",
+    "Wait. [This is a leg.]"
+   ]
+  },
+  "needaleg": {
+   "try": [
+    "Now I need a leg.",
+    "Well. [Now I need a leg.]"
+   ]
+  },
+  "gottencold": {
+   "try": [
+    "It's gotten cold.",
+    "Oh. [It's gotten cold.]",
+    "It's gotten cold, the soup."
+   ]
+  },
+  "wholetime": {
+   "try": [
+    "You walked the whole TIME?",
+    "Ima. [You walked the whole TIME?]"
+   ]
+  },
+  "inthearea": {
+   "try": [
+    "I was in the area.",
+    "Oh, well. [I was in the area.]",
+    "Mm. [I was in the area.]"
+   ]
+  },
+  "shouldbesix": {
+   "try": [
+    "There should be six.",
+    "Two, three. [There should be six.]"
+   ]
+  },
+  "itiseight": {
+   "try": [
+    "It is eight. There's a meeting.",
+    "It is eight... There's a meeting."
+   ]
+  },
+  "clearatable": {
+   "try": [
+    "Go on up. Clear a table.",
+    "Go on. [Go on up. Clear a table.]"
+   ]
+  },
+  "lobby6": {
+   "try": [
+    "Lobby.",
+    "Yes. [Lobby.]",
+    "Hello. [Lobby.]"
+   ]
+  },
+  "thebigone": {
+   "try": [
+    "The big one.",
+    "Hello. [The big one.]"
+   ]
+  },
+  "forthepainters": {
+   "try": [
+    "Are the painters here?",
+    "Oh. [Are the painters here?]"
+   ]
+  },
+  "thepaintersarehere": {
+   "try": [
+    "Yes.",
+    "Yes... Yes.",
+    "They're here. [Yes.]"
+   ]
+  },
+  "myhouse7": {
+   "try": [
+    "That's my HOUSE!",
+    "Wait! [That's my HOUSE!]",
+    "That's my house!"
+   ],
+   "as": "bagelman"
+  },
+  "takeit7": {
+   "try": [
+    "Take it, love. It's yours.",
+    "Go on. [Take it, love. It's yours.]"
+   ]
+  },
+  "didyouknow": {
+   "try": [
+    "Did you know?",
+    "Hm. [Did you know?]"
+   ]
+  },
+  "sinceyesterday": {
+   "try": [
+    "Since yesterday.",
+    "Yes. [Since yesterday.]"
+   ]
+  },
+  "didntshelikeit": {
+   "try": [
+    "Didn't she like it?",
+    "Oh. [Didn't she like it?]"
+   ]
+  },
+  "heresatable": {
+   "try": [
+    "Here's a table!",
+    "Look! [Here's a table!]",
+    "Over here! [Here's a table!]"
+   ]
+  },
+  "needsdusting": {
+   "try": [
+    "It needs dusting. Thursdays. Leave the cars ON.",
+    "It needs dusting. Thursdays. Leave the cars on."
+   ]
+  },
+  "isthisaman": {
+   "try": [
+    "Seven o'clock tomorrow. I have two chairs.",
+    "Good evening. [Seven o'clock tomorrow. I have two chairs.]"
+   ]
+  },
+  "oneminute7": {
+   "try": [
+    "One minute.",
+    "Yes. [One minute.]"
+   ]
+  },
+  "usingthis": {
+   "try": [
+    "Is anybody using this?",
+    "Excuse me. [Is anybody using this?]"
+   ]
+  },
+  "sitalready": {
+   "try": [
+    "Sit. Everybody. It's cold already.",
+    "Sit, sit. [Sit. Everybody. It's cold already.]"
+   ]
   }
  }
 }

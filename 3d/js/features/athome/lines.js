@@ -110,6 +110,26 @@ Object.assign(SAY, {
     dontcomeout: ["peg", "They don't come out, love. That's why we stopped."], didntsay6: ["lulu", "You didn't SAY!"], didntask: ["peg", "You didn't ask, love."], enoughlove: ["peg", "That's enough for me, love."], 
     // 6.10
     goodnight6: ["lulu", "Good night, Mrs. Adler."], 
+    // 7.1
+    gotcake: ["peg", "She's got cake on her chin, love."], thatsme7: ["lulu", "That's ME."], 
+    // 7.2
+    gentle7: ["lulu", "I'm being GENTLE!"], stophelping: ["connie", "Stop HELPING!"], noleg: ["gus", "There's no leg on this end."], 
+    // 7.3
+    foryoutoo: ["lulu", "It works for YOU?"], takehandsoff: ["peg", "Love. Take your hands off."], 
+    // 7.4
+    nojacket: ["ima", "You're out without a JACKET."], 
+    // 7.5
+    needsweight: ["platz", "It needs weight. Up here."], dotheleft: ["platz", "No. You do the left."], pullyourhouse: ["lulu", "It's Lulu. We're pulling your house. So you know."], hornsallowed: ["platz", "Horns are allowed."], aleg7: ["six", "This is a leg."], needaleg: ["six", "Now I need a leg."], 
+    // 7.6
+    gottencold: ["ima", "It's gotten cold."], wholetime: ["lulu", "You walked the whole TIME?"], inthearea: ["ima", "I was in the area."], shouldbesix: ["ima", "There should be six."], itiseight: ["platz", "It is eight. There's a meeting."], clearatable: ["ima", "Go on up. Clear a table."], 
+    // 7.7
+     
+    // 7.8 A
+    lobby6: ["kaminer", "Lobby."], thebigone: ["lulu", "The big one."], forthepainters: ["kaminer", "Are the painters here?"], thepaintersarehere: ["lulu", "Yes."], myhouse7: ["sidewalk", "That's my HOUSE!"], takeit7: ["peg", "Take it, love. It's yours."], didyouknow: ["platz", "Did you know?"], sinceyesterday: ["lulu", "Since yesterday."], didntshelikeit: ["peg", "Didn't she like it?"], 
+    // 7.8 B
+    heresatable: ["ima", "Here's a table!"], needsdusting: ["gus", "It needs dusting. Thursdays. Leave the cars ON."], isthisaman: ["platz", "Seven o'clock tomorrow. I have two chairs."], oneminute7: ["lulu", "One minute."], 
+    // 7.8 C
+    usingthis: ["ima", "Is anybody using this?"], sitalready: ["ima", "Sit. Everybody. It's cold already."], 
 });
 Object.assign(WHO, { driver: ["DRIVER", "#d9b48a"], sidewalk: ["SIDEWALK", "#d9c9b0"], platz: ["PLATZ", "#d9c7a0"], nurse: ["NURSE", "#a9d8e0"], clockman: ["MAN WITH A CLOCK", "#d8c39a"], kid5: ["FROM THE DOOR", "#a9c8f0"], baker: ["BAKER", "#f0d9a8"], lineman: ["MAN IN LINE", "#c9d0b0"], neighbor: ["NEIGHBOR", "#e6b8c8"] });
 export { SAY, WHO };
