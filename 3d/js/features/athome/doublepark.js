@@ -22,18 +22,18 @@ import { leaves } from "./platzlines.js";
 NEEDS.doublepark = ["street-day", "engine-idle", "near-horn", "pip", "light-clunk", "sleeve", "paper-on"];
 const PI = Math.PI, V3 = THREE.Vector3, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), tau = (dt, r) => 1 - Math.exp(-dt * r), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 /** at: the middle of the zebra, in the town's own meters · walks: the old man, m/s · curb: where it is, how high · clear: nobody parks so near the zebra · gray: her car · stands: where she holds everybody up · door: where she got out · writes: before her own windshield (all: x, z, the way she looks) · glass: a point on it, in the car's own meters, and the way it looks · clock: the bank's · time0: what it says, minutes */
-export const DP = { at: [175, 84], time: 0.41, bright: { hemi: 1.45, sun: 1.15 }, walks: 0.28, curb: [9.1, 0.14], clear: 4.2, gray: [5.0, -7.2], stands: [3.55, 1.45, 0], door: [6.2, -6.9], writes: [5.98, -8.05, -PI / 2], glass: [-0.40, 1.035, 0.715], out: [-0.1, 0.62, 0.75], clock: [8.6, 4.5, 11.5], time0: 412 };
+export const DP = { at: [175, 84], time: 0.41, bright: { hemi: 1.45, sun: 1.15 }, walks: 0.28, curb: [9.1, 0.14], clear: 4.2, gray: [5.0, -7.2], stands: [4.05, 1.45, 0], door: [6.2, -6.9], writes: [5.98, -8.05, -PI / 2], glass: [-0.40, 1.035, 0.715], out: [-0.1, 0.62, 0.75], clock: [8.6, 4.5, 11.5], time0: 412 };
 /** who waits: shape, paint, x, z, the way it looks */
 const WAITS = [["sedan", "#8d3b34", 1.75, 5.9, PI], ["minivan", "#4f6b78", 5.25, 6.3, PI], ["sedan", "#d8d3c6", 1.80, 11.6, PI], ["sedan", "#3f5a49", -1.75, -5.6, 0], ["sedan", "#c9a24a", -5.2, -6.2, 0]];
 /** the pictures: [from, to, how wide] upright · the same sideways; c: in her car's own meters */
 const SHOT = {
     wide: { t: [[3.34, 1.66, 8.8], [2.95, 1.66, 0], 53], w: [[3.42, 1.62, 8.2], [3.42, 1.45, 0], 36] },
-    hand: { t: [[2.72, 1.30, 3.75], [3.42, 1.22, 1.3], 45], w: [[2.72, 1.34, 3.75], [3.42, 1.18, 1.3], 34] },
-    clock: { t: [[2.55, 1.30, -1.9], [5.35, 2.35, 7.0], 48], w: [[2.45, 1.35, -1.9], [5.6, 2.15, 7.0], 38] },
+    hand: { t: [[3.30, 1.30, 3.75], [3.78, 1.22, 1.3], 47], w: [[3.26, 1.34, 3.75], [3.80, 1.18, 1.3], 34] },
+    clock: { t: [[3.00, 1.30, -1.9], [5.55, 2.35, 7.0], 48], w: [[2.95, 1.35, -1.9], [5.8, 2.15, 7.0], 38] },
     across: { t: [[12.3, 1.50, 0.35], [5.2, 0.98, 0.52], 48], w: [[12.4, 1.46, 0.35], [5.2, 0.80, 0.50], 34] },
     ticket: { c: true, t: [[0.25, 1.55, 3.55], [-0.72, 1.03, 0.60], 52], w: [[0.75, 1.50, 3.30], [-0.35, 1.02, 0.55], 36] },
     glass: { c: true, t: [[-0.12, 1.36, 2.25], [-0.12, 1.11, 0], 56], w: [[-0.05, 1.34, 2.25], [-0.05, 1.10, 0], 34] },
-    paper: { c: true, t: [[0.06, 1.40, 1.85], [-0.36, 1.08, 0.70], 34], w: [[0.10, 1.38, 1.85], [-0.30, 1.08, 0.70], 25] },
+    paper: { c: true, t: [[0.06, 1.40, 1.85], [-0.36, 1.08, 0.70], 34], w: [[0.10, 1.40, 1.90], [-0.24, 1.14, 0.70], 30] },
     glove: { c: true, t: [[0.30, 1.16, 0.12], [-0.36, 0.80, 0.46], 64], w: [[0.32, 1.20, -0.06], [-0.32, 0.86, 0.42], 48] },
 };
 let N = null; export const now = () => N;
