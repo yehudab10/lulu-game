@@ -10,27 +10,26 @@ import * as A from "../../audio.js";
 import * as talk from "../fivemin/talk.js";
 import * as FOLK from "../fivemin/people.js";
 import { waits } from "../fivemin/waits.js";
-import { facts } from "../fivemin/state.js";
 import { faces, unwatch } from "../fivemin/guard.js";
-import { fade } from "../fivemin/stage.js";
 import { NEEDS, load, free as let_, mouth } from "../fivemin/sound.js";
 import { platz, readyPlatz } from "../fivemin/platz.js";
 import { platzDoes } from "../fivemin/platzacts.js";
-import "./platzlines.js";
+import { leaves } from "./platzlines.js";
+import * as card from "../fivemin/card.js";
 NEEDS.platzroom = ["clock", "paper-on", "sleeve", "light-clunk", "door-open", "box-shuffle", "step-lulu"];
 const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r), rnd = i => { const q = Math.sin(i * 91.7 + 2.3) * 43758.5453; return q - Math.floor(q); };
 /** half, back, front, up: the room · desk: half its width, its back and front edge · top: how high · box: the rectangle [x, z, half wide, half long] · drawer: its middle [x, y], how far out · door: in the right wall, from z to z · waits: s until Lulu goes in by herself, until somebody helps her stand straight */
 export const R = { half: 1.60, back: -1.55, front: 3.4, up: 2.9, desk: [0.66, -0.40, 0.10], top: 1.02, box: [0.02, 0.66, 0.29, 0.25], drawer: [-0.30, 0.80, 0.24], door: [0.45, 1.33, 2.05], waits: [6.5, 5.5], cards: 340 };
-const HERE = { platz: [0, -0.70, 0], in: [0.95, 1.45, -2.5], crooked: [0.09, 0.70, PI + 0.42], straight: [R.box[0], R.box[1], PI], behind: [R.box[0], R.box[1] + 0.56, PI], holds: [1.20, 0.20, 0.95] };
+const HERE = { platz: [0, -0.70, 0], in: [1.12, 0.98, -PI / 2], crooked: [0.09, 0.70, PI + 0.42], straight: [R.box[0], R.box[1], PI], behind: [R.box[0], R.box[1] + 0.56, PI], holds: [1.20, 0.20, 0.95] };
 const tex = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 function makeRoom() {
     const set = makeSet({ light: "indoor", sky: "#1d211f", fov: 48, shadows: true }), sc = set.scene, own = q => set.own(q), std = (color, o = {}) => own(new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...o })), add = (g, m, x, y, z, to = sc) => { const q = new THREE.Mesh(own(g), m); q.position.set(x, y, z); q.castShadow = q.receiveShadow = true; to.add(q); return q; }, box = (w, h, d, m, x, y, z, to) => add(new THREE.BoxGeometry(w, h, d), m, x, y, z, to);
     set.hemi.intensity = 1.0; set.sun.position.set(-2.2, 4.2, 2.6);
     const low = std("#8fa39a"), high = std("#e9e4d3"), rail = std("#5f726a"), wood = std("#8d6a46", { roughness: 0.55 }), dark = std("#6b4d31", { roughness: 0.6 }), brass = std("#c2a15a", { metalness: 0.5, roughness: 0.4 }), white = std("#f6f4ec", { roughness: 0.7 }), D = R.front - R.back, zm = (R.front + R.back) / 2;
     // ── the walls: green up to there, cream above it, and the line between them dead straight
-    const wall = (w, x, z, ry, x0 = 0) => { for (const [m, y0, y1] of [[low, 0, 1.18], [high, 1.18, R.up]]) { const q = add(new THREE.PlaneGeometry(w, y1 - y0), m, x, (y0 + y1) / 2, z); q.rotation.y = ry; q.castShadow = false; } const q = box(w, 0.035, 0.02, rail, x, 1.18, z); q.rotation.y = ry; const s = box(w, 0.09, 0.024, rail, x, 0.045, z); s.rotation.y = ry; void x0; };
-    wall(2 * R.half, 0, R.back, 0); wall(D, -R.half, zm, PI / 2); const [d0, d1, dh] = R.door; wall(d0 - R.back, R.half, (d0 + R.back) / 2, -PI / 2); wall(R.front - d1, R.half, (R.front + d1) / 2, -PI / 2); { const q = add(new THREE.PlaneGeometry(d1 - d0, R.up - dh), high, R.half, (R.up + dh) / 2, (d0 + d1) / 2); q.rotation.y = -PI / 2; }
-    { const q = add(new THREE.PlaneGeometry(2 * R.half, D), std("#ddd8c8"), 0, R.up, zm); q.rotation.x = PI / 2; q.castShadow = false; }
+    const wall = (w, x, z, ry) => { for (const [m, y0, y1] of [[low, 0, 1.18], [high, 1.18, R.up]]) { const q = add(new THREE.PlaneGeometry(w, y1 - y0), m, x, (y0 + y1) / 2, z); q.rotation.y = ry; q.castShadow = false; } const q = box(w, 0.035, 0.02, rail, x, 1.18, z); q.rotation.y = ry; const s = box(w, 0.09, 0.024, rail, x, 0.045, z); s.rotation.y = ry; };
+    wall(2 * R.half, 0, R.back, 0); wall(D, -R.half, zm, PI / 2); wall(2 * R.half, 0, R.front, PI); const [d0, d1, dh] = R.door; wall(d0 - R.back, R.half, (d0 + R.back) / 2, -PI / 2); wall(R.front - d1, R.half, (R.front + d1) / 2, -PI / 2); { const q = add(new THREE.PlaneGeometry(d1 - d0, R.up - dh), high, R.half, (R.up + dh) / 2, (d0 + d1) / 2); q.rotation.y = -PI / 2; }
+    { const q = add(new THREE.PlaneGeometry(2 * R.half, D), std("#ddd8c8", { emissive: "#6d685a" }), 0, R.up, zm); q.rotation.x = PI / 2; q.castShadow = false; }
     { const f = add(new THREE.PlaneGeometry(2 * R.half, D), std("#ffffff", { roughness: 0.45, map: own(tex(512, 768, (c, w, h) => { for (let i = 0; i < 8; i++) for (let k = 0; k < 12; k++) { c.fillStyle = (i + k) % 2 ? "#6f7d78" : "#7c8a84"; c.fillRect(i * 64, k * 64, 64, 64); c.fillStyle = "rgba(255,255,255,.05)"; c.fillRect(i * 64, k * 64, 64, 1); } })) }), 0, 0, zm); f.rotation.x = -PI / 2; f.castShadow = false; }
     // ── the rectangle
     const [bx, bz, bw, bl] = R.box, paint = own(new THREE.MeshStandardMaterial({ color: "#fbfaf4", roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })), T = 0.045; for (const [w, d, x, z] of [[2 * bw + T, T, 0, -bl], [2 * bw + T, T, 0, bl], [T, 2 * bl - T, -bw, 0], [T, 2 * bl - T, bw, 0]]) { const q = add(new THREE.PlaneGeometry(w, d), paint, bx + x, 0.004, bz + z); q.rotation.x = -PI / 2; q.castShadow = false; }
@@ -53,23 +52,24 @@ function makeRoom() {
 }
 /** the pictures: [from, to, how wide] upright · the same sideways */
 const SHOT = {
-    wide: { t: [[1.05, 1.62, 3.25], [0.05, 1.18, 0], 50], w: [[1.15, 1.52, 2.75], [-0.02, 1.12, 0.1], 38] },
-    floor: { t: [[0.62, 1.30, 1.95], [0.02, 0.42, 0.45], 46], w: [[0.75, 1.10, 1.75], [0.0, 0.36, 0.5], 38] },
+    wide: { t: [[-1.05, 1.62, 3.25], [0.12, 1.16, 0], 52], w: [[-1.20, 1.55, 3.05], [0.28, 1.08, 0.1], 38] },
+    floor: { t: [[-0.62, 1.42, 2.20], [0.08, 0.40, 0.55], 48], w: [[-0.75, 1.20, 2.10], [0.18, 0.40, 0.55], 38] },
     platz: { t: [[0.50, 1.50, 1.32], [-0.02, 1.27, -0.70], 33], w: [[0.62, 1.48, 1.25], [0.10, 1.25, -0.70], 26] },
-    lulu: { t: [[-0.66, 1.52, -0.62], [0.06, 1.24, 0.66], 42], w: [[-0.60, 1.50, -0.56], [0.12, 1.22, 0.66], 34] },
-    drawer: { t: [[0.62, 1.78, -1.10], [-0.24, 0.93, -0.36], 50], w: [[0.62, 1.70, -1.05], [-0.20, 0.96, -0.36], 40] },
+    lulu: { t: [[-0.74, 1.50, -0.86], [0.03, 1.40, 0.66], 49], w: [[-0.74, 1.48, -0.86], [0.10, 1.42, 0.66], 37] },
+    drawer: { t: [[-1.02, 1.72, -1.06], [-0.20, 0.88, -0.46], 48], w: [[-1.02, 1.66, -1.06], [-0.16, 0.92, -0.44], 38] },
+    coat: { t: [[0.30, 1.36, 1.72], [0.97, 0.80, -0.45], 46], w: [[0.34, 1.34, 1.66], [0.90, 0.82, -0.45], 35] },
     clock: { t: [[0.42, 1.75, 0.55], [0.42, 2.10, -1.5], 24], w: [[0.42, 1.80, 0.45], [0.42, 2.14, -1.5], 17] },
     door: { t: [[-0.75, 1.55, 2.35], [1.02, 1.12, 0.55], 48], w: [[-0.60, 1.50, 2.30], [0.98, 1.10, 0.6], 36] },
 };
 let N = null; export const now = () => N;
 export const need = () => { void load("platzroom"); return Promise.all([FOLK.ready("lulu"), readyPlatz("all")]); };
-const cut = name => { const n = N; if (n.shot === name) return; n.shot = name; const c = n.S.set.camera, w = { platz: [n.P], drawer: [n.P], lulu: [n.L], wide: [n.L, n.P], door: [n.L, n.P] }[name]; if (w) faces(c, ...w); else unwatch(c); };
+const cut = name => { const n = N; if (n.shot === name) return; n.shot = name; n.L.obj.visible = name !== "platz" && name !== "drawer" && name !== "coat"; const c = n.S.set.camera, w = { platz: [n.P], drawer: [n.P], coat: [n.P], lulu: [n.L], wide: [n.L, n.P], door: [n.L, n.P] }[name]; if (w) faces(c, ...w); else unwatch(c); };
 /** ✋, or nobody for so long → true when it was her */
 async function asks(sec) { const n = N; n.want = true; n.hit = false; const ok = await n.Z.when(() => n.hit, sec); n.want = false; return ok; }
 async function play(n) {
     const { L, P, D, Z, S, M } = n, lean = L.def.poses.stand; L.def.poses.leandesk = { ...lean, spine: [0.13, 0, 0], chest: [0.12, 0, -0.04], head: [-0.16, 0, 0.05], R: { h: [-0.170, 1.060, 0.500], e: [-1, -0.2, -0.5], f: [0.55, -0.05, 0.85], p: [0, -1, 0.05], g: 0.10 } }; const say = (id, after) => talk.say(id, after), knobs = () => S.knob.getWorldPosition(new V3());
     // in the door. Platz looks at the floor, and one looks along
-    n.go(L, ...HERE.in); await Z.wait(1.5); P.look([R.box[0], 0, R.box[1]].map((x, i) => x - (i === 2 ? HERE.platz[1] : 0))); await Z.wait(0.5); cut("floor"); L.look(new V3(R.box[0], 0, R.box[1])); n.mine = await asks(R.waits[0]); n.go(L, ...HERE.crooked); await Z.when(() => !L.to, 4); M.play("step-lulu", { vol: 0.5 }); L.look(P.B.head); await Z.wait(0.4); cut("wide"); await Z.wait(0.9); P.look([0.05, 0, 1.35]); P.feel("think"); n.stood = await asks(R.waits[1]);
+    n.go(L, ...HERE.in); await Z.wait(1.5); P.look(new V3(R.box[0], 0, R.box[1])); await Z.wait(0.5); cut("floor"); L.look(new V3(R.box[0], 0, R.box[1])); n.mine = await asks(R.waits[0]); n.go(L, ...HERE.crooked); await Z.when(() => !L.to, 4); n.open = 0; M.play("step-lulu", { vol: 0.5 }); L.look(P.B.head); await Z.wait(0.4); cut("wide"); await Z.wait(0.9); P.look(new V3(0.05, 0, 0.66)); P.feel("think"); n.stood = await asks(R.waits[1]);
     if (n.stood) n.go(L, ...HERE.straight); else { await n.go(P, 0.98, -0.55, 0.4); await n.go(P, 0.95, 1.10, -PI / 2); await n.go(P, ...HERE.behind); L.look(null); cut("wide"); await D.does("turns", { lulu: L, to: PI }); L.at[2] = PI; n.go(L, ...HERE.straight); L.look(P.B.head); await n.go(P, 0.95, 1.10, 0); await n.go(P, 0.98, -0.55, -PI / 2); await n.go(P, ...HERE.platz); }
     await Z.when(() => !L.to, 2); P.look(L.B.head); P.feel("content"); await Z.wait(0.3); P.act && P.act("nod"); await Z.wait(0.7); P.feel("level");
     // four minutes, and she's leaning on it already
@@ -77,7 +77,7 @@ async function play(n) {
     // the drawer
     cut("drawer"); P.feel("level"); const got = D.does("card", { drawer: new V3(R.drawer[0], R.drawer[1], R.desk[1] + 0.01), look: L.B.head }); await Z.wait(3.0); cut("platz"); await got; await say("itdoesntsay", 0.2); void D.does("cardback", { drawer: new V3(R.drawer[0], R.drawer[1], R.desk[1] + 0.01), look: L.B.head }); await Z.wait(2.2); D.free();
     // every button, from the bottom up
-    cut("lulu"); void 0; cut("wide"); P.pose("button", 0.3); P.look(null); L.look(P.B.head); await Z.wait(4.7); P.pose("stand", 0.3); cut("door"); await n.go(P, 0.98, -0.35, 0.6); n.open = 1; M.play("door-open", { vol: 0.6 }); await n.go(P, ...HERE.holds); void D.does("door", { at: new V3(R.half - 0.02, 1.02, R.door[0] + 0.02) }); await Z.wait(0.5); n.sec = Math.max(n.sec, 120); cut("clock"); await Z.wait(1.2); cut("door"); P.look(L.B.head); await say("youdrive", 0.2); L.feel("surprised"); await Z.wait(0.4); L.look(null); await n.go(L, 1.15, 0.92, PI / 2); void n.go(L, 2.7, 0.92, PI / 2); await Z.wait(0.9); facts().platzroom = true; n.done = true; if (n.o.empty) { await fade(1, 0.6); n.o.empty(); fade(0, 0.5); }
+    cut("wide"); L.look(P.B.head); P.look(null); await n.go(P, 0.98, -0.45, -0.12); cut("coat"); P.pose("button", 0.3); await Z.wait(4.7); P.pose("stand", 0.3); await Z.wait(0.25); cut("door"); n.open = 1; M.play("door-open", { vol: 0.6 }); await n.go(P, ...HERE.holds); void D.does("door", { at: new V3(R.half - 0.02, 1.02, R.door[0] + 0.02) }); await Z.wait(0.5); n.sec = Math.max(n.sec, 120); cut("clock"); await Z.wait(1.2); cut("door"); P.look(L.B.head); await say("youdrive", 0.2); L.feel("surprised"); await Z.wait(0.4); L.look(null); await n.go(L, 1.15, 0.92, PI / 2); void n.go(L, 2.7, 0.92, PI / 2); await Z.wait(0.9); n.done = true; leaves(n.o, 0.6);
 }
 export async function enter(o = {}) {
     HUD.prompt(""); const S = makeRoom(), L = FOLK.lulu(), P = platz(); S.set.scene.add(L.obj, P.obj); const n = N = { S, L, P, D: platzDoes(P), Z: waits(), M: mouth(), o, t: 0, sec: 0, shot: "", open: 1, door: 1, want: false, tap: false }; n.go = (f, x, z, h) => { f.to = [x, z, h]; return n.Z.when(() => !f.to || f.to[0] !== x || f.to[1] !== z, 9); };
@@ -86,8 +86,8 @@ export async function enter(o = {}) {
 /** somebody goes to where she's meant to be */
 function walks(f, dt, fast) { let v = 0; if (f.to) { const [x, z, h] = f.to, a = f.at, dx = x - a[0], dz = z - a[1], d = Math.hypot(dx, dz); if (d > 0.025) { v = Math.min(fast, d * 3.2 + 0.18); const s = Math.min(d, v * dt); a[0] += dx / d * s; a[1] += dz / d * s; a[2] += wrap((d > 0.22 ? Math.atan2(dx, dz) : h) - a[2]) * tau(dt, 8); } else { a[2] += wrap(h - a[2]) * tau(dt, 9); if (Math.abs(wrap(h - a[2])) < 0.03) { a[2] = h; f.to = null; } } } if (!(f === N.L && N.D.now === "turns")) f.obj.position.set(f.at[0], 0, f.at[1]); return v; }
 function tick(dt) {
-    const n = N; if (!n) return; n.t += dt; n.sec = Math.min(n.sec + dt * 1.55, n.open === 1 && n.shot === "door" ? 1e4 : 120 + (n.shot === "clock" ? 3 : 0)); n.S.at(n.sec); const use = input.pressed.interact || input.pressed.confirm; if (use) input.pressed.interact = input.pressed.confirm = false; if (n.want && (use || n.tap || (input.moveY || 0) < -0.6 && n.shot === "floor")) n.hit = true; n.tap = false;
-    const { L, P, D, S } = n, sp = talk.speaking(), turning = L.obj.rotation.y, vl = walks(L, dt, 1.25), vp = walks(P, dt, 1.15); if (P.to || vp) P.obj.rotation.y = P.at[2]; else P.obj.rotation.y = P.at[2]; if (!n.turned) L.obj.rotation.y = L.at[2]; else L.obj.rotation.y = turning; L.update(dt, { walk: vl, talk: sp === "lulu" }); D.update(dt, { walk: vp, talk: sp === "platz" });
+    const n = N; if (!n) return; n.t += dt; talk.tick(dt); if (n.o.card) { if (!n.carded && n.t > 0.15) { n.carded = true; card.chapter(n.o.card); } card.tick(dt); } n.sec = Math.min(n.sec + dt * 1.55, n.open === 1 && n.shot === "door" ? 1e4 : 120 + (n.shot === "clock" ? 3 : 0)); n.S.at(n.sec); const use = input.pressed.interact || input.pressed.confirm; if (use) input.pressed.interact = input.pressed.confirm = false; if (n.want && (use || n.tap || (input.moveY || 0) < -0.6 && n.shot === "floor")) n.hit = true; n.tap = false;
+    const { L, P, D, S } = n, sp = talk.speaking(), vl = walks(L, dt, 1.25), vp = walks(P, dt, 1.15); P.obj.rotation.y = P.at[2]; L.obj.rotation.y = L.at[2]; L.update(dt, { walk: vl, talk: sp === "lulu" }); D.update(dt, { walk: vp, talk: sp === "platz" });
     n.door += (n.open - n.door) * tau(dt, 3.2); S.hinge.rotation.y = 1.45 * n.door; S.dr.position.z = -(D.pull || 0) * R.drawer[2]; n.M.tick(); n.M.to("clock", 0.35, { tc: 0.6 }); n.Z.tick(dt);
     if (N !== n) return; const c = S.set.camera, tall = ctx.camera.aspect < 1, [a, b, f] = SHOT[n.shot][tall ? "t" : "w"]; c.position.set(...a); c.up.set(0, 1, 0); c.lookAt(...b); if (Math.abs(c.fov - f) > 0.01) { c.fov = f; c.updateProjectionMatrix(); } c.updateMatrixWorld();
 }
@@ -95,7 +95,7 @@ const FINGER = e => { if (N && !ctx.paused && !(e.target && e.target.closest && 
 registerState("smPlatzRoom", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
     enter() { if (!N) return; N.was = input.stick2d; input.stick2d = true; document.body.classList.add("lulu-interior"); addEventListener("pointerdown", FINGER, true); A.updateEngine(0, 0, 0, 0, false, false); N.S.set.show(); },
-    exit() { if (!N) return; removeEventListener("pointerdown", FINGER, true); input.stick2d = N.was; document.body.classList.remove("lulu-interior"); const n = N; N = null; n.M.stop(); let_("platzroom"); unwatch(n.S.set.camera); for (const f of [n.L, n.P]) { f.obj.removeFromParent(); if (f.own) f.own.dispose(); } n.S.dispose(); ctx.view = null; HUD.prompt(""); },
+    exit() { if (!N) return; removeEventListener("pointerdown", FINGER, true); input.stick2d = N.was; document.body.classList.remove("lulu-interior"); const n = N; N = null; if (n.o.card) card.clear(); n.M.stop(); let_("platzroom"); unwatch(n.S.set.camera); for (const f of [n.L, n.P]) { f.obj.removeFromParent(); if (f.own) f.own.dispose(); } n.S.dispose(); ctx.view = null; HUD.prompt(""); },
     update(dt) { tick(dt); },
 });
 addTouchButton({ id: "smRect", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && N.want) });
