@@ -79,17 +79,10 @@ function serve() {
 
 const results = [];
 
-/** The pretended microphone is a beep, the same one at the same moment in every page: what cleans up a real voice took it for an echo of the friend's beep, or for noise, and turned it
- *  down, now a little, now to nothing (0.34 … 0.0005: voicemove, voiceblock "they hear each other"). So a test's microphone is sent as it is; the game asks for the cleaning as before. */
-function plainMic() {
-  const md = navigator.mediaDevices, g = md && md.getUserMedia && md.getUserMedia.bind(md); if (!g) return;
-  md.getUserMedia = c => g(c && c.audio ? { ...c, audio: { ...(c.audio === true ? {} : c.audio), echoCancellation: false, noiseSuppression: false, autoGainControl: false } } : c);
-}
 /** Every page a test file opens (its own + any friend's page via browser.newPage) gets the fast clock when it's on,
  *  and its screenshots draw one full-size frame first. */
 function fastPage(page, on) {
   if (NAN.on) NAN.track(page);      // (SMOKE3D_NANTRAP=1: who writes a number that isn't one)
-  page.addInitScript(plainMic);
   if (!on) return page;
   const real = on === "real";
   if (real) page.addInitScript(cfg => { window.__luluFast = cfg; }, { ...FAST_CFG, real: true });
