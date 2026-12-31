@@ -33,17 +33,19 @@ async function phone(t, label, store, skewMs = 0) {
   }, { store: store || { luluSaveV2: JSON.stringify({ totalCoins: 0, ownedSkins: ["pink"], selectedSkin: "pink", mpName: "Latke Legend" }) } });
   const base = t.page.url().split("/3d/")[0];
   await page.goto(`${base}/3d/?test${Q}&shabbosDate=2026-11-16T15:00&seasonDate=2026-11-16T12:00`);
+  // (now and then one of the eight pages never answers: the file stood still for twenty minutes and nobody knew at what. So it says which page, and what it was asked)
+  const ask = async code => { let tm = 0; try { return await Promise.race([page.evaluate(code), new Promise((_, no) => { tm = setTimeout(() => no(new Error(`${label}: no answer in 90 s to ${code.slice(0, 260)}`)), 90000); })]); } finally { clearTimeout(tm); } };
   const P = {
     label, page, errors,
-    L: code => page.evaluate(code),
-    game: code => page.evaluate(`(() => { const L3 = window.__lulu3d, ctx = L3.ctx; return (${code}); })()`),
+    L: ask,
+    game: code => ask(`(() => { const L3 = window.__lulu3d, ctx = L3.ctx; return (${code}); })()`),
     frames: n => framesOn(page, n),
     async until(code, what, ms = 90000) {
       if (await waitOn(page, `(() => { try { return !!(${code}); } catch (e) { return false; } })()`, ms)) return true;
       t.check(`${label}: ${what}`, false, "timed out in " + await page.evaluate(`window.__lulu3d && (__lulu3d.state + " @ frame " + __lulu3d.frames)`).catch(() => "?"));
       return false;
     },
-    storage: () => page.evaluate(`import("./js/core/save.js").then(m => { m.saveNow(); return { luluSaveV2: localStorage.getItem("luluSaveV2"), lulu3dSave: localStorage.getItem("lulu3dSave") }; })`),
+    storage: () => ask(`import("./js/core/save.js").then(m => { m.saveNow(); return { luluSaveV2: localStorage.getItem("luluSaveV2"), lulu3dSave: localStorage.getItem("lulu3dSave") }; })`),
     async close() { const s = await P.storage(); await page.close(); return s; },
   };
   await P.until(`window.__lulu3d && __lulu3d.state === "title"`, "boots to the title");

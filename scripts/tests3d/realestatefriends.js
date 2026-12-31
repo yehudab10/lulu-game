@@ -12,7 +12,7 @@ const PORT = 27000 + (process.pid % 20000);
 const Q0 = `&enable=party,foot,town,openworld&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}`;
 
 module.exports = {
-  name: "realestatefriends",
+  name: "realestatefriends", fast: "real",          // (two pages: on the fast clock each runs through its own seconds, and the 30 s in which a friend can read where "my place" is were over before she had asked)
   viewport: { width: 1280, height: 720 },
   query: Q0,
   save2d: { totalCoins: 60000, ownedSkins: ["pink"], selectedSkin: "pink", mpName: "Kugel Kid" },

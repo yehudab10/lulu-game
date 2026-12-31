@@ -88,6 +88,7 @@ const sfx = (k, w = 0) => { try { if (!ctx.skipping) A.sfxFoley(k, w); } catch (
 
 // ── the town's sites + props ─────────────────────────────────────────────
 function dropTown() {
+    for (const s of TM.bumpers.values()) s.pc = null;          // (a parked car hangs on its whole town: 59 MB of a Midwood long gone; bumperNear gives it the car that stands there now)
     for (const f of TM.flags) dropFx(f);
     restoreDark();
     if (TM.props) { TM.props.removeFromParent(); TM.props.geometry.dispose(); }
@@ -206,6 +207,7 @@ function bumperNear(P, within) {
         TM.bumpers.set(id, s);
         if (TM.bumpers.size > 40) TM.bumpers.delete(TM.bumpers.keys().next().value);
     }
+    s.pc = pc;             // (the town may have been built anew since: this one's car)
     return s;
 }
 /** The street a town-local point is on (the nearest site's street — they're named from the plan). */

@@ -2,6 +2,7 @@
 // A Tuesday, a warm loud room, a dozen people with plates. On the table a corner of a street, wood and ribbon and buttons (littlestreet.js). She makes herself a peg (two dots), and then it's her turn: THREE SMALL PIECES SLIDE.
 // THE HANDS   point at something: Lulu's hand is there, and it comes along: the bus stop, a tick at every notch · the clock shop's awning, down, and it snaps shut · the eight buttons, pushed from one end, click click click. What isn't meant to be moved comes up a hand's breadth, wobbles, and goes back:
 //             the same move as at the big table in chapter 5 (board.md). Finger, or stick and one button. Nothing's held down, nothing's wrong, nothing's far enough from anything to count as winning.
+//             The hand's sign is on what comes next, at once: a tap on it (or the button) takes hold, then a finger anywhere (or the stick) moves it, another tap leaves it there. Nobody does anything: after four seconds, and again and again, that piece gives a little hop.
 // WHAT STAYS  this.facts: herpeg, busat, shopat, rowat (o.know(name, value) is told each as soon as it's settled). Whoever does nothing: Connie takes Lulu's hand and pushes with it.
 // The room and everybody in it: cardroom.js. She has never been told that any of this means anything, and neither has anybody else.
 import * as THREE from "three";
@@ -20,7 +21,7 @@ import { tone, noise } from "./sound.js";
 export const need = () => needCardroom();
 export const open = async (o = {}) => { await need(); return new Cards(o); };
 /** Seconds nobody touches anything: a dot falls off the brush by itself · Connie takes her hand (the first time; after that) */
-export const T = { dot: 8, helps: 20, again: 9, most: 40 };
+export const T = { dot: 8, helps: 20, again: 9, most: 40, nudge: 4 };
 /** Where the corner stands on the table, in the room (the room turns with nobody) */
 const O = [0, 0.150], H0 = TOP + 0.004, PLATE = [0, H0, 0.405];
 const forks = n => { for (let i = 0; i < n; i++) { const w = Math.random() * 1.1; noise(0.02, 0.05 + Math.random() * 0.04, 3600 + Math.random() * 1800, w); tone(2300 + Math.random() * 1400, 0.05, "sine", 0.018, 0, w); } }, tick = () => { noise(0.012, 0.16, 2900); tone(1250, 0.025, "square", 0.022, 900); }, click = n => { noise(0.014, 0.22, 2300); tone(620 + n * 46, 0.05, "square", 0.045, 520 + n * 46); }, clocks = big => { for (let i = 0; i < (big ? 26 : 12); i++) { const f = [523, 659, 784, 988, 1175, 1319][i % 6] * (1 + (i % 5) * 0.011); tone(f, 0.5, "triangle", 0.035, 0, Math.random() * 1.2); } };
@@ -51,15 +52,15 @@ export class Cards extends Scene {
     }
     // ── a finger ──
     finger() {
-        const el = document.getElementById("scene"); let id = null; const down = e => { if (id != null || this.gone || (e.target !== el && !(e.target.closest && e.target.closest(".prompt")))) return; id = e.pointerId; this.idle = 0; this.down_(e.clientX, e.clientY); }, move = e => { if (id !== e.pointerId) return; this.idle = 0; this.move_(e.clientX, e.clientY); }, up = e => { if (id !== e.pointerId) return; id = null; this.up_(); }, L = [["pointerdown", down], ["pointermove", move], ["pointerup", up], ["pointercancel", up]];
+        const el = document.getElementById("scene"); let id = null; const down = e => { if (id != null || this.gone || (e.target !== el && !(e.target.closest && e.target.closest(".prompt")))) return; id = e.pointerId; this.idle = 0; this.down_(e.clientX, e.clientY, e.target !== el); }, move = e => { if (id !== e.pointerId) return; this.idle = 0; this.move_(e.clientX, e.clientY); }, up = e => { if (id !== e.pointerId) return; id = null; this.up_(); }, L = [["pointerdown", down], ["pointermove", move], ["pointerup", up], ["pointercancel", up]];
         for (const [n, f] of L) window.addEventListener(n, f); this.unhand = () => { for (const [n, f] of L) window.removeEventListener(n, f); };
     }
     /** a point of the screen → of the corner's own plane, a little over the street */
     on_(x, y, h = 0.012) { const R = this.ray(x, y), t = (H0 + h - R.origin.y) / R.direction.y; return [R.origin.x + R.direction.x * t - this.O[0], R.origin.z + R.direction.z * t - this.O[1]]; }
-    down_(x, y) {
-        if (this.step_ === "dots") return void this.paints(x, y); if (!this.plays_ || this.helping) return; const [a] = this.on_(x, y), C = this.C, s = this.step_, far = (u, h, v) => { const q = this.px(C.g.localToWorld(new V3(u, h, v))); return Math.hypot(q[0] - x, q[1] - y); };          // (everything's measured on the screen: a thumb is as wide as a house here)
+    down_(x, y, sign = false) {
+        if (this.step_ === "dots") { if (sign) this.dabs(...this.next_()); else this.paints(x, y); return; } if (!this.plays_ || this.helping) return; const [a] = this.on_(x, y), C = this.C, s = this.step_, far = (u, h, v) => { const q = this.px(C.g.localToWorld(new V3(u, h, v))); return Math.hypot(q[0] - x, q[1] - y); };          // (everything's measured on the screen: a thumb is as wide as a house here)
         const may = { flag: s === "flag" || this.facts.busat != null, awn: s === "awn" || this.facts.shopat != null, row: s === "row" || this.facts.rowat != null }, F = this.P = { x, y, x0: x, y0: y, a, moved: 0 }, L = []; for (const T of C.things) { const k = T.id === "flag" ? "flag" : T === C.shop ? "awn" : T.id.startsWith("button") ? "row" : "", i = k === "row" ? +T.id[6] : 0; let d = k === "flag" ? Math.min(far(C.flag, 0.03, Z.far), far(C.flag + 0.02, 0.085, Z.far)) : k === "row" ? far(C.row[i], 0.01, Z.near - 0.018) : k === "awn" ? Math.min(far(T.x, 0.055, T.z + 0.05), far(T.x, 0.03, T.z + 0.05)) : far(T.x, T.r > 0.04 ? 0.06 : 0.02, T.z); if (k === s) d -= 14; L.push([d, k, T, i]); }
-        L.sort((p, q) => p[0] - q[0]); const [d, k, K, i] = L[0]; if (d < 44) { if (k && may[k]) { F.on = k; F.i = i; F.off = k === "row" ? C.row[i] - a : C.flag - a; } else F.thing = K; }
+        if (sign || this.held_) L.push([-99, s, null, 0]); /* (on the sign, or she's got hold of it already: wherever the finger is, it's this piece) */ L.sort((p, q) => p[0] - q[0]); const [d, k, K, i] = L[0]; if (d < 44) { if (k && may[k]) { F.on = k; F.i = i; F.off = k === "row" ? C.row[i] - a : C.flag - a; } else F.thing = K; }
         if (F.on) { this.touches(F.on, F.i); } else if (F.thing) { C.lift(K, 1); F.up = K; this.touches("thing", 0, K); tone(420, 0.06, "sine", 0.05, 520); }
     }
     move_(x, y) {
@@ -67,8 +68,23 @@ export class Cards extends Scene {
     }
     /** What's known already and lies differently now: written down again, the moment she lets go (the page may be closed any time) */
     again_() { const C = this.C, F = this.facts; for (const [k, v] of [["busat", +C.flag.toFixed(3)], ["shopat", +C.awn.toFixed(2)], ["rowat", C.row.map(q => +q.toFixed(3))]]) if (F[k] != null && JSON.stringify(F[k]) !== JSON.stringify(v)) this.fact(k, v); }
-    up_() { const F = this.P; this.P = null; if (!F) return; if (F.up) this.C.lift(F.up, 0); if (F.on === "awn" && F.moved <= 8) this.snaps(); if (F.on === "row" && F.moved <= 8) this.nudges(F.i); this.again_(); this.still_ = 0; }
+    up_() { const F = this.P; this.P = null; if (!F) return; if (F.on === "flag" && this.step_ === "flag" && F.moved <= 8) this.takes(); if (F.up) this.C.lift(F.up, 0); if (F.on === "awn" && F.moved <= 8) this.snaps(); if (F.on === "row" && F.moved <= 8) this.nudges(F.i); this.again_(); this.still_ = 0; }
     // ── what the pieces do, whoever's hand it is ──
+    /** hold of the bus stop, or, a second time, it's fine where it is. Only tapped, and never moved: then the second one slides it along by itself */
+    takes() {
+        if (this.itself) return; if (this.held_ && !this.slid) { const a = this.C.flag; this.itself = true; void this.Z.over(1.0, k => { if (!this.P && !this.helping) this.slides(lerp(a, this.C.green, soft(k))); }).then(() => { this.itself = this.held_ = false; if (this.step_ === "flag") this.agree = true; }); return; }
+        if (this.held_ || this.slid) { this.held_ = false; this.agree = true; return; } this.held_ = true; this.touches("flag"); tone(420, 0.06, "sine", 0.05, 520); rumble(0.15, 0.1, 20); }
+    /** what comes next, and where its sign is: null while she's moving it, or when it's as it should be */
+    offer() {
+        const s = this.step_, C = this.C, at = (x, y, z) => C.g.localToWorld(new V3(x, y, z)); if (this.helping || this.itself || this.agree || this.P && (this.P.moved > 8 || this.P.thing)) return null;
+        if (s === "dots") return this.brush.visible && this.peg.dots.length < 2 ? this.brush.position.clone().add(new V3(0.018, 0.036, 0.018)) : null; if (!this.plays_ || this.shot !== "table") return null;
+        const m = 25 / (this.pxm || 500); /* (over the flag, under the awning: one has to see what it's about) */
+        return s === "flag" ? (this.slid && !this.held_ ? null : at(C.shown + 0.02, 0.10 + m, Z.far)) : s === "awn" ? (C.awn < 1 ? at(C.shop.x, 0.045 - m, C.shop.z + 0.06) : null) : s === "row" && C.closed() < ROW - 1 ? at(C.row[0], 0.02, Z.near) : null;
+    }
+    /** where the next dot goes by itself: left, then right */
+    next_() { return this.peg.dots.length ? [0.34, 0.12] : [-0.34, 0.08]; }
+    /** nobody's touching it: a little hop */
+    hops() { const s = this.step_, C = this.C; if (s === "dots") { this.dips = 0.5; return; } C.stirs(s === "flag" ? C.stop : s === "awn" ? C.shop : C.btn[0]); noise(0.03, 0.07, 1500); noise(0.02, 0.05, 1700, 0.22); }
     slides(x) { const n = this.C.slide(x); if (n) { tick(); rumble(0.15, 0.1, 20); this.slid = true; } this.touches("flag"); }
     snaps() { const C = this.C; if (C.awn >= 1) { C.awn = 0.0; tone(500, 0.05, "sine", 0.05, 700); this.still_ = 0; return; } C.shut(1); noise(0.05, 0.34, 1500); tone(260, 0.09, "square", 0.08, 120); rumble(0.5, 0.4, 70); this.touches("awn"); this.jolt = 1; }
     pushes(i, x) { const R = this.C.row, d = cl(x - R[i], -0.045, 0.045), n = this.C.push(i, R[i] + d); if (n) { this.clicked = (this.clicked || 0) + n; for (let k = 0; k < n; k++) setTimeout(() => { if (!this.gone) click(this.C.closed()); }, k * 40); rumble(0.3, 0.25, 30); } this.pushed = true; this.touches("row", i); }
@@ -105,12 +121,12 @@ export class Cards extends Scene {
     }
     /** one piece: till it's where the player leaves it, and nobody touches it for a moment. Nobody comes: Connie takes her hand */
     async turn(what, ok, calm = 1.0) {
-        this.step_ = what; this.plays_ = true; this.quiet = 0; this.still_ = 0; this.helped = 0; this.tried = 0; this.touches(what, 0); this.hold_ = 0.6;
+        this.step_ = what; this.plays_ = true; this.quiet = 0; this.still_ = 0; this.helped = 0; this.tried = 0; this.held_ = false; this.hopped = 0; this.touches(what, 0); this.hold_ = 0.6;
         for (;;) { await this.when(() => (ok() && !this.P && !this.run && this.still_ > calm) || this.agree || this.quiet > (this.helped ? T.again : T.helps) || (this.tried > T.most && (!this.P || this.tried > T.most + 15)), 1e6); if (this.agree) { this.agree = false; break; } if (ok() && (this.tried > T.most || this.still_ > calm && !this.P)) break; /* (whoever never lets go: her hand is taken off) */ if (this.P) { if (this.P.up) this.C.lift(this.P.up, 0); this.P = null; } await this.helps(what); this.helped++; this.quiet = 0; this.tried = T.most - 8; if (ok()) break; } this.step_ = "";
     }
     /** Connie's hand on hers. */
     async helps(what) {
-        this.helping = true; this.u.who.connie.at(isWide() ? "nears" : "leans"); await this.wait(0.45); const C = this.C; if (what === "flag") { const a = C.flag; await this.Z.over(1.5, k => this.slides(lerp(a, C.green, soft(k)))); } else if (what === "awn") { this.touches("awn"); await this.wait(0.5); await this.Z.over(0.35, k => C.shut(k * 0.7)); this.snaps(); } else { const a = C.row[0], b = C.S - BTN / 2 - (ROW - 1) * BTN; await this.Z.over(1.7, k => { this.touches("row", 0); this.pushes(0, lerp(a, Math.min(b, a + 0.30), soft(k))); }); } this.helping = false; this.u.who.connie.at(); await this.wait(0.4);
+        this.helping = true; this.held_ = false; this.u.who.connie.at(isWide() ? "nears" : "leans"); await this.wait(0.45); const C = this.C; if (what === "flag") { const a = C.flag; await this.Z.over(1.5, k => this.slides(lerp(a, C.green, soft(k)))); } else if (what === "awn") { this.touches("awn"); await this.wait(0.5); await this.Z.over(0.35, k => C.shut(k * 0.7)); this.snaps(); } else { const a = C.row[0], b = C.S - BTN / 2 - (ROW - 1) * BTN; await this.Z.over(1.7, k => { this.touches("row", 0); this.pushes(0, lerp(a, Math.min(b, a + 0.30), soft(k))); }); } this.helping = false; this.u.who.connie.at(); await this.wait(0.4);
     }
     /** a quarter past. They're used to it */
     async quarter() { const L = isWide(); if (L) this.shows_(true); this.u.ears(true); await this.wait(0.55); clocks(false); this.jolt = 0.7; await this.wait(1.35); this.u.ears(false); await this.wait(0.5); if (L) this.shows_(false); }
@@ -123,26 +139,27 @@ export class Cards extends Scene {
 
     // ── stick and one button ──
     steers(dt) {
-        const x = input.moveX || 0, y = -(input.moveY || 0), l = Math.hypot(x, y), N = this.nav || (this.nav = { t: 0, on: false }); if (this.step_ === "dots") { if (l > 0.2) { this.quiet = 0; this.bu = cl(this.bu + x * dt * 1.5, -0.86, 0.86); this.bv = cl(this.bv + y * dt * 1.5, -0.86, 0.86); } return; } if (!this.plays_ || this.helping) return; if (l < 0.35) { N.on = false; return; } this.quiet = 0; this.still_ = 0; const s = this.step_;
+        const x = input.moveX || 0, y = -(input.moveY || 0), l = Math.hypot(x, y), N = this.nav || (this.nav = { t: 0, on: false }); if (this.step_ === "dots") { if (l > 0.2) { this.quiet = 0; this.aimed = true; this.bu = cl(this.bu + x * dt * 1.5, -0.86, 0.86); this.bv = cl(this.bv + y * dt * 1.5, -0.86, 0.86); } return; } if (!this.plays_ || this.helping) return; if (l < 0.35) { N.on = false; return; } this.quiet = 0; this.still_ = 0; const s = this.step_;
         if (s === "awn") { if (y < -0.5 && this.C.awn < 1 && !N.on) this.snaps(); N.on = true; return; } if (Math.abs(x) < 0.35) return; if (s === "flag") { if (!N.on || (N.t -= dt) <= 0) { N.t = N.on ? 0.075 : 0.28; this.slides(this.C.flag + Math.sign(x) * NOTCH); } N.on = true; } else if (s === "row") { N.on = true; const i = x > 0 ? 0 : ROW - 1; this.pushes(i, this.C.row[i] + x * dt * 0.34); }
     }
-    presses() { if (this.step_ === "dots") return this.dabs(this.bu, this.bv); if (!this.plays_ || this.helping) return; this.quiet = 0; if (this.step_ === "flag") this.agree = true; else if (this.step_ === "awn") { if (this.C.awn < 1) this.snaps(); } else if (this.step_ === "row") this.nudges(0); this.still_ = 0; }
+    presses() { if (this.step_ === "dots") return this.dabs(...(this.aimed ? [this.bu, this.bv] : this.next_())); if (!this.plays_ || this.helping) return; this.quiet = 0; if (this.step_ === "flag") this.takes(); else if (this.step_ === "awn") { if (this.C.awn < 1) this.snaps(); } else if (this.step_ === "row") this.nudges(0); this.still_ = 0; }
 
     every(dt, use) {
         this.quiet += dt; if (this.plays_ && !this.helping) this.tried = (this.tried || 0) + dt; if (this.idle === 0) this.quiet = 0; this.still_ = (this.P ? 0 : (this.still_ || 0) + dt); if (use) this.presses(); this.steers(dt); this.dabbing = Math.max(0, (this.dabbing || 0) - dt);
-        if (this.step_ === "dots" && (this.quiet > T.dot || (this.dotting += dt) > T.dot * 2.5)) /* (a finger that never comes up paints one dot: the second is hers) */ { const n = this.peg.dots.length; this.dabs(n ? 0.34 : -0.34, n ? 0.12 : 0.08); }
+        if (this.step_ === "dots" && (this.quiet > T.dot || (this.dotting += dt) > T.dot * 2.5)) /* (a finger that never comes up paints one dot: the second is hers) */ this.dabs(...this.next_());
+        { const w = this.offer(), n = w ? Math.floor(this.quiet / T.nudge) : 0; if (n > (this.hopped || 0)) this.hops(); this.hopped = n; this.spot = w; this.dips = Math.max(0, (this.dips || 0) - dt); }
         if (this.run) { const R = this.run, x = this.C.row[R.i], d = R.x - x; this.pushes(R.i, x + Math.sign(d) * Math.min(Math.abs(d), dt * 0.42)); this.still_ = 0; if (Math.abs(R.x - this.C.row[R.i]) < 1e-4 || Math.abs(d) < 1e-4) { this.run = null; this.again_(); } }
         this.C.update(dt); this.u.update(dt); this.jolt = Math.max(0, (this.jolt || 0) - dt * 2); this.C.g.position.y = H0 + 0.0022 * this.jolt * Math.abs(Math.sin(this.t * 38)); if (this.leaves_) { this.leaves_ += dt; const k = soft(cl((this.leaves_ - 0.45) / 0.8)), q = this.pegs.position.copy(this.u.sill), g = this.u.who.peg; q.x -= 0.16 * (1 - k); q.y += 0.15 * (1 - k); if (this.leaves_ > 1.25 && !this.clinks) { this.clinks = true; tone(1900, 0.06, "sine", 0.05, 1500); } g.p.hand = { x: q.x - 0.04, y: q.y - 0.004 + 0.03 * k, z: q.z + 0.070, w: 1 - soft(cl((this.leaves_ - 1.5) / 0.5)), g: 0.5 }; }
         { const c = this.u.who.connie, k = this.ck = lerp(this.ck || 0, this.helping && this.hx ? 1 : 0, tau(dt, 7)); c.p.hand = k > 0.02 && this.hx ? { x: this.hx.x + 0.02, y: this.hx.y + 0.055, z: this.hx.z + 0.02, w: k, g: 0.3 } : null; }
         const S = this.SHOTS.table; if (this.shot === "table") { const q = S.up(), f = Math.tan(q[6] * PI / 360), d = Math.hypot(q[1] - q[4], q[2] - q[5]); this.pxm = innerHeight / 2 / f / d; }
-        if (this.brush.visible) { const g = this.peg.g.localToWorld(new V3(this.bu * HEAD, 0.098 + this.bv * HEAD, Math.sqrt(Math.max(0.05, 1 - this.bu ** 2 - this.bv ** 2)) * HEAD)); this.brush.position.lerp(g.add(new V3(0, 0.004, this.dabbing > 0.2 ? 0.001 : 0.012)), this.bset ? tau(dt, 22) : 1); this.bset = true; }
+        if (this.brush.visible) { const g = this.peg.g.localToWorld(new V3(this.bu * HEAD, 0.098 + this.bv * HEAD, Math.sqrt(Math.max(0.05, 1 - this.bu ** 2 - this.bv ** 2)) * HEAD)); this.brush.position.lerp(g.add(new V3(0, 0.004, this.dabbing > 0.2 ? 0.001 : 0.012 - 0.008 * Math.sin((this.dips || 0) * 4 * PI) ** 2)), this.bset ? tau(dt, 22) : 1); this.bset = true; }
     }
     /** Lulu's hand: in from below, its fingers on whatever she's moving. When she isn't, it lies back at the edge of the table */
     late(dt) {
         const on = this.shot === "table" && this.plays_; this.hold_ = (this.P || this.run || this.helping ? 0.9 : (this.hold_ || 0) - dt); this.hk += ((on ? 1 : 0) - this.hk) * tau(dt, 7); this.hand_.g.visible = this.hk > 0.03 && this.shot === "table"; if (!this.hand_.g.visible) return; const C = this.C, [x, z] = this.O, [w, i, T] = this.on__ || ["flag", 0, null], r = this.hold_ > 0; let p;
         // (she holds a piece from beside, never from in front: her arm comes straight up from the edge of the table, so that it hides the least)
         const left = w === "row" ? i < ROW / 2 : false, s = left ? -1 : 1; if (w === "flag") p = new V3(C.shown + 0.026, 0.030, Z.far + 0.014); else if (w === "awn") p = new V3(C.shop.x + 0.066, 0.060 - 0.024 * C.awn, C.shop.z + 0.062); else if (w === "row") p = new V3(C.row[i] + s * (BTN / 2 + 0.007), 0.018, Z.near - 0.010); else p = new V3(T.x + T.r * 0.75, T.m.position.y + 0.02, T.z + 0.02);
-        if (!r) p.set(cl(p.x, -0.2, 0.2) + 0.04, 0.030, 0.215); C.holds(this.helping || this.P || this.run || this.pushing_ > 0 ? (w === "flag" ? C.stop : w === "awn" ? (C.awn < 1 ? C.shop : null) : w === "row" ? C.btn[i] : null) : null); this.pushing_ = Math.max(0, (this.pushing_ || 0) - dt); p.x += x; p.y += H0; p.z += z + (1 - soft(this.hk)) * 0.4;
+        if (this.held_) this.hold_ = 0.9; if (!r) p.set(cl(p.x, -0.2, 0.2) + 0.04, 0.030, 0.215); C.holds(this.helping || this.held_ || this.P || this.run || this.pushing_ > 0 ? (w === "flag" ? C.stop : w === "awn" ? (C.awn < 1 ? C.shop : null) : w === "row" ? C.btn[i] : null) : null); this.pushing_ = Math.max(0, (this.pushing_ || 0) - dt); p.x += x; p.y += H0; p.z += z + (1 - soft(this.hk)) * 0.4;
         const k = this.hs = lerp(this.hs == null ? s : this.hs, s, tau(dt, 9)); if (!this.hx) this.hx = p.clone(); this.hx.lerp(p, tau(dt, r ? 26 : 5)); const f = new V3(-0.42 * k, -0.30, -0.86).normalize(), palm = new V3(-0.45 * k, -0.86, 0.24); palm.addScaledVector(f, -palm.dot(f)).normalize(); this.hand_.put(this.hx, f, palm, new V3(0.10 * k, 0.10, 0.99).normalize(), new V3(0.08 * k, 0.08, 0.99).normalize(), dt);
     }
     away() { this.unhand(); this.hand_.free(); this.u.dispose(); this.room.dispose(); }
