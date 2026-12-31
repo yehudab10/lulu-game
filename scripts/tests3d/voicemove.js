@@ -1,9 +1,9 @@
 // 🎙️ THE CALL GOES WHERE SHE GOES (features/voice, ci/voice). Two pages on the LOCAL relay talk; then one drives into a town, walks into a room and out, they start a race, her page goes to
 // the background and comes back: it is the same connection all the way, and they hear each other after every one of them.
-const { startRelay, guestPage, hostPage, setWallCap, sleep } = require("../lib/party3d.js");
+const { startRelay, guestPage, hostPage, setWallCap, sleep, loudest } = require("../lib/party3d.js");
 const PORT = 30000 + (process.pid % 20000), Q = `&enable=party,foot,town,openworld,friends&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}`, VP = { width: 480, height: 300 }, LOW = { settings: { quality: "low" } };
 const save = n => ({ totalCoins: 50, ownedSkins: ["pink"], selectedSkin: "pink", mpName: n });
-const heard = P => P.L(`new Promise(r => { let m = 0; const t = setInterval(() => { const q = __lulu3d.ctx.voice.debug().peers[0]; m = Math.max(m, q ? q.lvl : 0); }, 60); setTimeout(() => { clearInterval(t); r(m); }, 2400); })`);
+const heard = P => loudest(P, null, 2400);
 const id = P => P.game(`ctx.voice.debug().peers.map(p => p.n + p.st).join()`);
 module.exports = {
   name: "voicemove", fast: "real", viewport: VP, query: Q, save2d: save("Kugel Kid"), save3d: LOW,

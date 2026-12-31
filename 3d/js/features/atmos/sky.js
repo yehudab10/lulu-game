@@ -446,6 +446,8 @@ export function skyHide() {
     shell.visible = stars.visible = clouds.visible = bow.visible = false;
 }
 
+/** The sun, the moon and the evening's glow as they are drawn (null before the first sky): the sea has them in it too (core/sea.js). */
+export const skyShell = () => (shell ? shell.material.uniforms : null);
 /** For tests: what the sky is showing. */
 export function skyInfo() {
     return { sun: shell ? shell.material.uniforms.uSun.value : 0, moon: shell ? shell.material.uniforms.uMoon.value : 0,

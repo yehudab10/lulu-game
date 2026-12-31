@@ -38,11 +38,13 @@ export const MAP = {
     appschool: { dies: { debt: "loan" } }, shopsLift: { dies: { bad: "watch", debt: "owe" } },
     highlife: { dies: { trouble: "heat heatAt cases", debt: "owing behind repoDue tab stmt" }, estate: { stakes: "list" } },
     guys: { dies: { bad: "job" }, rest: "hers", say: "Her guys know. Guys always know." },
+    keepsakes: H,   // (a few things of hers that stand about, for nobody but her)
     story: H,       // (Story Mode: a drawer of its own, on a page of its own. Nothing that happens to her in town reaches it)
     casino: { dies: { name: "tier invited" }, rest: "hers" }, lottery: H,
 
     // ── the estate ──
     realestate: { estate: { owned: "map" }, dies: { debt: "bills mortgage" }, follows: "rent decor days", say: "The homes. People already asked about the kitchen." },
+    apartments: H,          // (the one that was given to her is a home like the others and goes with them, above. This only remembers that it was given)
     landlady: { follows: "homes", of: "realestate", say: "The tenants got a new landlord. He fixed the pipe. They hate him." },
     yacht: { estate: { own: "one", name: "one", paid: "one", nights: "one", trips: "one", repairs: "one", dents: "one", crewGone: "one", towed: "one", since: "one" }, has: "own", zero: true, say: "The ship." },
     chopper: { estate: { mine: "one", gilt: "one" }, has: "mine", dies: { debt: "owing", bad: "noise petition feld" }, say: "The helicopter. Nobody in the family can fly it. Two want it." },
