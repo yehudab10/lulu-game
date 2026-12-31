@@ -61,9 +61,9 @@ const SHOTS = {
     // both of them: hers is the face one sees, she's turned away from Lulu
     two: { t: [[-2.46, 1.24, 2.50], [-2.09, 1.08, 0.50], 49], w: [[-2.55, 1.20, 2.36], [-1.80, 1.04, 0.42], 31], who: "BL", back: "photos", fill: [-1.85, 1.05, 1.30, 0.62], slow: 0.16 },
     face: { t: [[-2.32, 1.10, 2.26], [-2.02, 0.99, 0.72], 36], w: [[-2.32, 1.10, 2.26], [-1.98, 1.01, 0.66], 26], who: "B", back: "photos", fill: [-2.10, 1.05, 1.14, 0.55], slow: 0.12 },
-    lulu: { t: [[-1.32, 1.20, 1.90], [-1.88, 1.12, 0.40], 43], w: [[-1.32, 1.20, 1.90], [-1.90, 1.06, 0.40], 21], who: "L", back: "photos", fill: [-1.85, 1.05, 1.30, 0.62], slow: 0.08 },
+    lulu: { t: [[-1.32, 1.20, 1.90], [-1.88, 1.12, 0.40], 43], w: [[-1.32, 1.20, 1.90], [-1.90, 1.12, 0.40], 27], who: "L", back: "photos", fill: [-1.85, 1.05, 1.30, 0.62], slow: 0.08 },
     // she listens, and looks up from the screw
-    hears: { t: [[-1.46, 1.14, 1.92], [-1.86, 1.13, 0.40], 41], w: [[-1.46, 1.14, 1.92], [-1.98, 1.07, 0.42], 23], who: "L", back: "photos", fill: [-1.80, 1.05, 1.30, 0.62] },
+    hears: { t: [[-1.46, 1.14, 1.92], [-1.86, 1.13, 0.40], 41], w: [[-1.46, 1.14, 1.92], [-1.98, 1.165, 0.42], 31], who: "L", back: "photos", fill: [-1.80, 1.05, 1.30, 0.62] },
     close: { t: [[-1.10, 1.02, 0.30], [-1.84, 0.99, 0.72], 17], w: [[-1.10, 1.02, 0.30], [-1.84, 0.99, 0.72], 14], who: "BL", fill: [-2.10, 1.05, 1.14, 0.55] },
     // over their heads: everybody on that wall
     wall: { t: [[-2.52, 1.42, -1.00], [-1.98, 1.20, 1.6], 50], w: [[-2.60, 1.45, -0.95], [-1.95, 1.22, 1.6], 42], who: "", slow: 0.30 },
@@ -72,14 +72,14 @@ const SHOTS = {
     hush: { t: [[-2.12, 0.99, 2.30], [-2.075, 1.00, 0.74], 28.5], w: [[-2.12, 1.00, 2.30], [-2.05, 1.01, 0.72], 20], who: "B", back: "photos", fill: [-2.10, 1.05, 1.14, 0.55] },
     palm: { t: [[-0.95, 1.34, 0.92], [0, 0, 0], 17], w: [[-0.95, 1.34, 0.92], [0, 0, 0], 13], who: "BL", aim: true, back: "photos", slow: 0.03, fill: [-1.2, 1.3, 0.8, 0.6] },
     coat: { t: [[-4.68, 1.36, -2.42], [-5.60, 0.95, -0.80], 60], w: [[-4.66, 1.30, -2.40], [-5.52, 1.02, -0.80], 46], who: "BL", fill: [-4.9, 1.6, -1.9, 0.9], slow: 0.10 },
-    lock: { t: [[-4.36, 1.10, -2.50], [-5.66, 0.99, -2.16], 46], w: [[-4.36, 1.10, -2.50], [-5.66, 1.02, -2.14], 34], who: "B", fill: [-4.9, 1.5, -2.3, 1.3], slow: 0.10 },
-    no: { t: [[-5.62, 1.40, 0.10], [-5.48, 1.02, -2.10], 38], w: [[-5.62, 1.36, 0.10], [-5.42, 1.05, -2.10], 30], who: "BL", fill: [-5.0, 1.6, -1.3, 0.9], slow: 0.12 },
-    please: { t: [[-4.94, 1.30, -2.50], [-5.22, 1.16, -1.15], 52], w: [[-4.94, 1.30, -2.50], [-5.26, 1.15, -1.15], 38], who: "LB", fill: [-4.9, 1.6, -1.9, 1.0], slow: 0.08 },
+    lock: { t: [[-4.30, 1.14, -2.22], [-5.80, 1.00, -2.27], 52], w: [[-4.36, 1.10, -2.50], [-5.66, 1.02, -2.14], 34], who: "B", fill: [-4.9, 1.5, -2.3, 1.3], slow: 0.10 },
+    no: { t: [[-5.72, 1.40, 0.10], [-5.74, 1.02, -2.10], 39], w: [[-5.72, 1.36, 0.10], [-5.54, 1.09, -2.10], 31], who: "BL", fill: [-5.0, 1.6, -1.3, 0.9], slow: 0.12 },
+    please: { t: [[-4.94, 1.30, -2.50], [-5.22, 1.23, -1.15], 54], w: [[-4.94, 1.30, -2.50], [-5.26, 1.30, -1.15], 44], who: "LB", fill: [-4.9, 1.6, -1.9, 1.0], slow: 0.08 },
     drawer: { t: [[-5.16, 1.72, 0.14], [-4.92, 0.72, -1.00], 52], w: [[-5.16, 1.72, 0.14], [-4.92, 0.78, -0.98], 40], who: "", fill: [-5.0, 1.45, -0.7, 1.2], slow: 0.06 },
-    coin: { t: [[-4.98, 1.46, 1.58], [-5.14, 0.62, -0.62], 56], w: [[-4.98, 1.40, 1.58], [-5.12, 0.56, -0.62], 50], who: "", fill: [-5.1, 1.5, 0.1, 1.0] },
-    leaves: { t: [[-5.72, 1.36, -0.30], [-5.16, 1.26, -1.92], 40], w: [[-5.72, 1.36, -0.30], [-5.22, 1.26, -1.92], 32], who: "L", fill: [-5.5, 1.6, -1.1, 1.0], slow: 0.08 },
+    coin: { t: [[-4.96, 1.46, 1.62], [-5.20, 0.78, -0.62], 61], w: [[-4.98, 1.40, 1.62], [-5.12, 0.86, -0.62], 56], who: "", fill: [-5.1, 1.5, 0.1, 1.0] },
+    leaves: { t: [[-5.72, 1.36, -0.30], [-5.16, 1.26, -1.92], 40], w: [[-5.72, 1.36, -0.30], [-5.22, 1.33, -1.92], 34], who: "L", fill: [-5.5, 1.6, -1.1, 1.0], slow: 0.08 },
     her: { t: [[-5.62, 1.20, -2.40], [-5.14, 1.00, -0.98], 36], w: [[-5.62, 1.20, -2.40], [-5.10, 1.01, -0.98], 28], who: "B", fill: [-5.6, 1.5, -1.7, 0.9], slow: 0.12 },
-    seat: { t: [[-4.50, 1.06, 0.18], [-6.02, 0.80, -0.56], 48], w: [[-4.46, 1.06, 0.18], [-6.02, 0.90, -0.52], 38], who: "B", fill: [-4.9, 1.5, -0.2, 1.0], slow: 0.10 },
+    seat: { t: [[-4.50, 1.06, 0.18], [-6.02, 0.80, -0.64], 48], w: [[-4.46, 1.06, 0.18], [-6.02, 0.90, -0.52], 38], who: "B", fill: [-4.9, 1.5, -0.2, 1.0], slow: 0.10 },
     chair: { t: [[-5.62, 1.34, 0.73], [-8.0, 0.98, 0.98], 40], w: [[-5.40, 1.30, 0.73], [-8.0, 1.00, 0.98], 30], who: "", slow: 0.14 },
 };
 const tall = () => N.set.camera.aspect < 1, about = () => { const s = SHOTS[N.shot]; faces(N.set.camera, ...[...s.who].map(k => N[k === "L" ? "L" : "B"])); stay(N.set.camera, N.shot === "close"); };
@@ -88,7 +88,7 @@ function view(dt) {
     const s = SHOTS[N.shot], [p, l, f] = s[tall() ? "t" : "w"], u = N.t - N.st0; _a.set(...p); _b.set(...l); if (s.aim) { N.e.g.getWorldPosition(_b); } let fov = f; const d = _b.distanceTo(_a); if (s.slow && !N.still) _a.addScaledVector(_b.clone().sub(_a).normalize(), s.slow * Math.min(1.6, u / 12));
     if (N.shot === "close") { const q = N.e.view(tall(), "ear"); _a.copy(q.from); _b.copy(q.to); fov = q.fov * (1 - 0.04 * ease(u / 3)); if (N.win && N.win.i === 6) fov *= 0.94; }
     if (N.shot === "door") { const k = ease((N.lp.x + 4.0) / 1.9); _b.x = lerp(l[0], -2.7, k); _b.z = lerp(l[2], -0.35, k); _a.z = lerp(p[2], p[2] + 0.25, k); }
-    N.cam.copy(_a); N.look.copy(_b); const c = N.set.camera, k = N.snap || N.shot === "close" ? 1 : 1 - Math.exp(-dt * 2.4);          /* (the ear stays where it is in the picture, whatever her head does) */ N.c = N.c || new V(); N.l = N.l || new V(); N.c.lerp(N.cam, k); N.l.lerp(N.look, k); N.fov += (fov - N.fov) * k; N.snap = false; c.position.copy(N.c); c.lookAt(N.l); c.fov = N.fov; c.updateProjectionMatrix();
+    N.cam.copy(_a); N.look.copy(_b); const c = N.set.camera, k = N.snap ? 1 : 1 - Math.exp(-dt * 2.4); N.c = N.c || new V(); N.l = N.l || new V(); N.c.lerp(N.cam, k); N.l.lerp(N.look, N.shot === "close" ? 1 : k);          /* (the ear stays where it is in the picture, whatever her head does) */ N.fov += (fov - N.fov) * k; N.snap = false; c.position.copy(N.c); c.lookAt(N.l); c.fov = N.fov; c.updateProjectionMatrix();
     const q = s.fill; N.S.A.fill = q ? q[3] : 0; N.S.A.lamp = N.shot === "close" ? 0.60 : N.shot === "palm" ? 0.46 : 0.80; if (q) N.S.lights.fill.position.set(q[0], q[1], q[2]);
 }
 
@@ -188,7 +188,7 @@ export const ACT = {
     },
     /** To the door. Her hand on the lock. It stays there. */
     erlock: async () => {
-        if (!N) return; const Bu = N.B; N.blook = null; await new Promise(res => { N.bway = [[-5.50, -1.75], [-5.62, -2.03]]; N.bv = 0.62; N.bto = PI; N.bthen = res; }); if (!N) return; Bu.pose("lockL", 0.6).feel("away"); at3(N.lp, -5.14, -1.15); N.lto = PI + 0.42; const at = N.S.spot(-5.95, 1.0, -2.485); const door = N.S.spot(-5.62, 0.92, -2.9); N.blook = door; await over(0.3); if (!N) return; cut("lock"); N.bhand = [at.x, at.y, at.z, true, 0]; await over(0.7, k => { N.bhand[4] = ease(k); }); if (!N) return; cue("kitchen4.lock", () => tone(700, 0.03, "triangle", 0.015)); N.locked = N.t;
+        if (!N) return; const Bu = N.B; N.blook = null; await new Promise(res => { N.bway = [[-5.62, -1.70], [-5.82, -2.11]];          /* (as near as her hand needs it: 0.13 beside the lock, 0.41 before it) */ N.bv = 0.62; N.bto = PI; N.bthen = res; cut("lock"); }); if (!N) return; Bu.pose("lockL", 0.6).feel("away"); at3(N.lp, -5.14, -1.15); N.lto = PI + 0.42; const at = N.S.spot(-5.95, 1.0, -2.485); const door = N.S.spot(-5.62, 0.92, -2.9); N.blook = door; await over(0.3); if (!N) return; N.bhand = [at.x, at.y, at.z, true, 0]; await over(0.7, k => { N.bhand[4] = ease(k); }); if (!N) return; cue("kitchen4.lock", () => tone(700, 0.03, "triangle", 0.015)); N.locked = N.t;
         await over(LOCK, k => { const u = k * LOCK; if (u > 1.6) Bu.feel("held"); if (u > 2.6 && u < 4.4) N.blook = N.S.spot(-5.60, 0.55, -2.6); else N.blook = door; });
     },
     /** Without turning round, she holds it out. */
@@ -196,14 +196,14 @@ export const ACT = {
     /** To put it away. It's full, up to the top. */
     erdrawer: async () => {
         if (!N) return; const Bu = N.B; at3(N.bp, -5.22, -1.12); N.bh = N.bto = PI / 2; Bu.pose("drawer", 0).feel("shut"); N.blook = N.S.spot(-4.7, 0.7, -0.98); at3(N.lp, -5.62, -0.12); N.lh = N.lto = 2.3; N.llook = N.S.spot(-4.75, 0.7, -0.95); cut("drawer"); const h = () => N.S.spot(-4.67 - 0.27 * ease(N.S.A.drawer), 0.69, -1.16); let p = h(); N.bhand = [p.x, p.y, p.z, true, 0]; await over(0.5, k => { N.bhand[4] = ease(k); }); if (!N) return; cue("kitchen4.drawer", () => { noise(0.4, 0.09, 420); }, true);
-        await over(0.8, k => { N.S.A.drawer = Bu.pull = k; p = h(); N.bhand[0] = p.x; }); if (!N) return; await over(0.5); if (!N) return; const src = N.S.drawer.coins, o = new THREE.Mesh(src.geometry, new THREE.MeshStandardMaterial({ color: "#ffc94a", emissive: "#6a4204", emissiveIntensity: 0.55, metalness: 0.5, roughness: 0.27 })); o.castShadow = true; N.set.own(o.material); N.set.scene.add(o); N.coin = { o, t: 0, way: "roll" }; cue("kitchen4.roll", () => { for (let i = 0; i < 6; i++) tone(2200 - i * 90, 0.06, "sine", 0.02, 0, 0.3 + i * 0.16); }); await over(0.25); if (!N) return; cut("coin"); N.llook = o.position; await over(1.35);
+        await over(0.8, k => { N.S.A.drawer = Bu.pull = k; p = h(); N.bhand[0] = p.x; }); if (!N) return; await over(0.5); if (!N) return; const src = N.S.drawer.coins, o = new THREE.Mesh(src.geometry, new THREE.MeshStandardMaterial({ color: "#ffc94a", emissive: "#6a4204", emissiveIntensity: 0.55, metalness: 0.5, roughness: 0.27 })); o.castShadow = true; N.set.own(o.material); N.set.scene.add(o); N.coin = { o, t: 0, way: "roll" }; cue("kitchen4.roll", () => { for (let i = 0; i < 6; i++) tone(2200 - i * 90, 0.06, "sine", 0.02, 0, 0.3 + i * 0.16); }); await over(0.25); if (!N) return; at3(N.lp, -5.50, -0.20); cut("coin"); N.llook = o.position; await over(1.35);
     },
     /** ✋ up with it, ✋ back among the others. */
     erpick: async () => {
         if (!N) return; const L = N.L, o = N.coin.o; await deed(o.position, () => { }); if (!N) return; N.lway = [[-5.34, 0.16]]; await over(0.55); if (!N) return; N.lway = null; at3(N.lp, -5.32, 0.18); N.lto = 2.75; L.pose("crouch", 0.45); await over(0.6, k => { const q = o.position; L.hand = { x: q.x, y: q.y + 0.02, z: q.z, w: ease(k), left: false }; L.reachOut(); }); if (!N) return; N.coin.way = "hand"; cue("kitchen4.pick", () => tone(2300, 0.07, "sine", 0.03), 0); L.pose("reach", 0.5); await over(0.6); if (!N) return;
-        const to = N.S.spot(-4.90, 0.74, -0.80); await deed(to, () => { }); if (!N) return; N.lway = [[-5.18, -0.30]]; N.lto = 2.55; await over(0.75, k => { L.hand = { x: to.x, y: to.y + 0.05, z: to.z, w: ease(k), left: false }; L.reachOut(); }); if (!N) return; cue("kitchen4.pick", () => tone(2000, 0.09, "sine", 0.03), 1); N.coin.o.visible = false; N.coin = null; L.pose("stand", 0.5); await over(0.4);
+        const to = N.S.spot(-4.90, 0.74, -0.80); await deed(to, () => { }); if (!N) return; N.lway = [[-5.18, -0.30]]; N.lto = 2.55; await over(0.75, k => { L.hand = { x: to.x, y: to.y + 0.05, z: to.z, w: ease(k), left: false }; L.reachOut(); }); if (!N) return; cue("kitchen4.pick", () => tone(2000, 0.09, "sine", 0.03), 1); N.coin.o.visible = false; N.coin = null; L.pose("stand", 0.5); N.lway = [[-5.52, -0.12]]; await over(0.75); if (!N) return; N.lway = null; N.lto = 2.3; N.llook = undefined;          /* (and out of the way: one sees whom she asks) */
     },
-    ershut: () => { if (!N) return; at3(N.lp, -5.66, -0.16); N.lh = N.lto = 2.4; cut("coin"); N.llook = undefined; cue("kitchen4.drawer", () => noise(0.35, 0.09, 380), false); over(0.55, k => { N.S.A.drawer = N.B.pull = 1 - k; const x = N.S.spot(-4.67 - 0.27 * ease(1 - k), 0.69, -1.16).x; if (N.bhand) N.bhand[0] = x; }).then(() => { if (N) { N.bhand = null; N.blook = undefined; N.B.pose("fist", 0.5); N.bto = -0.4; } }); },
+    ershut: () => { if (!N) return; at3(N.lp, -5.54, -0.14); N.lh = N.lto = 2.4; cut("coin"); N.llook = undefined; cue("kitchen4.drawer", () => noise(0.35, 0.09, 380), false); over(0.55, k => { N.S.A.drawer = N.B.pull = 1 - k; const x = N.S.spot(-4.67 - 0.27 * ease(1 - k), 0.69, -1.16).x; if (N.bhand) N.bhand[0] = x; }).then(() => { if (N) { N.bhand = null; N.blook = undefined; N.B.pose("fist", 0.5); N.bto = -0.4; } }); },
     /** At the door, on her way out. She turns round once more. */
     eratdoor: () => { if (!N) return; at3(N.lp, -5.22, -2.02); N.lh = N.lto = 0.15; N.llook = undefined; at3(N.bp, -5.12, -0.86); N.bh = N.bto = PI; N.bhand = null; N.B.pose("fist", 0).feel("shut"); N.blook = undefined; cut("leaves"); },
     /** She sits down in the hall, in her coat. */
