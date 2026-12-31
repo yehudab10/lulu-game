@@ -18,6 +18,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-31 ──
+    { id: "ipad-smooth", date: "2026-12-31", kind: "small", emoji: "📱", title: "Smoother on an iPad",
+      text: "On a big screen the game now finds the picture your iPad can keep up with, and remembers it for the next time you play." },
     { id: "story-slow-drive", date: "2026-12-31", kind: "small", emoji: "🌙", title: "The story takes a drive",
       text: "Season two has a fourth chapter. You drive, and there's no hurry at all. Go on takes you straight there." },
     { id: "story-thursday", date: "2026-12-31", kind: "small", emoji: "🌙", title: "One more story chapter",
