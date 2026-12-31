@@ -3,8 +3,8 @@ import { ctx, addMenuItem, setState } from "../../core/ctx.js";
 import * as H from "../../hud.js";
 import * as stage from "./stage.js";
 import { icon } from "../../core/icons.js";
-const THINGS = { door: () => import("./comein.js"), write: () => import("./write.js"), push: () => import("./trail.js"), run: () => import("./overcars.js"), rope: () => import("./rope.js"), who: () => import("./thirtynine.js"), five: () => import("./rope.js").then(m => m.SETS.promise), soup: () => import("./soup.js").then(m => m.SETS.soup), out: () => import("./everybody.js"), rise: () => import("./lastrise.js") };
-/** Which one this page was opened for: "door", "write", "push", "run", "rope", "five", "who", "soup", "out", "rise", or "" for everything else there might be in the address. */
+const THINGS = { door: () => import("./comein.js"), write: () => import("./write.js"), push: () => import("./trail.js"), run: () => import("./overcars.js"), rope: () => import("./rope.js"), who: () => import("./thirtynine.js"), five: () => import("./rope.js").then(m => m.SETS.promise), soup: () => import("./soup.js").then(m => m.SETS.soup), out: () => import("./everybody.js"), rise: () => import("./lastrise.js"), tow: () => import("../athome/tow.js"), forty: () => import("../athome/forty.js"), button: () => import("../athome/newbutton.js"), graycar: () => import("../athome/graycar.js") };
+/** Which one this page was opened for: "door", "write", "push", "run", "rope", "five", "who", "soup", "out", "rise", "tow", "forty", "button", "graycar", or "" for everything else there might be in the address. */
 export const wanted = (() => { const q = new URLSearchParams(location.search), w = q.get("try"); return q.get("storymode") === "1" && Object.hasOwn(THINGS, w || "") ? w : ""; })();
 /** In the place of the first page. door: back to the game */
 export async function start(door) {

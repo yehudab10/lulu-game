@@ -1,12 +1,16 @@
-// Story Mode: PEOPLE WHO DON'T PLAY THE WAY ONE SHOULD (every scene of season 1, and season 2's first chapter). `(name, who, chapter, { dev, wide, from, to })`: one of them plays one chapter from its first scene (or from … to), one scene after the other.
+// Story Mode: PEOPLE WHO DON'T PLAY THE WAY ONE SHOULD (every scene of season 1, and season 2's first two chapters). `(name, who, chapter, { dev, wide, from, to })`: one of them plays one chapter from its first scene (or from … to), one scene after the other.
 //   who   "nobody": no hand on anything · "hand": presses the ✋ a moment after it's there and answers what she's asked (the two we measure the others by)
 //         "same": the first button there is, over and over, nothing else · "middle": hammers the middle of the screen · "held": one finger down all the time, the stick in one direction, also into a wall
+//         "rests": one finger lies on the middle of the screen, and stays there; and in the second chapter's kitchen on the pan (newbutton.js)
+//         "left" / "right": as "held", that way (touch only)
 //         "wrong": drives and walks the wrong way, and stays there · "away": plays as "hand" does, but in the middle of a line pauses, turns the phone, looks at something else and comes back
 //   dev   "touch" · "pad" · "keys"
 // Everything is measured in the scene's own seconds. Nobody may be in a scene more than LATE seconds longer than somebody who does it right (page: a script of the test's own, run before the first scene) (BY, below: the quicker of nobody and hand; measured, `ROW … nobody|hand`). Whoever is, is given MORE seconds, a picture is
 // saved, and the next scene begins by itself, so that one bad scene doesn't hide the ones behind it.
 // One line of the output per scene: ROW | chapter | scene | who | dev | seconds | over | still: the longest nothing moved in the picture (when) | dull: the longest without a line, another picture or another hand (when) | gone: the longest without Lulu (or her car) in the picture (when) | twice: lines | wrong: errors | where it was
 // FIVE_WHO="<who> <chapter> <dev> [wide]" somebody else, FIVE_FROM / FIVE_TO=<beat id> another stretch, FIVE_CAP=<seconds> another limit for every scene; FIVE_PROBE=<code> is asked where somebody is stuck, FIVE_DT=0.05 the longest step a slow phone ever takes (app.js).
+// Every night only a few of them are played: one for each way of getting stuck that was found (fiveodd11, 13, 17, 19, 25, 27, and fiveyard, fivestops, fivepassed, fivejam, fivesign, fivehold4, which play one such place each). The others are `byname: true`: SMOKE3D_ONLY=fiveodd35, or named to a run on GitHub.
+// FIVE_TRACE=<seconds>: so often one line with where the car is, how fast, what lap.js thinks of the hand, and FIVE_LOOK=<code>, m: the kit's modules by their now().
 const J = JSON.stringify, LATE = 60, MORE = 60, NEW = 400;
 /** The scenes, in the order in which somebody comes through who never does anything. */
 const WAY = {
@@ -17,9 +21,10 @@ const WAY = {
   5: ["trail", "east", "light", "ride", "row", "write", "wrote", "above", "hold", "them"],
   6: ["everybody", "behindthem", "lastrise", "promise", "bigwater", "bagel", "movie", "ramp", "soup", "turnoff", "whohas", "whodrive", "thirtynine", "avenuek", "comein"],
   7: ["hmlamp", "hmpaper", "hmlobby", "hmlift", "hmempty", "hmcouch", "hmcupboard", "hmwall", "hmhook", "hmrooms", "hmsign"],
+  8: ["hmbell", "hmseats", "hmglasses", "hmtow", "hmforty", "hmbutton", "hmcar"],
 };
 /** What's written down by the time she's there. */
-const FACTS = { 1: {}, 2: {}, 3: {}, 4: { came: "late", crossed: "honked", cake: "four" }, 5: { came: "late", crossed: "honked", cake: "four", ticket: 1, missed: 3 }, 6: { came: "with", cake: "six", ticket: 1, earring: "bubbe", missed: 3, crossed: "honked", crate: 1, waited: "again" }, 7: {} };
+const FACTS = { 1: {}, 2: {}, 3: {}, 4: { came: "late", crossed: "honked", cake: "four" }, 5: { came: "late", crossed: "honked", cake: "four", ticket: 1, missed: 3 }, 6: { came: "with", cake: "six", ticket: 1, earring: "bubbe", missed: 3, crossed: "honked", crate: 1, waited: "again" }, 7: {}, 8: {} };
 /** Seconds a scene takes somebody who does it right. */
 const BY = {
   1: { nice: 378, dish: 84, night: 49, window: 52, street: 35, garage: 137, road: 112, hitch: 18, alone: 205, ride: 235, foot: 18, climb: 72, bulb: 43, round: 54, outside: 95 },
@@ -29,12 +34,7 @@ const BY = {
   5: { trail: 123, east: 100, light: 82, ride: 97, row: 74, write: 35, wrote: 31, above: 89, hold: 239, them: 162 },
   6: { everybody: 26, behindthem: 17, lastrise: 14, promise: 53, bigwater: 155, bagel: 58, movie: 20, ramp: 35, soup: 52, turnoff: 229, whohas: 48, whodrive: 22, thirtynine: 87, avenuek: 25, comein: 194 },
   7: { hmlamp: 25, hmpaper: 26, hmlobby: 50, hmlift: 46, hmempty: 65, hmcouch: 39, hmcupboard: 28, hmwall: 40, hmhook: 129, hmrooms: 192, hmsign: 34 },
-};
-/** NOT A TARGET. Seconds more than LATE for three scenes that were looked at and left as they are: they end, but late, and are to be looked at again after the opening. In brackets: somebody who does it right. */
-const LONG = {
-  townout: 60,          // the brake held: 264 to 265 s here, and not yet through after 286 on GitHub, before the brake stopped counting as news (166). After whatsoup the car drives by itself, at 7.6 m/s, for 85 s without a line: why its way is so long hasn't been looked into
-  bigwater: 30,         // the stick held 241 s, the wrong way 217 s (155; nobody at all 172): the ring's clocks run for whoever does something, only twice as long (bigwater.js, 2 x WAIT)
-  hold: 180,            // whoever goes on doing anything: still there after 359 s (239). On purpose: letting go is doing nothing, and it ends by itself after HOLD.five = 300 s alone in it
+  8: { hmbell: 29, hmseats: 70, hmglasses: 25, hmtow: 136, hmforty: 50, hmbutton: 115, hmcar: 41 },
 };
 /** Said as often as it happens, on purpose. (push, thenleft: 1.12 calls again every so often while she still tries the wrong thing; fivebulb asks for that) */
 const MAY = ["push", "thenleft", "tapefive", "holdit", "doingit", "goright", "goleft", "lonely", "newcar", "weheard", "goon", "kickit", "kicklower"];
@@ -55,14 +55,16 @@ const PAGE = `(async (who, dev) => { const D = "/3d/js/features/fivemin/", [{ ct
   const hands = () => [...document.querySelectorAll('#touch button[id^="tx_"]')].filter(b => b.textContent.includes("✋") && vis(b)), answers = () => (ASK.ready() ? [...document.querySelectorAll("#smAsk button")].filter(vis) : []), driving = () => /^(playing)$/.test(ctx.state) && vis(document.getElementById("tGas")) || dev !== "touch" && ctx.state === "playing" && !input.foot;
   /** The first button there is: an answer, a ✋, the gas. */
   const first = () => answers()[0] || hands()[0] || [document.getElementById("tGas")].filter(vis)[0] || null;
-  let n = 0, spot = null, beat = "", since = 0, seen = 0;
+  let n = 0, spot = null, beat = "", since = 0, seen = 0; let WK = null; if (who === "rests") import("/3d/js/features/athome/walkin.js").then(m => { WK = m; });
   const PLAY = {
     nobody() { }, 
     hand() { const b = answers()[0] || hands()[0] || (dev !== "touch" && document.querySelector("#hud .prompt") && vis(document.querySelector("#hud .prompt")) ? 1 : null); seen = b ? seen + 1 : 0; if (dev === "pad") return btn(0, b && seen > 15 && seen % 24 < 3 ? 1 : 0); if (dev === "keys") return key("KeyE", !!(b && seen > 15 && seen % 24 < 3)); if (b && b !== 1 && seen > 15 && seen % 24 === 0) put(...mid(b), 7); else if (down[7] && seen % 24 > 2 || !b) lift(7); },
     same() { if (dev === "pad") return btn(0, n % 14 < 4 ? 1 : 0); if (dev === "keys") return key("KeyE", n % 14 < 4); if (!spot) { const b = first(); if (b) { spot = mid(b); W.spot = b.id || b.textContent.trim(); } } if (!spot) return; if (n % 14 === 0) put(...spot, 7); else if (n % 14 === 4) lift(7); },
     middle() { const x = innerWidth / 2 + (n * 7 % 23) - 11, y = innerHeight / 2 + (n * 5 % 19) - 9; if (n % 8 === 0) put(x, y, 7); else if (n % 8 === 3) lift(7); },
+    rests() { const h = WK && WK.now(), k = h && h.u && h.u.K && h.cuts != null ? h : null; if (k && since !== -1) { lift(7); since = -1; const v = k.u.K.obj.position.clone(); v.y += 0.075; v.project(cam()); put((v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight, 7); } else if (!down[7]) put(innerWidth / 2, innerHeight / 2, 7); else if (n % 30 === 0) move(innerWidth / 2 + (n % 60 ? 1 : 0), innerHeight / 2, 7); },
     held() { if (dev === "pad") return stick(-1, 0); if (dev === "keys") return key("ArrowRight", true); const z = document.getElementById("stickZone"), b = document.getElementById("stickBase"), r = z.getBoundingClientRect(), there = vis(z) || getComputedStyle(z).pointerEvents !== "none" && z.checkVisibility(), c = b.getBoundingClientRect(), x = c.width ? c.left + c.width / 2 : innerWidth * 0.2, y = c.width ? c.top + c.height / 2 : innerHeight * 0.8; void r;
-      if (down[5] && there && !down[5].el.closest("#stickZone") && ++since > 45) { lift(5); since = 0; } if (!down[5]) { since = 0; put(x, y, 5); } move(x + 6, y - 58, 5); },
+      if (down[5] && there && !down[5].el.closest("#stickZone") && ++since > 45) { lift(5); since = 0; } if (!down[5]) { since = 0; put(x, y, 5); } if (who === "left" || who === "right") move(x + (who === "left" ? -58 : 58), y + 4, 5); else move(x + 6, y - 58, 5); },
+    left() { PLAY.held(); }, right() { PLAY.held(); },
     wrong() { const b = document.getElementById("tBrake"); if (dev === "pad") { const t = W.cur ? W.cur.t : 0, on = t < 9; if (driving()) { stick(on ? 0.9 : 0, 0); btn(7, on ? 1 : 0); } else { btn(7, 0); stick(0, on ? 1 : 0); } return; } if (dev === "keys") return key("ArrowDown", true);
       if (vis(b)) { if (down[5]) lift(5); if (!down[6]) put(...mid(b), 6); } else { if (down[6]) lift(6); const z = document.getElementById("stickBase").getBoundingClientRect(), x = z.width ? z.left + z.width / 2 : innerWidth * 0.2, y = z.width ? z.top + z.height / 2 : innerHeight * 0.8, zone = document.getElementById("stickZone"); if (down[5] && !down[5].el.closest("#stickZone") && getComputedStyle(zone).pointerEvents !== "none" && zone.checkVisibility() && ++since > 45) { lift(5); since = 0; } if (!down[5]) put(x, y, 5); move(x, y + 58, 5); } },
     away() { PLAY.hand(); },
@@ -94,16 +96,18 @@ module.exports = (name, who, ch, { dev = "touch", wide = false, from = "", to = 
     const p = t.page, origin = new URL(p.url()).origin, X = "__lulu3d.ctx.five", g = c => t.game(c), way = WAY[ch], one = process.env.FIVE_FROM || from || way[0], end = process.env.FIVE_TO || to, cap = +process.env.FIVE_CAP || 0, late = `${who}, ${dev}`, t0 = Date.now(), first = who === "nobody" || who === "hand";
     await p.goto(origin + "/3d/storymode.html?test&storymode=1&open=7"); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && ${X}`, "the story's page", 170000)) return; await p.evaluate(PAGE + `(${J(who)}, ${J(dev)})`); if (!await t.until("window.__odd && __odd.ok", "somebody sits down to play", 60000)) return;
     await p.evaluate(async () => { const A = await import("/3d/js/audio.js"); A.unlockAudio(); });
+    if (process.env.FIVE_TRACE) await p.evaluate(`Promise.all([import("/3d/js/core/ctx.js"), import("/3d/js/features/fivemin/lap.js"), import("/3d/js/input.js"), ...["drive", "puddle", "drying", "townout", "tower", "bigwater", "ride", "them", "late"].map(n => import("/3d/js/features/fivemin/" + n + ".js"))]).then(([{ ctx, hook }, lap, { input }, drive, puddle, drying, townout, tower, bigwater, ride, them, late]) => { window.__trace = []; let left = 0; const r = v => typeof v === "number" ? +v.toFixed(1) : v; hook("tick", dt => { const q = __odd.cur; if (!q || (left -= dt) > 0) return; left = ${+process.env.FIVE_TRACE}; const c = ctx.car, l = lap.state(), D = drive.now(), Y = drying.now(), O = townout.now(), W = tower.tower.st; let own = ""; try { own = (${process.env.FIVE_LOOK || '() => ""'})({ drive: D, drying: Y, townout: O, tower: W, ...Object.fromEntries(Object.entries({ bigwater, ride, them, late }).map(([k, m]) => [k, m.now ? m.now() : m.water && m.water.st])) }); } catch (e) { own = e.message; } __trace.push("    T " + [q.id, r(q.t), ctx.state, "car", r(c.pos.x), r(c.pos.z), "v", r(c.speed), "vF", r(c.vF), l.off ? "OFF" : "hers", "t", r(l.t), "in", [input.steer, input.throttle, input.brake, input.moveX, input.moveY].map(r).join(" "), typeof own === "string" ? own : JSON.stringify(own, (k, v) => r(v))].join(" ")); }, 951); })`);
     if (page) await p.evaluate(page); const play = b => g(`(ctx.five.open = ${ch}, Object.assign(ctx.five.facts(), ${J({ ...FACTS[ch], ...facts })}), ctx.five.play(${J(b)}), 0)`); await g(`(ctx.five.open = ${ch}, ctx.five.talk.log.length = 0, ctx.five.S.done.length = 0, ctx.five.S.after = null, (f => Object.keys(f).forEach(k => delete f[k]))(ctx.five.facts()), ctx.five.begin(${ch}), 0)`); await play(one);
     const by = id => (BY[ch] || {})[id], all = [], done = `${X}.S.done.includes(${ch})`; let k = 0, errs = t.errors.length, bad = 0;
     for (;;) {
       if (!await t.until(`__odd.rows.length > ${k} || ${done}`, "a scene begins", 180000)) return; if (await t.L(`__odd.rows.length <= ${k}`)) break;
-      const id = await t.L(`__odd.rows[${k}].id`), limit = cap || (by(id) ? by(id) + LATE + (LONG[id] || 0) : NEW), over = `__odd.rows.length > ${k + 1} || ${done}`, me = `__odd.rows[${k}]`, stop = id === end; let stuck = 0, where = "", hung = false;
+      const id = await t.L(`__odd.rows[${k}].id`), limit = cap || (by(id) ? by(id) + LATE : NEW), over = `__odd.rows.length > ${k + 1} || ${done}`, me = `__odd.rows[${k}]`, stop = id === end; let stuck = 0, where = "", hung = false;
       const until = async s => { for (;;) { if (!await t.until(`${over} || ${me}.t > ${s} || __lulu3d.ctx.paused`, `${id}: the story's clock goes on`, (s + 60) * 1000)) { hung = true; return; } if (!await t.L("!!__lulu3d.ctx.paused")) return; if (await t.L(over)) return; t.check(`${id}: nobody asked for the pause menu`, false, late); await g("(document.querySelector('#screenCard button') || { click() { } }).click()"); await t.frames(3); } };
       if (who === "away") await breaks(t, id, me, over); await until(limit); where = await t.L("__odd.phase()");
       if (hung || !await t.L(`!!(${over})`)) { stuck = 1; console.log("    PROBE " + await t.L(NEAR)); if (process.env.FIVE_PROBE) console.log("    PROBE " + await t.L(process.env.FIVE_PROBE)); await t.shot(`${ch}-${id}-${who}-${dev}`); where = await t.L(`[__odd.phase(), __lulu3d.state, ${X}.talk.log.slice(-3).join(" ")].join("; ")`); if (!hung) await until(limit + MORE); if (!hung && await t.L(`!!(${over})`)) stuck = 0.5; }
       const q = JSON.parse(await t.L(`JSON.stringify(${me})`)), err = [...t.errors.slice(errs), ...(await t.L("__odd.bad")).slice(bad)]; errs = t.errors.length; bad = await t.L("__odd.bad.length"); all.push(q); const lines = all.flatMap(b => b.said.map(l => l[0])), twice = q.said.map(l => l[0]).filter(l => !MAY.includes(l) && lines.indexOf(l) !== lines.lastIndexOf(l)), at = m => `${(q[m] || 0).toFixed(0)} (${((q[m + "At"] || 0) - (q[m] || 0)).toFixed(0)})`, again = all.filter(b => b.id === id).length;
       console.log(`    ROW | ${ch} | ${id} | ${who} | ${dev}${wide ? " wide" : ""} | ${q.t.toFixed(0)} | ${stuck === 1 ? "STUCK" : stuck ? "LATE" : ""} | still ${at("still")} | dull ${at("dull")} | gone ${at("gone")} | black ${at("black")} | twice ${[...new Set(twice)].join(" ")} | wrong ${err.map(e => e.slice(0, 160).replace(/\s+/g, " ")).join(" ¦ ")} | ${where}`); console.log(`    SAID ${id}: ${q.said.map(l => l.join(" ")).join(" · ")}`);
+      if (process.env.FIVE_TRACE) console.log((await t.L("(__trace || []).splice(0).join('\\n')")));
       if (!first) t.check(`${id}: it goes on (${late})`, !stuck, `${q.t.toFixed(0)} s, somebody who does it right: ${by(id) || "?"}; ${where}`); t.check(`${id}: no line twice (${late})`, !twice.length, twice.join(" ")); t.check(`${id}: nothing went wrong (${late})`, !err.length, err.slice(0, 2).join(" | ").slice(0, 400));
       if (stop) break; if (again > 2) { t.check(`${id}: not for the third time (${late})`, false); break; }
       if (stuck === 1) { const i = way.indexOf(id), next = i < 0 ? null : way[i + 1]; if (!next) break; await play(next); if (!await t.until(`__odd.rows.length > ${k + 1}`, `${next}: it begins`, 120000)) return; } k++;
