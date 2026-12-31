@@ -56,7 +56,7 @@
     <script type="module">
         import { open } from "./js/features/fivemin/switch.js";
         // 📦 from the pack (scripts/pack.js wrote the "./play/" lines above), file by file in a test or with ?src=1, as in index.html
-        const im = JSON.parse(document.querySelector('script[type="importmap"]').textContent).imports, q = location.search, athome = /[?&]athome=(?:[1234]|home|hook|lamp|paper|lobby|empty|couch|cupboard|sign|bell|seats|glasses|way)\b/.test(q), files = athome || /[?&](test|src|open=[89])\b/.test(q) && !/[?&]pack=1\b/.test(q);      // (athome: the trial pages, features/athome; open: the chapters nobody can get to yet. Neither is in the pack, so the page plays from the source)
+        const im = JSON.parse(document.querySelector('script[type="importmap"]').textContent).imports, q = location.search, athome = /[?&]athome=(?:[1234]|home|hook|lamp|paper|lobby|empty|couch|cupboard|sign|bell|seats|glasses|way|pen)\b/.test(q), files = athome || /[?&](test|src|open=[89])\b/.test(q) && !/[?&]pack=1\b/.test(q);      // (athome: the trial pages, features/athome; open: the chapters nobody can get to yet. Neither is in the pack, so the page plays from the source)
         // (a file that never came: one quiet reload, then a line that says so)
         window.__lulu3dLoadFailed = () => { let n = 0; try { n = +sessionStorage.getItem("smAgain") || 0; sessionStorage.setItem("smAgain", n + 1); } catch (e) { n = 9; } if (n < 1) return location.reload(); const t = document.getElementById("loadText"); t.innerHTML = '<button class="btn">Try again</button>'; t.style.opacity = 1; t.firstChild.onclick = () => location.reload(); };
         if (!open()) location.replace("./");
