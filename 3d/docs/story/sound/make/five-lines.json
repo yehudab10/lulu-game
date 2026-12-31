@@ -2938,6 +2938,226 @@
     "Oh, [we've tried.] It won't."
    ],
    "pick": "1d95c7b~5"
+  },
+  "callfirst": {
+   "try": [
+    "Call first, love. So they know.",
+    "Call first, love... So they know."
+   ]
+  },
+  "comingup": {
+   "try": [
+    "Coney Island? You're coming up. Hold on to your towels.",
+    "Hello? [Coney Island? You're coming up. Hold on to your towels.]",
+    "Coney Island? You're coming up! Hold on to your towels!"
+   ]
+  },
+  "isthisthebeach": {
+   "try": [
+    "Is this still the beach?",
+    "Excuse me! [Is this still the beach?]",
+    "Hello up there! [Is this still the beach?] I paid for the beach."
+   ],
+   "as": "driveway"
+  },
+  "nowetfeet": {
+   "try": [
+    "No wet feet in the store!",
+    "Hey! [No wet feet in the store!]",
+    "No wet feet in the STORE!"
+   ]
+  },
+  "thatllbe": {
+   "try": [
+    "That'll be the mother.",
+    "Oh. [That'll be the mother.]",
+    "That will be the mother."
+   ]
+  },
+  "oneminute6": {
+   "try": [
+    "One MINUTE!",
+    "One minute!",
+    "Ima, please! [One MINUTE!]",
+    "I'm coming, I'm coming! [One MINUTE!]"
+   ]
+  },
+  "yourstreet": {
+   "try": [
+    "It's Lulu. Your street's going up. Hold your coffee.",
+    "Hello? [It's Lulu. Your street's going up. Hold your coffee.]",
+    "It's Lulu. Your street is going up. Hold your coffee!"
+   ]
+  },
+  "goodevening6": {
+   "try": [
+    "Good evening! You're upside down!",
+    "Hello! [Good evening! You're upside down!]",
+    "Good evening! You are upside down!"
+   ],
+   "as": "cook",
+   "lu": -20.5
+  },
+  "youare6": {
+   "try": [
+    "YOU'RE upside down!",
+    "You're upside down!",
+    "No, no. [YOU'RE upside down!]",
+    "Me? [YOU'RE upside down!]"
+   ],
+   "as": "clerk",
+   "lu": -20.5
+  },
+  "enoughforme": {
+   "try": [
+    "That's enough for me. Good night, everybody!",
+    "That's enough for me. Good night, everybody.",
+    "Shh, shh. [That's enough for me. Good night, everybody.]"
+   ]
+  },
+  "aview": {
+   "try": [
+    "We have a VIEW!",
+    "Look! [We have a VIEW!]",
+    "Come to the window! [We have a VIEW!]"
+   ],
+   "as": "sheets"
+  },
+  "doagain": {
+   "try": [
+    "Do the HOUSES again!",
+    "Again! [Do the HOUSES again!]",
+    "Do the houses again! Do the houses!"
+   ]
+  },
+  "onlythelamp": {
+   "try": [
+    "Only the lamp. By the door. One minute.",
+    "No, no. [Only the lamp. By the door. One minute.]"
+   ]
+  },
+  "fineeye": {
+   "try": [
+    "You have a very fine eye."
+   ]
+  },
+  "itpullsapart": {
+   "try": [
+    "It pulls apart, you know."
+   ]
+  },
+  "theresaline": {
+   "try": [
+    "Miss. There's a line.",
+    "Miss... There's a line.",
+    "Miss? [Miss. There's a line.]"
+   ]
+  },
+  "madethesea": {
+   "try": [
+    "I know. I made the sea.",
+    "I know, I know. [I know. I made the sea.]"
+   ]
+  },
+  "nicesea": {
+   "try": [
+    "It's a very nice sea. There's a line.",
+    "It's a very nice sea... There's a line."
+   ]
+  },
+  "thatishers": {
+   "try": [
+    "That's hers, you know.",
+    "Hm. [That's hers, you know.]"
+   ]
+  },
+  "giveitback": {
+   "try": [
+    "I'll give it back.",
+    "Yes. [I'll give it back.]"
+   ]
+  },
+  "leaveit6": {
+   "try": [
+    "LEAVE it! Lulu! Leave it like THAT!",
+    "Leave it! Lulu! Leave it like that!"
+   ],
+   "as": "man"
+  },
+  "ninehours": {
+   "try": [
+    "It has been seven o'clock for nine hours.",
+    "Good evening. [It has been seven o'clock for nine hours.]"
+   ]
+  },
+  "forwhat6": {
+   "try": [
+    "What is it for?",
+    "I see. [What is it for?]"
+   ]
+  },
+  "lulu6": {
+   "try": [
+    "Lulu?",
+    "Hello? [Lulu?]",
+    "Are you there? [Lulu?]",
+    "[Lulu?] Are you still there?"
+   ]
+  },
+  "inaminute": {
+   "try": [
+    "In a minute.",
+    "Yes. [In a minute.]"
+   ]
+  },
+  "itslate6": {
+   "try": [
+    "It's late.",
+    "Well. [It's late.]"
+   ]
+  },
+  "isntlate": {
+   "try": [
+    "It ISN'T late. That's the trouble.",
+    "It isn't late. That's the trouble."
+   ]
+  },
+  "myturn": {
+   "try": [
+    "It's MY turn.",
+    "No. [It's MY turn.]",
+    "It's my turn."
+   ]
+  },
+  "dontcomeout": {
+   "try": [
+    "They don't come out, love. That's why we stopped."
+   ]
+  },
+  "didntsay6": {
+   "try": [
+    "You didn't SAY!",
+    "You didn't say!",
+    "What? [You didn't SAY!]"
+   ]
+  },
+  "didntask": {
+   "try": [
+    "You didn't ask, love.",
+    "Well. [You didn't ask, love.]"
+   ]
+  },
+  "enoughlove": {
+   "try": [
+    "That's enough for me, love.",
+    "Mm. [That's enough for me, love.]"
+   ]
+  },
+  "goodnight6": {
+   "try": [
+    "Good night, Mrs. Adler.",
+    "Shh. [Good night, Mrs. Adler.]"
+   ]
   }
  }
 }

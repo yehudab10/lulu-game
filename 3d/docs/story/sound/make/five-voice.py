@@ -12,7 +12,7 @@ def mp3(l): return f"{OUT2 if l.get('season')==2 else OUT}/{l['key']}.mp3"
 # who speaks with which take (takes-five/say/<name>.flac and words.json there; cut out of the casting's takes next door)
 WHO=dict(neighbor='u5',lulu='l5b',dina='d5c',bubbe='b5c',mirel='m5a',ima='i5',fraidy='f5',leibish='e5',zaidy='z5',bathrobe='r5',
  booth='o5',malka='k5',bubby='y5',man='n6',driveway='w5',sheets='s5',getz='g6',accordion='q5',cook='h5',aunt='a5',knee='t5',bride='j5',cousin='u5',
- tape='f5',bunim='p5',mendel='v5',bagelman='c6',radio='x6',gran='grn',clerk='clk',nurse='nura',clockman='cka',kid5='kid5',
+ tape='f5',bunim='p5',mendel='v5',bagelman='c6',radio='x6',gran='grn',clerk='clk',nurse='nura',clockman='cka',kid5='kid5',baker='guyb',lineman='g6',
  kaminer='kam',adler='adl',marisol='wom',street='wom',woman='wom',six='guy',signman='guy',guy='guy',guy2='guyb',driver='guyb',robe='r5',platz='plaa',thedoor='plaa',peg='peg',winston='win',connie='con',gus='gus',fein='feia')      # season 2 (a second letter b: the reserve); woman and guy play many small parts      # (tape: Fraidy, on an old tape in City Hall's windows)
 TAKES=H+'/takes-five/say'
 def takes():      # fun-say.py looks for them in the working folder
@@ -67,6 +67,10 @@ def where(l):
     if l['key']=='itsme5': return 'elevator'
     if b in('h5.2','h5.3','h5.5','h5.8','h5.9','h5.10','h5.11') and p!='clockman': return 'room'
     if p=='clockman': return 'street'      # (out of his own kitchen window, going past)
+    # chapter 6
+    if l['key'] in('ninehours','forwhat6','lulu6'): return 'phone'
+    if b in('h6.2','h6.3','h6.4','h6.5','h6.6') and p in('driveway','cook','clerk','sheets','man','baker','lineman') or l['key']=='madethesea': return 'street'      # (down there, or right across)
+    if b[:3]=='h6.': return 'room'
     if b[0]=='h': return 'out'
     if b=='nice': return 'speaker far' if p=='zaidy' else 'speaker' if p=='bubbe' else 'car'
     if b in('night','window','street') and p=='bubbe': return 'phone'
@@ -92,7 +96,7 @@ def where(l):
     return 'out'      # (behind Fraidy's door, too: that door is the game's, voice.js › PLACE)
 CALLERS='treeoncar wherefirewood lostparrot iammorris toomuchlasagna permitshungry'.split()      # 3.2, on the switchboard
 HUSH=dict(lulu='l5w',mirel='m5w')      # the same two, whispering (tools: v2-lines.py › whisper_)
-def hushed(l): return l['beat'] in('5.1','5.2','5.3') and l['key'] not in('yourerunning','imworking') and l['who'] in HUSH      # four in the morning: "People are sleeping."
+def hushed(l): return l['key']=='goodnight6' or l['beat'] in('5.1','5.2','5.3') and l['key'] not in('yourerunning','imworking') and l['who'] in HUSH      # four in the morning: "People are sleeping."
 LOT=set('thekitchen myroom wasbigger bathtub notparking ilivehere iseethat comecold couch justtonight makealeft'.split())      # said outside the car (makealeft: in chapter 3 as well, on foot)
 LOBBY=set('thatsme38 yourelate didntcall soaskme itsfriday justbunim forawalk maybewalk'.split())      # 6.7: City Hall again, the front door open
 def todo(ch,only):

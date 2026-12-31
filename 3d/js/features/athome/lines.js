@@ -82,6 +82,12 @@ Object.assign(SAY, {
     nosunthere: ["winston", "He never gets any sun there."], imeating5: ["clockman", "I'm EATING!"],
     // 5.11
     alittleleft: ["connie", "That one on the corner. A little left."], whoseisthat: ["gus", "Whose pot is that?"], themother: ["peg", "The mother's. She comes every evening."], cantyoumove: ["gus", "Can't you move it?"], wevetried: ["peg", "We've tried."],
+    // 6.2
+    callfirst: ["peg", "Call first, love. So they know."], comingup: ["connie", "Coney Island? You're coming up. Hold on to your towels."], isthisthebeach: ["sidewalk", "Is this still the beach?"], nowetfeet: ["baker", "No wet feet in the store!"], thatllbe: ["peg", "That'll be the mother."], oneminute6: ["lulu", "One MINUTE!"],
+    // 6.3
+    yourstreet: ["lulu", "It's Lulu. Your street's going up. Hold your coffee."], goodevening6: ["sidewalk", "Good evening! You're upside down!"], youare6: ["sidewalk", "YOU'RE upside down!"], enoughforme: ["neighbor", "That's enough for me. Good night, everybody!"],
+    // 6.4
+    aview: ["sidewalk", "We have a VIEW!"], doagain: ["connie", "Do the HOUSES again!"],
     // 5.1
     emptyapartment: ["lulu", "There's an apartment. On my floor. It's empty."], haveacar: ["platz", "I have a car."], justlook: ["lulu", "You could just look at it."], tuesdayfour: ["platz", "Tuesday at four. I'll look at it."], 
     // 5.2
@@ -92,6 +98,18 @@ Object.assign(SAY, {
     theodora: ["platz", "It's Theodora."], lulu5: ["lulu", "Lulu."], itwasontheform: ["platz", "Yes. It was on the form."], meetingtonight: ["platz", "At eight there's a meeting. It says all welcome."], nobodygoes: ["lulu", "Nobody goes to that."], itsayscake: ["platz", "It says there is cake."], 
     // 5.6
     itsme5: ["lulu", "I just wanted to say…"], 
+    // 6.1
+    onlythelamp: ["lulu", "Only the lamp. By the door. One minute."], fineeye: ["winston", "You have a very fine eye."], itpullsapart: ["winston", "It pulls apart, you know."], 
+    // 6.5
+    theresaline: ["lineman", "Miss. There's a line."], madethesea: ["lulu", "I know. I made the sea."], nicesea: ["lineman", "It's a very nice sea. There's a line."], thatishers: ["winston", "That's hers, you know."], giveitback: ["lulu", "I'll give it back."], 
+    // 6.6
+    leaveit6: ["sidewalk", "LEAVE it! Lulu! Leave it like THAT!"], 
+    // 6.7
+    ninehours: ["platz", "It has been seven o'clock for nine hours."], forwhat6: ["platz", "What is it for?"], lulu6: ["platz", "Lulu?"], inaminute: ["lulu", "In a minute."], itslate6: ["winston", "It's late."], isntlate: ["connie", "It ISN'T late. That's the trouble."], myturn: ["lulu", "It's MY turn."], 
+    // 6.9
+    dontcomeout: ["peg", "They don't come out, love. That's why we stopped."], didntsay6: ["lulu", "You didn't SAY!"], didntask: ["peg", "You didn't ask, love."], enoughlove: ["peg", "That's enough for me, love."], 
+    // 6.10
+    goodnight6: ["lulu", "Good night, Mrs. Adler."], 
 });
-Object.assign(WHO, { driver: ["DRIVER", "#d9b48a"], sidewalk: ["SIDEWALK", "#d9c9b0"], platz: ["PLATZ", "#d9c7a0"], nurse: ["NURSE", "#a9d8e0"], clockman: ["MAN WITH A CLOCK", "#d8c39a"], kid5: ["FROM THE DOOR", "#a9c8f0"] });
+Object.assign(WHO, { driver: ["DRIVER", "#d9b48a"], sidewalk: ["SIDEWALK", "#d9c9b0"], platz: ["PLATZ", "#d9c7a0"], nurse: ["NURSE", "#a9d8e0"], clockman: ["MAN WITH A CLOCK", "#d8c39a"], kid5: ["FROM THE DOOR", "#a9c8f0"], baker: ["BAKER", "#f0d9a8"], lineman: ["MAN IN LINE", "#c9d0b0"], neighbor: ["NEIGHBOR", "#e6b8c8"] });
 export { SAY, WHO };
