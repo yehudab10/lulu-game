@@ -5,7 +5,7 @@ a,b=open(A+v).read(),open(B+v).read(); RA,RB=row(a),row(b)
 def W(t):      # every file of lines there is (towlines, waylines, platzlines …), only the words: what else such a file fetches (the stage, the fade) needs a browser and is left out
     d,x=t+'js/features/athome/',''; tmp=tempfile.mkdtemp()
     for f in (['lines.js',*sorted(f for f in os.listdir(d) if f.endswith('lines.js') and f!='lines.js')] if S2 else []):
-        q=re.sub(r'^import .*?from "([^"]+)";?.*$',lambda m:m[0].replace(m[1],os.path.normpath(d+m[1])) if m[1].endswith('/lines.js') else '',open(d+f).read(),flags=re.M) if f!='lines.js' else ''; u=f'{tmp}/{f[:-3]}.mjs'
+        q=re.sub(r'^import .*?from "([^"]+)";?.*$',lambda m:m[0].replace(m[1],os.path.normpath(d+m[1])) if m[1].endswith('/lines.js') else '',re.sub(r'^import "[^"]+";?.*$','',open(d+f).read(),flags=re.M),flags=re.M) if f!='lines.js' else ''; u=f'{tmp}/{f[:-3]}.mjs'
         if q: open(u,'w').write(q)
         x+=f'await import("{u if q else d+f}"); '
     return json.loads(subprocess.run(['node','--no-warnings','--input-type=module','-e',x+f'const {{spoken,mark}} = await import("{t}js/features/fivemin/spoken.js"); console.log(JSON.stringify(spoken().map(l=>[l.key,mark(l.text)])))'],capture_output=True,text=True,check=True).stdout)
