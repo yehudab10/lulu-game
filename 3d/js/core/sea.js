@@ -4,14 +4,14 @@
 //       in the parent's own metres: the sand lies toward −z, `shore` is where the water stands at rest, y how high, the sheet begins WET metres before it. blocks: piers, rocks: a little foam and shade round them (≤ 3).
 //       lamps: a row on both sides of a pier, seen in the water after dark (not on LOW)
 //   W.mesh → add it to the place · W.update(dt, calm)  once a frame, nothing is made there · W.edge(x) → where the water's edge is just now (z) · W.rush(x) → how fast it comes in, 0…1 (for its sound) · W.dispose()
-// COST: 1 draw, 1,200 triangles. LOW: 2 reads of the picture a dot (3–4 in the strip by the sand) instead of a lit MeshStandardMaterial; else one more, and the sun's shadow.
+// COST: 1 draw, 1,200 triangles. LOW: 2 reads of the picture a dot (3 in the strip by the sand) instead of a lit MeshStandardMaterial; else one more, and the sun's shadow.
 // `uT` goes round after LOOP seconds: every speed in here is a whole number of turns in that time, so nothing jumps and no phone runs out of digits.
 import * as THREE from "three";
 import { ctx } from "./ctx.js";
 
 const LOOP = 512, TAU = Math.PI * 2, N = 128;
 /** The sheet begins so far up the sand · where the edge stands on the average · how far it runs up and down from there · its beat (turns in LOOP) */
-export const WET = 8, RUN = { mid: -0.95, by: 1.75, turns: 40 };
+export const WET = 6, RUN = { mid: -0.95, by: 1.75, turns: 40 };
 /** Where the edge is: x along the beach, t seconds, k how much of the way (the same words in the shader). */
 const beat = (x, t) => TAU * RUN.turns / LOOP * t + 1.7 * Math.sin(x * 0.023) + 0.8 * Math.sin(x * 0.061 + 2);
 export const edgeAt = (x, t, k = 1) => RUN.mid - RUN.by * k * Math.sin(beat(x, t));
@@ -42,7 +42,7 @@ void main(){vP=vec2(position.x,position.z-uShore);vec4 worldPosition=modelMatrix
 #include <shadowmap_vertex>
 gl_Position=projectionMatrix*viewMatrix*worldPosition;}`;
 const FRAG = `varying highp vec2 vP;varying highp vec3 vD;uniform highp float uT;uniform sampler2D uN;
-uniform vec3 uAmb,uKey,uTop,uMid,uBot,uGlow,uGlit,uShal,uDeep,uFar,uSun;uniform float uWay,uRun,uRain,uNight;uniform vec4 uBlock[BLOCKS];uniform vec2 uSeen;
+uniform vec3 uAmb,uKey,uTop,uMid,uBot,uGlow,uGlit,uShal,uDeep,uFar,uSun;uniform float uWay,uRun,uRain,uNight;uniform vec2 uSunH;uniform vec4 uBlock[BLOCKS];uniform vec2 uSeen;
 #ifdef LAMPS
 uniform vec4 uLampA;uniform vec2 uLampB;
 #endif
@@ -56,7 +56,7 @@ uniform float fogNear,fogFar;
 #include <shadowmask_pars_fragment>
 #define SEC(k) (uT*(k)/${LOOP.toFixed(1)})
 void main(){
-float x=vP.x,z=vP.y,D=length(vD);vec3 V=vD/D;float near=exp(-D*.022),mid=exp(-D*.0042);
+float x=vP.x,z=vP.y,D=length(vD);vec3 V=vD/D;float mid=exp(-D*.0042),mid2=mid*mid,near=mid2*mid2*mid;
 vec4 A=texture2D(uN,vP*vec2(.0117,.0193)+vec2(SEC(3.),SEC(9.))),B=texture2D(uN,vP*vec2(.049,.083)+vec2(SEC(-11.),SEC(26.)));
 vec2 n=(A.xy-.5)*.42+(B.xy-.5)*(.10+.42*mid);
 #ifdef FINE
@@ -70,42 +70,45 @@ vec3 lit=uAmb+uKey;
 if(D<90.)lit=uAmb+uKey*getShadowMask();
 #endif
 // ── its own color: light at the sand, deep outside, large soft patches in it ──
-float zz=max(z,0.),patchy=A.x*.6+A.w*.4;vec3 body=mix(uShal,uDeep,1.-exp(-zz*.026));body=mix(body,uFar,smoothstep(70.,480.,z));
-body=mix(body,uShal,.30*smoothstep(.50,.78,patchy)*exp(-zz*.010));body*=(.80+.40*patchy+(n.y)*.9*mid)*lit;
+float zz=max(z,0.),e1=exp(-zz*.012),e2=e1*e1,patchy=A.x*.6+A.w*.4;vec3 body=mix(uDeep,uShal,e2);body=mix(body,uFar,smoothstep(70.,480.,z));
+body=mix(body,uShal,.30*smoothstep(.50,.78,patchy)*e1);body*=(.80+.40*patchy+(n.y)*.9*mid)*lit;
 // ── the sky in it ──
 float up=clamp(-V.y+n.y*.34,0.,1.),f=1.-up;f*=f;float F=.03+.50*f*f*(1.-.35*f);
 float e=clamp(up*1.15+.10+n.x*.55,0.,1.);vec3 sky=mix(mix(uBot,uMid,smoothstep(.0,.20,e)),uTop,smoothstep(.16,.78,e));
-float hl=length(V.xz)+1e-4,to=max(0.,dot(V.xz,uSun.xz))/(hl*max(length(uSun.xz),1e-3)),off=(V.x*uSun.z-V.z*uSun.x)/(hl*max(length(uSun.xz),1e-3)),to2=to*to;
-vec3 glow=uGlow*(.18+.82*to2*sqrt(to));sky+=glow*(1.-e)*(1.-e)*.9;
+vec2 H=V.xz*inversesqrt(dot(V.xz,V.xz)+1e-8);float to=max(0.,dot(H,uSunH)),to2=to*to;
+vec3 glow=uGlow*(.18+.82*to2*(.45+.55*to));sky+=glow*(1.-e)*(1.-e)*.9;
 vec3 col=mix(body,sky,F);
 // ── the path of the sun (or the moon): broad and soft, and on it the light breaks into flecks ──
-float wide=.085+.10*exp(-D*.012)+n.x*.10,q=-V.y-uSun.y,path=exp(-off*off/(wide*wide))*exp(-q*q*(q>0.?7.:2.2))*step(.0001,to),lee=exp(-off*off*3.6)*to2;
-float chop=B.x*.62+C.y*.42,fleck=mix(.42,smoothstep(.53,.64,chop),.25+.75*mid),gem=smoothstep(.66,.74,A.y*.34+B.w*.36+C.x*.34)*mid;
-col+=uGlit*(path*(.10+.95*fleck)+lee*(.03+gem*.55)*(.35+.65*uWay));col+=lit*sky*gem*.32*exp(-zz*.004);
+float wide=.085+.10*mid2*mid+n.x*.10,q=-V.y-uSun.y,path=exp(-(1.-to2)/(wide*wide)-q*q*(q>0.?7.:2.2))*step(.0001,to),lee=to2*to2*to2;
+float chop=B.x*.62+C.y*.42,fleck=mix(.42,smoothstep(.53,.64,chop),.25+.75*mid),gem=smoothstep(.60,.84,A.y*.34+B.w*.36+C.x*.34)*mid;
+col+=body*(smoothstep(.40,.66,A.y*.62+B.x*.38)-.35)*.34*e2*e2;
+col+=uGlit*(path*(.10+.95*fleck)+lee*(.03+gem*.55)*(.35+.65*uWay));col+=lit*sky*gem*.32;
 // ── by the sand: rollers, the edge that comes and goes, foam, wet sand ──
 float a=1.,foam=0.;
-if(z<62.&&D<420.){
-float ph=TAU_*${(RUN.turns / LOOP).toFixed(6)}*uT+1.7*sin(x*.023)+.8*sin(x*.061+2.),s=sin(ph),rag=(B.x-.5)*1.15+(A.y-.5)*1.2,edge=${RUN.mid.toFixed(3)}-${RUN.by.toFixed(3)}*uRun*s+rag,d=z-edge,far=1.-smoothstep(120.,420.,D);
-float lace=texture2D(uN,vP*vec2(.135,.165)+vec2(n.x*.10+SEC(4.),SEC(18.)+n.y*.10)).z,lace2=mix(B.z,lace,.62);
+if(z<56.&&D<420.){
+float far=1.-smoothstep(120.,420.,D),lace=texture2D(uN,vP*vec2(.31,.37)+vec2(n.x*.16+SEC(9.),SEC(38.)+n.y*.16)).z*.64+B.z*.36;
 // rollers: each a bright front toward the sand with thinning foam behind it, lighter water in its face, never the whole beach at once
-float sw=z*.071+SEC(43.)+(A.x-.5)*1.5+.35*sin(x*.017),id=floor(sw),k=sw-id;id=mod(id,43.);float has=smoothstep(.40,.62,textureLod(uN,vec2(x*.0039+id*.173,id*.371),0.).x),in_=smoothstep(1.2,5.,z)*(1.-smoothstep(20.,58.,z))*far;
-float front=smoothstep(.0,.035,k),behind=1.-smoothstep(.03,.34,k);foam=has*in_*front*behind*smoothstep(.28+.95*(k-.02),.62+.95*(k-.02),lace2+.30*(1.-smoothstep(.0,.07,k)));
-float face=smoothstep(.70,.99,k)*in_*(.35+.65*has);col=mix(col,(uShal*1.25+.05)*lit,face*.50);
-// the edge: a full soft lip, a net of foam behind it that thins as the water runs out
-float lip=smoothstep(-.10,.05,d)*(1.-smoothstep(.10,.62+.35*B.w,d)),net=smoothstep(.0,.2,d)*exp(-d*.40)*smoothstep(.40,.66,lace2+.16*s);
-foam=max(foam,max(lip*(.72+.28*far),net*.85*(.4+.6*far)));
-a=smoothstep(-.08,.10,d)*mix(.42,1.,smoothstep(.2,5.5,d));
-// what it leaves: dark sand with the sky in it, and for a moment a thread of foam where it turned
-float top=${(RUN.mid).toFixed(3)}-${RUN.by.toFixed(3)}*uRun+rag*.8,dry=.55+.45*smoothstep(-1.,.6,s),wet=smoothstep(top-1.5,top+.7,z)*(.62+.38*dry)*step(d,.2),damp=.26*smoothstep(-7.4,-3.2,z);
-float line=(1.-smoothstep(.0,.16,abs(z-top-.12)))*smoothstep(.40,.7,lace2+.2)*smoothstep(-.9,.9,s*.6-cos(ph))*.55*uRun;
-float wa=max(damp,wet*.50);vec3 ws=mix(vec3(.105,.066,.036)*lit,sky,clamp(wet*(.16+F*1.1),0.,.8))+uGlit*path*wet*.5;foam=max(foam,line*step(d,.0));
-float sum=a+(1.-a)*wa;col=mix(ws,col,a/max(sum,.001));a=sum;
+if(z>1.){
+float sw=z*.071+SEC(43.)+(A.x-.5)*1.5+.35*sin(x*.017),id=floor(sw),k=sw-id;id=mod(id,43.);float has=smoothstep(-.1,.9,sin(x*.021+id*2.4)+.7*sin(x*.053+id*5.1)),in_=smoothstep(1.2,5.,z)*(1.-smoothstep(20.,54.,z))*far;
+foam=has*in_*smoothstep(.0,.02,k)*(1.-smoothstep(.02,.30,k))*smoothstep(.30+1.1*k,.56+1.1*k,lace+.34*(1.-smoothstep(.0,.045,k)));
+col=mix(col,(uShal*1.2+.04)*lit,smoothstep(.62,.93,k)*(1.-smoothstep(.93,1.,k))*in_*(.25+.75*has)*.5);
+}
+// the edge: a thin full lip, a net of foam behind it that opens as the water runs out · what it leaves: dark sand with the sky in it, and for a moment a thread of foam where it turned
+if(z<10.){
+float ph=TAU_*${(RUN.turns / LOOP).toFixed(6)}*uT+1.7*sin(x*.023)+.8*sin(x*.061+2.),s=sin(ph),rag=(B.x-.5)*1.15+(A.y-.5)*1.2,d=z-(${RUN.mid.toFixed(3)}-${RUN.by.toFixed(3)}*uRun*s+rag);
+float open=.32+.34*(1.-exp(-max(d,0.)*.75))-.05*s+(A.y-.5)*.42,lip=smoothstep(-.06,.03,d)*(1.-smoothstep(.06,.10+.42*lace,d)),net=smoothstep(.0,.1,d)*smoothstep(5.5,.6,d)*smoothstep(open,open+.30,lace);
+foam=max(foam,max(lip*.93,net*.74)*(.35+.65*far));
+a=smoothstep(-.06,.06,d)*mix(.36,1.,smoothstep(.1,5.,d));
+float top=${RUN.mid.toFixed(3)}-${RUN.by.toFixed(3)}*uRun+rag*.8,wet=smoothstep(top-1.3,top+.5,z)*(.70+.30*smoothstep(-1.,.6,s));
+foam=max(foam,(1.-smoothstep(.02,.13,abs(z-top-.10)))*smoothstep(.36,.52,lace)*smoothstep(-.9,.9,s*.6-cos(ph))*.5*uRun*step(d,.0));
+float wa=max(.30*smoothstep(-5.7,-2.4,z),wet*.60),sum=a+(1.-a)*wa;vec3 ws=mix(vec3(.12,.075,.040)*lit,sky,clamp(wet*(.14+F*1.1),0.,.8))+uGlit*path*wet*.5;col=mix(ws,col,a/max(sum,.001));a=sum;
+}
 }
 // ── round what stands in it: a little shade, a little foam ──
-float by=1e3;for(int i=0;i<BLOCKS;i++){vec2 b=max(uBlock[i].xz-vP,vP-uBlock[i].yw);by=min(by,length(max(b,0.)));}
-if(by<4.){float w=step(.4,z);col*=1.-.34*w*exp(-by*.9);foam=max(foam,w*smoothstep(.95,.45,by+(B.z-.5)*.9+.22*sin(SEC(${(TAU * 60).toFixed(4)})+x*.7+z*.5))*.62);}
+float by=1e3;for(int i=0;i<BLOCKS;i++){vec2 b=max(uBlock[i].xz-vP,vP-uBlock[i].yw);b=max(b,0.);by=min(by,dot(b,b));}
+if(by<16.){by=sqrt(by);float w=step(.4,z);col*=1.-.34*w*exp(-by*.9);foam=max(foam,w*smoothstep(1.05,.15,by+(B.z-.5)*.8+(A.w-.5)*.9+.08*sin(SEC(${(TAU * 60).toFixed(4)})+x*.31+z*.23))*(.50-.34*uNight));}
 #ifdef RINGS
-if(uRain>.05&&D<30.){vec2 g=vP*1.3,i=floor(g),fr=fract(g)-.5;float h=fract(sin(dot(mod(i,97.),vec2(12.99,78.23)))*437.58),t=fract(SEC(floor(260.+180.*h))+h*7.);float r=length(fr-(vec2(h,fract(h*17.3))-.5)*.5),rr=(r-t*.40)*24.;col+=sky*exp(-rr*rr)*(1.-t)*uRain*.75*near*step(.0,z);}
+if(uRain>.05&&D<30.){vec2 g=vP*1.3,i=floor(g),fr=fract(g)-.5;float h=fract(sin(dot(mod(i,97.),vec2(12.99,78.23)))*437.58),t=fract(SEC(floor(260.+180.*h))+h*7.);float r=length(fr-(vec2(h,fract(h*17.3))-.5)*.5),rr=(r-t*.40)*24.;col+=sky*exp(-rr*rr)*(1.-t)*uRain*.42*near*step(.0,z);}
 #endif
 #ifdef LAMPS
 // ── after dark: the lamps along the pier stand on their heads in it ──
@@ -113,17 +116,17 @@ if(uNight>.05&&z>1.){vec3 R=reflect(V,normalize(vec3(n.x*.55,1.,n.y*.95)));float
 col+=vec3(1.,.66,.30)*uNight*1.5*exp(-dz*dz*1.1-ly*ly*.32)*step(-.5,c)*step(lz,uLampA.w+1.)*(.35+F*1.3);}}
 #endif
 col=mix(col,vec3(.93,.975,1.)*lit*1.02+sky*.06,foam*.94);a=a+(1.-a)*foam*.94;
-// ── far out it becomes the sky's own color, whatever film curve lies over the rest ──
+// (exactly what the sky shows in that direction, also a little below the horizon, where one looks from high up: world.js › buildSky + features/atmos/sky.js. Straight to the screen the sky has no film curve
+// and its glow is laid over it there, so it is added here in the same way)
 float haze=smoothstep(uSeen.x,uSeen.y,D);
 #ifdef USE_FOG
 haze=max(smoothstep(fogNear,fogFar,D),haze);
 #endif
-vec3 hz=mix(uBot,uMid,.04)+glow;
 #ifdef TONE_MAPPING
 col=toneMapping(col);
 #endif
-gl_FragColor=vec4(mix(col,hz,haze*.96),a);
-#include <colorspace_fragment>
+gl_FragColor=linearToOutputTexel(vec4(col,a));
+if(haze>.0){float cs=max(dot(V,uSun),0.);cs*=cs;cs*=cs;cs*=cs;vec3 hz=glow*smoothstep(-.07,.0,V.y)+uGlit*.21*cs*cs*cs*smoothstep(-.035,.015,V.y);gl_FragColor.rgb=mix(gl_FragColor.rgb,linearToOutputTexel(vec4(mix(uBot,uMid,smoothstep(-.02,.15,V.y)),1.)).rgb+linearToOutputTexel(vec4(hz,1.)).rgb,haze);}
 gl_FragColor.rgb*=gl_FragColor.a;
 }`;
 
@@ -133,11 +136,11 @@ export function makeSea({ x0 = -2000, x1 = 2000, shore = 0, y = 0, far = 1640, c
     for (const z of rows) for (let i = 0; i <= nx; i++) pos.push(x0 + (x1 - x0) * i / nx, y, shore + z);
     for (let r = 0; r < rows.length - 1; r++) for (let i = 0; i < nx; i++) { const a = r * (nx + 1) + i, b = a + nx + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeBoundingSphere();
-    const c = x => new THREE.Color(x), v = value => ({ value }), tex = picture(); tex.anisotropy = low ? 1 : 4;
+    const c = x => new THREE.Color(x), v = value => ({ value }), tex = picture(); tex.anisotropy = 1;
     const box = blocks.slice(0, 3).map(b => new THREE.Vector4(b[0], b[1], b[2] - shore, b[3] - shore)); if (!box.length) box.push(new THREE.Vector4(1e5, 1e5, 1e5, 1e5));
     const U = Object.assign(THREE.UniformsUtils.merge([THREE.UniformsLib.lights, THREE.UniformsLib.fog]), {
         uT: v(0), uN: v(tex), uShore: v(shore), uAmb: v(c(0)), uKey: v(c(0)), uTop: v(c("#3f9be6")), uMid: v(c("#9fd4fa")), uBot: v(c("#dff3ff")), uGlow: v(c(0)), uGlit: v(c(0)), uShal: v(c(colors[0])), uDeep: v(c(colors[1])), uFar: v(c(colors[2])),
-        uSun: v(new THREE.Vector3(0, 1, 0)), uWay: v(1), uRun: v(1), uRain: v(0), uNight: v(0), uBlock: v(box), uSeen: v(new THREE.Vector2(700, 1500)),
+        uSun: v(new THREE.Vector3(0, 1, 0)), uSunH: v(new THREE.Vector2(0, 1)), uWay: v(1), uRun: v(1), uRain: v(0), uNight: v(0), uBlock: v(box), uSeen: v(new THREE.Vector2(700, 1500)),
         uLampA: v(new THREE.Vector4()), uLampB: v(new THREE.Vector2(26, 3.7)),
     });
     const defines = { BLOCKS: box.length, TAU_: TAU.toFixed(6) }; if (!low) Object.assign(defines, { FINE: 1, RINGS: 1 });
@@ -157,7 +160,7 @@ export function makeSea({ x0 = -2000, x1 = 2000, shore = 0, y = 0, far = 1640, c
                 const day = sh.uSun.value, moon = sh.uMoon.value; if (day >= moon * 0.5) { U.uSun.value.copy(sh.uSunDir.value); U.uGlit.value.copy(sh.uSunCol.value).multiplyScalar(day * 1.25); } else { U.uSun.value.copy(sh.uMoonDir.value); U.uGlit.value.copy(col.setRGB(0.55, 0.64, 0.9)).multiplyScalar(moon * 0.62); }
                 U.uGlow.value.copy(sh.uGlowCol.value).multiplyScalar(sh.uGlow.value);
             } else { U.uSun.value.copy(L.sunOffset).normalize(); U.uGlit.value.copy(L.sun.color).multiplyScalar((1 - night) * 0.8); }
-            U.uWay.value = 1 - night * 0.8;
+            U.uWay.value = 1 - night * 0.8; U.uSunH.value.set(U.uSun.value.x, U.uSun.value.z).normalize();
         },
         edge: x => shore + edgeAt(x, t, run), rush: x => Math.max(0, Math.cos(beat(x, t))),
         dispose() { tex.dispose(); U.uN.value = null; },
