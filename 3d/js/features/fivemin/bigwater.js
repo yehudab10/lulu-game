@@ -106,7 +106,8 @@ function tick(dt, Pr) {
         B.go = ease(N.ht / 1.6); if (N.ht > 0.7) N.near = true; const nudge = N.ht > WAIT.out && N.idle > 1.5 || N.ht > WAIT.out * 2; if (nudge && !N.nudged) { N.nudged = N.t; answers(1); rumble(0.35, 0.1, 160); }
         if (N.ht > 0.7 && (use || mx > 0.3 || gas > 0.4) || N.nudged && N.t - N.nudged > 1.4) { N.near = null; way_();  phase("line"); N.th = new Thread(N.head); N.cars = new Convoy(N.th); N.out = N.t; N.v0 = N.v; me.v = Math.max(1, N.v); me.h = round(N.head, 0, _s).h; N.M.play("splash", { vol: 0.8 }); }
     }
-    if (ph === "line") { const free = !N.whole; drive(dt, free ? mx : 0, free ? my : 0, free ? gas : 0, free ? brake : 0); late(dt, use, done); }
+    if (ph === "line") { const free = !N.whole; N.foot = brake > 0.3 ? (N.foot || 0) + dt : 0; drive(dt, free ? mx : 0, free ? my : 0, free ? gas : 0, free ? brake * (1 - ease((N.foot - 6) / 4)) : 0);          // (a foot that stays on the brake: after a while it rolls on as if by itself. It was at 8 m/s to the end)
+        late(dt, use, done); }
     // ── who blinks ──
     for (const q of N.list) q.on = 1; for (let i = N.pulse.length - 1; i >= 0; i--) { const p = N.pulse[i], q = N.list[p.i]; p.t += dt; if (p.t < 0) continue; const u = p.kind === "pip" ? 0.2 : p.kind ? 0.55 : 0.8 + (p.i * 7 % 5) * 0.08; if (!p.said) { p.said = true; if (p.i < 4 || p.i % 2) honks(p.i, q); } q.on = p.kind === "pip" ? 2.4 : p.kind ? (p.t % 0.36 < 0.17 ? 2.4 : 0.25) : blinks(p.t, u) ? 2.6 : 0.16; if (p.t > (p.kind === "pip" ? 0.26 : p.kind ? 0.72 : 1.5 * u)) N.pulse.splice(i, 1); }
     const L = N.list; L[0].x = me.x; L[0].z = me.z; L[0].h = me.h; L[0].on = N.toot && N.toot.on ? 1.8 : 1; const cr = N.v; for (let i = 0; i < L.length; i++) { const q = L[i]; q.lamp += (q.on - q.lamp) * tau(dt, 26); q.brake += ((ph !== "line" && cr < 2.6 ? 0.55 + 0.45 * Math.max(0, Math.sin(N.t * 0.7 + i * 1.9)) : 0) - q.brake) * tau(dt, 4); }
