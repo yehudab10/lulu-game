@@ -7457,7 +7457,13 @@ Hand-over: `3d/docs/next/ci-coney.md`. Switch `data.js › SWITCH` (ON since 202
   `prebuild("midwood", exitS, 4)`; the train waits for it. `leaveCar()` runs right before `foot.end`, while Midwood still
   stands (features/cars writes the place in the town's frame). The far end fails → the other end (never stuck).
 - **Materials** are made per visit (`kit.js › mats()`), boards painted into one atlas, bulbs = one MeshBasicMaterial whose
-  colour follows the night. The sea's emissive follows the fog's colour (gold at sunset). `ctx.horizon` is off while she's there.
+  colour follows the night. `ctx.horizon` is off while she's there.
+- **The sea** is `core/sea.js › makeSea` (one sheet, one ShaderMaterial, one 128 × 128 picture made on the spot; its header has the
+  options): color by depth, rollers, the edge that runs up the sand, foam, the wet sand and the sun's / moon's path are all in the one
+  fragment shader. It copies its light from `ctx.lights`, the sky's uniforms and `ctx.atmos.shell` each frame (no allocation) and ends in the
+  sky's own horizon color after the film curve, so there is no line on any tier. Time goes round after 512 s: every speed is a whole
+  number of turns in that. ⚙️ Calm / reduced motion: half the pace, less than half the run. The water stands at y 0.06, as before. Any other
+  beach whose sea lies toward +z can have it: `makeSea({ shore, colors, blocks, low })`, `update(dt, calm)`, `dispose()`. Test `coneysea`.
 - **Party parity / golden rule 11:** the crowd, gulls, ship, clock and shells run on the world clock / the date; friends on
   one departure share the car (`SHARED.coneyQ` = the train's departure number) on different seats; benches are `useit` seats
   (ids 3900+). The food in her hand is seen by everyone near (`ctx.houseitems.addHeld` + `lend`, the `hi` field). Hers alone: the gull's dive, her shells / castle / hat / painting.
