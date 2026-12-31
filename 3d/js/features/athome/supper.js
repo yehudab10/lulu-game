@@ -3,6 +3,7 @@
 //   whoever does nothing: she goes under it on her stomach, and six pairs of feet go up without anybody looking down · whoever jumps: she lands on it and rides along between the plates, to the wall · left and right: a little out of the way, no more
 // NOTHING CAN GO WRONG and nothing takes longer: the clock is the same for everybody. In the back door, all the way, stands the light on the hill (hill.js).
 // Everything's in the house's own meters: she runs from z = T5.from to T5.out (−z: ahead); the street outside slides past under it.
+import "./coldlines.js";
 import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
 import { gfx } from "../../core/quality.js";
