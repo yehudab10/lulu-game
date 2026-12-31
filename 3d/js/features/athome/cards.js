@@ -20,7 +20,7 @@ import { tone, noise } from "./sound.js";
 export const need = () => needCardroom();
 export const open = async (o = {}) => { await need(); return new Cards(o); };
 /** Seconds nobody touches anything: a dot falls off the brush by itself · Connie takes her hand (the first time; after that) */
-export const T = { dot: 8, helps: 20, again: 9 };
+export const T = { dot: 8, helps: 20, again: 9, most: 40 };
 /** Where the corner stands on the table, in the room (the room turns with nobody) */
 const O = [0, 0.150], H0 = TOP + 0.004, PLATE = [0, H0, 0.405];
 const forks = n => { for (let i = 0; i < n; i++) { const w = Math.random() * 1.1; noise(0.02, 0.05 + Math.random() * 0.04, 3600 + Math.random() * 1800, w); tone(2300 + Math.random() * 1400, 0.05, "sine", 0.018, 0, w); } }, tick = () => { noise(0.012, 0.16, 2900); tone(1250, 0.025, "square", 0.022, 900); }, click = n => { noise(0.014, 0.22, 2300); tone(620 + n * 46, 0.05, "square", 0.045, 520 + n * 46); }, clocks = big => { for (let i = 0; i < (big ? 26 : 12); i++) { const f = [523, 659, 784, 988, 1175, 1319][i % 6] * (1 + (i % 5) * 0.011); tone(f, 0.5, "triangle", 0.035, 0, Math.random() * 1.2); } };
@@ -104,8 +104,8 @@ export class Cards extends Scene {
     }
     /** one piece: till it's where the player leaves it, and nobody touches it for a moment. Nobody comes: Connie takes her hand */
     async turn(what, ok, calm = 1.0) {
-        this.step_ = what; this.plays_ = true; this.quiet = 0; this.still_ = 0; this.helped = 0; const steps = { flag: () => this.C.green, awn: () => 0, row: () => 0 }; void steps; this.touches(what, 0); this.hold_ = 0.6;
-        for (;;) { await this.when(() => (ok() && !this.P && !this.run && this.still_ > calm) || this.agree || this.quiet > (this.helped ? T.again : T.helps), 1e6); if (this.agree) { this.agree = false; break; } if (ok() && this.still_ > calm && !this.P) break; await this.helps(what); this.helped++; this.quiet = 0; if (ok()) break; } this.step_ = "";
+        this.step_ = what; this.plays_ = true; this.quiet = 0; this.still_ = 0; this.helped = 0; this.tried = 0; this.touches(what, 0); this.hold_ = 0.6;
+        for (;;) { await this.when(() => (ok() && !this.P && !this.run && this.still_ > calm) || this.agree || this.quiet > (this.helped ? T.again : T.helps) || (this.tried > T.most && (!this.P || this.tried > T.most + 15)), 1e6); if (this.agree) { this.agree = false; break; } if (ok() && (this.tried > T.most || this.still_ > calm && !this.P)) break; /* (whoever never lets go: her hand is taken off) */ if (this.P) { if (this.P.up) this.C.lift(this.P.up, 0); this.P = null; } await this.helps(what); this.helped++; this.quiet = 0; this.tried = T.most - 8; if (ok()) break; } this.step_ = "";
     }
     /** Connie's hand on hers. */
     async helps(what) {
@@ -128,7 +128,7 @@ export class Cards extends Scene {
     presses() { if (this.step_ === "dots") return this.dabs(this.bu, this.bv); if (!this.plays_ || this.helping) return; this.quiet = 0; if (this.step_ === "flag") this.agree = true; else if (this.step_ === "awn") { if (this.C.awn < 1) this.snaps(); } else if (this.step_ === "row") this.nudges(0); this.still_ = 0; }
 
     every(dt, use) {
-        this.quiet += dt; if (this.idle === 0) this.quiet = 0; this.still_ = (this.P ? 0 : (this.still_ || 0) + dt); if (use) this.presses(); this.steers(dt); this.dabbing = Math.max(0, (this.dabbing || 0) - dt);
+        this.quiet += dt; if (this.plays_ && !this.helping) this.tried = (this.tried || 0) + dt; if (this.idle === 0) this.quiet = 0; this.still_ = (this.P ? 0 : (this.still_ || 0) + dt); if (use) this.presses(); this.steers(dt); this.dabbing = Math.max(0, (this.dabbing || 0) - dt);
         if (this.step_ === "dots" && this.quiet > T.dot) { const n = this.peg.dots.length; this.dabs(n ? 0.34 : -0.34, n ? 0.12 : 0.08); }
         if (this.run) { const R = this.run, x = this.C.row[R.i], d = R.x - x; this.pushes(R.i, x + Math.sign(d) * Math.min(Math.abs(d), dt * 0.42)); this.still_ = 0; if (Math.abs(R.x - this.C.row[R.i]) < 1e-4 || Math.abs(d) < 1e-4) { this.run = null; this.again_(); } }
         this.C.update(dt); this.u.update(dt); this.jolt = Math.max(0, (this.jolt || 0) - dt * 2); this.C.g.position.y = H0 + 0.0022 * this.jolt * Math.abs(Math.sin(this.t * 38)); if (this.leaves_) { this.leaves_ += dt; const k = soft(cl((this.leaves_ - 0.45) / 0.8)), q = this.pegs.position.copy(this.u.sill), g = this.u.who.peg; q.x -= 0.16 * (1 - k); q.y += 0.15 * (1 - k); if (this.leaves_ > 1.25 && !this.clinks) { this.clinks = true; tone(1900, 0.06, "sine", 0.05, 1500); } g.p.hand = { x: q.x - 0.04, y: q.y - 0.004 + 0.03 * k, z: q.z + 0.070, w: 1 - soft(cl((this.leaves_ - 1.5) / 0.5)), g: 0.5 }; }

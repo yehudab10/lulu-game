@@ -31,5 +31,7 @@ module.exports = {
     await p.setViewportSize({ width: 390, height: 844 });
     // nobody
     await open(); const alone = await on("N.done", 140), F = await num("facts"), secs = await num("t"); t.check("nobody touches it: two dots, and Connie moves the three with Lulu's hand", alone && F.herpeg.length === 2 && F.busat > 0.05 && F.shopat === 1 && F.rowat.length === 8 && secs < 130, J([secs, F]));
+    // a thumb that never rests (a small child's): it goes on all the same
+    for (const [how, does] of [["taps all the time", "N.quiet = 0; N.still_ = 0;"], ["never lets go", "N.quiet = 0; N.still_ = 0; if (N.plays_ && !N.helping && !N.P) N.P = { x: 0, y: 0, x0: 0, y0: 0, moved: 99 };"]]) { await open("&from=table"); const t0 = await num("t"), ok = await g(`(async () => { const N = ${A}; for (let i = 0; i < 9000; i++) { if (N.done) return true; ${does} N.step(1 / 30, {}); await 0; await 0; await 0; } return false; })()`); t.check(`somebody who ${how} gets help, too, and gets through`, ok, J([t0, await num("t"), await num("step_")])); }
   },
 };
