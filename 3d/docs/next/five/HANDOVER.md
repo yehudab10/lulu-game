@@ -4,9 +4,15 @@
 
 **Start here:** this page → `BRIEF.md` (season 1) → `../home/BRIEF.md` and `../home/the-four.md` (season 2) → "Where every piece stands" below. The agents of the old session can't be woken from another account; everything they made is on the branches named here.
 
-## STATE 2026-12-31, 15:57 UTC (read this first; what's further down is older)
+## STATE 2026-12-31, 18:15 UTC (read this first; what's further down is older)
 
-**STORY MODE IS OPEN TO EVERYBODY on lulu.boats since 07:15 UTC** (`SWITCH = true`, `OPEN` 10: season 1 whole, season 2 chapters 1 to 4). Main is f47c3553f; chapter 4 was played on the live site from the end of chapter 3 to its own end, no errors. Landed since the opening: front yards, bad connections, season 2 chapter 2, slow hands at the table, "I'm stuck" hidden while the story holds the picture, silence behind the pause menu and out of sight (4018f3430), chapter 3 (37c1d76dc), names shared between chapters (ec1fa9eb7). Not in the iPhone app. Two devices don't update by themselves until real accounts (roadmap 122).
+**STORY MODE IS IN THE IPHONE APP, too, since 18:01 UTC** (owner: "Btw has approved the Lulu game and is on the App Store. So if you can put story mode in iOS as well that'd be great"). Main e505e1434, `ota` stable 20261231.1725-e505e14, over the air, no new App Store version. How it works: the page, its pack (`3d/play/story/`, 7.5 MB) and the pictures are in the bundle; every `.glb` and `.mp3` of `assets/fivemin` and `assets/athome` comes from lulu.boats while one plays, by `far(url)` in `3d/js/core/far.js`. RULES: a new place that fetches such a file goes through `far()`; a model that's live is never renamed or removed (an app may be some hours older than the site); links in the app name `index.html`; `scripts/copy-web.js` leaves out what's `FAR`; news notes no longer have `web: true`. Tests: `storyinapp` (plays the real bundle), `storyapp` (the OLD story stays out). A phone that's up to date loads about 10 MB, a fresh install 25 to 40 (over 30 waits for Wi-Fi). NOBODY has tried it on a real iPhone; the owner's been asked to. One sentence for Apple's review notes is in `store/RESUBMIT_18PLUS.md`.
+
+**Since 15:57:** 6.8 accepted (the bow comes undone when she takes the last leaf, nobody mentions it; it's gone from then on). 7.5 plays whole on `ci/home-left` 92940fccd (that branch now holds 7.3 to 7.5): Lulu's missing in the road, Peg's tow truck is a box. 3.3 accepted, landing by itself from `ci/story-next` with one line in lunch.js. THE SPOON has to be seen in Lulu's hair from 5.9 to 7.6 (`hairspoon.js` on `ci/home-left`, `hangs(lulu, own)`), her sunglasses on her head in all of chapter 6. The coordinator played 6.2 to 6.6 on 12b1ceac7 by taps: through, no errors; the bakery's three lines have to come for whoever taps. New kind of test for every chapter: `hometaps` (taps only, no two in a row without something moving; a9a46d216cf57e032).
+
+### What was written at 15:57 UTC
+
+**Story Mode is open to everybody on lulu.boats since 07:15 UTC** (`SWITCH = true`, `OPEN` 10: season 1 whole, season 2 chapters 1 to 4). Main is f47c3553f; chapter 4 was played on the live site from the end of chapter 3 to its own end, no errors. Landed since the opening: front yards, bad connections, season 2 chapter 2, slow hands at the table, "I'm stuck" hidden while the story holds the picture, silence behind the pause menu and out of sight (4018f3430), chapter 3 (37c1d76dc), names shared between chapters (ec1fa9eb7). Not in the iPhone app. Two devices don't update by themselves until real accounts (roadmap 122).
 
 **LEARNED TODAY:** chapters loaded on the same page share ACT, COND, PLACES and SETS (`stage.js › extend`). ch8 and ch9 both had `hmout`; whoever came from chapter 2 never saw the drive of chapter 3, and no test noticed, because all of them open a chapter by itself. `fivenames` loads every open chapter on one page. After each landing play FROM THE CHAPTER BEFORE on the live site (`/home/user/w/scratch/goon4.cjs`), not only the new one by itself.
 
@@ -51,7 +57,7 @@
 ## How it hangs together
 
 - Feature `3d/js/features/fivemin/`. `switch.js` SWITCH = true since 2026-12-31 (`?storymode=0` hides it). `OPEN` in `index.js` = number of chapters live (now 6). `ch<n>.js` are loaded lazily. For trying: `ctx.five.open = 6; ctx.five.begin(6); ctx.five.play("<beat>")`.
-- Its own save (`lulu3dSave:storymode`), one purse with the regular game (`door.js`). Only `door.js` and `switch.js` may be imported by the regular game. Not in the iPhone app (test `storyapp`).
+- Its own save (`lulu3dSave:storymode`), one purse with the regular game (`door.js`). Only `door.js` and `switch.js` may be imported by the regular game. In the iPhone app since 2026-12-31 (test `storyinapp`; see STATE).
 - Its own pack, `3d/play/story/`; `?src=1` loads the source.
 - Voices: `3d/assets/fivemin/voice/<key>.mp3`, played only while the line's text is unchanged. Raw takes and tools: `ci/five-voices`. **Never delete `ci/five-voices` or `ci/story-sound`.**
 
