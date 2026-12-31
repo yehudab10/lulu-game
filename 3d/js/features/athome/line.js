@@ -30,10 +30,10 @@ export const open = async (o = {}) => { await need(o); return new Line(o); };
 export const LENS = { line: { up: [0.51, 1.80, 1.80, 0.04, 0.78, -1.85, 41], wide: [0.80, 1.50, 1.40, 0.22, 0.52, -1.85, 32] } };
 /** (it's knocking: the lens goes over to where it's coming from, and nearer) */
 LENS.knocks = { up: [0.12, 1.46, 1.10, -0.13, 0.87, -0.20, 40], wide: [0.40, 1.36, 1.16, -0.02, 0.86, -0.30, 32] };
-/** THE SECONDS. hydrant: so long at the most until the strip's turn · of the strip, as long as it's being played with: Connie · the man in the apron · the knocks at the latest (enough: she's played with it, and has let go of it) · how long after the last turn · quiet: from the moment the broom's gone to the first word */
+/** THE SECONDS. hydrant: so long at the most until the strip's turn · of the strip, as long as it's being played with: Connie · the man in the apron · turns: then he gets his place at last (enough: she's played with it, and has let go of it), last: so long that takes at the most, and then it knocks · quiet: from the moment the broom's gone to the first word */
 /** where the hydrant stands while the man in the apron looks at it (and how much further on is the one it belongs to) */
 const LOOKED = { up: [-2.6, -4.4], wide: [-2.0, -5.0] };
-export const T65 = { come: 1.1, hydrant: 38, connie: 9, laugh: 3.4, apron: 18, most: 45, enough: 26, lets: 4.5, after: 1.3, bends: 7, takes: 6, quiet: 2.6 };
+export const T65 = { come: 1.1, hydrant: 38, connie: 9, laugh: 3.4, apron: 18, turns: 32, enough: 20, lets: 4.5, last: 24, bends: 7, takes: 6, quiet: 2.6 };
 export class Line extends Scene {
     constructor(o) {
         super(o); const wide = isWide(), s = this.room = makeSet({ light: "indoor", shadows: gfx.T.shadows, sky: "#2a1c14" }), low = this.low = !gfx.T.shadows; this.L = { v: 0, x: 0, y: 0, z: 0, h: 0, way: [] }; this.said_ = []; this.jolt = 0; this.touch = 0; this.on_ = "bead";
@@ -63,16 +63,18 @@ export class Line extends Scene {
     /** who's in the room, in this picture */
     shows(n, mood = "") { const u = this.u; u.scene(n); u.says(null); if (mood) crowd(u, mood); return u; }
     async story() {
-        const o = this.o, C = this.C, D = this.D, u = this.u, W = isWide(), from = { knock: 1, hers: 2, leave: 3 }[o.from] || 0; if (o.know) o.know("followed", true); if (!from) {
+        const busy = () => ["keeps", "left", "looks"].includes(this.C.him.st), o = this.o, C = this.C, D = this.D, u = this.u, W = isWide(), from = { knock: 1, hers: 2, leave: 3 }[o.from] || 0; if (o.know) o.know("followed", true); if (!from) {
             // the bakery on the table, right where she's just been: she finds it at once
             this.shows("play65"); this.cut("come"); await this.wait(0.35); if (this.shot === "come") this.cut("line", T65.come);
             // the hydrant, until they're friends · and the strip, which has no end
             await this.when(() => this.part === "strip" || C.friends, T65.hydrant); if (this.part !== "strip") { await this.wait(C.friends ? 1.6 : 0); this.part = "strip"; } C.comes(); if (this.on_ === "bead") this.on_ = "strip"; this.S_ = 0; const most = this.t + 74;
-            await this.when(() => this.S_ >= T65.connie && C.turns >= 2 && this.t - (this.last || 0) > 0.75 || this.S_ >= T65.connie + 5, 30); await this.laughs();
-            await this.when(() => this.S_ >= T65.apron && this.t - (this.last || 0) > 0.9 || this.S_ >= T65.apron + 4, 30); await this.hangs();
-            // (whoever keeps on turning it over gets all of his 45 seconds; whoever has stopped doesn't have to wait for them)
-            await this.when(() => this.S_ >= T65.most || this.S_ >= T65.enough && this.idle > T65.lets || this.t > most, 80); // the last turn comes to its end: they've all landed, and one has had a moment to look at it. (Whoever taps now flicks the hydrant: something always happens)
-            this.closing = true; await this.when(() => !C.row.go && !C.line.length && this.t - (this.last || 0) > T65.after, 8); this.closing = false;
+            // (he's stood in the gap, and in the road when it was gone: that's what Connie's crying about)
+            await this.when(() => C.had, 30); await this.wait(0.25); await this.laughs();
+            await this.when(() => this.S_ >= T65.apron && this.t - (this.last || 0) > 0.9 && !busy() || this.S_ >= T65.apron + 4 && !busy() || this.S_ >= T65.apron + 9, 30); await this.hangs();
+            // (whoever keeps on turning it over goes on doing so; whoever has stopped doesn't have to wait for the others)
+            await this.when(() => this.S_ >= T65.turns || C.had && this.S_ >= T65.enough && this.t - (this.last || 0) > T65.lets || this.t > most, 80); await this.when(() => C.had, 12);
+            // THE LAST TURN comes to its end, and at last he gets his place. (Whoever taps now flicks the hydrant: something always happens.) And then somebody comes along for a walk
+            this.closing = true; await this.when(() => !C.row.go && !C.line.length && C.him.st !== "left", 6); if (C.row.side > 0) C.turn(); C.hurries(); const n = C.jokes || 0; const ok = await this.when(() => (C.jokes || 0) > n, T65.last) || C.him.st === "looks" && await this.when(() => (C.jokes || 0) > n, 4); this.why = ok ? "" : [C.car.st, C.him.st, C.man.st, C.friends, C.row.side, C.car.x.toFixed(1), C.man.x.toFixed(1), C.hyd.x.toFixed(1)].join(" "); await this.wait(0.8); this.closing = false;
         }
         if (from < 2) await this.knocking(); if (from < 3) await this.hers(); await this.leaves(); this.done = true; if (o.know) o.know("broom", true); if (o.end) o.end();
     }
@@ -107,11 +109,13 @@ export class Line extends Scene {
     }
     /** k runs from 0 to 1 in s seconds */ async every_(s, f) { const t0 = this.t; this.run_ = { t0, s, f }; await this.wait(s); f(1); this.run_ = null; }
     every(dt, use) {
+        // (somebody who only holds a stick hasn't done anything here)
+        if (use) this.hand0 = this.t; const idle = this.t - Math.max(this.hand0 || 0, this.last || 0);
         const C = this.C, x = input.moveX || 0, l = Math.hypot(x, input.moveY || 0), play = this.beat === "play", line = this.shot === "line"; if (l < 0.25) this.rest = true; else if (l > 0.55 && this.rest) { this.rest = false; if (Math.abs(x) > 0.4) this.on_ = this.on_ === "bead" ? "strip" : "bead"; } if (use && play) { if (this.on_ === "bead" && line) { this.T.hit(); this.flicks(); } else this.turns(); }
         if (this.beat === "play" || this.beat === "knock") {
             // (nobody does anything: she flicks it herself; and later the one that honked comes by himself, and just as he's nearly in, her elbow turns the strip; that's how one learns that it turns)
-            if (play && line) { if (this.part === "strip") this.S_ += dt; if (!this.o.toy) { if (this.part === "hydrant" && !C.flicks && (this.idle > 6 || this.t > 11)) { const i = this.idle; this.T.hit(); this.flicks(); this.idle = i; } } else if (C.friends || this.idle > 5) C.comes(); if (this.idle > 6 && C.car.st === "back" && C.car.u > 0.55 && !this.elbow) { this.elbow = true; this.turns(); } if (C.friends && this.on_ === "bead" && !this.led) { this.led = true; this.on_ = "strip"; } }
-            if (this.alone) C.calm = true; C.update(dt); this.T.see(C, dt); this.O.see(C, dt); this.B.update(dt); this.V.update(dt); this.spot = play && line && !(this.touch > 0 || this.idle < 3 && this.did) ? () => this.sign() : null;
+            if (play && line) { if (this.part === "strip") this.S_ += dt; if (!this.o.toy) { if (this.part === "hydrant" && !C.flicks && (idle > 6 || this.t > 11)) { this.T.hit(); this.flicks(); } } else if (C.friends || idle > 5) C.comes(); { const H = C.him; if (idle > 6 && C.car.st === "back" && C.car.u > 0.55 && !this.elbow) { this.elbow = true; this.turns(); } if (!C.had && idle > 2.2 && !H.inside && H.st === "keeps" && H.got && H.s > 2.0) { this.turns(); } } if (C.friends && this.on_ === "bead" && !this.led) { this.led = true; this.on_ = "strip"; } }
+            if (this.alone) C.calm = true; if (this.shot !== "laugh") C.update(dt); this.T.see(C, dt); this.O.see(C, dt); this.B.update(dt); this.V.update(dt); this.spot = play && line && !(this.touch > 0 || idle < 3 && this.did) ? () => this.sign() : null;
         }
         // the knocks come again and again, a little louder each time, till they're answered
         if ((this.beat === "knock" || this.beat === "broom") && !this.H_.taken) { this.knock += dt; if (this.knock > KNOCK.again * this.kn_()) { this.knock = 0; this.k_ = Math.min(4, (this.k_ || 1) + 1); this.E.knocks(this.k_); if (this.beat === "broom") this.H_.knocks(); } } if (this.set === this.H_?.set) this.H_.update(dt);
