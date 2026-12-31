@@ -1,7 +1,7 @@
 # a casting without the big listening model: words, nearest others among everybody in both seasons, pitch, hoarseness, melody, pauses. python cast10.py <folder> name,name [phone]   (phone: likeness with the telephone's sound on; files already in takes/home-cast can be given as folder "home")
 import sys,glob,os,json,re,numpy as np,soundfile as sf,librosa,parselmouth as P; from parselmouth.praat import call; G,N=sys.argv[1],sys.argv[2].split(','); ph='phone' in sys.argv[3:]; M='/home/user/w/voices/3d/docs/story/sound/make'; sys.path.insert(0,M); sys.argv=['x']
 from importlib import import_module; C=import_module('five-cast'); V=import_module('five-voice'); E5=import_module('five-end'); E=import_module('fun-say').ear(); from faster_whisper import WhisperModel; W=WhisperModel(glob.glob('hf/hub/models--Systran--faster-whisper-small.en/snapshots/*')[0],compute_type='int8',cpu_threads=2)
-u=lambda e:e/np.linalg.norm(e); T=lambda x:V.treat(x.astype(float),'phone') if ph else x; RF=[*dict.fromkeys(t for w,t in V.WHO.items() if w not in('tape',))]; nm={}; [nm.setdefault(t,w) for w,t in V.WHO.items()]; R={}
+u=lambda e:e/np.linalg.norm(e); T=lambda x:V.treat(x.astype(float),'phone') if ph else x; RF=[*dict.fromkeys(t for w,t in V.WHO.items() if w not in('tape',) and os.path.exists(f'{M}/takes-five/say/{t}.flac'))]; nm={}; [nm.setdefault(t,w) for w,t in V.WHO.items()]; R={}
 for t in RF: x,sr=sf.read(f'{M}/takes-five/say/{t}.flac'); R[nm[t]]=u(E(T(x),sr))
 B={}; F=sorted(glob.glob(M+'/takes/home-cast/*.flac') if G=='home' else glob.glob(G+'/cast-*/*.wav'))
 for f in F:

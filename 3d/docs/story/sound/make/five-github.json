@@ -1,659 +1,819 @@
 {
-"machines": 5,
+"machines": 4,
 "seeds": 6,
 "batch": 4,
 "jobs": [
 {
-"name": "emptyapartment.n6rpad",
-"voice": "l5b",
-"text": "There's an apartment. On my floor. It's empty.",
-"line": "There's an apartment. On my floor. It's empty.",
-"who": "lulu",
-"said": "There's an apartment. On my floor. It's empty."
+"name": "thereyouare5.17vb1pp",
+"voice": "peg",
+"text": "There you are, love! The cake was stuck.",
+"line": "There you are, love! The cake was stuck.",
+"who": "peg",
+"said": "There you are, love! The cake was stuck."
 },
 {
-"name": "emptyapartment.n6rpad+1",
-"voice": "l5b",
-"text": "There's an apartment. On my floor. It's empty.",
-"line": "There's an apartment. On my floor. It's empty.",
-"who": "lulu",
-"said": "There's an apartment... On my floor... It's empty."
-},
-{
-"name": "emptyapartment.n6rpad+2",
-"voice": "l5b",
-"text": "There's an apartment. On my floor. It's empty.",
-"line": "There's an apartment. On my floor. It's empty.",
-"who": "lulu",
-"said": "Um. There's an apartment. On my floor. It's empty.",
+"name": "thereyouare5.17vb1pp+1",
+"voice": "peg",
+"text": "There you are, love! The cake was stuck.",
+"line": "There you are, love! The cake was stuck.",
+"who": "peg",
+"said": "Oh! There you are, love! The cake was stuck.",
 "part": [
-"Um. ",
-"There's an apartment. On my floor. It's empty."
+"Oh! ",
+"There you are, love! The cake was stuck."
 ]
 },
 {
-"name": "haveacar.eu5mkr",
-"voice": "plaa",
-"text": "I have a car.",
-"line": "I have a car.",
-"who": "platz",
-"said": "I have a car."
+"name": "thereyouare5.17vb1pp+2",
+"voice": "peg",
+"text": "There you are, love! The cake was stuck.",
+"line": "There you are, love! The cake was stuck.",
+"who": "peg",
+"said": "There you are, love!... The cake was stuck."
 },
 {
-"name": "haveacar.eu5mkr+1",
-"voice": "plaa",
-"text": "I have a car.",
-"line": "I have a car.",
-"who": "platz",
-"said": "Thank you. I have a car.",
+"name": "foundyours.1tk4u9d",
+"voice": "con",
+"text": "You found yours! Isn't it good? I did the lamp!",
+"line": "You found yours! Isn't it good? I did the lamp!",
+"who": "connie",
+"said": "You found yours! Isn't it good? I did the lamp!"
+},
+{
+"name": "foundyours.1tk4u9d+1",
+"voice": "con",
+"text": "You found yours! Isn't it good? I did the lamp!",
+"line": "You found yours! Isn't it good? I did the lamp!",
+"who": "connie",
+"said": "Look! You found yours! Isn't it good? I did the lamp!",
 "part": [
-"Thank you. ",
-"I have a car."
+"Look! ",
+"You found yours! Isn't it good? I did the lamp!"
 ]
 },
 {
-"name": "haveacar.eu5mkr+2",
-"voice": "plaa",
-"text": "I have a car.",
-"line": "I have a car.",
-"who": "platz",
-"said": "I have a car. It's parked.",
+"name": "foundyours.1tk4u9d+2",
+"voice": "con",
+"text": "You found yours! Isn't it good? I did the lamp!",
+"line": "You found yours! Isn't it good? I did the lamp!",
+"who": "connie",
+"said": "You FOUND yours! Isn't it good? I did the lamp!"
+},
+{
+"name": "foundyours2.nb81rd",
+"voice": "con",
+"text": "You found yours! Look at the little COUCH!",
+"line": "You found yours! Look at the little COUCH!",
+"who": "connie",
+"said": "You found yours! Look at the little COUCH!"
+},
+{
+"name": "foundyours2.nb81rd+1",
+"voice": "con",
+"text": "You found yours! Look at the little COUCH!",
+"line": "You found yours! Look at the little COUCH!",
+"who": "connie",
+"said": "Look! You found yours! Look at the little COUCH!",
 "part": [
-"",
-"I have a car."
+"Look! ",
+"You found yours! Look at the little COUCH!"
 ]
 },
 {
-"name": "justlook.1fo8gfs",
-"voice": "l5b",
-"text": "You could just look at it.",
-"line": "You could just look at it.",
-"who": "lulu",
-"said": "You could just look at it."
+"name": "foundyours2.nb81rd+2",
+"voice": "con",
+"text": "You found yours! Look at the little COUCH!",
+"line": "You found yours! Look at the little COUCH!",
+"who": "connie",
+"said": "You found yours! Look at the little couch!"
 },
 {
-"name": "justlook.1fo8gfs+1",
-"voice": "l5b",
-"text": "You could just look at it.",
-"line": "You could just look at it.",
-"who": "lulu",
-"said": "I know. You could just look at it.",
+"name": "bytheboiler.74h09f",
+"voice": "gus",
+"text": "Who put the boiler next to me?",
+"line": "Who put the boiler next to me?",
+"who": "gus",
+"said": "Who put the boiler next to me?"
+},
+{
+"name": "bytheboiler.74h09f+1",
+"voice": "gus",
+"text": "Who put the boiler next to me?",
+"line": "Who put the boiler next to me?",
+"who": "gus",
+"said": "Hey. Who put the boiler next to me?",
 "part": [
-"I know. ",
-"You could just look at it."
+"Hey. ",
+"Who put the boiler next to me?"
 ]
 },
 {
-"name": "justlook.1fo8gfs+2",
-"voice": "l5b",
-"text": "You could just look at it.",
-"line": "You could just look at it.",
-"who": "lulu",
-"said": "Well... You could just look at it.",
+"name": "bytheboiler.74h09f+2",
+"voice": "gus",
+"text": "Who put the boiler next to me?",
+"line": "Who put the boiler next to me?",
+"who": "gus",
+"said": "Now what's this? Who put the boiler next to me?",
 "part": [
-"Well... ",
-"You could just look at it."
+"Now what's this? ",
+"Who put the boiler next to me?"
 ]
 },
 {
-"name": "tuesdayfour.qios44",
-"voice": "plaa",
-"text": "Tuesday at four. I'll look at it.",
-"line": "Tuesday at four. I'll look at it.",
-"who": "platz",
-"said": "Tuesday at four. I'll look at it."
+"name": "youliked.1h74awc",
+"voice": "con",
+"text": "You LIKE the boiler!",
+"line": "You LIKE the boiler!",
+"who": "connie",
+"said": "You LIKE the boiler!"
 },
 {
-"name": "tuesdayfour.qios44+1",
-"voice": "plaa",
-"text": "Tuesday at four. I'll look at it.",
-"line": "Tuesday at four. I'll look at it.",
-"who": "platz",
-"said": "Yes. Tuesday at four. I'll look at it.",
+"name": "youliked.1h74awc+1",
+"voice": "con",
+"text": "You LIKE the boiler!",
+"line": "You LIKE the boiler!",
+"who": "connie",
+"said": "Oh, Gus! You LIKE the boiler!",
 "part": [
-"Yes. ",
-"Tuesday at four. I'll look at it."
+"Oh, Gus! ",
+"You LIKE the boiler!"
 ]
 },
 {
-"name": "tuesdayfour.qios44+2",
-"voice": "plaa",
-"text": "Tuesday at four. I'll look at it.",
-"line": "Tuesday at four. I'll look at it.",
-"who": "platz",
-"said": "Tuesday at four... I'll look at it."
+"name": "youliked.1h74awc+2",
+"voice": "con",
+"text": "You LIKE the boiler!",
+"line": "You LIKE the boiler!",
+"who": "connie",
+"said": "You like the boiler!"
 },
 {
-"name": "yoursfirst.1e2yx0p",
-"voice": "plaa",
-"text": "Yours first, please. For comparison.",
-"line": "Yours first, please. For comparison.",
-"who": "platz",
-"said": "Yours first, please. For comparison."
-},
-{
-"name": "yoursfirst.1e2yx0p+1",
-"voice": "plaa",
-"text": "Yours first, please. For comparison.",
-"line": "Yours first, please. For comparison.",
-"who": "platz",
-"said": "Good afternoon. Yours first, please. For comparison.",
-"part": [
-"Good afternoon. ",
-"Yours first, please. For comparison."
-]
-},
-{
-"name": "yoursfirst.1e2yx0p+2",
-"voice": "plaa",
-"text": "Yours first, please. For comparison.",
-"line": "Yours first, please. For comparison.",
-"who": "platz",
-"said": "Yours first, please... For comparison."
-},
-{
-"name": "fourdegrees.i5xvu4",
-"voice": "plaa",
-"text": "Four degrees. Leave it.",
-"line": "Four degrees. Leave it.",
-"who": "platz",
-"said": "Four degrees. Leave it."
-},
-{
-"name": "fourdegrees.i5xvu4+1",
-"voice": "plaa",
-"text": "Four degrees. Leave it.",
-"line": "Four degrees. Leave it.",
-"who": "platz",
-"said": "I see. Four degrees. Leave it.",
-"part": [
-"I see. ",
-"Four degrees. Leave it."
-]
-},
-{
-"name": "fourdegrees.i5xvu4+2",
-"voice": "plaa",
-"text": "Four degrees. Leave it.",
-"line": "Four degrees. Leave it.",
-"who": "platz",
-"said": "Four degrees... Leave it."
-},
-{
-"name": "itsstraight.11eugpt",
-"voice": "plaa",
-"text": "It's straight. I wouldn't have guessed.",
-"line": "It's straight. I wouldn't have guessed.",
-"who": "platz",
-"said": "It's straight. I wouldn't have guessed."
-},
-{
-"name": "itsstraight.11eugpt+1",
-"voice": "plaa",
-"text": "It's straight. I wouldn't have guessed.",
-"line": "It's straight. I wouldn't have guessed.",
-"who": "platz",
-"said": "I see. It's straight. I wouldn't have guessed.",
-"part": [
-"I see. ",
-"It's straight. I wouldn't have guessed."
-]
-},
-{
-"name": "itsstraight.11eugpt+2",
-"voice": "plaa",
-"text": "It's straight. I wouldn't have guessed.",
-"line": "It's straight. I wouldn't have guessed.",
-"who": "platz",
-"said": "It's straight... I wouldn't have guessed."
-},
-{
-"name": "isthatonpurpose.19fhuio",
-"voice": "plaa",
-"text": "Is that on purpose? Leave it.",
-"line": "Is that on purpose? Leave it.",
-"who": "platz",
-"said": "Is that on purpose? Leave it."
-},
-{
-"name": "isthatonpurpose.19fhuio+1",
-"voice": "plaa",
-"text": "Is that on purpose? Leave it.",
-"line": "Is that on purpose? Leave it.",
-"who": "platz",
-"said": "Excuse me. Is that on purpose? Leave it.",
-"part": [
-"Excuse me. ",
-"Is that on purpose? Leave it."
-]
-},
-{
-"name": "isthatonpurpose.19fhuio+2",
-"voice": "plaa",
-"text": "Is that on purpose? Leave it.",
-"line": "Is that on purpose? Leave it.",
-"who": "platz",
-"said": "Is that on purpose?... Leave it."
-},
-{
-"name": "couldyouhelp.1nde7l6",
-"voice": "plaa",
-"text": "Could you help me, please.",
-"line": "Could you help me, please.",
-"who": "platz",
-"said": "Could you help me, please."
-},
-{
-"name": "couldyouhelp.1nde7l6+1",
-"voice": "plaa",
-"text": "Could you help me, please.",
-"line": "Could you help me, please.",
-"who": "platz",
-"said": "Excuse me. Could you help me, please.",
-"part": [
-"Excuse me. ",
-"Could you help me, please."
-]
-},
-{
-"name": "couldyouhelp.1nde7l6+2",
-"voice": "plaa",
-"text": "Could you help me, please.",
-"line": "Could you help me, please.",
-"who": "platz",
-"said": "Could you help me, please. I can't reach the floor.",
+"name": "youliked.1h74awc+3",
+"voice": "con",
+"text": "You LIKE the boiler!",
+"line": "You LIKE the boiler!",
+"who": "connie",
+"said": "You LIKE the boiler! You said so!",
 "part": [
 "",
-"Could you help me, please."
+"You LIKE the boiler!"
 ]
 },
 {
-"name": "whatisthisfor.cbpebh",
-"voice": "plaa",
-"text": "What is this for?",
-"line": "What is this for?",
-"who": "platz",
-"said": "What is this for?"
-},
-{
-"name": "whatisthisfor.cbpebh+1",
-"voice": "plaa",
-"text": "What is this for?",
-"line": "What is this for?",
-"who": "platz",
-"said": "Excuse me. What is this for?",
-"part": [
-"Excuse me. ",
-"What is this for?"
-]
-},
-{
-"name": "whatisthisfor.cbpebh+2",
-"voice": "plaa",
-"text": "What is this for?",
-"line": "What is this for?",
-"who": "platz",
-"said": "A curtain. What is this for?",
-"part": [
-"A curtain. ",
-"What is this for?"
-]
-},
-{
-"name": "yesplatz.1ssev5m",
-"voice": "plaa",
-"text": "Yes.",
-"line": "Yes.",
-"who": "platz",
-"said": "Yes."
-},
-{
-"name": "yesplatz.1ssev5m+1",
-"voice": "plaa",
-"text": "Yes.",
-"line": "Yes.",
-"who": "platz",
-"said": "A table. Yes.",
-"part": [
-"A table. ",
-"Yes."
-]
-},
-{
-"name": "yesplatz.1ssev5m+2",
-"voice": "plaa",
-"text": "Yes.",
-"line": "Yes.",
-"who": "platz",
-"said": "Yes. That's right.",
-"part": [
-"",
-"Yes."
-]
-},
-{
-"name": "yesplatz.1ssev5m+3",
-"voice": "plaa",
-"text": "Yes.",
-"line": "Yes.",
-"who": "platz",
-"said": "Is it good? Yes. It's good.",
-"part": [
-"Is it good? ",
-"Yes."
-]
-},
-{
-"name": "theodora.14zrc40",
-"voice": "plaa",
-"text": "It's Theodora.",
-"line": "It's Theodora.",
-"who": "platz",
-"said": "It's Theodora."
-},
-{
-"name": "theodora.14zrc40+1",
-"voice": "plaa",
-"text": "It's Theodora.",
-"line": "It's Theodora.",
-"who": "platz",
-"said": "My name. It's Theodora.",
-"part": [
-"My name. ",
-"It's Theodora."
-]
-},
-{
-"name": "theodora.14zrc40+2",
-"voice": "plaa",
-"text": "It's Theodora.",
-"line": "It's Theodora.",
-"who": "platz",
-"said": "It's Theodora. That's my name.",
-"part": [
-"",
-"It's Theodora."
-]
-},
-{
-"name": "lulu5.1caq7up",
+"name": "youmovedme.1bywsvv",
 "voice": "l5b",
-"text": "Lulu.",
-"line": "Lulu.",
+"text": "That's ME. You put me in there.",
+"line": "That's ME. You put me in there.",
 "who": "lulu",
-"said": "Lulu."
+"said": "That's ME. You put me in there."
 },
 {
-"name": "lulu5.1caq7up+1",
+"name": "youmovedme.1bywsvv+1",
 "voice": "l5b",
-"text": "Lulu.",
-"line": "Lulu.",
+"text": "That's ME. You put me in there.",
+"line": "That's ME. You put me in there.",
 "who": "lulu",
-"said": "My name? Lulu.",
-"part": [
-"My name? ",
-"Lulu."
-]
+"said": "That's me. You put me in there."
 },
 {
-"name": "lulu5.1caq7up+2",
+"name": "youmovedme.1bywsvv+2",
 "voice": "l5b",
-"text": "Lulu.",
-"line": "Lulu.",
+"text": "That's ME. You put me in there.",
+"line": "That's ME. You put me in there.",
 "who": "lulu",
-"said": "Lulu. That's me.",
-"part": [
-"",
-"Lulu."
-]
-},
-{
-"name": "lulu5.1caq7up+3",
-"voice": "l5b",
-"text": "Lulu.",
-"line": "Lulu.",
-"who": "lulu",
-"said": "And I'm... Lulu.",
-"part": [
-"And I'm... ",
-"Lulu."
-]
-},
-{
-"name": "itwasontheform.1mv01go",
-"voice": "plaa",
-"text": "Yes. It was on the form.",
-"line": "Yes. It was on the form.",
-"who": "platz",
-"said": "Yes. It was on the form."
-},
-{
-"name": "itwasontheform.1mv01go+1",
-"voice": "plaa",
-"text": "Yes. It was on the form.",
-"line": "Yes. It was on the form.",
-"who": "platz",
-"said": "Yes... It was on the form."
-},
-{
-"name": "itwasontheform.1mv01go+2",
-"voice": "plaa",
-"text": "Yes. It was on the form.",
-"line": "Yes. It was on the form.",
-"who": "platz",
-"said": "I know. Yes. It was on the form.",
-"part": [
-"I know. ",
-"Yes. It was on the form."
-]
-},
-{
-"name": "meetingtonight.1f3nb7p",
-"voice": "plaa",
-"text": "At eight there's a meeting. It says all welcome.",
-"line": "At eight there's a meeting. It says all welcome.",
-"who": "platz",
-"said": "At eight there's a meeting. It says all welcome."
-},
-{
-"name": "meetingtonight.1f3nb7p+1",
-"voice": "plaa",
-"text": "At eight there's a meeting. It says all welcome.",
-"line": "At eight there's a meeting. It says all welcome.",
-"who": "platz",
-"said": "Tonight. At eight there's a meeting. It says all welcome.",
-"part": [
-"Tonight. ",
-"At eight there's a meeting. It says all welcome."
-]
-},
-{
-"name": "meetingtonight.1f3nb7p+2",
-"voice": "plaa",
-"text": "At eight there's a meeting. It says all welcome.",
-"line": "At eight there's a meeting. It says all welcome.",
-"who": "platz",
-"said": "At eight there's a meeting... It says all welcome."
-},
-{
-"name": "nobodygoes.w021y0",
-"voice": "l5b",
-"text": "Nobody goes to that.",
-"line": "Nobody goes to that.",
-"who": "lulu",
-"said": "Nobody goes to that."
-},
-{
-"name": "nobodygoes.w021y0+1",
-"voice": "l5b",
-"text": "Nobody goes to that.",
-"line": "Nobody goes to that.",
-"who": "lulu",
-"said": "Oh. Nobody goes to that.",
-"part": [
-"Oh. ",
-"Nobody goes to that."
-]
-},
-{
-"name": "nobodygoes.w021y0+2",
-"voice": "l5b",
-"text": "Nobody goes to that.",
-"line": "Nobody goes to that.",
-"who": "lulu",
-"said": "Nobody goes to that. I've never seen anybody.",
-"part": [
-"",
-"Nobody goes to that."
-]
-},
-{
-"name": "itsayscake.jk80t0",
-"voice": "plaa",
-"text": "It says there is cake.",
-"line": "It says there is cake.",
-"who": "platz",
-"said": "It says there is cake."
-},
-{
-"name": "itsayscake.jk80t0+1",
-"voice": "plaa",
-"text": "It says there is cake.",
-"line": "It says there is cake.",
-"who": "platz",
-"said": "But... It says there is cake.",
+"said": "But... That's me. You put me in there.",
 "part": [
 "But... ",
-"It says there is cake."
+"That's me. You put me in there."
 ]
 },
 {
-"name": "itsayscake.jk80t0+2",
-"voice": "plaa",
-"text": "It says there is cake.",
-"line": "It says there is cake.",
-"who": "platz",
-"said": "I read it twice. It says there is cake.",
+"name": "onaspoon.fo7f74",
+"voice": "peg",
+"text": "On a spoon, love. You were dry. Do you like it there?",
+"line": "On a spoon, love. You were dry. Do you like it there?",
+"who": "peg",
+"said": "On a spoon, love. You were dry. Do you like it there?"
+},
+{
+"name": "onaspoon.fo7f74+1",
+"voice": "peg",
+"text": "On a spoon, love. You were dry. Do you like it there?",
+"line": "On a spoon, love. You were dry. Do you like it there?",
+"who": "peg",
+"said": "Of course. On a spoon, love. You were dry. Do you like it there?",
 "part": [
-"I read it twice. ",
-"It says there is cake."
+"Of course. ",
+"On a spoon, love. You were dry. Do you like it there?"
 ]
 },
 {
-"name": "itsme5.h4mrvp",
-"voice": "l5b",
-"text": "I just wanted to say",
-"line": "I just wanted to say…",
-"who": "lulu",
-"said": "I just wanted to say..."
+"name": "onaspoon.fo7f74+2",
+"voice": "peg",
+"text": "On a spoon, love. You were dry. Do you like it there?",
+"line": "On a spoon, love. You were dry. Do you like it there?",
+"who": "peg",
+"said": "On a spoon, love... You were dry... Do you like it there?"
 },
 {
-"name": "itsme5.h4mrvp+1",
-"voice": "l5b",
-"text": "I just wanted to say",
-"line": "I just wanted to say…",
-"who": "lulu",
-"said": "Hi! I just wanted to say...",
+"name": "onaspoon.fo7f74+3",
+"voice": "peg",
+"text": "On a spoon, love. You were dry. Do you like it there?",
+"line": "On a spoon, love. You were dry. Do you like it there?",
+"who": "peg",
+"said": "With both hands. On a spoon, love. You were dry. Do you like it there?",
 "part": [
-"Hi! ",
-"I just wanted to say..."
+"With both hands. ",
+"On a spoon, love. You were dry. Do you like it there?"
 ]
 },
 {
-"name": "itsme5.h4mrvp+2",
+"name": "andplatz.dfjlc4",
 "voice": "l5b",
-"text": "I just wanted to say",
-"line": "I just wanted to say…",
+"text": "And Platz?",
+"line": "And Platz?",
 "who": "lulu",
-"said": "I just wanted to say"
+"said": "And Platz?"
 },
 {
-"name": "itsme5.h4mrvp+3",
+"name": "andplatz.dfjlc4+1",
 "voice": "l5b",
-"text": "I just wanted to say",
-"line": "I just wanted to say…",
+"text": "And Platz?",
+"line": "And Platz?",
 "who": "lulu",
-"said": "Hello? I just wanted to say thank you.",
+"said": "Oh. And Platz?",
 "part": [
-"Hello? ",
-"I just wanted to say"
+"Oh. ",
+"And Platz?"
 ]
 },
 {
-"name": "thatsme.rd9u57+3",
+"name": "andplatz.dfjlc4+2",
 "voice": "l5b",
-"text": "That's ME!",
-"line": "That's ME!",
+"text": "And Platz?",
+"line": "And Platz?",
 "who": "lulu",
-"said": "Hey! THAT'S ME! That's my couch!",
+"said": "And... Platz?"
+},
+{
+"name": "andplatz.dfjlc4+3",
+"voice": "l5b",
+"text": "And Platz?",
+"line": "And Platz?",
+"who": "lulu",
+"said": "And Platz? What about her?",
 "part": [
-"Hey! ",
-"THAT'S ME!"
+"",
+"And Platz?"
 ]
 },
 {
-"name": "thatsme.rd9u57+4",
-"voice": "l5b",
-"text": "That's ME!",
-"line": "That's ME!",
-"who": "lulu",
-"said": "Look, look! That's ME!",
+"name": "alwayslookingup.89cngw",
+"voice": "win",
+"text": "She was always looking up. We thought, somebody should ask her in.",
+"line": "She was always looking up. We thought, somebody should ask her in.",
+"who": "winston",
+"said": "She was always looking up. We thought, somebody should ask her in."
+},
+{
+"name": "alwayslookingup.89cngw+1",
+"voice": "win",
+"text": "She was always looking up. We thought, somebody should ask her in.",
+"line": "She was always looking up. We thought, somebody should ask her in.",
+"who": "winston",
+"said": "Well. She was always looking up. We thought, somebody should ask her in.",
 "part": [
-"Look, look! ",
-"That's ME!"
+"Well. ",
+"She was always looking up. We thought, somebody should ask her in."
 ]
 },
 {
-"name": "thatsme.rd9u57+5",
-"voice": "l5b",
-"text": "That's ME!",
-"line": "That's ME!",
-"who": "lulu",
-"said": "THAT'S ME!"
+"name": "alwayslookingup.89cngw+2",
+"voice": "win",
+"text": "She was always looking up. We thought, somebody should ask her in.",
+"line": "She was always looking up. We thought, somebody should ask her in.",
+"who": "winston",
+"said": "She was always looking up... We thought, somebody should ask her in."
 },
 {
-"name": "cm0guy.trial",
-"voice": "guy",
+"name": "andyoudid.pdov06",
+"voice": "peg",
+"text": "And you did.",
+"line": "And you did.",
+"who": "peg",
+"said": "And you did."
+},
+{
+"name": "andyoudid.pdov06+1",
+"voice": "peg",
+"text": "And you did.",
+"line": "And you did.",
+"who": "peg",
+"said": "Somebody should. And you did.",
+"part": [
+"Somebody should. ",
+"And you did."
+]
+},
+{
+"name": "andyoudid.pdov06+2",
+"voice": "peg",
+"text": "And you did.",
+"line": "And you did.",
+"who": "peg",
+"said": "And you did. That was nice of you, love.",
+"part": [
+"",
+"And you did."
+]
+},
+{
+"name": "putitback.eswmpt",
+"voice": "l5b",
+"text": "Put it back. All of it.",
+"line": "Put it back. All of it.",
+"who": "lulu",
+"said": "Put it back. All of it."
+},
+{
+"name": "putitback.eswmpt+1",
+"voice": "l5b",
+"text": "Put it back. All of it.",
+"line": "Put it back. All of it.",
+"who": "lulu",
+"said": "No. Put it back. All of it.",
+"part": [
+"No. ",
+"Put it back. All of it."
+]
+},
+{
+"name": "putitback.eswmpt+2",
+"voice": "l5b",
+"text": "Put it back. All of it.",
+"line": "Put it back. All of it.",
+"who": "lulu",
+"said": "Put it back... All of it."
+},
+{
+"name": "yourself5.12779ju",
+"voice": "peg",
+"text": "Put it back yourself, love. It's your turn.",
+"line": "Put it back yourself, love. It's your turn.",
+"who": "peg",
+"said": "Put it back yourself, love. It's your turn."
+},
+{
+"name": "yourself5.12779ju+1",
+"voice": "peg",
+"text": "Put it back yourself, love. It's your turn.",
+"line": "Put it back yourself, love. It's your turn.",
+"who": "peg",
+"said": "Here. Put it back yourself, love. It's your turn.",
+"part": [
+"Here. ",
+"Put it back yourself, love. It's your turn."
+]
+},
+{
+"name": "yourself5.12779ju+2",
+"voice": "peg",
+"text": "Put it back yourself, love. It's your turn.",
+"line": "Put it back yourself, love. It's your turn.",
+"who": "peg",
+"said": "Put it back yourself, love... It's your turn."
+},
+{
+"name": "whyisshewalking.bydxps",
+"voice": "l5b",
+"text": "That's my Bubbe. Why's she WALKING?",
+"line": "That's my Bubbe. Why's she WALKING?",
+"who": "lulu",
+"said": "That's my Bubbe. Why's she WALKING?"
+},
+{
+"name": "whyisshewalking.bydxps+1",
+"voice": "l5b",
+"text": "That's my Bubbe. Why's she WALKING?",
+"line": "That's my Bubbe. Why's she WALKING?",
+"who": "lulu",
+"said": "That's my Bubbe... Why's she WALKING?"
+},
+{
+"name": "whyisshewalking.bydxps+2",
+"voice": "l5b",
+"text": "That's my Bubbe. Why's she WALKING?",
+"line": "That's my Bubbe. Why's she WALKING?",
+"who": "lulu",
+"said": "Wait. That's my Bubbe. Why's she WALKING?",
+"part": [
+"Wait. ",
+"That's my Bubbe. Why's she WALKING?"
+]
+},
+{
+"name": "flagsyours.hih5p5",
+"voice": "gus",
+"text": "The flag's yours. Last Tuesday.",
+"line": "The flag's yours. Last Tuesday.",
+"who": "gus",
+"said": "The flag's yours. Last Tuesday."
+},
+{
+"name": "flagsyours.hih5p5+1",
+"voice": "gus",
+"text": "The flag's yours. Last Tuesday.",
+"line": "The flag's yours. Last Tuesday.",
+"who": "gus",
+"said": "Well. The flag's yours. Last Tuesday.",
+"part": [
+"Well. ",
+"The flag's yours. Last Tuesday."
+]
+},
+{
+"name": "flagsyours.hih5p5+2",
+"voice": "gus",
+"text": "The flag's yours. Last Tuesday.",
+"line": "The flag's yours. Last Tuesday.",
+"who": "gus",
+"said": "The flag's yours... Last Tuesday."
+},
+{
+"name": "havenotpicked.v1ileb",
+"voice": "con",
+"text": "They haven't picked up yet.",
+"line": "They haven't picked up yet.",
+"who": "connie",
+"said": "They haven't picked up yet."
+},
+{
+"name": "havenotpicked.v1ileb+1",
+"voice": "con",
+"text": "They haven't picked up yet.",
+"line": "They haven't picked up yet.",
+"who": "connie",
+"said": "It's ringing. They haven't picked up yet.",
+"part": [
+"It's ringing. ",
+"They haven't picked up yet."
+]
+},
+{
+"name": "havenotpicked.v1ileb+2",
+"voice": "con",
+"text": "They haven't picked up yet.",
+"line": "They haven't picked up yet.",
+"who": "connie",
+"said": "They haven't picked up yet. I'll wait.",
+"part": [
+"",
+"They haven't picked up yet."
+]
+},
+{
+"name": "itneverdid.g6m256",
+"voice": "gus",
+"text": "It never did THAT.",
+"line": "It never did THAT.",
+"who": "gus",
+"said": "It never did THAT."
+},
+{
+"name": "itneverdid.g6m256+1",
+"voice": "gus",
+"text": "It never did THAT.",
+"line": "It never did THAT.",
+"who": "gus",
+"said": "It never did that."
+},
+{
+"name": "itneverdid.g6m256+2",
+"voice": "gus",
+"text": "It never did THAT.",
+"line": "It never did THAT.",
+"who": "gus",
+"said": "Oh, no. It never did THAT.",
+"part": [
+"Oh, no. ",
+"It never did THAT."
+]
+},
+{
+"name": "itneverdid.g6m256+3",
+"voice": "gus",
+"text": "It never did THAT.",
+"line": "It never did THAT.",
+"who": "gus",
+"said": "It... it never did that."
+},
+{
+"name": "itneverdid.g6m256+4",
+"voice": "gus",
+"text": "It never did THAT.",
+"line": "It never did THAT.",
+"who": "gus",
+"said": "I don't understand. It never did THAT.",
+"part": [
+"I don't understand. ",
+"It never did THAT."
+]
+},
+{
+"name": "lookatthat.1gdcjmg",
+"voice": "peg",
+"text": "The bench came back once. We said, look at that.",
+"line": "The bench came back once. We said, look at that.",
+"who": "peg",
+"said": "The bench came back once. We said, look at that."
+},
+{
+"name": "lookatthat.1gdcjmg+1",
+"voice": "peg",
+"text": "The bench came back once. We said, look at that.",
+"line": "The bench came back once. We said, look at that.",
+"who": "peg",
+"said": "The bench came back once... We said, look at that."
+},
+{
+"name": "lookatthat.1gdcjmg+2",
+"voice": "peg",
+"text": "The bench came back once. We said, look at that.",
+"line": "The bench came back once. We said, look at that.",
+"who": "peg",
+"said": "Wait. The bench came back once. We said, look at that.",
+"part": [
+"Wait. ",
+"The bench came back once. We said, look at that."
+]
+},
+{
+"name": "nosunthere.ahclk3",
+"voice": "win",
+"text": "He never gets any sun there.",
+"line": "He never gets any sun there.",
+"who": "winston",
+"said": "He never gets any sun there."
+},
+{
+"name": "nosunthere.ahclk3+1",
+"voice": "win",
+"text": "He never gets any sun there.",
+"line": "He never gets any sun there.",
+"who": "winston",
+"said": "Poor man. He never gets any sun there.",
+"part": [
+"Poor man. ",
+"He never gets any sun there."
+]
+},
+{
+"name": "nosunthere.ahclk3+2",
+"voice": "win",
+"text": "He never gets any sun there.",
+"line": "He never gets any sun there.",
+"who": "winston",
+"said": "He never gets any sun there. It's a pity.",
+"part": [
+"",
+"He never gets any sun there."
+]
+},
+{
+"name": "alittleleft.1mep91",
+"voice": "con",
+"text": "That one on the corner. A little left.",
+"line": "That one on the corner. A little left.",
+"who": "connie",
+"said": "That one on the corner. A little left."
+},
+{
+"name": "alittleleft.1mep91+1",
+"voice": "con",
+"text": "That one on the corner. A little left.",
+"line": "That one on the corner. A little left.",
+"who": "connie",
+"said": "Ooh. That one on the corner. A little left.",
+"part": [
+"Ooh. ",
+"That one on the corner. A little left."
+]
+},
+{
+"name": "alittleleft.1mep91+2",
+"voice": "con",
+"text": "That one on the corner. A little left.",
+"line": "That one on the corner. A little left.",
+"who": "connie",
+"said": "That one on the corner... A little left."
+},
+{
+"name": "whoseisthat.few8s2",
+"voice": "gus",
+"text": "Whose pot is that?",
+"line": "Whose pot is that?",
+"who": "gus",
+"said": "Whose pot is that?"
+},
+{
+"name": "whoseisthat.few8s2+1",
+"voice": "gus",
+"text": "Whose pot is that?",
+"line": "Whose pot is that?",
+"who": "gus",
+"said": "Hm. Whose pot is that?",
+"part": [
+"Hm. ",
+"Whose pot is that?"
+]
+},
+{
+"name": "whoseisthat.few8s2+2",
+"voice": "gus",
+"text": "Whose pot is that?",
+"line": "Whose pot is that?",
+"who": "gus",
+"said": "What's this? Whose pot is that?",
+"part": [
+"What's this? ",
+"Whose pot is that?"
+]
+},
+{
+"name": "themother.17xgeht",
+"voice": "peg",
+"text": "The mother's. She comes every evening.",
+"line": "The mother's. She comes every evening.",
+"who": "peg",
+"said": "The mother's. She comes every evening."
+},
+{
+"name": "themother.17xgeht+1",
+"voice": "peg",
+"text": "The mother's. She comes every evening.",
+"line": "The mother's. She comes every evening.",
+"who": "peg",
+"said": "Oh, that. The mother's. She comes every evening.",
+"part": [
+"Oh, that. ",
+"The mother's. She comes every evening."
+]
+},
+{
+"name": "themother.17xgeht+2",
+"voice": "peg",
+"text": "The mother's. She comes every evening.",
+"line": "The mother's. She comes every evening.",
+"who": "peg",
+"said": "The mother's... She comes every evening."
+},
+{
+"name": "cantyoumove.2788d4",
+"voice": "gus",
+"text": "Can't you move it?",
+"line": "Can't you move it?",
+"who": "gus",
+"said": "Can't you move it?"
+},
+{
+"name": "cantyoumove.2788d4+1",
+"voice": "gus",
+"text": "Can't you move it?",
+"line": "Can't you move it?",
+"who": "gus",
+"said": "It's in the way. Can't you move it?",
+"part": [
+"It's in the way. ",
+"Can't you move it?"
+]
+},
+{
+"name": "cantyoumove.2788d4+2",
+"voice": "gus",
+"text": "Can't you move it?",
+"line": "Can't you move it?",
+"who": "gus",
+"said": "I have to dust. Can't you move it?",
+"part": [
+"I have to dust. ",
+"Can't you move it?"
+]
+},
+{
+"name": "wevetried.1d95c7b",
+"voice": "peg",
+"text": "We've tried.",
+"line": "We've tried.",
+"who": "peg",
+"said": "We've tried."
+},
+{
+"name": "wevetried.1d95c7b+1",
+"voice": "peg",
+"text": "We've tried.",
+"line": "We've tried.",
+"who": "peg",
+"said": "It sticks. We've tried.",
+"part": [
+"It sticks. ",
+"We've tried."
+]
+},
+{
+"name": "wevetried.1d95c7b+2",
+"voice": "peg",
+"text": "We've tried.",
+"line": "We've tried.",
+"who": "peg",
+"said": "No, love. We've tried.",
+"part": [
+"No, love. ",
+"We've tried."
+]
+},
+{
+"name": "wevetried.1d95c7b+3",
+"voice": "peg",
+"text": "We've tried.",
+"line": "We've tried.",
+"who": "peg",
+"said": "The drawer? We've tried.",
+"part": [
+"The drawer? ",
+"We've tried."
+]
+},
+{
+"name": "wevetried.1d95c7b+4",
+"voice": "peg",
+"text": "We've tried.",
+"line": "We've tried.",
+"who": "peg",
+"said": "Oh, we've tried. It won't.",
+"part": [
+"Oh, ",
+"we've tried."
+]
+},
+{
+"name": "cm0cka.trial",
+"voice": "cka",
 "text": "I'm EATING!",
 "line": "I'm EATING!",
 "who": "clockman",
 "said": "I'm EATING!"
 },
 {
-"name": "cm1guy.trial",
-"voice": "guy",
+"name": "cm1cka.trial",
+"voice": "cka",
 "text": "What is it now? I'm EATING!",
 "line": "What is it now? I'm EATING!",
 "who": "clockman",
 "said": "What is it now? I'm EATING!"
 },
 {
-"name": "cm2guy.trial",
-"voice": "guy",
+"name": "cm2cka.trial",
+"voice": "cka",
+"text": "I'm eating!",
+"line": "I'm eating!",
+"who": "clockman",
+"said": "I'm eating!"
+},
+{
+"name": "cm3cka.trial",
+"voice": "cka",
 "text": "That's better. Now I can see what I'm eating.",
 "line": "That's better. Now I can see what I'm eating.",
 "who": "clockman",
 "said": "That's better. Now I can see what I'm eating."
 },
 {
-"name": "cm0guyb.trial",
-"voice": "guyb",
+"name": "cm0ckb.trial",
+"voice": "ckb",
 "text": "I'm EATING!",
 "line": "I'm EATING!",
 "who": "clockman",
 "said": "I'm EATING!"
 },
 {
-"name": "cm1guyb.trial",
-"voice": "guyb",
+"name": "cm1ckb.trial",
+"voice": "ckb",
 "text": "What is it now? I'm EATING!",
 "line": "What is it now? I'm EATING!",
 "who": "clockman",
 "said": "What is it now? I'm EATING!"
 },
 {
-"name": "cm2guyb.trial",
-"voice": "guyb",
+"name": "cm2ckb.trial",
+"voice": "ckb",
+"text": "I'm eating!",
+"line": "I'm eating!",
+"who": "clockman",
+"said": "I'm eating!"
+},
+{
+"name": "cm3ckb.trial",
+"voice": "ckb",
 "text": "That's better. Now I can see what I'm eating.",
 "line": "That's better. Now I can see what I'm eating.",
 "who": "clockman",
@@ -663,51 +823,51 @@
 "castmachines": 1,
 "cast": [
 [
-"clocka",
+"kida",
 1
 ],
 [
-"clockb",
+"kidb",
 1
 ],
 [
-"clocka",
+"kida",
 2
 ],
 [
-"clockb",
+"kidb",
 2
 ],
 [
-"clocka",
+"kida",
 3
 ],
 [
-"clockb",
+"kidb",
 3
 ],
 [
-"clocka",
+"kida",
 4
 ],
 [
-"clockb",
+"kidb",
 4
 ],
 [
-"clocka",
+"kida",
 5
 ],
 [
-"clockb",
+"kidb",
 5
 ],
 [
-"clocka",
+"kida",
 6
 ],
 [
-"clockb",
+"kidb",
 6
 ]
 ]
