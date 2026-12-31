@@ -29,10 +29,11 @@ function send() {
 }
 /** Where her pet sits while she's on seat id: beside the wheel, at her feet by the couch. */
 SL.petBy = id => { const s = spot(id); return s && s.pet; };
+/** (reach: they sail off with the ship — past 40 m from the pier the seat stopped counting, and the captain and her pet hung in the air over the berth) */
 /** Seats for whoever comes along (1310 …) and for the one at the wheel (1319), wherever the ship is. */
 const PLACES = [[28.75, 1.2], [28.75, 2.3], [28.75, 3.3], [29.9, -3.4], [31.0, -3.4]], _v = new THREE.Vector3(), _q = new THREE.Quaternion();
 function spot(id) {
-    const i = id - 1310; if (!B.ship || i < 0 || i > 9) return null; const w = i === 9, q = w ? [HELM.u - 1.05, 0] : PLACES[i]; if (!q) return null; B.ship.updateWorldMatrix(true, false); _v.set(q[0], Y.fly + (w ? 0.35 : 0.1), q[1]); B.ship.localToWorld(_v); B.ship.getWorldQuaternion(_q); const a = B.ship.rotation.y + Math.PI / 2; const r = { x: _v.x, y: _v.y, z: _v.z, h: a, abs: true }; _v.set(q[0] + (w ? -0.35 : 1.15), Y.fly, q[1] + (w ? 1.15 : 0)); B.ship.localToWorld(_v); r.pet = { x: _v.x, y: _v.y, z: _v.z, h: a }; return r;
+    const i = id - 1310; if (!B.ship || i < 0 || i > 9) return null; const w = i === 9, q = w ? [HELM.u - 1.05, 0] : PLACES[i]; if (!q) return null; B.ship.updateWorldMatrix(true, false); _v.set(q[0], Y.fly + (w ? 0.35 : 0.1), q[1]); B.ship.localToWorld(_v); B.ship.getWorldQuaternion(_q); const a = B.ship.rotation.y + Math.PI / 2; const r = { x: _v.x, y: _v.y, z: _v.z, h: a, abs: true, reach: 900 }; _v.set(q[0] + (w ? -0.35 : 1.15), Y.fly, q[1] + (w ? 1.15 : 0)); B.ship.localToWorld(_v); r.pet = { x: _v.x, y: _v.y, z: _v.z, h: a }; return r;
 }
 on("boot", () => { if (ctx.useit && ctx.useit.spot) ctx.useit.spot(spot); });
 on("yacht:cast", () => { if (ctx.foot.pose) ctx.foot.pose(11, { prop: 1319 }); });
