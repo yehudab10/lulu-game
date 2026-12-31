@@ -6,7 +6,7 @@
 const pet = (sp, look) => ({ list: [{ id: "p1", sp, look, name: 3, mood: 80, wear: {}, tricks: [], learn: { reps: 0, day: "" }, day: "", pets: 0, plays: 0 }], active: "p1", seq: 1, bag: {}, own: ["ball"], ima: "", v: 1 });
 module.exports = {
   name: "yachtpet", viewport: { width: 844, height: 390 },
-  query: "&enable=town,useit,foot,homes,atmos,coney,coneypark,interiors,yacht,highlife,pets",
+  query: "&enable=town,useit,foot,homes,atmos,coney,coneypark,interiors,yacht,highlife,pets,animals",
   save2d: { totalCoins: 260000, ownedSkins: ["pink"], selectedSkin: "pink" },
   save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true }, pets: pet("cat", "tabby") } },
   async run(t) {
@@ -18,7 +18,8 @@ module.exports = {
     /** Every frame from here on: is it standing on something, at that height, seen? → what() reads and clears it. */
     const watch = () => g(`(async () => { const D = await import("./js/features/yacht/decks.js"), S = window.__w = { n: 0, bad: [], hid: 0, far: 0, off: false }; const f = () => { if (S.off || window.__w !== S) return; requestAnimationFrame(f); const L = ctx, c = ${W}.comp, B = ${Y}.B, F = L.foot; if (!c || !B.R || L.state !== "footRun" || B.away || !F.pos) return; S.n++; if (!c.group.visible || c.group.parent !== L.scene) S.hid++; const u = c.x - ${Y}.WX, v = c.z - ${Y}.WZ, hu = F.pos.x - ${Y}.WX; if (hu < -5) return; const y = c.group.position.y, h = u < -9 ? 0 : D.floorAt(B.R, u, v, y + 0.3); if (u > -5.9 && (h == null || Math.abs(h - y) > 0.4 || !D.ok(B.R, u, v, h))) { if (S.bad.length < 6) S.bad.push([+u.toFixed(2), +v.toFixed(2), +y.toFixed(2), h, +hu.toFixed(1)]); S.badN = (S.badN || 0) + 1; } S.far = Math.max(S.far, Math.hypot(c.x - F.pos.x, c.z - F.pos.z)); }; f(); return true; })()`);
     const what = async (name, far = 9) => { const s = await g(`(s => (s.off = true, { n: s.n, bad: s.bad, badN: s.badN || 0, hid: s.hid, far: +s.far.toFixed(1), g: ctx.pets.world.ground && ctx.pets.world.ground() }))(window.__w)`); t.check(`${name}: on a deck in every frame (never in the sea, the pool, a rail, a stair)`, s.n > 20 && !s.badN, JSON.stringify(s)); t.check(`${name}: never gone, never far`, !s.hid && s.far < far, JSON.stringify(s)); return s; };
-    const see = async (n, u, v, y, from) => { if (!shots) return; await g(`(window.__cin = [${JSON.stringify(from)}, [${u}, ${y}, ${v}], 50], true)`); await t.frames(8); await t.shot(n); await g(`(window.__cin = null, true)`); };
+    /** A picture of the two of them, from the side. */
+    const see = async n => { if (!shots) return; const c = await cat(), p = await her(), l = Math.hypot(p.u - c.u, p.v - c.v) || 1, k = (c.u - p.u) > 0 ? 1 : -1, u = (c.u * 2 + p.u) / 3, v = (c.v * 2 + p.v) / 3, y = p.y + 0.6, from = [u + (p.v - c.v) / l * 3.3 * k, p.y + 1.7, v - (p.u - c.u) / l * 3.3 * k]; await g(`(window.__cin = [${JSON.stringify(from)}, [${u}, ${y}, ${v}], 50], true)`); await t.frames(8); await t.shot(n); await g(`(window.__cin = null, true)`); };
     await g(`L3.startRun({ mode: "cruise", quick: true })`);
     await g(`(ctx.atmos.debug.weather("clear"), ctx.atmos.debug.time("noon"), ctx.atmos.debug.freeze(true), ctx.law && ctx.law.hold && ctx.law.hold(900), Object.assign(ctx.coney.debug.C.force, { shut: false, open: true, month: 6 }), ${Y}.FORCE.holy = false, true)`);
     await g(`(window.__go = null, ctx.coney.go("pier").then(v => window.__go = v), true)`);
@@ -27,18 +28,18 @@ module.exports = {
     if (part("walk")) {
       await g(`(${Y}.put(-13, 1.5, 0, Math.PI / 2), true)`); await t.frames(10); if (!await beside("on the pier the cat is by her", 0.08)) t.check("(the cat)", false, JSON.stringify(await cat()));
       await watch(); await go(-9.4, 0, "to the plank"); await go(-6, 0, "up the plank"); if (shots) await t.shot("plank"); await go(1.6, 0, "down to the platform"); await beside("over the plank, on the stern platform", 0.6); await what("over the plank");
-      await watch(); await go(1.9, 5.2, "to the stern stairs"); await go(7.4, 5.2, "up to the main deck"); await beside("up the stern stairs, on the main deck", 2.4); if (shots) await t.shot("main"); await go(11.4, 2.2, "past the pool"); await go(14.4, -0.4, "round it"); await beside("round the pool", 2.4); await what("the main deck");
-      { const c = await cat(), p = await her(); await see("cat-main", c.u, c.v, 2.8, [(c.u + p.u) / 2 - 3.6, 4.0, (c.v + p.v) / 2 + 2.4]); }
+      await watch(); await go(1.9, 5.2, "to the stern stairs"); await go(7.4, 5.2, "up to the main deck"); await beside("up the stern stairs, on the main deck", 2.4); if (shots) await t.shot("main"); await go(11, 5.3, "past the sunbeds"); await go(11.6, 2.4, "to the pool"); await go(15.0, 2.0, "along it"); await go(15.0, -1.8, "round it"); await beside("round the pool", 2.4); await what("the main deck");
+      await see("cat-main");
       await watch(); await go(14.6, 3.85, "to the stairs"); await go(21.0, 3.85, "up to the second deck"); await beside("up the stairs, on the second deck", 5.2); await what("the second deck");
-      { const c = await cat(); await see("cat-upper", c.u, c.v, 5.6, [c.u - 3.2, 6.9, c.v - 2.2]); }
+      await see("cat-upper");
       await watch(); await go(20.9, -3.85, "across it"); await go(27.6, -3.85, "up to the wheel's deck"); await go(31.0, -0.6, "to the wheel"); await beside("up by the wheel", 8); await what("the wheel's deck");
-      { const c = await cat(); await see("cat-wheel", c.u, c.v, 8.4, [c.u - 3.2, 9.6, c.v + 2.0]); }
+      await see("cat-wheel");
       // petting it up there: she goes down to it, on the deck
       await g(`(ctx.pets.world.doPet(ctx.pets.world.activeRaw()), true)`); await t.frames(20); t.check("✋ she strokes it up there, both at the deck's height", await g(`ctx.foot.obj.position.y > 7.8 && ${W}.comp.y > 7.8`), JSON.stringify([await g(`ctx.foot.obj.position.y`), await cat()])); if (shots) await t.shot("stroke"); await t.until(`__lulu3d.ctx.foot.phase === "walk"`, "up again", 6000); await t.frames(6);
       // …and all the way down again
       await watch(); await go(27.4, -3.85, "to the stair"); await go(20.9, -3.85, "down"); await beside("down on the second deck", 5.2); await go(20.8, 3.85, "to the other stair"); await go(14.4, 3.85, "down to the main deck"); await beside("down on the main deck", 2.4); await what("down the stairs");
       // the side deck to the bow: 0.9 m wide
-      await g(`(${Y}.put(19, -5.7, 2.4, Math.PI / 2), true)`); await t.frames(12); await beside("put on the side deck", 2.4); await watch(); await go(60, -4.4, "along the side to the bow", 0.8, 500); await beside("on the bow", 2.4); await what("along the side to the bow"); { const c = await cat(); await see("cat-bow", c.u, c.v, 2.8, [c.u - 3.0, 4.1, c.v + 2.2]); }
+      await g(`(${Y}.put(19, -5.7, 2.4, Math.PI / 2), true)`); await t.frames(12); await beside("put on the side deck", 2.4); await watch(); await go(60, -4.4, "along the side to the bow", 0.8, 500); await beside("on the bow", 2.4); await what("along the side to the bow"); await see("cat-bow");
       // the cabin
       await g(`(${Y}.put(18.6, 0, 2.4, Math.PI / 2), true)`); await t.frames(20); await t.tap(0);
       if (await t.until(`__lulu3d.${Y}.HERE.rt && __lulu3d.${Y}.HERE.rt.ready && __lulu3d.ctx.state === "interior"`, "inside", 20000)) { await t.frames(20); t.check("inside it's with her", await g(`${W}.where === "room" && ${W}.comp.group.visible`)); await g(`(${Y}.HERE.rt.leave(), true)`); await t.until(`__lulu3d.ctx.state === "footRun"`, "out again", 20000); await t.frames(3); await watch(); await t.frames(30); await what("the first second out of the cabin", 5); await beside("out of the cabin with her", 2.4); if (shots) await t.shot("out"); }
@@ -52,7 +53,7 @@ module.exports = {
       if (await t.until(`__lulu3d.ctx.pets.world.W.comp && __lulu3d.ctx.pets.world.W.comp.sp === "dog"`, "the dog comes along", 6000)) {
         await t.frames(10); await beside("a dog, too", 2.4); await watch(); await g(`(ctx.foot.debug.F.h = 0.2, ctx.foot.debug.F.lulu.obj.rotation.y = -Math.PI / 2, ctx.pets.world.throwBall(ctx.pets.world.activeRaw()), true)`); await t.until(`!__lulu3d.${W}.fetch`, "it brings the ball back", 30000); await what("the ball on deck");
         // she runs: all the way up, and it keeps up
-        await g(`(${Y}.put(12, 3.85, 2.4, Math.PI / 2), true)`); await t.frames(20); await watch(); await go(21.0, 3.85, "up"); await go(20.9, -3.85, "over"); await go(27.6, -3.85, "up"); await beside("the dog's up there with her", 8); await what("the dog, running"); { const c = await cat(); await see("dog-wheel", c.u, c.v, 8.5, [c.u - 3.4, 9.8, c.v + 2.4]); }
+        await g(`(${Y}.put(12, 3.85, 2.4, Math.PI / 2), true)`); await t.frames(20); await watch(); await go(21.0, 3.85, "up"); await go(20.9, -3.85, "over"); await go(27.6, -3.85, "up"); await beside("the dog's up there with her", 8); await what("the dog, running"); await see("dog-wheel");
       }
       t.check("a parrot still rides her shoulder up here", await g(`(async () => { ctx.pets.adopt("parrot", { free: true }); const p = ctx.pets.mine().find(q => q.species === "parrot"); if (ctx.pets.setActive) ctx.pets.setActive(p.id); return !!p; })()`));
     }
