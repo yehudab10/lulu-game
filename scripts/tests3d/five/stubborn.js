@@ -32,6 +32,8 @@ const BY = {
   6: { everybody: 26, behindthem: 17, lastrise: 14, promise: 53, bigwater: 155, bagel: 58, movie: 20, ramp: 35, soup: 52, turnoff: 229, whohas: 48, whodrive: 22, thirtynine: 87, avenuek: 25, comein: 194 },
   7: { hmlamp: 25, hmpaper: 26, hmlobby: 50, hmlift: 46, hmempty: 65, hmcouch: 39, hmcupboard: 28, hmwall: 40, hmhook: 129, hmrooms: 192, hmsign: 34 },
 };
+/** Seconds more than LATE, where somebody is late and has something to look at. 2.3: whoever turned the wrong way first comes to East 8th behind the street sweeper, and it takes the whole block (178 s; 105) */
+const LONG = { puddledry: 20 };
 /** Said as often as it happens, on purpose. (push, thenleft: 1.12 calls again every so often while she still tries the wrong thing; fivebulb asks for that) */
 const MAY = ["push", "thenleft", "tapefive", "holdit", "doingit", "goright", "goleft", "lonely", "newcar", "weheard", "goon", "kickit", "kicklower"];
 const PAGE = `(async (who, dev) => { const D = "/3d/js/features/fivemin/", [{ ctx, hook }, { input }, talk, ASK, G, ...M] = await Promise.all([import("/3d/js/core/ctx.js"), import("/3d/js/input.js"), import(D + "talk.js"), import(D + "choice.js"), import(D + "guard.js"), ...["above", "avenuek", "bench", "closet", "comein", "drive", "east", "eighth", "everybody", "hold", "lastrise", "late", "minivan", "overcars", "parking", "puddle", "resting", "ride", "ringbench", "ringhall", "ringstreet", "strings", "them", "thirtyeight", "thirtynine", "townout", "trail", "uptown", "whodrive", "windows", "write", "bigwater", "couch", "dish", "doors", "earring", "garage", "kitchen", "night", "rope", "sealine", "second", "tower"].map(m => import(D + m + ".js"))]);
@@ -95,7 +97,7 @@ module.exports = (name, who, ch, { dev = "touch", wide = false, from = "", to = 
     const by = id => (BY[ch] || {})[id], all = [], done = `${X}.S.done.includes(${ch})`; let k = 0, errs = t.errors.length, bad = 0;
     for (;;) {
       if (!await t.until(`__odd.rows.length > ${k} || ${done}`, "a scene begins", 180000)) return; if (await t.L(`__odd.rows.length <= ${k}`)) break;
-      const id = await t.L(`__odd.rows[${k}].id`), limit = cap || (by(id) ? by(id) + LATE : NEW), over = `__odd.rows.length > ${k + 1} || ${done}`, me = `__odd.rows[${k}]`, stop = id === end; let stuck = 0, where = "", hung = false;
+      const id = await t.L(`__odd.rows[${k}].id`), limit = cap || (by(id) ? by(id) + LATE + (LONG[id] || 0) : NEW), over = `__odd.rows.length > ${k + 1} || ${done}`, me = `__odd.rows[${k}]`, stop = id === end; let stuck = 0, where = "", hung = false;
       const until = async s => { for (;;) { if (!await t.until(`${over} || ${me}.t > ${s} || __lulu3d.ctx.paused`, `${id}: the story's clock goes on`, (s + 60) * 1000)) { hung = true; return; } if (!await t.L("!!__lulu3d.ctx.paused")) return; if (await t.L(over)) return; t.check(`${id}: nobody asked for the pause menu`, false, late); await g("(document.querySelector('#screenCard button') || { click() { } }).click()"); await t.frames(3); } };
       if (who === "away") await breaks(t, id, me, over); await until(limit); where = await t.L("__odd.phase()");
       if (hung || !await t.L(`!!(${over})`)) { stuck = 1; console.log("    PROBE " + await t.L(NEAR)); if (process.env.FIVE_PROBE) console.log("    PROBE " + await t.L(process.env.FIVE_PROBE)); await t.shot(`${ch}-${id}-${who}-${dev}`); where = await t.L(`[__odd.phase(), __lulu3d.state, ${X}.talk.log.slice(-3).join(" ")].join("; ")`); if (!hung) await until(limit + MORE); if (!hung && await t.L(`!!(${over})`)) stuck = 0.5; }
