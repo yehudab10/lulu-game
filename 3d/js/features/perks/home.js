@@ -27,7 +27,7 @@ const note = (ev, d = {}) => { log.push(Object.assign({ ev, t: Date.now() }, d))
 /** Is it bedtime on her clock? */
 const night = () => { const h = new Date().getHours(); return h >= 21 || h < 5; };
 /** 🛌 She really lies down (ci/polish-connect: "sleep" was a joke said standing beside the bed): bed = { x, foot: z of its foot end, top: m }, its
- *  head toward −z (Ima's house, her own homes). Her own frame step while she sleeps; the light goes low; then she's on her feet again. */
+ *  head toward −z (Ima's house, her own homes); ry: turned, round its foot end (an apartment, where she pushed it herself). Her own frame step while she sleeps; the light goes low; then she's on her feet again. */
 const ZZZ = 3.4;
 /** Her blanket, up to her chest: shoes, legs and skirt are all under it, from wherever one looks. (made for the nap, gone after it) */
 function blanket(bed) {
@@ -39,7 +39,7 @@ function blanket(bed) {
     }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
     const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: "#E79AB4", roughness: 0.95, side: THREE.DoubleSide })); m.name = "PerksBlanket"; m.castShadow = m.receiveShadow = true;
-    m.position.set(bed.x, bed.top, bed.foot);
+    m.position.set(bed.x, bed.top, bed.foot); m.rotation.y = bed.ry || 0;
     return m;
 }
 const _ray = new THREE.Raycaster(), _from = new THREE.Vector3(), _down = new THREE.Vector3(0, -1, 0);
@@ -50,7 +50,7 @@ export function bedTop(rt, bed) {
     const hits = [], meshes = [];
     const walk = o => { if (o === her || !o.visible || o.name === "PerksBlanket") return; if (o.isMesh && !o.isSkinnedMesh) meshes.push(o); for (const c of o.children) walk(c); };      // (no sprites: the bubbles can't be measured)
     root.updateMatrixWorld(); walk(root);
-    const at = (x, dz) => { _ray.set(_from.set(x, 1.15, bed.foot - dz), _down); _ray.far = 1.2; const h = _ray.intersectObjects(meshes, false)[0]; return h ? h.point.y : 0; };
+    const S = Math.sin(bed.ry || 0), C = Math.cos(bed.ry || 0), at = (x, dz) => { const u = x - bed.x; _ray.set(_from.set(bed.x + u * C - dz * S, 1.15, bed.foot - u * S - dz * C), _down); _ray.far = 1.2; const h = _ray.intersectObjects(meshes, false)[0]; return h ? h.point.y : 0; };
     for (const dz of [0.35, 0.75, 1.1]) { const y = at(bed.x, dz); if (y > 0) hits.push(y); }
     hits.sort((a, b) => a - b);
     const y = hits.length ? hits[hits.length >> 1] : -1;
@@ -62,27 +62,27 @@ async function lieDown(rt, bed) {
     bed = Object.assign({}, bed, { top: bedTop(rt, bed) });
     const o = rt.lulu.obj, back = { x: o.position.x, z: o.position.z, ry: o.rotation.y }, set = rt.set, key = set.keyLevel;
     const dim = [set.hemi, set.sun, set.fill].filter(l => l && l.isLight).map(l => [l, l.intensity]), low = on => { set.keyLevel = on ? key * 0.3 : key; for (const [l, v] of dim) l.intensity = on ? v * 0.45 : v; };
-    const quilt = blanket(bed);
+    const quilt = blanket(bed), ry = bed.ry || 0, order = o.rotation.order, B = bed.room, off = (u, y, v) => { const x = bed.x + u * Math.cos(ry) + v * Math.sin(ry), z = bed.foot - u * Math.sin(ry) + v * Math.cos(ry); return new THREE.Vector3(B ? Math.min(B.x1, Math.max(B.x0, x)) : x, bed.top + y, B ? Math.max(B.z0, z) : z); };
     rt.busy = true;
     dissolve(() => {
         rt.add(quilt);
         // (asleep nobody talks: her line about the empty house came up over her face)
         if (rt.bubbles) rt.bubbles.clear();
         rt.bubble = function (text, at, ...a) { if (at !== o) return Object.getPrototypeOf(rt).bubble.call(this, text, at, ...a); };
-        rt.updateLulu = function (dt) { o.rotation.set(-Math.PI / 2, 0, 0); o.position.set(bed.x, bed.top, bed.foot); this.vel.set(0, 0, 0); this.lulu.update(dt, {}); };
+        rt.updateLulu = function (dt) { o.rotation.set(-Math.PI / 2, ry, 0, "YXZ"); o.position.set(bed.x, bed.top, bed.foot); this.vel.set(0, 0, 0); this.lulu.update(dt, {}); };
         // (from the foot of the bed, a little to the side: her face on the pillow. The room's own lens stood behind her head and saw two shoes)
         // (a wide screen comes closer: from there the bed was a small thing in a big dark room)
-        rt.updateCamera = () => { const c = set.camera, k = c.aspect > 1.2 ? 0.66 : 1; c.position.set(bed.x + 0.34, bed.top + 1.58 * (k < 1 ? 0.8 : 1), bed.foot - 0.95 + 2.65 * k); c.lookAt(bed.x + 0.1, bed.top, bed.foot - 0.95); c.updateMatrixWorld(); };
+        rt.updateCamera = () => { const c = set.camera, k = c.aspect > 1.2 ? 0.66 : 1; c.position.copy(off(0.34, 1.58 * (k < 1 ? 0.8 : 1), -0.95 + 2.65 * k)); c.lookAt(off(0.1, 0, -0.95)); c.updateMatrixWorld(); };
         rt.updateLulu(0); low(true); rt.updateCamera(0);
     }, { ms: 700 });
     await rt.wait(0.9);
-    if (!rt.disposed) { const z = new THREE.Object3D(); z.position.set(bed.x - 0.5, bed.top + 0.75, bed.foot - 1.75); rt.add(z); rt.bubble("Zzz…", z, ZZZ - 0.9); }
+    if (!rt.disposed) { const z = new THREE.Object3D(); z.position.copy(off(-0.5, 0.75, -1.75)); rt.add(z); rt.bubble("Zzz…", z, ZZZ - 0.9); }
     await rt.wait(ZZZ);
     if (rt.disposed) return false;
     dissolve(() => {
         quilt.removeFromParent(); quilt.geometry.dispose(); quilt.material.dispose();
         delete rt.updateLulu; delete rt.updateCamera; delete rt.bubble;
-        o.rotation.set(0, back.ry, 0); o.position.set(back.x, 0, back.z);
+        o.rotation.set(0, back.ry, 0, order); o.position.set(back.x, 0, back.z);
         low(false);
         rt.updateCamera(0, true);
     }, { ms: 700 });
@@ -203,7 +203,8 @@ function ownHome(rt) {
     const V = rt.data && rt.data.V;
     if (!V || !V.owner || V.tenant || RE_CUR.mode !== "owner") return;
     // 🛏️ the bed — sleep (its own ✋ at the bed's side: the ✋ in front of it stays decor's "change the bed")
-    rt.hot({ id: "perks:bed", x: V.bx - 2.7, z: -0.9, r: 1.0, label: () => (night() ? "😴 Go to bed" : "😴 Take a nap"), action: r => sleep(r, { bed: { x: V.bx - 1.7, foot: -0.95, top: 0.62 } }) });
+    rt.hot({ id: "perks:bed", x: V.bx - 2.7, z: -0.9, r: 1.0, label: () => (night() ? "😴 Go to bed" : "😴 Take a nap"), action: r => { const T = V.stuff, b = T && T.bed(), P = T && T.plan; if (T && !b) return sleep(r); let room = null; if (b) { const i = Math.floor((b.x - P.X0) / ((P.X1 - P.X0) / P.n)), w = (P.X1 - P.X0) / P.n; room = { x0: P.X0 + i * w + 0.25, x1: P.X0 + (i + 1) * w - 0.25, z0: -P.z + 0.25 }; } return sleep(r, { bed: b ? { ...b, room } : { x: V.bx - 1.7, foot: -0.95, top: 0.62 } }); } });
+    { const T = V.stuff, b = T && T.bed(), q = b && T.front(b.key, 0.4, true), h = q && rt.hots.find(h => h.id === "perks:bed"); if (h) Object.assign(h, { x: q.x, z: q.z, look: q.look }); }          // (an apartment: beside the bed, wherever she pushed it; house.js › settled moves it along)
     // 🧊 the fridge → a real meal
     wrap(rt, "fridge", () => (once("meal", true) ? "🧊 The fridge — eat (🍽️ fed)" : "🧊 The fridge"), (r, old) => (once("meal", true) ? eat(r) : old(r)));
     // 📦 the boxes → the stash

@@ -16,9 +16,11 @@ import * as IN from "./inside.js";
 import { E } from "./elevator.js";
 import { SUPER, LULU } from "./lines.js";
 import * as GF from "./gift.js";
+import { CUR } from "../realestate/house.js";
 import { grow, growTick } from "./grow.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)], fmt = n => Math.round(n).toLocaleString("en-US");
+GF.HOST.inside = id => !!(CUR.rt && CUR.rec && CUR.rec.id === id);
 let OUT = null;          // the way out: the sidewalk she came from
 const dina = () => !!(ctx.G && ctx.G.mode === "dina"), RE = () => ctx.realestate || null, FL = () => RE() && RE().flats;
 export const aptOn = () => SWITCH.on && !dina();
@@ -93,7 +95,7 @@ ctx.apartments = {
     elevator: { stopAt: f => E.stopAt(f), get riding() { return E.phase === "ride"; } },
     /** The super, while she's in the lobby: he hands her the key to apartment `id` and says which one ("Fourteen C."), or `line`. → a promise */
     super: { name: SUPER.name, hand: (id, line) => IN.handKey(IN.NOW.rt, parse(id), line) },
-    /** An apartment nobody owns, hers for one coin, once (gift.js). */
-    give: () => GF.give(), get given() { return GF.givenId(); },
+    /** An apartment nobody owns, hers for one coin, once (gift.js) · take, paidFor, stuff: the same, given (and furnished) on Story Mode's page (features/fivemin/door.js). */
+    give: () => GF.give(), take: g => GF.take(g), paidFor: (id, n) => GF.paidFor(id, n), stuff: t => GF.stuff(t), get given() { return GF.givenId(); },
     debug: Object.assign(IN.debug, { IN, E, GF, toFlat, spot, grow, word, HOST: IN.HOST, anyDoor: false }),
 };

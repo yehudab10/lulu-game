@@ -19,10 +19,16 @@ export const SHOP = Object.fromEntries(Array.from({ length: 8 }, (_, i) => ["own
 export const LEDGER = "luluStoryLedger", HERS = "luluSaveV2";
 export const parse = s => { try { const o = JSON.parse(s || "null"); return o && typeof o === "object" && !Array.isArray(o) ? o : null; } catch (e) { return null; } };
 const nums = (id, l) => [...new Set(Array.isArray(l) ? l : [])].filter(i => Number.isInteger(i) && i >= 0 && i < (COINS[id] || []).length);
-/** The ledger as it is on disk right now: { coins: { beat: [numbers] }, bought: [ids] }, only what data.js knows. */
+const FLAT = /^midwood:9\d{3}:[1-6]$/, WHO = /^[A-Z2-7]{16}$/;
+/** The apartment she was handed over there, waiting to go into her save: { n: the how manieth, id, who: which player, paid: 0 | 1, reg: the relay knows, at } or null. */
+const flatOf = h => (h && typeof h === "object" && FLAT.test(h.id) && WHO.test(h.who) && Number.isInteger(h.n) && h.n > 0 ? { n: h.n, id: h.id, who: h.who, paid: h.paid === 1 ? 1 : 0, reg: h.reg === true, at: +h.at || 0 } : null);
+/** What she brought home there and where she put it, waiting for her save: { n, id, who, got: [names], at: { name: [cm, cm, degrees …] }, moved, decor: { slot: option }, when } or null. (Which names there are: features/apartments/stuff.js.) */
+const NAME = /^[a-z0-9]{2,12}$/, WORD = /^[a-z0-9_]{1,24}$/, dict = (o, ok) => Object.fromEntries(Object.entries(o && typeof o === "object" && !Array.isArray(o) ? o : {}).filter(([k, v]) => NAME.test(k) && ok(v)).slice(0, 40));
+const thingsOf = t => (t && typeof t === "object" && FLAT.test(t.id) && WHO.test(t.who) && Number.isInteger(t.n) && t.n > 0 ? { n: t.n, id: t.id, who: t.who, got: (Array.isArray(t.got) ? [...new Set(t.got)] : []).filter(k => typeof k === "string" && NAME.test(k)).slice(0, 40), at: dict(t.at, v => Array.isArray(v) && v.length >= 3 && v.length <= 5 && v.every(x => Number.isFinite(x) && Math.abs(x) < 2000)), moved: t.moved === true, decor: dict(t.decor, v => typeof v === "string" && WORD.test(v)), when: +t.when || 0 } : null);
+/** The ledger as it is on disk right now: { coins: { beat: [numbers] }, bought: [ids], home, things }, only what data.js knows. */
 export function ledger() {
     let o = null; try { o = parse(localStorage.getItem(LEDGER)); } catch (e) { /* no storage */ } const c = {}, src = (o && o.coins) || {};
-    for (const id of Object.keys(COINS)) { const l = nums(id, src[id]); if (l.length) c[id] = l; } return { v: 1, coins: c, bought: (o && Array.isArray(o.bought) ? [...new Set(o.bought)] : []).filter(id => id in SHOP) };
+    for (const id of Object.keys(COINS)) { const l = nums(id, src[id]); if (l.length) c[id] = l; } const h = flatOf(o && o.home), t = thingsOf(o && o.things); return Object.assign({ v: 1, coins: c, bought: (o && Array.isArray(o.bought) ? [...new Set(o.bought)] : []).filter(id => id in SHOP) }, h && { home: h }, t && { things: t });
 }
 export const write = l => { try { const s = JSON.stringify(l); localStorage.setItem(LEDGER, s); return localStorage.getItem(LEDGER) === s; } catch (e) { return false; } };
 /** She picked up coin `i` of a beat. "new": written down · "old": it had been already · false: it couldn't be written, so the coin stays where it is. */
@@ -41,9 +47,32 @@ export function book(l, save) {
     save.totalCoins = Math.max(0, (Number.isFinite(save.totalCoins) ? save.totalCoins : 0) + d.coins - d.cost); return d;
 }
 
+/** Is that apartment still on its way into this saved game? */
+export const homeDue = (l, save) => (l.home && l.home.n > ((save && save.storyBooked && save.storyBooked.home) || 0) ? l.home : null);
+
+/** Has she put something somewhere since this saved game was last told? */
+export const thingsDue = (l, save) => (l.things && l.things.n > ((save && save.storyBooked && save.storyBooked.things) || 0) ? l.things : null);
+
 // ── the regular game's side ──
+let MOVING = null;
+/** The apartment she was handed over there: into her save first (features/apartments › take: never a second one, never somebody's), then its number and its coin in ONE write, then what she paid is written on it. Whatever stops in between goes on from there the next time. */
+function bringHome() {
+    const A = ctx.apartments, me = ctx.player && ctx.player.id(), h = homeDue(ledger(), shared.peek()); if (MOVING || !h || !A || !A.take || h.who !== me || !ownSave()) return MOVING;
+    return MOVING = (async () => {
+        const r = await A.take(h); if (!r || !ownSave()) return null; flushShared(); let paid = 0;
+        shared.update(s => { const b = s.storyBooked || (s.storyBooked = {}); if ((b.home || 0) >= h.n) return void (paid = -1); b.home = h.n; paid = r.had ? -1 : Math.min(h.paid, Math.max(0, Math.floor(s.totalCoins || 0))); if (paid > 0) s.totalCoins -= paid; });
+        let there = false; try { there = parse(localStorage.getItem(HERS)).storyBooked.home >= h.n; } catch (e) { /* no storage */ } if (there && paid > 0) A.paidFor(r.id, paid); return r.id;
+    })().catch(e => { console.error("[story] home", e); return null; }).finally(() => { MOVING = null; });
+}
+/** Her things, after the apartment they stand in: into her save (features/apartments › stuff: the same things twice are the same things), and when they lie there, their number. */
+function bringThings() {
+    const A = ctx.apartments, l = ledger(), t = thingsDue(l, shared.peek()); if (!t || !A || !A.stuff || !ctx.player || t.who !== ctx.player.id() || !ownSave() || homeDue(l, shared.peek())) return false;
+    if (!A.stuff(t)) return false; let there = false; try { const X = parse(localStorage.getItem("lulu3dSave")).f.realestate.stuff; there = t.got.every(k => X.got.includes(k)); } catch (e) { /* no storage */ } if (!there) return false;
+    shared.update(s => { const b = s.storyBooked || (s.storyBooked = {}); b.things = Math.max(b.things || 0, t.n); }); return true;
+}
 /** What she picked up over there goes into her wallet: once per coin, only in the tab that owns the save, in one write together with the list of what's in already. */
 export function bring() {
+    try { const h = bringHome(); if (h) h.then(bringThings).catch(e => console.error("[story] things", e)); else bringThings(); } catch (e) { console.error("[story] home", e); }
     try { const l = ledger(), d = due(l, shared.peek()); if ((!d.coins && !d.bought.length) || !ownSave()) return 0; let r = null; shared.update(s => { r = book(l, s); }); return r ? r.coins : 0; } catch (e) { console.error("[story] purse", e); return 0; }
 }
 function go() { flushShared(); saveNow(); location.href = "storymode.html" + (new URLSearchParams(location.search).has("storymode") ? "?storymode=1" : ""); }
@@ -52,5 +81,5 @@ const inApp = () => { try { const c = window.Capacitor; return !!(c && c.isNativ
 if (open() && !window.__luluSave && !inApp()) {      // (the story's own page reads this file, too: there it is only the numbers)
     TILE_FIRST.unshift("storymode"); addMenuItem("title", { id: "storymode", order: 7, group: "play", label: "Story Mode", action: go });
     on("boot", bring); document.addEventListener("visibilitychange", () => { if (!document.hidden) bring(); }); window.addEventListener("pageshow", e => { if (e.persisted) bring(); });
-    ctx.storyDoor = { bring };
+    ctx.storyDoor = { bring, bringHome, bringThings };
 }

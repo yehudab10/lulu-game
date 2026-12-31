@@ -65,7 +65,7 @@ const ROOT_FILES = [
 const THREE_D = ["index.html", "style3d.css", "js", "play", "vendor", "assets"];
 // 📦 the pack (scripts/pack.js): only today's chunks — the few older builds in 3d/play/ are for web pages opened just before a landing
 const PACK = (() => { try { const b = JSON.parse(fs.readFileSync(path.join(ROOT, "3d/play/build.json"), "utf8")); return new Set(b.off ? [] : b.builds[0].files || b.builds[0]); } catch (e) { return new Set(); } })();
-const STORY = /^3d\/(story(mode)?\.html$|js\/features\/story(\/|$)|js\/features\/fivemin\/(?!(door|switch)\.js$)|play\/story(\/|$)|assets\/(story|fivemin)(\/|$))/;      // (Story Mode: the website only, until the owner says otherwise. No page, no code, no model of it in the app: test storyapp)
+const STORY = /^3d\/(story(mode)?\.html$|js\/features\/(story|athome)(\/|$)|js\/features\/fivemin\/(?!(door|switch)\.js$)|play\/story(\/|$)|assets\/(story|fivemin|athome)(\/|$))/;      // (Story Mode: the website only, until the owner says otherwise. No page, no code, no model of it in the app: test storyapp)
 const EXCLUDE = [STORY, /\.md$/i, /\.blend\d*$/i, /\.py$/i, /(^|\/)__pycache__(\/|$)/, /(^|\/)\.DS_Store$/,
   /(^|\/)3d\/assets\/music\/show-[\w-]+\.mp3$/];      // (the theater's songs: the app plays them from lulu.boats when she's in her seat — features/broadway/sound.js)
 
