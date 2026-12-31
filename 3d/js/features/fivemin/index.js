@@ -13,8 +13,8 @@ import { CH1 } from "./ch1.js";
 import { wanted, start } from "./try.js";
 import { finish } from "./door.js";
 borrow();
-const CH = { 1: CH1 }, LATER = { 2: () => import("./ch2.js"), 3: () => import("./ch3.js"), 4: () => import("./ch4.js"), 5: () => import("./ch5.js"), 6: () => import("./ch6.js"), 7: () => import("./ch7.js") };      // (a chapter comes when she gets there)
-let OPEN = 7;      // (the last chapter there is. Whoever wants to look further: &open=7)
+const CH = { 1: CH1 }, LATER = { 2: () => import("./ch2.js"), 3: () => import("./ch3.js"), 4: () => import("./ch4.js"), 5: () => import("./ch5.js"), 6: () => import("./ch6.js"), 7: () => import("./ch7.js"), 8: () => import("./ch8.js") };      // (a chapter comes when she gets there)
+let OPEN = 8;      // (the last chapter there is. Whoever wants to look further: &open=9)
 { const n = +new URLSearchParams(location.search).get("open"); if (LATER[n]) OPEN = n; }
 const LAST = 6;      // (season one is over after this one: the regular game is told how, door.js › finish)
 const JOINS = new Set([3]);      // (3.1 is 2.6's last picture)
