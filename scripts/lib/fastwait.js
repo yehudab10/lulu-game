@@ -38,7 +38,8 @@ async function silent(page, what) {
   if (!W.cdp) return;
   console.log(`    its last word ${Math.round((Date.now() - W.t) / 1000)} s ago: ${W.at || "none"} · ${W.n} calls into the browser, begun and not ended: ${[...W.open.values()].slice(-5).join(" | ") || "none"}`);
   const other = await Promise.all([...PAGES].filter(p => p !== page).map(p => Promise.race([p.evaluate(`window.__lulu3d ? __lulu3d.state + " " + __lulu3d.frames : "no game"`).catch(() => "closed"), new Promise(r => setTimeout(() => r("SILENT TOO"), 5000))]))); console.log(`    the other pages: ${other.join(" | ") || "none"}`);
-  try { console.log(require("child_process").execSync(`free -m | sed -n 2,3p; ps -eo pid,ppid,stat,pcpu,rss,etimes,wchan:22,args --sort=-pcpu | grep -E "chrom|headless" | grep -v grep | sed -E "s#(/[^ ]*/)?([^/ ]+) .*--type=([a-z-]+).*#\\2 \\3#" | cut -c1-130 | head -24`, { encoding: "utf8" }).replace(/^/gm, "    ")); } catch (e) { /* only for the log */ }
+  try { const sh = c => require("child_process").execSync(c, { encoding: "utf8" }).trim(), G = sh(`pgrep -f -- "--type=gpu-process" | head -1`), cpu = () => sh(`cut -d" " -f14,15 /proc/${G}/stat`), a = cpu(); await new Promise(r => setTimeout(r, 2000));
+    console.log(`    the graphics process ${G}: processor ticks in 2 s ${a} → ${cpu()} · its threads (name state waits-in, how many): ${sh(`ps -L -o comm=,stat=,wchan:24= -p ${G} | sed "s/  */ /g" | sort | uniq -c | sort -rn | head -20`).replace(/\s*\n\s*/g, " | ")}`); } catch (e) { console.log("    (no word about the graphics process: " + String(e && e.message).slice(0, 120) + ")"); }
 }
 
 /** → true (hit), false (gave up: frame budget / wall cap), null (no fast clock on this page: poll instead). */
