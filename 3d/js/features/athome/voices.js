@@ -254,6 +254,7 @@ export const VOICES = {
     thebigone: ["1ht96g0", 0.73],
     forthepainters: ["km1b9p", 1.2],
     thepaintersarehere: ["1ssev5m", 0.52],
+    myhouse7: ["1hygxqj", 0.86],
     takeit7: ["1mgyqc4", 2.1],
     didyouknow: ["18hsg0h", 0.64],
     sinceyesterday: ["ns74kh", 1.06],
@@ -322,7 +323,7 @@ export const SCENES = {
     "7.4": ["nojacket", "goodevening7", "goodevening7b", "goodevening7c"],
     "7.5": ["needsweight", "dotheleft", "pullyourhouse", "hornsallowed", "aleg7", "needaleg"],
     "7.6": ["gottencold", "wholetime", "inthearea", "shouldbesix", "itiseight", "clearatable"],
-    "7.8": ["lobby6", "thebigone", "forthepainters", "thepaintersarehere", "takeit7", "didyouknow", "sinceyesterday", "didntshelikeit", "heresatable", "needsdusting", "isthisaman", "oneminute7", "usingthis", "sitalready"],
+    "7.8": ["lobby6", "thebigone", "forthepainters", "thepaintersarehere", "myhouse7", "takeit7", "didyouknow", "sinceyesterday", "didntshelikeit", "heresatable", "needsdusting", "isthisaman", "oneminute7", "usingthis", "sitalready"],
 };
 voice.more(VOICES, new URL("../../../assets/athome/voice/", import.meta.url).href);
 const nr = n => { const [a, b] = n.split(".").map(Number); return a * 1000 + b; };
