@@ -70,7 +70,7 @@
 
 *(Nobody can fail. Whoever races has a passenger who writes, turns the page, writes, and holds on to the plant.)*
 
-**A sign for nothing** *(2:20, 45 s).* *She taps on the window. NO PARKING, beside a brick wall. She gets out, looks at the wall, lays her hand on it. One can still see where a door was.*
+**CUT (coordinator, 2026-12-31; the screwdriver out of the pockets and the full trunk are seen first in 4.6, see 10):** **A sign for nothing** *(2:20, 45 s).* *She taps on the window. NO PARKING, beside a brick wall. She gets out, looks at the wall, lays her hand on it. One can still see where a door was.*
 
 - `whatisitfor2` PLATZ: "What is this for?"
 - `thewall` LULU: "The wall?"
