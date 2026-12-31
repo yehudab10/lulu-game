@@ -2,13 +2,13 @@
 //   every beat that's there once, in its order; no line twice; no black hole in between; at its end nothing of it is left
 //   who: nobody · same: the ✋ over and over, all the way · held: the stick straight on, all the way
 //   back: at every beat the page is closed: "Go on" → right there again
-const { SEE } = require("./homewhole.js"), J = JSON.stringify, X = "__lulu3d.ctx.five", LONG = { hmfour: 80, hmgray: 95, hmcarspot: 82, hmdouble: 50, hmscrews: 110, hmterrace: 150, hmnomops: 110 };
+const { SEE } = require("./homewhole.js"), J = JSON.stringify, X = "__lulu3d.ctx.five", LONG = { hmfour: 80, hmgray: 95, hmcarspot: 82, hmdouble: 50, hmsandwich: 170, hmthatone: 95, hmacross: 170, hmscrews: 110, hmterrace: 150, hmnomops: 110 };
 module.exports = (name, who, { back = false } = {}) => ({
     name, save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: { width: 390, height: 844 },
     async run(t) {
         const p = t.page, origin = new URL(p.url()).origin, g = c => t.game(c), veil = `(+((document.getElementById("smVeil") || {}).style || {}).opacity || 0)`;
         const page = async () => { await p.goto(origin + "/3d/storymode.html?test&storymode=1&open=10"); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && ${X}`, "the story's page", 170000)) return false; await p.evaluate(SEE); await t.until("window.__whole && __whole.ok", "somebody looks on", 60000); await t.until("(document.elementFromPoint(innerWidth / 2, innerHeight * 0.1) || {}).id !== 'loading'", "the loading picture is gone", 30000); return true; };
-        if (!await page()) return; const errors0 = t.errors.length, WAY = await p.evaluate(async () => (await import("/3d/js/features/fivemin/ch10.js")).CH10.beats.map(b => b.id)); t.check("the first four are in it, in their order", WAY.slice(0, 4).join() === "hmfour,hmgray,hmcarspot,hmdouble", J(WAY)); const MINE = WAY;
+        if (!await page()) return; const errors0 = t.errors.length, WAY = await p.evaluate(async () => (await import("/3d/js/features/fivemin/ch10.js")).CH10.beats.map(b => b.id)); t.check("all ten are in it, in their order", WAY.join() === "hmfour,hmgray,hmcarspot,hmdouble,hmsandwich,hmthatone,hmacross,hmscrews,hmterrace,hmnomops", J(WAY)); const MINE = WAY;
         if (!back) {
             await g("(ctx.five.begin(10), ctx.five.S.done = [1, 2, 3, 4, 5, 6, 7], ctx.five.play('hmfour'), 0)"); if (who === "held") await p.keyboard.down("ArrowUp");
             for (const [k, id] of MINE.entries()) {

@@ -12,31 +12,38 @@ import { tower } from "./tower.js";
 import { CH1 } from "./ch1.js";
 import { wanted, start } from "./try.js";
 import { finish } from "./door.js";
+import { again as anew, reload, renew, resumes, script, afresh } from "./loading.js";
 borrow();
 const CH = { 1: CH1 }, LATER = { 2: () => import("./ch2.js"), 3: () => import("./ch3.js"), 4: () => import("./ch4.js"), 5: () => import("./ch5.js"), 6: () => import("./ch6.js"), 7: () => import("./ch7.js"), 8: () => import("./ch8.js"), 9: () => import("./ch9.js"), 10: () => import("./ch10.js") };      // (a chapter comes when she gets there)
-let OPEN = 7;      // (the last chapter there is. Whoever wants to look further: &open=8 … &open=10)
+let OPEN = 10;      // (the last chapter there is. Whoever wants to look further: &open=11)
 { const n = +new URLSearchParams(location.search).get("open"); if (LATER[n]) OPEN = n; }
 const LAST = 6;      // (season one is over after this one: the regular game is told how, door.js › finish)
 const JOINS = new Set([3]);      // (3.1 is 2.6's last picture)
-const chapter = async n => { if (!CH[n]) { const m = await LATER[n](); stage.extend(m); CH[n] = m["CH" + n]; } return CH[n]; };
+const chapter = async n => { if (!CH[n]) { const m = await anew(LATER[n]); stage.extend(m); CH[n] = m["CH" + n]; } return CH[n]; };
 let run = null;
-const api = { get chapter() { return CH[S.ch] || CH1; }, setup: stage.setup, act: stage.act, cond: stage.cond, over };
+const api = { get chapter() { return CH[S.ch] || CH1; }, setup: stage.setup, act: stage.act, cond: stage.cond, over, lost };
 /** Play from where she is (or a beat by name). dark: it's black already, and stays black until the first picture. */
 export function play(beat = S.beat, dark = false) {
-    stop(dark); const n = S.ch, mine = turn; if (!CH[n] && LATER[n]) return chapter(n).then(() => { if (S.ch === n && !run && mine === turn) play(beat, dark); }, e => { console.error("[story] chapter", n, e); setState("title"); });
+    stop(dark); const n = S.ch, mine = turn; if (!CH[n] && LATER[n]) return chapter(n).then(() => { if (S.ch === n && !run && mine === turn) play(beat, dark); }, e => { if (S.ch === n && !run && mine === turn) lost(e); });
     const c = CH[S.ch] || CH1; if (!CH[S.ch]) begin(1); run = new Run(c, api); stage.world.run = run; run.play(beat || c.beats[0].id, true);
 }
+/** Something she needs here didn't come, not the third time either (loading.js). It stays dark, the page loads itself again and goes on right here; if that has happened already: the first page, and a line that says so. What she has done is all kept. */
+let sorry = false, coming = false, stale = false;      // (stale: a script has failed on this page)
+async function lost(e) { console.warn("[story] didn't come:", S.ch, S.beat, e); if (script(e)) stale = true; stop(true); stage.fade(1, 0); const mine = turn; if (await reload(S.ch, S.beat, () => mine === turn) || mine !== turn) return; coming = false; sorry = true; setState("title"); }
+/** From the first page. Where a script has failed, the page is loaded anew first, or it would fail again; it's always her who asked for it, so that's no circle. */
+async function onward() { if (!stale) return play(); H.hideScreen(); stage.fade(1, 0); if (await renew(S.ch, S.beat)) return; stage.fade(0, 0); sorry = true; page(); }
 /** (which time she begins: a chapter still on its way when she goes back to the first page doesn't begin there by itself) */
 let turn = 0;
 function stop(dark = false) { turn++; if (run) run.stop(); run = stage.world.run = null; stage.clear(dark); }
 /** A chapter is over: into the next one, by way of the dark. After the last scene there is: the dark, and then the first page. */
 async function over(n) {
-    const mine = run, more = n < OPEN && seasonOf(n + 1) === seasonOf(n);      /* (a season ends on the first page, and the next one begins there) */ if (!S.done.includes(n)) S.done.push(n); if (n === LAST) finish(facts().went); if (more && JOINS.has(n + 1)) return joined(n + 1, mine); S.after = more ? null : [n, mine.beat.id]; if (!more) S.kept = null; S.beat = ""; S.ch = more ? n + 1 : 0; saveSoon();
-    await Promise.all([stage.rest(), more ? chapter(n + 1).catch(() => 0) : 0]); if (run !== mine) return;      // (she went to the first page meanwhile)
+    const mine = run, more = n < OPEN && seasonOf(n + 1) === seasonOf(n);      /* (a season ends on the first page, and the next one begins there) */ if (!S.done.includes(n)) S.done.push(n); if (n === LAST) finish(facts().went); if (more && JOINS.has(n + 1)) return joined(n + 1, mine); S.after = more ? null : [n, mine.beat.id]; if (!more) S.kept = null; S.beat = ""; S.ch = more ? n + 1 : 0; saveSoon(); let bad = null;
+    await Promise.all([stage.rest(), more ? chapter(n + 1).catch(e => { bad = e; }) : 0]); if (run !== mine) return;      // (she went to the first page meanwhile)
+    if (bad) return lost(bad);
     if (more) return void play("", true); setState("title"); stage.fade(1, 0); stage.fade(0, 1.8);
 }
 /** The next one begins on this one's last picture: nothing is cleared away, and its first beat takes over the place she's in (the beat's `enter`). Written down first, so that a reload comes back here and not to the last scene. */
-async function joined(n, mine) { const c = await chapter(n); if (run !== mine) return; mark(n, c.beats[0].id); mine.stop(); run = new Run(c, api); stage.world.run = run; run.play(c.beats[0].id, false); }
+async function joined(n, mine) { let c; try { c = await chapter(n); } catch (e) { if (run === mine) { mark(n, ""); lost(e); } return; } if (run !== mine) return; mark(n, c.beats[0].id); mine.stop(); run = new Run(c, api); stage.world.run = run; run.play(c.beats[0].id, false); }
 /** She had played as far as there was, and since then there's more: she goes on there. */
 async function further() {
     if (S.ch || !(S.after || S.done.length)) return false; const [n, id] = S.after || [Math.max(...S.done), null]; let b = null; if (id) { const c = await chapter(n), i = c.beats.findIndex(q => q.id === id), last = c.upto ? c.beats.findIndex(q => q.id === c.upto) : c.beats.length - 1; b = i < 0 || i >= last ? null : c.beats[i + 1]; }
@@ -48,25 +55,25 @@ const door = () => { location.href = new URLSearchParams(location.search).has("s
 const T0 = ctx.states.title;
 registerState("title", Object.assign({}, T0, {
     enter() {
-        if (wanted) { T0.enter(); return void start(door); }
+        if (wanted) { T0.enter(); return void start(door); } if (coming || S.ch && resumes(S.ch, S.beat)) { T0.enter(); stage.fade(1, 0); if (!coming) setTimeout(() => { if (ctx.state === "title" && coming) play(S.beat, true); }, 0); coming = true; return; }      /* (loaded again by itself: straight on) */
         if ((S.ch || S.after && S.after[0]) > OPEN && season() > seasonOf(OPEN)) turnTo(1);      // (a season that's closed on this page: her place in it stays)
         if (S.kept && S.ch <= FIRST[season()] && !S.beat) back(); ctx.atmos.debug.freeze(false); ctx.atmos.debug.weather("clear", 1); T0.enter(); page(); further().then(y => { if (y && ctx.state === "title") page(); }).catch(() => 0);
     },
-    exit() { document.body.classList.remove("title-mode"); H.hideScreen(); },
+    exit(to) { if (to !== "title") coming = false; document.body.classList.remove("title-mode"); H.hideScreen(); },
 }));
 const midway = () => S.ch > FIRST[season()] || S.ch > 0 && !!S.beat, ended = () => S.done.length > 0 && !midway();
 function page() {
-    H.hideScreen(); const on_ = midway(), two = OPEN >= FIRST[2], now = season(), B = [], over1 = now === 1 && S.done.includes(6), other = { label: now === 1 ? "Season two" : "Season one", cls: "alt", action: () => { turnTo(3 - now); further().catch(() => 0).then(() => (S.ch ? play() : page())); } };
+    H.hideScreen(); const on_ = midway(), sad = sorry; sorry = false; afresh(); const two = OPEN >= FIRST[2], now = season(), B = [], over1 = now === 1 && S.done.includes(6), other = { label: now === 1 ? "Season two" : "Season one", cls: "alt", action: () => { turnTo(3 - now); further().catch(() => 0).then(() => (S.ch ? onward() : page())); } };
     if (two && over1 && !on_) B.push({ ...other, cls: "" });
-    if (on_) B.push({ label: "Go on", action: () => play() }); if (on_ && aside()) B.push({ label: "Back to where you were", cls: "alt", action: () => { back(); further().catch(() => 0).then(() => (S.ch ? play() : page())); } }); B.push({ label: on_ ? "From the beginning" : ended() ? "Play it again" : "Begin", cls: B.length ? "alt" : "", action: () => { again(); play(); } }); if (two && !B.some(b => b.label === other.label)) B.push(other); B.push({ label: "Back to the game", cls: "ghost", action: door });
-    H.showScreen(`<h2 class="sm-t">Story Mode</h2>${ended() ? `<p class="sm-s">${over1 ? "That was season one." : "That's as far as it goes for now."}${two && over1 ? "" : " When there's more, it goes on from here."}</p>` : ""}`, B, { cls: "sm-title" });
+    if (on_) B.push({ label: "Go on", action: () => onward() }); if (on_ && aside()) B.push({ label: "Back to where you were", cls: "alt", action: () => { back(); further().catch(() => 0).then(() => (S.ch ? onward() : page())); } }); B.push({ label: on_ ? "From the beginning" : ended() ? "Play it again" : "Begin", cls: B.length ? "alt" : "", action: () => { again(); onward(); } }); if (two && !B.some(b => b.label === other.label)) B.push(other); B.push({ label: "Back to the game", cls: "ghost", action: door });
+    H.showScreen(`<h2 class="sm-t">Story Mode</h2>${sad ? `<p class="sm-s">The connection dropped. Go on when you're ready.</p>` : ended() ? `<p class="sm-s">${over1 ? "That was season one." : "That's as far as it goes for now."}${two && over1 ? "" : " When there's more, it goes on from here."}</p>` : ""}`, B, { cls: "sm-title" });
 }
 addMenuItem("pause", { id: "title", order: 90, group: "exit", label: () => `${icon("home")} Story Mode's first page`, action: () => { ctx.paused = false; H.hideScreen(); setState("title"); } });
 addMenuItem("pause", { id: "restart", visible: () => false, label: "", action() { } });
-on("state", ({ to }) => { if (to === "title") stop(); });
+on("state", ({ to }) => { if (to === "title" && !coming) stop(); });
 /** After the last scene there is, it's evening on the first page, too. */
 const EVENING = 0.492; for (const k of ["titleClock", "titleLook"]) { const was = ctx.atmos[k]; ctx.atmos[k] = () => (ended() ? EVENING : was ? was() : null); }
 /** Whoever finished it before the ledger knew of endings: it's written down when the page opens. (Where she was at its end: put aside, or in the season that isn't on.) */
 function finished() { if (!S.done.includes(LAST)) return; const one = S.at && S.at[1], q = [S.kept, S, one && one.kept, one].find(q => q && q.facts && q.facts.went); finish(q && q.facts.went); }
 on("boot", () => { finished(); stage.hushWorld(); document.body.classList.add("storymode"); });
-ctx.five = { S, facts, play, begin, stop, stage, talk, tower, get run() { return run; }, set open(n) { OPEN = n; } };      // (open: only the tests look further than the players)
+ctx.five = { S, facts, lost, play, begin, stop, stage, talk, tower, get run() { return run; }, set open(n) { OPEN = n; } };      // (open: only the tests look further than the players)

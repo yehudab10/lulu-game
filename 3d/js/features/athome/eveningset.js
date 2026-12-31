@@ -9,7 +9,7 @@ import { light } from "./place.js";
 import { makeFlat } from "./flatroom.js";
 import { Stuff } from "../apartments/stand.js";
 import { CHOSEN, corners, overlap } from "../apartments/stuff.js";
-import { W, D } from "../realestate/rooms.js";
+import { W, D, WALL } from "../realestate/rooms.js";
 import { STILL } from "./still.js";
 import { chair, table, seats, before, LONG } from "../fivemin/guests.js";
 const V = THREE.Vector3, PI = Math.PI, RAD = PI / 180, lerp = (a, b, k) => a + (b - a) * k, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = k => (k = clamp(k), k * k * (3 - 2 * k));
@@ -17,8 +17,10 @@ const V = THREE.Vector3, PI = Math.PI, RAD = PI / 180, lerp = (a, b, k) => a + (
 const ROW = { up: [3, 2, 1, 0, 8, 4, 5, 6, 7], wide: [8, 5, 0, 1, 2, 3, 4, 6, 7] }, CHAIR = [4, 1, 0, 5, 7, 2, 3, 8, 6];
 /** Where the middle of the table is: how deep in the room; and how much room it needs (from its middle: to the sides, to the back, to the front) */
 const AT = { up: { z: -0.36, need: [1.42, 2.35, 2.6] }, wide: { z: 0.42, need: [2.25, 1.45, 1.2] } };
+/** The walls a meter taller: on a small phone the picture gives way to the line (talk.js: lower), and the lens sees over their top edge. (They throw no shadow: the light stays as it is.) */
+function taller(F) { F.g.traverse(m => { const p = m.isMesh && m.name === "Rooms" && m.geometry.attributes.position; if (!p) return; for (let i = 0; i < p.count; i++) if (Math.abs(p.getY(i) - WALL) < 0.03) p.setY(i, WALL + 1); p.needsUpdate = true; m.geometry.computeBoundingSphere(); m.geometry.boundingBox = null; }); return F; }
 export async function room(o) {
-    const set = makeSet({ light: "indoor", sky: "#2a1d16", shadows: gfx.T.shadows }); set.camera.near = 0.1; set.camera.far = 60; set.camera.updateProjectionMatrix(); light(set); const own = x => { set.own(x); return x; }, F = makeFlat({ own, add: q => set.add(q) }, { id: o.id, has: o.has, decor: o.decor || {} }), P = F.plan, mid = -P.lx, door = new V(-P.doorX, 0, -D / 2);
+    const set = makeSet({ light: "indoor", sky: "#2a1d16", shadows: gfx.T.shadows }); set.camera.near = 0.1; set.camera.far = 60; set.camera.updateProjectionMatrix(); light(set); const own = x => { set.own(x); return x; }, F = makeFlat({ own, add: q => set.add(q) }, { id: o.id, has: o.has, decor: o.decor || {} }), P = taller(F).plan, mid = -P.lx, door = new V(-P.doorX, 0, -D / 2);
     // ── her things (they're reckoned as the regular game does: turned half round) ──
     const things = new THREE.Group(); things.rotation.y = PI; set.add(things); const S = new Stuff({ own, add: q => things.add(q), plan: P }); S.bare(!o.moved); for (const s of Object.keys(CHOSEN)) if (o.decor && o.decor[s]) S.choose(s, o.decor[s]); await S.bring(o.got || []); S.settle(o.at || {});
     const home = new Map(); for (const it of S.items.values()) home.set(it, { ...S.places[it.key] });
