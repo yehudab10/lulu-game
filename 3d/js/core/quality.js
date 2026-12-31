@@ -72,7 +72,7 @@ export function guessTier(gpu, platform = {}) {
 
 /** Resolve the setting (+ AUTO's guess / demotion) into gfx.tier / gfx.T and the pixel-ratio range. */
 // A graphics level forced for this page only (features/looktest: ?look=2&tier=low, the 🎨 panel) — never saved.
-let forced = null, fresh = false;          // (fresh: AUTO has just stepped down)
+let forced = null, fresh = false, started = false;          // (fresh: AUTO has just stepped down · started: the page has its first resolution)
 export function forceTier(t) { forced = TIERS[t] ? t : null; }
 
 export function resolveTier(renderer, platform) {
@@ -93,7 +93,8 @@ export function resolveTier(renderer, platform) {
     // (the caps are main's old ones — MEDIUM ≤ 1.5 on a phone too: AUTO must never start a phone at more pixels than before)
     const cap = tier === "low" ? 1 : gfx.T.pr;
     gfx.prCap = Math.min(dpr, cap);
-    if (fresh || gfx.setting !== "auto" || !gfx.pixelRatio || gfx.pixelRatio > gfx.prCap || gfx.pixelRatio < gfx.T.prMin) { const first = !gfx.pixelRatio; gfx.pixelRatio = gfx.prCap; if (gfx.setting === "auto" && first) A.play = startAt(tier); else if (fresh) A.play = 0; }
+    if (!started) { started = true; gfx.pixelRatio = gfx.prCap; A.play = gfx.setting === "auto" ? startAt(tier) : 0; }
+    else if (fresh || gfx.setting !== "auto" || gfx.pixelRatio > gfx.prCap || gfx.pixelRatio < gfx.T.prMin) { gfx.pixelRatio = gfx.prCap; if (fresh) A.play = 0; }
     fresh = false;
     return gfx;
 }
