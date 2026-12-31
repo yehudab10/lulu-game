@@ -38,7 +38,7 @@ export const BOOK = { from: [0.24, 1.16], to: [0.34, -0.04], h: 0.095, r: 0.42 }
 /** the lamps in between, along the sidewalk, so that a finger can run along them; and theirs out there */
 export const LAMPS64 = [-0.40, -0.285, -0.17, -0.055, 0.06, 0.205].map(x => [x, 0.215]), POSTS = [-8.2, -2.6, 0, 5.2], LATE = 0.5;
 /** the table and the window in one picture */
-export const LENS64 = { all: { up: [0.25, 1.92, 1.75, -0.02, 1.12, -0.40, 62], wide: [0.62, 1.48, 1.28, 0.19, 1.00, -0.80, 52] } };
+export const LENS64 = { all: { up: [0.25, 1.92, 1.75, -0.02, 1.12, -0.40, 62], wide: [0.66, 1.60, 1.46, 0.15, 0.93, -0.68, 54] } };
 /** which houses the two hands close up: the row on the right on the table */
 const ROW = { x: 0.325, half: 0.17 };
 /** SECONDS: how long nobody touches anything before she leans on it by herself, and from one thing to the next then · how long it's hers at least, and at most · from how many things on it may end · how far a finger goes for it, in pixels at 390: houses, bow · how near counts as on it (half of 44, and a little) */
@@ -112,7 +112,7 @@ export class Every extends Scene {
     strokes(x0, y0, x1, y1) {
         const near = this.near_() * 1.15, L = hyp(x1 - x0, y1 - y0) || 1, off = (p, r) => { const k = cl(((p[0] - x0) * (x1 - x0) + (p[1] - y0) * (y1 - y0)) / L / L); return hyp(p[0] - x0 - k * (x1 - x0), p[1] - y0 - k * (y1 - y0)) < r; };
         if (this.mode === "trees") { for (const q of this.trees) if (off(this.px(this.G.at(q.x, 0.045, q.z, _a)), near)) this.blooms(q); for (let i = 0; i < this.K.trees.count; i++) { this.K.trees.getMatrixAt(i, _m); _a.setFromMatrixPosition(_m); if (off(this.px(this.K.obj.localToWorld(_a)), near * 0.7)) this.onBow(i); } }
-        if (this.mode === "lamps") this.lamps.forEach(([a, c], i) => { if (off(this.px(this.G.at(a, 0.08, c, _a)), near)) this.nods(i); });
+        if (this.mode === "lamps") this.lamps.forEach(([a, c], i) => { if ([0.09, 0.05, 0.01].some(y => off(this.px(this.G.at(a, y, c, _a)), near))) this.nods(i); });
     }
     finger() {
         const el = document.getElementById("scene"), P = new Map(); const down = e => {
@@ -128,18 +128,18 @@ export class Every extends Scene {
     back() { [...this.lampRow].reverse().forEach((i, n) => this.nods(i, 0.7 + n * 0.09)); }
     pressedBook() { if (this.asks) this.asks.hit = true; }
     lasts(s, f) { const t0 = this.t; return this.when(() => { const k = cl((this.t - t0) / s); f(k); return k >= 1; }); }
-    shows(n) { const u = this.u; u.scene(n); u.says(null); u.view.visible = n !== "crowd64"; }
+    shows(n) { const u = this.u; u.scene(n); u.says(null); u.view.visible = n !== "crowd64"; const s = this.sky_ = this.sky_ || this.V.obj.getObjectByName("Sky"), v = n === "view64"; s.scale.y = v ? 1.9 : 1; s.position.y = v ? 10.85 : 3.2; }
     /** where something is in the street, as a picture: from there to there */
     sees(name, eye, to, fov) { const o = this.V.st; o.updateWorldMatrix(true, false); const a = o.localToWorld(new V3(...eye)), b = o.localToWorld(new V3(...to)), P = [...a.toArray(), ...b.toArray(), fov]; this.SHOTS[name] = { up: P, wide: P }; return name; }
     /** SHE LEAFS, SHE SIGHS, SHE LOOKS HOW THICK IT IS. Behind her the receiver's dangling, and Peg hangs it up; that's all, nobody says anything about it */
     async starts() {
         const u = this.u, D = u.call63, Bk = this.Bk, W = isWide(), her = u.who.lulu; this.beat = "leafs"; this.shows("phone64"); this.cut("phone"); this.Ph.at = "dangles"; Bk.open.visible = true; this.carries = () => { const c = ease(D.shut), g = c > 0.5 ? Bk.shut : Bk.open; Bk.open.visible = c <= 0.5; Bk.shut.visible = c > 0.5; g.position.copy(her.obj.localToWorld(_h.set(0.015, 1.005, 0.355).divideScalar(her.obj.scale.y))); g.rotation.set(0.52 - 0.35 * c, her.obj.rotation.y + PI, 0); };
         u.goes("peg", [D.peg], { v: 1.15, wait: 0.55, face: 1.15, from: D.from }); void this.wait(0.35).then(() => this.E.hello(1)); void this.wait(1.65).then(() => this.E.hello(2)); void (async () => { await this.when(() => !u.who.peg.way && this.t > 1.5, 4); const at = new V3(D.phone[0] - 0.05, 0.62, D.phone[2] + 0.16), up = new V3(D.phone[0] - 0.13, 1.20, D.phone[2] + 0.26), on = new V3(D.phone[0] - 0.05, D.phone[1] + 0.02, D.phone[2] + 0.10); D.held.copy(at); await this.lasts(0.35, k => { D.grabs = k; }); this.Ph.at = "held"; await this.lasts(0.55, k => { D.held.lerpVectors(at, up, ease(k)); }); await this.wait(0.85); await this.lasts(0.35, k => { D.held.lerpVectors(up, on, ease(k)); }); this.Ph.at = "hung"; this.E.hangs(); await this.lasts(0.4, k => { D.grabs = 1 - k; }); this.hung = true; })();
-        for (let i = 0; i < 3 && !this.gone; i++) { await this.wait(0.25); this.E.page(); await this.lasts(0.50, k => { D.leaf = k; Bk.leafs(k); }); } this.E.sighs(); her.p.feel({ sad: 0.45, press: 0.1, browL: 0.7, browR: 0.7 }); await this.wait(1.0); await this.when(() => this.hung, 5); await this.lasts(0.28, k => { D.shut = k; }); this.E.shut(); her.p.feel({ smirk: 0.8, smile: 0.2, browL: 0.35, browR: 1 }); await this.wait(1.15); if (this.gone) return;
+        for (let i = 0; i < 3 && !this.gone; i++) { await this.wait(0.25); this.E.page(); await this.lasts(0.50, k => { D.leaf = k; Bk.leafs(k); }); } this.E.sighs(); her.p.feel({ ache: 0.5, wide: 0.5, press: 0.3, browL: -0.4, browR: -0.4 }); await this.wait(1.0); await this.when(() => this.hung, 5); await this.lasts(0.28, k => { D.shut = k; }); this.E.shut(); her.p.feel({ smirk: 0.8, smile: 0.2, wide: 0.5, browL: -0.1, browR: -0.6 }); await this.wait(1.15); if (this.gone) return;
         // the cloth up, and under with it
         this.carries = null; this.beat = "tuck"; this.shows("hill64"); this.Ph.at = "away"; Bk.open.visible = false; Bk.shut.visible = true; const z0 = 1.33, z1 = 0.96, x = BOOK.from[0]; const lies = k => { this.book = k; Bk.shut.position.set(x + 0.02 * k, TOP + 0.004, lerp(z0, z1, ease(k))); Bk.shut.rotation.set(0, 0.10 * (1 - k), 0); }; lies(0); this.cut("tuck"); await this.wait(0.35); await this.hand(() => _h.set(x, TOP + 0.08, z0), 4.5); if (this.gone) return; this.pushing = true; this.E.lifts(); await this.lasts(0.35, k => { this.edge = ease(k); }); void this.lasts(0.75, k => { lies(k); if (k >= 1) Bk.shut.visible = false; }); await this.wait(0.40); void this.lasts(0.6, k => { this.edge = 1 - ease(k); }); this.cut("all", 1.5); this.shake = 0.004; rumble(0.4, 0.3, 160); let n = 0; await this.lasts(1.75, k => { this.under = k; if (k * 14 > n) { n++; this.E.slides(k); } }); this.pushing = false; rumble(0.6, 0.4, 120);
         // and out there it arrives
-        this.beat = "view"; this.shows("view64"); this.cut(this.sees("view", W ? [0.6, 3.4, -7.4] : [0.2, 3.7, -7.0], W ? [-0.2, 3.3, -16.8] : [-0.5, 3.6, -16.8], W ? 50 : 66)); this.E.hill(); this.H.out(1); await this.wait(0.55); this.H.rolls(); this.E.balls(); void this.wait(0.9).then(() => this.E.bark(0)); void this.wait(1.4).then(() => this.E.bark(1)); await this.wait(1.9); const f = this.H.street(0, new V3()); this.cut(this.sees("sill", [f.x + 0.35, f.y + 0.25, f.z + (W ? 3.0 : 3.3)], [f.x + (W ? 0.55 : 0.28), f.y - (W ? 0.05 : 0.18), f.z], W ? 38 : 50)); await this.wait(0.3); this.H.says(0); await this.say("aview"); this.H.says(-1); await this.wait(0.35); if (this.gone) return; this.shows("hill64"); this.cut("all"); this.begins();
+        this.beat = "view"; this.shows("view64"); this.cut(this.sees("view", W ? [0.6, 3.5, -6.7] : [0.2, 3.8, -6.4], W ? [-0.2, 2.85, -16.8] : [-0.4, 2.55, -16.8], W ? 50 : 58)); this.E.hill(); this.H.out(1); await this.wait(0.55); this.H.rolls(); this.E.balls(); void this.wait(0.9).then(() => this.E.bark(0)); void this.wait(1.4).then(() => this.E.bark(1)); await this.wait(1.9); const f = this.H.street(2, new V3()); this.cut(this.sees("sill", [f.x + 0.5, f.y - 0.5, f.z + 5.2], [f.x + (W ? 0.2 : 0), f.y - (W ? 0.5 : 0.75), f.z], W ? 34 : 50)); await this.wait(0.3); this.H.says(2); await this.say("aview"); this.H.says(-1); await this.wait(0.35); if (this.gone) return; this.shows("hill64"); this.cut("all"); this.begins();
     }
     /** THEY'RE STANDING THREE DEEP. And then the first ones have to go */
     async ends() {
@@ -148,7 +148,7 @@ export class Every extends Scene {
     }
     begins() { this.under = 1; this.beat = "play"; this.play = true; this.H.out(1); this.t0 = this.t; this.quiet = 0; this.played = 0; }
     /** where each of them is, for the ✋ */
-    place(n, v) { const G = this.G; if (n === "bow") return this.K.obj.localToWorld(v.copy(this.K.knot.position)); if (n === "lamps") return G.at(-0.055, 0.09, 0.215, v); if (n === "trees") return G.at(0.44, 0.05, 0.245, v); if (n === "houses") return G.at(ROW.x + this.off, 0.10, -0.10, v); if (n === "roofs") return G.at(0.44, 0.10, -0.33, v); const o = this.V.obj; o.updateWorldMatrix(true, false); return o.localToWorld(v.set(0.3, 1.1, 0)); }
+    place(n, v) { const G = this.G; if (n === "bow") return this.K.obj.localToWorld(v.copy(this.K.knot.position)); if (n === "lamps") return G.at(-0.055, 0.09, 0.215, v); if (n === "trees") return G.at(0.44, 0.05, 0.245, v); if (n === "houses") return G.at(ROW.x + this.off, 0.10, -0.10, v); if (n === "roofs") return G.at(0.02, 0.08, -0.62, v); const o = this.V.obj; o.updateWorldMatrix(true, false); return o.localToWorld(v.set(0.3, 1.1, 0)); }
     every(dt, use) {
         const x = input.moveX || 0; for (let i = 0; i < this.soon.length; i++) if (this.soon[i][0] <= this.t) { const [q] = this.soon.splice(i--, 1); q[1](); }
         if (this.play) {
