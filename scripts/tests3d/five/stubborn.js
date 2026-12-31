@@ -25,7 +25,7 @@ const WAY = {
 const FACTS = { 1: {}, 2: {}, 3: {}, 4: { came: "late", crossed: "honked", cake: "four" }, 5: { came: "late", crossed: "honked", cake: "four", ticket: 1, missed: 3 }, 6: { came: "with", cake: "six", ticket: 1, earring: "bubbe", missed: 3, crossed: "honked", crate: 1, waited: "again" }, 7: {}, 8: {} };
 /** Seconds a scene takes somebody who does it right. */
 const BY = {
-  1: { nice: 378, dish: 84, night: 49, window: 52, street: 35, garage: 137, road: 112, hitch: 18, ride: 235, foot: 18, climb: 72, bulb: 43, round: 54, outside: 95 },
+  1: { nice: 378, dish: 84, night: 49, window: 52, street: 35, garage: 137, road: 112, hitch: 18, alone: 205, ride: 235, foot: 18, climb: 72, bulb: 43, round: 54, outside: 95 },
   2: { townout: 166, ima: 70, puddle: 61, puddleold: 55, puddledry: 105, doors: 24, fraidy: 33, leibish2: 35, glasses: 28, second: 62, parking: 72 },
   3: { bench: 40, answer: 16, five: 321, spot: 62, gold: 23, sheets: 10, chase: 5, getz: 61, minutes: 121, ring: 88, hundred: 118, chain: 130 },
   4: { uptown: 42, steps: 67, strings: 36, windows: 115, closet: 234, bunim: 109, resting: 49, sheresting: 69, earring: 274, couch: 72 },
@@ -40,8 +40,8 @@ const LONG = {
   bigwater: 30,         // the stick held 241 s, the wrong way 217 s (155; nobody at all 172): the ring's clocks run for whoever does something, only twice as long (bigwater.js, 2 x WAIT)
   hold: 180,            // whoever goes on doing anything: still there after 359 s (239). On purpose: letting go is doing nothing, and it ends by itself after HOLD.five = 300 s alone in it
 };
-/** Said as often as it happens, on purpose. */
-const MAY = ["tapefive", "holdit", "doingit", "goright", "goleft", "lonely", "newcar", "weheard", "goon", "kickit", "kicklower"];
+/** Said as often as it happens, on purpose. (push, thenleft: 1.12 calls again every so often while she still tries the wrong thing; fivebulb asks for that) */
+const MAY = ["push", "thenleft", "tapefive", "holdit", "doingit", "goright", "goleft", "lonely", "newcar", "weheard", "goon", "kickit", "kicklower"];
 const PAGE = `(async (who, dev) => { const D = "/3d/js/features/fivemin/", [{ ctx, hook }, { input }, talk, ASK, G, ...M] = await Promise.all([import("/3d/js/core/ctx.js"), import("/3d/js/input.js"), import(D + "talk.js"), import(D + "choice.js"), import(D + "guard.js"), ...["above", "avenuek", "bench", "closet", "comein", "drive", "east", "eighth", "everybody", "hold", "lastrise", "late", "minivan", "overcars", "parking", "puddle", "resting", "ride", "ringbench", "ringhall", "ringstreet", "strings", "them", "thirtyeight", "thirtynine", "townout", "trail", "uptown", "whodrive", "windows", "write", "bigwater", "couch", "dish", "doors", "earring", "garage", "kitchen", "night", "rope", "sealine", "second", "tower"].map(m => import(D + m + ".js"))]);
   const S = ctx.five.S, V = ctx.camera.position.clone().constructor, _v = new V(), _f = new V(), W = window.__odd = { rows: [], on: true, bad: [], cur: null, asked: 0, M };
   addEventListener("unhandledrejection", e => W.bad.push(String(e.reason && e.reason.stack || e.reason).slice(0, 300)));
@@ -72,6 +72,10 @@ const PAGE = `(async (who, dev) => { const D = "/3d/js/features/fivemin/", [{ ct
     wrong() { const b = document.getElementById("tBrake"); if (dev === "pad") { const t = W.cur ? W.cur.t : 0, on = t < 9; if (driving()) { stick(on ? 0.9 : 0, 0); btn(7, on ? 1 : 0); } else { btn(7, 0); stick(0, on ? 1 : 0); } return; } if (dev === "keys") return key("ArrowDown", true);
       if (vis(b)) { if (down[5]) lift(5); if (!down[6]) put(...mid(b), 6); } else { if (down[6]) lift(6); const z = document.getElementById("stickBase").getBoundingClientRect(), x = z.width ? z.left + z.width / 2 : innerWidth * 0.2, y = z.width ? z.top + z.height / 2 : innerHeight * 0.8, zone = document.getElementById("stickZone"); if (down[5] && !down[5].el.closest("#stickZone") && getComputedStyle(zone).pointerEvents !== "none" && zone.checkVisibility() && ++since > 45) { lift(5); since = 0; } if (!down[5]) put(x, y, 5); move(x, y + 58, 5); } },
     away() { PLAY.hand(); },
+    /** On the road at night, where Mirel walks (1.7, 1.8): window.__stop = { brake: so many metres before her (less than nothing: past her), then: "hold" | "go" (lets go) | "back" (backs up to her) | "on" (never brakes, lets go there) } */
+    stops() { const s = window.__stop, m = ctx.five.S.beat === "road" || ctx.five.S.beat === "hitch", w = s.world.mirel, pedal = (gas, brake) => { if (dev === "keys") { key("ArrowUp", gas); key("ArrowDown", brake); } else if (dev === "pad") { btn(7, gas ? 1 : 0); btn(6, brake ? 1 : 0); } else for (const [on, id, f] of [[gas, "tGas", 5], [brake, "tBrake", 6]]) { const b = document.getElementById(id); if (on && !down[f] && vis(b)) put(...mid(b), f); if (!on) lift(f); } };
+      if (!m && s.then !== "hold") return pedal(false, false); if (ctx.state !== "playing") return; const c = ctx.car, q = w && w.obj ? w.obj.position : null, along = q ? (q.x - c.pos.x) * Math.sin(c.h) + (q.z - c.pos.z) * Math.cos(c.h) : 999, d = q ? Math.hypot(q.x - c.pos.x, q.z - c.pos.z) : 999; s.d = along; s.t = (s.t || 0) + 1 / 30; if (d < 60 && s.from == null) s.from = s.t; s.step = s.step || 0;
+      if (s.step === 0) { if (along > s.brake) return pedal(true, false); s.step = 1; } if (s.then === "on" || s.then === "go" && c.speed < 0.6) s.step = 2; if (s.then === "back" && s.step === 1 && c.speed < 0.6) s.step = 3; if (s.step === 3) { s.wait = (s.wait || 0) + 1; if (s.wait > 20) s.step = 4; return pedal(false, false); } if (s.step === 4 && along > -2) s.step = 2; pedal(false, s.step === 1 || s.step === 4); },
   };
   // ── what one sees ──
   const c2 = document.createElement("canvas"), x2 = c2.getContext("2d", { willReadFrequently: true }); c2.width = c2.height = 24; let was = null, due = false, moved = true, eye = null, dir = null; const R = ctx.renderer, draw = R.render;
