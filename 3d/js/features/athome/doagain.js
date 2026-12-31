@@ -22,6 +22,7 @@ import { bigBow } from "./bigbow.js";
 import { PLACES } from "./bow.js";
 import { phone63 } from "./bowphone.js";
 import { sea, STOPS } from "./sea.js";
+import { hangs } from "./hairspoon.js";
 import { beachStays } from "./leafbeach.js";
 import { Ground, splits, HOUSE, WALL, LEAF, LAMP, FOOT } from "./ground.js";
 import { hillFolk, flakes } from "./hillfolk.js";
@@ -48,7 +49,7 @@ export const PLAY = { idle: 6.5, next: 3.6, least: 16, most: 45, enough: 3, sque
 /** how much prouder the hill stands while we're out there with it */ const PROUD = 1.75;
 export class Every extends Scene {
     constructor(o) {
-        super(o); const s = this.room = makeSet({ light: "indoor", shadows: gfx.T.shadows, sky: "#2a1c14" }), low = this.low = !gfx.T.shadows, wide = isWide(), K = wide ? "wide" : "up"; this.L = { v: 0, x: 0, y: 0, z: 0, h: 0, way: [] }; const u = this.u = fullroom({ wide, apart: true }); layout64(u); s.add(u.obj); u.lights(s); u.dummies(false);
+        super(o); const s = this.room = makeSet({ light: "indoor", shadows: gfx.T.shadows, sky: "#2a1c14" }), low = this.low = !gfx.T.shadows, wide = isWide(), K = wide ? "wide" : "up"; this.L = { v: 0, x: 0, y: 0, z: 0, h: 0, way: [] }; const u = this.u = fullroom({ wide, apart: true, shades: true }); layout64(u); hangs(u.who.lulu.p, x => s.own(x)); s.add(u.obj); u.lights(s); u.dummies(false);
         const B = this.B = bigBoard({ wide, low, light: true, loose: true, lamps: LAMPS64 }); B.flag(PLAN.RIBBON.x[0] + 0.02, true); u.board.add(B.obj); this.Lf = beachStays(u, B, { low }); const V = this.V = windowView({ wide, low, loose: true, places: PLACES[K], lamps: POSTS }); V.shopStands(1, AFTER); V.dry = STOPS; V.hour(17.7); V.update(0.05); u.view.add(V.obj);
         const T = this.T = new Tie(); T.off(); Object.assign(T, { u: 1, C: 1, M: 1, T: 0.6, tied: true }); for (let i = 0; i < 90; i++) { T.idle = 0; T.update(1 / 30); } this.K = ribbonLook({ low }); this.K.obj.position.y = 0.012; u.board.add(this.K.obj); this.W = bigBow(V, { wide, low }); this.S_ = sea(V, { low, front: STOPS }); this.Ph = phone63(u); this.Ph.at = "away"; u.obj.updateMatrixWorld(true); this.K.update(T.P, 0.01, T.c * T.m, T.t); this.W.sees(T.P, this.K, T.c * T.m, T.t);
         this.D3 = [thirdLoop(this.K.knot, { mat: this.mat3 = Object.assign(this.K.knot.children[0].material.clone(), { side: THREE.DoubleSide }) }), thirdLoop(this.W.obj.getObjectByName("BigKnot"), { mat: this.W.strip.material, light: n => 0.70 + 0.30 * Math.max(0, n.y * 0.8 - n.x * 0.4) })]; this.grounds(K); this.E = ears64();
@@ -98,8 +99,10 @@ export class Every extends Scene {
         if (n === "roofs") { this.knocks(this.last === undefined ? 0.3 : 0.6 - (this.last * 0.37) % 1); await this.wait(0.8); }
         if (n === "sky") { await over(1.3, () => this.blows(1 / 30)); this.calm(); }
         if (n === "bow") { await over(0.5, k => this.pullsBow(Math.min(0.9, k))); this.pullsBow(1); this.pulling = false; await this.wait(0.5); }
-        this.own = null; this.goal_ = null; this.quiet = 0; if (on && !this.ending) { let k = THINGS.indexOf(n); for (let i = 0; i < THINGS.length; i++) { k = (k + 1) % THINGS.length; if (!this.tried[THINGS[k]]) break; } this.station = k; }
+        this.own = null; this.goal_ = null; this.quiet = 0; if (on && !this.ending) this.nexts(n);
     }
+    /** the ✋ goes on to whatever hasn't been tried yet */
+    nexts(n) { let k = THINGS.indexOf(n); if (THINGS.every(q => this.tried[q])) return void (this.station = (k + 1) % THINGS.length); for (let i = 0; i < THINGS.length; i++) { k = (k + 1) % THINGS.length; if (!this.tried[THINGS[k]]) break; } this.station = k; }
     sweeps(s) { const l = this.lampRow; let i = 0; const t0 = this.t; return this.when(() => { const k = (this.t - t0) / s; while (i < l.length && k * l.length >= i + 0.4) this.nods(l[i++]); return i >= l.length; }); }
     // ── a finger
     zone(x, y) {
@@ -123,7 +126,7 @@ export class Every extends Scene {
         }, move = e => {
             if (!P.has(e.pointerId)) return; P.set(e.pointerId, [e.clientX, e.clientY]); const h = this.hold; if (!h || !this.mode) return; const S = Math.min(innerWidth, innerHeight) / 390; if (this.mode === "houses" && P.size > 1) { const [a, b] = [...P.values()]; h.far = 99; this.squeezes((this.span - Math.abs(a[0] - b[0])) / (60 * S)); return; } if (h.by && h.far > 10) { h.by = false; if (this.mode === "trees" || this.mode === "lamps") this.does(this.mode); } if (!h.by) this.strokes(h.x, h.y, e.clientX, e.clientY); h.x = e.clientX; h.y = e.clientY; h.far = Math.max(h.far, hyp(h.x - h.x0, h.y - h.y0)); if (this.mode === "houses" && h.far > 10) this.squeezes(h.far / (PLAY.squeeze * S)); if (this.mode === "bow" && h.far > 8) this.pullsBow(hyp(h.x - h.x0, h.y - h.y0) / (PLAY.pull * S)); this.quiet = 0;
         }, up = e => {
-            if (!P.delete(e.pointerId) || P.size || !this.mode) return; const h = this.hold, m = this.mode, tap = h.far < 10 && this.t - h.t < 0.32; this.mode = null; this.hold = null; if (h.by && (tap || m === "trees" || m === "lamps" || m === "houses")) { this.calm(); void this.acts(m, true); return; } if (m === "houses") { if (tap && !this.pressed) { this.puffed = 0; this.knocks(ROW.x + this.off); } else this.letsgo(); } if (m === "roofs") this.knocks(h.z.x); if (m === "sky") this.calm(); if (m === "bow") { if (tap) { this.pullsBow(1); this.pulling = false; } else this.dropsBow(); } if (m === "lamps" && this.tried.lamps > 1) this.back();
+            if (!P.delete(e.pointerId) || P.size || !this.mode) return; const h = this.hold, m = this.mode, tap = h.far < 10 && this.t - h.t < 0.32; this.mode = null; this.hold = null; if (h.by && m !== "roofs" && m !== "bow" && (tap || m !== "sky")) { this.calm(); void this.acts(m, true); return; } if (m === "houses") { if (tap && !this.pressed) { this.puffed = 0; this.knocks(ROW.x + this.off); } else this.letsgo(); } if (m === "roofs") this.knocks(h.z.x); if (m === "sky") this.calm(); if (m === "bow") { if (tap) { this.pullsBow(1); this.pulling = false; } else this.dropsBow(); } if (m === "lamps" && this.tried.lamps > 1) this.back(); if (h.by && !this.ending) this.nexts(m);
         }, L = [["pointerdown", down], ["pointermove", move], ["pointerup", up], ["pointercancel", up]]; for (const [n, f] of L) window.addEventListener(n, f); this.unhand = () => { for (const [n, f] of L) window.removeEventListener(n, f); };
     }
     /** the second time, they nod back: from the other end, by themselves */
@@ -155,7 +158,7 @@ export class Every extends Scene {
         const x = input.moveX || 0; for (let i = 0; i < this.soon.length; i++) if (this.soon[i][0] <= this.t) { const [q] = this.soon.splice(i--, 1); q[1](); }
         if (this.play) {
             this.played += dt; if (!this.mode && !this.own) this.quiet += dt; if (abs(x) < 0.25 && abs(input.moveY || 0) < 0.25) this.rest = true; else if (this.rest && hyp(x, input.moveY || 0) > 0.55) { this.rest = false; this.quiet = 0; const n = THINGS.length; if (this.station < 0) this.station = 0; else this.station = (this.station + (x > 0 ? 1 : n - 1)) % n; } if (use && !hammering() && !this.own) { if (this.station < 0) this.station = this.wants ? 1 : 0; void this.acts(THINGS[this.station], true); }
-            const h = this.hold; if (this.mode === "sky") this.blows(dt); if (this.mode === "houses" && h && h.far <= 10 && this.t - h.t > 0.32) this.squeezes((this.t - h.t - 0.32) / 0.5);
+            const h = this.hold; if (this.mode === "sky" && !(h && h.by && this.t - h.t < 0.32)) this.blows(dt); if (this.mode === "houses" && h && h.far <= 10 && this.t - h.t > 0.32) this.squeezes((this.t - h.t - 0.32) / 0.5);
             if (!this.ending && this.quiet > (this.alone ? PLAY.next : PLAY.idle)) { const l = ["houses", "trees", "lamps", "sky", "houses", "roofs", "bow"], n = l[(this.alone = (this.alone || 0) + 1) - 1 - l.length * Math.floor((this.alone - 1) / l.length)]; void this.acts(n); }
         } else if (use) this.pressedBook(); if (this.play && !this.ending && !this.mode && !this.own && (this.played > PLAY.most && Object.keys(this.tried).length >= PLAY.enough || this.played > PLAY.most * 1.5 || this.played > PLAY.least && Object.keys(this.tried).length >= PLAY.enough && this.quiet > 1.2)) this.go(() => this.ends()); if (this.carries) this.carries();
         // the numbers, and half a second later the same ones out there
