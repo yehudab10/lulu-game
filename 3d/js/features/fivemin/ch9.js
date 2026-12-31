@@ -15,8 +15,8 @@ async function play(id) { const [scene, o] = OF[id]; C.soon(ROW[ROW.indexOf(scen
 /** OUTDOORS, 3.4: it plays itself, says when it's over, and leaves it black. It's fetched while they play cards; the mail while she drives */
 const way = () => import("../athome/way.js"), ahead = () => void way().then(M => M.need()).catch(e => console.warn("[story] next", e));
 let over = null, M = null; const drive = { need: async () => { M = await way(); await M.PLACES.way.need(); }, make(w) { void C.SCENES.mail.need().catch(e => console.warn("[story] next", e)); over = new Promise(then => M.opens({ then, from: "" })); return M.PLACES.way.make(w); } };
-export const COND = {}, PLACES = { hmway: drive }, ACT = { hmup: play, hmout: () => over };
+export const COND = {}, PLACES = { hmway: drive }, ACT = { hmup: play, hmwayover: () => over };
 /** Out of nothing: it's dark, and the first scene opens itself */
 export const SETS = { hmcity: { need: () => C.SCENES[(OF[S.beat] || OF.hmlunch)[0]].need(), enter() { W.itself = true; (W.off || (W.off = [])).push(C.stop); C.wait(); } } };
 const beat = (id, then) => ({ id, from: { set: "hmcity", mirel: "none", sounds: "none" }, steps: [["do", "hmup", id], ...(then ? [["beat", then]] : [])] });
-export const CH9 = { n: 9, name: "UP", upto: null, beats: [beat("hmlunch"), beat("hmboard"), beat("hmeight"), beat("hmsecond"), beat("hmcards", "hmway"), beat("hmcorner"), { id: "hmway", cut: true, from: { place: "hmway", mirel: "none" }, steps: [["do", "hmout"]] }, beat("hmmail"), beat("hmgold"), beat("hmdinner"), beat("hmnapkin"), beat("hmthursday")] };
+export const CH9 = { n: 9, name: "UP", upto: null, beats: [beat("hmlunch"), beat("hmboard"), beat("hmeight"), beat("hmsecond"), beat("hmcards", "hmway"), beat("hmcorner"), { id: "hmway", cut: true, from: { place: "hmway", mirel: "none" }, steps: [["do", "hmwayover"]] }, beat("hmmail"), beat("hmgold"), beat("hmdinner"), beat("hmnapkin"), beat("hmthursday")] };
