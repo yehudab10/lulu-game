@@ -1,5 +1,5 @@
 // features/athome/bowphone.js — THE TELEPHONE IN 6.3: Connie's receiver at Lulu's ear, wedged against her shoulder; it falls out when she laughs, and from then on it dangles from the wall (6.4: Peg hangs it up). And the peg with a scarf from the third floor, and the hand that takes it: the young mother's, whose it is.
-//     const T = phone63(u)      T.at = "connie" | "lulu" (u.call63.has: how far on its way) | "falls" | "dangles" | "away" (she's got it, and we're looking through her eyes) · T.falls() · T.update(dt) · T.dispose()
+//     const T = phone63(u)      T.at = "connie" | "lulu" (u.call63.has: how far on its way) | "falls" | "dangles" | "held" (in somebody's hand: D.held) | "hung" (on its hook) | "away" (she's got it, and we're looking through her eyes) · T.falls() · T.update(dt) · T.dispose()
 //     const P = peg63(u, B)     P.at: where it stands (world) · P.takes(k): 0 … 1: her hand comes, takes it, and goes · P.dispose()
 import * as THREE from "three";
 import { Bag } from "../fivemin/guests.js";
@@ -18,6 +18,7 @@ export function phone63(u) {
             if (T.at === "connie") { ear(u.who.connie, 1, c, q); const k = soft(D.has); if (k > 0) { ear(u.who.lulu, -1, d, spin, 0.262, 0.02, 0.165); c.lerp(d, k); c.y += 0.05 * Math.sin(k * PI); c.z += 0.10 * Math.sin(k * PI); q.slerp(spin, k); } D.at = (D.at || new V()).copy(c); }
             else if (T.at === "lulu") { ear(u.who.lulu, -1, c, q, 0.262, 0.02, 0.165); }
             else if (T.at === "falls") { f += dt; c.copy(fell); c.x -= 0.30 * f; c.z -= 0.25 * f; c.y += 0.35 * f - 4.9 * f * f; q.copy(spin).multiply(q2.setFromEuler(e.set(4 * f, 2 * f, -5 * f))); }
+            else if (T.at === "held") { c.copy(D.held); q.setFromEuler(e.set(0.1, 0.5, 0.25)); } else if (T.at === "hung") { c.set(D.phone[0] - 0.05, D.phone[1] + 0.02, D.phone[2] + 0.085); q.identity(); }
             else { const s = Math.sin(t * 2.1) * 0.10; c.set(D.phone[0] - 0.05 + s * 0.8, 0.52, D.phone[2] + 0.12); q.setFromEuler(e.set(0.1, t * 0.7, s)); }
             R.position.copy(c); R.quaternion.copy(q); b.set(0, T.at === "dangles" ? 0.10 : -0.10, 0).applyQuaternion(q).add(c); a.set(D.phone[0] - 0.06, D.phone[1] - 0.16, D.phone[2] + 0.02); const falls = T.at === "falls" || T.at === "lulu" && u.now === "laugh63"; if (falls) a.set(b.x - 0.10, b.y - 0.75, b.z + 0.05);          /* (there one only sees that it has a cord) */ const sag = T.at === "dangles" ? 0 : falls ? 0.05 : Math.max(0.06, 1.55 - a.distanceTo(b)) * 0.55; for (let i = 0; i < 56; i++) { const k = i / 55, z = 4 * k * (1 - k); d.lerpVectors(a, b, k); d.y -= sag * z; d.z += 0.16 * z * (sag > 0.1 ? 1 : 0); G.Cord.setMatrixAt(i, m.makeTranslation(d.x, d.y, d.z)); } G.Cord.instanceMatrix.needsUpdate = true;
         }, dispose() { G.removeFromParent(); trash.forEach(x => x.dispose()); } };

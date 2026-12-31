@@ -18,6 +18,7 @@ import { NEED } from "./place.js";
 import * as talk from "../fivemin/talk.js";
 import * as W from "./walkin.js";
 import { hear } from "./voices.js";
+import * as thumbs from "../fivemin/thumbs.js";
 import { again } from "../fivemin/loading.js";
 
 // ── a picture that stands still ──
@@ -30,7 +31,7 @@ registerState("athome", {
     update(dt, P) { if (!N) return; N.update(dt, P); if (N.over && N.room_) { const was = N; N = was.room_; N.set.show(); hear(NR.rooms); was.free(); if (N.keep) N.keep(); if (was.chHands) was.chHands(); } if (N.over && N.then_) { const go = N.then_; N.then_ = null; go(); } },
 });
 /** Nothing is drawn: what was there last stays there */
-registerState("smHold", { hud: true, touch: false, pausable: false, world: false, driving: false, enter() { ctx.view = { hold: true }; }, exit() { ctx.view = null; } });
+registerState("smHold", { hud: true, touch: false, pausable: false, world: false, driving: false, enter() { ctx.view = { hold: true }; thumbs.stick("off"); thumbs.pedals(false); }, update() { thumbs.stick("off"); thumbs.pedals(false); }, exit() { ctx.view = null; } });          // (and nothing under the thumbs: there's nowhere to go in a picture that stands still)
 export const now = () => N || W.now();
 export function show(s, walk) { HUD.hideScreen(); if (walk) W.show(s); else { next = s; setState("athome"); } }
 
@@ -92,6 +93,7 @@ export const SCENES = {
     nine: { need: async () => (await import("./nine.js")).need(), open: async o => (await import("./nine.js")).open(o) }, below: { need: async () => (await import("./below.js")).need(), open: async o => (await import("./below.js")).open(o) }, lastbutton: walks(() => import("./lastbutton.js")), shoes: { need: async () => (await import("./shoes.js")).need(), open: async o => (await import("./shoes.js")).open(o) }, small: room(() => import("./smallstreet.js")),
     /* (5.8 to 5.11, the full room, in one piece and out into the dark. o.pic: "putback" | "past" | "every": from there on) */ full: { ...walks(() => import("./full.js"), null, "foundyours"), dark: true, open: async o => (await import("./full.js")).open({ pic: "all", on: "1", ...o }) },
     // (chapter 6, fivemin/ch12.js: whoever brings a scene writes its line here, under the name ch12.js has for it)
+    seven: walks(() => import("./seven.js"), null, "seven66"),
     sea: walks(() => import("./seascene.js"), null, "sea62"), bow: walks(() => import("./bow.js"), null, "bow63"), doagain: walks(() => import("./doagain.js")), rolls: walks(() => import("./forrolls.js")), line: walks(() => import("./line.js")),
     /* (dark: it ends in the dark; what comes next makes it light again) */ across: { dark: true, ears: "homepen", need: () => import("./pennight.js").then(M => M.need()), open: async o => (await import("./pennight.js")).open(o) },
     // (chapter 7. 7.2: rollroom.js, coldtable.js)

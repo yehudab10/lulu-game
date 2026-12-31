@@ -8,6 +8,7 @@
 // The four (peg, winston, connie, gus) never sit or stand beside one another. Nobody's at the head of anything. Nobody points at the board. The door is open in every picture there is.
 import * as THREE from "three";
 import * as PP from "../fivemin/people.js";
+import { letsGo } from "./hand.js";
 import { Bag, chair, lathe } from "../fivemin/guests.js";
 import { needUpstairs, CAST_, TOP, SLIPPERS, hand, REST, SPOON, UNDER, SIDE, forkG, potG, PLATE, GLASS, baby } from "../fivemin/upstairs.js";
 const V = THREE.Vector3, PI = Math.PI, D = PI / 180, { sin, cos, hypot } = Math;
@@ -204,7 +205,7 @@ export function fullroom({ wide = true, lulu = true, stand = null, people = true
                     v.copy(H["prop" + P.fork].p); v2.set(0, v.y + 0.02 / k, v.z + 0.30 / k); q.setFromRotationMatrix(M.lookAt(v2, v, up)); if (w.fell) { const c = t - w.fell, to = P.plate ? w.dish ||= new V() : v2; if (P.plate) to.copy(H["prop" + P.plate].p).add(size.clone().multiply(v2.set(-0.03, 0.036, 0.045))); else to.set(0.02 / k, (TOP + 0.034) / k, ((P.at ? P.at[1] : 0.2) + 0.17) / k); const e = clamp(c / 0.13); v.lerp(to, e * e); if (c > 0.13) v.y += 0.030 / k * Math.abs(sin((c - 0.13) * 19)) * Math.exp(-(c - 0.13) * 9); q.slerp(q2.setFromAxisAngle(up, -0.9), e); }
                     FO.setMatrixAt(f++, M.compose(v, q, size).premultiply(o.matrix)); } });
             PLA.count = a; FO.count = f; for (const I of [SL, PLA, FO]) I.instanceMatrix.needsUpdate = true; return u; },
-        dispose() { obj.removeFromParent(); for (const n of names) who[n].p.obj.removeFromParent(); if (laid) laid.geometry.dispose(); mine.forEach(o => o.dispose && o.dispose()); } };
+        dispose() { obj.removeFromParent(); for (const n of names) letsGo(who[n].p); if (laid) laid.geometry.dispose(); mine.forEach(o => o.dispose && o.dispose()); } };
     /** the lamp over the table turned down, and the kitchen by itself */
     const DAY_ = ["#fff0d8", "#93705a", "#ffe2bd"].map(c => new THREE.Color(c)), NIGHT_ = ["#6f86e6", "#3a3f66", "#6f84d8"].map(c => new THREE.Color(c));
     const lit = () => { const [a, c, d] = set_.three; a.intensity = glow ? 2.2 : 7 * (0.10 + 0.90 * dim); a.distance = glow ? 2.7 : 8; if (glow) a.position.set(...glow); else a.position.set(L.lamp[0], L.lamp[1] - 0.1, L.lamp[2]); { const n = 1 - dim; [set_.hemi.color, set_.hemi.groundColor, set_.sun.color].forEach((q, i) => q.copy(DAY_[i]).lerp(NIGHT_[i], n)); }          /* (with the lamp down the room's blue, as in the scene before) */ c.intensity = glow ? 0 : 3.5 * (0.25 + 0.75 * dim); d.intensity = 3 * kit * (1 - 0.97 * shut ** 3); const n = obj.getObjectByName("KitchenLight"); n.visible = shut > 0.8 && kit > 0.02; n.material.color.setScalar(0.25 + 0.75 * kit); set_.sun.intensity = 0.9 * (0.18 + 0.82 * dim); set_.hemi.intensity = 1.05 * (0.34 + 0.66 * dim); const m = obj.getObjectByName("Lamp"); if (m) m.material.emissiveIntensity = 0.5 * (0.25 + 0.75 * dim); };
