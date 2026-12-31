@@ -102,6 +102,23 @@ One recording a line of `3d/js/features/fivemin/lines.js`, in `3d/assets/fivemin
 - **Two folders with one name:** a round's folder must not be called like a chapter (`h1`), or `pick` takes the chapter for a folder.
 - Taking finished lines over: `tools/togame.py key,key 2` (onto the season 2 branch in `voicesix`).
 - **Chapter 2** (46 lines, on ci/home-voices2): takes in `takes/home2/` (rounds gh28 to gh31), chosen ones in `takes/chosen/`. NEIGHBOR is season 1's cousin (`u5`), the tow truck driver is `guyb`, so that nobody takes him for the man from six. "Kugel's not on it." came out as "Google's" once the street's sound was on it, though the dry take was fine: `tools/fin.py` reads candidates back the way the game plays them, `tools/vot.py` measures whether a k is a k.
+- **Chapter 3** (33 lines, on ci/home-voices3): takes in `takes/home3/` (gh32 to gh35), castings in `takes/home-cast/cast-chapter3.txt`. The six callers are on the phone: the old voices `aunt` and `mendel` came too near the others there (.41, .42), so two new ones, `grn` (the lasagna grandmother) and `clk` (the clerk from Permits). Now the highest of the 15 pairs is .37 (`tools/pairs.py`, with the telephone's sound).
+- **Platz is `plaa`**: six voices on the same seven lines, 42 takes each (`tools/plz.py` melody, stress, tempo; `tools/who4.py` how near to Peg, Connie, Mrs. Fein).
+
+  | voice | pitch | like herself | Peg / Connie / Fein | melody, three test lines |
+  |---|---|---|---|---|
+  | **plaa** | 172 Hz | .66 | .14 / .14 / .27 | 2.7 half tones |
+  | plab | 192 to 198 | .68 | .31 / .06 / .23 | 3.3 |
+  | plaf | 152 | .60 | .26 / .20 / .25 | 3.8 |
+  | plag | 205 | .72 | .12 / .18 / .31 | 3.8 |
+  | plah | 167 | .62 | .34 / .14 / .20 | 4.7 |
+  | plai | 200 | .62 | .31 / .15 / .25 | 4.2 |
+
+  Why: she says it the most plainly, and she's far from the three she mustn't be taken for. Nearest to her are Bubbe, Ima and Marisol. `plaj` was a seventh, tried on six lines in gh36 but never compared.
+- **Chapter 4** (4.1 to 4.7, 28 lines, on ci/home-voices4; 4.8 has no words): takes in `takes/home4/` (gh36, gh37). NURSE is `nura`: the woman for everything is too near Platz, and they share the scene.
+- **Cut takes are in `voices-N/cut`**: give `pick` those folders as well. If a chosen take is in none of them, it stops (it used to take another one without a word).
+- **A machine that hangs:** cancel the run, what it has spoken is uploaded anyway; `tools/meas.py <folder> <the round's five-github.json>` does the measuring and cutting here. It leaves out the check of names (that model isn't here).
+- **Lines in files of their own** (`towlines.js`, `waylines.js`, `platzlines.js`, `penlines.js`): `togame.py` finds every `*lines.js` by itself and takes only the words; `homelines.py` has to be told (`WAY`, `CH4`).
 - **A pitch ending on a finished file can mislead** ("falls" for a question): look at the curve, `tools/contour.py`.
 
 ## Season 1, gone over once more (2026-12-31)
