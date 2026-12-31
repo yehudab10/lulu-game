@@ -22,7 +22,7 @@ const PARTS = ["call", "swing", "hands", "home", "avenue", "page", "peg"];
 export class Told extends Scene {
     constructor(o) { super(o); this.wide = isWide(); this.low = !gfx.T.shadows; this.E = toldears(); this.now_ = null; this.dark = makeSet({ light: "night", shadows: false, sky: "#0d1120" }); this.use(this.dark); this.S = { up: [0, 1, 3, 0, 1, 0, 50] }; this.go(() => this.plays()); }
     /** the last part goes, the next one's built, and its first picture's there at once */
-    async part(name, make) { this.drops(); this.at = name; await null; if (this.gone) return null; const o = { wide: this.wide = isWide(), low: this.low }, P = await make(o); if (this.gone) { P.dispose(); return null; } return this.now_ = P; }
+    async part(name, make) { this.drops(); this.at = name; await null; if (this.gone) return null; const o = { wide: this.wide = isWide(), low: this.low }, t0 = performance.now(), P = await make(o); (this.took ||= {})[name] = Math.round(performance.now() - t0); if (this.gone) { P.dispose(); return null; } return this.now_ = P; }
     drops() { const P = this.now_; this.now_ = null; if (P) { this.use(this.dark); this.snap = true; for (const p of this.folk.splice(0)) { const f = p.f; f.hand = f.hand2 = null; f.obj.removeFromParent(); f.obj.traverse(q => { if (q.isSkinnedMesh && q.skeleton) q.skeleton.dispose(); if (q.geometry && !q.geometry.userData.kept) q.geometry.dispose(); }); if (f.own) f.own.dispose(); } this.L = null; P.dispose(); } this.asks = null; }
     async plays() {
         const from = Math.max(0, PARTS.indexOf(this.o.from)), is = n => PARTS.indexOf(n) >= from; let P, along = false;
