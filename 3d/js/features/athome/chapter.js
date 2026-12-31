@@ -69,8 +69,6 @@ export async function hers(o = {}) {
 const walks = (file, need, ears = "") => ({ walk: true, ears, need: async () => { const M = await file(); await (need ? need(M) : M.need()); }, open: async o => (await file()).open(o) });
 const indoors = who => async () => { const I = await import("./indoors.js"); await I.need(...who); };
 const room = file => ({ need: async () => Promise.all([(await file()).need(), still()]), open: async o => (await file()).open(o) });          // (her own room, in chapter 3: stays.js)
-/** (5.7 says so itself soon: until then it's over once its last picture has stood for a while) */
-const over = (s, o) => { const was = s.update; s.update = function (dt, P) { was.call(this, dt, P); if (this.free_look && !this.said_) { this.said_ = true; o.then(this); } }; return s; };
 export const SCENES = {
     lamp: { need: () => Promise.all([import("./lamp.js"), ensureModels(NEED), F.luluReady(), PP.ready("gent")]), open: async o => (await import("./lamp.js")).open(o) },
     paper: { ears: "homepaper", need: () => Promise.all([import("./paper.js"), import("./paperset.js").then(M => ensureModels(M.NEED)), F.luluReady()]), open: async o => (await import("./paper.js")).open(o) },
@@ -88,7 +86,7 @@ export const SCENES = {
     // (chapter 4)
     screws: walks(() => import("./screws.js")), terrace: walks(() => import("./terrace.js")), nomops: walks(() => import("./nomops.js")),
     // (chapter 5)
-    nine: { need: async () => (await import("./nine.js")).need(), open: async o => (await import("./nine.js")).open(o) }, small: { ...room(() => import("./smallstreet.js")), open: async o => over(await (await import("./smallstreet.js")).open(o), o) },
+    nine: { need: async () => (await import("./nine.js")).need(), open: async o => (await import("./nine.js")).open(o) }, small: room(() => import("./smallstreet.js")),
     /* (5.8 to 5.11, the full room, in one piece and out into the dark. o.pic: "putback" | "past" | "every": from there on) */ full: { ...walks(() => import("./full.js"), null, "foundyours"), dark: true, open: async o => (await import("./full.js")).open({ pic: "all", on: "1", ...o }) },
     /* chapter 6 */ rolls: walks(() => import("./forrolls.js")), line: walks(() => import("./line.js")),
     /* (dark: it ends in the dark; what comes next makes it light again) */ across: { dark: true, ears: "homepen", need: () => import("./pennight.js").then(M => M.need()), open: async o => (await import("./pennight.js")).open(o) },
