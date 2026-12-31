@@ -22,7 +22,7 @@ import { nearCarsMesh, setShapeAt, nearCarObject, dropCarObject, SHAPES } from "
 import { street, streetPoint, toLocal, wx, wz, wH, lH } from "../town/plan.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), tau = (dt, r) => 1 - Math.exp(-dt * r), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 /** The town's own metres. The street she comes along, the lane between the rows, the kerb she parks at; g: the middle of the spot, gap: how long it is; the bench, and the small red thing. Speeds in m/s. */
-export const PK = { start: -34, lane: -233.5, kerb: -236.8, row: -235.9, house: -231.15, g: 102, gap: 10, car: 101.7, bench: [-240.4, 102.6], red: [-238.1, 104.9], ground: 0.05, loop: 100, right: -88, honk: -146, top: 9.5, calm: 8.5, slow: 5.2, idle: 9, reach: 13, sees: 46 };
+export const PK = { start: -34, lane: -233.5, kerb: -236.8, row: -235.9, house: -231.15, g: 102, gap: 10, car: 101.7, bench: [-240.4, 102.6], red: [-238.1, 104.9], ground: 0.05, loop: 100, right: -88, honk: -146, top: 9.5, calm: 8.5, slow: 5.2, idle: 9, reach: 13, sees: 46, tired: 4 };
 const CROSS = [-55, 45, 145, 245], CAP = 64, HERO = 6, PAINT = ["#dfe3e6", "#2b2f36", "#8d949c", "#3e5f86", "#c9ccc8", "#54705a", "#b7a27a", "#6d7f92", "#efe9dc", "#4a4650", "#7c8f8a", "#1f2a3a"], KINDS = ["sedan", "suv", "sedan", "minivan", "wagon", "sedan", "suv", "minivan", "wagon", "sedan"];
 let T = null;
 const D = () => ctx.town.debug, hash = i => { const q = Math.sin(i * 91.7 + 4.1) * 43758.5453; return q - Math.floor(q); };
@@ -177,6 +177,7 @@ function controls(ctl, dt) {
     }
     const hands = ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1; if (hands) { T.idle = 0; if (T.self) { T.self = false; T.home.off(); } } else if ((T.idle += dt) > PK.idle) T.self = true;
     const bend = p.x < -219 && p.z > -64, row = onRow(p), g = gz(), here = row && p.z > g - 24 && p.z < g + PK.reach, top = here ? PK.slow : bend && !row ? 6 : row ? PK.calm : PK.top;
+    if (T.passes >= PK.tired && T.near && p.z > g - 2) return void begin();          // (past it again and again: at some point nobody's looking for another one any more)
     if (T.self) { if (!bend && (Math.abs(p.z + 55) > 5 || Math.cos(p.h + Math.PI / 2) < 0.2)) return T.home.drive(ctl, dt, 7); follow(ctl, p, Math.min(top, 7.6)); if (T.near && p.z > g - 2) begin(); return; }      // (nobody's hands: it drives there, and it parks)
     // round the corner and between the two rows the street does most of it: she gives the gas, and leans a little
     if (bend || row) { T.lean = lerp(T.lean || 0, ctl.steer, tau(dt, 4)); follow(ctl, p, null, -T.lean * 0.32 * (row ? 1 : 0)); if (ctl.brake > 0 && c.vF < 0.4) { ctl.brake = 1; ctl.hold = true; } }
@@ -198,9 +199,9 @@ function shots(tall) {
     return { in: [[tall ? -233.4 : -231.6, tall ? 3.1 : 4.4, z - 10.2 * s], [tall ? lerp(-234.7, -237.4, u) : -235.4, tall ? 0.7 : 0.4, z + 1.6 * s], tall ? 62 : 44], face: [[-234.35, 1.72, z + 4.35 * s], [-235.85, 1.2, z + 0.1 * s], tall ? 44 : 32], mid: [[-236.6, 1.35, z + 4.5 * s]], mid2: [[-239.2, 0.92, z + 5.4 * s]], low: [tall ? [-239.2, 0.52, z + 8.6] : [-239.15, 0.58, z + 6.3], tall ? [-238.24, 0.8, z + 0.5] : [-237.9, 0.95, z + 0.4], tall ? 79 : 50] };
 }
 function look(dt, cam) {
-    if (T.guest) return void (ctx.paused || T.guest.look(dt, cam));
+    if (T.guest) return void T.guest.look(ctx.paused ? 0 : dt, cam);      /* (paused, the scene's own picture stands behind the menu, and not the parked car from behind) */
     const k = T.park, tall = cam.aspect < 1; { const p = at(_f), on = !k && onRow(p) && p.z > gz() - PK.sees - 6 && p.z < gz() + 8 ? 1 : 0; if (!k && !ctx.paused) T.lift = lerp(T.lift || 0, on, tau(dt, on ? 1.1 : 1.8)); const u = T.lift || 0; if (u > 0.002) { cam.position.y += u * (tall ? 2.3 : 1.7); cam.quaternion.multiply(_q.setFromAxisAngle(_e.set(1, 0, 0), -u * (tall ? 0.13 : 0.12))); cam.updateMatrixWorld(); } }      // (as they come near, the picture rises over the roofs: there's the gap)
-    if (!k || ctx.paused) return; const S = shots(tall), a = ease(cl(k.t / 1.1)); let fov = cam.fov;
+    if (!k) return; const S = shots(tall), a = ease(cl(k.t / 1.1)); let fov = cam.fov;
     const tc = document.getElementById("touch"); if (tc) tc.style.opacity = String(1 - cl(k.t * 2));
     _e.copy(cam.position).lerp(V(...S.in[0], _k), a); cam.getWorldDirection(_w).multiplyScalar(9).add(cam.position); _w.lerp(V(...S.in[1], _k), a); fov = lerp(fov, S.in[2], a);
     if (T.still != null) { const b = ease(cl((T.still - 0.5) / 1.5)); _e.lerp(V(...S.face[0], _k), b); _w.lerp(V(...S.face[1], _k), b); fov = lerp(fov, S.face[2], b); }

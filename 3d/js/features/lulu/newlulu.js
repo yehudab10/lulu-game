@@ -63,7 +63,7 @@ function bodyW(y, x, z) {
     const up = 1 - S(0.745, 0.8625, y), low = 1 - S(0.372, 0.505, y), f = S(-0.8, 0.8, z / Math.max(1e-6, Math.hypot(x, z))); return [[HIPS, 1 - up], [15, up * (1 - low) * f], [17, up * (1 - low) * (1 - f)], [16, up * low * f], [18, up * low * (1 - f)]].sort((a, b) => b[1] - a[1]).slice(0, 4);
 }
 function uniform(look, parts, o) {
-    const coat = look.parts.some(([s]) => s === "camel" || s === "wool" || s === "trench" || s === "puffer"), id = "job:" + o.acc + (coat ? ":coat" : ""), out = coat ? 0.022 : 0;
+    const coat = look.parts.some(([s]) => s === "camel" || s === "wool" || s === "mustard" || s === "trench" || s === "puffer"), id = "job:" + o.acc + (coat ? ":coat" : ""), out = coat ? 0.022 : 0;
     if (!has(id)) {
         const R = parts(), V = [], I = []; let cap = false; const v = new THREE.Vector3();
         for (const [k, l] of Object.entries(R)) for (const g of l) {

@@ -1116,6 +1116,13 @@ body.title-mode #screenCard.home-card { background: transparent; box-shadow: non
 #screenCard.home-card .tile.grp .t-tx, #screenCard.home-card .home-tiles .tile .t-tx { align-items: center; }
 #screenCard.home-card .tile.grp .t-l, #screenCard.home-card .home-tiles .tile .t-l { font-size: 15px; }
 #screenCard.home-card .tile.grp .t-s { display: none; }
+/* (keys or a controller: which one is it on? The title's own shadows had taken the ring away) */
+#screenCard.home-card .tile.grp.focus, #screenCard.home-card .home-tiles .tile.focus { box-shadow: var(--ring), 0 14px 28px rgba(20, 8, 30, .38); }
+/* (one tile alone under ▶ PLAY, Story Mode: a picture beside its name, not a small word on a wide white plank) */
+#screenCard.home-card .home-tiles[data-n="1"] .tile { flex-direction: row; gap: 10px; }
+#screenCard.home-card .home-tiles[data-n="1"] .tile .t-tx { flex: 0 1 auto; }
+#screenCard.home-card .home-tiles[data-n="1"] .tile .t-ic { font-size: 28px; }
+#screenCard.home-card .home-tiles[data-n="1"] .tile .t-l { font-size: 19px; }
 #screenCard.home-card .home-notes { align-items: flex-start; animation: tFade .4s .5s both ease-out; }
 #screenCard.home-card .home-notes > p { background: rgba(255, 250, 244, .94); border-radius: 14px; padding: 4px 12px; opacity: 1 !important; }          /* (its words stand on the street: "Open warrants" was dark red on a dark road) */
 #screenCard.home-card .home-notes > * { filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .25)); }
@@ -1141,6 +1148,7 @@ body.title-mode #screenCard.home-card { background: transparent; box-shadow: non
     #screenCard.home-card .tile.grp, #screenCard.home-card .home-tiles .tile { min-height: var(--tap); flex-direction: row; gap: 6px; padding: 6px 8px; }
     #screenCard.home-card .tile.grp .t-ic, #screenCard.home-card .home-tiles .tile .t-ic { font-size: 20px; }
     #screenCard.home-card .tile.grp .t-l, #screenCard.home-card .home-tiles .tile .t-l { font-size: 14px; }
+    #screenCard.home-card .home-tiles[data-n="1"] .tile .t-ic { font-size: 22px; } #screenCard.home-card .home-tiles[data-n="1"] .tile .t-l { font-size: 16px; }
     #screenCard.home-card .home-bar > *:not(.hb-sp) { font-size: 12px; padding: 3px 10px; }
     #screenCard.home-card .home-bar .coins { font-size: 14px; }
 }
@@ -1167,6 +1175,7 @@ body.title-mode #screenCard.home-card { background: transparent; box-shadow: non
 body.tv #screenCard.home-card .home-bar > *:not(.hb-sp) { font-size: 22px; padding: 6px 18px; }
 body.tv #screenCard.home-card .tile.grp .t-l, body.tv #screenCard.home-card .home-tiles .tile .t-l { font-size: 22px; }
 body.tv #screenCard.home-card .tile.grp, body.tv #screenCard.home-card .home-tiles .tile { min-height: 84px; }
+body.tv #screenCard.home-card .home-tiles[data-n="1"] .tile { gap: 14px; } body.tv #screenCard.home-card .home-tiles[data-n="1"] .tile .t-l { font-size: 28px; }
 body.tv #screenCard.home-card .tile.grp .t-ic, body.tv #screenCard.home-card .home-tiles .tile .t-ic { font-size: 34px; }
 /* (TV mode on a phone — it is one tap in the settings: the tiles' pictures lay on their words, the tabs read "Gar…") */
 @media (max-height: 540px), (max-width: 600px) {

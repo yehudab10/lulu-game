@@ -10,6 +10,7 @@ import { needUpstairs, upstairs } from "../fivemin/upstairs.js";
 import { preload as clothes } from "../fivemin/lulu.js";
 import { NEEDS, load, free, mouth } from "../fivemin/sound.js";
 import * as talk from "../fivemin/talk.js";
+import { distance, faces, stay } from "../fivemin/guard.js";
 import { Ride } from "./ride.js";
 import { beehive } from "./beehive.js";
 import { tone } from "./sound.js";
@@ -19,7 +20,9 @@ import { Scene, V3, PI, cl, lerp, soft, tau, wrap, show, now } from "./walkin.js
 import "./towlines.js";
 NEEDS.homebutton = ["lobby-air", "motor", "ding", "shutter-pull", "bulb-click", "creak", "lamp-joint", "cushion", "sleeve", "slippers", "room-full", "chair-out", "chair-sits", "pat", "dish-give", "shoulder", "tow-clack", "wool-brush", "towel", "glass", "spoon", "dish-tug", "soup-given", "foil", "crumb", "strap", "step-lulu"];
 /** Seconds: before she (or somebody else) does it without the player: the kugel, the knife; before Peg puts something on her plate meanwhile */
-export const T = { kugel: 8, knife: 12, more: 5, falls: 2.5 };
+export const T = { kugel: 8, knife: 12, more: 5, long: 20, still: 0.008, falls: 2.5 };          // (long: so many seconds under a finger that never keeps still, then it cuts where it is; still: metres on the pan, less than that is a finger that rests)
+/** Whom a picture's about, if it isn't Lulu */
+const ABOUT = { mother: ["mother"], connie: ["connie"], winston: ["winston"], peg: ["peg"], gus: ["gus"], doyle: ["doyle", "connie"], calendar: ["doyle"], four: [] };
 const WHOSE = { neighbor: "mother" }, Q = () => new URLSearchParams(location.search);
 export const need = () => Promise.all([needUpstairs("lulu"), clothes(), void load("homebutton").catch(() => 0)]);
 export async function open(o = {}) { await need(); hear("2.6"); return new NewButton(o); }
@@ -28,24 +31,35 @@ class NewButton extends Scene {
     constructor(o) {
         super(o); this.from = o.from ?? (o.then ? "" : Q().get("from") || ""); const s = this.room = makeSet({ light: "indoor", shadows: gfx.T.shadows, sky: "#1c1512" }), own = this.own = x => { s.own(x); return x; }; s.keyLevel = 0; Object.assign(s.sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 0.5, far: 9 }); s.sun.shadow.camera.updateProjectionMatrix();
         this.M = mouth(); this.hum = 0; this.full = 0; this.lines = []; this.did = []; this.min = 99; this._v = new V3();
+        this.lower = { peg: [1.3, 1], gus: [1.2, 1.4], connie: [0, 2.1] };
         const R = this.ride = new Ride(this, own, { small: o.small || 1 }); s.add(R.obj);
         this.L = { x: 0.02, z: 4.10, h: PI, v: 0, way: null }; this.moves_(); this.use(s, null); this.go(() => this.plays());
     }
     // ── the room, for a picture that stands up or lies down. Turned round in the middle of it, they all are where they were ──
     moves_() {
-        const was = this.u, w = isWide(), u = this.u = upstairs({ wide: w, low: gfx.tier === "low", lulu: true }), l = u.who.lulu, me = this; this.home0 = [...u.L.lulu]; if (!w) u.L.lulu = [-0.44, 2.30, PI - 0.80]; Object.assign(l.home, { x: u.L.lulu[0], z: u.L.lulu[1], ry: u.L.lulu[2] });          // (upright she'd stand in the door: there'd be no looking back at her)
+        const was = this.u, old = was && [...was.L.lulu], w = isWide(), u = this.u = upstairs({ wide: w, low: gfx.tier === "low", lulu: true }), l = u.who.lulu, me = this; this.home0 = [...u.L.lulu]; if (!w) u.L.lulu = [-0.44, 2.30, PI - 0.80]; Object.assign(l.home, { x: u.L.lulu[0], z: u.L.lulu[1], ry: u.L.lulu[2] });          // (upright she'd stand in the door: there'd be no looking back at her)
+        // (her place at the table isn't the same one for the two formats: where she stood at it, or was going to, she does now)
+        if (old) { const L = this.L, N = u.L.lulu, there = (x, z) => Math.hypot(x - old[0], z - old[1]) < 0.06; if (L.way) { const e = L.way[L.way.length - 1]; if (there(e[0], e[1])) { e[0] = N[0]; e[1] = N[1]; L.to = N[2]; } } else if (there(L.x, L.z)) { L.x = N[0]; L.z = N[1]; L.h = N[2]; L.to = null; } }
         this.room.add(u.obj); u.lights(this.room); [this.lampA, this.lampB] = u.obj.children.filter(q => q.isPointLight); this.lampAt = this.lampB.position.clone(); const kids = u.obj.children.filter(q => !q.isLight && q !== l.p.obj && q !== u.K.obj && q !== u.napkin); this.hides = on => { if (on === !!this.hid) return; if (on) { this.hid = kids.filter(q => q.visible); for (const q of this.hid) q.visible = false; } else { for (const q of this.hid) q.visible = true; this.hid = null; } };
         const go = u.moves, H = l.home, bend = l.p.bend; u.moves = dt => { const L = me.L; if (L && !u.is("puts")) { H.x = L.x; H.z = L.z; H.ry = L.h; } go(dt); if (L && !u.is("puts")) l.says = { walk: L.v }; const k = talk.speaking(), n = k && (WHOSE[k] || k); if (n && u.who[n]) u.who[n].says = { ...u.who[n].says, talk: true }; };
         l.p.bend = S => { bend(S); if (me.shakes > 0) { const k = me.shakes; S.head[1] += 0.52 * Math.sin((1 - k) * 15) * Math.min(1, k * 2.2); } if (me.nose) S.head[2] += me.nose; };
-        this.ride.arm(l.p); l.p.pose("up", 0); u.on = (a, b) => this.sounds(a, b); for (const [k, c] of Object.entries(u.cams)) this.SHOTS[k] = { up: [...c.at, ...c.to, c.fov] }; this.shots(); for (let i = 0; i < 8; i++) u.update(1 / 30);
+        this.ride.arm(l.p); l.p.pose("up", 0); u.on = (a, b) => this.sounds(a, b); for (const [k, c] of Object.entries(u.cams)) this.SHOTS[k] = { up: [...c.at, ...c.to, c.fov] }; this.shots(); if (was && !this.F && this.SHOTS[this.shot]) this.S = this.SHOTS[this.shot]; this.all(); for (let i = 0; i < 8; i++) u.update(1 / 30);
         if (was) { const done = this.did; if (this.hive) { this.hive.free(); this.hive = null; } for (const [n, x] of done) { if (n === "cut") { u.cutting = true; u.knife(...x); u.skip("cut"); u.update(0); u.cutting = false; } else { if (n === "round") u.mine = this.mine(); u.skip(n); u.update(0); } } u.cutting = this.cuts != null; u.obj.updateMatrixWorld(true); this.drops(was); this.snap = true; }
         u.obj.traverse(q => { if (q.isMesh && !q.isInstancedMesh && !gfx.T.shadows) q.castShadow = false; });
     }
     drops(u) { u.L.lulu = this.home0; for (const n in u.who) { const p = u.who[n].p; if (p.own && p.own.dispose) p.own.dispose(); else if (p.free) p.free(); } u.dispose(); }
     start(n, ...x) { this.did.push([n, ...x]); this.u.start(n); } done(n) { return this.when(() => this.u.is(n) === 2); }
     // ── the pictures ──
+    /** Nobody's in dots before the lens (guard.js): whoever a picture is about, and whoever's far enough off, is there, wholly; who'd be right before it isn't. Decided once for each picture, when it begins. */
+    all() { for (const o of this.out || []) o.visible = true; this.out = []; this.sorted = false; }
+    sorts() {
+        if (this.sorted || this.hid || this.hive) return; this.sorted = true; const c = this.set.camera, of = ABOUT[this.shot] || ["lulu"], on = []; c.updateMatrixWorld();
+        for (const [n, w] of Object.entries(this.u.who)) { w.obj.updateWorldMatrix(true, true); if (of.includes(n) || distance(w.p, c.position) > 0.68) on.push(w.p); else if (w.obj.visible) { w.obj.visible = false; this.out.push(w.obj); } }
+        faces(c, ...on); stay(c);
+    }
+    cut(...a) { super.cut(...a); this.all(); }
     shots() {
-        const u = this.u, w = u.wide, S = this.SHOTS, set = (n, a, b, o) => { S[n] = { up: a, wide: b, ...o }; }; { const [a, b, f] = [u.cam.at, u.cam.to, u.cam.fov], k = 0.07; S.room = { up: [...a, ...b, f] }; /* (slowly nearer, while the chair is on its way) */ S.chair = { up: S.room.up, to: { up: [...a.map((q, i) => q + (b[i] - q) * k), b[0] + 0.16, b[1], b[2], f] }, sec: 12 }; } const [lx, lz] = u.L.lulu;
+        const u = this.u, w = u.wide, S = this.SHOTS, set = (n, a, b, o) => { S[n] = { up: a || b /* (turned round, and the room isn't yet) */, wide: b, ...o }; }; { const [a, b, f] = [u.cam.at, u.cam.to, u.cam.fov], k = 0.07; S.room = { up: [...a, ...b, f] }; /* (slowly nearer, while the chair is on its way) */ S.chair = { up: S.room.up, to: { up: [...a.map((q, i) => q + (b[i] - q) * k), b[0] + 0.16, b[1], b[2], f] }, sec: 12 }; } const [lx, lz] = u.L.lulu;
         // (at her, from the table: it was her party)
         set("she", [lx + 0.40, 1.56, lz - 1.62, lx - 0.02, 1.30, lz, 50], [lx - 0.75, 1.66, lz - 1.62, lx - 0.06, 1.46, lz, 42]);
         const at = n => { const o = u.who[n].obj.position; return [o.x, o.z]; }, [wx, wz] = at("winston"), [cx, cz] = at("connie"), [mx, mz] = at("mother");
@@ -65,6 +79,7 @@ class NewButton extends Scene {
         if (this.shakes > 0) this.shakes = Math.max(0, this.shakes - dt * 1.5); if (this.falling) this.fall(dt); if (this.cuts != null) this.knife(dt); u.update(dt); 
         this.steps = (this.steps || 0) + L.v * dt; if (this.steps > 0.66) { this.steps = 0; this.M.play("step-lulu", { vol: 0.5 }); } const hum = this.ride.hum; this.full += ((this.loud || 0) - this.full) * tau(dt, 1.6); this.M.to("motor", 0.30 * hum, { rate: 0.72 + 0.28 * hum, hz: 700, tc: 0.2 }); this.M.to("lobby-air", this.ride.shown ? 0.8 : 0, { hz: 900, tc: 0.6 }); this.M.to("room-full", this.full, { tc: 0.3, hz: this.dull || 4200 }); this.M.tick(); void use; void P;
     }
+    lens(dt) { super.lens(dt); this.sorts(); }
     late() { const c = this.set.camera, u = this.u, v = this._v; c.updateMatrixWorld(); for (const n in u.who) { const d = u.who[n].p.B.head.getWorldPosition(v).distanceTo(c.position) - 0.24; if (d >= this.min || this.hid && n !== "lulu") continue; v.project(c); if (v.z < 1 && Math.abs(v.x) < 1.08 && Math.abs(v.y) < 1.08) { this.min = d; this.minAt = [this.shot, n]; } } }
     // ── her hair ──
     /** Over it goes, all in one piece, slowly at first: like a tree. t: seconds since it began */
@@ -77,7 +92,7 @@ class NewButton extends Scene {
         const N = this.at3, x = input.moveX || 0, y = -(input.moveY || 0), l = Math.hypot(x, y); if (l > 0.2 && !this.drag) { const c = this.set.camera, e = c.matrixWorld.elements, K = this.u.K.obj, wx = e[0] * x - e[8] * y, wz = e[2] * x - e[10] * y, a = K.rotation.y, C = Math.cos(a), S = Math.sin(a), v = 0.20 * dt; this.aims(N[0] + (wx * C - wz * S) * v, N[1] + (wx * S + wz * C) * v); this.idle = 0; this.touched = true; } this.u.knife(...N);
     }
     fingers() {
-        const el = document.getElementById("scene"); let id = null; const down = e => { if (id != null || this.cuts == null || !(e.target === el || e.target.closest && e.target.closest(".prompt"))) return; const [x, z] = this.onPan(e.clientX, e.clientY); if (Math.hypot(x, z) > 0.30) return; id = e.pointerId; this.drag = true; this.touched = true; this.idle = 0; const r = Math.hypot(x, z), k = r > 0.118 ? 0.118 / r : 1; this.at3[0] = x * k; this.at3[1] = z * k; }, move = e => { if (e.pointerId !== id) return; this.idle = 0; this.aims(...this.onPan(e.clientX, e.clientY), true); }, up = e => { if (e.pointerId !== id) return; id = null; this.drag = false; if (e.type === "pointerup" && this.asks) this.asks.hit = true; };
+        const el = document.getElementById("scene"); let id = null, rest = [0, 0]; const down = e => { if (id != null || this.cuts == null || !(e.target === el || e.target.closest && e.target.closest(".prompt"))) return; const [x, z] = this.onPan(e.clientX, e.clientY); if (Math.hypot(x, z) > 0.30) return; id = e.pointerId; this.drag = true; this.touched = true; this.idle = 0; const r = Math.hypot(x, z), k = r > 0.118 ? 0.118 / r : 1; this.at3[0] = x * k; this.at3[1] = z * k; rest = [...this.at3]; }, move = e => { if (e.pointerId !== id) return; this.aims(...this.onPan(e.clientX, e.clientY), true); const N = this.at3; if (Math.hypot(N[0] - rest[0], N[1] - rest[1]) > T.still) { rest = [...N]; this.idle = 0; } }, up = e => { if (e.pointerId !== id) return; id = null; this.drag = false; if (e.type === "pointerup" && this.asks) this.asks.hit = true; };
         const taps = e => this.ride.tap(e);
         const E = [["pointerdown", down], ["pointermove", move], ["pointerup", up], ["pointercancel", up], ["pointerdown", taps]]; for (const [n, f] of E) window.addEventListener(n, f); return () => { for (const [n, f] of E) window.removeEventListener(n, f); };
     }
@@ -108,9 +123,9 @@ class NewButton extends Scene {
         this.cut("connie"); await this.say("onthevan"); this.cut("winston"); await this.say("fineform");
     }
     async cutting() {
-        const l = this.who("lulu"); this.cut("hands"); this.start("foil"); await this.done("foil"); this.at3 = [0.012, 0.018, 0.35]; this.cuts = 0; this.u.cutting = true; await this.wait(0.35); void this.say("yourturn2"); this.thumb = "soft"; l.feel({ smile: 0.34, browL: 0.55, browR: 0.55, head: [0, 0, 0.03] }); let more = false; const at = () => { const K = this.u.K.obj; return this._v.set(K.position.x, K.position.y + 0.02, K.position.z - 0.19); };
+        const l = this.who("lulu"); this.cut("hands"); this.start("foil"); await this.done("foil"); this.at3 = [0.012, 0.018, 0.35]; this.cuts = 0; this.u.cutting = true; await this.wait(0.35); void this.say("yourturn2"); this.thumb = "off"; /* (the finger is on the pan: a stick under it would take the cut away) */ l.feel({ smile: 0.34, browL: 0.55, browR: 0.55, head: [0, 0, 0.03] }); let more = false; const at = () => { const K = this.u.K.obj; return this._v.set(K.position.x, K.position.y + 0.02, K.position.z - 0.19); };
         while (this.cuts < 4) {
-            this.idle = 0; const t = this.t; let ok = false; for (;;) { ok = await this.hand(at, 0.5); if (ok || !this.drag && this.idle > (this.waits ?? T.knife)) break; if (this.idle > T.more && !more) { more = true; this.start("ladle"); } } if (!ok) break; void t; this.did.push(["cut", [...this.at3]]); this.u.knife(...this.at3); this.u.start("cut"); this.cuts++; await this.when(() => this.u.is("cut") === 2, 2);
+            this.idle = 0; const t = this.t; let ok = false; for (;;) { ok = await this.hand(at, 0.5) || this.t - t > T.long; if (ok || this.idle > (this.waits ?? T.knife)) break; /* (a finger that only lies there is nobody: Lulu does without) */ if (this.idle > T.more && !more) { more = true; this.start("ladle"); } } if (!ok) break; this.did.push(["cut", [...this.at3]]); this.u.knife(...this.at3); this.u.start("cut"); this.cuts++; await this.when(() => this.u.is("cut") === 2, 2);
             const [, , a] = this.at3; if (this.cuts < 4) this.at3 = [[-0.035, 0.022], [0.030, -0.036], [-0.018, -0.030]][this.cuts - 1].concat(a + 1.05); this.u.knife(...this.at3);
         }
         this.cuts = null; l.feel({ wide: 0.4, browL: 0.6, browR: 0.6, smile: 0.3 }); this.thumb = "off"; this.u.cutting = false; await this.wait(0.5); this.u.mine = this.mine(); this.start("round"); await this.wait(4.6); this.cut("four"); await this.wait(4.4); this.cut(this.u.biggest ? "gus" : "her"); await this.done("round");

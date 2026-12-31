@@ -4,6 +4,8 @@
 //   node scripts/suiteplan.js             # prints the plan: minutes + files per machine
 //   ONLY=law,town  GROUPS="a,b;c"  CLOCK=slow   node scripts/suiteplan.js      # the workflow's inputs
 //
+// A file with `byname: true` is only played when it's asked for by name (ONLY / GROUPS): a play too many for every night.
+//
 // Packed by each file's MEASURED seconds (scripts/tests3d-durations.json, freshened from the last nights by
 // `scripts/durations.js --nightly`), the longest first onto the least-loaded machine. It says so when a machine is planned past
 // TARGET minutes: a job is killed at 150 and its last files never run (2026-12-22: four machines, ~45 files), so the slowest file
@@ -17,11 +19,13 @@ const split = (s, sep) => (s || "").split(sep).map(x => x.trim()).filter(Boolean
 function clockOf(f) {
   try { return require(path.join(ROOT, "scripts", "tests3d", f + ".js")).fast === false ? "slow" : "fast"; } catch (e) { return "fast"; }
 }
+/** Only when it's asked for? */
+function byname(f) { try { return require(path.join(ROOT, "scripts", "tests3d", f + ".js")).byname === true; } catch (e) { return false; } }
 function plan({ only = "", groups = "", clock = "" } = {}) {
   const given = split(groups, ";");
   if (given.length) return given.map(g => ({ f: split(g, ","), t: 0 }));
   const all = fs.readdirSync(path.join(ROOT, "scripts", "tests3d")).filter(f => f.endsWith(".js")).map(f => f.slice(0, -3)).sort();
-  const files = split(only, ",").length ? split(only, ",") : all;
+  const files = split(only, ",").length ? split(only, ",") : all.filter(f => !byname(f));
   let dur = {};
   try { dur = JSON.parse(fs.readFileSync(path.join(ROOT, "scripts", "tests3d-durations.json"), "utf8")).files || {}; } catch (e) { /* none yet */ }
   const sec = {};

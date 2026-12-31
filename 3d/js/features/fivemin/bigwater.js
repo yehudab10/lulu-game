@@ -28,7 +28,7 @@ import { soft } from "./storm.js";
 
 /** Metres a second: the ring; when the light lies down in it; when it waits to be led · on the line by itself, at first and from above; with the gas, with the brake · how fast the wheel turns her (rad a second), how far from the middle she may draw (m) */
 export const SPEED = { ring: 6.2, slow: 1.15, line: 9.5, far: 13.5, gas: 1.35, brake: 0.6, turn: 0.85, off: 26 };
-/** Where the ring's gap is when she comes (rad: 0 is right, a quarter turn is up) · where the light stops · where she goes out of it. Seconds: how long the light only lies there · till the man blinks at her, till she goes in by herself · till he honks for her · the answer, once round · till she's nudged out */
+/** Where the ring's gap is when she comes (rad: 0 is right, a quarter turn is up) · where the light stops · where she goes out of it. Seconds: how long the light only lies there · till the man blinks at her, till she goes in by herself · till he honks for her · the answer, once round · till she's nudged out (horn and out: twice as long for somebody whose hand is on something that does nothing here) */
 export const AT = { gap: -2.72, light: -0.84, out: 0 }, WAIT = { lies: 2.6, blink: 3.2, go: 6, horn: 5.5, round: 6.4, out: 7 };
 /** Getz: when he holds the tray out (s in the ring), how long · too fast: how long she may (s), from which one on they wait, till one may call them, till they come anyway · the end: how long after the last one is out the picture begins to turn (upright), how long that takes, how long it stays */
 export const CAKE = { at: 1.4, wait: 5.5 }, LATE = { fast: 3.0, from: 91, call: 1.6, come: 11 }, TURN = { from: 1.6, secs: 7.5, stay: 3.6 };
@@ -96,14 +96,14 @@ function tick(dt, Pr) {
     const done = toot(dt, use);
     if (ph === "hello") {
         if (done) { N.hello++; N.wait = N.hello > 1 ? 1.5 : 3.4; if (N.hello === 1 && facts().crossed === "honked") answers(1, 0.7); }
-        if (!N.toot && !N.wait) { if (N.ht > 0.9) N.near = true; if (N.near && (use || N.idle > WAIT.horn && N.ht > WAIT.horn)) { const auto = !use; N.near = null; if (auto && N.hello === 1) { answers(1); N.wait = 2.2; N.hello = 2; } else { N.toot = { i: 0, t: 1, on: false, want: true, auto }; } } } else if (N.toot && !N.toot.on && N.toot.i < 3) N.near = true;
+        if (!N.toot && !N.wait) { if (N.ht > 0.9) N.near = true; if (N.near && (use || N.idle > WAIT.horn && N.ht > WAIT.horn || N.ht > WAIT.horn * 2)) { const auto = !use; N.near = null; if (auto && N.hello === 1) { answers(1); N.wait = 2.2; N.hello = 2; } else { N.toot = { i: 0, t: 1, on: false, want: true, auto }; } } } else if (N.toot && !N.toot.on && N.toot.i < 3) N.near = true;
         if (N.wait) { N.wait -= dt; if (N.wait <= 0) { N.wait = 0; N.idle = 0; N.ht = 0.5; if (N.hello > 1) phase("answer"); } }
     } else if (ph === "answer") {
         // (far away it goes out, and on: long, short, short. Then it comes over the water, and lies on her car)
         const t = N.ht; B.on = t < 0.9 ? 0 : t < 4.0 ? (blinks(t - 0.9, 1.45) ? 1 : 0) : 1; B.ahead = ease((t - 3.4) / 2.0); if (t > 5.6) { phase("round"); for (let i = 1; i <= RING.cars; i++) { const q = N.list[i], w = (((N.head - Math.atan2(-q.z, q.x)) % (2 * PI)) + 2 * PI) % (2 * PI); answers(i, 0.15 + w / (2 * PI) * WAIT.round); } }
     } else if (ph === "round") { if (N.ht > WAIT.round + 1.5) phase("out"); }
     else if (ph === "out") {      // (…and it goes ahead of her, out of the ring)
-        B.go = ease(N.ht / 1.6); if (N.ht > 0.7) N.near = true; const nudge = N.ht > WAIT.out && N.idle > 1.5; if (nudge && !N.nudged) { N.nudged = N.t; answers(1); rumble(0.35, 0.1, 160); }
+        B.go = ease(N.ht / 1.6); if (N.ht > 0.7) N.near = true; const nudge = N.ht > WAIT.out && N.idle > 1.5 || N.ht > WAIT.out * 2; if (nudge && !N.nudged) { N.nudged = N.t; answers(1); rumble(0.35, 0.1, 160); }
         if (N.ht > 0.7 && (use || mx > 0.3 || gas > 0.4) || N.nudged && N.t - N.nudged > 1.4) { N.near = null; way_();  phase("line"); N.th = new Thread(N.head); N.cars = new Convoy(N.th); N.out = N.t; N.v0 = N.v; me.v = Math.max(1, N.v); me.h = round(N.head, 0, _s).h; N.M.play("splash", { vol: 0.8 }); }
     }
     if (ph === "line") { const free = !N.whole; drive(dt, free ? mx : 0, free ? my : 0, free ? gas : 0, free ? brake : 0); late(dt, use, done); }
@@ -141,8 +141,8 @@ function drive(dt, mx, my, gas, brake) {
 }
 /** She drives too fast: the last lights stop, and wait. A horn, and they come on; and after a while they do so anyway. */
 function late(dt, use, done) {
-    const C = N.cars, top = lerp(SPEED.line, SPEED.far, ease((N.t - N.out - RISE.from - 4) / 9)); if (!C.hold) { N.fast = Math.max(0, (N.fast || 0) + (N.me.v > top * 1.16 && !N.whole ? dt : -dt * 0.5)); if (N.fast > LATE.fast && C.s[LATE.from] < C.th.out - 20) { C.hold = LATE.from; N.fast = 0; N.lost = 0; } return; }
-    N.lost += dt; const on = () => { C.hold = 0; N.fast = -4; for (let i = LATE.from; i <= RING.cars; i++) answers(i, 0.25 + (i - LATE.from) * 0.16); }; if (N.toot) { if (!N.toot.on && N.toot.i < 3) N.near = true; } else if (done) on(); else { if (N.lost > LATE.call && N.up > 0.85) N.near = true; if (N.near && use) { N.near = null; N.toot = { i: 0, t: 1, on: false, want: true }; } else if (N.lost > LATE.come) { answers(1); on(); } }
+    const C = N.cars, top = lerp(SPEED.line, SPEED.far, ease((N.t - N.out - RISE.from - 4) / 9)); if (!C.hold) { N.fast = Math.max(0, (N.fast || 0) + (N.me.v > top * 1.16 && !N.whole ? dt : -dt * 0.5)); if (N.fast > LATE.fast && !N.uncalled && C.s[LATE.from] < C.th.out - 20) { C.hold = LATE.from; N.fast = 0; N.lost = 0; } return; }
+    N.lost += dt; const on = () => { C.hold = 0; N.fast = -4; for (let i = LATE.from; i <= RING.cars; i++) answers(i, 0.25 + (i - LATE.from) * 0.16); }; if (N.toot) { if (!N.toot.on && N.toot.i < 3) N.near = true; } else if (done) on(); else { if (N.lost > LATE.call && N.up > 0.85) N.near = true; if (N.near && use) { N.near = null; N.toot = { i: 0, t: 1, on: false, want: true }; } else if (N.lost > LATE.come) { N.uncalled = true; answers(1); on(); } }          // (nobody called them: from now on they keep up. With a foot on the gas for good they were left behind again every few seconds, and the line was never whole)
 }
 /** One short word of a horn, a long way down. */
 const pip = (i, pan) => N.M.play("pip", { take: 1 + i * 2 % 5, rate: 0.90 + (i * 5 % 9) * 0.025, pan, vol: 0.5 });

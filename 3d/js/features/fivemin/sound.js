@@ -46,11 +46,11 @@ export const files = L => [...new Set(L.flatMap(n => (TAKES[n] ? Array.from({ le
 const again = (u, k = 0) => fetch(u).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => (k > 1 ? null : new Promise(r => setTimeout(r, 400 + 1200 * k)).then(() => again(u, k + 1))));
 export const io = { get: synth, fetch: n => again(`${BASE}${n}.mp3`), log: null };
 const UP = 1 / 0.55;      // (interiors/fx.js turns everything down to .55 on its way out; a file at vol 1 should come out as loud as it is)
-const bufs = new Map(), held = new Map(), last = {};
+const bufs = new Map(), busy = new Map(), held = new Map(), last = {};
 /** Fetch and unpack what a place needs (call it a scene ahead); free() lets go of it again. What two places share is only there once. */
 export async function load(place) {
     const L = files(NEEDS[place] || []); held.set(place, L); const C = window.OfflineAudioContext; if (!C) return;
-    await Promise.all(L.map(async n => { if (bufs.has(n)) return; bufs.set(n, null); try { const ab = await io.fetch(n), b = ab && trim(n, await new C(1, 1, RATE(n)).decodeAudioData(ab)); if (b && [...held.values()].some(q => q.includes(n))) bufs.set(n, b); else bufs.delete(n); } catch (e) { bufs.delete(n); } }));
+    await Promise.race([new Promise(r => setTimeout(r, 1500)), Promise.all(L.map(n => { if (busy.has(n)) return busy.get(n);          /* (somebody else has sent for it: wait for that, too, or whoever asks thinks it's all there) */ if (bufs.has(n)) return null; const q = (async () => { bufs.set(n, null); try { const ab = await io.fetch(n), b = ab && trim(n, await new C(1, 1, RATE(n)).decodeAudioData(ab)); if (b && [...held.values()].some(q => q.includes(n))) bufs.set(n, b); else bufs.delete(n); } catch (e) { bufs.delete(n); } finally { busy.delete(n); } })(); busy.set(n, q); return q; }))]);          /* (a scene waits for its sounds, but not for good: whatever is late is heard when it comes) */
 }
 /** The wedding needs its room for the band: the people are unpacked smaller, the long far ones smallest; and nobody keeps the silence behind a sound. */
 const FAR = new Set(["room-full", "street-full", "train", "applause", "good-nights", "bus-held"]), RATE = n => (FAR.has(n) ? 16000 : NEEDS.ring.includes(n.replace(/-\d$/, "")) && !NEEDS.drive.includes(n.replace(/-\d$/, "")) ? 22050 : 32000);
@@ -508,7 +508,7 @@ export function wedding() {
 
 // ───────────────────────── 4.4 and 4.5 · the hall of windows, and the string ─────────────────────────
 /** What's inside the recordings, in seconds from their beginning (four.py says so when it has made them): they're of one piece, so that nothing in them can come apart. */
-export const ALL = { voices: 7, fall: 8.05, shut: 8.5, dark: 11.7 }, LAST = { late: { secs: 2.44 }, back: { door: 3.56, back: 4.61, up: 5.82, secs: 5.97 }, with: { secs: 2.95 } };
+export const ALL = { voices: 7, fall: 9.25, shut: 9.7, dark: 12.8 }, LAST = { late: { secs: 2.44 }, back: { door: 3.56, back: 4.61, up: 5.82, secs: 5.97 }, with: { secs: 2.95 } };
 /** What frightens in here is how quiet it is. So whatever hums or breathes stops when it has to, and it stops altogether. */
 export function windows() {
     const M = mouth(); let T = 0, dumb = 0, open = 0, pan = 0, only = false, inside = 0, draft = 0, bed = 1, by = 0;
