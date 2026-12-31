@@ -22,7 +22,7 @@ def known(v):      # who the player knows: the middle of this person's lines in 
     R=[r for r in (json.load(open('same.json')) if os.path.exists('same.json') else {}).values() if r['kind']=='game' and r['voice']==v and r['secs']>=1.2]
     if len(R)<3: return None
     e=np.mean([r['e'] for r in R],0); return e/np.linalg.norm(e),float(np.percentile([r['hz'] for r in R if r['hz']],10)),float(np.percentile([r['hz'] for r in R if r['hz']],90))
-LOW={'father','shimon','oldshimon','tall','uncle','athenian','roofman','potter','oldman','e_grandpa','e_chanan','z5','e5','r5','o5','n5','g5','n6','g6','q5','p5','v5','c6','c6b','x6','x6b','kam','kamb','guy','guyb','win','winb','gus','gusb','feia','feic','p5q'}
+LOW={'father','shimon','oldshimon','tall','uncle','athenian','roofman','potter','oldman','e_grandpa','e_chanan','z5','e5','r5','o5','n5','g5','n6','g6','q5','p5','v5','c6','c6b','x6','x6b','kam','kamb','guy','guyb','win','winb','gus','gusb','feia','feic','p5q','plaf','clk'}
 def tone(x,sr,v):      # like v2-lines.hz, but a shout isn't taken for its own undertone: nobody but the men goes under 100 Hz
     g,q,_=librosa.pyin(librosa.resample(x.astype('f'),orig_sr=sr,target_sr=16000),fmin=60 if v in LOW else 105,fmax=600,sr=16000,hop_length=320); g=g[q]; return (float(np.median(g)),float(np.std(12*np.log2(g/np.median(g))))) if len(g)>4 else (0.,0.)
 def weak(b,j): return b['ok']<.93 or b['like']<j.get('least',.42 if b['secs']<1 else .5 if b['secs']<1.6 else .58) or b.get('off',0)>j.get('off',2.) or not .45<b['pace']<1.5      # speak it again?

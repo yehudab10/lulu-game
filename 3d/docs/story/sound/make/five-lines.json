@@ -2107,7 +2107,7 @@
    ]
   },
   "toomuchlasagna": {
-   "as": "aunt",
+   "as": "gran",
    "try": [
     "I made lasagna for forty. It was Thursday they're coming.",
     "I made lasagna for forty! It was Thursday they're coming!",
@@ -2115,11 +2115,11 @@
    ]
   },
   "permitshungry": {
-   "as": "mendel",
+   "as": "clerk",
    "try": [
     "This is Permits. Did anybody order lunch?",
     "Hi. [This is Permits. Did anybody order lunch?]",
-    "This is Permits... Did anybody order lunch?"
+    "Hello? [This is Permits. Did anybody order lunch?] Anybody?"
    ]
   },
   "itstopped": {
@@ -2140,7 +2140,8 @@
    "try": [
     "Don't be late. Don't be EARLY. I didn't say anything.",
     "Don't be late. Don't be early, either. I didn't say anything.",
-    "Listen to me. [Don't be late. Don't be early. I didn't say anything.]"
+    "Listen to me. [Don't be late. Don't be early. I didn't say anything.]",
+    "Don't be late. Don't be early! I didn't say anything."
    ]
   },
   "shehasthursday": {
@@ -2218,7 +2219,8 @@
    "try": [
     "It's all for you!",
     "It's all for YOU!",
-    "Lulu! [It's all for you!]"
+    "Lulu! [It's all for you!]",
+    "Lulu, it's the mail! [It's all for you!]"
    ]
   },
   "thursdaythisway": {
@@ -2241,7 +2243,9 @@
    "try": [
     "It goes up.",
     "Well... [It goes up.]",
-    "[It goes up.] That's what it does."
+    "[It goes up.] That's what it does.",
+    "What it does? [It goes up.]",
+    "[It goes up.] And then it stops."
    ]
   },
   "itgoesuptoo": {

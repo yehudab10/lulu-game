@@ -1,151 +1,367 @@
 {
-"machines": 2,
+"machines": 4,
 "seeds": 6,
 "batch": 4,
 "jobs": [
 {
-"name": "rightatyourdoor.dvkuj0",
-"voice": "i5",
-"text": "It stops right at your DOOR!",
-"line": "It stops right at your DOOR!",
-"who": "ima",
-"said": "It stops right at your door!"
+"name": "toomuchlasagna.dx2os0",
+"voice": "grn",
+"text": "I made lasagna for forty. It was Thursday they're coming.",
+"line": "I made lasagna for forty. It was Thursday they're coming.",
+"who": "gran",
+"said": "I made lasagna for forty. It was Thursday they're coming."
 },
 {
-"name": "rightatyourdoor.dvkuj0+1",
-"voice": "i5",
-"text": "It stops right at your DOOR!",
-"line": "It stops right at your DOOR!",
-"who": "ima",
-"said": "It stops right at your DOOR!"
+"name": "toomuchlasagna.dx2os0+1",
+"voice": "grn",
+"text": "I made lasagna for forty. It was Thursday they're coming.",
+"line": "I made lasagna for forty. It was Thursday they're coming.",
+"who": "gran",
+"said": "I made lasagna for forty! It was Thursday they're coming!"
 },
 {
-"name": "rightatyourdoor.dvkuj0+2",
-"voice": "i5",
-"text": "It stops right at your DOOR!",
-"line": "It stops right at your DOOR!",
-"who": "ima",
-"said": "Lulu! It stops right at your door!",
+"name": "toomuchlasagna.dx2os0+2",
+"voice": "grn",
+"text": "I made lasagna for forty. It was Thursday they're coming.",
+"line": "I made lasagna for forty. It was Thursday they're coming.",
+"who": "gran",
+"said": "Darling, listen. I made lasagna for forty. It was Thursday they're coming.",
 "part": [
-"Lulu! ",
-"It stops right at your door!"
+"Darling, listen. ",
+"I made lasagna for forty. It was Thursday they're coming."
 ]
 },
 {
-"name": "closer.hmnlne",
-"voice": "i5",
-"text": "There. No, closer. I want the DOOR.",
-"line": "There. No, closer. I want the DOOR.",
-"who": "ima",
-"said": "There. No, closer. I want the door."
+"name": "permitshungry.1iwtajh",
+"voice": "clk",
+"text": "This is Permits. Did anybody order lunch?",
+"line": "This is Permits. Did anybody order lunch?",
+"who": "clerk",
+"said": "This is Permits. Did anybody order lunch?"
 },
 {
-"name": "closer.hmnlne+1",
-"voice": "i5",
-"text": "There. No, closer. I want the DOOR.",
-"line": "There. No, closer. I want the DOOR.",
-"who": "ima",
-"said": "There. No... closer. I want the door."
-},
-{
-"name": "closer.hmnlne+2",
-"voice": "i5",
-"text": "There. No, closer. I want the DOOR.",
-"line": "There. No, closer. I want the DOOR.",
-"who": "ima",
-"said": "There. No, closer. I want the door. The door, Lulu.",
+"name": "permitshungry.1iwtajh+1",
+"voice": "clk",
+"text": "This is Permits. Did anybody order lunch?",
+"line": "This is Permits. Did anybody order lunch?",
+"who": "clerk",
+"said": "Hi. This is Permits. Did anybody order lunch?",
 "part": [
-"",
-"There. No, closer. I want the door."
+"Hi. ",
+"This is Permits. Did anybody order lunch?"
 ]
 },
 {
-"name": "thatsthursday.13aq8kz",
-"voice": "j5",
-"text": "That's her! That's THURSDAY AT FOUR!",
-"line": "That's her! That's THURSDAY AT FOUR!",
-"who": "bride",
-"said": "That's her! That's Thursday at four!"
-},
-{
-"name": "thatsthursday.13aq8kz+1",
-"voice": "j5",
-"text": "That's her! That's THURSDAY AT FOUR!",
-"line": "That's her! That's THURSDAY AT FOUR!",
-"who": "bride",
-"said": "Look! That's her! That's Thursday at four!",
+"name": "permitshungry.1iwtajh+2",
+"voice": "clk",
+"text": "This is Permits. Did anybody order lunch?",
+"line": "This is Permits. Did anybody order lunch?",
+"who": "clerk",
+"said": "Hello? This is Permits. Did anybody order lunch? Anybody?",
 "part": [
-"Look! ",
-"That's her! That's Thursday at four!"
+"Hello? ",
+"This is Permits. Did anybody order lunch?"
 ]
 },
 {
-"name": "thatsthursday.13aq8kz+2",
-"voice": "j5",
-"text": "That's her! That's THURSDAY AT FOUR!",
-"line": "That's her! That's THURSDAY AT FOUR!",
-"who": "bride",
-"said": "That's her! That's THURSDAY at four!"
+"name": "dontbelate.zjooje+3",
+"voice": "feia",
+"text": "Don't be late. Don't be EARLY. I didn't say anything.",
+"line": "Don't be late. Don't be EARLY. I didn't say anything.",
+"who": "fein",
+"said": "Don't be late. Don't be early! I didn't say anything."
 },
 {
-"name": "fish4.fn8dug",
-"voice": "i5",
-"text": "Now the fish.",
-"line": "Now the fish.",
-"who": "ima",
-"said": "Now the fish."
-},
-{
-"name": "fish4.fn8dug+1",
-"voice": "i5",
-"text": "Now the fish.",
-"line": "Now the fish.",
-"who": "ima",
-"said": "Good. Now the fish.",
+"name": "itsallforyou.ztezsw+3",
+"voice": "adl",
+"text": "It's all for YOU!",
+"line": "It's all for YOU!",
+"who": "adler",
+"said": "Lulu, it's the mail! It's all for you!",
 "part": [
-"Good. ",
-"Now the fish."
+"Lulu, it's the mail! ",
+"It's all for you!"
 ]
 },
 {
-"name": "fish4.fn8dug+2",
-"voice": "i5",
-"text": "Now the fish.",
-"line": "Now the fish.",
-"who": "ima",
-"said": "Now the fish. It's over there.",
+"name": "itgoesup.1jnkmwj+3",
+"voice": "l5b",
+"text": "It goes up.",
+"line": "It goes up.",
+"who": "lulu",
+"said": "What it does? It goes up.",
+"part": [
+"What it does? ",
+"It goes up."
+]
+},
+{
+"name": "itgoesup.1jnkmwj+4",
+"voice": "l5b",
+"text": "It goes up.",
+"line": "It goes up.",
+"who": "lulu",
+"said": "It goes up. And then it stops.",
 "part": [
 "",
-"Now the fish."
+"It goes up."
 ]
 },
 {
-"name": "idontneed.17xjub9",
-"voice": "i5",
-"text": "I don't need anything there. Go there anyway.",
-"line": "I don't need anything there. Go there anyway.",
-"who": "ima",
-"said": "I don't need anything there. Go there anyway."
+"name": "pz0plaa.trial",
+"voice": "plaa",
+"text": "You have four minutes. Please don't lean on that.",
+"line": "You have four minutes. Please don't lean on that.",
+"who": "platz",
+"said": "You have four minutes. Please don't lean on that."
 },
 {
-"name": "idontneed.17xjub9+1",
-"voice": "i5",
-"text": "I don't need anything there. Go there anyway.",
-"line": "I don't need anything there. Go there anyway.",
-"who": "ima",
-"said": "I don't need anything there... Go there anyway."
+"name": "pz1plaa.trial",
+"voice": "plaa",
+"text": "The third floor has new curtains.",
+"line": "The third floor has new curtains.",
+"who": "platz",
+"said": "The third floor has new curtains."
 },
 {
-"name": "idontneed.17xjub9+2",
-"voice": "i5",
-"text": "I don't need anything there. Go there anyway.",
-"line": "I don't need anything there. Go there anyway.",
-"who": "ima",
-"said": "That one. I don't need anything there. Go there anyway.",
-"part": [
-"That one. ",
-"I don't need anything there. Go there anyway."
-]
+"name": "pz2plaa.trial",
+"voice": "plaa",
+"text": "One avenue. Gently, please.",
+"line": "One avenue. Gently, please.",
+"who": "platz",
+"said": "One avenue. Gently, please."
+},
+{
+"name": "pz3plaa.trial",
+"voice": "plaa",
+"text": "It is three fifty-eight.",
+"line": "It is three fifty-eight.",
+"who": "platz",
+"said": "It is three fifty-eight."
+},
+{
+"name": "pz0plab.trial",
+"voice": "plab",
+"text": "You have four minutes. Please don't lean on that.",
+"line": "You have four minutes. Please don't lean on that.",
+"who": "platz",
+"said": "You have four minutes. Please don't lean on that."
+},
+{
+"name": "pz1plab.trial",
+"voice": "plab",
+"text": "The third floor has new curtains.",
+"line": "The third floor has new curtains.",
+"who": "platz",
+"said": "The third floor has new curtains."
+},
+{
+"name": "pz2plab.trial",
+"voice": "plab",
+"text": "One avenue. Gently, please.",
+"line": "One avenue. Gently, please.",
+"who": "platz",
+"said": "One avenue. Gently, please."
+},
+{
+"name": "pz3plab.trial",
+"voice": "plab",
+"text": "It is three fifty-eight.",
+"line": "It is three fifty-eight.",
+"who": "platz",
+"said": "It is three fifty-eight."
+},
+{
+"name": "pz0plaf.trial",
+"voice": "plaf",
+"text": "You have four minutes. Please don't lean on that.",
+"line": "You have four minutes. Please don't lean on that.",
+"who": "platz",
+"said": "You have four minutes. Please don't lean on that."
+},
+{
+"name": "pz1plaf.trial",
+"voice": "plaf",
+"text": "The third floor has new curtains.",
+"line": "The third floor has new curtains.",
+"who": "platz",
+"said": "The third floor has new curtains."
+},
+{
+"name": "pz2plaf.trial",
+"voice": "plaf",
+"text": "One avenue. Gently, please.",
+"line": "One avenue. Gently, please.",
+"who": "platz",
+"said": "One avenue. Gently, please."
+},
+{
+"name": "pz3plaf.trial",
+"voice": "plaf",
+"text": "It is three fifty-eight.",
+"line": "It is three fifty-eight.",
+"who": "platz",
+"said": "It is three fifty-eight."
+},
+{
+"name": "pz0plag.trial",
+"voice": "plag",
+"text": "You have four minutes. Please don't lean on that.",
+"line": "You have four minutes. Please don't lean on that.",
+"who": "platz",
+"said": "You have four minutes. Please don't lean on that."
+},
+{
+"name": "pz1plag.trial",
+"voice": "plag",
+"text": "The third floor has new curtains.",
+"line": "The third floor has new curtains.",
+"who": "platz",
+"said": "The third floor has new curtains."
+},
+{
+"name": "pz2plag.trial",
+"voice": "plag",
+"text": "One avenue. Gently, please.",
+"line": "One avenue. Gently, please.",
+"who": "platz",
+"said": "One avenue. Gently, please."
+},
+{
+"name": "pz3plag.trial",
+"voice": "plag",
+"text": "It is three fifty-eight.",
+"line": "It is three fifty-eight.",
+"who": "platz",
+"said": "It is three fifty-eight."
+},
+{
+"name": "pz0plah.trial",
+"voice": "plah",
+"text": "You have four minutes. Please don't lean on that.",
+"line": "You have four minutes. Please don't lean on that.",
+"who": "platz",
+"said": "You have four minutes. Please don't lean on that."
+},
+{
+"name": "pz1plah.trial",
+"voice": "plah",
+"text": "The third floor has new curtains.",
+"line": "The third floor has new curtains.",
+"who": "platz",
+"said": "The third floor has new curtains."
+},
+{
+"name": "pz2plah.trial",
+"voice": "plah",
+"text": "One avenue. Gently, please.",
+"line": "One avenue. Gently, please.",
+"who": "platz",
+"said": "One avenue. Gently, please."
+},
+{
+"name": "pz3plah.trial",
+"voice": "plah",
+"text": "It is three fifty-eight.",
+"line": "It is three fifty-eight.",
+"who": "platz",
+"said": "It is three fifty-eight."
+},
+{
+"name": "pz0plai.trial",
+"voice": "plai",
+"text": "You have four minutes. Please don't lean on that.",
+"line": "You have four minutes. Please don't lean on that.",
+"who": "platz",
+"said": "You have four minutes. Please don't lean on that."
+},
+{
+"name": "pz1plai.trial",
+"voice": "plai",
+"text": "The third floor has new curtains.",
+"line": "The third floor has new curtains.",
+"who": "platz",
+"said": "The third floor has new curtains."
+},
+{
+"name": "pz2plai.trial",
+"voice": "plai",
+"text": "One avenue. Gently, please.",
+"line": "One avenue. Gently, please.",
+"who": "platz",
+"said": "One avenue. Gently, please."
+},
+{
+"name": "pz3plai.trial",
+"voice": "plai",
+"text": "It is three fifty-eight.",
+"line": "It is three fifty-eight.",
+"who": "platz",
+"said": "It is three fifty-eight."
+},
+{
+"name": "nz0wom.trial",
+"voice": "wom",
+"text": "Every evening there's a spot! I'm so lucky!",
+"line": "Every evening there's a spot! I'm so lucky!",
+"who": "woman",
+"said": "Every evening there's a spot! I'm so lucky!"
+},
+{
+"name": "nz1wom.trial",
+"voice": "wom",
+"text": "Good night. Sleep well.",
+"line": "Good night. Sleep well.",
+"who": "woman",
+"said": "Good night. Sleep well."
+},
+{
+"name": "nz0nura.trial",
+"voice": "nura",
+"text": "Every evening there's a spot! I'm so lucky!",
+"line": "Every evening there's a spot! I'm so lucky!",
+"who": "woman",
+"said": "Every evening there's a spot! I'm so lucky!"
+},
+{
+"name": "nz1nura.trial",
+"voice": "nura",
+"text": "Good night. Sleep well.",
+"line": "Good night. Sleep well.",
+"who": "woman",
+"said": "Good night. Sleep well."
+},
+{
+"name": "nz0nurb.trial",
+"voice": "nurb",
+"text": "Every evening there's a spot! I'm so lucky!",
+"line": "Every evening there's a spot! I'm so lucky!",
+"who": "woman",
+"said": "Every evening there's a spot! I'm so lucky!"
+},
+{
+"name": "nz1nurb.trial",
+"voice": "nurb",
+"text": "Good night. Sleep well.",
+"line": "Good night. Sleep well.",
+"who": "woman",
+"said": "Good night. Sleep well."
+},
+{
+"name": "nz0nurc.trial",
+"voice": "nurc",
+"text": "Every evening there's a spot! I'm so lucky!",
+"line": "Every evening there's a spot! I'm so lucky!",
+"who": "woman",
+"said": "Every evening there's a spot! I'm so lucky!"
+},
+{
+"name": "nz1nurc.trial",
+"voice": "nurc",
+"text": "Good night. Sleep well.",
+"line": "Good night. Sleep well.",
+"who": "woman",
+"said": "Good night. Sleep well."
 }
 ],
 "castmachines": 0,
