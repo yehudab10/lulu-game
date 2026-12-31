@@ -18,6 +18,7 @@ import { NEED } from "./place.js";
 import * as talk from "../fivemin/talk.js";
 import * as W from "./walkin.js";
 import { hear } from "./voices.js";
+import { again } from "../fivemin/loading.js";
 
 // ── a picture that stands still ──
 let N = null, next = null;
@@ -42,7 +43,7 @@ export const which = () => (on && now() ? on.id : "");
 export const wait = () => { fade(1, 0); setState("smHold"); };
 /** It opens. → { id, end: resolves when it's over } as soon as one sees it */
 export async function begin(id, o = {}) {
-    const mine = turn, q = SCENES[id]; await q.need(); if (mine !== turn) return never(); hear(NR[id] === "1.7" && o.from === "fish" ? "1.8" : NR[id]); const first = !now(), t0 = performance.now(), cut = { from: on ? on.id : "", to: id, saying: talk.speaking() || "" }; seams.push(cut); if (first) fade(1, 0); else ice = freeze(); on = null; setState("smHold");
+    const mine = turn, q = SCENES[id]; await again(() => q.need()); if (mine !== turn) return never(); hear(NR[id] === "1.7" && o.from === "fish" ? "1.8" : NR[id]); const first = !now(), t0 = performance.now(), cut = { from: on ? on.id : "", to: id, saying: talk.speaking() || "" }; seams.push(cut); if (first) fade(1, 0); else ice = freeze(); on = null; setState("smHold");
     let res, s; const end = new Promise(r => { res = r; }), me = { id, end }; try { s = await q.open({ ...o, end: res, then: res }); } catch (e) { if (mine === turn) { melt(ice, { ms: 0 }); ice = 0; } throw e; } if (mine !== turn) { (s.free_ || s.free).call(s); return never(); }
     if (s.chRoom) s.chHands = () => { on = { id: "rooms", end: s.chRoom }; res(); }; on = me; show(s, q.walk); cut.ms = Math.round(performance.now() - t0); if (ice) melt(ice, { ms: 0 }); ice = 0; if (first) fade(0, 0.9); return me;
 }
