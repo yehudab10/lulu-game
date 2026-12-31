@@ -4,7 +4,7 @@
 import { given } from "./lap.js";
 import * as THREE from "three";
 import { ctx, registerState, setState } from "../../core/ctx.js";
-import { input, glyph, rumble, addTouchButton, press } from "../../input.js";
+import { input, glyph, rumble, addTouchButton } from "../../input.js";
 import * as HUD from "../../hud.js";
 import * as A from "../../audio.js";
 import { tone, noise } from "../interiors/fx.js";
@@ -34,10 +34,9 @@ const TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp 
 /** A PLACE FOR A SOUND: `home.…`. Whoever makes the story's sounds answers to these names (ctx.five.cue = (name, …) => true); until then something small stands in. */
 export function cue(name, rest, ...a) { if (hear(name, ...a)) return; if (rest) rest(); }
 /** The prompt goes to the thing itself: what the hand is for is what it hangs on (world point v; dy: pixels below it). */
-export function promptAt(html, v, cam, dy = 30) { HUD.prompt(html); if (!html) return; const el = document.querySelector("#hud .prompt, .prompt"); if (!el) return; el.style.transform = "none"; el.style.animation = "none"; const r = el.getBoundingClientRect(), k = r.width / (el.offsetWidth || 1) || 1; _pr.copy(v).project(cam); promptAt.at = _at.copy(v); promptAt.hand = html === glyph("interact") ? el.innerHTML : null; promptAt.ndc = _pr; const w = innerWidth, h = innerHeight, x = Math.max(r.width / 2 + 10, Math.min(w - r.width / 2 - 10, (_pr.x + 1) / 2 * w)), y = Math.max(90, Math.min(h * 0.8, (1 - _pr.y) / 2 * h + dy)); el.style.transform = `translate(${((x - r.left - r.width / 2) / k).toFixed(1)}px,${((y - r.top - r.height / 2) / k).toFixed(1)}px)`; }
+export function promptAt(html, v, cam, dy = 30) { HUD.prompt(html); if (!html) return; const el = document.querySelector("#hud .prompt, .prompt"); if (!el) return; el.style.transform = "none"; el.style.animation = "none"; const r = el.getBoundingClientRect(), k = r.width / (el.offsetWidth || 1) || 1; _pr.copy(v).project(cam); promptAt.at = _at.copy(v); promptAt.ndc = _pr; const w = innerWidth, h = innerHeight, x = Math.max(r.width / 2 + 10, Math.min(w - r.width / 2 - 10, (_pr.x + 1) / 2 * w)), y = Math.max(90, Math.min(h * 0.8, (1 - _pr.y) / 2 * h + dy)); el.style.transform = `translate(${((x - r.left - r.width / 2) / k).toFixed(1)}px,${((y - r.top - r.height / 2) / k).toFixed(1)}px)`; }
 const _pr = new THREE.Vector3(), _at = new THREE.Vector3();
-/* A finger right on the ✋ that hangs on the thing: it lies on top of the picture, so neither the picture nor the button in the corner hears of it. It's the same as that button, for as long as the finger stays down. (promptAt.q: { hit }, whoever waits for a hand by itself: walkin.js, stays.js) */
-let on_ = null; window.addEventListener("pointerdown", e => { if (ctx.paused || !e.target.closest || !e.target.closest(".prompt")) return; if (promptAt.q) { promptAt.q.hit = true; return; } if (!promptAt.hand || promptAt.hand !== document.querySelector(".prompt")?.innerHTML) return; on_ = e.pointerId; press("interact"); }); for (const k of ["pointerup", "pointercancel"]) window.addEventListener(k, e => { if (on_ !== null && e.pointerId === on_) { on_ = null; press("interact", false); } });
+/* (a finger right on the ✋: it lies on top of the picture, so the picture never hears of it. promptAt.q: { hit }, whoever waits for a hand: walkin.js, stays.js) */ window.addEventListener("pointerdown", e => { if (promptAt.q && !ctx.paused && e.target.closest && e.target.closest(".prompt")) promptAt.q.hit = true; });
 /** "Move": the key, the stick; on a phone the round stick she has under her thumb, small, pushed forward, not a word for it. */
 export const moveSign = () => input.device === "touch" ? '<span class="glyph" aria-label="stick" style="padding:0;width:34px;height:34px;min-width:34px;border-radius:50%;background:rgba(255,255,255,.28);box-shadow:inset 0 0 0 2px rgba(255,255,255,.9);display:inline-block;position:relative"><i style="position:absolute;left:9px;top:3px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#F48FB1 60%,#E91E63)"></i></span>' : glyph("move");
 let N = null;
