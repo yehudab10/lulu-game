@@ -1,5 +1,5 @@
 // A FILM OF A SCENE, FOR LOOKING AT (athome=<id>): a picture every so many seconds, upright and sideways, with a finger on every ✋ as soon as it's there. GitHub keeps them (shots-*); it only checks that the scene gets to its end without an error. FILMS: [id, seconds between pictures]
-const FILMS = [["stuck", 1]], SIZES = [["up", 390, 844], ["wide", 844, 390]];
+const FILMS = [["stuck", 0.8], ["forwhat", 1.6]], SIZES = [["up", 390, 844], ["wide", 844, 390]];
 module.exports = {
   name: "homefilm", hasTouch: true, save3d: { settings: { quality: process.env.FIVE_LOOK || "low" } }, viewport: { width: 390, height: 844 },
   async run(t) {
