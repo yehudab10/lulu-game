@@ -25,7 +25,7 @@
 | 5 | **Winston** (11) | a man past 70, deep, unhurried, courteous | "It pulls apart, you know." |
 | 6 | **Connie** (11) | a woman of 70, big, loud, cheerful | "On the VAN!" |
 | 7 | **Gus** (10) | a man past 70, a growl, easily hurt | "Who put the boiler next to me?" |
-| 8 | **Mrs. Fein** (5) | a woman of 45, whispers everything, even what she needn't | "Don't be late. Don't be EARLY." |
+| 8 | **Mrs. Fein** (5) | a woman of 45, low, close, always chewing, says everything as if it were a secret, but speaks (no whisper: it gets lost on a phone; voice `feia`) | "Don't be late. Don't be EARLY." |
 | 9 | **the woman for everything** | one good, changeable voice, 30 to 60 | Marisol, the nurse, the wife on the couch |
 | 10 | **the man for everything** | the same | the driver, the man from six, the man with a clock, the baker |
 
