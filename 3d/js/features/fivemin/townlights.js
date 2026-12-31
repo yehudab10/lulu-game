@@ -17,7 +17,7 @@ const WHEN = `float when(float d){return ${RING.first.toFixed(2)}+log(1.+max(d-9
 const VIEW = {
     low: [[[0.6, 9.5, 2], [3.4, 2.6, 34], 58], [[0.6, 8.2, 0], [2.6, 3.2, 34], 42]],
     high: [[[4, 118, -96], [4, 0, 172], 60], [[4, 104, -92], [6, 0, 190], 44]],
-    back: [[[0.6, 7.5, -16], [-1.4, 2.0, 18], 58], [[0.6, 6.4, -18], [-1.4, 2.0, 18], 42]],
+    back: [[[0.4, 7.5, 8], [-0.4, 1.6, 40], 58], [[0.4, 6.4, 8], [-0.4, 1.8, 40], 42]],
 };
 
 export function makeTown({ went = "lulu" } = {}) {
@@ -51,7 +51,7 @@ float sand=smoothstep(uShore-4.,uShore+4.,p.y);c=mix(c,vec3(.050,.052,.070)+gold
     rows.forEach(([x, z, w, h, d, turned, t, flat, id], k) => { at.set([x, z, flat ? 0 : turned, id], k * 4); size.set([d, h, w, flat ? 0.04 : 2.4 + rnd(k) * 1.5], k * 4); _c.set(t).toArray(tint, k * 3); }); g.setAttribute("aAt", new THREE.InstancedBufferAttribute(at, 4)); g.setAttribute("aSize", new THREE.InstancedBufferAttribute(size, 4)); g.setAttribute("aTint", new THREE.InstancedBufferAttribute(tint, 3));
     const homes = own(new THREE.Mesh(g, shader(`attribute float aRoof;attribute vec4 aAt,aSize;attribute vec3 aTint;varying vec3 vL,vN,vW;flat varying vec3 vT;flat varying vec4 vI;varying float vR;void main(){vec3 p=position;float up=min(p.y,1.)*aSize.y+max(p.y-1.,0.)*aSize.w;vL=vec3(p.x*aSize.x,up,p.z*aSize.z);vN=normal;if(aAt.z>.5){vL=vec3(p.z*aSize.x,up,-p.x*aSize.z);vN=vec3(normal.z,normal.y,-normal.x);}vT=aTint;vR=aRoof;vI=vec4(aAt.w,aSize.xyz);vW=vec3(aAt.x+vL.x,up,aAt.y+vL.z);gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}`,
         `varying vec3 vL,vN,vW;flat varying vec3 vT;flat varying vec4 vI;varying float vR;uniform float uT;void main(){float age=vI.x<0.?9.:uT-when(length(vW.xz)),on=smoothstep(0.,1.1,age),wall=1.-step(.5,vR);vec3 L=normalize(vec3(-.4,.7,-.5));float lit=.55+.45*max(dot(vN,L),0.);
-float k=h1(vec2(vI.x*.73,4.));vec3 tile=vI.x<0.?vec3(.010,.050,.026):k<.4?vec3(.017,.023,.046):k<.7?vec3(.036,.020,.024):vec3(.012,.031,.032);vec3 base=mix(vT*vec3(.030,.043,.088),tile,step(.5,vR)*(1.-step(1.5,vR)))*lit;vec3 gold=vec3(1.,.50,.15);base+=vT*gold*on*wall*.26*exp(-vL.y*.34)+gold*on*.010;
+float k=h1(vec2(vI.x*.73,4.));vec3 tile=vI.x<0.?vec3(.008,.036,.020):k<.4?vec3(.017,.023,.046):k<.7?vec3(.036,.020,.024):vec3(.012,.031,.032);vec3 base=mix(vT*vec3(.030,.043,.088),tile,step(.5,vR)*(1.-step(1.5,vR)))*lit;vec3 gold=vec3(1.,.50,.15);base+=vT*gold*on*wall*.26*exp(-vL.y*.34)+gold*on*.010;
 vec2 q=vec2(abs(vN.x)>.5?vL.z:vL.x,vL.y);float wide=abs(vN.x)>.5?vI.w:vI.y,nx=floor(wide/2.9),cw=wide/nx;vec2 cell=vec2(q.x/cw+nx*.5,(q.y-.5)/3.),id=floor(cell),f=fract(cell)-vec2(.5,.52);float up=step(0.,cell.y)*step(id.y*3.+3.0,vI.z+.6);
 vec2 a=fwidth(q)*.75+.02,e=vec2(cw,3.)*abs(f);float pane=(1.-smoothstep(.62-a.x*.5,.62+a.x*.5,e.x))*(1.-smoothstep(.78-a.y*.5,.78+a.y*.5,e.y)),bar=1.-.55*smoothstep(.10,.05,min(e.x,abs(e.y-.1)))*(1.-smoothstep(.02,.10,a.x));
 float r=h1(id+vI.x*.37+floor(vN.x*3.+vN.z*7.+.5)),mine=smoothstep(0.,.10,age-r*1.5)*step(r,.80),pop=exp(-pow(max(age-r*1.5,0.),2.)*9.)*step(r*1.5,age);
@@ -75,7 +75,7 @@ float edge=exp(-abs(off-3.-1.5*sin(p.x*.02+uClock*.3))*.35);c+=vec3(.09,.11,.15)
 
     // and at the very edge, last of all, a big wheel
     const wn = 40, wp = new Float32Array((wn + 24) * 3); for (let k = 0; k < wn; k++) { const a = k / wn * Math.PI * 2; wp.set([Math.cos(a) * 23, 27 + Math.sin(a) * 23, 0], k * 3); } for (let k = 0; k < 24; k++) { const a = (k % 8) / 8 * Math.PI * 2, r = 6 + Math.floor(k / 8) * 5.6; wp.set([Math.cos(a) * r, 27 + Math.sin(a) * r, 0], (wn + k) * 3); }
-    const wg = new THREE.BufferGeometry(); wg.setAttribute("position", new THREE.BufferAttribute(wp, 3)); const wheel = new THREE.Points(wg, new THREE.PointsMaterial({ map: soft, size: 9, color: "#ffb14e", transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); wheel.position.set(TOWN.wheel[0], 0, TOWN.wheel[1]); wheel.scale.setScalar(1.35); own(wheel);
+    const wg = new THREE.BufferGeometry(); wg.setAttribute("position", new THREE.BufferAttribute(wp, 3)); const wheel = new THREE.Points(wg, new THREE.PointsMaterial({ map: soft, size: 9, color: "#ff9a30", transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); wheel.position.set(TOWN.wheel[0], 0, TOWN.wheel[1]); wheel.scale.setScalar(1.35); own(wheel);
 
     // whoever sits at the kerb, very small: two people, and between them something that shines
     { const L = [], ball = (r, y, z, c, sy = 1) => L.push([new THREE.SphereGeometry(r, 10, 8).scale(1, sy, 1).translate(0, y, z), c]); ball(0.24, 0.42, -1.0, "#c98a2a", 1.5); ball(0.21, 0.92, -1.0, "#5a3218"); ball(0.23, 0.40, 0.95, "#1a1c25", 1.5); ball(0.18, 0.86, 0.95, "#c9c4bd"); L.push([new THREE.BoxGeometry(0.50, 0.42, 0.85).translate(0.6, 0.72, 0), "#ffb83a"], [new THREE.BoxGeometry(0.06, 0.5, 0.7).translate(0.6, 0.28, 0), "#6d7078"]); const m = P.fuse(L, { roughness: 0.8, emissive: "#ffb060", emissiveIntensity: 0.05 }); m.position.set(-3.0, 0, 6.4); own(m); }
