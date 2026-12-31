@@ -10,7 +10,7 @@ const ROW = ["hmfour", "hmgray", "hmcarspot", "hmdouble", "hmsandwich", "hmthato
 /** Out in the town: beat → [its file, what the file calls it, whose lines are needed there]. The file has PLACES[name] = { need, make(W) → … } and opens({ then, from }): then() once it's over and dark (platzlines.js › leaves) */
 const OUT = {
     hmgray: [() => import("../athome/platzdrive.js"), "platzdrive", "4.2"], hmcarspot: [() => import("../athome/carspot.js"), "carspot", "4.2"], hmdouble: [() => import("../athome/doublepark.js"), "doublepark", "4.2"],
-    // hmsandwich (4.3), hmthatone (4.4): their lines go here
+    hmsandwich: [() => import("../athome/sandwich.js"), "sandwich", "4.3"], hmthatone: [() => import("../athome/thatone.js"), "thatone", "4.4"],
 };
 /** In a set, one after the other: beat → what chapter.js calls it (as soon as it's there) */
 const OF = { /* 4.5, both halves of it */ hmacross: "across", hmscrews: "screws", hmterrace: "terrace", hmnomops: "nomops" };
