@@ -36,7 +36,7 @@ export const ALSO = {
     promise: ["goesround", "thenstopit", "holdittoo", "howdoiget", "sayhello6", "whatpromised", "themagain", "mgood6", "illbesix", "fiveminutes6", "okfive"],
     turnoff: ["undersoon", "towerstood", "gooddriver6", "justyou", "justme", "askednotto", "iknowasked", "somebodywent", "mendelsit", "zaidyno", "itsmendel6", "lettingwetin", "yousaidfive", "iknowisaid", "whohasbunim"],
     thirtynine: ["thatsme38", "yourelate", "didntcall", "soaskme", "forawalk", "maybewalk"],
-    comein: ["youreup", "everynightup", "doesntsqueak", "ifsheknocks", "righthere", "likeanidiot", "ifalight", "leftitoff", "yougotold", "thekneesits", "sosayit", "hehadkeys", "itoldhim", "didyouthink", "ettieno", "walkedhome6", "askedwhere", "whatbuying", "rolls", "worthit", "yesworth", "wellgood", "dontforgive", "bubbeknows", "onlysaying", "areyoucold", "otherone", "itsticks", "youpushit", "howitopens", "leaveitin", "theressoup", "soupatfour", "fiveminutesin", "sitdoesnt", "comeinsoup", "okaylast"],
+    comein: ["everynightup", "leftitoff", "yougotold", "thekneesits", "sosayit", "hehadkeys", "itoldhim", "didyouthink", "dontforgive", "theressoup", "fiveminutesin", "comeinsoup", "okaylast"],
     // season 2, chapter 1 (features/athome: every scene says its own lines; the words are in athome/lines.js)
     hmlamp: ["inmyeyes", "whosthereima", "wantyourside", "notmoving", "butwhenyoudo"], hmpaper: ["yoursisblue", "whatswrong", "potback", "nowmyside"],
     hmlobby: ["gotthepaper", "leavecoin", "youoweme", "whichisit", "onthekey", "whatfloor", "nicefloor", "thatsnotyou", "mops"], hmlift: ["whatfloor", "nicefloor", "thatsnotyou", "mops"], hmempty: ["echohello", "thatsmine"],

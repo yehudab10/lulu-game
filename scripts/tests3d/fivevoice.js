@@ -8,7 +8,8 @@ const YET = [], yet = (() => { let on = false; const out = []; for (const l of f
 // (written and spoken, but no scene says it yet: 3.2, with Mirel along)
 const UNSAID = ["crooked",
     // chapter 6, shorter (2026-12-31): recorded, and nobody says them any more
-    "tillwind", "thestove", "everybodydry", "whosaidit", "didiwanttea", "didyougetit", "nonever", "dontlookatme", "itsfriday", "justbunim", "mystore", "greenhat", "stillhaveit"];
+    "tillwind", "thestove", "everybodydry", "whosaidit", "didiwanttea", "didyougetit", "nonever", "dontlookatme", "itsfriday", "justbunim", "mystore", "greenhat", "stillhaveit",
+    "youreup", "doesntsqueak", "ifsheknocks", "righthere", "likeanidiot", "ifalight", "ettieno", "walkedhome6", "askedwhere", "whatbuying", "rolls", "worthit", "yesworth", "wellgood", "bubbeknows", "onlysaying", "areyoucold", "otherone", "itsticks", "youpushit", "howitopens", "leaveitin", "soupatfour", "sitdoesnt"];
 // (chapter 4's windows play these two as sounds, by the hundred: sound.js)
 const WINDOWS = ["tapefive", "imbackhere"];
 // ── season 2 (features/athome/lines.js, voices.js, assets/athome/voice): the same rules, chapter by chapter; scenes that stand, but whose lines aren't recorded yet, are in YET2 ──
