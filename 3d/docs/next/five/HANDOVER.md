@@ -4,7 +4,7 @@
 
 **Start here:** this page → `BRIEF.md` (season 1) → `../home/BRIEF.md` and `../home/the-four.md` (season 2) → "Where every piece stands" below. The agents of the old session can't be woken from another account; everything they made is on the branches named here.
 
-## STATE 2026-12-31, 14:48 UTC (read this first; what's further down is older)
+## STATE 2026-12-31, 15:57 UTC (read this first; what's further down is older)
 
 **STORY MODE IS OPEN TO EVERYBODY on lulu.boats since 07:15 UTC** (`SWITCH = true`, `OPEN` 10: season 1 whole, season 2 chapters 1 to 4). Main is f47c3553f; chapter 4 was played on the live site from the end of chapter 3 to its own end, no errors. Landed since the opening: front yards, bad connections, season 2 chapter 2, slow hands at the table, "I'm stuck" hidden while the story holds the picture, silence behind the pause menu and out of sight (4018f3430), chapter 3 (37c1d76dc), names shared between chapters (ec1fa9eb7). Not in the iPhone app. Two devices don't update by themselves until real accounts (roadmap 122).
 
@@ -14,12 +14,12 @@
 2. **Chapter 5** as soon as it's joined, then 6 and 7 together (or at most a day apart; never 6 without 7).
 
 **Being built:**
-- **5.1, 5.2** `ci/home-cake` (ada20a006a8c4bdcd): both gray pictures accepted (5.2 with a second picture from the wall), being finished; then the round with the stubborn hands for all of chapter 5.
-- **The hall before 5.3, 5.4 to 5.6** `ci/home-five` (a9a46d216cf57e032): all play from beginning to end, being finished; 5.3 has got its ✋. Afterwards `ci/home-signs` from main: 3.2 and 3.3 (live) have no sign either; play them first, build only if one can't tell, land by itself.
+- **5.1, 5.2** `ci/home-cake` e6b9cfbaa (ada20a006a8c4bdcd): finished and accepted. He's doing the round with the stubborn hands for all of chapter 5 on `ci/home-full`; when that and GitHub are green, chapter 5 lands.
+- **5.3 to 5.7** `ci/home-five` (a9a46d216cf57e032): built; being repaired: 5.5 was silent (nobody called talk.tick), the lamp in 5.4 for whoever only taps, 5.6's kugel. Afterwards `ci/home-signs` from main: signs in 3.3 (live), 3.2 is fine as it is; lands by itself.
 - **Chapter 5 joined** on `ci/home-full` (a7e69e75a726a2c48), `ch11.js`: plays from 5.3 to its end untouched, 541 s, test `homedown`; what's missing leaves itself out. The coordinator played it from 5.3 to the end on 5f3283725: no errors; asked for a ✋ in 5.3 (nobody can tell there's something to do) and for 5.11 to stop offering the pot after four or five tries. Ima's pot is the gray steel one everywhere (chapters 1, 3, 5.11, 7.4, 7.6), with the yellow towel.
-- **6.6, 6.8, 6.10** `ci/home-seven` (af4431def5480d6f5): 6.6 whole and accepted (bbe93c0a2), three small repairs and the trumpet to come; then 6.8.
-- **Chapter 6**: trunk `ci/home-turn` (a0511fc612d02016e, who also joins it as `ch12.js`): 6.3 accepted; 6.2, 6.4 being built. `ci/home-line` (a3ffcb6af4303632c): 6.5, then 6.7, 6.9, 6.1. ORDER of the shared room files (fullroom, board, answers, boardplan, outfolk, turnlines): `ci/home-full` -> `ci/home-turn` -> `ci/home-line`, `ci/home-seven`, `ci/home-edge`.
-- **Chapter 7** (aa0cfde9503343e27): 7.4 on `ci/home-slide`, hitches gone (slideshape.js `warm`), its look back gets a denser town; 7.3 on `ci/home-edge` accepted in gray; then the plan for 7.5. 7.2 in gray on `ci/home-roll` (a7e69e75a726a2c48, coldtable.js), then 7.7. 7.6 on `ci/home-soup` (a22eae59b797f3a30), plan and picture accepted. HANDED OUT: 7.1 af4431def5480d6f5 after 6.10 (the same eye). PLANNED: 7.8 A ada20a006a8c4bdcd, 7.8 B and 7.9 a9a46d216cf57e032, 7.8 C a0511fc612d02016e.
+- **6.6, 6.8, 6.10** `ci/home-seven` (af4431def5480d6f5): 6.6 finished (3740e3300); 6.8's gray picture and plan accepted, being built.
+- **Chapter 6**: trunk `ci/home-turn` (a0511fc612d02016e, joins it as `ch12.js`): 6.2, 6.3 accepted, 6.4 plays (needs a ✋ at once, and a hill one sees). The coordinator played 6.2 to 6.6 on 1d9055d21: no hole; to mend: sea, bow and hill must stay in the window from scene to scene; tapping the ✋ at the bakery has to lead to "There's a line."; Hand.free (mended on ci/home-line). `ci/home-line` (a3ffcb6af4303632c): 6.5 built, then 6.7, 6.9, 6.1. ORDER of the shared room files (fullroom, board, answers, boardplan, outfolk, turnlines): `ci/home-full` -> `ci/home-turn` -> `ci/home-line`, `ci/home-seven`, `ci/home-edge`.
+- **Chapter 7**: row `ch13.js` and 7.8 C on `ci/home-ends` (a22eae59b797f3a30; also "There's still soup.", the way to the other endings, plan accepted). 7.4 finished `ci/home-slide`, 7.3 finished `ci/home-edge`, 7.5's toy accepted in gray `ci/home-left` (aa0cfde9503343e27). 7.6 finished `ci/home-soup` f9718492b. 7.2 plays in gray `ci/home-roll`, 7.7 planned (a7e69e75a726a2c48). HANDED OUT: 7.1 af4431def5480d6f5 after 6.10. PLANNED: 7.8 A ada20a006a8c4bdcd, 7.8 B and 7.9 a9a46d216cf57e032.
 - **Voices** (a22eae59b797f3a30): ALL of season 2 recorded. Chapter 5 `ci/home-voices5`, `5b`; chapter 6 `ci/home-voices6` 176556661; chapter 7 `ci/home-voices7` 5dc75fb7f (`athome/coldlines.js`, all three endings). Sounds of chapter 7 done (`ci/home-voices7` e5f97cde5).
 - **The gray trials** (athome two/three/four/around/runner/blocks/town.js) stay off main; the slide's files are slide.js and slideshape.js.
 
