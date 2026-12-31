@@ -51,7 +51,7 @@ export const ALSO = {
     hmbutton: ["haventeaten", "wasmyparty", "nobodyeats", "takemine", "onthevan", "fineform", "yourturn2", "yourtrucks", "minelove", "yoursisdown", "whosigns", "nobodysees"], hmcar: ["thatsher"],
     // season 2, chapter 3
     hmlunch: ["wantcommish", "whenisshe", "aftermylunch"], hmboard: ["treeoncar", "wherefirewood", "lostparrot", "iammorris", "toomuchlasagna", "permitshungry", "itstopped", "thursdayfour", "dontbelate", "shehasthursday"],
-    hmcards: ["gusislosing", "gusearly", "whatdoido", "movesomething", "yourturn3", "ifthebus", "didiwin", "onlytuesday", "justthecorner"], hmcorner: ["ifthebus", "didiwin", "onlytuesday", "justthecorner"], hmmail: ["itsallforyou"], hmthursday: ["threefiftyeight"],
+    hmcards: ["gusislosing", "gusearly", "whatdoido", "movesomething", "yourturn3", "ifthebus", "didiwin", "onlytuesday", "justthecorner"], hmcorner: ["ifthebus", "didiwin", "onlytuesday", "justthecorner"], hmmail: ["itsallforyou"], hmway: ["rightatyourdoor", "closer", "fish4", "idontneed", "thatsthursday"], hmgold: ["thursdaythisway", "whatdoyouthink", "itgoesup", "itgoesuptoo"], hmthursday: ["threefiftyeight"],
     // season 2, chapter 4
     hmfour: ["fourminutes4", "signinfront", "whatisitfor", "idontknow4", "itdoesntsay", "youdrive"], hmcarspot: ["standhere", "everyevening", "sixfortyone"], hmdouble: ["doubleparked"], hmsandwich: ["itsegg", "itsgood", "slowerhere", "newcurtains"], hmthatone: ["thatone", "thatsme", "couchalot", "leavelighton", "arefourover", "notover"], hmacross: ["itstwofiftyeight", "oneavenue", "thatwasstraight", "thecircle"], hmscrews: ["whatfor3", "goodmorning4"], hmterrace: ["wheresleep", "takeherapiece"],
 };
