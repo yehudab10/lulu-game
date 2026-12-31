@@ -88,17 +88,18 @@ function move(who, to, dt, wipes, fast = 30) {
 }
 function rub(x, vol, v) { const c = N.G.clean(); works(c, 0.004); N.W.M.play("wipe", { vol: 0.34 * vol, pan: cl(x * 1.5, -0.7, 0.7), rate: 0.95 + 0.25 * cl(v * 0.5) }); if (c > 0.45) tone(1250 + 500 * c + v * 90, 0.07, "sine", 0.012 * vol, 1700 + 300 * c); }
 function wiping(dt, use) {
-    const n = N, L = n.pose.lulu, f = n.f; let mine = false;
+    const n = N, L = n.pose.lulu, f = n.f, was_ = n.G.clean(); let mine = false;
     if (n.on) {
         const x = Math.abs(input.moveX) > 0.12 ? input.moveX : 0, y = Math.abs(input.moveY) > 0.12 ? -input.moveY : 0, { hh, x: w } = n.G.rest();
         if (f.on) { const p = point(f); if (f.new) { f.new = false; n.stroke = null; move("lulu", p, 1, false, 60); } else move("lulu", p, dt, true); mine = true; } else if (x || y) { n.stroke = null; move("lulu", [cl(L[0] + x * TH.stick * dt * 6, -w, w), cl(L[1] + y * TH.stick * dt * 6, -hh * 0.92, hh * 0.92)], dt, true, 1 / 0.17); mine = true; }
         else if (use && !n.stroke) n.stroke = { t: 0, f: band(dirty()) };
     }
     if (n.stroke) { const s = n.stroke; mine = true; const was = s.t; s.t += dt; if (s.t < 0.16) move("lulu", s.f(0), dt, false, 24); else move("lulu", s.f(cl((s.t - 0.16) / TH.stroke[0])), dt, was > 0.16, 40); if (s.t > TH.stroke[0] + 0.16) { n.stroke = null; n.strokes = (n.strokes || 0) + 1; } }
-    if (mine) { n.last = n.t; n.did = true; n.rags.lulu.k += (1 - n.rags.lulu.k) * tau(dt, 14); } else if (n.on) { const { hh, x } = n.G.rest(), r = [Math.min(x - 0.05, 0.42) , -hh * 0.62]; if (n.t - n.last > 0.6) move("lulu", r, dt, false, 2.5); n.rags.lulu.k += (1 - n.rags.lulu.k) * tau(dt, 5); }
+    if (mine && (n.got = (n.got || 0) + n.G.clean() - was_) > 0.002) { n.last = n.t; n.got = 0; }          // (a rag that only lies there, or goes over what's clean, isn't wiping: then Mirel goes on)
+    if (mine) { n.did = true; n.rags.lulu.k += (1 - n.rags.lulu.k) * tau(dt, 14); } else if (n.on) { const { hh, x } = n.G.rest(), r = [Math.min(x - 0.05, 0.42) , -hh * 0.62]; if (n.t - n.last > 0.6) move("lulu", r, dt, false, 2.5); n.rags.lulu.k += (1 - n.rags.lulu.k) * tau(dt, 5); }
     // Mirel's: she does a corner of her own; when nobody else wipes, she goes on, third by third
     const { hh, x } = n.G.rest(), M = n.hers; if (n.still) { /* (she has stopped) */ } else if (n.on && n.t - n.last > TH.idle && n.G.clean() < TH.done && !M) n.hers = { t: 0, f: band(dirty()) };
-    if (n.hers) { const s = n.hers; s.t += dt; if (s.t < 0.4) move("mirel", s.f(0), dt, false, 9); else move("mirel", s.f(cl((s.t - 0.4) / TH.stroke[1])), dt, true, 30); if (s.t > TH.stroke[1] + 0.4 || mine) n.hers = null; }
+    if (n.hers) { const s = n.hers; s.t += dt; if (s.t < 0.4) move("mirel", s.f(0), dt, false, 9); else move("mirel", s.f(cl((s.t - 0.4) / TH.stroke[1])), dt, true, 30); if (s.t > TH.stroke[1] + 0.4 || mine && n.last === n.t) n.hers = null; }
     // (hers comes up now and then, two rounds, and goes down again: one is to look out)
     const mine_ = n.rubs || (n.on && (n.t - n.since) % TH.now[1] < TH.now[0]); if (!n.hers && !n.still && mine_) { const c = n.rubs || [-Math.min(x - 0.06, 0.55), hh * 0.42], a = n.t * 5.2; move("mirel", [c[0] + Math.cos(a) * 0.07, c[1] + Math.sin(a) * 0.05], dt, n.on && n.rags.mirel.k > 0.9, 9); }
     n.rags.mirel.k += ((!n.still && (n.hers || mine_) ? 1 : 0) - n.rags.mirel.k) * tau(dt, 5); if (!n.on && !n.rubs) n.rags.lulu.k += (0 - n.rags.lulu.k) * tau(dt, 5);

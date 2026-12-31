@@ -141,8 +141,8 @@ function drive(dt, mx, my, gas, brake) {
 }
 /** She drives too fast: the last lights stop, and wait. A horn, and they come on; and after a while they do so anyway. */
 function late(dt, use, done) {
-    const C = N.cars, top = lerp(SPEED.line, SPEED.far, ease((N.t - N.out - RISE.from - 4) / 9)); if (!C.hold) { N.fast = Math.max(0, (N.fast || 0) + (N.me.v > top * 1.16 && !N.whole ? dt : -dt * 0.5)); if (N.fast > LATE.fast && C.s[LATE.from] < C.th.out - 20) { C.hold = LATE.from; N.fast = 0; N.lost = 0; } return; }
-    N.lost += dt; const on = () => { C.hold = 0; N.fast = -4; for (let i = LATE.from; i <= RING.cars; i++) answers(i, 0.25 + (i - LATE.from) * 0.16); }; if (N.toot) { if (!N.toot.on && N.toot.i < 3) N.near = true; } else if (done) on(); else { if (N.lost > LATE.call && N.up > 0.85) N.near = true; if (N.near && use) { N.near = null; N.toot = { i: 0, t: 1, on: false, want: true }; } else if (N.lost > LATE.come) { answers(1); on(); } }
+    const C = N.cars, top = lerp(SPEED.line, SPEED.far, ease((N.t - N.out - RISE.from - 4) / 9)); if (!C.hold) { N.fast = Math.max(0, (N.fast || 0) + (N.me.v > top * 1.16 && !N.whole ? dt : -dt * 0.5)); if (N.fast > LATE.fast && !N.uncalled && C.s[LATE.from] < C.th.out - 20) { C.hold = LATE.from; N.fast = 0; N.lost = 0; } return; }
+    N.lost += dt; const on = () => { C.hold = 0; N.fast = -4; for (let i = LATE.from; i <= RING.cars; i++) answers(i, 0.25 + (i - LATE.from) * 0.16); }; if (N.toot) { if (!N.toot.on && N.toot.i < 3) N.near = true; } else if (done) on(); else { if (N.lost > LATE.call && N.up > 0.85) N.near = true; if (N.near && use) { N.near = null; N.toot = { i: 0, t: 1, on: false, want: true }; } else if (N.lost > LATE.come) { N.uncalled = true; answers(1); on(); } }          // (nobody called them: from now on they keep up. With a foot on the gas for good they were left behind again every few seconds, and the line was never whole)
 }
 /** One short word of a horn, a long way down. */
 const pip = (i, pan) => N.M.play("pip", { take: 1 + i * 2 % 5, rate: 0.90 + (i * 5 % 9) * 0.025, pan, vol: 0.5 });
