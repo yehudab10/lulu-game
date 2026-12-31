@@ -87,7 +87,7 @@ export const SCENES = {
     eight: room(() => import("./eight.js")), lift: walks(() => import("./lift.js")), mail: room(() => import("./mail.js")), napkin: room(() => import("./napkin.js")),
     /* 3.6 */ dinnerway: walks(() => import("./dinnerway.js")), dinner: walks(() => import("./dinner.js")),
     // (chapter 4)
-    screws: walks(() => import("./screws.js")), terrace: walks(() => import("./terrace.js")), nomops: walks(() => import("./nomops.js")),
+    screws: walks(() => import("./screws.js")), terrace: walks(() => import("./terrace.js")), nomops: walks(() => import("./nomops.js")), lastpicture: room(() => import("./lastpicture.js")),
     // (chapter 5)
     yoursfirst: room(() => import("./yoursfirst.js")),
     nine: { need: async () => (await import("./nine.js")).need(), open: async o => (await import("./nine.js")).open(o) }, below: { need: async () => (await import("./below.js")).need(), open: async o => (await import("./below.js")).open(o) }, lastbutton: walks(() => import("./lastbutton.js")), shoes: { need: async () => (await import("./shoes.js")).need(), open: async o => (await import("./shoes.js")).open(o) }, small: room(() => import("./smallstreet.js")),
