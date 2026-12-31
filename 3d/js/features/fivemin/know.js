@@ -2,7 +2,7 @@
 // a name that isn't here is an error, not a surprise in a later chapter.
 import { store, saveSoon } from "../../core/save.js";
 export const NAMES = {
-    goodlamp: false, tilt: 0, rejects: [], riders: false,          // what she took home and how she hung the picture (degrees) · ids of what she took off its place again
+    goodlamp: false, tilt: 0, rejects: [], riders: false, couch: 0,          // what she took home and how she hung the picture (degrees) · ids of what she took off its place again · how often she has pushed a couch about
     herpeg: null, seats: [], happy: 0, busat: null, shopat: null, rowat: null,
     pen: false, looped: false, slowed: false, platzroom: {}, housesat: null, followed: false, longstreet: false, ending: "",
 };

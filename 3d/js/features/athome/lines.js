@@ -49,7 +49,7 @@ Object.assign(SAY, {
     // 4.3 the sandwich
     itsegg: ["platz", "It is egg. On Tuesday it was also egg."], itsgood: ["lulu", "It's good."], slowerhere: ["platz", "Slower here, please. There's a hydrant."], newcurtains: ["platz", "The third floor has new curtains."],
     // 4.4 that one
-    thatone: ["platz", "That one. With the lamp."], thatsme: ["lulu", "That's ME!"], couchalot: ["platz", "You move the couch a lot."], arefourover: ["lulu", "Are my four minutes over?"], notover: ["platz", "No."],
+    thatone: ["platz", "That one. With the lamp."], thatsme: ["lulu", "That's ME!"], couchalot: ["platz", "You move the couch a lot."], leavelighton: ["platz", "You leave it on when you go out."], arefourover: ["lulu", "Are my four minutes over?"], notover: ["platz", "No."],
     // 4.6 four screws
     whatfor3: ["platz", "I still don't know what it's for."], goodmorning4: ["platz", "Good morning."],
     // 4.7 the terrace

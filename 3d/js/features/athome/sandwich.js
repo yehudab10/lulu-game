@@ -32,9 +32,9 @@ import "./lines.js";
 NEEDS.sandwich = ["night-out", "engine-idle", "tires-dry", "light-clunk", "sleeve", "paper-on", "crumb", "foil", "spoon", "dish-give", "sweep-brush", "paper", "bite"];
 const PI = Math.PI, V3 = THREE.Vector3, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), tau = (dt, r) => 1 - Math.exp(-dt * r), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 /** Where they eat (the town's own meters), what time it is and how much later when they're done, how bright · bites: so many, and her half is gone · alone: thumbs off for so long, and she takes one herself · stay: how long they sit there after everything's been seen to, at most */
-export const EAT = { x: -169.0, z: 14, time: 0.522, late: 0.026, bright: { hemi: 1.6, sun: 1.3 }, bites: 4, first: 5, alone: 11, stay: 45 };
-/** The two streets: her lane, from where to where, what time it is · quick, slow: from here on the lens is all the way behind her, all the way at the windows (m/s) · most: an old car · self: how fast it goes when nobody drives, before and after she has said it, and in the second street · eager: standing for so long, or in the street for so long, and it creeps on */
-export const ROAD = { x: -166.4, z0: 54, z1: 134, time: 0.556, bright: { hemi: 1.45, sun: 0.8 }, quick: 7.0, slow: 3.0, most: 8.6, self: [5.0, 3.6, 5.4], idle: 3.0, eager: [14, 46], creep: 3.0, asks: 62, look: 3.5 };
+export const EAT = { x: -169.0, z: 14, time: 0.522, late: 0.026, bright: { hemi: 1.6, sun: 1.3 }, bites: 4, first: 5, alone: 8, stay: 36 };
+/** The two streets: her lane, from where to where, what time it is · quick, slow: from here on the lens is all the way behind her, all the way at the windows (m/s) · most: an old car · self: how fast it goes when nobody drives, before and after she has said it, and in the second street · eager: standing for so long, or in the street for so long, and it creeps on, till the brake is let go */
+export const ROAD = { x: -166.4, z0: 54, z1: 134, time: 0.556, bright: { hemi: 1.45, sun: 0.8 }, quick: 7.0, slow: 3.0, most: 8.6, self: [5.0, 3.6, 5.4], idle: 3.0, eager: [9, 26], creep: 3.4, asks: 62, look: 3.5 };
 /** the house fronts: where they stand (their faces look east), where they end */
 export const FRONT = { x: -173.3, z1: 141 };
 /** The lens, upright and lying down, in the car's own meters: before the windshield · low behind her · up at the windows */
@@ -52,8 +52,8 @@ export function shade(own, car) { const t = own(pic(64, 128, x => { x.filter = "
 export function domelight(car, k = 1.5) { const l = new THREE.SpotLight("#ffe0ae", k, 3.2, 1.25, 0.8, 1.0); l.position.set(0, 1.34, 1.05); l.target.position.set(0, 0.80, -0.2); car.obj.add(l, l.target); return l; }
 /** a lens that's fixed to a car */
 export function lens(cam, obj, at, to, fov) { obj.updateWorldMatrix(true, false); obj.localToWorld(at); obj.localToWorld(to); cam.up.set(0, 1, 0); cam.position.copy(at); cam.lookAt(to); if (Math.abs(cam.fov - fov) > 0.005) { cam.fov = fov; cam.updateProjectionMatrix(); } cam.updateMatrixWorld(); SEE.off(); }
-/** a ✋ that's right there in the picture: a finger anywhere on it will do. on(): is it up; back: take it off again */
-export function touches(on, press) { const el = document.getElementById("scene"), down = e => { if (e.button <= 0 && !ctx.paused && on()) press(); }; el.addEventListener("pointerdown", down); return () => el.removeEventListener("pointerdown", down); }
+/** a ✋ that's right there in the picture: a finger anywhere on it will do, on the sign itself as well (that lies above the picture and keeps the finger to itself). on(): is it up; back: take it off again */
+export function touches(on, press) { const down = e => { if (e.button <= 0 && !ctx.paused && on() && !(e.target.closest && e.target.closest("button, a, input, select, [role=button]"))) press(); }; document.addEventListener("pointerdown", down); return () => document.removeEventListener("pointerdown", down); }
 export const SKY = { top: "#30323a", low: "#7a6a5c", ground: "#1b1a1d", gloss: 0.5 };
 class Sandwich {
     constructor(W, o) {
@@ -104,7 +104,7 @@ class Sandwich {
     }
     controls(ctl, dt) {
         const c = ctx.car; if (this.phase !== "road") { Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0, boost: false }); c.vx = c.vz = 0; return; }
-        const p = toLocal(c.pos.x, c.pos.z, {}), s = ctl.steer || 0, hands = Math.abs(s) > 0.1 || ctl.throttle > 0.05 || ctl.brake > 0.05, v = c.vF; this.x = p.x; this.z = p.z; this.T += dt; this.idle = hands ? 0 : this.idle + dt; if (hands) this.touched = true; const was = this.auto; this.auto = this.idle > ROAD.idle || !this.touched && this.idle > 0.6 || this.over || this.film > 0; if (this.auto && !was) this.stood = 0; this.stood = c.speed < 0.6 ? this.stood + dt : this.stood; const on = this.stood > ROAD.eager[0] || this.T > ROAD.eager[1];
+        const p = toLocal(c.pos.x, c.pos.z, {}), s = ctl.steer || 0, hands = Math.abs(s) > 0.1 || ctl.throttle > 0.05 || ctl.brake > 0.05, v = c.vF; this.x = p.x; this.z = p.z; this.T += dt; this.idle = hands ? 0 : this.idle + dt; if (hands) this.touched = true; const was = this.auto; this.auto = this.idle > ROAD.idle || !this.touched && this.idle > 0.6 || this.over || this.film > 0; if (this.auto && !was) this.stood = 0; this.stood = c.speed < 0.6 ? this.stood + dt : this.stood; if (!(ctl.brake > 0.05)) this.on = false; else if (this.stood > ROAD.eager[0] || this.T > ROAD.eager[1]) this.on = true; const on = this.on;
         ctl.boost = false; ctl.handbrake = false; ctl.hold = false; if (this.auto) { const want = this.film > 0 ? Math.max(2.2, this.film0) : ROAD.self[this.street === 2 ? 2 : this.said.slow ? 1 : 0]; ctl.throttle = v < want ? 0.5 : 0; ctl.brake = v > want + 0.5 ? 0.35 : 0; } else { if (v > ROAD.most - 0.8) ctl.throttle *= cl((ROAD.most - v) / 0.8); if (ctl.brake > 0.05 && v < 0.35) ctl.hold = true; if (on && v < ROAD.creep) { ctl.hold = false; ctl.brake = 0; ctl.throttle = 0.5; } }
         // the lane: the wheel moves her about in it, and that's all
         const to = ROAD.x - cl(s, -1, 1) * 0.55, da = wrap(Math.atan2(to - p.x, 5 + Math.max(0, v) * 0.45) - lH(c.h)); ctl.steer = cl(-da * 2.4, -1, 1); ctl.fine = false; ctl.analog = true; ctl.pull = 0; this.G.brakes = ctl.brake > 0.1 && v > 0.3;
