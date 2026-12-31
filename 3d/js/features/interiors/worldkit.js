@@ -8,7 +8,7 @@
 import * as THREE from "three";
 import { ctx, on } from "../../core/ctx.js";
 import { TC } from "../../core/testclock.js";
-import { holdShaders } from "../../core/kept.js";
+import { holdShaders, keep } from "../../core/kept.js";
 import { NEEDS, rehearse, worldView, drawAll, shadowDraws, oneOfEach } from "../../core/ahead.js";
 import { onePaint } from "../../core/onedraw.js";
 import { twin } from "./roomkit.js";
@@ -32,13 +32,15 @@ function go(key, name, L) {
         for (const [o, mine] of all) {
             const P = ctx.renderer.properties.get(o.material).programs; if (P) for (const p of P.values()) while (p.program && !p.isReady()) yield "frame";
             yield* drawAll(q, [o], V); WORLD.drawn++;
+            // (one that doesn't stand in the world was made for this: its shape goes; a shader of a feature's own stays only as long as somebody has a material with it)
+            if (mine && !o.parent) { o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.material.isShaderMaterial) { STAY.add(keep(o.material, "ahead")); for (const u of Object.values(o.material.uniforms)) if (u.value && u.value.isTexture) keep(u.value, "ahead"); } }
             if (!mine) { o.geometry.dispose(); o.material.dispose(); if (o.isInstancedMesh) o.dispose(); if (o.skeleton) o.skeleton.dispose(); }
         }
         if (key === "play") yield* shadowDraws(q);
         if (key === name) WORLD.over.push(name);
     }, true);
 }
-let late = 0; on("ahead:needs", e => { if (WORLD.asked.includes(e.moment)) go(e.moment + ++late, e.moment, [e.make]); });
+const STAY = new Set(); let late = 0; on("ahead:needs", e => { if (WORLD.asked.includes(e.moment)) go(e.moment + ++late, e.moment, [e.make]); });
 // (…and when all that is over, and her street too: what stands in the world by then without having been in a picture — her garage, the meters, a crowd nobody is in yet)
 const HAD = new Set(); on("ahead:idle", e => {
     if (!WORLD.on || ctx.state !== "title" || e.last === "standing") return;

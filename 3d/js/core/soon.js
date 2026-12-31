@@ -7,6 +7,8 @@ import { FrameTime } from "./groups.js";
 
 const Q = new Map(), T = new FrameTime(4);
 export function soon(name, fn) { Q.delete(name); Q.set(name, fn); }
+/** The same, for a tick that asks every frame until it stands: it keeps its place in the line. */
+export const soonOnce = (name, fn) => { if (!Q.has(name)) Q.set(name, fn); };
 export const gone = name => Q.delete(name);
 export const waiting = () => [...Q.keys()];
 hook("tick", () => {

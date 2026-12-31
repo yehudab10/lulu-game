@@ -15,6 +15,8 @@ module.exports = {
     if (!await t.until(`__lulu3d.ctx.coney.debug.CAR.rt && __lulu3d.ctx.coney.debug.CAR.rt.data.riders && __lulu3d.state === "interior"`, "she's in the train car", 60000)) return;
     // (the ride's half a minute; a slow machine draws fewer frames in it than an iPad does: so what matters is how many FRAMES it took)
     const f0 = await t.L("__lulu3d.frames"); if (!await t.until(`__lulu3d.ctx.coney.debug.CAR.rt.data.ready && window.__ah.aheadLeft() === 0`, "all of it has gone over", 300000)) return; const took = await t.L("__lulu3d.frames") - f0;
+    const up = await g(`(() => { const C = ctx.coney.debug.C, n = [...C.built.values()].filter(e => e.ready).length; return { ahead: C.ahead, left: C.steps ? C.steps.length : 0, parts: C.parts.length, ready: n, of: C.defs.length, far: ctx.town.far(), to: ctx.coney.debug.Q.to, seen: !!ctx.coney.root() }; })()`);
+    t.check("the whole place stands beside its ground, and nobody is told yet", up.ahead && !up.left && up.ready === up.of && up.of > 5 && !up.seen, JSON.stringify(up));
     const at = await p.evaluate(() => { window.__press = __lulu3d.frames; const d = __lulu3d.ctx.coney.debug.CAR.rt.data; d.t = Math.max(d.t, 30); return window.__fp.frames.length; });
     if (!await t.until(`__lulu3d.ctx.coney.in() && __lulu3d.state === "footRun" && !__lulu3d.ctx.coney.debug.Q.to`, "out at the last stop", 120000)) return; await t.frames(120);
     const F = await p.evaluate(() => window.__fp.frames), after = F.slice(at), sum = k => after.reduce((n, f) => n + f[k], 0), base = F[at].f, q = await look(p);
