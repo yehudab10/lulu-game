@@ -72,7 +72,8 @@ async function body(t, guests) {
   await g(`(${D}.S().roles.mafia.rank = 5, true)`);
   await g(`(() => { const F = ${FN}.F(); F.don = "me"; F.name = 1; return true; })()`);
   if (!await Hp.until(`${FN}.peers().some(p => p.fid === ${JSON.stringify(herFid)} && p.friend)`, "the Don's game sees her friend in the group (her fid)", 60000)) return;
-  if (!await Hp.until(`!!${FN}.inviteTarget()`, "✋ 🤝 MAKE … FAMILY (a friend, 2 m away)", 30000)) { t.check("diag", false, JSON.stringify(await g(`({ p: ${FN}.peers(), place: ${FN}.place() })`))); return; }
+  // (the ✋ itself, not who it would be for: her row is made in the next frame, and it says nothing in between)
+  if (!await Hp.until(`!!${FN}.inviteTarget() && !!${FN}.INVITE_SPOT.label()`, "✋ 🤝 MAKE … FAMILY (a friend, 2 m away)", 30000)) { t.check("diag", false, JSON.stringify(await g(`({ p: ${FN}.peers(), place: ${FN}.place() })`))); return; }
   t.check(`the ✋ names her (${await g(`${FN}.INVITE_SPOT.label()`)})`, /MAKE .* FAMILY/.test(await g(`${FN}.INVITE_SPOT.label()`) || ""));
   // 2. the ask → her ✋ JOIN → yes
   t.check("the Don asks", (await g(`${FN}.invite(${FN}.inviteTarget())`)) === true);
