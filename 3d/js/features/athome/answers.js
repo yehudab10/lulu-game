@@ -96,7 +96,7 @@ export function windowView({ wide = true, low = false, loose = false } = {}) {
 /** the one number everything out there goes by */
         hour(h) {
             if (h === undefined) return hour; hour = cl(h, HOURS[0][0], HOURS[HOURS.length - 1][0]); let i = 0; while (i < HOURS.length - 2 && hour > HOURS[i + 1][0]) i++; const A = HOURS[i], E = HOURS[i + 1], q = (hour - A[0]) / (E[0] - A[0]), c = n => new THREE.Color().lerpColors(A[n], E[n], q), up_ = c(2), mid = c(3), low_ = c(4), g = sky.geometry.attributes, w = new THREE.Color("#ffffff");
-            mat.color.copy(c(1)); folk.color.copy(mat.color).lerp(w, 0.30); shineK = mix(A[5], E[5], q); glow.color.setScalar(shineK); lampM.color.setScalar(shineK); for (let j = 0; j < g.color.count; j++) { const y = g.position.getY(j) / 17 + 0.5, e = cl((y - 0.42) / 0.30), o = cl((y - 0.72) / 0.28); tone.copy(low_).lerp(mid, ease(e)).lerp(up_, ease(o)); g.color.setXYZ(j, tone.r, tone.g, tone.b); } g.color.needsUpdate = true; near(); return U;
+            mat.color.copy(c(1)); folk.color.copy(mat.color).lerp(w, 0.30); shineK = mix(A[5], E[5], q); { const s = shineK * (low ? 1 : 1.45); glow.color.setScalar(s); lampM.color.setScalar(s); }          /* (on a strong phone light's added before the picture's toned: there it comes out weaker) */ for (let j = 0; j < g.color.count; j++) { const y = g.position.getY(j) / 17 + 0.5, e = cl((y - 0.42) / 0.30), o = cl((y - 0.72) / 0.28); tone.copy(low_).lerp(mid, ease(e)).lerp(up_, ease(o)); g.color.setXYZ(j, tone.r, tone.g, tone.b); } g.color.needsUpdate = true; near(); return U;
         },
         at(id, o) { obj.updateWorldMatrix(true, true); return obj.worldToLocal((id === "stop" ? S : id === "shop" ? shop : lamp).getWorldPosition(o)); },
         update(dt) {
