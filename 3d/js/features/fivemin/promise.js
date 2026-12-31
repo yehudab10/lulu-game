@@ -10,7 +10,7 @@ import * as talk from "./talk.js";
 import { kit as K } from "./rope.js";
 const PI = Math.PI, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), ease = k => { k = cl(k); return k * k * (3 - 2 * k); };
 /** up: how high the road lies over the water (m) · from: where her car comes from · mirel: where she stands · ring: the middle of it · v: how fast it goes round (rad/s) · wait: so long she waits for the promise */
-export const WORD = { up: 0.34, from: 19, mirel: [0.12, -4.9], ring: [-95, -34], v: 0.026, turn: 0.52, wait: 20 };
+export const WORD = { up: 0.34, from: 19, mirel: [0.12, -4.9], ring: [-95, -34], v: 0.026, turn: 0.52, wait: 8 };
 
 export const SHOT = {
     coat: { rel: "car", t: [[1.05, 2.15, 5.4], [-0.05, 1.05, -8], 47], w: [[1.5, 1.75, 5.0], [-0.1, 1.25, -8], 34] },
@@ -29,22 +29,22 @@ export async function promise(N) {
         spin += WORD.turn * dt; N.beamAt = [Math.sin(spin) * 330, 17, -208 - Math.cos(spin) * 330, 13, 1]; N.lightAt = Math.max(5, P.me.z + 5); if (D.timer) D.timer(dt);
     };
     // one hand up, like a policeman. She doesn't step aside
-    K.put(M, ...WORD.mirel, 0); m.pose("stop", 0); m.soaked(0.5); M.look = face(); K.cut("coat"); await K.when(() => P.me.z <= 0.05, 9); await K.wait(1.0);
-    m.pose("stand", 0.6); M.look = { x: -60, y: 1.0, z: 4 }; M.turn = -1.0; K.cut("circle"); await K.wait(1.3); await K.says("goesround", M); await K.wait(0.25);
-    K.cut("lu"); P.L.pose && (N.lookL = K.headOf(M)); await talk.say("thenstopit"); M.look = face(); M.turn = 0.08; K.cut("told"); await K.wait(0.35); await K.says("holdittoo", M); await K.wait(0.35);
-    K.cut("lu"); await talk.say("howdoiget"); K.cut("told"); await K.says("sayhello6", M); await K.wait(0.4);
-    // the coat, up to the top. Once more she turns round
-    K.cut("button"); m.pose("button", 0.4); M.look = null; await K.wait(2.7); m.pose("stand", 0.5); M.look = tower; M.turn = 0.9; await K.wait(1.6); M.look = face(); M.turn = 0.10; await K.wait(0.8); await K.says("whatpromised", M);
+    K.put(M, ...WORD.mirel, 0); m.pose("stop", 0); m.soaked(0.5); M.look = face(); K.cut("coat"); await K.when(() => P.me.z <= 0.05, 9); await K.wait(0.4);
+    m.pose("stand", 0.6); M.look = { x: -60, y: 1.0, z: 4 }; M.turn = -1.0; K.cut("circle"); await K.wait(0.6); await K.says("goesround", M); await K.wait(0.15);
+    P.L.pose && (N.lookL = K.headOf(M)); M.look = face(); M.turn = 0.08; K.cut("told"); await K.wait(0.25); await K.says("holdittoo", M); await K.wait(0.2);
+    K.cut("lu"); await talk.say("howdoiget"); K.cut("told"); await K.says("sayhello6", M); await K.wait(0.3);
+    // the coat, up to the top. She turns round to the tower while she does it
+    K.cut("button"); m.pose("button", 0.4); M.look = tower; M.turn = 0.5; await K.wait(1.5); m.pose("stand", 0.5); M.look = face(); M.turn = 0.10; await K.wait(0.3); await K.says("whatpromised", M);
     N.asks = 0; N.log.push("asks"); const gave = await K.when(() => N.gave, WORD.wait); N.asks = null; N.log.push(gave ? "gave" : "silent");
-    if (gave) { K.cut("lu"); await talk.say("themagain"); K.cut("button"); await K.wait(0.25); await K.says("mgood6", M); await K.wait(0.5); K.cut("lu"); await talk.say("illbesix"); await K.wait(1.5); K.cut("button"); await K.wait(0.7); }
-    await K.says("fiveminutes6", M); if (gave) { await K.wait(0.35); K.cut("lu"); await talk.say("okfive"); await K.wait(0.9); } else await K.wait(1.2);
+    if (gave) { K.cut("lu"); await talk.say("themagain"); K.cut("button"); await K.wait(0.25); }
+    await K.says("fiveminutes6", M); await K.wait(gave ? 0.5 : 0.9);
     if (/with|back/.test(facts().came || "")) { K.cut("button"); await winds(N, M); }
-    N.log.push("goes"); m.pose("stand", 0.4); M.look = null; void K.walkTo(M, [{ x: -0.5, z: -7.2, y: 0 }, { x: -1.0, z: -60, y: 0 }], 1.75); await K.wait(0.7); K.cut("leaves"); await K.wait(5.2); await fade(1, 1.0); done(N);
+    N.log.push("goes"); m.pose("stand", 0.4); M.look = null; void K.walkTo(M, [{ x: -0.5, z: -7.2, y: 0 }, { x: -1.0, z: -60, y: 0 }], 1.75); await K.wait(0.5); K.cut("leaves"); await K.wait(3.2); await fade(1, 0.9); done(N);
 }
 const done = N => { N.log.push("over"); N.over = true; if (N.empty) N.empty(); };
 /** Getz's timer, out of the handbag: as far as it goes, and back in. (It rings when everything's long over) */
 async function winds(N, M) {
-    const g = KIT.timer(), t0 = N.t, f = M.f, secs = 3.0; g.scale.setScalar(1.35); N.P.scene.add(g); K.own(g); N.log.push("wound"); N.M.play("handbag", { vol: 0.5 }); let said = false;
+    const g = KIT.timer(), t0 = N.t, f = M.f, secs = 2.4; g.scale.setScalar(1.35); N.P.scene.add(g); K.own(g); N.log.push("wound"); N.M.play("handbag", { vol: 0.5 }); let said = false;
     M.carry = () => { const t = N.t - t0, up = ease(t / 0.5) * (1 - ease((t - secs + 0.4) / 0.4)), s = Math.sin(M.h), c = Math.cos(M.h), y = 0.84 + N.P.deep * -1, at = (x, h, z) => ({ x: M.x + c * x + s * z, y: h, z: M.z - s * x + c * z }), u = cl((t - 0.6) / 1.6), tw = Math.sin(u * PI * 6) * 0.03, a = at(0.10, y, 0.30), b = at(-0.02 + tw, y + 0.05, 0.36); if (t > 0.6 && !said) { said = true; N.M.play("timer-wind", { vol: 0.6 }); } g.position.copy(at(0.05, y - 0.02, 0.33)); g.rotation.set(-0.5, M.h, 0); g.set(3600 * u * 0.999); g.visible = up > 0.5; f.hand = { ...a, w: up, left: true, g: 0.5 }; f.hand2 = { ...b, w: up, left: false, g: 0.6 }; };
     M.look = g.position; await K.wait(secs); M.carry = null; f.hand = f.hand2 = null; g.visible = false;
 }
