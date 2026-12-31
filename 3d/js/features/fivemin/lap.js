@@ -10,7 +10,7 @@ import { thumbs } from "./thumbs.js";
 import { S } from "./state.js";
 /** patience: seconds · lift: so long nothing is touched, and the hand is gone (taps come one after the other), thumb: the same for a stick, which is either held or it isn't · other: how far a stick has to move to be another hand (from a stick that only drifts: less) · apart: seconds since the last press, and the next one isn't the same tapping any more · ground: how far the lens moves before the picture counts as another one (m) */
 export const LAP = { patience: 12, lift: 1, thumb: 0.3, other: 0.5, ground: 2.5, apart: 3 };
-const N = { t: 0, up: 0, hand: null, off: false, at: null, log: 0, beat: "", said: new Set(), v: 0, last: 9, free: 3 }, KEYS = ["moveX", "moveY", "steer", "throttle", "brake"];
+const N = { t: 0, up: 0, hand: null, off: false, at: null, log: 0, beat: "", said: new Set(), v: 0, last: 9, free: 3, held: 0, was: false }, KEYS = ["moveX", "moveY", "steer", "throttle", "brake"];
 /** Is her hand in her lap, whatever it does? (Then there's nothing more to wait for.) */
 export const given = () => N.off;
 /** A scene says so while the hand gets somewhere where the lens doesn't move and nobody says anything: a bulb that turns, a pane that gets clean. v: how far it is; so much more (by) is something. Nothing: every time. */
@@ -26,7 +26,7 @@ hook("input", (dt, P) => {
     if (ctx.paused) return; if (!S.beat || ctx.state === "smHold" || ctx.state !== "playing" && !/^sm|^athome$/.test(ctx.state)) return void clear();
     const v = KEYS.map(k => input[k] || 0), press = P.interact || P.confirm || input.interactHeld, stick = v.some(q => Math.abs(q) > 0.2);
     if (stick || press) N.up = 0; else if ((N.up += dt) > (N.thumb ? LAP.thumb : LAP.lift)) clear();
-    if (stick || press) N.thumb = v.slice(0, 3).some(q => Math.abs(q) > 0.2);
+    if (stick) N.held = N.was ? N.held + dt : 0; N.was = stick; if (stick || press) N.thumb = N.held > LAP.lift && v.slice(0, 3).some(q => Math.abs(q) > 0.2);          // (a finger that taps where the stick is pushes it a little each time)
     const tap = P.interact || P.confirm; N.last += dt; if (tap) { if (N.last > LAP.apart) clear(); N.last = 0; }          // (a press out of the blue is something else, also with a thumb still on the stick, or a stick that drifts)
     if (stick) { if (N.hand && Math.hypot(...v.map((q, i) => q - N.hand[i])) > Math.min(LAP.other, 0.15 + 0.5 * Math.hypot(...N.hand))) clear(); N.hand = N.hand || v; }
     const free = (thumbs.stick === "off" ? 0 : 1) + (thumbs.pedals ? 2 : 0); if (free & ~N.free) clear(); N.free = free;          // (whoever held on all through a film, and now it's her turn: that's no hand that leads nowhere)
