@@ -2,6 +2,7 @@
 // The morning after: the storm has left salt on all the panes. Two rags, six panes, a few strokes each, and in each something comes to light; it isn't a scene for listening, it's cleaning windows.
 // A finger rubs, the stick does, ✋ is one stroke across. Whoever stops: Mirel goes on wiping, and goes on talking. What she really means is said from outside, through the place that's clean.
 // Then her hand, and it's wet. Whoever doesn't take it: she takes Lulu's. The last pane looks toward Lakewood.
+import { works } from "./lap.js";
 import * as THREE from "three";
 import { ctx, registerState, setState } from "../../core/ctx.js";
 import { input, rumble, addTouchButton } from "../../input.js";
@@ -85,7 +86,7 @@ function move(who, to, dt, wipes, fast = 30) {
     const n = N, p = n.pose[who], a = [p[0], p[1]], k = tau(dt, fast); p[0] += (to[0] - p[0]) * k; p[1] += (to[1] - p[1]) * k; const d = Math.hypot(p[0] - a[0], p[1] - a[1]); if (wipes) n.G.wipe(a, p, TH.rag); if (d > 0.0005) { n.rags[who].a += (cl((p[0] - a[0]) / Math.max(dt, 1e-3) * 0.22, -0.30, 0.30) - n.rags[who].a) * tau(dt, 8); }
     if (wipes && d / Math.max(dt, 1e-3) > 0.25 && (n.squeak -= dt) <= 0) { n.squeak = 0.34 + (n.t * 7 % 1) * 0.2; rub(p[0], who === "lulu" ? 1 : 0.6, d / Math.max(dt, 1e-3)); if (who === "lulu") rumble(0.05, 0.16, 40); } return d;
 }
-function rub(x, vol, v) { const c = N.G.clean(); N.W.M.play("wipe", { vol: 0.34 * vol, pan: cl(x * 1.5, -0.7, 0.7), rate: 0.95 + 0.25 * cl(v * 0.5) }); if (c > 0.45) tone(1250 + 500 * c + v * 90, 0.07, "sine", 0.012 * vol, 1700 + 300 * c); }
+function rub(x, vol, v) { const c = N.G.clean(); works(c, 0.004); N.W.M.play("wipe", { vol: 0.34 * vol, pan: cl(x * 1.5, -0.7, 0.7), rate: 0.95 + 0.25 * cl(v * 0.5) }); if (c > 0.45) tone(1250 + 500 * c + v * 90, 0.07, "sine", 0.012 * vol, 1700 + 300 * c); }
 function wiping(dt, use) {
     const n = N, L = n.pose.lulu, f = n.f; let mine = false;
     if (n.on) {

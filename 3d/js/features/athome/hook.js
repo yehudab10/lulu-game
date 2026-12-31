@@ -7,6 +7,7 @@
 // HOW IT ENDS  nothing left · the truck has reached the near corner · or Lulu puts the box down: she stands up there with it in her hands, and a tap on her (or on it) makes her lower it to her knees; one more, and it's on the floor.
 //             A controller, keys: down, twice, while one is up there. Then Marisol folds up her paper bag, and the wall goes back (closes.js, 1.9), if there's a room for it to close on (o.next).
 // What it weighs, how it swings, when it lets go: hookrig.js. The house: front.js. The people: sidewalk.js, floors.js. Crane and truck: crane.js. The words: lines.js.
+import { works } from "../fivemin/lap.js";
 import { hear } from "./voices.js";
 import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
@@ -89,7 +90,7 @@ export class Hook {
     press() { if (!this.rig.press()) return; if (this.rig.phase === "drop") { tone(190, 0.30, "sawtooth", 0.05, 70); noise(0.34, 0.05, 900); } }
     steer(dt, P) {
         const R = this.rig, D0 = this.D, D = D0 && D0.her && D0.far < 14 && this.t - D0.t < 0.35 ? null : D0; if (this.bye || this.set_) return void R.steer(0); if (D && this.style === "point" && (R.lift || R.phase === "swing")) { if (this.t - D.t > 0.12 || D.far > 10) { const x = this.where(D.x, D.y); if (R.phase === "swing") R.point(x); else this.aim(x, false); } } else if (D && this.style === "stick") R.steer(Math.abs(D.x - D.x0) < 6 ? 0 : clamp((D.x - D.x0) / 80, -1, 1)); if (D) R.idle = 0;
-        if (P) { const s = Math.abs(input.moveX) > 0.15 ? input.moveX : 0; if (s || this.pad) { R.steer(s); this.pad = !!s; } if (P.confirm || P.interact) this.press(); const dn = (input.moveY || 0) > 0.6; if (dn && !this.dn && this.k > 0.5) this.lowers(); this.dn = dn; }
+        if (P) { const s = Math.abs(input.moveX) > 0.15 ? input.moveX : 0; if (s || this.pad) { works(R.x, 0.2); R.steer(s); this.pad = !!s; } if (P.confirm || P.interact) this.press(); const dn = (input.moveY || 0) > 0.6; if (dn && !this.dn && this.k > 0.5) this.lowers(); this.dn = dn; }
     }
 
     // ── she puts the box down ──

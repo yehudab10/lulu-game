@@ -2,6 +2,7 @@
 // She hands Lulu the string: it's wound round her finger and stays there, nothing is held down. Now and then it tugs; one hears and sees it come, and one press answers it. Missed: a bell, far off, and Fraidy has it.
 // With the free hand: a drawer (whichever, it's that one), and a plan rolls out. A finger down the road in ink, and on along the pencil, all the way round: whoever has done that knows it before anybody says so. Then the tickets, one, two, three, and the back of the last.
 // ✋, a tap, a thumb that draws, the stick: all of them do. Who does nothing gets Fraidy's elbow, and it goes on.
+import { works } from "./lap.js";
 import * as THREE from "three";
 import { ctx, registerState, setState } from "../../core/ctx.js";
 import { input, rumble, addTouchButton } from "../../input.js";
@@ -199,7 +200,7 @@ function lens(dt) {
 function tick(dt) {
     const n = N; n.t += dt; const use = input.pressed.interact || input.pressed.confirm; if (use) input.pressed.interact = input.pressed.confirm = false; if (n.want) { if (use || n.tap && !n.tracing) { n.hit = true; n.byFinger = !use; if (n.pick && !use) n.side = n.finger.x > innerWidth / 2 ? 1 : 0; } } n.tap = false; if (n.pick) { const x = input.moveX || 0; if (Math.abs(x) > 0.4) n.dr.i = x > 0 ? 1 : 0; }
     THUMBS.stick(n.tracing && !n.finger.on ? "soft" : "off"); if (n.pull) n.pull.t += dt; n.hum = n.pull ? ease(n.pull.t / GO.lead) : 0; n.S.str.hum(n.hum * 0.9); hear("closet.hum", n.hum);
-    if (n.tracing) { n.still = (n.still || 0) + dt; n.tries = n.tries || 0; const g = asks(n, dt), was = n.u; n.u = Math.min(n.top, n.u + g); if (n.still > GO.elbow) { if (!n.elbowed) { n.elbowed = true; n.log.push("elbow"); n.elb = 0.5; } n.u = Math.min(n.top, n.u + 0.10 * dt); } else n.elbowed = false; n.S.been.to(n.u); if (n.u > was) { n.run = (n.run || 0) + (n.u - was) * n.S.way.len; if (n.run > 0.05) { n.run = 0; snd(n.u > n.S.way.road ? "closet.pencil" : "closet.finger", () => noise(0.03, 0.035, n.u > n.S.way.road ? 2600 : 1300)); rumble(0.03, 0.08, 14); } } }
+    if (n.tracing) { n.still = (n.still || 0) + dt; n.tries = n.tries || 0; const g = asks(n, dt), was = n.u; n.u = Math.min(n.top, n.u + g); if (n.still > GO.elbow) { if (!n.elbowed) { n.elbowed = true; n.log.push("elbow"); n.elb = 0.5; } n.u = Math.min(n.top, n.u + 0.10 * dt); } else n.elbowed = false; n.S.been.to(n.u); if (n.u > was) { works(n.u); n.run = (n.run || 0) + (n.u - was) * n.S.way.len; if (n.run > 0.05) { n.run = 0; snd(n.u > n.S.way.road ? "closet.pencil" : "closet.finger", () => noise(0.03, 0.035, n.u > n.S.way.road ? 2600 : 1300)); rumble(0.03, 0.08, 14); } } }
     n.S.red.value = lerp(n.S.red.value, n.red ? 1 : 0.2, tau(dt, 2.2)); paperwork(dt); body(dt); n.S.tick(dt); n.ears.update({ t: n.t, near: 0, pan: 0, open: 0, on: 0 }); lens(dt); for (const q of [...n.w]) { q.t += dt; const r = q.fn(); if (r || q.t >= q.max) { n.w.splice(n.w.indexOf(q), 1); q.res(!!r); } }
 }
 

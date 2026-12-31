@@ -5,6 +5,7 @@
 //   "round"  the light goes where she pushes it: over the sea, over Midwood, down to one small woman by a car
 //   "ground" and then she stands down there, too, and the light goes round by itself
 // Nobody can fail. A slip costs a second or two.
+import { works as onward } from "./lap.js";
 import * as THREE from "three";
 import { ctx, registerState, setState } from "../../core/ctx.js";
 import { input, glyph, rumble, addTouchButton } from "../../input.js";
@@ -216,6 +217,7 @@ function wrestle(dt, Pr) {
         s.turn = Math.min(1, s.turn + more); s.stay = Math.max(s.stay, B.stay * 0.6); s.bad = 0; T.lamp.turning(dt, s.turn); if (s.sq < 0) { s.sq = 0.2; rumble(0.25, 0.45, 90); } const n = Math.floor(s.turn * 6); if (n > s.notch) { s.notch = n; s.spark = 1; }
     } else if (side) { s.bad += dt; if (s.sq < 0) { s.sq = 0.34; s.hop = 1; T.lamp.wrong(); rumble(0.1, 0.4, 70); } if (s.bad > 0.3 && !s.counted) { s.counted = true; s.tries++; } } else { s.bad = 0; s.counted = false; }
     if ((s.stay -= dt) < 0 && !lean) s.depth = Math.max(0, s.depth - dt * (was >= 1 || s.up ? B.give : 0.55)); s.up = s.stay < 0 && s.depth < 1 && s.downs > 0;
+    onward(s.depth + s.turn * 9, 0.02);
     // what one sees
     s.hop = Math.max(0, s.hop - dt * 3.4); s.spark = Math.max(0, s.spark - dt * 2.2); s.shown += (s.turn - s.shown) * (1 - Math.exp(-dt * 14)); const wrong = side && s.bad > 0, jig = wrong ? Math.sin(s.t * 26) * 0.06 * side : 0; s.jig += (jig - s.jig) * Math.min(1, dt * 22);
     g.position.y = 0.62 - s.depth * 0.17 - s.shown * 0.05 + Math.sin(s.hop * Math.PI) * 0.06 * (1 - s.depth * 0.6); g.rotation.y = s.shown * 2.6 + s.jig; g.rotation.z = -x * 0.07 * (1 - s.depth) + s.jig * 0.5; g.rotation.x = -y * 0.04 * (1 - s.depth);
@@ -229,6 +231,7 @@ function wrestle(dt, Pr) {
 function roundIn() { T.phase = "round"; T.hands = "round"; T.ht = 0; T.k = 0; T.idleR = 0; T.lit = 0; T.seen = 0; T.end = 0; T.fov = T.set.camera.fov; T.S.next = 99; T.S.calm = 0.5; const g = T.fresh.getObjectByName("glass").material; g.emissive.set("#fff3cf"); g.emissiveIntensity = 3; g.opacity = 1; T.S.seat(false); for (const o of T.S.top) o.visible = false; T.S.mirel.obj.visible = true; T.lamp.first(); T.lampL.intensity = 12; T.lampL.distance = 11; T.lampL.position.set(0, 3.1, 0); }
 function round(dt) {
     const S = T.S, x = input.moveX || 0, y = -(input.moveY || 0), o = T.lulu.obj, t9 = tall(); T.k = Math.min(1, T.k + dt * 1.6); T.ht += dt; let want = Math.abs(x) > 0.2 ? x : y > 0.35 ? T.dir * y : input.interactHeld ? T.dir : 0; if (T.end || T.ht < 0.8) want = 0; if (want) { T.dir = Math.sign(want); T.idleR = 0; T.herself = false; } else if ((T.idleR += dt) > ROUND.after && T.called) T.herself = true; if (T.herself && !T.end) want = T.dir * 0.85;          // (called once, and still nobody's hand: then she walks it round by herself)
+    if (want && !T.end) onward();
     // heavy: it takes a moment to come, and it stops where she stops
     T.om += (want * ROUND.speed - T.om) * (1 - Math.exp(-dt * (want ? ROUND.heavy : 3.4))); if (T.end === 2) T.om = lerp(T.om, 0.5 * T.dir, Math.min(1, dt * 1.2)); T.a += T.om * dt; if (Math.abs(T.om) > 0.08 && (T.creak = (T.creak || 0) - dt * Math.abs(T.om)) < 0) { T.creak = 0.17; if (!T.end) rumble(0.2, 0.12, 70); } T.lamp.round(dt, T.om);
     S.aim(T.a, T.k); T.head.rotation.y = headY(T.a); T.fresh.position.set(0, 0.4, 0);

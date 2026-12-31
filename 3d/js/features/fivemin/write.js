@@ -2,6 +2,7 @@
 // near the land low, and at every eighth coin the cart hops: that's the beat. Nothing is asked, nothing is counted on the screen, nothing can go wrong.
 // Before it a straight row, down on the road, and after it a handful more (row.js); then the picture goes up and comes down again, and it's one place all the time.
 // (state "smWrite"; the numbers: wrote.js, the picture: sheet.js and shore.js, the cart: cart.js)
+import { works } from "./lap.js";
 import * as THREE from "three";
 import { ctx, registerState, setState, addMenuItem } from "../../core/ctx.js";
 import { input, glyph, rumble, fingerPlay, addTouchButton } from "../../input.js";
@@ -151,7 +152,7 @@ function above(dt, P) {
     N.idle += dt; const S = N.S, cam = S.set.camera, pen = N.pen, big = lerp(1, WR.big, N.k); thumbs.stick("off"); thumbs.pedals(false);
     // a stick, or the arrow keys: the cart rolls that way, as long as one pushes
     const x = input.device === "touch" ? 0 : input.moveX || 0, y = input.device === "touch" ? 0 : -(input.moveY || 0), l = Math.min(1, Math.hypot(x, y)); const yes = P.interact || P.confirm; if (N.hers && (l > 0.25 || yes)) takes(); if (N.ask && N.ask.said && yes) return done(); if (N.ask && l > 0.25) unasked(); if (yes && N.open) { N.shut = !N.shut; N.idle = 0; if (pen.down && N.byStick) { pen.lift(); N.byStick = false; } }
-    if (N.open && l > 0.25 && !N.hands.F.size) { N.idle = 0; const a = N.turn * Math.PI / 2, dx = x / l, dy = y / l, du = dx * Math.cos(a) - dy * Math.sin(a), dv = dy * Math.cos(a) + dx * Math.sin(a); if (!N.byStick) { N.byStick = true; N.aim = [pen.u, pen.v]; N.glide = null; if (!N.shut) pen.press(pen.u, pen.v); } const w = WR.stick * l * dt; N.aim[0] = cl(N.aim[0] + du * w, 0.6, SHEET.len - 0.6); N.aim[1] = cl(N.aim[1] + dv * w, -SHEET.out, SHEET.out); if (N.shut) { pen.u = N.aim[0]; pen.v = N.aim[1]; pen.h = Math.atan2(dv, du); pen.speed = WR.stick * l; } else pen.move(N.aim[0], N.aim[1], dt); } else if (N.byStick) { N.byStick = false; pen.lift(); }
+    if (N.open && l > 0.25 && !N.hands.F.size) { N.idle = 0; works(pen.u + pen.v, 0.3); const a = N.turn * Math.PI / 2, dx = x / l, dy = y / l, du = dx * Math.cos(a) - dy * Math.sin(a), dv = dy * Math.cos(a) + dx * Math.sin(a); if (!N.byStick) { N.byStick = true; N.aim = [pen.u, pen.v]; N.glide = null; if (!N.shut) pen.press(pen.u, pen.v); } const w = WR.stick * l * dt; N.aim[0] = cl(N.aim[0] + du * w, 0.6, SHEET.len - 0.6); N.aim[1] = cl(N.aim[1] + dv * w, -SHEET.out, SHEET.out); if (N.shut) { pen.u = N.aim[0]; pen.v = N.aim[1]; pen.h = Math.atan2(dv, du); pen.speed = WR.stick * l; } else pen.move(N.aim[0], N.aim[1], dt); } else if (N.byStick) { N.byStick = false; pen.lift(); }
     // a thumb near the edge draws the paper along under it
     const G = N.G ||= hang(cam, N.at, N.turn, { v: lerp(...WR.side, N.turn) }); if (N.first) { N.at = cl(pen.u + G.along * lerp(0.3, 0.12, N.turn), G.along * 0.5 - 6, SHEET.len); N.first = false; } const half = G.along / 2;
     if (pen.down && !N.byStick && N.hold) { const w = N.turn > 0.5 ? N.hold.y : N.hold.x, e = WR.edge, k = w > 1 - e ? (w - 1 + e) / e : w < e ? -(e - w) / e : 0; if (k) { N.at = cl(N.at + k * WR.pull * dt, half - 8, SHEET.len + 4 - half); } N.G = hang(cam, N.at, N.turn, { v: lerp(...WR.side, N.turn) }); if (k) { const [u, v] = under(cam, N.hold.x, N.hold.y); pen.move(u, v, dt); } }
