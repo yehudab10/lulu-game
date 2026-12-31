@@ -3,7 +3,7 @@
 //   on the page: whoever does nothing gets in all the same · the neck gets longer, the rope comes to her · the talking stops · the four lines, in this order · how long it takes · nobody ever stands right before the lens, both ways up
 //   with the stick, somewhere else: they part there, too · nobody's arm goes up · what it costs on a weak phone · not a coin moved
 module.exports = {
-  name: "homeway", save2d: { totalCoins: 777 }, save3d: { settings: { quality: "low" } }, viewport: { width: 390, height: 844 },
+  name: "homedinnerway", save2d: { totalCoins: 777 }, save3d: { settings: { quality: "low" } }, viewport: { width: 390, height: 844 },
   async run(t) {
     const p = t.page, origin = new URL(p.url()).origin, A = "ctx.athome.now", J = JSON.stringify, g = c => t.game(c), coins = () => p.evaluate(() => Object.keys(localStorage).filter(k => /luluSaveV2/.test(k)).sort().map(k => k + JSON.parse(localStorage.getItem(k)).totalCoins).join());
     const open = async (more = "") => { await p.goto(`${origin}/3d/storymode.html?test&storymode=1&athome=dinnerway${more || "&to=dinnerway"}`); await t.until("window.__lulu3d && __lulu3d.state === 'smHere' && !!__lulu3d.ctx.athome.now && !!__lulu3d.ctx.athome.now.all", "the way in opens", 150000); await t.until("(document.elementFromPoint(innerWidth / 2, innerHeight / 2) || {}).id === 'scene'", "the loading picture is gone", 60000); };
