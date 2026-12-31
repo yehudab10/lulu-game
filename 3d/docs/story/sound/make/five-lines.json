@@ -220,14 +220,14 @@
   },
   "catchagain": {
    "try": [
-    "Lululeh! Catch! Slower, it's\u2014",
-    "LULULEH! CATCH! Slower, it's\u2014"
+    "Lululeh! Catch! Slower, it's—",
+    "LULULEH! CATCH! Slower, it's—"
    ]
   },
   "thismirel": {
    "try": [
-    "Bubbe, this is Mearil, she\u2014",
-    "Bubby, this is Mihrel, she\u2014"
+    "Bubbe, this is Mearil, she—",
+    "Bubby, this is Mihrel, she—"
    ]
   },
   "bubbeshouse": {
@@ -379,9 +379,9 @@
   },
   "mireldash": {
    "try": [
-    "Mearil\u2014",
-    "Mihrel\u2014",
-    "[Meerel\u2014] wait!",
+    "Mearil—",
+    "Mihrel—",
+    "[Meerel—] wait!",
     "Meerel..."
    ],
    "pick": "6i~3"
@@ -814,7 +814,7 @@
   },
   "illbesix": {
    "try": [
-    "And I'll be\u2014",
+    "And I'll be—",
     "And I'll be..."
    ]
   },
@@ -1284,7 +1284,7 @@
   },
   "youpushit": {
    "try": [
-    "It doesn't stick. You push, and then\u2014",
+    "It doesn't stick. You push, and then—",
     "It doesn't stick. You push, and then...",
     "[It doesn't stick. You push, and then] you turn it to the left."
    ],
@@ -2052,6 +2052,212 @@
   },
   "hessleeping": {
    "pick": "1fqojl9+0q~4"
+  },
+  "wantcommish": {
+   "try": [
+    "The Commissioner? Everybody wants the Commissioner.",
+    "The Commissioner? Hm. Everybody wants the Commissioner.",
+    "Mm-hm. [The Commissioner? Everybody wants the Commissioner.]"
+   ]
+  },
+  "whenisshe": {
+   "try": [
+    "When does she have time?",
+    "So when does she have time?",
+    "Okay. [When does she have time?]"
+   ]
+  },
+  "aftermylunch": {
+   "try": [
+    "After my lunch. I haven't finished a lunch since Tuesday.",
+    "After my lunch... I haven't finished a lunch since Tuesday.",
+    "Not now. [After my lunch. I haven't finished a lunch since Tuesday.]"
+   ]
+  },
+  "treeoncar": {
+   "as": "guy",
+   "try": [
+    "There's a tree on my car.",
+    "Yeah, hello. [There's a tree on my car.]",
+    "Hi. [There's a tree on my car.] It's a big one."
+   ]
+  },
+  "wherefirewood": {
+   "as": "accordion",
+   "try": [
+    "Where does a person get firewood?",
+    "Good afternoon. [Where does a person get firewood?]",
+    "Excuse me, miss. [Where does a person get firewood?]"
+   ]
+  },
+  "lostparrot": {
+   "as": "woman",
+   "try": [
+    "I lost a parrot. He says Morris.",
+    "I lost a parrot! He says, Morris.",
+    "Hello? Hello! [I lost a parrot. He says Morris.]"
+   ]
+  },
+  "iammorris": {
+   "as": "bagelman",
+   "try": [
+    "There's a bird in my kitchen. He knows my name.",
+    "There's a bird in my kitchen... He knows my name.",
+    "I have to speak quietly. [There's a bird in my kitchen. He knows my name.]"
+   ]
+  },
+  "toomuchlasagna": {
+   "as": "aunt",
+   "try": [
+    "I made lasagna for forty. It was Thursday they're coming.",
+    "I made lasagna for forty! It was Thursday they're coming!",
+    "Darling, listen. [I made lasagna for forty. It was Thursday they're coming.]"
+   ]
+  },
+  "permitshungry": {
+   "as": "mendel",
+   "try": [
+    "This is Permits. Did anybody order lunch?",
+    "Hi. [This is Permits. Did anybody order lunch?]",
+    "This is Permits... Did anybody order lunch?"
+   ]
+  },
+  "itstopped": {
+   "try": [
+    "It stopped. It never stopped.",
+    "It stopped... It never stopped.",
+    "Listen. [It stopped. It never stopped.]"
+   ]
+  },
+  "thursdayfour": {
+   "try": [
+    "Thursday at four. Four minutes. Standing up.",
+    "Thursday... at four. Four minutes. Standing up.",
+    "I'm writing it down. [Thursday at four. Four minutes. Standing up.]"
+   ]
+  },
+  "dontbelate": {
+   "try": [
+    "Don't be late. Don't be EARLY. I didn't say anything.",
+    "Don't be late. Don't be early, either. I didn't say anything.",
+    "Listen to me. [Don't be late. Don't be early. I didn't say anything.]"
+   ]
+  },
+  "shehasthursday": {
+   "as": "woman",
+   "try": [
+    "She's got Thursday at four.",
+    "Did you hear that? [She's got Thursday at four.]",
+    "Look at her. [She's got Thursday at four.]"
+   ]
+  },
+  "gusislosing": {
+   "try": [
+    "There you are, love. Gus is losing.",
+    "Oh, there you are, love. Gus is losing.",
+    "Come in, come in. [There you are, love. Gus is losing.]"
+   ]
+  },
+  "gusearly": {
+   "try": [
+    "It's early.",
+    "I'm not losing. [It's early.]",
+    "[It's early.] It's still early."
+   ]
+  },
+  "whatdoido": {
+   "try": [
+    "What do I do?",
+    "Okay. [What do I do?]",
+    "So... [What do I do?]"
+   ]
+  },
+  "movesomething": {
+   "try": [
+    "You move something!",
+    "It's easy! [You move something!]",
+    "You move something! Ha!"
+   ]
+  },
+  "yourturn3": {
+   "try": [
+    "It's your turn.",
+    "Take your time. [It's your turn.]",
+    "[It's your turn.] There's no hurry."
+   ]
+  },
+  "ifthebus": {
+   "try": [
+    "If the bus stopped here, my mother could come.",
+    "Hm. [If the bus stopped here, my mother could come.]",
+    "If the bus stopped here... my mother could come."
+   ]
+  },
+  "didiwin": {
+   "try": [
+    "Did I win?",
+    "Wait. [Did I win?]",
+    "So, did I win?"
+   ]
+  },
+  "onlytuesday": {
+   "try": [
+    "It's only Tuesday.",
+    "No, no. [It's only Tuesday.]",
+    "[It's only Tuesday.] There's no hurry."
+   ]
+  },
+  "justthecorner": {
+   "try": [
+    "That's just the corner. The rest is upstairs.",
+    "That? [That's just the corner. The rest is upstairs.]",
+    "That's just the corner... The rest is upstairs."
+   ]
+  },
+  "itsallforyou": {
+   "try": [
+    "It's all for you!",
+    "It's all for YOU!",
+    "Lulu! [It's all for you!]"
+   ]
+  },
+  "thursdaythisway": {
+   "as": "guy",
+   "try": [
+    "Thursday at four? This way, please.",
+    "Good evening. [Thursday at four? This way, please.]",
+    "Ah. [Thursday at four? This way, please.]"
+   ]
+  },
+  "whatdoyouthink": {
+   "as": "radio",
+   "try": [
+    "Everybody's dying to know. What do you think of it?",
+    "Well? [Everybody's dying to know. What do you think of it?]",
+    "Everybody is dying to know... What do you think of it?"
+   ]
+  },
+  "itgoesup": {
+   "try": [
+    "It goes up.",
+    "Well... [It goes up.]",
+    "[It goes up.] That's what it does."
+   ]
+  },
+  "itgoesuptoo": {
+   "as": "aunt",
+   "try": [
+    "It goes up.",
+    "Oh! [It goes up.]",
+    "It... goes up."
+   ]
+  },
+  "threefiftyeight": {
+   "try": [
+    "It is three fifty-eight.",
+    "Not yet. [It is three fifty-eight.]",
+    "[It is three fifty-eight.] Two more minutes."
+   ]
   }
  }
 }

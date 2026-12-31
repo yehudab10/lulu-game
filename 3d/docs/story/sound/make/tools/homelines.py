@@ -1,6 +1,6 @@
 # season 2: athome/lines.js of ci/five-voices, put together from the builders' branches, scene by scene, words exactly as they stand there. python homelines.py   (SRC: which branch has the accepted scene)
 import subprocess,re; R='/home/user/w/voices'; P='3d/js/features/athome/lines.js'
-SRC={n:'ci/home-one' for n in ('1.1','1.2','1.3','1.4','1.5','1.6','1.7','1.8','1.10','1.12')}; SRC.update({n:'ci/home-table' for n in ('2.1','2.2','2.3')})      # (1.11 stands with 1.10)
+SRC={n:'ci/home-one' for n in ('1.1','1.2','1.3','1.4','1.5','1.6','1.7','1.8','1.10','1.12')}; SRC.update({n:'ci/home-table' for n in ('2.1','2.2','2.3')}); SRC.update({n:'ci/home-three' for n in ('3.1','3.2','3.3','3.5','3.6','3.8')})      # (1.11 stands with 1.10; 3.4 once its words are final)
 TOW={'2.3':'thekugel','2.4':'itssigned cantakekugel notonorder','2.5':'theresaspot wellwalk isitfar andthepot',
     '2.6':'haventeaten wasmyparty nobodyeats takemine onthevan fineform yourturn2 yourtrucks minelove yoursisdown whosigns nobodysees','2.7':'thatsher'}      # chapter 2's big event has a file of its own, towlines.js, without headings
 show=lambda b,p=P:subprocess.run(['git','-C',R,'show',f'origin/{b}:{p}'],capture_output=True,text=True,check=True).stdout
@@ -13,5 +13,5 @@ def block(b,no):
     return '\n'.join(o)
 def tow(no):
     t=show('ci/home-table',P.replace('lines','towlines')); return f'    // {no}\n    '+' '.join(re.search(rf'\b{k}: \["[^"]+", "[^"]+"\]',t)[0]+',' for k in TOW[no].split())
-subprocess.run(['git','-C',R,'fetch','-q','origin'],check=True); head=show('ci/home-table').split('Object.assign(SAY, {')[0]; import os; os.makedirs(f'{R}/3d/js/features/athome',exist_ok=True)
+subprocess.run(['git','-C',R,'fetch','-q','origin'],check=True); head=show('ci/home-three').split('Object.assign(SAY, {')[0]; import os; os.makedirs(f'{R}/3d/js/features/athome',exist_ok=True)
 open(f'{R}/{P}','w').write(head+'Object.assign(SAY, {\n'+'\n'.join([block(b,n) for n,b in SRC.items()]+[tow(n) for n in TOW])+'\n});\nObject.assign(WHO, { driver: ["DRIVER", "#d9b48a"] });\nexport { SAY, WHO };\n')

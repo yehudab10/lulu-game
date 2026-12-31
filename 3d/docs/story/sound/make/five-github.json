@@ -1,0 +1,1098 @@
+{
+"machines": 4,
+"seeds": 6,
+"batch": 4,
+"jobs": [
+{
+"name": "wantcommish.7u6g18",
+"voice": "feia",
+"text": "The Commissioner? Everybody wants the Commissioner.",
+"line": "The Commissioner? Everybody wants the Commissioner.",
+"who": "fein",
+"said": "The Commissioner? Everybody wants the Commissioner."
+},
+{
+"name": "wantcommish.7u6g18+1",
+"voice": "feia",
+"text": "The Commissioner? Everybody wants the Commissioner.",
+"line": "The Commissioner? Everybody wants the Commissioner.",
+"who": "fein",
+"said": "The Commissioner? Hm. Everybody wants the Commissioner."
+},
+{
+"name": "wantcommish.7u6g18+2",
+"voice": "feia",
+"text": "The Commissioner? Everybody wants the Commissioner.",
+"line": "The Commissioner? Everybody wants the Commissioner.",
+"who": "fein",
+"said": "Mm-hm. The Commissioner? Everybody wants the Commissioner.",
+"part": [
+"Mm-hm. ",
+"The Commissioner? Everybody wants the Commissioner."
+]
+},
+{
+"name": "whenisshe.tjhcuo",
+"voice": "l5b",
+"text": "When does she have time?",
+"line": "When does she have time?",
+"who": "lulu",
+"said": "When does she have time?"
+},
+{
+"name": "whenisshe.tjhcuo+1",
+"voice": "l5b",
+"text": "When does she have time?",
+"line": "When does she have time?",
+"who": "lulu",
+"said": "So when does she have time?"
+},
+{
+"name": "whenisshe.tjhcuo+2",
+"voice": "l5b",
+"text": "When does she have time?",
+"line": "When does she have time?",
+"who": "lulu",
+"said": "Okay. When does she have time?",
+"part": [
+"Okay. ",
+"When does she have time?"
+]
+},
+{
+"name": "aftermylunch.woaq0f",
+"voice": "feia",
+"text": "After my lunch. I haven't finished a lunch since Tuesday.",
+"line": "After my lunch. I haven't finished a lunch since Tuesday.",
+"who": "fein",
+"said": "After my lunch. I haven't finished a lunch since Tuesday."
+},
+{
+"name": "aftermylunch.woaq0f+1",
+"voice": "feia",
+"text": "After my lunch. I haven't finished a lunch since Tuesday.",
+"line": "After my lunch. I haven't finished a lunch since Tuesday.",
+"who": "fein",
+"said": "After my lunch... I haven't finished a lunch since Tuesday."
+},
+{
+"name": "aftermylunch.woaq0f+2",
+"voice": "feia",
+"text": "After my lunch. I haven't finished a lunch since Tuesday.",
+"line": "After my lunch. I haven't finished a lunch since Tuesday.",
+"who": "fein",
+"said": "Not now. After my lunch. I haven't finished a lunch since Tuesday.",
+"part": [
+"Not now. ",
+"After my lunch. I haven't finished a lunch since Tuesday."
+]
+},
+{
+"name": "treeoncar.1196qzn",
+"voice": "guy",
+"text": "There's a tree on my car.",
+"line": "There's a tree on my car.",
+"who": "guy",
+"said": "There's a tree on my car."
+},
+{
+"name": "treeoncar.1196qzn+1",
+"voice": "guy",
+"text": "There's a tree on my car.",
+"line": "There's a tree on my car.",
+"who": "guy",
+"said": "Yeah, hello. There's a tree on my car.",
+"part": [
+"Yeah, hello. ",
+"There's a tree on my car."
+]
+},
+{
+"name": "treeoncar.1196qzn+2",
+"voice": "guy",
+"text": "There's a tree on my car.",
+"line": "There's a tree on my car.",
+"who": "guy",
+"said": "Hi. There's a tree on my car. It's a big one.",
+"part": [
+"Hi. ",
+"There's a tree on my car."
+]
+},
+{
+"name": "wherefirewood.azbp4d",
+"voice": "q5",
+"text": "Where does a person get firewood?",
+"line": "Where does a person get firewood?",
+"who": "accordion",
+"said": "Where does a person get firewood?"
+},
+{
+"name": "wherefirewood.azbp4d+1",
+"voice": "q5",
+"text": "Where does a person get firewood?",
+"line": "Where does a person get firewood?",
+"who": "accordion",
+"said": "Good afternoon. Where does a person get firewood?",
+"part": [
+"Good afternoon. ",
+"Where does a person get firewood?"
+]
+},
+{
+"name": "wherefirewood.azbp4d+2",
+"voice": "q5",
+"text": "Where does a person get firewood?",
+"line": "Where does a person get firewood?",
+"who": "accordion",
+"said": "Excuse me, miss. Where does a person get firewood?",
+"part": [
+"Excuse me, miss. ",
+"Where does a person get firewood?"
+]
+},
+{
+"name": "lostparrot.1lnmem4",
+"voice": "wom",
+"text": "I lost a parrot. He says Morris.",
+"line": "I lost a parrot. He says Morris.",
+"who": "woman",
+"said": "I lost a parrot. He says Morris."
+},
+{
+"name": "lostparrot.1lnmem4+1",
+"voice": "wom",
+"text": "I lost a parrot. He says Morris.",
+"line": "I lost a parrot. He says Morris.",
+"who": "woman",
+"said": "I lost a parrot! He says, Morris."
+},
+{
+"name": "lostparrot.1lnmem4+2",
+"voice": "wom",
+"text": "I lost a parrot. He says Morris.",
+"line": "I lost a parrot. He says Morris.",
+"who": "woman",
+"said": "Hello? Hello! I lost a parrot. He says Morris.",
+"part": [
+"Hello? Hello! ",
+"I lost a parrot. He says Morris."
+]
+},
+{
+"name": "iammorris.1k5fgq2",
+"voice": "c6",
+"text": "There's a bird in my kitchen. He knows my name.",
+"line": "There's a bird in my kitchen. He knows my name.",
+"who": "bagelman",
+"said": "There's a bird in my kitchen. He knows my name."
+},
+{
+"name": "iammorris.1k5fgq2+1",
+"voice": "c6",
+"text": "There's a bird in my kitchen. He knows my name.",
+"line": "There's a bird in my kitchen. He knows my name.",
+"who": "bagelman",
+"said": "There's a bird in my kitchen... He knows my name."
+},
+{
+"name": "iammorris.1k5fgq2+2",
+"voice": "c6",
+"text": "There's a bird in my kitchen. He knows my name.",
+"line": "There's a bird in my kitchen. He knows my name.",
+"who": "bagelman",
+"said": "I have to speak quietly. There's a bird in my kitchen. He knows my name.",
+"part": [
+"I have to speak quietly. ",
+"There's a bird in my kitchen. He knows my name."
+]
+},
+{
+"name": "toomuchlasagna.dx2os0",
+"voice": "a5",
+"text": "I made lasagna for forty. It was Thursday they're coming.",
+"line": "I made lasagna for forty. It was Thursday they're coming.",
+"who": "aunt",
+"said": "I made lasagna for forty. It was Thursday they're coming."
+},
+{
+"name": "toomuchlasagna.dx2os0+1",
+"voice": "a5",
+"text": "I made lasagna for forty. It was Thursday they're coming.",
+"line": "I made lasagna for forty. It was Thursday they're coming.",
+"who": "aunt",
+"said": "I made lasagna for forty! It was Thursday they're coming!"
+},
+{
+"name": "toomuchlasagna.dx2os0+2",
+"voice": "a5",
+"text": "I made lasagna for forty. It was Thursday they're coming.",
+"line": "I made lasagna for forty. It was Thursday they're coming.",
+"who": "aunt",
+"said": "Darling, listen. I made lasagna for forty. It was Thursday they're coming.",
+"part": [
+"Darling, listen. ",
+"I made lasagna for forty. It was Thursday they're coming."
+]
+},
+{
+"name": "permitshungry.1iwtajh",
+"voice": "v5",
+"text": "This is Permits. Did anybody order lunch?",
+"line": "This is Permits. Did anybody order lunch?",
+"who": "mendel",
+"said": "This is Permits. Did anybody order lunch?"
+},
+{
+"name": "permitshungry.1iwtajh+1",
+"voice": "v5",
+"text": "This is Permits. Did anybody order lunch?",
+"line": "This is Permits. Did anybody order lunch?",
+"who": "mendel",
+"said": "Hi. This is Permits. Did anybody order lunch?",
+"part": [
+"Hi. ",
+"This is Permits. Did anybody order lunch?"
+]
+},
+{
+"name": "permitshungry.1iwtajh+2",
+"voice": "v5",
+"text": "This is Permits. Did anybody order lunch?",
+"line": "This is Permits. Did anybody order lunch?",
+"who": "mendel",
+"said": "This is Permits... Did anybody order lunch?"
+},
+{
+"name": "itstopped.4m8b2t",
+"voice": "feia",
+"text": "It stopped. It never stopped.",
+"line": "It stopped. It never stopped.",
+"who": "fein",
+"said": "It stopped. It never stopped."
+},
+{
+"name": "itstopped.4m8b2t+1",
+"voice": "feia",
+"text": "It stopped. It never stopped.",
+"line": "It stopped. It never stopped.",
+"who": "fein",
+"said": "It stopped... It never stopped."
+},
+{
+"name": "itstopped.4m8b2t+2",
+"voice": "feia",
+"text": "It stopped. It never stopped.",
+"line": "It stopped. It never stopped.",
+"who": "fein",
+"said": "Listen. It stopped. It never stopped.",
+"part": [
+"Listen. ",
+"It stopped. It never stopped."
+]
+},
+{
+"name": "thursdayfour.1gfrrd0",
+"voice": "feia",
+"text": "Thursday at four. Four minutes. Standing up.",
+"line": "Thursday at four. Four minutes. Standing up.",
+"who": "fein",
+"said": "Thursday at four. Four minutes. Standing up."
+},
+{
+"name": "thursdayfour.1gfrrd0+1",
+"voice": "feia",
+"text": "Thursday at four. Four minutes. Standing up.",
+"line": "Thursday at four. Four minutes. Standing up.",
+"who": "fein",
+"said": "Thursday... at four. Four minutes. Standing up."
+},
+{
+"name": "thursdayfour.1gfrrd0+2",
+"voice": "feia",
+"text": "Thursday at four. Four minutes. Standing up.",
+"line": "Thursday at four. Four minutes. Standing up.",
+"who": "fein",
+"said": "I'm writing it down. Thursday at four. Four minutes. Standing up.",
+"part": [
+"I'm writing it down. ",
+"Thursday at four. Four minutes. Standing up."
+]
+},
+{
+"name": "dontbelate.zjooje",
+"voice": "feia",
+"text": "Don't be late. Don't be EARLY. I didn't say anything.",
+"line": "Don't be late. Don't be EARLY. I didn't say anything.",
+"who": "fein",
+"said": "Don't be late. Don't be EARLY. I didn't say anything."
+},
+{
+"name": "dontbelate.zjooje+1",
+"voice": "feia",
+"text": "Don't be late. Don't be EARLY. I didn't say anything.",
+"line": "Don't be late. Don't be EARLY. I didn't say anything.",
+"who": "fein",
+"said": "Don't be late. Don't be early, either. I didn't say anything."
+},
+{
+"name": "dontbelate.zjooje+2",
+"voice": "feia",
+"text": "Don't be late. Don't be EARLY. I didn't say anything.",
+"line": "Don't be late. Don't be EARLY. I didn't say anything.",
+"who": "fein",
+"said": "Listen to me. Don't be late. Don't be early. I didn't say anything.",
+"part": [
+"Listen to me. ",
+"Don't be late. Don't be early. I didn't say anything."
+]
+},
+{
+"name": "shehasthursday.1oh0z6g",
+"voice": "wom",
+"text": "She's got THURSDAY AT FOUR.",
+"line": "She's got THURSDAY AT FOUR.",
+"who": "woman",
+"said": "She's got Thursday at four."
+},
+{
+"name": "shehasthursday.1oh0z6g+1",
+"voice": "wom",
+"text": "She's got THURSDAY AT FOUR.",
+"line": "She's got THURSDAY AT FOUR.",
+"who": "woman",
+"said": "Did you hear that? She's got Thursday at four.",
+"part": [
+"Did you hear that? ",
+"She's got Thursday at four."
+]
+},
+{
+"name": "shehasthursday.1oh0z6g+2",
+"voice": "wom",
+"text": "She's got THURSDAY AT FOUR.",
+"line": "She's got THURSDAY AT FOUR.",
+"who": "woman",
+"said": "Look at her. She's got Thursday at four.",
+"part": [
+"Look at her. ",
+"She's got Thursday at four."
+]
+},
+{
+"name": "gusislosing.1lsdi1p",
+"voice": "peg",
+"text": "There you are, love. Gus is losing.",
+"line": "There you are, love. Gus is losing.",
+"who": "peg",
+"said": "There you are, love. Gus is losing."
+},
+{
+"name": "gusislosing.1lsdi1p+1",
+"voice": "peg",
+"text": "There you are, love. Gus is losing.",
+"line": "There you are, love. Gus is losing.",
+"who": "peg",
+"said": "Oh, there you are, love. Gus is losing."
+},
+{
+"name": "gusislosing.1lsdi1p+2",
+"voice": "peg",
+"text": "There you are, love. Gus is losing.",
+"line": "There you are, love. Gus is losing.",
+"who": "peg",
+"said": "Come in, come in. There you are, love. Gus is losing.",
+"part": [
+"Come in, come in. ",
+"There you are, love. Gus is losing."
+]
+},
+{
+"name": "gusearly.12o9t2h",
+"voice": "gus",
+"text": "It's early.",
+"line": "It's early.",
+"who": "gus",
+"said": "It's early."
+},
+{
+"name": "gusearly.12o9t2h+1",
+"voice": "gus",
+"text": "It's early.",
+"line": "It's early.",
+"who": "gus",
+"said": "I'm not losing. It's early.",
+"part": [
+"I'm not losing. ",
+"It's early."
+]
+},
+{
+"name": "gusearly.12o9t2h+2",
+"voice": "gus",
+"text": "It's early.",
+"line": "It's early.",
+"who": "gus",
+"said": "It's early. It's still early.",
+"part": [
+"",
+"It's early."
+]
+},
+{
+"name": "whatdoido.hrwkwh",
+"voice": "l5b",
+"text": "What do I do?",
+"line": "What do I do?",
+"who": "lulu",
+"said": "What do I do?"
+},
+{
+"name": "whatdoido.hrwkwh+1",
+"voice": "l5b",
+"text": "What do I do?",
+"line": "What do I do?",
+"who": "lulu",
+"said": "Okay. What do I do?",
+"part": [
+"Okay. ",
+"What do I do?"
+]
+},
+{
+"name": "whatdoido.hrwkwh+2",
+"voice": "l5b",
+"text": "What do I do?",
+"line": "What do I do?",
+"who": "lulu",
+"said": "So... What do I do?",
+"part": [
+"So... ",
+"What do I do?"
+]
+},
+{
+"name": "movesomething.1iv7604",
+"voice": "con",
+"text": "You move something!",
+"line": "You move something!",
+"who": "connie",
+"said": "You move something!"
+},
+{
+"name": "movesomething.1iv7604+1",
+"voice": "con",
+"text": "You move something!",
+"line": "You move something!",
+"who": "connie",
+"said": "It's easy! You move something!",
+"part": [
+"It's easy! ",
+"You move something!"
+]
+},
+{
+"name": "movesomething.1iv7604+2",
+"voice": "con",
+"text": "You move something!",
+"line": "You move something!",
+"who": "connie",
+"said": "You move something! Ha!"
+},
+{
+"name": "yourturn3.1tzrw4y",
+"voice": "win",
+"text": "It's your turn.",
+"line": "It's your turn.",
+"who": "winston",
+"said": "It's your turn."
+},
+{
+"name": "yourturn3.1tzrw4y+1",
+"voice": "win",
+"text": "It's your turn.",
+"line": "It's your turn.",
+"who": "winston",
+"said": "Take your time. It's your turn.",
+"part": [
+"Take your time. ",
+"It's your turn."
+]
+},
+{
+"name": "yourturn3.1tzrw4y+2",
+"voice": "win",
+"text": "It's your turn.",
+"line": "It's your turn.",
+"who": "winston",
+"said": "It's your turn. There's no hurry.",
+"part": [
+"",
+"It's your turn."
+]
+},
+{
+"name": "ifthebus.m83dq",
+"voice": "l5b",
+"text": "If the bus stopped here, my mother could come.",
+"line": "If the bus stopped here, my mother could come.",
+"who": "lulu",
+"said": "If the bus stopped here, my mother could come."
+},
+{
+"name": "ifthebus.m83dq+1",
+"voice": "l5b",
+"text": "If the bus stopped here, my mother could come.",
+"line": "If the bus stopped here, my mother could come.",
+"who": "lulu",
+"said": "Hm. If the bus stopped here, my mother could come.",
+"part": [
+"Hm. ",
+"If the bus stopped here, my mother could come."
+]
+},
+{
+"name": "ifthebus.m83dq+2",
+"voice": "l5b",
+"text": "If the bus stopped here, my mother could come.",
+"line": "If the bus stopped here, my mother could come.",
+"who": "lulu",
+"said": "If the bus stopped here... my mother could come."
+},
+{
+"name": "didiwin.cihufw",
+"voice": "l5b",
+"text": "Did I win?",
+"line": "Did I win?",
+"who": "lulu",
+"said": "Did I win?"
+},
+{
+"name": "didiwin.cihufw+1",
+"voice": "l5b",
+"text": "Did I win?",
+"line": "Did I win?",
+"who": "lulu",
+"said": "Wait. Did I win?",
+"part": [
+"Wait. ",
+"Did I win?"
+]
+},
+{
+"name": "didiwin.cihufw+2",
+"voice": "l5b",
+"text": "Did I win?",
+"line": "Did I win?",
+"who": "lulu",
+"said": "So, did I win?"
+},
+{
+"name": "onlytuesday.eosfwr",
+"voice": "win",
+"text": "It's only Tuesday.",
+"line": "It's only Tuesday.",
+"who": "winston",
+"said": "It's only Tuesday."
+},
+{
+"name": "onlytuesday.eosfwr+1",
+"voice": "win",
+"text": "It's only Tuesday.",
+"line": "It's only Tuesday.",
+"who": "winston",
+"said": "No, no. It's only Tuesday.",
+"part": [
+"No, no. ",
+"It's only Tuesday."
+]
+},
+{
+"name": "onlytuesday.eosfwr+2",
+"voice": "win",
+"text": "It's only Tuesday.",
+"line": "It's only Tuesday.",
+"who": "winston",
+"said": "It's only Tuesday. There's no hurry.",
+"part": [
+"",
+"It's only Tuesday."
+]
+},
+{
+"name": "justthecorner.1rma244",
+"voice": "gus",
+"text": "That's just the corner. The rest is upstairs.",
+"line": "That's just the corner. The rest is upstairs.",
+"who": "gus",
+"said": "That's just the corner. The rest is upstairs."
+},
+{
+"name": "justthecorner.1rma244+1",
+"voice": "gus",
+"text": "That's just the corner. The rest is upstairs.",
+"line": "That's just the corner. The rest is upstairs.",
+"who": "gus",
+"said": "That? That's just the corner. The rest is upstairs.",
+"part": [
+"That? ",
+"That's just the corner. The rest is upstairs."
+]
+},
+{
+"name": "justthecorner.1rma244+2",
+"voice": "gus",
+"text": "That's just the corner. The rest is upstairs.",
+"line": "That's just the corner. The rest is upstairs.",
+"who": "gus",
+"said": "That's just the corner... The rest is upstairs."
+},
+{
+"name": "itsallforyou.ztezsw",
+"voice": "adl",
+"text": "It's all for YOU!",
+"line": "It's all for YOU!",
+"who": "adler",
+"said": "It's all for you!"
+},
+{
+"name": "itsallforyou.ztezsw+1",
+"voice": "adl",
+"text": "It's all for YOU!",
+"line": "It's all for YOU!",
+"who": "adler",
+"said": "It's all for YOU!"
+},
+{
+"name": "itsallforyou.ztezsw+2",
+"voice": "adl",
+"text": "It's all for YOU!",
+"line": "It's all for YOU!",
+"who": "adler",
+"said": "Lulu! It's all for you!",
+"part": [
+"Lulu! ",
+"It's all for you!"
+]
+},
+{
+"name": "thursdaythisway.d6nlqc",
+"voice": "guy",
+"text": "Thursday at four? This way, please.",
+"line": "Thursday at four? This way, please.",
+"who": "guy",
+"said": "Thursday at four? This way, please."
+},
+{
+"name": "thursdaythisway.d6nlqc+1",
+"voice": "guy",
+"text": "Thursday at four? This way, please.",
+"line": "Thursday at four? This way, please.",
+"who": "guy",
+"said": "Good evening. Thursday at four? This way, please.",
+"part": [
+"Good evening. ",
+"Thursday at four? This way, please."
+]
+},
+{
+"name": "thursdaythisway.d6nlqc+2",
+"voice": "guy",
+"text": "Thursday at four? This way, please.",
+"line": "Thursday at four? This way, please.",
+"who": "guy",
+"said": "Ah. Thursday at four? This way, please.",
+"part": [
+"Ah. ",
+"Thursday at four? This way, please."
+]
+},
+{
+"name": "whatdoyouthink.spuus2",
+"voice": "x6",
+"text": "Everybody's dying to know. What do you think of it?",
+"line": "Everybody's dying to know. What do you think of it?",
+"who": "radio",
+"said": "Everybody's dying to know. What do you think of it?"
+},
+{
+"name": "whatdoyouthink.spuus2+1",
+"voice": "x6",
+"text": "Everybody's dying to know. What do you think of it?",
+"line": "Everybody's dying to know. What do you think of it?",
+"who": "radio",
+"said": "Well? Everybody's dying to know. What do you think of it?",
+"part": [
+"Well? ",
+"Everybody's dying to know. What do you think of it?"
+]
+},
+{
+"name": "whatdoyouthink.spuus2+2",
+"voice": "x6",
+"text": "Everybody's dying to know. What do you think of it?",
+"line": "Everybody's dying to know. What do you think of it?",
+"who": "radio",
+"said": "Everybody is dying to know... What do you think of it?"
+},
+{
+"name": "itgoesup.1jnkmwj",
+"voice": "l5b",
+"text": "It goes up.",
+"line": "It goes up.",
+"who": "lulu",
+"said": "It goes up."
+},
+{
+"name": "itgoesup.1jnkmwj+1",
+"voice": "l5b",
+"text": "It goes up.",
+"line": "It goes up.",
+"who": "lulu",
+"said": "Well... It goes up.",
+"part": [
+"Well... ",
+"It goes up."
+]
+},
+{
+"name": "itgoesup.1jnkmwj+2",
+"voice": "l5b",
+"text": "It goes up.",
+"line": "It goes up.",
+"who": "lulu",
+"said": "It goes up. That's what it does.",
+"part": [
+"",
+"It goes up."
+]
+},
+{
+"name": "itgoesuptoo.1jnkmwj",
+"voice": "a5",
+"text": "It goes up.",
+"line": "It goes up.",
+"who": "aunt",
+"said": "It goes up."
+},
+{
+"name": "itgoesuptoo.1jnkmwj+1",
+"voice": "a5",
+"text": "It goes up.",
+"line": "It goes up.",
+"who": "aunt",
+"said": "Oh! It goes up.",
+"part": [
+"Oh! ",
+"It goes up."
+]
+},
+{
+"name": "itgoesuptoo.1jnkmwj+2",
+"voice": "a5",
+"text": "It goes up.",
+"line": "It goes up.",
+"who": "aunt",
+"said": "It... goes up."
+},
+{
+"name": "threefiftyeight.4bmt5a",
+"voice": "plaa",
+"text": "It is three fifty-eight.",
+"line": "It is three fifty-eight.",
+"who": "platz",
+"said": "It is three fifty-eight."
+},
+{
+"name": "threefiftyeight.4bmt5a+1",
+"voice": "plaa",
+"text": "It is three fifty-eight.",
+"line": "It is three fifty-eight.",
+"who": "platz",
+"said": "Not yet. It is three fifty-eight.",
+"part": [
+"Not yet. ",
+"It is three fifty-eight."
+]
+},
+{
+"name": "threefiftyeight.4bmt5a+2",
+"voice": "plaa",
+"text": "It is three fifty-eight.",
+"line": "It is three fifty-eight.",
+"who": "platz",
+"said": "It is three fifty-eight. Two more minutes.",
+"part": [
+"",
+"It is three fifty-eight."
+]
+}
+],
+"castmachines": 2,
+"cast": [
+[
+"platze",
+1
+],
+[
+"platzf",
+1
+],
+[
+"platzg",
+1
+],
+[
+"platzh",
+1
+],
+[
+"nursea",
+1
+],
+[
+"nurseb",
+1
+],
+[
+"nursec",
+1
+],
+[
+"clerka",
+1
+],
+[
+"clerkb",
+1
+],
+[
+"grana",
+1
+],
+[
+"granb",
+1
+],
+[
+"platze",
+2
+],
+[
+"platzf",
+2
+],
+[
+"platzg",
+2
+],
+[
+"platzh",
+2
+],
+[
+"nursea",
+2
+],
+[
+"nurseb",
+2
+],
+[
+"nursec",
+2
+],
+[
+"clerka",
+2
+],
+[
+"clerkb",
+2
+],
+[
+"grana",
+2
+],
+[
+"granb",
+2
+],
+[
+"platze",
+3
+],
+[
+"platzf",
+3
+],
+[
+"platzg",
+3
+],
+[
+"platzh",
+3
+],
+[
+"nursea",
+3
+],
+[
+"nurseb",
+3
+],
+[
+"nursec",
+3
+],
+[
+"clerka",
+3
+],
+[
+"clerkb",
+3
+],
+[
+"grana",
+3
+],
+[
+"granb",
+3
+],
+[
+"platze",
+4
+],
+[
+"platzf",
+4
+],
+[
+"platzg",
+4
+],
+[
+"platzh",
+4
+],
+[
+"nursea",
+4
+],
+[
+"nurseb",
+4
+],
+[
+"nursec",
+4
+],
+[
+"clerka",
+4
+],
+[
+"clerkb",
+4
+],
+[
+"grana",
+4
+],
+[
+"granb",
+4
+],
+[
+"platze",
+5
+],
+[
+"platzf",
+5
+],
+[
+"platzg",
+5
+],
+[
+"platzh",
+5
+],
+[
+"nursea",
+5
+],
+[
+"nurseb",
+5
+],
+[
+"nursec",
+5
+],
+[
+"clerka",
+5
+],
+[
+"clerkb",
+5
+],
+[
+"grana",
+5
+],
+[
+"granb",
+5
+],
+[
+"platze",
+6
+],
+[
+"platzf",
+6
+],
+[
+"platzg",
+6
+],
+[
+"platzh",
+6
+],
+[
+"nursea",
+6
+],
+[
+"nurseb",
+6
+],
+[
+"nursec",
+6
+],
+[
+"clerka",
+6
+],
+[
+"clerkb",
+6
+],
+[
+"grana",
+6
+],
+[
+"granb",
+6
+]
+]
+}

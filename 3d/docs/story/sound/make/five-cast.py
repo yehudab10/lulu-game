@@ -66,6 +66,17 @@ WHO=dict(
  platzb=f"A precise woman of fifty-six with a smooth, medium-low, steady alto voice, clean consonants, calm and matter-of-fact. She states what she sees and stops. Neither friendly nor unfriendly, simply correct, and she means it well. {S}",
  platzc=f"A woman of fifty-four with a quiet, clear, low-pitched, well-articulated voice, very even in pitch, short sentences, each one complete. Unhurried and considerate, like somebody measuring a shelf with care. No emotion is shown and none is hidden. {S}",
  platzd=f"A woman of fifty-five, level and plain-spoken, with a firm, clear, slightly dark voice, every syllable in its place, the same calm for a big thing as for a small one. Close by, talking to one person. Never an announcer, never an officer. {S}",
+ platze=f"A dry, exact woman of fifty-six with a clear, rather low, unhurried voice. She says each thing once, completely, and then she's finished with it. Polite, not unkind, quietly certain. She has never hurried in her life. Speaking to one person beside her in a parked car. {S}",
+ platzf=f"A small, upright woman of fifty-eight with a dry, slightly grainy, middle-low voice, spare with words, every ending clean, never raising it and never lowering it. Correct and considerate, faintly amused by nothing. In a quiet car at night. {S}",
+ platzg=f"A woman of fifty-four with a cool, light-gray, narrow alto voice, dry as paper, slow and accurate, as if reading a number off a ruler and wanting it to be right. Not cold: she's paying attention. A quiet conversation with one person. {S}",
+ platzh=f"A woman of sixty with a mature, firm, dry contralto, calm, plain and exact, leaving room after every sentence. Courteous. No smile in it and no reproach either. Close by, in a quiet room. {S}",
+ nursea=f"A nurse of thirty-four coming home from a night shift, tired to the bone and happy about something small, a light, soft, slightly hoarse voice, breathless with luck, to a stranger on the sidewalk. {R}",
+ nurseb=f"A night nurse of forty-five, worn out and cheerful, a warm, round, somewhat high voice that cracks a little from tiredness, amazed at her good luck, talking to somebody on the street. {R}",
+ nursec=f"A young nurse of twenty-seven at the end of a double shift, sleepy, open, friendly, a clear medium voice, half laughing because she can hardly believe it. {R}",
+ clerka=f"A young office clerk of twenty-four, a man with a light, thin, tired tenor voice, on the telephone at a desk, hungry, hopeful, polite, hardly any energy left. {R}",
+ clerkb=f"A young woman of twenty-three at a city office on the telephone, a flat, light, sleepy, slightly nasal voice, bored and hungry, dragging her words a little. {R}",
+ grana=f"A big-hearted grandmother of seventy on the telephone in her kitchen, a loud, warm, full, chesty, rough old voice, laughing at her own mistake, talking fast to a stranger as if to family. {R}",
+ granb=f"A loud, warm woman of sixty-eight on the telephone, a deep, husky, generous voice, pots in front of her, half laughing and half desperate. {R}",
  kaminera=f"The superintendent of an apartment house, a man of sixty with a dry, hoarse, slow, middle-low voice, sandpaper in it. Few words, long used to the job, never surprised, says everything as if it were written on a door. {R}",
  kaminerb=f"A man of sixty with a rough, husky, tired baritone, dry as dust, unhurried, sitting behind a desk in a lobby with his keys. He doesn't explain. Not unfriendly. {R}",
  kaminerc=f"A lean man of fifty-nine with a raspy, nasal, flat voice in the middle of a man's range, slow and deadpan, dropping the ends of his sentences. {R}",
@@ -160,6 +171,10 @@ for _w,_t in dict(
  fein=["Don't be late. Don't be early. I didn't say anything.","After my lunch. I haven't finished a lunch since Tuesday.","The Commissioner? Everybody wants the Commissioner.","It stopped. It never stopped."],
  woman=["I'm eating. You do it.","That's my sandwich.","There's a breeze up here.","Every evening there's a spot. I'm so lucky.","Be nice to it. It was my mother's."],
  guy=["The couch didn't fit. I'm bringing it up in parts. This is a leg.","I started in April.","Congratulations.","It's signed, lady.","I'll go there. There's room for the leg."]).items(): TXT[_w]=_t
+for _w in('platze','platzf','platzg','platzh'): TXT[_w]=["You move the couch a lot.","Slower here, please. There's a hydrant.","The circle was not necessary.","It is egg. On Tuesday it was also egg."]      # (what she's copied from later; the trial is on other lines)
+for _w in('nursea','nurseb','nursec'): TXT[_w]=["Every evening there's a spot! I'm so lucky!","I just got off. Twelve hours. I can't feel my feet.","Every evening! Right in front of my house!"]
+for _w in('clerka','clerkb'): TXT[_w]=["This is Permits. Did anybody order lunch?","No, nobody told me. I'm by myself up here.","Is there any lunch left? Anything. I'm not picky."]
+for _w in('grana','granb'): TXT[_w]=["I made lasagna for forty. It was Thursday they're coming.","Darling, you should see my kitchen. I can't close the door.","Come and eat! Bring somebody! Bring everybody!"]
 TXT['mirelx']=["Push!","Puuush!","Push it around!","Push it arouuund!"]; TXT['bubbex']=["Catch! Slower! Slower, it's hot!","Catch! Catch! Slower, it's hot!","Lulu! Catch! Slower! It's, it's hot!"]
 TXT['lulue']=TXT['luluf']=["No. Yes. What time is it?","I'm driving, Dina, I can't look.","The coins? Nobody. They're just there.","I don't know. She has a lot of stuff in there.","I said five minutes, and there was this cake, and… I forgot."]      # a take that starts with "Whoo!" is a child's all the way through: 420 to 560 Hz
 def text(w): return ' ... '.join(TXT.get(w) or TXT[w[:-1]]).replace('Ganz','Gahnz').replace('BAGEL','bagel')

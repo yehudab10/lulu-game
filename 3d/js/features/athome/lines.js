@@ -1,6 +1,6 @@
-// features/athome/lines.js — WHAT'S SAID IN SEASON 2, CHAPTER 1 (docs/next/home/key.md). id: [who, words]. talk.js reads them out of the story's own list, where they go as soon as this file is loaded. Words change here and nowhere else.
+// features/athome/lines.js — WHAT'S SAID IN SEASON 2, CHAPTER 1 (docs/next/home/key.md) AND THE FIRST HALF OF CHAPTER 3 (up.md). id: [who, words]. talk.js reads them out of the story's own list, where they go as soon as this file is loaded. Words change here and nowhere else.
 import { SAY, WHO } from "../fivemin/lines.js";
-Object.assign(WHO, { kaminer: ["KAMINER", "#d8b46a"], adler: ["MRS. ADLER", "#b9a6d8"], marisol: ["MARISOL", "#ffb45e"], robe: WHO.bathrobe, six: ["MAN FROM SIX", "#a9c6b0"], street: ["SIDEWALK", "#e8d5b5"], signman: ["MAN ON THE LADDER", "#c9ccd2"] });
+Object.assign(WHO, { kaminer: ["KAMINER", "#d8b46a"], adler: ["MRS. ADLER", "#b9a6d8"], marisol: ["MARISOL", "#ffb45e"], robe: WHO.bathrobe, six: ["MAN FROM SIX", "#a9c6b0"], street: ["SIDEWALK", "#e8d5b5"], signman: ["MAN ON THE LADDER", "#c9ccd2"], fein: ["MRS. FEIN", "#7fd0c4"], caller: ["CALLER", "#ffd98a"], peg: ["PEG", "#f4a7b9"], gus: ["GUS", "#a9c08a"], connie: ["CONNIE", "#ffb0a0"], winston: ["WINSTON", "#9fc4e8"], platz: ["THE DOOR", "#d9c39a"], doorman: ["DOORMAN", "#e0a0a0"], host: ["HOST", "#f0d08c"], moved: ["A LADY", "#c9a6e0"] });
 Object.assign(SAY, {
     // 1.1 the lamp
     inmyeyes: ["dina", "It's in my eyes."], whosthereima: ["ima", "Who's there? Is it morning?"], wantyourside: ["dina", "When you move out, can I have your side?"], notmoving: ["lulu", "I'm not moving out."], butwhenyoudo: ["dina", "But when you do."],
@@ -35,6 +35,19 @@ Object.assign(SAY, {
     saidno: ["bubbe", "And I said no."], saidnotoo: ["adler", "And I said no."], littlemore: ["ima", "A little more."], yousitthere: ["adler", "No, you sit there."],
     // 2.3 the glasses
     notme: ["adler", "That's not me."],
+    // 3.1 lunch
+    wantcommish: ["fein", "The Commissioner? Everybody wants the Commissioner."], whenisshe: ["lulu", "When does she have time?"], aftermylunch: ["fein", "After my lunch. I haven't finished a lunch since Tuesday."],
+    // 3.2 the switchboard
+    treeoncar: ["caller", "There's a tree on my car."], wherefirewood: ["caller", "Where does a person get firewood?"], lostparrot: ["caller", "I lost a parrot. He says Morris."], iammorris: ["caller", "There's a bird in my kitchen. He knows my name."], toomuchlasagna: ["caller", "I made lasagna for forty. It was Thursday they're coming."], permitshungry: ["caller", "This is Permits. Did anybody order lunch?"],
+    itstopped: ["fein", "It stopped. It never stopped."], thursdayfour: ["fein", "Thursday at four. Four minutes. Standing up."], dontbelate: ["fein", "Don't be late. Don't be EARLY. I didn't say anything."], shehasthursday: ["street", "She's got THURSDAY AT FOUR."],
+    // 3.3 the card room
+    gusislosing: ["peg", "There you are, love. Gus is losing."], gusearly: ["gus", "It's early."], whatdoido: ["lulu", "What do I do?"], movesomething: ["connie", "You move something!"], yourturn3: ["winston", "It's your turn."], ifthebus: ["lulu", "If the bus stopped here, my mother could come."], didiwin: ["lulu", "Did I win?"], onlytuesday: ["winston", "It's only Tuesday."], justthecorner: ["gus", "That's just the corner. The rest is upstairs."],
+    // 3.5 mail
+    itsallforyou: ["adler", "It's all for YOU!"],
+    // 3.6 the way in
+    thursdaythisway: ["doorman", "Thursday at four? This way, please."], whatdoyouthink: ["host", "Everybody's dying to know. What do you think of it?"], itgoesup: ["lulu", "It goes up."], itgoesuptoo: ["moved", "It goes up."],
+    // 3.8 Thursday, 3:58
+    threefiftyeight: ["platz", "It is three fifty-eight."],
     // 2.3
     thekugel: ["ima", "The kugel's in the car."],
     // 2.4

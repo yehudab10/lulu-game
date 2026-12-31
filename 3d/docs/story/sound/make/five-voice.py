@@ -49,6 +49,14 @@ def where(l):
     if l['key']=='saytheyknow': return 'phone'      # (the house phone by the door)
     if b in('h2.1','h2.2','h2.3','h2.6','h2.7'): return 'room'
     if l['key']=='andthepot': return 'far below'      # (from the far end of the street)
+    # chapter 3
+    if l['key'] in CALLERS: return 'phone'
+    if l['key']=='shehasthursday': return 'hall'      # (from a bench, City Hall's lobby)
+    if b in('h3.1','h3.2'): return 'lobby'
+    if b=='h3.3': return 'room'
+    if b=='h3.5': return 'next door'      # (through the floor)
+    if b=='h3.6': return 'out' if l['key']=='thursdaythisway' else 'hall'
+    if b=='h3.8': return 'door'
     if b[0]=='h': return 'out'
     if b=='nice': return 'speaker far' if p=='zaidy' else 'speaker' if p=='bubbe' else 'car'
     if b in('night','window','street') and p=='bubbe': return 'phone'
@@ -72,6 +80,7 @@ def where(l):
     if l['key']=='backinfivethen': return 'far below'
     if b in('5.6','5.7','5.8'): return 'lamp'
     return 'out'      # (behind Fraidy's door, too: that door is the game's, voice.js › PLACE)
+CALLERS='treeoncar wherefirewood lostparrot iammorris toomuchlasagna permitshungry'.split()      # 3.2, on the switchboard
 HUSH=dict(lulu='l5w',mirel='m5w')      # the same two, whispering (tools: v2-lines.py › whisper_)
 def hushed(l): return l['beat'] in('5.1','5.2','5.3') and l['key'] not in('yourerunning','imworking') and l['who'] in HUSH      # four in the morning: "People are sleeping."
 LOT=set('thekitchen myroom wasbigger bathtub notparking ilivehere iseethat comecold couch justtonight makealeft'.split())      # said outside the car (makealeft: in chapter 3 as well, on foot)
@@ -98,7 +107,7 @@ def echo(x,rt,hi,wet,first=.004,seed=4):      # a small room out of noise that d
     r=np.random.default_rng(seed); n=int(rt*SR); t=np.arange(n)/SR; h=r.standard_normal(n)*np.exp(-6.9*t/rt); h=bp(np.pad(h,(int(first*SR),0)),160,hi); y=fftconvolve(np.pad(x,(0,len(h))),h)[:len(x)+len(h)]; return np.pad(x,(0,len(h)))+y/np.sqrt((y**2).mean())*np.sqrt((x**2).mean())*wet
 def flat(x,k):      # evens out loud and soft, as a phone does
     from scipy.ndimage import uniform_filter1d
-    e=np.sqrt(uniform_filter1d(x**2,int(.03*SR)))+1e-4; return x*(e/e.max()+.02)**(-k)
+    e=np.sqrt(np.maximum(uniform_filter1d(x**2,int(.03*SR)),0))+1e-4; return x*(e/e.max()+.02)**(-k)
 def treat(x,w,lu=-18.,cut=False):
     on=np.where(abs(x)>abs(x).max()*.02)[0]; x=x[max(0,on[0]-int(.02*SR)):on[-1]+int((.0 if cut else .1)*SR)].astype(float); x=bp(x,75,11000); a,b=int(.006*SR),int((.012 if cut else .07)*SR); x[:a]*=np.linspace(0,1,a); x[-b:]*=np.linspace(1,0,b)
     if w in('car','ride'): x=echo(x,.09,3500,.13)
@@ -112,6 +121,7 @@ def treat(x,w,lu=-18.,cut=False):
     elif w=='elevator': x=echo(x,.12,2800,.2,.003)
     elif w=='empty': x=echo(x,.95,4800,.3,.012)      # three rooms with nothing in them: they say hello back
     elif w=='next door': x=echo(bp(x,120,1700),.5,2200,.3,.01)
+    elif w=='door': x=echo(bp(x,90,2700),.4,2200,.16,.008)      # behind wood, close by (3.8)
     elif w=='lamp': x=echo(x,.38,6500,.15,.006)      # the lamp room: all glass and iron
     elif w=='far below': x=echo(bp(x,220,3000),.6,2000,.22,.05)      # out of a car window, down on the road, going away
     elif w=='garage': x=echo(x,.55,4200,.24,.009)
