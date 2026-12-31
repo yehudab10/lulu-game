@@ -19,7 +19,7 @@ const CARRY = { coffee: 1, pocketbook: 1, tote: 1 }, HANDY = /^(nurse|lawyer|bt|
 
 /** What the player wears and how her hair is, out of the regular save. */
 export function fromSave() {
-    let s = {}; try { s = shared.get() || {}; } catch (e) { /* (a new player) */ } const w = (save3d.f && save3d.f.clothes && save3d.f.clothes.wear) || {}, outfit = {}; for (const { id } of SLOTS) { const p = pieceById(w[id]); if (p && p.slot === id) outfit[id] = p.id; }
+    let s = {}; try { s = shared.get() || {}; } catch (e) { /* (a new player) */ } const w = (save3d.f && save3d.f.clothes && save3d.f.clothes.wear) || {}, outfit = {}; for (const { id } of SLOTS) { const p = pieceById(w[id]); if (p && p.slot === id && p.cut !== "mustard") outfit[id] = p.id; }
     const j = save3d.f && save3d.f.jewels; if (j && j.on && j.own) { let c = ""; for (const p of ["n", "e", "h", "p", "b", "w"]) { const id = j.on[p]; if (id && j.own[id] && !j.own[id].at) c += p + (+String(id).slice(1) || ""); } if (c) outfit.jw = c; }
     return { outfit, hair: HAIRS[s.luluHairStyle] ? s.luluHairStyle : "sheitel", color: /^#[0-9a-f]{6}$/i.test(s.luluHair) ? s.luluHair : HAIR };
 }

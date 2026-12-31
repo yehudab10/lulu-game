@@ -208,7 +208,7 @@ INDOOR[ID] = async function clerkShift(rt, r, o) {
             pushResult(opt.q); CK.stats.served++;
             leave(rt, rec, form, win);
             L0.rec = null;
-            if (sh.i < sh.calls.length && !f) { try { rt.bubbles.say(r.L.next[sh.i % r.L.next.length], me, 1.6); } catch (e) { /* */ } await wait(rt, 0.5); }
+            if (sh.i < sh.calls.length && !f) { try { const next = r.L.next.filter(l => !/thirty-eight/.test(l) || !(ctx.keepsakes && ctx.keepsakes.how())); rt.bubbles.say(next[sh.i % next.length], me, 1.6); } catch (e) { /* */ } await wait(rt, 0.5); }
         }
     } catch (e) { console.error("[careers] clerk shift", e); }
     finally {

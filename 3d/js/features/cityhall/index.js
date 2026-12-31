@@ -31,7 +31,7 @@ import { ctx, on, emit, hook, setState } from "../../core/ctx.js";
 import "./models.js";
 import { LOBBY_DEF, nameLobby, WIN_HOOKS } from "./lobby.js";
 import { ribbonTick, ribbonReset, startRibbon, endRibbon, RB } from "./ribbon.js";
-import { S, RUN, force, inTown, townId, mayorIn, closedWindow, stat } from "./state.js";
+import { S, RUN, force, inTown, townId, mayorIn, closedWindow, stat, kept } from "./state.js";
 import { TOWNS, PASS } from "./data.js";
 import { SHARED } from "../together/rooms.js";
 import * as TAXES from "./tax.js";
@@ -117,7 +117,7 @@ hook("hud", dt => {
         const sp = spot(), p = herPos(), o = ctx.foot.obj;
         if (sp && p && Math.hypot(sp.x - p.x, sp.z - p.z) < 14) {
             C.said = true;
-            if (o && ctx.foot.say && Math.random() < 0.6) ctx.foot.say(o, PASS[Math.floor(Math.random() * PASS.length)], 2.8);
+            if (o && ctx.foot.say && Math.random() < 0.6) { const K = kept(), lines = (K && K.pass) || PASS; ctx.foot.say(o, lines[Math.floor(Math.random() * lines.length)], 2.8); }
         }
     } catch (e) { console.error("[cityhall] pass", e); }
 });
