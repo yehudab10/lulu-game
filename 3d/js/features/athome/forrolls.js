@@ -48,7 +48,7 @@ export class Rolls extends Scene {
     async plays() {
         const L = this.L; await this.wait(1.2); L.f.look(new V3(5, 1.5, 0.6)); await this.wait(0.9); L.turn = -PI / 2; await this.wait(T65.low - 2.1); L.f.look(null); this.follow({ yaw: -PI / 2, d: 2.75, h: 1.62, look: 1.52, fov: [54, 42], ahead: 1.4, over: 1.5 }); this.t0 = this.t; this.idle = 0; this.spot = () => new V3(DOOR + 0.1, 2.05, 0.9);
         await this.when(() => this.at || this.walks || this.idle > (this.behind ? T65.back : T65.still) || this.t - this.t0 > T65.most, 1e6); this.spot = null; this.free = false; this.lost = 0;
-        if (this.at || this.walks) await this.front(); else await this.back(); await this.home(); this.done = true; if (this.o.end) this.o.end({ roll: !!this.roll });
+        if (this.at || this.walks) await this.front(); else await this.back(); await this.home(); this.done = true; if (this.o.know) this.o.know("roll", !!this.roll); if (this.o.end) this.o.end({ roll: !!this.roll });
     }
     /** up to the front, past everybody */
     async front() {

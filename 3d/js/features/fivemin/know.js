@@ -4,7 +4,7 @@ import { store, saveSoon } from "../../core/save.js";
 export const NAMES = {
     goodlamp: false, tilt: 0, rejects: [], riders: false, couch: 0,          // what she took home and how she hung the picture (degrees) · ids of what she took off its place again · how often she has pushed a couch about
     herpeg: null, seats: [], happy: 0, busat: null, shopat: null, rowat: null, copied: "",          // (copied: what two hundred people did after her last, at the dinner)
-    pen: false, capped: false, looped: false, slowed: false, boards: 0, platzroom: [], housesat: null, followed: false, longstreet: false, ending: "",
+    pen: false, capped: false, looped: false, slowed: false, boards: 0, platzroom: [], housesat: null, followed: false, roll: false, broom: false, longstreet: false, ending: "",
 };
 const S = store("fiveknow", { facts: {} }), copy = v => (v && typeof v === "object" ? JSON.parse(JSON.stringify(v)) : v), there = k => { if (Object.hasOwn(NAMES, k)) return true; console.error("[story] no such fact:", k); return false; };
 const kind = v => (v === null ? "any" : Array.isArray(v) ? "list" : typeof v);
