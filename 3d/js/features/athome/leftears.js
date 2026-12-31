@@ -1,7 +1,7 @@
 // features/athome/leftears.js — 7.5, WHAT ONE HEARS: the horns are A CHORD that builds up, row by row, each in its own notes (six loops of eight seconds, all of them always running, so any order fits). A row that's drawn climbs up to it (row-comes-N, there after 1.9 s), and then its layer opens; Platz's row makes it whole. Then everybody holds their breath.
 import * as X_ from "../fivemin/sound.js";
 const SIX = [1, 2, 3, 4, 5, 6]; for (const n of SIX) X_.LOOPS["horns-row-" + n] = 8;
-X_.NEEDS.left75 = [...SIX.map(n => "horns-row-" + n), ...SIX.map(n => "row-comes-" + n), "horns-stop", "town-levels", "leg-turns-1", "leg-turns-2", "leg-turns-3", "leg-turns-4", "leg-fits", "awnings-open", "roof-creak-1", "roof-creak-2", "roof-creak-3"];
+X_.NEEDS.left75 = [...SIX.map(n => "horns-row-" + n), ...SIX.map(n => "row-comes-" + n), "horns-stop", "town-levels", "leg-turns-1", "leg-turns-2", "leg-turns-3", "leg-turns-4", "leg-fits", "awnings-open", "door-shut", "truck-old", "bus-goes", "roof-creak-1", "roof-creak-2", "roof-creak-3"];
 export function ears75() {
     void X_.load("left75"); const E = X_.mouth(), open = SIX.map(() => 0); let off = false, n = 0; const log = [], play = (k, o) => { log.push(k); return E.play(k, o); };
     return { M: E, log, open, toot(i) { play("row-comes-" + (i + 1), { vol: 0.16, rate: 1.5 }); }, comes(i) { play("row-comes-" + (i + 1), { vol: 0.75 }); }, answers(i) { play("row-comes-" + (i + 1), { vol: 0.45 }); }, puzzled(i) { play("row-comes-" + (i + 1), { vol: 0.22, rate: 0.8 }); },

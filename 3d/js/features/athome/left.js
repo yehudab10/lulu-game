@@ -49,9 +49,9 @@ export class Left extends Scene {
         const P = this.P, O = this.O, mx = input.moveX || 0, my = input.moveY || 0, moved = Math.hypot(mx, my) > 0.25; if (use) { this.hits = 0.6; } if (this.hits > 0) { this.hits -= dt; if (!P.cur && P.alone()) this.hits = 0; }
         // the finger, a little ahead of the pen
         if (this.goal && P.cur) { this.grown = cl((this.grown || 0) + dt / 0.35); const k = 1 - this.grown; P.draw(this.goal[0] + this.off_[0] * k, this.goal[1] + this.off_[1] * k); }
-        // the stick pulls it: down on the stick is toward oneself, uphill
-        if (moved && !this.held && !P.elbow) { if (!P.cur && P.begin()) this.stuck = true; if (P.cur && this.stuck) { const r = P.cur, e = r.i ? [0, r.z] : P.at, v = 30; P.draw(e[0] + mx * v * dt * 1.5, e[1] - my * v * dt * 1.8); } } else if (this.stuck && !moved) { this.stuckT = (this.stuckT || 0) + dt; if (this.stuckT > 0.5) { this.stuck = false; this.stuckT = 0; P.up(); } } else this.stuckT = 0;
-        P.update(dt); if (P.done) this.fin = Math.min(T75.to, (this.fin || 0) + dt); O.all = cl(P.tips >= PULL.rows ? P.over / 1.5 : 0); this.level += (P.level - this.level) * tau(dt, 2.2); O.update(dt, P);
+        // the stick pulls it: toward oneself is uphill (any other way, too, only more slowly: nobody's stuck because she pushes the wrong way)
+        if (moved && !this.held && !P.elbow) { if (!P.cur && P.begin()) this.stuck = true; if (P.cur && this.stuck) { const r = P.cur, e = r.i ? [0, r.z] : P.at, v = 30; P.draw(e[0] + mx * v * dt * 1.5, e[1] + (Math.max(my, 0) + 0.4 * Math.max(-my, 0) + 0.3 * Math.abs(mx)) * v * dt * 1.35); } } else if (this.stuck && !moved) { this.stuckT = (this.stuckT || 0) + dt; if (this.stuckT > 0.5) { this.stuck = false; this.stuckT = 0; P.up(); } } else this.stuckT = 0;
+        P.update(dt); if (P.done && !this.fin) this.B.back(); if (P.done) this.fin = Math.min(T75.to, (this.fin || 0) + dt); this.B.grow = soft((this.fin || 0) / T75.to); O.all = cl(P.tips >= PULL.rows ? P.over / 1.5 : 0); this.level += (P.level - this.level) * tau(dt, 2.2); O.update(dt, P);
         this.B.update(dt); if (this.looks > 0) { this.looks -= dt; const r = P.L.find(q => q.there) || P.L[0], m = r.way.P[Math.floor(r.way.P.length * 0.45)]; this.platz.look(O.place(m[0], m[1], _a, 0.5)); if (this.looks <= 0) this.platz.look(null); }
         this.E.tick(P); this.pens(dt); if (P.done && P.over > 1.9 + T75.to + T75.rests - 2.6 && !this.over_) { this.ends(); }
         this.spot = !P.cur && P.pick() && !P.done ? this.badge() : null; this.thumb = "off";

@@ -13,7 +13,7 @@ import { V3, PI, cl, lerp, soft, tau } from "./walkin.js";
 import { Hand } from "./hand.js";
 import { shape } from "./slideshape.js";
 import { HILL7 } from "./downhill.js";
-import { KINDS } from "./leftview.js";
+import { cityBus } from "./leftwheels.js";
 import { B75 } from "./leftstart.js";
 const y = z => z * HILL7.slope;
 /** bus: how large the two of them are, and where · man: from where to where he comes · turns: how many quarters · one: how long one takes · alone: so long after the last one it turns by itself · far: how far the leg still has to go in, meters */
@@ -28,7 +28,7 @@ export const SHOTSA = {
 };
 export class After {
     constructor(S, { own }) {
-        this.S = S; const G = this.G = S.O.g, lit = S.O.H.lit({ vertexColors: true }); this.buses = [-1, 1].map(s => { const m = new THREE.Mesh(own(shape(KINDS.bus)), lit); m.frustumCulled = false; m.position.set(s * A75.bus[1], y(A75.bus[2] + 8), A75.bus[2] + 8); m.scale.setScalar(A75.bus[0]); m.visible = false; G.add(m); return m; });
+        this.S = S; const G = this.G = S.O.g; this.buses = [-1, 1].map(s => { const m = cityBus(); m.position.set(s * A75.bus[1], y(A75.bus[2] + 2.5), A75.bus[2] + 2.5); m.rotation.x = -Math.atan(HILL7.slope); m.scale.setScalar(A75.bus[0]); m.visible = false; G.add(m); return m; });
         const M = this.six = PP.six(); M.obj.scale.multiplyScalar(k); M.obj.visible = false; M.obj.traverse(q => { if (q.isMesh) { q.frustumCulled = false; q.castShadow = false; } }); G.add(M.obj); this.z = A75.man[0]; this.v = 0; const P = M.def.poses; P.empty = { ...P.stand, leg: undefined, L: { ...P.stand.R, h: [-P.stand.R.h[0], P.stand.R.h[1], P.stand.R.h[2]], e: [0.6, 0, -1] } };
         // under the table
         const R = this.room = makeSet({ light: "night", shadows: false, sky: "#1B1512" }), mine = x => { R.own(x); return x; }, mat = mine(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72 })), mesh = L => { const m = new THREE.Mesh(mine(shape(L)), mat); m.frustumCulled = false; return m; }; R.camera.near = 0.03; R.hemi.intensity = 1.0; R.hemi.color.set("#8C7A6A"); R.hemi.groundColor.set("#C49A6A"); R.sun.color.set("#FFC68A"); R.sun.intensity = 2.1; R.sun.position.set(-1.6, -1.4, 1.8);
@@ -39,11 +39,11 @@ export class After {
     async runs() {
         const S = this.S, B = S.B, M = this.six, w = s => S.wait(s), C = B.C, done = () => S.when(() => !talk.speaking(), 5); Object.assign(S.SHOTS, SHOTSA);
         // ── everybody stands still. And then somebody comes up between the buses
-        B.puts("behind"); B.pen.visible = false; B.draws = 0; B.collar = 0; S.platz.holds({ rule: false }); S.platz.pose("sides", 0); S.O.clear = [8.6, -34, 30]; for (const b of this.buses) b.visible = true; M.obj.visible = true; M.pose("stand", 0); M.feel("puffed"); this.beat = "man"; this.goes = true;
+        B.puts("behind"); B.draws = 1; B.out = true; B.collar = 1; B.cw = 1; S.platz.holds({ rule: false }); S.platz.pose("sides", 0); S.O.clear = [8.6, -34, 30]; for (const b of this.buses) b.visible = true; M.obj.visible = true; M.pose("stand", 0); M.feel("puffed"); this.beat = "man"; this.goes = true;
         C.obj.visible = true; C.people.forEach((p, i) => { p.s0 ??= p.s; p.s = p.s0 * k; const s = i % 2 ? 1 : -1, z = -3.2 - 2.0 * Math.floor(i / 2); C.put(p, s * (2.75 + 0.35 * (i % 3)), z, s > 0 ? -0.5 : 0.5, y(z)); C.set(p, { armL: 0.3, armR: 0.3, stride: 0, lean: 0.06 }, 0.05); }); this.look = null; S.cut("man"); await w(1.2); this.look = M; for (const f of [S.ima, S.platz, B.L]) f.look(M.B.head); await S.when(() => !this.goes, 14); M.pose("puffs", 0.4); await w(1.5);
         S.cut("leg"); M.pose("leg", 0.55); M.feel("shows"); await w(0.75); await S.say("aleg7"); await w(0.5); S.cut("see"); B.L.look(M.leg); B.L.feel("wonder" in (B.L.def.moods || {}) ? "wonder" : "calm"); S.ima.look(M.leg); S.platz.look(M.leg); S.platz.feel("oh"); await w(1.8);
         // ── under the table
-        this.beat = "under"; S.use(this.room, null); S.cut("under"); this.hears_(); await S.when(() => this.n >= A75.turns && this.part === 0, 60); S.E.fits(); rumble(0.7, 0.4, 260); S.shake = 0.012; await w(1.5);
+        this.beat = "under"; B.draws = 0; B.collar = 0; S.use(this.room, null); S.cut("under"); this.hears_(); await S.when(() => this.n >= A75.turns && this.part === 0, 60); S.E.fits(); rumble(0.7, 0.4, 260); S.shake = 0.012; await w(1.5);
         // ── and up in the street it's level. No edge, no lamp, no ring: only the avenue
         this.unhear(); this.beat = "quiet"; const H = S.O.H; for (const o of [H.rim, H.lamp]) if (o) o.visible = false; S.O.still = true; M.takes(false); M.pose("empty", 0); M.feel("friendly"); M.look(B.L.B.head); for (const f of [S.ima, S.platz, B.L]) f.look(M.B.head); S.use(S.room, null); S.cut("quiet"); S.E.rests(); await w(3.2); M.feel("thinks"); M.look(null); await w(0.7); await S.say("needaleg"); await w(1.0); this.over = true;
     }
