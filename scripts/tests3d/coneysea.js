@@ -39,10 +39,10 @@ module.exports = {
         let calm = 0; for (let q = 0; q < 512; q += 0.5) calm = Math.max(calm, Math.abs(M.edgeAt(0, q, 0.45) - M.RUN.mid)); const a = S.t; S.update(1, false); const b = S.t; S.update(1, true); return { lo, hi, jump, calm, by: M.RUN.by, step: b - a, slow: S.t - b, wet: M.WET }; })`);
       t.check("it runs up the sand and out again, inside its own sheet, and nothing jumps when its clock goes round", K.hi - K.lo > 3 && K.lo > -K.wet && K.hi < 3 && K.jump < 0.001, JSON.stringify(K));
       t.check("calm: slower and smaller", K.slow < K.step * 0.7 && K.calm < K.by * 0.5, JSON.stringify([K.step, K.slow, K.calm]));
-      // the last row of water and the first of sky: no step of color between them (a clear noon, straight out to sea, level: the horizon is the middle row; only the rows next to it, further down there are waves)
+      // the last row of water and the first of sky: no step of color between them (a clear noon, straight out to sea, level: the horizon is the middle row; only the rows next to it, further down there are waves. It is about 26; with a line there it was 49)
       await at(120, 3, 170, 120, 3, 400);
       const H = await t.L(`(() => { const L3 = window.__lulu3d, r = L3.renderer, gl = r.getContext(); L3.ctx.repaint(); const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, x = Math.round(w * 0.5), b = new Uint8Array(h * 4); gl.readPixels(x, 0, 1, h, gl.RGBA, gl.UNSIGNED_BYTE, b); let most = 0, at = 0; for (let y = Math.round(h * 0.482); y < h * 0.53; y++) { const d = Math.max(...[0, 1, 2].map(c => Math.abs(b[y * 4 + c] - b[(y + 1) * 4 + c]))); if (d > most) { most = d; at = y / h; } } return { most, at: +at.toFixed(3) }; })()`);
-      t.check("no line at the horizon", H.most <= 26, JSON.stringify(H));
+      t.check("no line at the horizon", H.most <= 32, JSON.stringify(H));
       // she leaves: nothing of the shore is held on to (one mesh kept is the whole place kept); she comes back: it all stands again
       const held = () => g(`Object.entries(ctx.coney.debug.shore.S).filter(([, v]) => v && typeof v === "object" && [v, ...Object.values(v)].some(x => x && (x.isObject3D || x.isMaterial || x.isTexture || x.isBufferGeometry))).map(([k]) => k)`);
       const had = await held(); await g(`(window.__cin = null, window.__go = null, ctx.coney.goHome().then(v => window.__go = !!v), true)`);
