@@ -244,6 +244,13 @@
 "seed": 8,
 "where": "out"
 },
+"arefourover": {
+"mark": "1mkf41",
+"said": "Are my four minutes over?",
+"secs": 1.44,
+"seed": 4,
+"where": "car"
+},
 "arentyou": {
 "mark": "1prx1ut",
 "said": "Aren't you coming?",
@@ -811,6 +818,13 @@
 "seed": 4,
 "where": "out"
 },
+"couchalot": {
+"mark": "aawj66",
+"said": "You move the couch a lot.",
+"secs": 1.23,
+"seed": 6,
+"where": "car"
+},
 "couldsee": {
 "mark": "154gtrv",
 "said": "From the register I could see the number. Now I see it from the bed.",
@@ -1028,6 +1042,13 @@
 "seed": 6,
 "where": "lamp"
 },
+"doubleparked": {
+"mark": "3ncq7q",
+"said": "I was double-parked.",
+"secs": 1.02,
+"seed": 6,
+"where": "car"
+},
 "draft": {
 "mark": "3g0r1e",
 "said": "Close the door, there's a draft.",
@@ -1238,6 +1259,13 @@
 "seed": 7,
 "where": "lamp"
 },
+"everyevening": {
+"mark": "n7vqxa",
+"said": "Every evening there's a spot! I'm so lucky!",
+"secs": 3.29,
+"seed": 6,
+"where": "out"
+},
 "everynight": {
 "mark": "1vo0uif",
 "said": "Every night?",
@@ -1377,6 +1405,13 @@
 "secs": 3.27,
 "seed": 8,
 "where": "out"
+},
+"fourminutes4": {
+"mark": "4culld",
+"said": "You have four minutes. Please don't lean on that.",
+"secs": 2.59,
+"seed": 3,
+"where": "room"
 },
 "fourtwelve": {
 "mark": "slqsgl",
@@ -1664,6 +1699,13 @@
 "secs": 0.73,
 "seed": 3,
 "where": "room"
+},
+"goodmorning4": {
+"mark": "o8knqy",
+"said": "Good morning.",
+"secs": 0.58,
+"seed": 2,
+"where": "out"
 },
 "goodseat": {
 "mark": "14os4pm",
@@ -2190,6 +2232,13 @@
 "seed": 2,
 "where": "out"
 },
+"idontknow4": {
+"mark": "10qqyv7",
+"said": "I don't know! That's why I came!",
+"secs": 2.24,
+"seed": 2,
+"where": "room"
+},
 "idontneed": {
 "mark": "17xjub9",
 "said": "I don't need anything there. Go there anyway.",
@@ -2596,6 +2645,13 @@
 "seed": 3,
 "where": "hall"
 },
+"itdoesntsay": {
+"mark": "doamz9",
+"said": "It doesn't say.",
+"secs": 0.93,
+"seed": 6,
+"where": "room"
+},
 "itfits": {
 "mark": "5nmjvj",
 "said": "It fits!",
@@ -2652,6 +2708,13 @@
 "seed": 3,
 "where": "street"
 },
+"itsegg": {
+"mark": "3pjc33",
+"said": "It is egg. On Tuesday it was also egg.",
+"secs": 2.59,
+"seed": 1,
+"where": "car"
+},
 "itseight": {
 "mark": "bq0hwg",
 "said": "It's eight dollars, miss.",
@@ -2665,6 +2728,13 @@
 "secs": 1.22,
 "seed": 1,
 "where": "hall"
+},
+"itsgood": {
+"mark": "m3g00j",
+"said": "It's good.",
+"secs": 0.69,
+"seed": 6,
+"where": "car"
 },
 "itslulu": {
 "mark": "125a6fp",
@@ -2742,6 +2812,13 @@
 "secs": 0.97,
 "seed": 3,
 "where": "room"
+},
+"itstwofiftyeight": {
+"mark": "210p66",
+"said": "It is two fifty-eight. Shoes.",
+"secs": 1.98,
+"seed": 4,
+"where": "street"
 },
 "itswednesday": {
 "mark": "1js9f6j",
@@ -2987,6 +3064,13 @@
 "secs": 0.89,
 "seed": 7,
 "where": "out"
+},
+"leavelighton": {
+"mark": "rn8hhk",
+"said": "You leave it on when you go out.",
+"secs": 1.33,
+"seed": 4,
+"where": "car"
 },
 "leftanote": {
 "mark": "1eooe1o",
@@ -3660,6 +3744,13 @@
 "seed": 6,
 "where": "car"
 },
+"newcurtains": {
+"mark": "1870s0u",
+"said": "The third floor has new curtains.",
+"secs": 1.72,
+"seed": 4,
+"where": "car"
+},
 "newdoor": {
 "mark": "95n10k",
 "said": "They have a new door. I don't care for it.",
@@ -3919,6 +4010,13 @@
 "seed": 3,
 "where": "out"
 },
+"notover": {
+"mark": "mtgzbw",
+"said": "No.",
+"secs": 0.41,
+"seed": 5,
+"where": "car"
+},
 "notparking": {
 "mark": "568j3k",
 "said": "We're not parking, we're just standing here.",
@@ -4072,6 +4170,13 @@
 "secs": 0.87,
 "seed": 3,
 "where": "out"
+},
+"oneavenue": {
+"mark": "1e5a4cc",
+"said": "One avenue. Gently, please.",
+"secs": 2.33,
+"seed": 4,
+"where": "street"
 },
 "onedid": {
 "mark": "h3agwb",
@@ -4542,6 +4647,13 @@
 "seed": 4,
 "where": "lamp"
 },
+"signinfront": {
+"mark": "1ngjc4b",
+"said": "There's a sign in front of my house. It took everybody's car.",
+"secs": 3.43,
+"seed": 3,
+"where": "room"
+},
 "sincealways": {
 "mark": "ie0d1c",
 "said": "Since always. You have to move it.",
@@ -4612,6 +4724,13 @@
 "seed": 8,
 "where": "hall"
 },
+"sixfortyone": {
+"mark": "1abm2te",
+"said": "It's six forty-one. Get in, please.",
+"secs": 2.21,
+"seed": 1,
+"where": "out"
+},
 "sixtyyears": {
 "mark": "11xgl0m",
 "said": "For sixty years?",
@@ -4625,6 +4744,13 @@
 "secs": 0.85,
 "seed": 2,
 "where": "phone"
+},
+"slowerhere": {
+"mark": "irsa0m",
+"said": "Slower here, please. There's a hydrant.",
+"secs": 2.22,
+"seed": 4,
+"where": "car"
 },
 "slowslow": {
 "mark": "zj4rv6",
@@ -4822,6 +4948,13 @@
 "seed": 7,
 "where": "out"
 },
+"standhere": {
+"mark": "1ij4xuw",
+"said": "Stand here, please. Look like a car.",
+"secs": 2.22,
+"seed": 1,
+"where": "out"
+},
 "stayon": {
 "mark": "1gynapf",
 "said": "I'll stay on. I don't like you on stairs.",
@@ -4955,6 +5088,13 @@
 "seed": 8,
 "where": "out"
 },
+"takeherapiece": {
+"mark": "h0qu6",
+"said": "Take her a piece.",
+"secs": 1.04,
+"seed": 5,
+"where": "out"
+},
 "takeittake": {
 "mark": "rck4jq",
 "said": "Take it! Nine years it's in my hall!",
@@ -5060,6 +5200,13 @@
 "seed": 3,
 "where": "room"
 },
+"thatone": {
+"mark": "1p56ptd",
+"said": "That one. With the lamp.",
+"secs": 1.66,
+"seed": 3,
+"where": "car"
+},
 "thatones": {
 "mark": "uts2jv",
 "said": "That one's on.",
@@ -5122,6 +5269,13 @@
 "secs": 2.43,
 "seed": 2,
 "where": "street"
+},
+"thatsme": {
+"mark": "rd9u57",
+"said": "That's me!",
+"secs": 0.72,
+"seed": 3,
+"where": "car"
 },
 "thatsme38": {
 "mark": "7stj2c",
@@ -5186,6 +5340,13 @@
 "seed": 3,
 "where": "out"
 },
+"thatwasstraight": {
+"mark": "1d6w7bh",
+"said": "That was straight.",
+"secs": 0.8,
+"seed": 3,
+"where": "street"
+},
 "thebulb": {
 "mark": "oujl9x",
 "said": "That's the bulb?",
@@ -5206,6 +5367,13 @@
 "secs": 1.69,
 "seed": 3,
 "where": "out"
+},
+"thecircle": {
+"mark": "q8umpn",
+"said": "The circle was not necessary.",
+"secs": 1.85,
+"seed": 4,
+"where": "street"
 },
 "thecoins": {
 "mark": "1k61mkk",
@@ -6040,12 +6208,26 @@
 "seed": 5,
 "where": "elevator"
 },
+"whatfor3": {
+"mark": "3ghsjh",
+"said": "I still don't know what it's for.",
+"secs": 1.52,
+"seed": 3,
+"where": "out"
+},
 "whatis": {
 "mark": "en8jy7",
 "said": "What is it, Bubbe?",
 "secs": 1.08,
 "seed": 2,
 "where": "car"
+},
+"whatisitfor": {
+"mark": "tqrkby",
+"said": "What is it for?",
+"secs": 1.03,
+"seed": 1,
+"where": "room"
 },
 "whatisthat": {
 "mark": "jmrym3",
@@ -6185,6 +6367,13 @@
 "said": "I'm just going to see where my mother is.",
 "secs": 2.33,
 "seed": 7,
+"where": "out"
+},
+"wheresleep": {
+"mark": "1id5l11",
+"said": "Where does she sleep, love?",
+"secs": 1.65,
+"seed": 3,
 "where": "out"
 },
 "wheresmirel": {
@@ -6515,6 +6704,13 @@
 "secs": 0.77,
 "seed": 2,
 "where": "out"
+},
+"youdrive": {
+"mark": "136ae2i",
+"said": "You drive. I look.",
+"secs": 1.62,
+"seed": 2,
+"where": "room"
 },
 "yougo": {
 "mark": "6xvjbc",

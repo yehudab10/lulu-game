@@ -176,7 +176,9 @@ def pick(dirs,L):      # the best of all takes of a line, with what's wrong coun
             for t,r in h.items():
                 if re.split('[~+]',t)[0]!=n or t not in e: continue
                 bad=[w for w in (E_.judge(q,g) for q,g,_ in e[t]['ends']) if w]+[b for b in N(l['text'],e[t]['ipa']) if not (b=='Bubbe' and 'bubb' in r['heard'].lower() and 'b l ʌ b i' not in e[t]['ipa'])]+(['spelled out'] if re.search(r'\b[A-Z]-[A-Z]\b',r['heard']) else []); high=(6 if r['hz']>140 else 0) if r['voice'] in HUSH.values() else max(0,abs(12*np.log2((r['hz'] or 1)/A[r['voice']]))-2); C.append((r['sc']-.25*high-1.5*len(bad)-(2 if r['ok']<.9 else 0)-(1.5 if r['like']<.45 else 0),f'{d}/{t}.wav',r,bad,e[t]))
-        if k in LINE and 'pick' in LINE[k]: C=[c for c in C if c[1].endswith(LINE[k]['pick']+'.wav')] or C
+        if k in LINE and 'pick' in LINE[k]: 
+            C=[c for c in C if c[1].endswith(LINE[k]['pick']+'.wav')]
+            if not C: raise SystemExit(f"{k}: the chosen take {LINE[k]['pick']} is in none of these folders (cut ones are in voices-N/cut)")
         if hushed(l): C=[c for c in C if '+w' in c[1]] or C
         if not C: continue
         C.sort(key=lambda c:-c[0]); s,f,r,bad,e=C[0]; shutil.copy(f,f'{D}/{n}.wav'); H_[n]={**r,'from':f}; print(f"{k:12} {s:5.2f} of {len(C)} | {r['hz']} Hz like {r['like']} ok {r['ok']} {' '.join(bad).upper():8} | {l['text']} → {r['heard']}")

@@ -220,14 +220,14 @@
   },
   "catchagain": {
    "try": [
-    "Lululeh! Catch! Slower, it's—",
-    "LULULEH! CATCH! Slower, it's—"
+    "Lululeh! Catch! Slower, it's\u2014",
+    "LULULEH! CATCH! Slower, it's\u2014"
    ]
   },
   "thismirel": {
    "try": [
-    "Bubbe, this is Mearil, she—",
-    "Bubby, this is Mihrel, she—"
+    "Bubbe, this is Mearil, she\u2014",
+    "Bubby, this is Mihrel, she\u2014"
    ]
   },
   "bubbeshouse": {
@@ -379,9 +379,9 @@
   },
   "mireldash": {
    "try": [
-    "Mearil—",
-    "Mihrel—",
-    "[Meerel—] wait!",
+    "Mearil\u2014",
+    "Mihrel\u2014",
+    "[Meerel\u2014] wait!",
     "Meerel..."
    ],
    "pick": "6i~3"
@@ -814,7 +814,7 @@
   },
   "illbesix": {
    "try": [
-    "And I'll be—",
+    "And I'll be\u2014",
     "And I'll be..."
    ]
   },
@@ -1284,7 +1284,7 @@
   },
   "youpushit": {
    "try": [
-    "It doesn't stick. You push, and then—",
+    "It doesn't stick. You push, and then\u2014",
     "It doesn't stick. You push, and then...",
     "[It doesn't stick. You push, and then] you turn it to the left."
    ],
@@ -2341,49 +2341,57 @@
     "You have four minutes. Please don't lean on that.",
     "Good afternoon. [You have four minutes. Please don't lean on that.]",
     "You have four minutes... Please don't lean on that."
-   ]
+   ],
+   "pick": "4culld~3"
   },
   "signinfront": {
    "try": [
     "There's a sign in front of my house. It took everybody's car.",
     "There's a sign, in front of my house... It took everybody's car.",
     "Please. [There's a sign in front of my house. It took everybody's car.]"
-   ]
+   ],
+   "pick": "+2~3"
   },
   "whatisitfor": {
    "try": [
     "What is it for?",
     "I see. [What is it for?]",
     "A sign. [What is it for?]"
-   ]
+   ],
+   "pick": "tqrkby~1"
   },
   "idontknow4": {
    "try": [
     "I don't know! That's why I came!",
     "I don't KNOW! That's why I came.",
     "What's it for? [I don't know! That's why I came!]"
-   ]
+   ],
+   "pick": "10qqyv7~2"
   },
   "itdoesntsay": {
    "try": [
     "It doesn't say.",
     "Hm. [It doesn't say.]",
     "[It doesn't say.] There's nothing on the back."
-   ]
+   ],
+   "pick": "+2~6",
+   "lu": -19.5
   },
   "youdrive": {
    "try": [
     "You drive. I look.",
     "You drive... I look.",
     "We'll take my car. [You drive. I look.]"
-   ]
+   ],
+   "pick": "+1~2"
   },
   "standhere": {
    "try": [
     "Stand here, please. Look like a car.",
     "Excuse me. [Stand here, please. Look like a car.]",
     "Stand here, please... Look like a car."
-   ]
+   ],
+   "pick": "1ij4xuw~1"
   },
   "everyevening": {
    "try": [
@@ -2391,140 +2399,174 @@
     "Oh! [Every evening there's a spot! I'm so lucky!]",
     "Look at that. [Every evening there's a spot! I'm so lucky!]",
     "Every evening there's a spot... I'm so lucky!"
-   ]
+   ],
+   "pick": "+3~6"
   },
   "sixfortyone": {
    "try": [
     "It's six forty-one. Get in, please.",
     "Come. [It's six forty-one. Get in, please.]",
     "It's nothing. [It's six forty-one. Get in, please.]"
-   ]
+   ],
+   "pick": "+2~1"
   },
   "doubleparked": {
    "try": [
     "I was double-parked.",
     "I have to write this one, too. [I was double-parked.]",
     "[I was double-parked.] It's my own rule."
-   ]
+   ],
+   "pick": "+2~6",
+   "lu": -20.0
   },
   "itstwofiftyeight": {
    "try": [
     "It is two fifty-eight. Shoes.",
     "Miss. [It is two fifty-eight. Shoes.]",
     "It is two fifty-eight... Shoes."
-   ]
+   ],
+   "pick": "+2~4",
+   "lu": -20.0
   },
   "oneavenue": {
    "try": [
     "One avenue. Gently, please.",
     "Here. [One avenue. Gently, please.]",
     "One avenue... Gently, please."
-   ]
+   ],
+   "pick": "+1~4",
+   "lu": -20.0
   },
   "thatwasstraight": {
    "try": [
     "That was straight.",
     "Hm. [That was straight.]",
     "[That was straight.] I measured it."
-   ]
+   ],
+   "pick": "+2~3",
+   "lu": -20.0
   },
   "thecircle": {
    "try": [
     "The circle was not necessary.",
     "It was good. [The circle was not necessary.]",
     "Good. [The circle was not necessary.]"
-   ]
+   ],
+   "pick": "q8umpn~4",
+   "lu": -20.0
   },
   "whatfor3": {
    "try": [
     "I still don't know what it's for.",
     "Hm. [I still don't know what it's for.]",
     "I looked again. [I still don't know what it's for.]"
-   ]
+   ],
+   "pick": "+2~3"
   },
   "goodmorning4": {
    "try": [
     "Good morning.",
     "It's light. [Good morning.]",
     "[Good morning.] It's five o'clock."
-   ]
+   ],
+   "pick": "+1~2"
   },
   "wheresleep": {
    "try": [
     "Where does she sleep, love?",
     "Oh, dear. [Where does she sleep, love?]",
     "Look at that car. [Where does she sleep, love?]"
-   ]
+   ],
+   "pick": "+1~3"
   },
   "takeherapiece": {
    "try": [
     "Take her a piece.",
     "Here you are, love. [Take her a piece.]",
     "[Take her a piece.] There's plenty."
-   ]
+   ],
+   "pick": "+2~5"
   },
   "itsegg": {
    "try": [
     "It is egg. On Tuesday it was also egg.",
     "Please. [It is egg. On Tuesday it was also egg.]",
     "It is egg... On Tuesday it was also egg."
-   ]
+   ],
+   "pick": "+1~1",
+   "lu": -20.0
   },
   "itsgood": {
    "try": [
     "It's good.",
     "Mm. [It's good.]",
     "[It's good.] It's really good."
-   ]
+   ],
+   "pick": "m3g00j~6",
+   "lu": -20.0
   },
   "slowerhere": {
    "try": [
     "Slower here, please. There's a hydrant.",
     "Next street. [Slower here, please. There's a hydrant.]",
     "Slower here, please... There's a hydrant."
-   ]
+   ],
+   "pick": "+2~4",
+   "lu": -20.0
   },
   "newcurtains": {
    "try": [
     "The third floor has new curtains.",
     "Ah. [The third floor has new curtains.]",
     "[The third floor has new curtains.] They're blue."
-   ]
+   ],
+   "pick": "+1~4",
+   "lu": -21.0
   },
   "thatone": {
    "try": [
     "That one. With the lamp.",
     "Up there. [That one. With the lamp.]",
     "That one... With the lamp."
-   ]
+   ],
+   "pick": "1p56ptd~3",
+   "lu": -20.0
   },
   "thatsme": {
    "try": [
     "That's ME!",
     "That's me!",
     "Wait. The lamp? [That's ME!]"
-   ]
+   ],
+   "pick": "+1~3",
+   "lu": -15.5
   },
   "couchalot": {
    "try": [
     "You move the couch a lot.",
     "Hm. [You move the couch a lot.]",
     "[You move the couch a lot.] I can see it from here."
-   ]
+   ],
+   "pick": "+1~6",
+   "lu": -20.5
   },
   "leavelighton": {
    "try": [
     "You leave it on when you go out.",
     "The lamp. [You leave it on when you go out.]",
     "[You leave it on when you go out.] I can see it from here."
-   ]
+   ],
+   "pick": "+1~4",
+   "lu": -20.5
   },
   "arefourover": {
    "try": [
     "Are my four minutes over?",
     "Um. [Are my four minutes over?]",
     "So... [Are my four minutes over?]"
-   ]
+   ],
+   "pick": "1mkf41~4",
+   "lu": -20.0
   },
   "notover": {
    "try": [
@@ -2532,7 +2574,9 @@
     "Four minutes? [No.]",
     "[No.] Not yet.",
     "Is it over? [No.] It isn't."
-   ]
+   ],
+   "pick": "mtgzbw~5",
+   "lu": -20.5
   }
  }
 }

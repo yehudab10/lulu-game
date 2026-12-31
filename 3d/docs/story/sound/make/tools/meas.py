@@ -1,0 +1,2 @@
+import sys,json; sys.path.insert(0,'/home/user/w/voices/3d/docs/story/sound/make')
+from importlib import import_module; V=import_module('five-voice'); D,q=sys.argv[1:]; import_module('five-end').ipa=lambda x,sr: '';  H=json.load(open(D+'/heard.json')); J={j['name']:j for j in json.load(open(q))['jobs'] if any(h.split('~')[0]==j['name'] for h in H)}; print(len(H),len(J)); V.measure(D,J); V.cuts(D,J)
