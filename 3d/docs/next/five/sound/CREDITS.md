@@ -455,3 +455,7 @@ Computed: the alarms' beep (`tow-beep`), and a short low body under some of the 
 | [830203](https://freesound.org/people/Filmscore/sounds/830203/) | Leather Car Seat Handling | Filmscore | `tow-seat` | 2026-12-30 |
 | [873905](https://freesound.org/people/cb9382/sounds/873905/) | Scrubbing Mic with Brush | cb9382 | `tow-wash` | 2026-12-30 |
 | [877037](https://freesound.org/people/joerhino71/sounds/877037/) | Glass Taps | joerhino71 | `tow-glass` | 2026-12-30 |
+
+The sounds of season 2, chapter 6, are made by `3d/docs/story/sound/make/turn-sounds.py`, computed or out of files listed above, nothing from anywhere else: `roar-twenty` (`laugh-1…4`, `his-laugh-2…3`), `snort-lulu` (`up-laugh-lulu`), `table-opens` (`gold-drawer-1`, `spoon-1…4`), `sea-comes` (`wave-road`), `wheel-stops` (`creak-1`), `corn-bite` (`bite`), `houses-chord-1…2` (`reed-62…74`, `creak-1…2`), `washing-snap` (`sheet`), `horn-puzzled`, `horn-resigned` (`near-horn-1`), `plate-soft-1…5` (`bowl`), `slippers-down-two`, `leg-down`, `slippers-down-gus`, `slippers-down-peg` (`slippers-1…3`, `soup-step-1…3`, `stair-1, 4, 5`; the murmur in the first is the season's own invented voice, in bits and backwards). Computed throughout: `house-bell`, `bell-two`, `bell-stops`, `board-hum`, `gold-off`, `gold-pure`, `leaf-clack`, `sea-laps`, `broom-knock-3`, `broom-knock-2`, `nail-tk-1…3`, `card-turn-1…3`, `car-bump-1…4`, `platz-breath`.
+
+`goodnights-room`, `receiver-hello-1…2` and `come-in-1…3` are the season's own invented voices, put together by `3d/docs/story/sound/make/turn-voices.py`.

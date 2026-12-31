@@ -14,7 +14,7 @@ export function phone63(u) {
     const ear = (w, side, p, r, out = 0.235, y = 0.075, z = 0.055) => { const h = w.p.B.head; h.getWorldPosition(p); h.getWorldQuaternion(r); p.add(v.set(side * out, y, z).multiplyScalar(w.obj.scale.y).applyQuaternion(r)); r.multiply(q2.setFromEuler(e.set(-0.45, -side * PI / 2, 0))); };
     const T = { G, at: "connie", falls() { ear(u.who.lulu, -1, fell, spin, 0.262, 0.02, 0.165); T.at = "falls"; f = 0; return T; },
         update(dt) {
-            t += dt; const R = G.Receiver, near = T.at === "connie" || T.at === "lulu"; R.visible = G.Cord.visible = T.at !== "away" && (T.at !== "falls" || f < 0.9) && !(near && !u.who.lulu.obj.visible); if (!R.visible) return;
+            t += dt; const R = G.Receiver, near = T.at === "connie" || T.at === "lulu"; R.visible = G.Cord.visible = T.at !== "away" && (T.at !== "falls" || f < 0.9) && !(near && !u.who.lulu.obj.visible && !D.alone); if (!R.visible) return;
             if (T.at === "connie") { ear(u.who.connie, 1, c, q); const k = soft(D.has); if (k > 0) { ear(u.who.lulu, -1, d, spin, 0.262, 0.02, 0.165); c.lerp(d, k); c.y += 0.05 * Math.sin(k * PI); c.z += 0.10 * Math.sin(k * PI); q.slerp(spin, k); } D.at = (D.at || new V()).copy(c); }
             else if (T.at === "lulu") { ear(u.who.lulu, -1, c, q, 0.262, 0.02, 0.165); }
             else if (T.at === "falls") { f += dt; c.copy(fell); c.x -= 0.30 * f; c.z -= 0.25 * f; c.y += 0.35 * f - 4.9 * f * f; q.copy(spin).multiply(q2.setFromEuler(e.set(4 * f, 2 * f, -5 * f))); }

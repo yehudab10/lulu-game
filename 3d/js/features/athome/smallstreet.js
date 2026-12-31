@@ -11,6 +11,7 @@ import { smallhouse, lies, K } from "./smallhouse.js";
 import { fullroom, needEmpty, TOP } from "./fullroom.js";
 import { bigBoard, Y } from "./board.js";
 import { HOUSE } from "./boardplan.js";
+import { about, before, after, needTable } from "./smalltable.js";
 import { ctx } from "../../core/ctx.js";
 import { gfx } from "../../core/quality.js";
 import * as F from "../fivemin/neighbors.js";
@@ -33,7 +34,7 @@ export const DOWN = { lands: 0.80, lets: 1.15, gone: 1.75, all: 2.5 };
 export const pace = t => { const a = T_.back - T_.rest, p = 0.8, A = a ** (p + 1) / (p + 1), v = a ** p, u = cl((t - a) / T_.rest); return (t < a ? Math.max(0, t) ** (p + 1) / (p + 1) : A + v * T_.rest * (u - u ** 3 + u ** 4 / 2)) / (A + v * T_.rest / 2); };
 /** her hand at the end, as she stands there: where the fingers point, where the palm looks */
 const END = { f: [0.22, -0.62, 0.75], p: [0.35, -0.72, -0.60] };
-export const need = () => Promise.all([import("./settle.js"), needEmpty()]);
+export const need = () => Promise.all([import("./settle.js"), needEmpty(), needTable()]);
 export const open = o => hers({ ...(Q.has("puts") ? { puts: true } : {}), ...o, make: SmallStreet });
 /** 5.9, inside another scene: her real room, and she sets the couch down in it. await needCrooked() · const C = await crooked() (early: it's built and drawn once, unseen) → C.set, C.update(dt) → true when it's over (DOWN.all seconds), C.at(seconds), C.dispose() (only when nobody's saying anything: it ends their line). Its camera is its own business, held upright and sideways */
 export const needCrooked = need;
@@ -43,7 +44,7 @@ export class SmallStreet extends Stays {
     sets() {
         const own = this.R.own, n = this.flat.plan.n, H = this.H = this.o.puts ? lies(n) : smallhouse(own, { n }); if (H.g) { this.set.add(H.g); H.open(1); } this.sits(); this.L.obj.visible = false; this.wide_ = innerWidth >= innerHeight; for (const q of this.things) if (q.kind === "boxes") q.g.visible = false;
         const T = this.T_ = this.sat_ || this.things.filter(q => q.body && !q.flat && !q.wall).sort((a, b) => b.heavy - a.heavy)[0] || this.things[0]; if (T.p.z > 0.2) { T.p.z = -0.55; T.ry = T.ryTo = 0; T.g.position.set(T.p.x, T.g.position.y, T.p.z); T.g.rotation.set(0, 0, 0); if (T.body) Object.assign(T.body, { x: T.p.x, z: T.p.z, ry: 0 }); } /* (right under the lens one couldn't see who sits on it) */ this.y0 = T.g.position.y; this.peg = new Peg(own, true); this.peg.g.scale.setScalar(8.2); for (const d of (this.o.knows && this.o.knows("herpeg")) || [[-0.34, 0.10], [0.34, 0.12]]) this.peg.dot(...d); /* (herpeg: as she made them, 3.6) */ this.set.add(this.peg.g); this.big = new THREE.Group(); this.set.add(this.big); this.world(own); this.set.camera.far = 1200; this.set.camera.updateProjectionMatrix();
-this.k_ = Q.has("k") ? +Q.get("k") : -1; this.fixed = Q.has("k"); this.ph = "quiet"; this.pt = 0; this.still.on.floor = () => this.points(); this.life.me.off = true; const b = T.box; this.grip = T.id === "velvet" ? BACK.grip : [T.kind === "spin" ? 0.42 : T.kind === "boat" || T.kind === "tub" ? b.max.x * 0.45 * (Math.cos(T.ry) < 0 ? -1 : 1) : 0, b.max.y - 0.02, Math.max(b.min.z + 0.08, -0.33)]; this.seat = [0, T.piece && T.piece.seat || 0.47, T.id === "velvet" ? 0.16 : 0.10]; if (T.kind === "spin") this.seat[0] = 0.42; this.floor_ = () => { const w = innerWidth >= innerHeight ? 1.6 : 0.50; return cl(T.p.x - 0.35, this.mid - w, this.mid + w); }; if (this.o.puts) { this.ph = "down"; this.still.open = false; this.seams(); } else if (Q.get("from") === "back") { this.seams(); this.G.visible = true; this.go("back"); }
+this.k_ = Q.has("k") ? +Q.get("k") : -1; this.fixed = Q.has("k"); this.ph = "quiet"; this.pt = 0; this.still.on.floor = () => this.points(); this.life.me.off = true; const b = T.box; this.grip = T.id === "velvet" ? BACK.grip : [T.kind === "spin" ? 0.42 : T.kind === "boat" || T.kind === "tub" ? b.max.x * 0.45 * (Math.cos(T.ry) < 0 ? -1 : 1) : 0, b.max.y - 0.02, Math.max(b.min.z + 0.08, -0.33)]; this.seat = [0, T.piece && T.piece.seat || 0.47, T.id === "velvet" ? 0.16 : 0.10]; if (T.kind === "spin") this.seat[0] = 0.42; this.floor_ = () => { const w = innerWidth >= innerHeight ? 1.6 : 0.50; return cl(T.p.x - 0.35, this.mid - w, this.mid + w); }; if (this.o.puts) { this.ph = "down"; this.still.open = false; this.seams(); } else if (!this.fixed && !Q.has("from")) this.table = TABLE; else if (Q.get("from") === "back") { this.seams(); this.G.visible = true; this.go("back"); }
     }
     /** the table and the room round it, K times as large: the same room, the same board as in the scene after this (fullroom.js, board.js); nobody's in it */
     world(own) {
@@ -101,7 +102,7 @@ this.k_ = Q.has("k") ? +Q.get("k") : -1; this.fixed = Q.has("k"); this.ph = "qui
     }
     /** Once, in the first moments, while one still only sees her room and nothing moves in it: the beginning and the end are drawn and not shown, so that everything's there when it starts (else the first step of the move back stood still for a second) */
     first() {
-        this.first_ = true; const T = this.T_, c = this.set.camera, g = T.g, was = [c.position.clone(), c.quaternion.clone(), c.fov, c.near, g.position.clone(), g.quaternion.clone(), g.scale.clone()]; this.G.visible = true; this.seams();
+        if (!this.o.puts && !this.fixed) this.about_ = this.about_ || about(this); this.first_ = true; const T = this.T_, c = this.set.camera, g = T.g, was = [c.position.clone(), c.quaternion.clone(), c.fov, c.near, g.position.clone(), g.quaternion.clone(), g.scale.clone()]; this.G.visible = true; this.seams();
         for (const k of this.o.puts ? [0] : [1, 0]) { this.back(k); ctx.drawPicture(this.set.scene, c); }
         c.position.copy(was[0]); c.quaternion.copy(was[1]); c.fov = was[2]; c.near = was[3]; c.updateProjectionMatrix(); c.updateMatrixWorld(); g.position.copy(was[4]); g.quaternion.copy(was[5]); g.scale.copy(was[6]); for (const [m, col] of this.mats) m.color.copy(col); for (const o of this.cast) o.castShadow = true; this.lit = false; this.s = null; this.warm.intensity = this.glow_.intensity = this.up_.intensity = 0; for (const o of this.reds) o.visible = false; this.G.visible = false; ctx.drawPicture(this.set.scene, c);
     }
@@ -133,10 +134,14 @@ this.k_ = Q.has("k") ? +Q.get("k") : -1; this.fixed = Q.has("k"); this.ph = "qui
         this.her.B.head.scale.setScalar(0.001); /* (only her hand is in this picture; a strand of hair hung into it at the top) */
         this.pegs(0); this.pegs(1); const P = new V3(...this.grip).applyQuaternion(g.quaternion).add(g.position), o = cl((t - D.lets) / (D.gone - D.lets)); P.addScaledVector(up, o * o * s.h0.v.length() * 0.75); this.puts(P, c.quaternion.clone().multiply(s.h0.q), s.s0, soft((t - D.lets + 0.18) / 0.2)); this.shine_(0); this.G.visible = o < 1;
     }
+    /** the small front has swung open, and it's her still picture, from where one always sees it */
+    home() { this.over_ = true; this.pre.dispose(); const c = this.set.camera; this.H.open(1); this.G.visible = false; this.her.pose("over", 0); this.her.look(null); this.her.feel("calm"); this.warm.intensity = this.glow_.intensity = this.up_.intensity = 0; shot(c, this.mid, 0, this.wide_); c.near = 0.1; c.updateProjectionMatrix(); c.updateMatrixWorld(); this.s = null; this.ph = "quiet"; this.pt = 0; this.pointed = false; }
     noeye() { if (this.peek_) { this.peek_ = false; this.G.visible = false; this.her.pose("over", 0); this.glow_.intensity = 0; } }
     every(dt, use) {
         const T = this.T_, g = T.g, c = this.set.camera, wide = innerWidth >= innerHeight; this.dt_ = dt; if (!this.first_ && this.her.dressed) this.first();
         if (wide !== this.wide_ || c.aspect !== this.asp_) { this.wide_ = wide; this.asp_ = c.aspect; if (this.U && this.U.wide !== wide) this.room5(); this.lies(); this.middle(this.at0 ?? this.life.p.x); shot(c, this.mid, 0, wide); c.near = 0.1; c.updateProjectionMatrix(); this.s = null; if (this.ph !== "quiet" && this.ph !== "up" && this.ph !== "eye") this.seams(); }
+        if (this.post) { if (use) this.post.press(); this.post.update(dt); if (this.post.over) this.ends(); return; }
+        if (this.table && !this.first_) return; if (this.table && !this.over_) { const P = this.pre || (this.pre = before(this)); this.pointed = false; if (!P.over) { P.update(dt); if (!P.over) return; } this.home(); }
         if (this.fixed) { if (this.k_ < 0) { this.G.visible = false; this.pegs(0); } else { if (!this.s) this.seams(); this.G.visible = true; this.pegs(0); this.pegs(1); this.back(this.k_); this.B.update(dt); } return; }
         if (!this.lamp_ && this.ph !== "down") this.set.hemi.intensity += 0.55 * (1 - soft(Math.max(0, this.k_))); /* (no lamp at all: one sees the room even so) */ if (use || this.still.drag) this.points(); this.pt += dt; const t = this.pt; T.rest = 9;
         if (this.ph === "quiet") { this.pegs(0); this.eyed = Math.max(0, (this.eyed || 0) - dt / 0.5); if (this.peek_) { if (this.eyed > 0) this.eye(this.eyed); else this.noeye(); } if (this.pointed && t >= (this.seen_ ? 0 : T_.first) || this.seen_ && t > T_.alone) this.go("up"); else if (!this.seen_ && t > T_.eye) { this.seen_ = true; this.go("eye"); } }
@@ -149,7 +154,7 @@ this.k_ = Q.has("k") ? +Q.get("k") : -1; this.fixed = Q.has("k"); this.ph = "qui
             if (!hold && t >= T_.takes) this.go("holds"); else if (hold && t >= T_.holds) this.go("back");
         }
         else if (this.ph === "down") this.down(t);
-        else { this.pegs(1); this.k_ = this.ph === "back" ? pace(t) : 1; this.back(this.k_); this.B.update(dt); if (this.ph === "back" && t >= T_.back) this.go("there"); else if (this.ph === "there" && t >= T_.there) this.free_look = true; }
+        else { if (!this.s) this.seams(); this.pegs(1); this.k_ = this.ph === "back" ? pace(t) : 1; this.back(this.k_); this.B.update(dt); if (this.ph === "back" && t >= T_.back) this.go("there"); else if (this.ph === "there" && t >= T_.there) { this.free_look = true; if (!Q.has("stays")) { this.ph = "looks"; this.post = after(this); } } }
     }
-    away() { this.gone5(); this.hold && this.hold.free(); this.her && this.her.free && this.her.free(); }
+    away() { if (this.pre) this.pre.dispose(); if (this.post) this.post.dispose(); this.gone5(); this.hold && this.hold.free(); this.her && this.her.free && this.her.free(); }
 }

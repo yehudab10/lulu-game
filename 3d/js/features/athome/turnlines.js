@@ -17,4 +17,8 @@ Object.assign(SAY, {
     ninehours: ["platz", "It has been seven o'clock for nine hours."], forwhat6: ["platz", "What is it for?"], lulu6: ["platz", "Lulu?"], inaminute: ["lulu", "In a minute."], itslate6: ["winston", "It's late."], isntlate: ["connie", "It ISN'T late. That's the trouble."], myturn: ["lulu", "It's MY turn."],
     // 6.9 It's stuck
     dontcomeout: ["peg", "They don't come out, love. That's why we stopped."], didntsay6: ["lulu", "You didn't SAY!"], didntask: ["peg", "You didn't ask, love."], enoughlove: ["peg", "That's enough for me, love."],
+    // 6.6 seven o'clock
+    leaveit6: ["street", "LEAVE it! Lulu! Leave it like THAT!"],
+    // 6.10 (whispered; nothing comes after it)
+    goodnight6: ["lulu", "Good night, Mrs. Adler."],
 });
