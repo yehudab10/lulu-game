@@ -113,7 +113,7 @@ export class Way extends Scene {
     // ── the pictures ──
     shots() {
         const [hx, hz] = HOST, [sx, sz] = STOP, [lx, lz] = LADY, [cx, cz] = CUFF, on = (p, to, d, side = 0) => { const a = Math.atan2(to[0] - p[0], to[1] - p[1]) + side; return [p[0] + sin(a) * d, p[1] + cos(a) * d]; };
-        const she = on(STOP, FOOT, 1.75, 0.32), lady = on(LADY, STOP, 1.25, -0.25), cuff = on(CUFF, STOP, 1.30, -0.2), ca = Math.atan2(cuff[0] - cx, cuff[1] - cz), qx = cos(ca) * 0.15, qz = -sin(ca) * 0.15, back = [sx - DIR[0] * 2.75 - SIDE[0] * 0.50, sz - DIR[1] * 2.75 - SIDE[1] * 0.50], bw = [sx - DIR[0] * 2.5 - SIDE[0] * 0.9, sz - DIR[1] * 2.5 - SIDE[1] * 0.9], top = [FOOT[0] + DIR[0] * 1.6, FOOT[1] + DIR[1] * 1.6]; void hx; void hz;
+        const she = on(STOP, FOOT, 1.75, 0.32), lady = on(LADY, STOP, 1.25, -0.25), cuff = on(CUFF, STOP, 1.30, 0.15), ca = Math.atan2(cuff[0] - cx, cuff[1] - cz), qx = cos(ca) * 0.15, qz = -sin(ca) * 0.15, back = [sx - DIR[0] * 2.75 - SIDE[0] * 0.50, sz - DIR[1] * 2.75 - SIDE[1] * 0.50], bw = [sx - DIR[0] * 2.5 - SIDE[0] * 0.9, sz - DIR[1] * 2.5 - SIDE[1] * 0.9], top = [FOOT[0] + DIR[0] * 1.6, FOOT[1] + DIR[1] * 1.6]; void hx; void hz;
         this.SHOTS = {
             line: { up: [2.15, 2.25, 8.9, -0.50, 2.05, -4.0, 58], wide: [3.3, 1.9, 9.6, -1.9, 1.85, -4.0, 40], about: ["L"] },
             please: { up: [1.95, 1.62, 7.0, 1.12, 1.22, 4.1, 50], wide: [3.35, 1.45, 6.6, 0.95, 1.12, 4.45, 40], about: ["L"] },
@@ -122,7 +122,7 @@ export class Way extends Scene {
             she: { up: [she[0], 1.16, she[1], sx, 1.20, sz, 48], wide: [she[0], 1.16, she[1], sx, 1.18, sz, 40], about: ["L"], clear: true },
             lady: { up: [lady[0], 1.55, lady[1], lx, 1.50, lz, 46], wide: [lady[0], 1.55, lady[1], lx, 1.46, lz, 38], clear: true },
             high: { up: [-1.2, 6.0, 8.6, 0, 0.4, -1.8, 58], wide: [-1.8, 5.4, 8.4, 0, 0.6, -0.8, 48], to: { up: [-0.6, 5.8, 8.9, 0, 0.5, -2.2, 58], wide: [-1.0, 5.2, 8.8, 0, 0.7, -1.0, 48] }, sec: 4 },
-            cuff: { up: [cuff[0] + qx, 1.92, cuff[1] + qz, cx + qx, 1.42, cz + qz, 50], wide: [cuff[0] + qx * 2, 1.90, cuff[1] + qz * 2, cx + qx * 2, 1.42, cz + qz * 2, 33], clear: true },
+            cuff: { up: [cuff[0], 1.92, cuff[1], cx - qx * 0.2, 1.44, cz - qz * 0.2, 52], wide: [cuff[0] + qx, 1.86, cuff[1] + qz, cx + qx, 1.45, cz + qz, 36], clear: true },
         };
     }
     /** a cut; and whoever stood between the lens and what it looks at stands beside that now */

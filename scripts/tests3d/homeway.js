@@ -25,7 +25,7 @@ module.exports = {
     // sideways
     await p.setViewportSize({ width: 844, height: 390 }); await open(); check(await plays(), "sideways");
     // in one go: after the cuff she sits at dinner, and what they did after her last is written down
-    await p.setViewportSize({ width: 390, height: 844 }); await open("&from=room"); await plays(); await t.until("!!(ctx.athome.now && ctx.athome.now.C && ctx.athome.now.eat)", "dinner comes after it", 90000); await t.frames(3); await t.shot("way-dinner");
+    await p.setViewportSize({ width: 390, height: 844 }); await open("&from=room"); await plays(); await t.until("!!(__lulu3d.ctx.athome.now && __lulu3d.ctx.athome.now.C && __lulu3d.ctx.athome.now.eat)", "dinner comes after it", 90000); await t.frames(3); await t.shot("way-dinner");
     const f = await g(`(async () => { const K = await import("/3d/js/features/fivemin/know.js"), N = ${A}, was = K.knows("copied"); for (let i = 0; i < 40; i++) N.step(1 / 30, {}); N.tap("napkin"); for (let i = 0; i < 30 * 200 && !N.done; i++) { N.step(1 / 30, {}); if (i % 8 === 0) await 0; } return { was, is: K.knows("copied"), done: !!N.done }; })()`);
     t.check("dinner follows by itself, and what the room copied last is written down: the one thing she did", f.was === "" && f.is === "napkin" && f.done, J(f));
   },
