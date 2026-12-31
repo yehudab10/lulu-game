@@ -1,6 +1,7 @@
 // features/fivemin/spoken.js — WHICH RECORDING BELONGS TO WHICH LINE, and what's said in which scene. Only sums and lists: the game (voice.js), the test and the script that makes the recordings
 // (docs/story/sound/make/five-lines.mjs) all ask here, so they can't mean different things.
 import { SAY } from "./lines.js";
+import { wayLines } from "./waylines.js";
 // ── which recording ──
 /** What a line's words are remembered by (five-voice.py takes it from here) */
 export const mark = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
@@ -17,7 +18,7 @@ export const ALSO = {
     nice: ["pressgas", "longway", "swimming", "notroad"], dish: ["catchit"], window: ["imawhere", "imabulb", "imarest", "frgo", "frwhat", "frweather", "cat", "dog", "whatdog", "lookwell"], street: ["frgo", "frwhat", "frweather", "cat", "dog", "whatdog", "lookwell"],
     garage: ["haveit", "haveit2"], road: ["tree"], ride: ["tree", "drovebylight"], alone: ["tree", "backlight"], climb: ["hello", "inthere"], bulb: ["push", "thenleft"], round: ["around"],
     // chapter 2
-    puddle: ["onlywater"], puddledry: ["lonely", "newcar", "weheard", "goright", "goleft"], second: ["goaround"], parking: ["passedagain"],
+    townout: wayLines("mirel", "lulu"), puddle: ["onlywater"], puddledry: ["lonely", "newcar", "weheard", "goright", "goleft"], second: ["goaround"], parking: ["passedagain"],
     // chapter 3 (the bench, the drive, the wedding: tests3d/five/third.js › ASIDE is the same list, read off a game)
     spot: ["spotspot", "youleaving", "leftonce", "achair", "brotherinlaw", "whencoming", "sunday", "hascar", "mydriveway", "justlooking"], gold: ["withcar"], sheets: ["notsheets", "withcar"], chase: ["takingit", "honkathim", "withcar"],
     minutes: ["holdingcake", "slowslow", "staystay", "comeonbus"], ring: ["whoseside", "thedriver", "nobodydances", "imwatching", "badknee", "allrightone", "leftbench", "moreofthis", "everybodyout"], hundred: ["makealeft"], still: ["taketake"], coat: ["tookherhome"],

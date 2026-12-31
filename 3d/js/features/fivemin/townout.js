@@ -17,7 +17,7 @@ import { CAR_U } from "../town/carshape.js";
 import { Homeward, turnBack } from "./homeward.js";
 import { blocksSight } from "../town/cops.js";
 import * as e8 from "./eighth.js";
-import { given } from "./lap.js";
+import { Wayword } from "./wayword.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k);
 /** Where she comes in (street, metres along it, lane), how long each part is at least and at most (s), how far the light reaches (m). close: so long near her mother's window and still not stopped (she has been past it, or only ever taps the gas): the car stops there */
 export const OUT = { street: "E 15th St", along: -122, d: 0, speed: 8, top: 10.5, beam: 34, first: 2.6, idle: 24, words: 9, patience: 9, houses: [8, 28, 50], shops: [5, 24, 30], full: 4.2, roll: 12, still: 5, close: 9, box: [-318, -262, 218, 292] };
@@ -40,17 +40,18 @@ function knob() {
     const b = document.createElement("button"), at = document.querySelector("#touch .pedals"); b.id = "smLamp"; b.className = "tbtn small"; b.setAttribute("aria-label", "Headlights");
     b.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5c5 0 9 3 9 7s-4 7-9 7c-1.500-4-1.500-10 0-14z"/><path class="r" d="M2.500 7.500 7 9M2 12h4.500M2.500 16.500 7 15"/></svg>'; if (at) at.insertBefore(b, at.firstChild); b.addEventListener("pointerdown", e => { e.preventDefault(); flip(); }); return b;
 }
-export function flip(on = !T.on) { if (!T || T.on === on) return; T.on = on; T.flips++; T.idle = 0; T.offT = 0; T.ears.knob(on); if (T.knob) T.knob.style.opacity = on ? "" : "0.55"; }
+export function flip(on = !T.on) { if (!T || T.on === on) return; T.on = on; T.flips++; T.ww.idle = 0; T.offT = 0; T.ears.knob(on); if (T.knob) T.knob.style.opacity = on ? "" : "0.55"; }
 
 export function make(W) {
     ctx.atmos.debug.weather("clear", 1); const home = ctx.town.home, pl = ctx.town.placement("midwood", home.exitS); ctx.town.warp({ town: "midwood", exitS: home.exitS, at: { x: pl.x, z: pl.z, h: 0 }, speed: 0, quiet: true });
     const S = D().S, town = map(), at = { x: S.at.x, z: S.at.z, rot: S.at.rot }; D().place(OUT.street, OUT.along, OUT.d, OUT.speed, 1); if (ctx.cam) ctx.cam.snap();
     dark.begin(town, at); const F = dark.field(), spot = ctx.town.spot("luluHome"), L = last(spot); ctx.scene.add(L.g);
-    T = { W, S, town, F, L, spot, on: true, flips: 0, t: 0, run: 0, idle: 0, self: false, offT: 0, phase: "houses", pt: 0, k: 1, still: 0, near: 0, hint: 0, off: new Float32Array(F.w * F.h), dead: new Uint8Array(F.w * F.h), rows: blocks(F), roll: 0, ears: ears(), knob: knob(), lulu: P.driver(), NL: ctx.nightlight.NL.key, want: [1, 1, 1], cloud: new Set(), lens: new Map(), lensT: 0.6 };
+    T = { W, S, town, F, L, spot, on: true, flips: 0, t: 0, run: 0, offT: 0, phase: "houses", pt: 0, k: 1, still: 0, near: 0, hint: 0, off: new Float32Array(F.w * F.h), dead: new Uint8Array(F.w * F.h), rows: blocks(F), roll: 0, ears: ears(), knob: knob(), lulu: P.driver(), NL: ctx.nightlight.NL.key, want: [1, 1, 1], cloud: new Set(), lens: new Map(), lensT: 0.6 };
     ctx.world.clouds.traverse(o => { if (o.isMesh) T.cloud.add(o.material); }); ctx.scene.traverse(o => { if (o.isMesh && o.name === "atmosClouds") T.cloud.add(o.material); });
     town.coinMesh.visible = false; for (const c of town.coins) c.taken = true; quiet(); window_(); T.warm = warm(town); T.dots = dots(town); spring(town); dark.dullGreens(town.root, ctx.world.ground); ctx.scene.traverse(o => { const u = o.material && o.material.uniforms; if (u && u.uMoon) T.moon = u.uMoon; }); T.glow = horizon(); WN.power = p => dark.power(p.x, p.z) > 0.12 + 0.76 * p.seed;
     T.flip = flip; T.skyT = 0; e8.begin(T); if (e8.been()) { T.phase = "dark"; T.k = 0.3; T.dead.fill(1); F.pow.fill(0); }      // (she comes back in the middle: it's dark already)
     if (ctx.foot) ctx.foot.stay = true; const lf = dark.local(T.face.x, T.face.z); T.home2 = new Homeward(spot.street, lf.z + 1, n => n.x > OUT.box[0] && n.x < OUT.box[2] && n.z > OUT.box[1] && n.z < OUT.box[3]);
+    T.ww = new Wayword({ home: T.home2, who: "lulu", first: OUT.idle, quiet: () => T.phase !== "dark" || e8.been() < 2 || T.found });          // (Mirel has never been there: it's Lulu who finds her own street in the dark, aloud)
     return { T, tick, controls, dispose };
 }
 /** What falls out of the houses' windows onto the wet pavement and the street: it goes with them. One draw for the whole town. */
@@ -125,10 +126,9 @@ function view(p, fx, fz) { const ax = Math.abs(fx) > Math.abs(fz), a = ax ? fx :
 function controls(ctl, dt) {
     if (!T || e8.controls(ctl, dt)) return;
     // nobody's hands on anything: after a while the car goes home by itself, slowly (1.1 does the same). At once if hers have led nowhere for so long already: whoever held the brake stood there for both, twice
-    if (ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1) { T.idle = 0; if (T.self) { T.self = false; T.home2.off(); } } else if ((T.idle += dt) > OUT.idle || given()) T.self = true;
-    if (T.self && !T.stop) return T.home2.drive(ctl, dt);
+    T.self = !T.stop && T.ww.tick(ctl, dt); if (T.self) return T.home2.drive(ctl, dt);
     ctl.boost = false; const c = ctx.car, p = dark.local(c.pos.x, c.pos.z), B = OUT.box;
-    const out = !T.stop && turnBack(T.home2, ctl, dt, (dx, dz) => p.x < B[0] ? dx < -0.05 : p.x > B[2] ? dx > 0.05 : p.z < B[1] ? dz < -0.05 : p.z > B[3] ? dz > 0.05 : false); if (c.speed > OUT.top) ctl.throttle = 0; if (!T.stop && !out) T.home2.steer(ctl, dt);      // (two in the morning, wet, and somebody beside her who says when to brake)
+    const out = !T.stop && turnBack(T.home2, ctl, dt, (dx, dz) => p.x < B[0] ? dx < -0.05 : p.x > B[2] ? dx > 0.05 : p.z < B[1] ? dz < -0.05 : p.z > B[3] ? dz > 0.05 : false); if (c.speed > OUT.top) ctl.throttle = 0; if (!T.stop && !out) T.ww.assist(ctl, dt);      // (two in the morning, wet, and somebody beside her who says when to brake)
     if (T.stop) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; }
 }
 /** She has stopped outside: the picture comes round until the two of them sit in front of the window. */

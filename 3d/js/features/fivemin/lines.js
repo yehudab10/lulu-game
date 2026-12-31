@@ -253,6 +253,15 @@ export const SAY = {
     stopthere: ["mirel", "There. Stop there. That's Fraidy's."],
     goright: ["mirel", "Right here."],        // mine
     goleft: ["mirel", "Left here."],        // mine
+    // which way, in every drive (wayword.js): each wording a line of its own, said whole
+    wwnextl: ["mirel", "The next left."], wwnextr: ["mirel", "The next right."], wwcornerl: ["mirel", "Left, at the corner."], wwcornerr: ["mirel", "Right, at the corner."], wwandl: ["mirel", "And a left."], wwandr: ["mirel", "And a right."],
+    wwstraight: ["mirel", "Straight."], wwgoing: ["mirel", "Keep going."], wwtellyou: ["mirel", "Straight. I'll tell you when."],
+    wwthatwas: ["mirel", "That was it. Go around the block."], wwtheyalldo: ["mirel", "You passed it. They all do."], wwthatturn: ["mirel", "That was the turn."], wwnotthis: ["mirel", "Not this street."], wwotherone: ["mirel", "Not this one. The other one."],
+    wwotherway: ["mirel", "The other way, please."], wwfromthere: ["mirel", "We just came from there."], wwnohurry: ["mirel", "Turn around. I'm in no hurry."], wwhere: ["mirel", "Here. Stop here."], wwheregood: ["mirel", "Here is good, thank you."],
+    wwcango: ["mirel", "You can go. Nobody's coming."], wwtocornerl: ["mirel", "To the corner, then left."], wwtocornerr: ["mirel", "To the corner, then right."],
+    lwleftthink: ["lulu", "Left here. I think. Yes."], lwokayleft: ["lulu", "Okay, left."], lwaleft: ["lulu", "It's a left."], lwrightknow: ["lulu", "Right here. I know this corner."], lwokayright: ["lulu", "Okay, right."], lwaright: ["lulu", "It's a right."],
+    lwstraight: ["lulu", "Straight. Straight is good."], lwnotyet: ["lulu", "Not yet. Keep going."], lwmyturn: ["lulu", "That was my turn."], lwblock: ["lulu", "Okay. Around the block."], lwnotstreet: ["lulu", "No. Not this street."], lwotherway: ["lulu", "No. Other way."], lwjusthere: ["lulu", "I was just here."],
+    awleft3: ["accordion", "Left, left, left."], awslowleft: ["accordion", "Left. Slowly left."], awright3: ["accordion", "Right, right, right."], awslowright: ["accordion", "Right. Slowly right."], awstraight3: ["accordion", "Straight, straight, straight."], awno3: ["accordion", "No, no, no. That was it."], awnotthis: ["accordion", "No, no. Not this one."], awback3: ["accordion", "Back, back, back."], awthere3: ["accordion", "There, there, there."],
     // 2.4 two doors
     didthey: ["lulu", "Did they all just…?"],
     thesun: ["mirel", "It's the sun. It's bad for the furniture."],
