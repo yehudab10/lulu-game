@@ -50,7 +50,7 @@ export class Line extends Scene {
     }
     // ── what one does with them
     flicks(dir = 0) { this.T.flips(dir); this.C.flick(dir); this.did = true; this.on_ = "bead"; this.touch = 0.45; }
-    turns() { if (this.part === "hydrant" && !this.o.toy) this.part = "strip"; this.last = this.t; this.C.turn(); this.did = true; this.on_ = "strip"; this.touch = 0.45; this.C.comes(); }
+    turns() { this.last = this.t; this.C.turn(); this.did = true; this.on_ = "strip"; this.touch = 0.45; this.C.comes(); }
     /** what's meant by a finger there: on the table whatever's nearer; in the window the hydrant, if it's near it, and otherwise the row */
     meant(x, y) { const d = v => { const q = this.px(v); return Math.hypot(q[0] - x, q[1] - y); }, sill = this.px(_b.set(0, SILL, BACK))[1], view = id => this.V.obj.localToWorld(this.O.at(id, _b)); if (y < sill) return d(view("hydrant")) < 46 || !this.C.man.inside && d(view("man")) < 34 ? "bead" : "strip"; const b = d(this.place("bead")); let s = 1e9; for (const u of [-2, -1, 0, 1, 2]) { this.place("strip"); _a.x += u * NEXT * BIG; s = Math.min(s, d(_a)); } return b < s + 6 ? "bead" : "strip"; }
     finger() {
@@ -107,7 +107,7 @@ export class Line extends Scene {
         const C = this.C, x = input.moveX || 0, l = Math.hypot(x, input.moveY || 0), play = this.beat === "play", line = this.shot === "line"; if (l < 0.25) this.rest = true; else if (l > 0.55 && this.rest) { this.rest = false; if (Math.abs(x) > 0.4) this.on_ = this.on_ === "bead" ? "strip" : "bead"; } if (use && play) { if (this.on_ === "bead" && line) { this.T.hit(); this.flicks(); } else this.turns(); }
         if (this.beat === "play" || this.beat === "knock") {
             // (nobody does anything: she flicks it herself; and later the one that honked comes by himself, and just as he's nearly in, her elbow turns the strip; that's how one learns that it turns)
-            if (play && line) { if (this.part === "strip") this.S_ += dt; if (!this.o.toy) { if (this.part === "hydrant" && !C.flicks && this.idle > 6) { const i = this.idle; this.T.hit(); this.flicks(); this.idle = i; } } else if (C.friends || this.idle > 5) C.comes(); if (this.idle > 6 && C.car.st === "back" && C.car.u > 0.55 && !this.elbow) { this.elbow = true; this.turns(); } if (C.friends && this.on_ === "bead" && !this.led) { this.led = true; this.on_ = "strip"; } }
+            if (play && line) { if (this.part === "strip") this.S_ += dt; if (!this.o.toy) { if (this.part === "hydrant" && !C.flicks && (this.idle > 6 || this.t > 11)) { const i = this.idle; this.T.hit(); this.flicks(); this.idle = i; } } else if (C.friends || this.idle > 5) C.comes(); if (this.idle > 6 && C.car.st === "back" && C.car.u > 0.55 && !this.elbow) { this.elbow = true; this.turns(); } if (C.friends && this.on_ === "bead" && !this.led) { this.led = true; this.on_ = "strip"; } }
             if (this.alone) C.calm = true; C.update(dt); this.T.see(C, dt); this.O.see(C, dt); this.B.update(dt); this.V.update(dt); this.spot = play && line && !(this.touch > 0 || this.idle < 3 && this.did) ? () => this.sign() : null;
         }
         // the knocks come again and again, a little louder each time, till they're answered

@@ -5,8 +5,8 @@
 // THE HYDRANT goes where he goes. When he looks round it's a hydrant. It never does anything to him. · THE ROW hops over, one after the other, over whatever's in the road. · THE MAN IN THE CAR always wants the gap, wherever it is: nothing here is played off, he drives; so whoever turns the strip again and again makes him dance.
 // The street's own meters (answers.js: DEEP): x to the right, z away from us is minus. Angles of the car: 0 looks to +x, PI/2 toward us.
 export const HALF = 0.5, FAR = -1, NEAR = 1, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = k => (k = cl(k), k * k * (3 - 2 * k)), mix = (a, b, k) => a + (b - a) * k, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r);
-/** the corner: the road (between its curbs), where the row stands on either side and where one drives then; the places along it, the gap's the middle one (right under the knot); the bakery's door, his own; how far away one's out of the picture (a car · somebody on foot) */
-export const PLACE = { road: [-13.85, -10.35], row: { [FAR]: -13.10, [NEAR]: -11.10 }, lane: { [FAR]: -11.75, [NEAR]: -12.45 }, slots: [-6.6, -3.65, -0.7, 2.25, 5.2], bakery: 1.35, home: -3.95, walk: -14.75, wall: -16.5, out: 10.5, off: 7.4 };
+/** the corner: the road (between its curbs), where the row stands on either side and where one drives then; the places along it, the gap's the middle one (right under the knot); the bakery's door, his own; how far away one's out of the picture (off: somebody on foot · far: a car) */
+export const PLACE = { road: [-13.85, -10.35], row: { [FAR]: -13.10, [NEAR]: -11.10 }, lane: { [FAR]: -11.75, [NEAR]: -12.45 }, slots: [-6.6, -3.65, -0.7, 2.25, 5.2], bakery: 1.35, home: -3.95, walk: -14.75, wall: -16.5, out: 10.5, off: 7.4, far: 9.2 };
 /** how fast: him on foot (a little faster every time he's looked round) · the car: along the road, in a turn; how tight it turns · the row: so long a hop takes, so much later the next one hops, how high (over the roof of whoever's in the way) */
 export const PACE = { man: [1.15, 1.45, 1.85, 2.3], car: 3.4, turn: 2.6, round: 0.62, hop: 0.52, next: 0.075, high: 2.15 };
 /** how long he keeps the gap · how long he stands there once it's gone · how long he looks at what's beside his car: each of them longer than feels right, and nothing else moves then */
@@ -33,13 +33,13 @@ export class Corner {
 
     // ── the hydrant ──
     hops(dir) {
-        const H = this.hyd, M = this.man, far = M.inside || M.st === "gone" ? 0 : cl((M.x - H.x) * 0.5, -1.1, 1.1); H.on = true; H.vy = H.y > 0.05 ? Math.min(2.6, Math.sqrt(26 * Math.max(0.02, 1.7 - H.y))) : 3.4; /* (it can be kept up in the air, but not sent up over the roofs) */ H.vx = dir ? dir * 1.5 : far; H.sq = -0.35; H.legs = Math.max(H.legs, 0.6); this.on("hop"); if (M.st === "in") { M.st = "leaves"; M.s = 0; }
+        const H = this.hyd, M = this.man, far = M.inside || M.st === "gone" ? 0 : cl((M.x - H.x) * 0.5, -1.1, 1.1); H.on = true; H.vy = H.y > 0.05 ? Math.min(2.6, Math.sqrt(26 * Math.max(0.02, 1.7 - H.y))) : 3.4; /* (it can be kept up in the air, but not sent up over the roofs) */ H.vx = dir ? dir * 1.5 : far; if (Math.abs(H.x) > 3.6) H.vx = -Math.sign(H.x) * 2.6; /* (whoever flicks it out there where one doesn't see it gets it back) */ H.sq = -0.35; H.legs = Math.max(H.legs, 0.6); this.on("hop"); if (M.st === "in") { M.st = "leaves"; M.s = 0; }
         // (he hears it: he jumps a little himself, and looks round. If he saw it, he hurries)
         else if (!M.inside && ["walk", "stops", "looks"].includes(M.st)) { if (M.st === "looks" && M.look > 0.6) { M.calm = Math.min(3, M.calm + 1); M.saw = true; } }
     }
     hydrant(dt) {
         const H = this.hyd, M = this.man; H.sq += (0 - H.sq) * tau(dt, 9); H.land += dt; H.glad = Math.max(0, H.glad - dt);
-        if (H.y > 0 || H.vy > 0) { H.vy -= 13 * dt; H.y += H.vy * dt; H.x += H.vx * dt; if (H.y <= 0) { H.y = 0; H.vy = H.vx = 0; H.sq = 0.45; H.land = 0; this.on("thump"); if (!M.inside && M.st !== "gone" && M.st !== "bowl" && M.st !== "strolls") { M.jump = 0; if (M.st === "walk") { M.st = "stops"; M.s = 0; } } } H.tilt += (cl(H.vx * 0.12, -0.3, 0.3) - H.tilt) * tau(dt, 10); H.v = 0; return; }
+        if (H.y > 0 || H.vy > 0) { H.vy -= 13 * dt; H.y += H.vy * dt; H.x += H.vx * dt; if (H.y <= 0) { H.y = 0; H.vy = H.vx = 0; H.sq = 0.45; H.land = 0; this.on("thump"); if (!M.inside && M.st !== "gone" && M.st !== "bowl" && M.st !== "strolls") { M.jump = 0; if (M.st === "walk" && Math.abs(M.x) < 4) { M.st = "stops"; M.s = 0; } } } H.tilt += (cl(H.vx * 0.12, -0.3, 0.3) - H.tilt) * tau(dt, 10); H.v = 0; return; }
         if (!H.on) { H.legs += (0 - H.legs) * tau(dt, 12); return; }
         // (whoever's looked at is a hydrant: no legs, quite straight, and it's always stood there)
         if (M.sees) { H.legs += (0 - H.legs) * tau(dt, 26); H.v = 0; H.tilt += (0 - H.tilt) * tau(dt, 26); return; }
@@ -56,7 +56,7 @@ export class Corner {
         if (M.st === "leaves") { if (M.s > 0.35) { if (M.inside) { M.inside = false; this.on("door"); } if (go(PLACE.bakery, PLACE.walk, 1.5)) next("walk"); } }
         else if (M.st === "walk") {
             // (every few steps he hears something. The first time he only stops)
-            go(-PLACE.off, PLACE.walk, PACE.man[M.calm]); if (M.round && M.x < PLACE.home + 0.06) { M.x = PLACE.home; next("door"); } else if (!M.round && M.x < -PLACE.off + 0.6) { next("gone"); H.gone = false; } else if (M.s > (M.calm ? 2.0 : 1.6) && Math.abs(M.x) < 6.2 && Math.abs(H.x - M.x) < 3 && !(M.round && M.x < PLACE.home + 1.5)) next("stops");
+            go(-PLACE.off, PLACE.walk, PACE.man[M.calm]); if (M.round && M.x < PLACE.home + 0.06) { M.x = PLACE.home; next("door"); } else if (!M.round && M.x < -PLACE.off + 0.6) { next("gone"); H.gone = false; } else if (M.s > (M.calm ? 2.0 : 1.6) && Math.abs(M.x) < 4 && Math.abs(H.x - M.x) < 3 && !(M.round && M.x < PLACE.home + 1.5)) next("stops");
         } else if (M.st === "stops") { if (M.s > (M.calm ? 0.16 : 0.42)) next("looks"); }
         else if (M.st === "looks") { M.look = ease(M.s / 0.20); M.sees = M.look > 0.35; if (M.s > (M.saw ? 0.55 : 1.05 + 0.25 * (M.calm === 0))) { M.look = 0; M.calm = Math.min(3, M.calm + 1); M.saw = false; next("walk"); } }
         // round the block, and by the time he's back at his own door it's a short way
@@ -88,24 +88,24 @@ export class Corner {
     drives(dt) {
         const C = this.car, H = this.him, m = this.mark; C.s += dt; C.ph += dt; C.y += (0 - C.y) * tau(dt, 14); C.tip += (0 - C.tip) * tau(dt, 8); let lean = 0, look = 0, arm = 0; const put = q => { C.x = q[0]; C.z = q[1]; C.a = q[2]; };
         const toGap = () => wrap(Math.atan2(PLACE.row[this.row.side] - C.z, GAP - C.x || 1e-3) - C.a), next = st => { C.st = st; C.s = 0; };
-        if (C.st === "away") { if (!C.called) return; if (C.s >= 0) { C.x = -m.dir * (PLACE.out + 1); C.z = m.z; C.a = m.a; C.v = PACE.car; C.spun = 0; next("drive"); } }
+        if (C.st === "away") { if (!C.called) return; if (C.s >= 0) { C.x = -m.dir * PLACE.far; C.fresh = true; C.z = m.z; C.a = m.a; C.v = PACE.car; C.spun = 0; next("drive"); } }
         else if (C.st === "drive" || C.st === "sees") {
             // he drives: toward a point on the lane, a little ahead of him in the direction one drives there now
-            // (as long as he's further out than the picture he comes in first, on the lane he's on, and briskly: whoever turns the strip again and again would otherwise send him round out there, where nobody sees it)
-            const out = Math.abs(C.x) > PLACE.slots[3] + 1.6, way = out ? -Math.sign(C.x) : m.dir, ahead = out ? 9 : (m.x - C.x) * m.dir, ok = Math.abs(wrap(C.a - (way > 0 ? 0 : PI))); let want = out ? PACE.car * 1.7 : PACE.car; if (C.st === "sees") { want = 0.5; look = toGap(); lean = 0.5; if (C.s > 0.28) next("drive"); }
+            // (whoever's only just arriving comes in first, on the lane he's on, and briskly: whoever turns the strip again and again would otherwise send him round out there, where nobody sees it)
+            if (Math.abs(C.x) < PLACE.slots[3] + 1.0) C.fresh = false; else if (Math.abs(C.x) > 4.1 && C.called && (this.fast || []).filter(t => this.t - t < 4.2).length > 1) C.fresh = true; /* (and while the strip's going over and over he doesn't leave: he'd miss it, and so would she) */ const out = C.fresh, way = out ? -Math.sign(C.x) : m.dir, ahead = out ? 9 : (m.x - C.x) * m.dir, ok = Math.abs(wrap(C.a - (way > 0 ? 0 : PI))); let want = out ? PACE.car * 1.7 : PACE.car; if (C.st === "sees") { want = 0.5; look = toGap(); lean = 0.5; if (C.s > 0.28) next("drive"); }
             if (ahead > -0.15 || ok > 0.6) want = Math.min(want, Math.sqrt(2 * 4.2 * Math.max(0, ahead + 0.02)) + (ok > 0.5 ? PACE.turn : 0.25)); if (ok > 0.4) want = Math.min(want, PACE.turn); C.v += (want - C.v) * tau(dt, 7);
             const cx = C.x + way * 1.5, a = Math.atan2(PLACE.lane[way] - C.z, cx - C.x); let d = wrap(a - C.a); if (Math.abs(d) > 1.2 && d < 0) d += 2 * PI;          // (always round the same way: that's the side where the row isn't, from whichever lane; and whoever turns the strip fast makes him waltz)
             const r = C.v / PACE.round, turn = cl(d * 5, -r, r); C.a = wrap(C.a + turn * dt); C.turn += (turn - C.turn) * tau(dt, 8); C.spun += Math.abs(turn) * dt; if (Math.abs(turn) < 0.5) C.spun = Math.max(0, C.spun - dt * 1.2); C.x += Math.cos(C.a) * C.v * dt; C.z = cl(C.z + Math.sin(C.a) * C.v * dt, PLACE.road[0] - 0.25, PLACE.road[1] + 0.25); C.blink = way; if (Math.abs(ahead) < 5) look = look || toGap() * 0.7;
             // (three times round without getting anywhere, and the world goes on turning a little longer than he does)
             if (C.spun > TURNS * 2 * PI && this.fast && this.fast.length > 3) { C.spun = 0; next("dizzy"); this.on("sigh"); }
             else if (!out && Math.abs(ahead) < 0.14 && ok < 0.22 && Math.abs(C.z - m.z) < 0.16) { C.v = 0; next("beside"); this.on("brake"); C.from = [C.x, C.z, C.a]; }
-            else if (Math.abs(C.x) > PLACE.out + 1.5) { this.enters(1.5); }
+            else if (Math.abs(C.x) > PLACE.far + 0.3) { this.enters(0.8); }
         } else if (C.st === "beside") { const k = ease(C.s / 0.25), q = this.way(0); put([mix(C.from[0], q[0], k), mix(C.from[1], q[1], k), C.from[2] + wrap(q[2] - C.from[2]) * k]); look = toGap(); lean = 0.25; C.blink = m.dir; if (C.s > 0.55) { next("back"); C.u = 0; } }
         else if (C.st === "back") { C.u = Math.min(1, C.u + dt / (2.1 + 0.6 * (C.u > 0.7))); put(this.way(C.u)); look = wrap(PI - 0.4 * m.dir); lean = 0.45; C.blink = m.dir; if (Math.floor(C.u * 5) !== Math.floor((C.u - dt / 2.4) * 5)) this.on("tick"); if (C.u >= 1) { next("parked"); this.on("park"); C.blink = 0; C.tip = 0.03; } }
         // he's in. He looks at it from inside for a while; then he gets out, and from now on the car's one of the row
         else if (C.st === "parked") { lean = C.s > 0.4 && C.s < 1.1 ? 0.6 : 0; look = C.s < 1.1 ? 0.6 * Math.sin(C.s * 5) : 0; if (C.s > 1.3) { C.slot = true; next("out"); Object.assign(H, { inside: false, x: GAP + 0.15, z: PLACE.lane[this.row.side] - 0.05 * this.row.side, h: 0, st: "glad", s: 0, side: this.row.side, s0: null }); this.on("out"); } }
         // the street beside him is empty. He looks one way, the other way, and then across
-        else if (C.st === "stare") { C.v = 0; const u = C.s; lean = ease((u - 0.25) / 0.3); look = u < 0.35 ? toGap() * 0 : u < 0.75 ? -1.2 : u < 1.15 ? 1.2 : toGap(); arm = u > 1.15 ? 1 : 0; if (u > 1.0 && !C.said) { C.said = true; this.on("honk", 0); C.y = 0.10; } if (u > 1.55) { C.said = false; next("drive"); } }
+        else if (C.st === "stare") { C.v = 0; const u = C.s; lean = ease((u - 0.25) / 0.3); look = u < 0.35 ? toGap() * 0 : u < 0.75 ? -1.2 : u < 1.15 ? 1.2 : toGap(); arm = u > 1.15 ? 1 : 0; if (u > 1.0 && !C.said) { C.said = true; this.on("honk", 0); C.y = 0.10; } if (u > 1.55) { C.said = false; C.stared = (C.stared || 0) + 1; if (C.stared > 3 && this.fast && this.fast.length > 1) { C.stared = 0; next("left"); Object.assign(H, { inside: false, x: C.x, z: C.z + 0.85, h: 0, st: "keeps", s: 0, got: false, took0: this.took }); this.on("out"); } else next("drive"); } }
         else if (C.st === "dizzy") { C.v = 0; C.tip = 0.10 * Math.sin(C.s * 7) * cl(1 - C.s / 1.6); lean = 0.5; look = C.s * 6; if (C.s > 1.5) { next("left"); Object.assign(H, { inside: false, x: C.x, z: C.z + 0.85, h: 0, st: "keeps", s: 0, got: false, took0: this.took }); this.on("out"); } }
         else if (C.st === "out") { const q = this.row.at(2), s = this.row.side; C.x = GAP; C.z = q.z; C.y = q.y; C.a = s > 0 ? (C.slotA ?? (C.slotA = 0)) : (C.slotA ?? (C.slotA = PI)); }
         H.lean += (lean - H.lean) * tau(dt, 12); H.look += wrap(look - H.look) * tau(dt, 13); H.arm += (arm - H.arm) * tau(dt, 14); if (C.st !== "out") C.slotA = undefined;
@@ -133,7 +133,7 @@ export class Corner {
     sits(dt) {
         const C = this.car, H = this.him; if (C.st === "rides") { const q = this.row.at(2); C.x = GAP; C.z = q.z; C.y = q.y; H.look += (0 - H.look) * tau(dt, 8); H.lean += (0 - H.lean) * tau(dt, 8); if (q.k < 1) C.s = 0; else C.s += dt; H.arm += ((q.k < 1 ? 1 : 0) - H.arm) * tau(dt, 12); if (C.s > 5) { C.st = "parked"; C.s = 0; H.chased = 0; } }
         if (C.st === "leaves") { C.s += dt; const m = this.mark; C.u = Math.max(0, 1 - Math.max(0, C.s - 0.5) / 1.5); const q = this.way(C.u); C.x = q[0]; C.z = q[1]; C.a = q[2]; C.blink = -m.dir; if (C.u <= 0) { C.v = 1.5; C.st = "goes"; this.watches = false; } }
-        if (C.st === "goes") { const m = this.mark; C.v += (PACE.car - C.v) * tau(dt, 2); C.blink = 0; C.x += Math.cos(C.a) * C.v * dt; C.a += wrap((Math.cos(C.a) > 0 ? 0 : PI) - C.a) * tau(dt, 4); void m; if (Math.abs(C.x) > PLACE.out + 1.5) this.enters(1.2); }
+        if (C.st === "goes") { const m = this.mark; C.v += (PACE.car - C.v) * tau(dt, 2); C.blink = 0; C.x += Math.cos(C.a) * C.v * dt; C.a += wrap((Math.cos(C.a) > 0 ? 0 : PI) - C.a) * tau(dt, 4); void m; if (Math.abs(C.x) > PLACE.far + 0.3) this.enters(1.2); }
     }
     update(dt) {
         dt = Math.min(dt, 0.05); this.t += dt; const due = this.line.filter(l => l[0] <= this.t); if (due.length) { this.line = this.line.filter(l => l[0] > this.t); due.forEach(l => l[1]()); }
