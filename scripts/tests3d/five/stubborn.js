@@ -20,7 +20,7 @@ const WAY = {
   3: ["bench", "answer", "five", "spot", "gold", "sheets", "chase", "getz", "minutes", "ring", "hundred", "chain"],
   4: ["uptown", "steps", "strings", "windows", "closet", "bunim", "resting", "sheresting", "earring", "couch"],
   5: ["trail", "east", "light", "ride", "row", "write", "wrote", "above", "hold", "them"],
-  6: ["everybody", "behindthem", "lastrise", "promise", "bigwater", "bagel", "movie", "ramp", "soup", "turnoff", "whohas", "whodrive", "thirtynine", "avenuek", "comein"],
+  6: ["everybody", "behindthem", "lastrise", "promise", "bigwater", "bagel", "movie", "ramp", "soup", "turnoff", "thirtynine", "comein"],
   7: ["hmlamp", "hmpaper", "hmlobby", "hmlift", "hmempty", "hmcouch", "hmcupboard", "hmwall", "hmhook", "hmrooms", "hmsign"],
   8: ["hmbell", "hmseats", "hmglasses", "hmtow", "hmforty", "hmbutton", "hmcar"],
   9: ["hmlunch", "hmboard", "hmeight", "hmsecond", "hmcards", "hmcorner", "hmway", "hmmail", "hmgold", "hmdinner", "hmnapkin", "hmthursday"],
@@ -41,7 +41,7 @@ const BY = {
 };
 /** Said as often as it happens, on purpose. (push, thenleft: 1.12 calls again every so often while she still tries the wrong thing; fivebulb asks for that) */
 const MAY = ["push", "thenleft", "tapefive", "holdit", "doingit", "goright", "goleft", "lonely", "newcar", "weheard", "goon", "kickit", "kicklower"];
-const PAGE = `(async (who, dev) => { const D = "/3d/js/features/fivemin/", [{ ctx, hook }, { input }, talk, ASK, G, ...M] = await Promise.all([import("/3d/js/core/ctx.js"), import("/3d/js/input.js"), import(D + "talk.js"), import(D + "choice.js"), import(D + "guard.js"), ...["above", "avenuek", "bench", "closet", "comein", "drive", "east", "eighth", "everybody", "hold", "lastrise", "late", "minivan", "overcars", "parking", "puddle", "resting", "ride", "ringbench", "ringhall", "ringstreet", "strings", "them", "thirtyeight", "thirtynine", "townout", "trail", "uptown", "whodrive", "windows", "write", "bigwater", "couch", "dish", "doors", "earring", "garage", "kitchen", "night", "rope", "sealine", "second", "tower"].map(m => import(D + m + ".js"))]);
+const PAGE = `(async (who, dev) => { const D = "/3d/js/features/fivemin/", [{ ctx, hook }, { input }, talk, ASK, G, ...M] = await Promise.all([import("/3d/js/core/ctx.js"), import("/3d/js/input.js"), import(D + "talk.js"), import(D + "choice.js"), import(D + "guard.js"), ...["above", "bench", "closet", "comein", "drive", "east", "eighth", "everybody", "hold", "lastrise", "late", "minivan", "overcars", "parking", "puddle", "resting", "ride", "ringbench", "ringhall", "ringstreet", "strings", "them", "thirtyeight", "thirtynine", "townout", "trail", "uptown", "windows", "write", "bigwater", "couch", "dish", "doors", "earring", "garage", "kitchen", "night", "rope", "sealine", "second", "tower"].map(m => import(D + m + ".js"))]);
   const S = ctx.five.S, V = ctx.camera.position.clone().constructor, _v = new V(), _f = new V(), W = window.__odd = { rows: [], on: true, bad: [], cur: null, asked: 0, M };
   addEventListener("unhandledrejection", e => W.bad.push(String(e.reason && e.reason.stack || e.reason).slice(0, 300)));
   // ── her hands ──
