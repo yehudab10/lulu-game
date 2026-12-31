@@ -4,20 +4,19 @@
 
 **Start here:** this page → `BRIEF.md` (season 1) → `../home/BRIEF.md` and `../home/the-four.md` (season 2) → "Where every piece stands" below. The agents of the old session can't be woken from another account; everything they made is on the branches named here.
 
-## STATE 2026-12-31, 06:00 UTC (read this first; what's further down is older)
+## STATE 2026-12-31, 07:20 UTC (read this first; what's further down is older)
 
-**Main 963f7832e:** season 1, season 2 chapter 1 (`OPEN` 7), the save code carries the story (door.js `pack`/`unpack`), gifts 1 and 2. Switch still off.
+**STORY MODE IS OPEN TO EVERYBODY on lulu.boats since 07:15 UTC (main c2dfcf84f, `SWITCH = true`)**: season 1 whole, season 2 chapter 1 (`OPEN` 7), the save code carries the story, the what's-new note. Not in the iPhone app. The measuring tests (fiveodd*, fiverep* except 11 and 17) are on `ci/five-opening`, not on main. Two devices don't update by themselves until real accounts (roadmap 122).
 
-**The opening = branch `ci/five-opening`** (884282d36): main + the bench (gifts 3) + `ci/five-stubborn` 1e6da2427 (with the kitchen's guard fix) + `ci/home-mattress` 92b864780 + the what's-new note + `SWITCH = true`. The date in the note must be the real day. File list of the round: 132 files, run 52909366023.
-Missing before it opens:
-1. two repairs in chapter 1 on `ci/five-stubborn`: 1.9 (stopping beside her with the foot on the brake rolls the car away, and nobody ever gets in), 1.10 (tower.js: walking by herself to the strap she "never arrives", every second starting point). Merge them, then a second round: chapter 1 whole, fiveagain*, fiveodd11, 17, core, platform, controller fiveodd35 52 53 36 54 55, keyboard fiveodd56 57 59 50 37.
-2. the list of `ci/five-slow` (run 52902818342): does lap.js ever take a hand that's getting somewhere? ring/strings "what she does anew counts", hmhook sideways, window up, the car after a tab switch. Most of the rest is the test itself.
-Then: squash onto main, `scripts/land.sh`, compare the files live, title button → Begin → back at phone size, the row in AGENTS.md (neutral words), tell the owner (the save code carries the story; two devices don't update by themselves until real accounts, roadmap 122).
+**Landing next, in this order:**
+1. `ci/five-lastspot` 9d80bbef0 (run 52922666201): chapter 3 "spot" could go round at the end of its way for good if the car drove by itself. By itself, ahead of everything. Only when the run is green AND fivelastspot was red with the old line (af4431def5480d6f5 says so).
+2. `ci/home-windows` 20b2fc69b (accepted; platform + core with it).
+3. Season 2 chapter 2, `ci/home-two` (merge main first; `OPEN` 8), together with gifts 4 `ci/five-gifts` fa3e98a11 (accepted, run 52911877246 green), `ci/five-late` (late scenes 2.1, 2.3, coat, 5.4, 5.8, 6.5; nightly set with `byname: true`: read the change in suiteplan.js and smoke3d.js) and the pause picture `ci/five-pause`.
+4. Chapter 3: pictures and play ACCEPTED (`ci/home-three` fba4b6f23); voices 27 of 33 on `ci/home-voices3`; then its stubborn round.
 
-**After the opening:** gifts 4 (lighthouse, `ci/five-gifts` fa3e98a11, accepted; needs its GitHub run) · season 2 chapter 2 (`ci/home-land2c` 2552bb48b, joined and voiced, about half its files green; being played with stubborn hands on `ci/home-two`) · late but not stuck: 2.1 brake, 6.5, 5.7, 1.12 lines four times.
-
-**Chapter 3** (`ci/home-three`): whole and accepted, played from start to end. Open: Lulu cut off upright in the still picture (stays.js `middle()`), fountain and lamp in 3.7, the box over the 37; voices on `ci/home-voices3`.
-**Chapter 4:** 4.1/4.2 `ci/home-platz` (gray; closer and lower), 4.5 `ci/home-pen` (the pen in gray), 4.6 to 4.8 `ci/home-platz2` (gray accepted, being finished), 4.3/4.4 given to the one who builds 4.6 to 4.8, not begun. Chapter 5 "the full room": promised to the one who joined chapter 3.
+**Being built:** chapter 4: 4.1/4.2 accepted, `ch10.js` on `ci/home-platz`; 4.3/4.4 plan and pictures accepted, being built on `ci/home-platz2`, where 4.6 to 4.8 are finished; 4.5 the turning over and the pen accepted in gray on `ci/home-pen`, night, people and sound next. Voices for Platz and the nurse are being looked for (lines in `athome/platzlines.js`). Chapter 5: "the full room" on `ci/home-full` (gray room first); the board and the window that answers go to af4431def5480d6f5 after `ci/five-late` (table 3 m across, top at 0.745 m; window opening 2.4 m).
+**For everybody who builds something that's pressed:** `nobody-stuck.md` first.
+**Disk here:** about 4 GB free for everybody; remove finished worktrees (clean, pushed, nothing running) and old pictures.
 **Known red without us:** accountsfriends freezes on plain main (20 min).
 
 ## What the owner said (their words)
@@ -43,7 +42,7 @@ Then: squash onto main, `scripts/land.sh`, compare the files live, title button 
 
 ## How it hangs together
 
-- Feature `3d/js/features/fivemin/`. `switch.js` SWITCH = false, opened by `?storymode=1`. `OPEN` in `index.js` = number of chapters live (now 6). `ch<n>.js` are loaded lazily. For trying: `ctx.five.open = 6; ctx.five.begin(6); ctx.five.play("<beat>")`.
+- Feature `3d/js/features/fivemin/`. `switch.js` SWITCH = true since 2026-12-31 (`?storymode=0` hides it). `OPEN` in `index.js` = number of chapters live (now 6). `ch<n>.js` are loaded lazily. For trying: `ctx.five.open = 6; ctx.five.begin(6); ctx.five.play("<beat>")`.
 - Its own save (`lulu3dSave:storymode`), one purse with the regular game (`door.js`). Only `door.js` and `switch.js` may be imported by the regular game. Not in the iPhone app (test `storyapp`).
 - Its own pack, `3d/play/story/`; `?src=1` loads the source.
 - Voices: `3d/assets/fivemin/voice/<key>.mp3`, played only while the line's text is unchanged. Raw takes and tools: `ci/five-voices`. **Never delete `ci/five-voices` or `ci/story-sound`.**
