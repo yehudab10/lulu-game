@@ -6,15 +6,14 @@ module.exports = {
     name: "homecold", save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: { width: 390, height: 844 },
     async run(t) {
         const p = t.page, origin = new URL(p.url()).origin, g = c => t.game(c), T0 = Date.now(), said = []; p.on("console", m => { if (/two things are called/.test(m.text())) said.push(m.text()); });
-        /** the story's first page; the empty scenes are in before the chapter is fetched. says: what the stand-in for 7.7 ends with */
+        /* the empty scenes are written into the file itself: whoever has finished the chapter has it fetched on the first page already, and on a slow machine that was sooner than anything put in from outside */
+        const STAND = ` ;{ const says = sessionStorage.getItem("__says"); window.__ran = []; window.__stood = []; for (const id of ["cleartable", "told", "kept", "nothing", "lastpicture"]) if (!SCENES[id] || id === "cleartable" || id === "nothing") { window.__stood.push(id); SCENES[id] = { need: async () => 0, open: async o => { let s = 0; window.__ran.push([id, o.ending]); return { set: { show() { } }, free() { }, update(dt) { s += dt; if (s > 1 && o.end && window.__hold !== id) { const e = o.end; o.end = null; e(id === "cleartable" ? says : undefined); } } }; } }; } }`;      // (__hold: it waits while somebody's looking at it. 7.8 C is there, and has a test of its own: homeusing)
+        await p.route("**/features/athome/chapter.js*", async r => { const a = await r.fetch(); await r.fulfill({ response: a, body: await a.text() + STAND }); });
+        /** the story's first page. says: what the stand-in for 7.7 ends with */
         const page = async says => {
             console.log("    " + Math.round((Date.now() - T0) / 1000) + " s: the page, " + says);
-            await p.goto(origin + "/3d/storymode.html?test&storymode=1&open=13"); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && ${X}`, "the story's page", 170000)) return false;
-            await p.evaluate(async says => {
-                const C = await import("/3d/js/features/athome/chapter.js"); window.__ran = []; window.__stood = [];
-                for (const id of ["cleartable", "told", "kept", "nothing", "lastpicture"]) if (!C.SCENES[id] || id === "cleartable") { window.__stood.push(id); C.SCENES[id] = { need: async () => 0, open: async o => { let s = 0; window.__ran.push([id, o.ending]); return { set: { show() { } }, free() { }, update(dt) { s += dt; if (s > 1 && o.end && window.__hold !== id /* (it waits while somebody's looking at it) */) { const e = o.end; o.end = null; e(id === "cleartable" ? says : undefined); } } }; } }; }
-                const B = window.__beats = []; let was = ""; setInterval(() => { const b = __lulu3d.ctx.five.S.beat; if (b && b !== was) B.push(b); was = b; }, 15);
-            }, says); return true;
+            await p.evaluate(s => sessionStorage.setItem("__says", s), says); await p.goto(origin + "/3d/storymode.html?test&storymode=1&open=13"); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && ${X}`, "the story's page", 170000)) return false;
+            await p.evaluate(async () => { const B = window.__beats = []; let was = ""; await import("/3d/js/features/athome/chapter.js"); setInterval(() => { const b = __lulu3d.ctx.five.S.beat; if (b && b !== was) B.push(b); was = b; }, 15); }); return true;
         };
         if (!await page("kept")) return; const errors0 = t.errors.length;
         const r = await p.evaluate(async () => { const S = await import("/3d/js/features/fivemin/stage.js"), K = await import("/3d/js/features/fivemin/know.js"), M = []; for (let i = 1; i <= 13; i++) { const m = await import(`/3d/js/features/fivemin/ch${i}.js`); S.extend(m); M.push(m); } const Q = M[12], out = { ids: Q.CH13.beats.map(b => b.id), ways: {} }, had = K.knows("ending"); for (const e of ["told", "kept", "nothing", ""]) { K.know("ending", e); const L = ["hcsoup"]; while (L.length < 9 && L[L.length - 1] !== "hcdark") L.push(Q.after(L[L.length - 1])); out.ways[e || "none"] = L; } K.know("ending", had); return out; });
@@ -28,7 +27,7 @@ module.exports = {
         const L = await t.L("__beats.filter(b => /^hc/.test(b))"), ran = await t.L("__ran"); t.check("the way she went, and only that one", J(L.filter(b => b !== "hcdark")) === J(["hcsoup", "hctable", "hckept", "hclast"]), J(L)); if (await t.L("__stood.includes('lastpicture')")) t.check("the last picture knows which", J(ran[ran.length - 1]) === J(["lastpicture", "kept"]), J(ran));
         // each of them: the page is closed in the middle of it; "Go on" → the same one
         for (const e of ["told", "kept", "nothing"]) {
-            if (!await page(e)) return; await t.L(`(window.__hold = "${e}", 1)`); await run(e, "hctable"); if (!await t.until(`${X}.S.beat === "${WAYS[e]}"`, `${e}: it goes there`, 120000)) return; await t.L("(dispatchEvent(new Event('pagehide')), 1)"); if (!await page(e === "told" ? "kept" : "told")) return;
+            if (!await page(e)) return; await t.L(`(window.__hold = "${e}", 1)`); await run(e, "hctable"); if (!await t.until(`${X}.S.beat === "${WAYS[e]}"`, `${e}: it goes there`, 120000)) { console.log("    stuck: " + J(await t.L(`[${X}.S.beat, ${X}.S.ch, ${X}.S.done, __beats, __ran, __stood, __lulu3d.state, !!(__lulu3d.ctx.athome && __lulu3d.ctx.athome.now)]`))); return; } await t.L("(dispatchEvent(new Event('pagehide')), 1)"); if (!await page(e === "told" ? "kept" : "told")) return;
             const at = await p.evaluate(async () => [__lulu3d.ctx.five.S.ch, __lulu3d.ctx.five.S.beat, (await import("/3d/js/features/fivemin/know.js")).knows("ending")]); t.check(`${e}: written down`, J(at) === J([13, WAYS[e], e]), J(at));
             const ok = await p.evaluate(() => { const b = [...document.querySelectorAll("button")].find(b => b.checkVisibility() && b.textContent.trim() === "Go on"); if (b) b.click(); return !!b; }); t.check(`${e}: "Go on" is there`, ok); if (!ok || !await t.until("__ran.length > 0", `${e}: it goes on`, 120000)) return; const one = await t.L("__ran[0]"); t.check(`${e}: in the same one`, one[0] === e || one[1] === e, J(one));
         }
