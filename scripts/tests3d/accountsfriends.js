@@ -43,7 +43,7 @@ async function phone(t, label, store, skewMs = 0) {
     frames: n => framesOn(page, n),
     async until(code, what, ms = 90000) {
       if (await waitOn(page, `(() => { try { return !!(${code}); } catch (e) { return false; } })()`, ms)) return true;
-      t.check(`${label}: ${what}`, false, "timed out in " + await page.evaluate(`window.__lulu3d && (__lulu3d.state + " @ frame " + __lulu3d.frames)`).catch(() => "?"));
+      t.check(`${label}: ${what}`, false, "timed out in " + await ask(`window.__lulu3d && (__lulu3d.state + " @ frame " + __lulu3d.frames)`).catch(() => "?"));
       return false;
     },
     storage: () => ask(`import("./js/core/save.js").then(m => { m.saveNow(); return { luluSaveV2: localStorage.getItem("luluSaveV2"), lulu3dSave: localStorage.getItem("lulu3dSave") }; })`),

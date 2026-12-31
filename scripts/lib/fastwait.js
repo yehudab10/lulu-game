@@ -12,17 +12,33 @@ function track(page) { PAGES.add(page); page.on("close", () => PAGES.delete(page
 const pause = ms => new Promise(r => setTimeout(r, ms));
 /** Asks the page; a page that says nothing for a minute counts as "not yet", so the wait's own limit still holds (accountsfriends stood still for a quarter of an hour in here, and nobody knew at what). */
 const ev = (page, code, fb) => { let tm = 0; return Promise.race([page.evaluate(code).catch(() => fb), new Promise(r => { tm = setTimeout(() => { silent(page, code).finally(() => r(fb)); }, 60000); })]).finally(() => clearTimeout(tm)); };
-/** Where does a page stand that says nothing? Its code's place if it's going round in circles (only for pages \`watch\` was called on: a page that is busy can't be asked to begin listening). */
-const WATCHED = new WeakMap();
-async function watch(page, label) { try { const cdp = await page.context().newCDPSession(page); await cdp.send("Debugger.enable"); await cdp.send("Debugger.setSkipAllPauses", { skip: false }); WATCHED.set(page, { cdp, label }); } catch (e) { /* no matter: only for the log */ } }
-async function silent(page, what) { if (!page) return;
-  const W = WATCHED.get(page) || {}; let at = "nobody listens in on this page";
+/** Where does a page stand that says nothing? Its code's place if it's going round in circles; else the calls into the browser it was in last (begun, not ended), and what the browser's processes do
+ *  (S = waiting, R = busy). Only for pages `watch` was called on: a page that is busy can't be asked to begin listening. */
+const WATCHED = new WeakMap(), MARK = "\u0001call ";
+function calls(mark) {
+  let n = 0; const say = console.debug.bind(console), wrap = (o, k, name) => { const f = o && o[k]; if (typeof f !== "function") return; o[k] = function (...a) { const id = ++n; say(mark + id + " > " + name + "." + k + (typeof a[0] === "string" ? " " + a[0].slice(0, 40) : "")); try { return f.apply(this, a); } finally { say(mark + id + " <"); } }; };
+  for (const G of ["WebGL2RenderingContext", "WebGLRenderingContext"]) if (window[G]) for (const k of ["getProgramParameter", "getShaderParameter", "getProgramInfoLog", "getShaderInfoLog", "readPixels", "finish", "getError", "getActiveUniform", "clientWaitSync", "getBufferSubData"]) wrap(window[G].prototype, k, "gl");
+  wrap(HTMLCanvasElement.prototype, "getContext", "canvas"); wrap(HTMLCanvasElement.prototype, "toDataURL", "canvas"); if (window.OffscreenCanvas) wrap(OffscreenCanvas.prototype, "getContext", "offscreen"); wrap(CanvasRenderingContext2D.prototype, "getImageData", "2d"); wrap(Storage.prototype, "getItem", "storage"); wrap(Storage.prototype, "setItem", "storage");
+  for (const k of ["AudioContext", "OfflineAudioContext"]) if (window[k]) { const C = window[k]; window[k] = new Proxy(C, { construct(T, a) { const id = ++n; say(mark + id + " > new " + k); try { return Reflect.construct(T, a); } finally { say(mark + id + " <"); } } }); }
+  setInterval(() => { const L = window.__lulu3d; say(mark + "at " + (L ? L.state + " @ frame " + L.frames : "no game yet") + " " + document.readyState); }, 1000);
+}
+async function watch(page, label) {
+  const W = { cdp: null, label, open: new Map(), n: 0, at: "", t: Date.now() }; WATCHED.set(page, W);
+  page.on("console", m => { const x = m.text(); if (!x.startsWith(MARK)) return; const q = x.slice(MARK.length); W.t = Date.now(); if (q.startsWith("at ")) { W.at = q.slice(3); return; } const id = q.split(" ")[0]; W.n++; if (q.endsWith(" <")) W.open.delete(id); else W.open.set(id, q); });
+  await page.addInitScript(calls, MARK); try { W.cdp = await page.context().newCDPSession(page); await W.cdp.send("Debugger.enable"); } catch (e) { /* no matter: only for the log */ }
+}
+async function silent(page, what) {
+  if (!page) return; const W = WATCHED.get(page) || {}; let at = "nobody listens in on this page";
   if (W.cdp) at = await new Promise(r => {
-    const tm = setTimeout(() => r("no code of its own is running (the browser holds it)"), 8000);
+    const tm = setTimeout(() => r("no place in its code (the browser holds it)"), 8000);
     W.cdp.once("Debugger.paused", e => { clearTimeout(tm); r(e.callFrames.slice(0, 9).map(f => `${f.functionName || "(…)"} ${String(f.url).replace(/^.*\/3d\//, "")}:${f.location.lineNumber + 1}:${f.location.columnNumber + 1}`).join(" ← ")); W.cdp.send("Debugger.resume").catch(() => { }); });
     W.cdp.send("Debugger.pause").catch(() => { });
   });
   console.log(`  · ${W.label ? W.label + ": " : ""}the page has said nothing for a while, asked ${String(what).slice(0, 160)} · it is at: ${at}`);
+  if (!W.cdp) return;
+  console.log(`    its last word ${Math.round((Date.now() - W.t) / 1000)} s ago: ${W.at || "none"} · ${W.n} calls into the browser, begun and not ended: ${[...W.open.values()].slice(-5).join(" | ") || "none"}`);
+  const other = await Promise.all([...PAGES].filter(p => p !== page).map(p => Promise.race([p.evaluate(`window.__lulu3d ? __lulu3d.state + " " + __lulu3d.frames : "no game"`).catch(() => "closed"), new Promise(r => setTimeout(() => r("SILENT TOO"), 5000))]))); console.log(`    the other pages: ${other.join(" | ") || "none"}`);
+  try { console.log(require("child_process").execSync(`free -m | sed -n 2,3p; ps -eo pid,ppid,stat,pcpu,rss,etimes,wchan:22,args --sort=-pcpu | grep -E "chrom|headless" | grep -v grep | sed -E "s#(/[^ ]*/)?([^/ ]+) .*--type=([a-z-]+).*#\\2 \\3#" | cut -c1-130 | head -24`, { encoding: "utf8" }).replace(/^/gm, "    ")); } catch (e) { /* only for the log */ }
 }
 
 /** → true (hit), false (gave up: frame budget / wall cap), null (no fast clock on this page: poll instead). */
