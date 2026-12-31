@@ -142,10 +142,10 @@ module.exports = {
       const feed = (ms, work, secs) => { const out = []; for (let i = 0; i < secs * 1000 / ms; i++) { const r = Q.adaptFrame(ms, work); if (r) out.push(r); } return out; };
       const r0 = G.pixelRatio;
       const capped = feed(33.3, 3, 8);            // a 30 fps display, little work a frame
-      const cap30 = { changes: capped.length, capped30: G.capped30 };
+      const cap30 = { changes: capped.length, capped30: G.capped30, pr: G.pixelRatio, later: feed(33.3, 3, 120).length };
       const slow = feed(30, 22, 90);              // a GPU that can't keep up
       return { r0, cap30, slowChanges: slow, pr: G.pixelRatio, demoted: G.demoted }; })`);
-    t.check("AUTO: a 30 fps-capped display isn't mistaken for a slow GPU", auto.cap30.changes === 0 && auto.cap30.capped30, JSON.stringify(auto));
+    t.check("AUTO: a 30 fps-capped display isn't mistaken for a slow GPU (one try with a smaller picture, back within seconds, never again)", auto.cap30.changes === 2 && auto.cap30.later === 0 && auto.cap30.pr === auto.r0 && auto.cap30.capped30, JSON.stringify(auto));
     t.check("AUTO: a slow GPU drops the resolution first, then steps down a tier", auto.slowChanges[0] === "res" && auto.slowChanges.includes("tier") && auto.demoted === "medium", JSON.stringify(auto));
     await t.L(`import("./js/core/save.js").then(m => { m.save3d.settings.quality = "auto"; __lulu3d.ctx.applySettings(); })`);
     await t.frames(10);
