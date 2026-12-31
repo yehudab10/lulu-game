@@ -2,6 +2,7 @@
 //   nowhere: half a minute of doing something that leads nowhere, and then the car drives by itself. Seen with fiveodd53: another car left its spot at 56 s, she drove past it, and because a spot was open somewhere the last one before the Parkway never left; she went round and round at the end of the way, for good.
 //   again:   the same, and she's still far from the last one when at 70 s there's a foot on the gas and a hand for the ✋: until then nobody leaves, from then on they do again, and she has one
 //   missed:  the last one has left and she's gone past, another one has left and she's gone past that, too; then nobody's hands: she still has a spot in the end
+//   gas:     a foot on the gas from the first moment to the last, and never the ✋
 //   right:   somebody who drives and takes the first spot there is, on each of the three
 const go = require("./five/stubborn.js");
 /** Runs in the page: `T` is the scene's own clock, `n` drive.js, `gas(on)` the pedal of whatever she plays with, `put(x, z, h, v)` the car, in the town's metres. */
@@ -14,9 +15,11 @@ const play = (dev, code) => `Promise.all([import("/3d/js/core/ctx.js"), import("
 });`;
 // (the brake, and only while she's still moving: on the brake for longer she'd back away from there)
 const NOWHERE = `if (T < 26) { gas(T > 4 && T % 6 < 5 && ctx.car.speed < 0.05 && T % 0.5 < 0.04); brake(ctx.car.vF > 0.1); } else brake(false);`;
+// (never put her further than 95 m from a car that's pulling out: it's taken away then, drrows.js, and its spot never counts as free. In the game she can't get that far in the five seconds that takes)
 const PARTS = {
   nowhere: ["nobody", "keys", NOWHERE, 122], again: ["hand", "keys", `${NOWHERE} if (T > 62) once("back", () => put(-190, 146.75, Math.PI / 2, 6)); if (T > 26) gas(T > 70);`, 150],
-  missed: ["nobody", "keys", `const l = n.rows.last; if (T < 1) gas(true); if (T > 1.5) once("a", () => put(l.x + 40, 43.25, -Math.PI / 2, 6)); if (l.off && n.spot && n.spot.main && n.spot.o.t > 3.2) once("b", () => { put(-190, 146.75, Math.PI / 2, 6); n.next = n.t; }); if (st.b && n.spot && !n.spot.main && n.spot.o && n.spot.o.t > 3.2) once("c", () => put(-75, 100, Math.PI, 6)); if (T > 1 && !st.c) gas(true); if (st.c) gas(false);`, 200],
+  missed: ["nobody", "keys", `const l = n.rows.last; if (T < 1) gas(true); if (T > 1.5) once("a", () => put(l.x + 40, 43.25, -Math.PI / 2, 6)); if (l.off && n.spot && n.spot.main && n.spot.o.t > 3.2) once("b", () => { put(-233.5, 118, 0, 6); n.next = n.t; }); if (st.b && n.spot && !n.spot.main && n.spot.o && n.spot.o.t > 3.2) once("c", () => { const s = n.spot; put(s.x + Math.sin(s.h) * 20 + Math.cos(s.h) * -2.9, s.z + Math.cos(s.h) * 20 + Math.sin(s.h) * 2.9, s.h, 6); }); if (T > 1 && !st.c) gas(true); if (st.c) gas(false);`, 200],
+  gas: ["nobody", "keys", "gas(true);", 122],
   right1: ["hand", "pad", "gas(true);", 122], right2: ["hand", "touch", "gas(true);", 122], right3: ["hand", "keys", "gas(true);", 122],
 };
 module.exports = { ...go("fivelastspot", "nobody", 3, {}), async run(t) {
