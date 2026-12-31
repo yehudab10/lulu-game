@@ -1,6 +1,6 @@
 // features/athome/lines.js — WHAT'S SAID IN SEASON 2, CHAPTER 1 (docs/next/home/key.md) AND THE FIRST HALF OF CHAPTER 3 (up.md). id: [who, words]. talk.js reads them out of the story's own list, where they go as soon as this file is loaded. Words change here and nowhere else.
 import { SAY, WHO } from "../fivemin/lines.js";
-Object.assign(WHO, { kaminer: ["KAMINER", "#d8b46a"], adler: ["MRS. ADLER", "#b9a6d8"], marisol: ["MARISOL", "#ffb45e"], robe: WHO.bathrobe, six: ["MAN FROM SIX", "#a9c6b0"], street: ["SIDEWALK", "#e8d5b5"], signman: ["MAN ON THE LADDER", "#c9ccd2"], fein: ["MRS. FEIN", "#7fd0c4"], caller: ["CALLER", "#ffd98a"], peg: ["PEG", "#f4a7b9"], gus: ["GUS", "#a9c08a"], connie: ["CONNIE", "#ffb0a0"], winston: ["WINSTON", "#9fc4e8"], platz: ["THE DOOR", "#d9c39a"], doorman: ["DOORMAN", "#e0a0a0"], host: ["HOST", "#f0d08c"], moved: ["A LADY", "#c9a6e0"] });
+Object.assign(WHO, { kaminer: ["KAMINER", "#d8b46a"], adler: ["MRS. ADLER", "#b9a6d8"], marisol: ["MARISOL", "#ffb45e"], robe: WHO.bathrobe, six: ["MAN FROM SIX", "#a9c6b0"], street: ["SIDEWALK", "#e8d5b5"], signman: ["MAN ON THE LADDER", "#c9ccd2"], fein: ["MRS. FEIN", "#7fd0c4"], caller: ["CALLER", "#ffd98a"], peg: ["PEG", "#f4a7b9"], gus: ["GUS", "#a9c08a"], connie: ["CONNIE", "#ffb0a0"], winston: ["WINSTON", "#9fc4e8"], platz: ["PLATZ", "#d9c39a"], thedoor: ["THE DOOR", "#d9c39a"], doorman: ["DOORMAN", "#e0a0a0"], host: ["HOST", "#f0d08c"], moved: ["A LADY", "#c9a6e0"] });
 Object.assign(SAY, {
     // 1.1 the lamp
     inmyeyes: ["dina", "It's in my eyes."], whosthereima: ["ima", "Who's there? Is it morning?"], wantyourside: ["dina", "When you move out, can I have your side?"], notmoving: ["lulu", "I'm not moving out."], butwhenyoudo: ["dina", "But when you do."],
@@ -47,7 +47,7 @@ Object.assign(SAY, {
     // 3.6 the way in
     thursdaythisway: ["doorman", "Thursday at four? This way, please."], whatdoyouthink: ["host", "Everybody's dying to know. What do you think of it?"], itgoesup: ["lulu", "It goes up."], itgoesuptoo: ["moved", "It goes up."],
     // 3.8 Thursday, 3:58
-    threefiftyeight: ["platz", "It is three fifty-eight."],
+    threefiftyeight: ["thedoor", "It is three fifty-eight."],
     // 2.3
     thekugel: ["ima", "The kugel's in the car."],
     // 2.4
@@ -60,6 +60,12 @@ Object.assign(SAY, {
     thatsher: ["winston", "That's her."],
     // 3.4
     rightatyourdoor: ["ima", "It stops right at your DOOR!"], closer: ["ima", "There. No, closer. I want the DOOR."], thatsthursday: ["sidewalk", "That's her! That's THURSDAY AT FOUR!"], fish4: ["ima", "Now the fish."], idontneed: ["ima", "I don't need anything there. Go there anyway."],
+    // 4.1
+    fourminutes4: ["platz", "You have four minutes. Please don't lean on that."], signinfront: ["lulu", "There's a sign in front of my house. It took everybody's car."], whatisitfor: ["platz", "What is it for?"], idontknow4: ["lulu", "I don't know! That's why I came!"], itdoesntsay: ["platz", "It doesn't say."], youdrive: ["platz", "You drive. I look."],
+    // 4.2
+    standhere: ["platz", "Stand here, please. Look like a car."], everyevening: ["nurse", "Every evening there's a spot! I'm so lucky!"], sixfortyone: ["platz", "It's six forty-one. Get in, please."], doubleparked: ["platz", "I was double-parked."],
+    // 4.5
+    itstwofiftyeight: ["platz", "It is two fifty-eight. Shoes."], oneavenue: ["platz", "One avenue. Gently, please."], thatwasstraight: ["platz", "That was straight."], thecircle: ["platz", "The circle was not necessary."],
 });
-Object.assign(WHO, { driver: ["DRIVER", "#d9b48a"], sidewalk: ["SIDEWALK", "#d9c9b0"] });
+Object.assign(WHO, { driver: ["DRIVER", "#d9b48a"], sidewalk: ["SIDEWALK", "#d9c9b0"], platz: ["PLATZ", "#d9c7a0"], nurse: ["NURSE", "#a9d8e0"] });
 export { SAY, WHO };

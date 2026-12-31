@@ -220,14 +220,14 @@
   },
   "catchagain": {
    "try": [
-    "Lululeh! Catch! Slower, it's\u2014",
-    "LULULEH! CATCH! Slower, it's\u2014"
+    "Lululeh! Catch! Slower, it's—",
+    "LULULEH! CATCH! Slower, it's—"
    ]
   },
   "thismirel": {
    "try": [
-    "Bubbe, this is Mearil, she\u2014",
-    "Bubby, this is Mihrel, she\u2014"
+    "Bubbe, this is Mearil, she—",
+    "Bubby, this is Mihrel, she—"
    ]
   },
   "bubbeshouse": {
@@ -379,9 +379,9 @@
   },
   "mireldash": {
    "try": [
-    "Mearil\u2014",
-    "Mihrel\u2014",
-    "[Meerel\u2014] wait!",
+    "Mearil—",
+    "Mihrel—",
+    "[Meerel—] wait!",
     "Meerel..."
    ],
    "pick": "6i~3"
@@ -814,7 +814,7 @@
   },
   "illbesix": {
    "try": [
-    "And I'll be\u2014",
+    "And I'll be—",
     "And I'll be..."
    ]
   },
@@ -1284,7 +1284,7 @@
   },
   "youpushit": {
    "try": [
-    "It doesn't stick. You push, and then\u2014",
+    "It doesn't stick. You push, and then—",
     "It doesn't stick. You push, and then...",
     "[It doesn't stick. You push, and then] you turn it to the left."
    ],
@@ -2334,6 +2334,105 @@
     "That one. [I don't need anything there. Go there anyway.]"
    ],
    "pick": "+2~1"
+  },
+  "fourminutes4": {
+   "try": [
+    "You have four minutes. Please don't lean on that.",
+    "Good afternoon. [You have four minutes. Please don't lean on that.]",
+    "You have four minutes... Please don't lean on that."
+   ]
+  },
+  "signinfront": {
+   "try": [
+    "There's a sign in front of my house. It took everybody's car.",
+    "There's a sign, in front of my house... It took everybody's car.",
+    "Please. [There's a sign in front of my house. It took everybody's car.]"
+   ]
+  },
+  "whatisitfor": {
+   "try": [
+    "What is it for?",
+    "I see. [What is it for?]",
+    "A sign. [What is it for?]"
+   ]
+  },
+  "idontknow4": {
+   "try": [
+    "I don't know! That's why I came!",
+    "I don't KNOW! That's why I came.",
+    "What's it for? [I don't know! That's why I came!]"
+   ]
+  },
+  "itdoesntsay": {
+   "try": [
+    "It doesn't say.",
+    "Hm. [It doesn't say.]",
+    "[It doesn't say.] There's nothing on the back."
+   ]
+  },
+  "youdrive": {
+   "try": [
+    "You drive. I look.",
+    "You drive... I look.",
+    "We'll take my car. [You drive. I look.]"
+   ]
+  },
+  "standhere": {
+   "try": [
+    "Stand here, please. Look like a car.",
+    "Excuse me. [Stand here, please. Look like a car.]",
+    "Stand here, please... Look like a car."
+   ]
+  },
+  "everyevening": {
+   "try": [
+    "Every evening there's a spot! I'm so lucky!",
+    "Oh! [Every evening there's a spot! I'm so lucky!]",
+    "Look at that. [Every evening there's a spot! I'm so lucky!]",
+    "Every evening there's a spot... I'm so lucky!"
+   ]
+  },
+  "sixfortyone": {
+   "try": [
+    "It's six forty-one. Get in, please.",
+    "Come. [It's six forty-one. Get in, please.]",
+    "It's nothing. [It's six forty-one. Get in, please.]"
+   ]
+  },
+  "doubleparked": {
+   "try": [
+    "I was double-parked.",
+    "I have to write this one, too. [I was double-parked.]",
+    "[I was double-parked.] It's my own rule."
+   ]
+  },
+  "itstwofiftyeight": {
+   "try": [
+    "It is two fifty-eight. Shoes.",
+    "Miss. [It is two fifty-eight. Shoes.]",
+    "It is two fifty-eight... Shoes."
+   ]
+  },
+  "oneavenue": {
+   "try": [
+    "One avenue. Gently, please.",
+    "Here. [One avenue. Gently, please.]",
+    "One avenue... Gently, please."
+   ]
+  },
+  "thatwasstraight": {
+   "try": [
+    "That was straight.",
+    "Hm. [That was straight.]",
+    "[That was straight.] I measured it."
+   ]
+  },
+  "thecircle": {
+   "try": [
+    "The circle was not necessary.",
+    "It was good. [The circle was not necessary.]",
+    "Good. [The circle was not necessary.]"
+   ]
   }
  }
 }
