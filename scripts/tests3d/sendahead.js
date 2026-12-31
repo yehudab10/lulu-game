@@ -21,7 +21,8 @@ module.exports = {
     // built ahead, as the way to Manhattan does it
     const pre = () => t.until(`__lulu3d.ctx.town.prebuildFar("manhattan", 8)`, "Manhattan is built ahead", 120000);
     await pre();
-    const mark = `(() => { const T = __lulu3d.ctx.town.debug.S.far.T, L = []; T.root.traverse(o => { if (o.isMesh) L.push([o.name || o.uuid.slice(0, 6), o.visible, o.frustumCulled, o.layers.mask, o.geometry.drawRange.start, String(o.geometry.drawRange.count), o.children.length, typeof o.onBeforeRender]); }); return JSON.stringify(L); })()`;
+    // (how many it draws of a shape: town/detail.js shortens that by itself about now)
+    const mark = `(() => { const T = __lulu3d.ctx.town.debug.S.far.T, L = []; T.root.traverse(o => { if (o.isMesh) L.push([o.name || o.uuid.slice(0, 6), o.visible, o.frustumCulled, o.layers.mask, o.geometry.drawRange.start, o.geometry.drawRange.count > 3, o.children.length, typeof o.onBeforeRender]); }); return JSON.stringify(L); })()`;
     const a = await t.L(mark), n0 = await t.L(`(Object.assign(window.__gl, { all: 0, max: 0, now: 0 }), window.__ah.AHEAD.mb = 0, window.__ah.AHEAD.worst = 0, window.__pg = setInterval(() => 0, 1e9), (function f() { const S = window.__gl; if (S.now > S.max) S.max = S.now; S.now = 0; S.raf = requestAnimationFrame(f); })(), JSON.stringify(window.__ah.AHEAD))`);
     await t.until(`window.__ah.aheadLeft() === 0`, "it has gone over", 120000);
     const w = await t.L(`({ gl: { all: +(window.__gl.all / 1048576).toFixed(1), max: +(window.__gl.max / 1048576).toFixed(1) }, A: window.__ah.AHEAD })`);

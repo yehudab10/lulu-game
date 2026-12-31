@@ -92,6 +92,8 @@ function worldSpec(o, m) {
     if (s.t === "p" && !m.sizeAttenuation) s.sa = 0; if (o.isSkinnedMesh) s.skin = 1; if (o.isInstancedMesh) s.inst = o.instanceColor ? 2 : 1;
     return s;
 }
+/** Is this shader made for a mesh drawn like that one? (scripts/worldkit.js: a material shared by single and instanced things has one for each) */
+export function fits(key, o) { const k = key.split(","), i = k.indexOf("highp"), a = +k[i + 48], b = +k[i + 49]; return i < 0 || (!!(a & 2) === !!o.isInstancedMesh && !!(a & 4) === !!(o.isInstancedMesh && o.instanceColor) && !!(b & 32) === !!o.isSkinnedMesh); }
 let dot = null;
 /** A mesh nobody sees that asks for that shader. */
 export function twin(s) {

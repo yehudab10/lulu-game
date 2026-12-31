@@ -10,7 +10,7 @@ const fs = require("fs"), path = require("path"), OUT = path.resolve(__dirname, 
   await s.L(`Promise.all([import("./js/features/interiors/roomkit.js"), import("./js/features/interiors/worldkit.js")]).then(([a, b]) => { window.__rk = a; window.__wk = b; return 1; })`);
   const news = async (what, quiet) => {
     const L = await s.L(`(() => { const r = __lulu3d.renderer, H = window.__had || (window.__had = new Set()), by = new Map(), fresh = new Set(r.info.programs.map(p => p.cacheKey).filter(k => !H.has(k)));
-      __lulu3d.ctx.scene.traverse(o => { if (!o.material) return; for (const m of [].concat(o.material)) { const P = r.properties.get(m).programs; if (!P) continue; for (const p of P.values()) if (fresh.has(p.cacheKey) && !(by.get(p.cacheKey) || {}).spec) {
+      __lulu3d.ctx.scene.traverse(o => { if (!o.material) return; for (const m of [].concat(o.material)) { const P = r.properties.get(m).programs; if (!P) continue; for (const p of P.values()) if (fresh.has(p.cacheKey) && window.__rk.fits(p.cacheKey, o) && !(by.get(p.cacheKey) || {}).spec) {
         const n = []; for (let a = o; a && n.length < 3; a = a.parent) if (a.name) n.push(a.name); by.set(p.cacheKey, { n: n.reverse().join("/") + " " + (m.name || m.type), spec: window.__rk.specOf(o, m, true) }); } } });
       for (const k of fresh) H.add(k); return [...fresh].map(k => by.get(k) || { n: "gone", spec: null }); })()`);
     if (!quiet) { console.log(what + ": " + L.length + " new, " + L.filter(x => x.spec).length + " for the list"); for (const x of L) if (CHECK || !x.spec) console.log("   " + x.n + " " + JSON.stringify(x.spec)); }

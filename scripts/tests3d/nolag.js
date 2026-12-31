@@ -31,13 +31,13 @@ module.exports = {
         const g = new T.BoxGeometry(1, 1, 1); g.setAttribute("color", new T.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
         const o = window.__nolagBox = new T.Mesh(g, m); o.visible = false; o.position.copy(__lulu3d.ctx.camera.position); o.position.y -= 50; __lulu3d.ctx.scene.add(o);
         const r = __lulu3d.renderer; window.__links = 0;
-        if (!window.__linkWrap) { window.__linkWrap = true; const gl = r.getContext(), o2 = gl.linkProgram; gl.linkProgram = function () { window.__links++; return o2.apply(this, arguments); }; } return true; })`);
+        if (!window.__linkWrap) { window.__linkWrap = true; const gl = r.getContext(), o2 = gl.linkProgram; gl.linkProgram = function () { const by = String(new Error().stack); if (!/(roomkit|worldkit)\\.js/.test(by)) { window.__links++; window.__linkBy = by.split("\\n").filter(l => /\\/js\\//.test(l)).slice(0, 3).map(l => l.trim().replace(/^.*\\/js\\//, "")).join(" < "); } return o2.apply(this, arguments); }; } return true; })`);
       await t.frames(3);
       // now in front of the camera, visible: the draw that shows it links nothing new
       await t.L(`(() => { const C = __lulu3d.ctx, o = window.__nolagBox; o.visible = true; o.frustumCulled = false; const dir = C.camera.getWorldDirection(o.position.clone()); o.position.copy(C.camera.position).addScaledVector(dir, 4); window.__links = 0; window.__f0 = __lulu3d.frames; return true; })()`);
       await t.frames(2);
-      const links = await t.L(`window.__links`);
-      t.check("a mesh added a frame before it shows: no shader compiled in the frame that draws it", links === 0, `${links} programs linked`);
+      const links = await t.L(`window.__links`), by = await t.L(`window.__linkBy || ""`);          // (the kits ask for one every few frames, ahead of need, whatever is shown just then: not theirs)
+      t.check("a mesh added a frame before it shows: no shader compiled in the frame that draws it", links === 0, `${links} programs linked ${links ? by : ""}`);
       await t.L(`(() => { const o = window.__nolagBox; o.removeFromParent(); o.geometry.dispose(); o.material.dispose(); return true; })()`);
       // the same for a set (a room): its scene carries userData.warm
       const setWarm = await t.L(`import("./js/core/sets.js").then(m => { const s = m.makeSet({ light: "indoor", room: true }); const ok = s.scene.userData.warm === true; s.dispose(); return ok; })`);
