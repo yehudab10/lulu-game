@@ -19,7 +19,7 @@ import { tone, noise } from "./sound.js";
 export const need = () => Promise.all([needEmpty(), needUpstairs("lulu")]);
 export const open = async (o = {}) => { await need(); return new Line(o); };
 /** the lens goes in close: the corner by the bakery on the table, and over it the same corner in the window */
-export const LENS = { line: { up: [0.51, 1.70, 1.80, 0.04, 0.72, -1.85, 41], wide: [0.62, 1.60, 1.95, 0.26, 0.66, -1.85, 31] } };
+export const LENS = { line: { up: [0.51, 1.80, 1.80, 0.04, 0.78, -1.85, 41], wide: [0.80, 1.85, 1.95, 0.20, 0.74, -1.85, 33] } };
 export class Line extends Scene {
     constructor(o) {
         super(o); const wide = isWide(), s = this.room = makeSet({ light: "indoor", shadows: gfx.T.shadows, sky: "#2a1c14" }), low = this.low = !gfx.T.shadows; this.L = { v: 0, x: 0, y: 0, z: 0, h: 0, way: [] }; this.said_ = []; this.jolt = 0; this.touch = 0; this.on_ = "bead";
@@ -46,7 +46,7 @@ export class Line extends Scene {
         const C = this.C, x = input.moveX || 0, l = Math.hypot(x, input.moveY || 0); if (l < 0.25) this.rest = true; else if (l > 0.55 && this.rest) { this.rest = false; if (Math.abs(x) > 0.4) this.on_ = this.on_ === "bead" ? "strip" : "bead"; } if (use) { if (this.on_ === "bead") { this.T.hit(); this.flicks(); } else this.turns(); }
         // (nobody does anything: the one that honked comes by himself, and just as he's nearly in, her elbow turns the strip; that's how one learns that it turns)
         if (C.friends || this.idle > 5) C.comes(); if (this.idle > 9 && C.car.st === "back" && C.car.u > 0.55 && !this.elbow) { this.elbow = true; this.turns(); } if (C.friends && this.on_ === "bead" && !this.led) { this.led = true; this.on_ = "strip"; }
-        C.update(dt); this.T.see(C, dt); this.O.see(C, dt); this.B.update(dt); this.V.update(dt); this.u.update(dt); if (this.jolt > 0.01) { this.jolt *= Math.exp(-dt * 8); this.shake = 0.003 * this.jolt; } this.spot = this.touch > 0 || this.idle < 1.4 && this.did ? null : () => this.sign(); this.poses(dt);
+        C.update(dt); this.T.see(C, dt); this.O.see(C, dt); this.B.update(dt); this.V.update(dt); this.u.update(dt); if (this.jolt > 0.01) { this.jolt *= Math.exp(-dt * 8); this.shake = 0.003 * this.jolt; } this.spot = this.touch > 0 || this.idle < 3 && this.did ? null : () => this.sign(); this.poses(dt);
     }
     poses(dt) {
         const W = isWide(), on = (this.touch -= dt) > 0; if (on) { this.place(this.on_); _c.copy(_a); _c.y += 0.012 + 0.05 * cl(1 - this.touch / 0.45) ** 0.5; _c.z += 0.012; _c.x += 0.006; } else _c.set(W ? 0.62 : 0.50, TOP + 0.10, W ? 0.74 : 0.62); this.at.lerp(_c, tau(dt, on ? 34 : 6)); const g = this.hand_.grip; g.ix = lerp(g.ix, on && this.touch > 0.25 ? 0.05 : 0.30, tau(dt, 20)); const f = _d.set(-0.42, -0.62, -0.66).normalize(), palm = _e.set(-0.35, -0.80, 0.30); palm.addScaledVector(f, -palm.dot(f)).normalize(); this.hand_.put(this.at, f, palm, _f.set(0.42, 0.16, 0.89).normalize(), _g.set(0.40, 0.10, 0.91).normalize(), dt);

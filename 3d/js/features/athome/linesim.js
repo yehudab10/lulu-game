@@ -5,7 +5,7 @@
 // THE HYDRANT goes where he goes. When he looks round it's a hydrant. It never does anything to him. · THE ROW hops over, one after the other, over whatever's in the road. · THE MAN IN THE CAR always wants the gap, wherever it is: nothing here is played off, he drives; so whoever turns the strip again and again makes him dance.
 // The street's own meters (answers.js: DEEP): x to the right, z away from us is minus. Angles of the car: 0 looks to +x, PI/2 toward us.
 export const HALF = 0.5, FAR = -1, NEAR = 1, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = k => (k = cl(k), k * k * (3 - 2 * k)), mix = (a, b, k) => a + (b - a) * k, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r);
-/** the corner: the road (between its curbs), where the row stands on either side and where one drives then; the places along it, the gap's the middle one; the bakery's door, his own; how far away one's out of the picture */
+/** the corner: the road (between its curbs), where the row stands on either side and where one drives then; the places along it, the gap's the middle one (right under the knot); the bakery's door, his own; how far away one's out of the picture */
 export const PLACE = { road: [-13.85, -10.35], row: { [FAR]: -13.10, [NEAR]: -11.10 }, lane: { [FAR]: -11.75, [NEAR]: -12.45 }, slots: [-6.6, -3.65, -0.7, 2.25, 5.2], bakery: 1.35, home: -3.95, walk: -14.75, wall: -16.5, out: 10.5 };
 /** how fast: him on foot (a little faster every time he's looked round) · the car: along the road, in a turn; how tight it turns · the row: so long a hop takes, so much later the next one hops, how high (over the roof of whoever's in the way) */
 export const PACE = { man: [1.15, 1.45, 1.85, 2.3], car: 3.4, turn: 2.6, round: 0.62, hop: 0.52, next: 0.075, high: 2.15 };
@@ -29,7 +29,7 @@ export class Corner {
 
     // ── the hydrant ──
     hops(dir) {
-        const H = this.hyd, M = this.man, far = M.inside || M.st === "gone" ? 0 : cl((M.x - H.x) * 0.5, -1.1, 1.1); H.on = true; H.vy = H.y > 0.05 ? 2.6 : 3.4; H.vx = dir ? dir * 1.5 : far; H.sq = -0.35; H.legs = Math.max(H.legs, 0.6); this.on("hop"); if (M.st === "in") { M.st = "leaves"; M.s = 0; }
+        const H = this.hyd, M = this.man, far = M.inside || M.st === "gone" ? 0 : cl((M.x - H.x) * 0.5, -1.1, 1.1); H.on = true; H.vy = H.y > 0.05 ? Math.min(2.6, Math.sqrt(26 * Math.max(0.02, 1.7 - H.y))) : 3.4; /* (it can be kept up in the air, but not sent up over the roofs) */ H.vx = dir ? dir * 1.5 : far; H.sq = -0.35; H.legs = Math.max(H.legs, 0.6); this.on("hop"); if (M.st === "in") { M.st = "leaves"; M.s = 0; }
         // (he hears it: he jumps a little himself, and looks round. If he saw it, he hurries)
         else if (!M.inside && ["walk", "stops", "looks"].includes(M.st)) { if (M.st === "looks" && M.look > 0.6) { M.calm = Math.min(3, M.calm + 1); M.saw = true; } }
     }
@@ -62,7 +62,7 @@ export class Corner {
         else if (M.st === "brings") { if (go(PLACE.home - 0.15, PLACE.walk - 0.25, 0.9)) { next("bowl"); this.on("bowl"); H.glad = 3.2; } }
         else if (M.st === "bowl") { turn(PI / 2); if (M.s > 3.6) { M.bowl = false; this.friends = true; next("strolls"); M.goal = 2.7; } }
         // and that's how it stays: they go for a walk
-        else if (M.st === "strolls") { if (this.car.st === "out" && this.done && this.row.side === FAR && !this.seen) { M.goal = GAP + 1.25; M.rest = 0; this.seen = true; } if (this.car.st === "away") this.seen = false; const g = M.goal; if (Math.abs(g - M.x) > 0.05 && M.s > 0) go(g, PLACE.walk, 0.95); else if (!M.rest) { M.rest = M.s; } else if (M.s - M.rest > 2.4) { M.rest = 0; M.goal = g > 1.5 ? -2.9 : 2.7; } }
+        else if (M.st === "strolls") { if (this.car.st === "out" && this.done && this.row.side === FAR && !this.seen) { M.goal = GAP + 1.48 + 1.05; M.rest = 0; this.seen = true; } if (this.car.st === "away") this.seen = false; const g = M.goal; if (Math.abs(g - M.x) > 0.05 && M.s > 0) go(g, PLACE.walk, 0.95); else if (!M.rest) { M.rest = M.s; } else if (M.s - M.rest > 2.4) { M.rest = 0; M.goal = g > 1.5 ? -2.9 : 2.7; } }
         if (to != null) turn(to); else if (M.st === "strolls") turn(this.watches ? 0 : 0.2, 5); void LEFT; M.v += (v - M.v) * tau(dt, 12); if (v) { const p = M.ph; M.ph += v * dt * 3.4; if (Math.floor(M.ph / PI) !== Math.floor(p / PI) && !M.inside) this.on("steps"); }
         M.y = M.jump < 0.3 ? 0.34 * Math.sin(M.jump / 0.3 * PI) : 0;
     }
@@ -114,8 +114,8 @@ export class Corner {
             const there = R.k[2] >= 1; H.duck = R.k[2] < 1 ? 1 : 0; if (H.side !== s) { H.side = s; H.s0 = H.s; } if (H.s0 != null) { face(s > 0 ? 0 : PI); this.done = false; if (H.s - H.s0 > 0.5 && there && go(GAP + 0.15, side, 1.2)) { H.s0 = null; H.chased = (H.chased || 0) + 1; H.s = 0; if (H.chased >= 3) { getsIn(); C.st = "rides"; C.s = 0; } } }
             else { face(s > 0 ? 0.25 : PI - 0.25); this.done = H.s > 1.2; const Y = this.hyd; if (this.friends && H.s > 1.4) this.watches = true;
                 // THE LAST THING: somebody comes along for a walk, stops to have a look at how nicely he's parked; and beside him stops what's with him
-                if (H.s > 1.6 && s < 0 && Y.on && Math.abs(Y.x - C.x) < 1.5 && Math.abs(Y.v) < 0.1 && this.man.st === "strolls" && this.man.rest) { H.st = "looks"; H.s = 0; } }
-        } else if (H.st === "looks") { face(-PI / 2 - 0.4); if (H.s > 1.7) { getsIn(); this.on("sigh"); C.slot = false; C.st = "leaves"; C.s = 0; this.jokes = (this.jokes || 0) + 1; } }
+                if (H.s > 1.6 && s < 0 && Y.on && Math.abs(Y.x - C.x) < 1.8 && Math.abs(Y.v) < 0.1 && this.man.st === "strolls" && this.man.rest) { H.st = "looks"; H.s = 0; } }
+        } else if (H.st === "looks") { face(H.s < 1.3 ? PI * 0.72 : 0.15); /* (at it; and then at nobody) */ if (H.s > 2.6) { getsIn(); this.on("sigh"); C.slot = false; C.st = "leaves"; C.s = 0; this.jokes = (this.jokes || 0) + 1; } }
         else if (H.st === "keeps") {
             // in the gap, with his arms crossed. The gap goes, and he goes along with it: it's his
             const q = R.at(2); if (!H.got) { if (go(GAP, q.z, 2.2) && R.k[2] >= 1) { H.got = true; H.s = 0; } } else { H.x = GAP; H.z = q.z; H.y = q.y; face(0); if (H.s > 2.2 && q.k >= 1) { H.y = 0; H.st = "back"; } }
