@@ -28,7 +28,7 @@ export class Bow extends Scene {
         const h = this.hand_ = new Hand({ size: 1.02, sleeve: 1.3, thin: 0.8 }); h.grip = { g: 0.34, ix: 0.40, th: 0.62 }; s.add(h.g); this.at = new V3(0.62, TOP + 0.16, 1.32); this.SHOTS = { tie: { up: LENS.up, wide: LENS.wide } }; this.use(s, null); this.cut("tie"); this.finger(); this.spot = () => this.next(); this.step_ = 0;
     }
     builds(wide) {
-        this.u = fullroom({ wide, people: false }); this.room.add(this.u.obj); this.u.lights(this.room); this.u.scene("empty"); this.u.dummies(false); this.B = bigBoard({ wide, low: this.low, light: true, loose: true }); this.B.flag(PLAN.RIBBON.x[0] + 0.02, true); this.V = windowView({ wide, low: this.low, loose: true }); this.V.hour(19); this.u.board.add(this.B.obj); this.u.view.add(this.V.obj); this.u.update(1 / 30);          // (5.9 left the bus stop somewhere on its track; the bow needs the middle)
+        this.u = fullroom({ wide, people: false }); this.room.add(this.u.obj); this.u.lights(this.room); this.u.scene("empty"); this.u.dummies(false); this.B = bigBoard({ wide, low: this.low, light: true, loose: true }); this.B.flag(PLAN.RIBBON.x[0] + 0.02, true); this.V = windowView({ wide, low: this.low, loose: true }); this.V.hour(17.5); this.u.board.add(this.B.obj); this.u.view.add(this.V.obj); this.u.update(1 / 30);          // (5.9 left the bus stop somewhere on its track; the bow needs the middle)
     }
     // ── what one hears and feels
     happens(n, a) {
