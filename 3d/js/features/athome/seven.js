@@ -32,7 +32,7 @@ export const LENS = { cord: { up: [0.26, 1.45, 2.55, -0.16, 0.71, -1.0, 60], wid
 /** the bus stop has gone on a little: it stands before the clock shop, and the middle house is free */
 const PLACES = { stop: [2.55, -15], bench: [4.35, -15] };
 /** once it's wound, in seconds: nothing for a moment while the lens sets off (LEAVES), it's outside (OUT) · the first door (DOOR) · somebody's seen her (CALLS, after the first door) */
-export const TOP6 = { leaves: 0.4, flies: 4.4, door: 3.3, calls: 8.6 };
+export const TOP6 = { leaves: 0.4, flies: 3.6, door: 3.9, calls: 8.6 };
 const AT = { up: [0.345, 1.475], wide: [0.62, 1.44] }, NAILY = TOP - 0.03, ENDY = 1.34, GOES = 0.56, SINKS = 0.22, LIFTS = { up: 0.12, wide: 0.24 }, WOUND = 0.0165;
 export class Seven extends Scene {
     constructor(o) {
