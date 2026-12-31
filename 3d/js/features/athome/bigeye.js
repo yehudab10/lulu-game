@@ -12,7 +12,7 @@ const { sin, cos, PI, abs, pow, max, min } = Math, cl = (x, a = 0, b = 1) => min
 export const EYE = { h: 1.16, iris: [0.88, 1.02], line: 0.135, wing: 0.20, tilt: -0.04, skin: "#eda67c", brown: "#371b0e", lash: "#1c0f0c", white: "#efe4d4" };
 export function bigEye({ low = false, hair = "#6b3a22" } = {}) {
     const mine = [], own = q => { mine.push(q); return q; }, obj = new THREE.Group(), color = new THREE.Color("#ffffff"), mat = own(new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })), soft = own(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide })); mat.color = soft.color = color; obj.name = "BigEye"; obj.rotation.z = 0;
-    const { h, iris, line, wing } = EYE, NQ = low ? 34 : 56, OUT = low ? 5 : 8, q_ = [], skin = C(EYE.skin), dark = C(EYE.lash), hairC = C(hair), c_ = new THREE.Color();
+    const { h, iris, line, wing } = EYE, NQ = low ? 34 : 56, OUT = low ? 5 : 8, q_ = [], skin = C(EYE.skin), dark = C(EYE.lash), hairC = C(hair).multiply(new THREE.Color(0.46, 0.27, 0.22)), c_ = new THREE.Color();
     for (let i = 0; i < OUT; i++) q_.push(-2.6 + 1.6 * i / OUT); for (let i = 0; i <= NQ; i++) q_.push(-cos(PI * i / NQ)); for (let i = 1; i <= OUT; i++) q_.push(1 + 1.6 * i / OUT);
     const cv = q => abs(q) >= 1 ? 0 : pow(1 - pow(abs(q), 2.3), 1 / 2.3), tilt = q => cl(q, -1.2, 1.2) * -EYE.tilt * 1.6;
     // ── a sheet: columns × rows; its colors stay, its places are written anew. Four numbers a color where it's soft

@@ -54,7 +54,7 @@ export class MoreLeaf extends Seven {
     /** what never moves here is drawn in one go: the board behind the seam, its half before it, the room, the leaf */
     glues() {
         const F = this.Lf, B = this.B.obj, S = this.room.scene, V = this.V.obj, was = F.leaf.visible, at = (o, ...n) => n.map(k => o.getObjectByName(k)).filter(Boolean); F.leaf.visible = true;
-        this.glued = [...glueAll(B, [B], [F.half, F.leaf, "Runners", "Oilcloth", "OilclothHalf", "Row"]), ...glueAll(F.half, [F.half], ["OilclothHalf"]), ...glueAll(F.leaf, [F.leaf]), glue(S, [...at(this.u.obj, "RoomGray", "KitchenDoor", "Laid", "TableGray"), ...at(this.fan, "Fan")]), ...(this.X.tie ? glueAll(this.X.small.knot, [this.X.small.knot]) : []), ...glueAll(V, at(V, "StopBody", "Bench", "ClockShop"))]; F.leaf.visible = was;
+        this.glued = [...glueAll(B, [B], [F.half, F.leaf, "Runners", "Oilcloth", "OilclothHalf", "Row"]), ...glueAll(F.half, [F.half], ["OilclothHalf"]), ...glueAll(F.leaf, [F.leaf]), glue(S, [...at(this.u.obj, "RoomGray", "KitchenDoor", ...(this.o.washed ? [] : ["Laid"]), "TableGray"), ...at(this.fan, "Fan")]), ...(this.X.tie ? glueAll(this.X.small.knot, [this.X.small.knot]) : []), ...glueAll(V, at(V, "StopBody", "Bench", "ClockShop"))]; F.leaf.visible = was;
     }
     /** Peg at the sink, the fan on the sill, the plate with her cake, her feet */
     things8() {
