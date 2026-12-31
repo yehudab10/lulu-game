@@ -11,3 +11,14 @@ export function ears72() {
         tick(dt) { E.tick(dt); }, stop() { E.stop(0.4); X.free("stophelping"); },
     };
 }
+// ── 7.7: the lamp hums; the elevator comes up, floor by floor, and at each one more people get in, with more chairs; the telephone
+X.NEEDS.clearatable = ["lamp-hum", "dial-tone", "dial-jumps", "floor-ding", "more-chairs", "chair-out"];
+export function ears77() {
+    void X.load("clearatable"); const E = X.mouth(), or = (n, o, f) => { const h = E.play(n, o); if (!h && f) f(); return h; }; let tone_ = 0; return {
+        /** k 0 … 1: how near they are */
+        floor(k) { or("dial-jumps", { vol: 0.7 }, () => tone(820, 0.03, "square", 0.05, 760)); or("floor-ding", { vol: 0.35 + 0.40 * k, late: 0.16 }, () => tone(1180, 0.5, "sine", 0.05 + 0.05 * k, 1170)); or("more-chairs", { vol: 0.25 + 0.65 * k, late: 0.55 }, () => { for (let i = 0; i < 4; i++) noise(0.05, 0.04 + 0.05 * k, 420 + 90 * i, 0.55 + 0.17 * i); }); },
+        lifts() { noise(0.03, 0.12, 1600); tone_ = 1; }, hangs() { noise(0.04, 0.18, 900); tone_ = 0; }, turns() { tone_ = 0; for (let i = 0; i < 9; i++) noise(0.018, 0.07, 2100, i * 0.045); for (let i = 0; i < 9; i++) noise(0.014, 0.05, 2600, 0.52 + i * 0.075); },
+        chair(k = 1) { or("chair-out", { vol: 0.35 * k }, () => noise(0.12, 0.12 * k, 700)); }, wood() { noise(0.03, 0.06, 700); }, house() { tone(520, 0.03, "triangle", 0.05, 480); }, paper() { noise(0.10, 0.05, 2400); }, opens() { noise(0.7, 0.10, 500); },
+        tick(dt) { E.to("lamp-hum", 0.10, { tc: 0.6 }); E.to("dial-tone", tone_ ? 0.16 : 0, { tc: 0.03 }); E.tick(dt); }, stop() { E.stop(0.4); X.free("clearatable"); },
+    };
+}
