@@ -2,6 +2,7 @@
 //     const c = new Collar(slide, { mesh, gray, R, low })     c.begin()     c.shows(near, back): Ima herself (or, far away, slideshape.js › sketch())     c.starts(); then every frame: c.update(dt, tap), c.cam(camera, dt, wide), until c.over
 // IMA WALKS. She doesn't hurry and she doesn't look at the ground; everything goes round her. She takes the next step, and the next.
 // IF NOTHING: Lulu puts her hand out by herself, a moment later. Nobody can slide away from here.
+import "./coldlines.js";
 import * as THREE from "three";
 import * as PP from "../fivemin/people.js";
 import * as talk from "../fivemin/talk.js";

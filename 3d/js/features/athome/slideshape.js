@@ -1,6 +1,7 @@
 // features/athome/slideshape.js — THE SLIDE'S SHAPES (slide.js, roofs.js, supper.js, bath.js): a list of boxes and balls becomes one geometry with its colors in it (a color above 1 shines). A block with its roof, the front of a house with its door open, the paving; and whether somebody wants it calm.
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
+import { feetFrame } from "../../core/feet.js";
 const C = new THREE.Color();
 /** parts: [x, y (foot), z, w, h, d, color, shine = 1, turn = 0] or ["o", x, y, z, r, color, shine] or ["c", x, y, z, r, h, color, shine] (a drum, standing) or ["q", x, y, z, turned, w, h, color, shine] (flat, seen from one side: a window) */
 export function shape(parts) {
@@ -38,5 +39,14 @@ export function inside(K) {
 export const sketch = () => shape([["c", 0, 0, 0, 0.32, 0.72, "#6E5470", 1.2], ["c", 0, 0.75, 0, 0.27, 0.60, "#D0208C", 1.4], ["o", 0, 1.47, 0.02, 0.17, "#F5DEC2", 1.3], ["o", 0, 1.54, -0.04, 0.19, "#6A4238"], [0.24, 0.80, 0.26, 0.34, 0.24, 0.3, "#C9D2D6", 1.4]]);
 /** Less motion, please: the device's setting, or the address (&calm=1) */
 export const calmly = () => { const q = new URLSearchParams(location.search).get("calm"); if (q !== null) return q !== "0"; try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
-/** Everything this scene will ever show has its shaders before it begins: also what only comes into the picture later (the look back, the hand, the hedge). It takes its time while the last picture is still standing there (chapter.js: the cut), and never in the middle of a joke. Longer than `most` seconds nobody waits: then the rest is made when it's looked at */
-export async function warm(s, most = 3) { const R = ctx.renderer; if (R && R.compileAsync) try { await Promise.race([R.compileAsync(s.set.scene, s.set.camera), new Promise(r => setTimeout(r, most * 1000))]); } catch (e) { /* (then it's made when it's looked at) */ } return s; }
+/** EVERYTHING THIS SCENE WILL EVER SHOW IS READY BEFORE IT BEGINS: its shaders, its pictures and its shapes are on the graphics card, also what only comes later (the look back, the hand, the hedge, the soft shade under everybody's feet). It takes its time while the last picture's still standing there (chapter.js: the cut), and never in the middle of a joke. Longer than `most` seconds nobody waits: then the rest is made when it's looked at */
+export async function warm(s, most = 3) {
+    const R = ctx.renderer, S = s.set && s.set.scene, C = s.set && s.set.camera; if (!R || !S || !R.compileAsync) return s;
+    try {
+        const v = ctx.view; ctx.view = { scene: S, camera: C }; try { feetFrame([]); } finally { ctx.view = v; }
+        await Promise.race([R.compileAsync(S, C), new Promise(r => setTimeout(r, most * 1000))]); if (s.gone) return s;
+        // (the pictures; and the shapes, by drawing all of it once, in one plain color, onto eight points nobody sees)
+        const hid = [], flat = new THREE.MeshBasicMaterial(), T = new THREE.WebGLRenderTarget(8, 8), was = R.getRenderTarget(), sh = R.shadowMap.autoUpdate, bg = S.background; S.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ["map", "emissiveMap", "alphaMap", "normalMap"]) if (m[k] && m[k].image) R.initTexture(m[k]); hid.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; });
+        S.overrideMaterial = flat; S.background = null; R.shadowMap.autoUpdate = false; R.setRenderTarget(T); try { R.render(S, C); } finally { R.setRenderTarget(was); R.shadowMap.autoUpdate = sh; S.overrideMaterial = null; S.background = bg; for (const [o, a, b] of hid) { o.visible = a; o.frustumCulled = b; } T.dispose(); flat.dispose(); }
+    } catch (e) { console.warn("[story] not all of it could be got ready", e); } return s;
+}
