@@ -1,0 +1,2 @@
+// Story Mode 2.2 to 2.4: somebody who does it right (five/stubborn.js), with a finger, the controller and the keys: the drive to Fraidy's is as it was, though the car now knows its way out of a front yard (fivelawn.js).
+module.exports = require("./five/stubborn.js").list("fivelawn2", [["hand", 2, { from: "puddle", to: "doors" }], ["hand", 2, { dev: "pad", from: "puddle", to: "doors" }], ["hand", 2, { dev: "keys", from: "puddle", to: "doors" }]]);
