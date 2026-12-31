@@ -130,7 +130,7 @@ this.k_ = Q.has("k") ? +Q.get("k") : -1; this.fixed = Q.has("k"); this.ph = "qui
     down(t) {
         if (!this.s) this.seams(); const T = this.T_, g = T.g, c = this.set.camera, s = this.s, D = DOWN, h = this.hangs(1), e = 1 - (1 - cl(t / D.lands)) ** 2, q1 = new QT().setFromEuler(new THREE.Euler(0, T.ry + 0.13, 0)), p1 = new V3(T.p.x + 0.12, this.y0, T.p.z + 0.10), up = new V3(0, 1, 0).applyQuaternion(c.quaternion), after = cl((t - D.lands) / 0.35); this.u_ = 0; this.G.visible = true; for (const o of this.hands()) o.castShadow = false;
         h.p.y += 0.45; g.position.copy(h.p).lerp(p1, e); g.position.y = lerp(h.p.y, p1.y, soft(cl(t / D.lands))); g.quaternion.copy(h.q).slerp(q1, soft(cl(t / D.lands))); if (after > 0 && after < 1) g.rotateZ(0.018 * Math.sin(after * 14) * (1 - after)); if (!this.knocked && t >= D.lands) { this.knocked = true; tone(210, 0.08, "triangle", 0.17, 110); noise(0.05, 0.12, 700); }
-        if (this.her.B.hair) this.her.B.hair.scale.setScalar(0.001); /* (only her hand is in this picture; a strand of hair hung into it at the top) */
+        this.her.B.head.scale.setScalar(0.001); /* (only her hand is in this picture; a strand of hair hung into it at the top) */
         this.pegs(0); this.pegs(1); const P = new V3(...this.grip).applyQuaternion(g.quaternion).add(g.position), o = cl((t - D.lets) / (D.gone - D.lets)); P.addScaledVector(up, o * o * s.h0.v.length() * 0.75); this.puts(P, c.quaternion.clone().multiply(s.h0.q), s.s0, soft((t - D.lets + 0.18) / 0.2)); this.shine_(0); this.G.visible = o < 1;
     }
     noeye() { if (this.peek_) { this.peek_ = false; this.G.visible = false; this.her.pose("over", 0); this.glow_.intensity = 0; } }
