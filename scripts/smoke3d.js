@@ -290,7 +290,7 @@ async function runFile(browser, base, file, run = {}) {
   let browser = await launch();
   const files = fs.readdirSync(TESTS).filter(f => f.endsWith(".js"))
     .sort((a, b) => (a !== "core.js") - (b !== "core.js") || a.localeCompare(b))
-    .filter(f => !ONLY || ONLY.test(f.replace(/\.js$/, "")));
+    .filter(f => (ONLY ? ONLY.test(f.replace(/\.js$/, "")) : !/\bbyname: true\b/.test(fs.readFileSync(path.join(TESTS, f), "utf8"))));          // (byname: only when it's asked for: suiteplan.js)
   // (SMOKE3D_TIMES=<file>: each file's wall time + clock + pass, for scripts/durations.js — CI uploads it. Written after EVERY file: a machine
   //  that ran out of its 150 minutes uploaded nothing, so the files that were too slow were the ones nobody ever measured)
   const times = () => {
