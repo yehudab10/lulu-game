@@ -1,446 +1,349 @@
 {
-"machines": 3,
+"machines": 2,
 "seeds": 6,
 "batch": 4,
 "jobs": [
 {
-"name": "callfirst.18e2xzk",
-"voice": "peg",
-"text": "Call first, love. So they know.",
-"line": "Call first, love. So they know.",
-"who": "peg",
-"said": "Call first, love. So they know."
-},
-{
-"name": "callfirst.18e2xzk+1",
-"voice": "peg",
-"text": "Call first, love. So they know.",
-"line": "Call first, love. So they know.",
-"who": "peg",
-"said": "Call first, love... So they know."
-},
-{
-"name": "comingup.168df8y",
-"voice": "con",
-"text": "Coney Island? You're coming up. Hold on to your towels.",
-"line": "Coney Island? You're coming up. Hold on to your towels.",
-"who": "connie",
-"said": "Coney Island? You're coming up. Hold on to your towels."
-},
-{
-"name": "comingup.168df8y+1",
-"voice": "con",
-"text": "Coney Island? You're coming up. Hold on to your towels.",
-"line": "Coney Island? You're coming up. Hold on to your towels.",
-"who": "connie",
-"said": "Hello? Coney Island? You're coming up. Hold on to your towels.",
-"part": [
-"Hello? ",
-"Coney Island? You're coming up. Hold on to your towels."
-]
-},
-{
-"name": "comingup.168df8y+2",
-"voice": "con",
-"text": "Coney Island? You're coming up. Hold on to your towels.",
-"line": "Coney Island? You're coming up. Hold on to your towels.",
-"who": "connie",
-"said": "Coney Island? You're coming up! Hold on to your towels!"
-},
-{
-"name": "isthisthebeach.9dghe2",
-"voice": "w5",
-"text": "Is this still the beach?",
-"line": "Is this still the beach?",
-"who": "driveway",
-"said": "Is this still the beach?"
-},
-{
-"name": "isthisthebeach.9dghe2+1",
-"voice": "w5",
-"text": "Is this still the beach?",
-"line": "Is this still the beach?",
-"who": "driveway",
-"said": "Excuse me! Is this still the beach?",
-"part": [
-"Excuse me! ",
-"Is this still the beach?"
-]
-},
-{
-"name": "isthisthebeach.9dghe2+2",
-"voice": "w5",
-"text": "Is this still the beach?",
-"line": "Is this still the beach?",
-"who": "driveway",
-"said": "Hello up there! Is this still the beach? I paid for the beach.",
-"part": [
-"Hello up there! ",
-"Is this still the beach?"
-]
-},
-{
-"name": "nowetfeet.1fulkwy",
-"voice": "guyb",
-"text": "No wet feet in the store!",
-"line": "No wet feet in the store!",
-"who": "baker",
-"said": "No wet feet in the store!"
-},
-{
-"name": "nowetfeet.1fulkwy+1",
-"voice": "guyb",
-"text": "No wet feet in the store!",
-"line": "No wet feet in the store!",
-"who": "baker",
-"said": "Hey! No wet feet in the store!",
-"part": [
-"Hey! ",
-"No wet feet in the store!"
-]
-},
-{
-"name": "nowetfeet.1fulkwy+2",
-"voice": "guyb",
-"text": "No wet feet in the store!",
-"line": "No wet feet in the store!",
-"who": "baker",
-"said": "No wet feet in the STORE!"
-},
-{
-"name": "thatllbe.tfhae",
-"voice": "peg",
-"text": "That'll be the mother.",
-"line": "That'll be the mother.",
-"who": "peg",
-"said": "That'll be the mother."
-},
-{
-"name": "thatllbe.tfhae+1",
-"voice": "peg",
-"text": "That'll be the mother.",
-"line": "That'll be the mother.",
-"who": "peg",
-"said": "Oh. That'll be the mother.",
-"part": [
-"Oh. ",
-"That'll be the mother."
-]
-},
-{
-"name": "thatllbe.tfhae+2",
-"voice": "peg",
-"text": "That'll be the mother.",
-"line": "That'll be the mother.",
-"who": "peg",
-"said": "That will be the mother."
-},
-{
-"name": "oneminute6.13qlc5s",
+"name": "onlythelamp.16on50i",
 "voice": "l5b",
-"text": "One MINUTE!",
-"line": "One MINUTE!",
+"text": "Only the lamp. By the door. One minute.",
+"line": "Only the lamp. By the door. One minute.",
 "who": "lulu",
-"said": "One MINUTE!"
+"said": "Only the lamp. By the door. One minute."
 },
 {
-"name": "oneminute6.13qlc5s+1",
+"name": "onlythelamp.16on50i+1",
 "voice": "l5b",
-"text": "One MINUTE!",
-"line": "One MINUTE!",
+"text": "Only the lamp. By the door. One minute.",
+"line": "Only the lamp. By the door. One minute.",
 "who": "lulu",
-"said": "One minute!"
-},
-{
-"name": "oneminute6.13qlc5s+2",
-"voice": "l5b",
-"text": "One MINUTE!",
-"line": "One MINUTE!",
-"who": "lulu",
-"said": "Ima, please! One MINUTE!",
-"part": [
-"Ima, please! ",
-"One MINUTE!"
-]
-},
-{
-"name": "oneminute6.13qlc5s+3",
-"voice": "l5b",
-"text": "One MINUTE!",
-"line": "One MINUTE!",
-"who": "lulu",
-"said": "I'm coming, I'm coming! One MINUTE!",
-"part": [
-"I'm coming, I'm coming! ",
-"One MINUTE!"
-]
-},
-{
-"name": "yourstreet.kw9ku5",
-"voice": "l5b",
-"text": "It's Lulu. Your street's going up. Hold your coffee.",
-"line": "It's Lulu. Your street's going up. Hold your coffee.",
-"who": "lulu",
-"said": "It's Lulu. Your street's going up. Hold your coffee."
-},
-{
-"name": "yourstreet.kw9ku5+1",
-"voice": "l5b",
-"text": "It's Lulu. Your street's going up. Hold your coffee.",
-"line": "It's Lulu. Your street's going up. Hold your coffee.",
-"who": "lulu",
-"said": "Hello? It's Lulu. Your street's going up. Hold your coffee.",
-"part": [
-"Hello? ",
-"It's Lulu. Your street's going up. Hold your coffee."
-]
-},
-{
-"name": "yourstreet.kw9ku5+2",
-"voice": "l5b",
-"text": "It's Lulu. Your street's going up. Hold your coffee.",
-"line": "It's Lulu. Your street's going up. Hold your coffee.",
-"who": "lulu",
-"said": "It's Lulu. Your street is going up. Hold your coffee!"
-},
-{
-"name": "goodevening6.jmnw4t",
-"voice": "h5",
-"text": "Good evening! You're upside down!",
-"line": "Good evening! You're upside down!",
-"who": "cook",
-"said": "Good evening! You're upside down!"
-},
-{
-"name": "goodevening6.jmnw4t+1",
-"voice": "h5",
-"text": "Good evening! You're upside down!",
-"line": "Good evening! You're upside down!",
-"who": "cook",
-"said": "Hello! Good evening! You're upside down!",
-"part": [
-"Hello! ",
-"Good evening! You're upside down!"
-]
-},
-{
-"name": "goodevening6.jmnw4t+2",
-"voice": "h5",
-"text": "Good evening! You're upside down!",
-"line": "Good evening! You're upside down!",
-"who": "cook",
-"said": "Good evening! You are upside down!"
-},
-{
-"name": "youare6.1cd4gol",
-"voice": "clk",
-"text": "YOU'RE upside down!",
-"line": "YOU'RE upside down!",
-"who": "clerk",
-"said": "YOU'RE upside down!"
-},
-{
-"name": "youare6.1cd4gol+1",
-"voice": "clk",
-"text": "YOU'RE upside down!",
-"line": "YOU'RE upside down!",
-"who": "clerk",
-"said": "You're upside down!"
-},
-{
-"name": "youare6.1cd4gol+2",
-"voice": "clk",
-"text": "YOU'RE upside down!",
-"line": "YOU'RE upside down!",
-"who": "clerk",
-"said": "No, no. YOU'RE upside down!",
+"said": "No, no. Only the lamp. By the door. One minute.",
 "part": [
 "No, no. ",
-"YOU'RE upside down!"
+"Only the lamp. By the door. One minute."
 ]
 },
 {
-"name": "youare6.1cd4gol+3",
-"voice": "clk",
-"text": "YOU'RE upside down!",
-"line": "YOU'RE upside down!",
-"who": "clerk",
-"said": "Me? YOU'RE upside down!",
+"name": "fineeye.17uhkme",
+"voice": "win",
+"text": "You have a very fine eye.",
+"line": "You have a very fine eye.",
+"who": "winston",
+"said": "You have a very fine eye."
+},
+{
+"name": "itpullsapart.1urba3m",
+"voice": "win",
+"text": "It pulls apart, you know.",
+"line": "It pulls apart, you know.",
+"who": "winston",
+"said": "It pulls apart, you know."
+},
+{
+"name": "madethesea.1pptr8p",
+"voice": "l5b",
+"text": "I know. I made the sea.",
+"line": "I know. I made the sea.",
+"who": "lulu",
+"said": "I know. I made the sea."
+},
+{
+"name": "madethesea.1pptr8p+1",
+"voice": "l5b",
+"text": "I know. I made the sea.",
+"line": "I know. I made the sea.",
+"who": "lulu",
+"said": "I know, I know. I know. I made the sea.",
 "part": [
-"Me? ",
-"YOU'RE upside down!"
+"I know, I know. ",
+"I know. I made the sea."
 ]
 },
 {
-"name": "enoughforme.qt529y",
-"voice": "u5",
-"text": "That's enough for me. Good night, everybody!",
-"line": "That's enough for me. Good night, everybody!",
-"who": "neighbor",
-"said": "That's enough for me. Good night, everybody!"
+"name": "thatishers.1vb7k9y",
+"voice": "win",
+"text": "That's hers, you know.",
+"line": "That's hers, you know.",
+"who": "winston",
+"said": "That's hers, you know."
 },
 {
-"name": "enoughforme.qt529y+1",
-"voice": "u5",
-"text": "That's enough for me. Good night, everybody!",
-"line": "That's enough for me. Good night, everybody!",
-"who": "neighbor",
-"said": "That's enough for me. Good night, everybody."
-},
-{
-"name": "enoughforme.qt529y+2",
-"voice": "u5",
-"text": "That's enough for me. Good night, everybody!",
-"line": "That's enough for me. Good night, everybody!",
-"who": "neighbor",
-"said": "Shh, shh. That's enough for me. Good night, everybody.",
+"name": "thatishers.1vb7k9y+1",
+"voice": "win",
+"text": "That's hers, you know.",
+"line": "That's hers, you know.",
+"who": "winston",
+"said": "Hm. That's hers, you know.",
 "part": [
-"Shh, shh. ",
-"That's enough for me. Good night, everybody."
+"Hm. ",
+"That's hers, you know."
 ]
 },
 {
-"name": "aview.1rvko2q",
-"voice": "s5",
-"text": "We have a VIEW!",
-"line": "We have a VIEW!",
-"who": "sheets",
-"said": "We have a VIEW!"
+"name": "giveitback.1jt28cg",
+"voice": "l5b",
+"text": "I'll give it back.",
+"line": "I'll give it back.",
+"who": "lulu",
+"said": "I'll give it back."
 },
 {
-"name": "aview.1rvko2q+1",
-"voice": "s5",
-"text": "We have a VIEW!",
-"line": "We have a VIEW!",
-"who": "sheets",
-"said": "Look! We have a VIEW!",
+"name": "giveitback.1jt28cg+1",
+"voice": "l5b",
+"text": "I'll give it back.",
+"line": "I'll give it back.",
+"who": "lulu",
+"said": "Yes. I'll give it back.",
 "part": [
-"Look! ",
-"We have a VIEW!"
+"Yes. ",
+"I'll give it back."
 ]
 },
 {
-"name": "aview.1rvko2q+2",
-"voice": "s5",
-"text": "We have a VIEW!",
-"line": "We have a VIEW!",
-"who": "sheets",
-"said": "Come to the window! We have a VIEW!",
+"name": "ninehours.b297o3",
+"voice": "plaa",
+"text": "It has been seven o'clock for nine hours.",
+"line": "It has been seven o'clock for nine hours.",
+"who": "platz",
+"said": "It has been seven o'clock for nine hours."
+},
+{
+"name": "ninehours.b297o3+1",
+"voice": "plaa",
+"text": "It has been seven o'clock for nine hours.",
+"line": "It has been seven o'clock for nine hours.",
+"who": "platz",
+"said": "Good evening. It has been seven o'clock for nine hours.",
 "part": [
-"Come to the window! ",
-"We have a VIEW!"
+"Good evening. ",
+"It has been seven o'clock for nine hours."
 ]
 },
 {
-"name": "doagain.gkt8o7",
+"name": "forwhat6.tqrkby",
+"voice": "plaa",
+"text": "What is it for?",
+"line": "What is it for?",
+"who": "platz",
+"said": "What is it for?"
+},
+{
+"name": "forwhat6.tqrkby+1",
+"voice": "plaa",
+"text": "What is it for?",
+"line": "What is it for?",
+"who": "platz",
+"said": "I see. What is it for?",
+"part": [
+"I see. ",
+"What is it for?"
+]
+},
+{
+"name": "lulu6.17kwz26",
+"voice": "plaa",
+"text": "Lulu?",
+"line": "Lulu?",
+"who": "platz",
+"said": "Lulu?"
+},
+{
+"name": "lulu6.17kwz26+1",
+"voice": "plaa",
+"text": "Lulu?",
+"line": "Lulu?",
+"who": "platz",
+"said": "Hello? Lulu?",
+"part": [
+"Hello? ",
+"Lulu?"
+]
+},
+{
+"name": "lulu6.17kwz26+2",
+"voice": "plaa",
+"text": "Lulu?",
+"line": "Lulu?",
+"who": "platz",
+"said": "Are you there? Lulu?",
+"part": [
+"Are you there? ",
+"Lulu?"
+]
+},
+{
+"name": "lulu6.17kwz26+3",
+"voice": "plaa",
+"text": "Lulu?",
+"line": "Lulu?",
+"who": "platz",
+"said": "Lulu? Are you still there?",
+"part": [
+"",
+"Lulu?"
+]
+},
+{
+"name": "inaminute.1a3vq8v",
+"voice": "l5b",
+"text": "In a minute.",
+"line": "In a minute.",
+"who": "lulu",
+"said": "In a minute."
+},
+{
+"name": "inaminute.1a3vq8v+1",
+"voice": "l5b",
+"text": "In a minute.",
+"line": "In a minute.",
+"who": "lulu",
+"said": "Yes. In a minute.",
+"part": [
+"Yes. ",
+"In a minute."
+]
+},
+{
+"name": "itslate6.1k9bu5o",
+"voice": "win",
+"text": "It's late.",
+"line": "It's late.",
+"who": "winston",
+"said": "It's late."
+},
+{
+"name": "itslate6.1k9bu5o+1",
+"voice": "win",
+"text": "It's late.",
+"line": "It's late.",
+"who": "winston",
+"said": "Well. It's late.",
+"part": [
+"Well. ",
+"It's late."
+]
+},
+{
+"name": "isntlate.lmpztg",
 "voice": "con",
-"text": "Do the HOUSES again!",
-"line": "Do the HOUSES again!",
+"text": "It ISN'T late. That's the trouble.",
+"line": "It ISN'T late. That's the trouble.",
 "who": "connie",
-"said": "Do the HOUSES again!"
+"said": "It ISN'T late. That's the trouble."
 },
 {
-"name": "doagain.gkt8o7+1",
+"name": "isntlate.lmpztg+1",
 "voice": "con",
-"text": "Do the HOUSES again!",
-"line": "Do the HOUSES again!",
+"text": "It ISN'T late. That's the trouble.",
+"line": "It ISN'T late. That's the trouble.",
 "who": "connie",
-"said": "Again! Do the HOUSES again!",
+"said": "It isn't late. That's the trouble."
+},
+{
+"name": "myturn.4lxp7f",
+"voice": "l5b",
+"text": "It's MY turn.",
+"line": "It's MY turn.",
+"who": "lulu",
+"said": "It's MY turn."
+},
+{
+"name": "myturn.4lxp7f+1",
+"voice": "l5b",
+"text": "It's MY turn.",
+"line": "It's MY turn.",
+"who": "lulu",
+"said": "No. It's MY turn.",
 "part": [
-"Again! ",
-"Do the HOUSES again!"
+"No. ",
+"It's MY turn."
 ]
 },
 {
-"name": "doagain.gkt8o7+2",
-"voice": "con",
-"text": "Do the HOUSES again!",
-"line": "Do the HOUSES again!",
-"who": "connie",
-"said": "Do the houses again! Do the houses!"
+"name": "myturn.4lxp7f+2",
+"voice": "l5b",
+"text": "It's MY turn.",
+"line": "It's MY turn.",
+"who": "lulu",
+"said": "It's my turn."
+},
+{
+"name": "dontcomeout.82134h",
+"voice": "peg",
+"text": "They don't come out, love. That's why we stopped.",
+"line": "They don't come out, love. That's why we stopped.",
+"who": "peg",
+"said": "They don't come out, love. That's why we stopped."
+},
+{
+"name": "didntsay6.qqxg5c",
+"voice": "l5b",
+"text": "You didn't SAY!",
+"line": "You didn't SAY!",
+"who": "lulu",
+"said": "You didn't SAY!"
+},
+{
+"name": "didntsay6.qqxg5c+1",
+"voice": "l5b",
+"text": "You didn't SAY!",
+"line": "You didn't SAY!",
+"who": "lulu",
+"said": "You didn't say!"
+},
+{
+"name": "didntsay6.qqxg5c+2",
+"voice": "l5b",
+"text": "You didn't SAY!",
+"line": "You didn't SAY!",
+"who": "lulu",
+"said": "What? You didn't SAY!",
+"part": [
+"What? ",
+"You didn't SAY!"
+]
+},
+{
+"name": "didntask.18pgfwn",
+"voice": "peg",
+"text": "You didn't ask, love.",
+"line": "You didn't ask, love.",
+"who": "peg",
+"said": "You didn't ask, love."
+},
+{
+"name": "didntask.18pgfwn+1",
+"voice": "peg",
+"text": "You didn't ask, love.",
+"line": "You didn't ask, love.",
+"who": "peg",
+"said": "Well. You didn't ask, love.",
+"part": [
+"Well. ",
+"You didn't ask, love."
+]
+},
+{
+"name": "enoughlove.fxayd9",
+"voice": "peg",
+"text": "That's enough for me, love.",
+"line": "That's enough for me, love.",
+"who": "peg",
+"said": "That's enough for me, love."
+},
+{
+"name": "enoughlove.fxayd9+1",
+"voice": "peg",
+"text": "That's enough for me, love.",
+"line": "That's enough for me, love.",
+"who": "peg",
+"said": "Mm. That's enough for me, love.",
+"part": [
+"Mm. ",
+"That's enough for me, love."
+]
 }
 ],
-"castmachines": 1,
-"cast": [
-[
-"bakera",
-1
-],
-[
-"bakerb",
-1
-],
-[
-"linea",
-1
-],
-[
-"lineb",
-1
-],
-[
-"bakera",
-2
-],
-[
-"bakerb",
-2
-],
-[
-"linea",
-2
-],
-[
-"lineb",
-2
-],
-[
-"bakera",
-3
-],
-[
-"bakerb",
-3
-],
-[
-"linea",
-3
-],
-[
-"lineb",
-3
-],
-[
-"bakera",
-4
-],
-[
-"bakerb",
-4
-],
-[
-"linea",
-4
-],
-[
-"lineb",
-4
-],
-[
-"bakera",
-5
-],
-[
-"bakerb",
-5
-],
-[
-"linea",
-5
-],
-[
-"lineb",
-5
-]
-]
+"castmachines": 0,
+"cast": []
 }
