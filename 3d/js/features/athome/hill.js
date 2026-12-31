@@ -17,7 +17,7 @@ function paint(L) {
     for (let i = M; i >= 0; i--) {
         const [k, q, y] = at(i), s = 7 + 92 * q; for (const d of [-1, 1]) for (let r = 4; r >= 0; r--) {
             const h = s * (0.9 + ((i * 7 + r * 3 + d + 9) % 5) * 0.15), x = X + d * (half(q) + 5 + r * s * 1.16) - (d < 0 ? s : 0), top = y - h - r * s * 0.10; g.fillStyle = mix(mix(L.near, L.far, k ** 0.75), "#000000", ((i * 3 + r * 5 + d + 1) % 4) * 0.07); g.fillRect(x, top, s * 1.02, h + s * 0.7); g.fillStyle = mix(mix(L.near, "#FFD9B0", 0.25), L.far, k ** 0.6); g.fillRect(x - 1, top, s * 1.02 + 2, Math.max(1, s * 0.05));
-            const B = Math.round(255 * k); w.fillStyle = `rgb(0,0,${B})`; w.fillRect(x, top, s * 1.02, h + s * 0.7); w.fillStyle = `rgb(255,0,${B})`; for (let u = 0; u < 3; u++) for (let v = 0; v < 3; v++) if (((i * 5 + r * 3 + u * 7 + v * 11 + (d > 0 ? 2 : 0)) % 17) / 17 < L.lit) w.fillRect(x + s * (0.13 + u * 0.29), top + s * (0.17 + v * 0.31), Math.max(1.5, s * 0.16), Math.max(1.5, s * 0.19));
+            const B = Math.round(255 * k); w.fillStyle = `rgb(0,0,${B})`; w.fillRect(x, top, s * 1.02, h + s * 0.7); for (let u = 0; u < 3; u++) for (let v = 0; v < 3; v++) if (((i * 5 + r * 3 + u * 7 + v * 11 + (d > 0 ? 2 : 0)) % 17) / 17 < L.lit) { /* (somebody's always up later than the others) */ w.fillStyle = `rgb(255,0,${(i * 7 + r * 5 + u * 3 + v + (d > 0 ? 4 : 0)) % 11 === 0 ? Math.round(B * 0.3) : B})`; w.fillRect(x + s * (0.13 + u * 0.29), top + s * (0.17 + v * 0.31), Math.max(1.5, s * 0.16), Math.max(1.5, s * 0.19)); }
         }
         for (const d of [-1, 1]) { const x = X + d * half(q), t = 1.1 + 2.6 * q; w.fillStyle = "#00ff00"; w.beginPath(); w.arc(x, y - 22 * q - 2, t, 0, 7); w.fill(); }
     }

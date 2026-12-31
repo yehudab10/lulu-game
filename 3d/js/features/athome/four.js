@@ -1,4 +1,4 @@
-// features/athome/four.js — TEST 4, THE TOWN THAT SLIDES: a dozen blocks on two lines come toward her, and she runs uphill over them (runner.js). Up over a ribbon of road, once a look back from its crest,
+// features/athome/four.js — TEST 4, THE TOWN THAT SLIDES: a dozen blocks on two lines come toward her, and she runs uphill over them (../fivemin/footrun.js). Up over a ribbon of road, once a look back from its crest,
 // down onto a long straight street, and there, always the same size and then bigger and bigger, stands a post.
 // NOTHING HERE IS A SLOPE. The ground is flat and the houses stand upright on it. What makes it a hill: the picture at the back is painted as one (blocks.js › hillPicture), the lens is a little off level (T4.tilt, never more than 4 degrees),
 // and whatever hangs hangs askew. Whoever wants less motion (the device's setting, or &calm=1) gets a level lens and a cut instead of the turn; what hangs, hangs askew all the same.
@@ -14,7 +14,7 @@ import * as PP from "../fivemin/people.js";
 import { dressed } from "../fivemin/upstairs.js";
 import { Roofs } from "./roofs.js";
 import { Particles } from "../interiors/fx.js";
-import { Runner, topY } from "./runner.js";
+import { Runner, topY } from "../fivemin/footrun.js";
 import { shape, block, hillPicture, paving } from "./blocks.js";
 import { Hill } from "./hill.js";
 import { isWide } from "./still.js";
@@ -31,7 +31,7 @@ export const T4 = {
 };
 /** What she runs over. lines: where the two lines are · kinds: W across, D along · list: [kind, gap before it, to the side, up], again and again, each line begins somewhere else in it */
 const TOWN = {
-    lines: [-2.95, 2.95], high: 7, slide: T4.slide, drift: T4.drift, float: 0.22, rules: { floor: 5.0, deep: 1.75, wide: 4.9 },
+    lines: [-2.95, 2.95], high: 7, slide: T4.slide, drift: T4.drift, float: 0.22, rules: { floor: 5.0, deep: 1.75, wide: 4.9, help: 4 },
     kinds: [{ W: 4.4, D: 8.4, wall: "#A89F96", seed: 1 }, { W: 4.2, D: 7.6, wall: "#9FA6A8", awning: "#5F8C86", seed: 4, bumps: [{ x: 0.95, w: 0.8, r: 0.45, h: 0.85 }], car: "#B98A86" }, { W: 4.8, D: 9.2, wall: "#B09C93", awning: "#C39A4E", seed: 7, bumps: [{ x: -1.2, w: -0.6, r: 0.45, h: 0.85 }], car: "#8D9A84" }],
     list: [[0, 2.3, 0, 0], [1, 2.6, 0.2, 0.3], [2, 2.2, -0.2, -0.2], [0, 4.9, 0.3, 0.2], [2, 2.4, 0, 0.5], [1, 2.8, -0.3, 0], [0, 2.4, 0, -0.4], [1, 5.3, 0.2, 0], [2, 2.6, 0.3, 0.4], [0, 2.3, -0.2, 0.1], [2, 4.7, 0, -0.3]], start: [0, 5], awning: { d: 2.55, l: 1.7 },
 };
@@ -100,7 +100,7 @@ export class Four {
         for (const l of this.lines) { let w = l.s ? -6 : -10; for (let k = 0; k < this.half; k++) w = this.next(l, w).end; } const r = this.run = new Runner({ tops: () => this.tops, rules: G.rules, on: this.told() }); this.list(); r.put(this.lines[0].houses[0], 0.9); this.camW = r.w; this.camX = r.x * 0.7; this.camY = r.y; this.chairT = null; this.chair.visible = false; this.ribbon.visible = false; this.set.camera.fov = 0; this.L.pose("stand", 0);
     }
     next(l, end) {
-        const G = this.G, [k, gap, dx, dy] = G.list[l.i++ % G.list.length], K = G.kinds[k], street = !!this.bow || this.done_ === 1; const h = l.pool && l.pool.pop() || {}; Object.assign(h, { k, line: l, i: l.i, hw: K.W / 2, hl: K.D / 2, x0: street ? Math.sign(G.lines[l.s]) * 9 : G.lines[l.s] + dx, y: G.y || G.high + dy, base: G.y ? 0 : G.high + dy, vw: l.v, vx: 0, bumps: K.bumps, awning: G.awning, off: street, wall: l.s ? 1 : -1, ph: (l.i * 2.4) % 6.28 }); h.x = h.x0; h.w = end + (street ? 3 : gap) + K.D / 2; h.end = h.w + h.hl; if (this.roofs_) this.roofs_.give(h, (this.run && this.run.x > 0 ? 1 : 0) === l.s); l.houses.push(h); return h;
+        const G = this.G, [k, gap, dx, dy] = G.list[l.i++ % G.list.length], K = G.kinds[k], street = !!this.bow || this.done_ === 1; const h = l.pool && l.pool.pop() || {}; Object.assign(h, { k, line: l, i: l.i, hw: K.W / 2, hl: K.D / 2, x0: street ? Math.sign(G.lines[l.s]) * 9 : G.lines[l.s] + dx, y: G.y || G.high + dy, base: G.y ? 0 : G.high + dy, vw: l.v, vx: 0, bumps: K.bumps, ledge: G.awning, off: street, wall: l.s ? 1 : -1, ph: (l.i * 2.4) % 6.28 }); h.x = h.x0; h.w = end + (street ? 3 : gap) + K.D / 2; h.end = h.w + h.hl; if (this.roofs_) this.roofs_.give(h, (this.run && this.run.x > 0 ? 1 : 0) === l.s); l.houses.push(h); return h;
     }
     list() { this.tops = this.lines.flatMap(l => l.houses.filter(h => !h.off)); if (this.bow) this.tops.push(this.bow); if (this.ground) this.tops.push(this.ground); }
     /** How fast the town comes toward her now. The tug: a yard within a quarter of a second, and then nothing till the next beat */

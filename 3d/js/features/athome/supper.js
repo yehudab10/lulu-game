@@ -56,7 +56,7 @@ export class Supper {
         const pt = this.pave = own(paving()); pt.repeat.set(1, 60 / 6); const pg = new THREE.PlaneGeometry(48, 60); pg.rotateX(-PI / 2); this.floor = mesh(pg, own(new THREE.MeshStandardMaterial({ map: pt, roughness: 0.95 }))); this.floor.position.set(0, -0.32, 30);
         this.far = 62; const hg = new THREE.PlaneGeometry(this.far * 5.6, this.far * 2.8); { const u = hg.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) * 2 - 0.5); } this.hill = mesh(hg, P.mat); this.hill.renderOrder = -5;
         const T = this.T = new THREE.Group(); set.add(T); this.furnish({ mesh, many, gray, low, T, own, w, h, z0, z1 });
-        this.lamps = this.K.lamps.map(z => { const o = mesh(shape([[0, -0.45, 0, 0.025, 0.45, 0.025, "#33271E"], ["c", 0, -0.62, 0, 0.32, 0.18, "#D9A441", 1.1], ["o", 0, -0.64, 0, 0.12, "#FFE9B0", 2.2]])); o.position.set(0, h, z); return o; });
+        this.lamps = this.K.lamps.map((z, i) => { const o = mesh(shape([[0, -0.45, 0, 0.025, 0.45, 0.025, "#33271E"], ["c", 0, -0.62, 0, 0.32, 0.18, "#D9A441", 1.1], ["o", 0, -0.64, 0, 0.12, "#FFE9B0", 2.2]])); o.position.set(0, h + ((this.K.short || [])[i] || 0), z); return o; });
         // oranges: they show which way the floor goes, before the table does
         this.fruit = many(shape(this.K.loose || [["o", 0, 0, 0, 0.095, "#E8892E"], [0, 0.085, 0, 0.03, 0.03, 0.03, "#4F7A3C"]]), 11, set); this.fruits = Array.from({ length: 11 }, (_, i) => ({ x0: -3 + (i * 37 % 60) / 10, z0: this.K.room[2] - 1.6 - i * (this.K.room[2] - this.K.room[3] - 2.2) / 11, r: 0 }));
         // who's standing up there in the street (the trial's red post)

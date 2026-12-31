@@ -1,11 +1,11 @@
 // features/athome/roofs.js — WHAT ONE REMEMBERS OF THE ROOFS (season 2, chapter 7; docs/next/home/cold.md 7.4): every third house has something on it, and it does something when she comes; and what gets loose up there comes rolling past her, more of it the longer it goes on.
 //     const q = new Roofs({ many, gray, set, low, man, fx })     many(geometry, material, n): an instanced mesh, in the picture · man: somebody who can sit (people.js)
 //     q.begin()     q.give(house)     every frame: q.update(dt, { lines, run, time, worse })     worse: 0 … 1, how bad it is by now
-//     house: { x, w, y, base, hw, hl, vw, line: { s } } (runner.js, four.js). What stands at the outer edge takes some of its width: house.keep.
+//     house: { x, w, y, base, hw, hl, vw, line: { s } } (../fivemin/footrun.js, four.js). What stands at the outer edge takes some of its width: house.keep.
 // NOTHING HERE IS IN THE WAY: she runs through the wash and through the pool, over his feet and past everything else; what comes rolling keeps to the side she isn't on. One draw for every kind, and none for a kind that isn't there.
 import * as THREE from "three";
 import { shape } from "./blocks.js";
-import { topY } from "./runner.js";
+import { topY } from "../fivemin/footrun.js";
 import { hand } from "../fivemin/upstairs.js";
 import { tone, noise } from "./sound.js";
 import { heard } from "./slidesound.js";
