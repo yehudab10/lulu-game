@@ -2,7 +2,7 @@
 // gives it tops, and is told what happened (o.on). The tops may stand still, drift, roll toward her or away from her; she's carried along with the one she's on.
 //     const r = new Runner({ tops: () => [ top … ], on: { hop, jump, land, soft, up, bump, step } });      every frame: r.update(dt, { steer: -1 … 1, nudge: meters, jump: true })
 //     top = { x, w, hw, hl, y, vx, vw, bumps: [{ x, w, r, h }], rail, soft }     w: how far along (she runs toward larger w) · hw, hl: half its width, half its length · y: how high, a number or (k, top) => number, k = 0 … 1 along it
-//                                                                                vx, vw: how fast it moves · bumps: what stands on it (in its own meters) · rail: nobody goes over its side · wall: -1 or 1, only not over this one · soft: a trampoline, as high as `y`, in front of it (awning: { y, l })
+//                                                                                vx, vw: how fast it moves · bumps: what stands on it (in its own meters) · rail: nobody goes over its side · wall: -1 or 1, only not over this one; keep: so much of it is taken there · soft: a trampoline, as high as `y`, in front of it (awning: { y, l })
 // NOBODY FALLS: whoever misses lands on an awning or on whatever comes along down there (on.soft: the picture shows it), sits for a moment, goes back with it, and is thrown up onto the next top.
 // WHOEVER DOES NOTHING gets there, too: after R.alone seconds without a hand she finds the way herself and jumps as far as it takes; before that she only hops, and now and then it isn't enough (after two misses in a row it is). WHOEVER ONLY HAMMERS OR HOLDS gets there, too: after three misses in a row no hand counts for R.help seconds, and she goes as if nobody were there.
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -39,7 +39,7 @@ export class Runner {
         }
         if (this.alone) this.self(); else { if (this.aim == null) this.aim = this.x; this.aim += nudge + steer * K.side * dt; this.aim = clamp(this.aim, this.x - 5.8, this.x + 5.8); }
         if (K.wide) { this.aim = clamp(this.aim, -K.wide, K.wide); this.x = clamp(this.x, -K.wide, K.wide); }
-        const T = this.on; { const W = T || this.from; if (W && W.wall && !this.flying) { const e = W.x + W.wall * (W.hw - 0.35); this.aim = W.wall > 0 ? Math.min(this.aim, e) : Math.max(this.aim, e); } }          // (outward there's nothing to run to)
+        const T = this.on; { const W = T || this.from; if (W && W.wall && !this.flying) { const e = W.x + W.wall * (W.hw - 0.35 - (W.keep || 0)); this.aim = W.wall > 0 ? Math.min(this.aim, e) : Math.max(this.aim, e); } }          // (outward there's nothing to run to)
         if (T && T.rail) this.aim = clamp(this.aim, T.x - T.hw + 0.4, T.x + T.hw - 0.4); if (T) this.aim += (T.vx || 0) * dt;
         const want = this.flying ? this.fly : clamp((this.aim - this.x) * 9, -K.side, K.side); this.vx += (want - this.vx) * (1 - Math.exp(-dt * (T ? 16 : 9))); this.x += (this.vx + (T ? T.vx || 0 : 0)) * dt;
         if (T) {
