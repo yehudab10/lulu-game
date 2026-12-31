@@ -319,7 +319,7 @@ export function noise(dur = 0.3, vol = 0.2, freq = 900, delay = 0) {
 export const sfx = {
     womp() { tone(392, 0.32, "sawtooth", 0.09, 370); tone(349, 0.32, "sawtooth", 0.09, 330, 0.34); tone(311, 0.7, "sawtooth", 0.1, 240, 0.68); },
     knock() { for (let i = 0; i < 3; i++) { tone(140, 0.07, "square", 0.22, 90, i * 0.22); noise(0.05, 0.18, 600, i * 0.22); } },
-    splash() { noise(0.7, 0.2, 1800); tone(523, 0.12, "triangle", 0.2); tone(392, 0.18, "triangle", 0.2, 0, 0.13); },
+    splash() { noise(0.7, 0.18, 1800); tone(523, 0.12, "triangle", 0.18); tone(392, 0.18, "triangle", 0.18, 0, 0.13); },
     sting() { tone(660, 0.12, "sine", 0.2, 880); },
     coin() { tone(988, 0.08, "square", 0.08); tone(1319, 0.14, "square", 0.08, 0, 0.07); },
     snip() { noise(0.05, 0.14, 4000); },

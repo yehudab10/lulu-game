@@ -105,6 +105,8 @@ function make(friends, second = false) {
     // ── the same race ──
     for (const P of [A, B]) await P.L(`__lulu3d.ctx.coney.go({ x: ${P === A ? -20 : -18.5}, z: 73.2, h: Math.PI })`); await A.frames(30); await B.frames(30);
     const k0 = await A.game(`ctx.arcade.tickets`);
+    // (the race's clock is hers while she's alone at it and catches up once somebody's there: kit.js › tickClock, as with the train above. In a game it stands still, so the two were in different races)
+    if (!await both(`!${D}.K.clockInfo.off.dash`, "the race's clock is everybody's", 90000)) return;
     // (they walk up while a race is on, so both are in the next one: a press either side of the bell is two different races, as it should be)
     await A.L(`Promise.all([import("./js/features/coneypark/kit.js"), import("./js/features/coneypark/rules.js")]).then(([K, R]) => { window.__dash = () => R.round(K.now("dash")); return true; })`);
     if (!await A.until(`(r => r.phase === "race" && r.left > 12)(window.__dash())`, "a race is on", 200000)) return;
