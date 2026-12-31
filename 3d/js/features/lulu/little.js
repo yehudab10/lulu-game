@@ -89,7 +89,7 @@ export const carWear = {
                 if (g.userData.hers === "Driver") { for (const m of [...g.children]) g.remove(m); if (own) for (const m of P.body.children) g.add(m.clone()); else for (const [s, geo] of Object.entries(w.body)) g.add(mesh("Driver", s, geo, w.look)); }
                 else { const st = g.userData.hers.slice(5), from = Object.fromEntries(P[st].children.map(m => [m.userData.slot, m.geometry])); for (const m of g.children) m.geometry = (own || st !== h ? from[m.userData.slot] : w.hair[m.userData.slot]) || NOTHING; }          // (her hair keeps its own meshes: their color is the salon's)
             }
-            return w.look.parts.some(([s]) => s === "camel" || s === "wool" || s === "trench" || s === "puffer" || s === "robe" || s === "cardigan") ? w.look.pal[6] : w.look.pal[2];
+            return w.look.parts.some(([s]) => s === "camel" || s === "wool" || s === "mustard" || s === "trench" || s === "puffer" || s === "robe" || s === "cardigan") ? w.look.pal[6] : w.look.pal[2];
         });
     },
     /** a car made too early, today's figure in its seat, and the new one is here now (party/remote.js makes it again, once) */

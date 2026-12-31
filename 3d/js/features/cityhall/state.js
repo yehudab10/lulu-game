@@ -27,6 +27,8 @@ export const closedWindow = () => {
     // (an errand under way: Permits is never the closed one — Complaints takes its turn — so a form never waits an hour)
     return i === 0 && S.permits && S.permits.open && S.permits.open.length ? 2 : i;
 };
+/** What's different in that town's city hall for a player who has something to remember (features/keepsakes/hall.js), or null for everybody else. */
+export const kept = (town = townId()) => { try { return (ctx.keepsakes && ctx.keepsakes.hall && ctx.keepsakes.hall(town)) || null; } catch (e) { return null; } };
 /** Is the mayor in his office? Not while he's out cutting a ribbon, and not at lunch (12–13). */
 export const mayorIn = () => !(force.mayorOut || RUN.ribbon || hour() === 12);
 export function stat(id, n = 1) { S.stats[id] = (S.stats[id] || 0) + n; saveSoon(); emit("stat", { id, n }); }

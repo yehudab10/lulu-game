@@ -19,6 +19,7 @@ import * as KIT from "./drkit.js";
 import * as P from "./props.js";
 import { wipers } from "./wipers.js";
 import { Walker } from "./drwalk.js";
+import { Headway } from "./headway.js";
 import { Rail, carOn } from "./drrail.js";
 import { ears, fetchHome } from "./ears.js";
 import { cue, promptAt } from "./night.js";
@@ -116,7 +117,7 @@ function tick(dt, T) {
     if (N.phase === "park" && N.s >= N.rail.len - 0.05) { N.phase = "kerb"; N.at = 0; A.updateEngine(0, 0, 0, 0, false, false); }
     if (N.phase === "park" || N.phase === "kerb" && !N.w) { thumbs.pedals(false); thumbs.stick("off"); }
     // on foot, to the door
-    if (N.w) { const w = N.w; w.x = cl(w.x, UP.hall[0] - 7.5, UP.hall[0] + 7.5); w.z = cl(w.z, 152.5, UP.hall[1] - 0.9); if (!w.way && w.still > UP.alone || N.goes) { if (!w.way) { w.way = { v: 1.6, pts: [[UP.hall[0], 155.4], [UP.hall[0], UP.hall[1] - 1.0]], then: () => { if (N) N.enters = true; } }; } } w.y = lerp(0.05, UP.hall[2], ease((w.z - 154.7) / 1.9)); w.tick(dt, { mine: true, talk: says === "lulu" }); N.near = !N.enters && Math.abs(w.x - UP.hall[0]) < 1.7 && w.z > UP.hall[1] - 2.6; if (N.near && pressed()) { input.pressed.interact = false; N.goes = true; } if (N.enters && !N.inside) { N.inside = true; N.near = false; H.prompt(""); cue("hall.door", () => noise(0.3, 0.05, 420), true); } if (N.near && !N.goes && !ctx.paused) promptAt(glyph("interact"), _v.set(wx(UP.hall[0], UP.hall[1]), 1.9, wz(UP.hall[0], UP.hall[1])), ctx.camera, 0); else if (N.asked) H.prompt(""); N.asked = N.near && !N.goes; }
+    if (N.w) { const w = N.w; w.x = cl(w.x, UP.hall[0] - 7.5, UP.hall[0] + 7.5); w.z = cl(w.z, 152.5, UP.hall[1] - 0.9); if (!w.way && (w.still > UP.alone || N.walked.gone) || N.goes) { if (!w.way) { w.way = { v: 1.6, pts: [[UP.hall[0], 155.4], [UP.hall[0], UP.hall[1] - 1.0]], then: () => { if (N) N.enters = true; } }; } } w.y = lerp(0.05, UP.hall[2], ease((w.z - 154.7) / 1.9)); w.tick(dt, { mine: true, talk: says === "lulu" }); N.walked.tick(dt, Math.hypot(w.x - UP.hall[0], w.z - UP.hall[1])); N.near = !N.enters && Math.abs(w.x - UP.hall[0]) < 1.7 && w.z > UP.hall[1] - 2.6; if (N.near && pressed()) { input.pressed.interact = false; N.goes = true; } if (N.enters && !N.inside) { N.inside = true; N.near = false; H.prompt(""); cue("hall.door", () => noise(0.3, 0.05, 420), true); } if (N.near && !N.goes && !ctx.paused) promptAt(glyph("interact"), _v.set(wx(UP.hall[0], UP.hall[1]), 1.9, wz(UP.hall[0], UP.hall[1])), ctx.camera, 0); else if (N.asked) H.prompt(""); N.asked = N.near && !N.goes; }
     if (N.wish) { const q = N.wish; if (q.fn(dt, q) === false) N.wish = null; }
     // the wipers: it rains; or she has honked twice, and that's all the answer there is
     const wip = N.t < N.wipeT || N.wet > 0.3; N.wipe.tick(dt, wip && N.phase === "drive");
@@ -153,7 +154,7 @@ export const ACT = {
     },
     upback: async () => { await N.M.puts(); },
     /** Hers: on foot, to the door. */
-    upwalk: () => { const L = N.L; L.look(null); L.hand = null; L.feel("calm"); film(false); const o = L.obj.position; N.w = new Walker(L, N.T.town, [o.x, o.z, Math.atan2(UP.hall[0] - o.x, UP.hall[1] - o.z)], { zone: (x, z) => Math.abs(x - UP.hall[0]) < 14 && z > 150 && z < 158, skip: (x, z) => Math.abs(x - UP.hall[0]) < 6.5 && z > 153.6, more: (x, z, f) => { for (const d of [-1.3, 0, 1.3]) f(UP.car[0] + d, UP.car[1], 0.95); } }); N.M.look(face(L)); },
+    upwalk: () => { const L = N.L; L.look(null); L.hand = null; L.feel("calm"); film(false); N.walked = new Headway(); const o = L.obj.position; N.w = new Walker(L, N.T.town, [o.x, o.z, Math.atan2(UP.hall[0] - o.x, UP.hall[1] - o.z)], { zone: (x, z) => Math.abs(x - UP.hall[0]) < 14 && z > 150 && z < 158, skip: (x, z) => Math.abs(x - UP.hall[0]) < 6.5 && z > 153.6, more: (x, z, f) => { for (const d of [-1.3, 0, 1.3]) f(UP.car[0] + d, UP.car[1], 0.95); } }); N.M.look(face(L)); },
     upin: () => fade(1, 0.45),
 };
 export const COND = { upfront: () => facts().came !== "late", upat: () => !N || N.phase === "kerb", updid: () => !N || !!N.free || !!N.gone, upgone: () => !N || !!N.inside };

@@ -1,6 +1,7 @@
 // features/fivemin/night.js — 1.3, IS IT ON? (state "smHome", played on homeset.js): the light goes over her ceiling every ten seconds, twice, and the third time it doesn't. Bubbe on the phone;
 // the window, and who stands down there; the dark stairs; Ima asleep under the one lamp; the street, as long as Bubbe talks. One hand walks, the other holds the telephone.
 // Nobody can fail or get stuck: whoever stands still is spoken to, and after a while Lulu's feet go by themselves.
+import { given } from "./lap.js";
 import * as THREE from "three";
 import { ctx, registerState, setState } from "../../core/ctx.js";
 import { input, glyph, rumble, addTouchButton } from "../../input.js";
@@ -76,7 +77,7 @@ function free(x, z) {
     const [tx, tz] = H.table; if (x < SW + 0.02) return Math.abs(x) < SW - 0.16 ? z > SZ0 && z < 0.6 : z > SZ1 + 0.1 && z < -0.25 && x > LX0 + 0.55; if (z > -0.3 || z < LZ0 + 0.95 || x > LX1 - 0.3) return false; if (x < SW + 0.35 && z < SZ1 + 0.3) return false; return Math.hypot(x - tx, z - tz) > 1.12;
 }
 /** So long with no hand on her, and her feet go by themselves; whoever has seen that once needn't wait for it again. Not while somebody by the road is talking to her. */
-const alone = () => N.chat && talk.speaking() && N.out ? 99 : N.auto ? WALK.again : WALK.alone;
+const alone = () => N.chat && talk.speaking() && N.out ? 99 : N.auto ? WALK.again : given() ? 1 : WALK.alone;
 /** The next corner on her way, and how far it still is to a z on the stairs or to the car. */
 function goal() {
     const p = N.p; if (N.out) { if (p.z < H.walk[0] + 0.2 && Math.abs(p.x) < 3.7) return _g.set(p.z < 3.5 ? 0 : p.x * 0.7, 0, H.walk[0] + 1.3); return _g.set(N.carX - N.side * 1.2, 0, clamp(p.z, H.walk[0] + 0.7, H.walk[1] - 0.7)); }

@@ -20,9 +20,10 @@ import { looks } from "./holdcars.js";
 import * as ALOFT from "./aloft.js";
 const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), tau = (dt, r) => 1 - Math.exp(-dt * r);
 /** lead: one sees the wind come for so long · every: from one gust to the next · push: how far it moves the light (radians; empty: once nobody's there any more) · help: so long the cars wait, then she does it herself
+ *  astray: a hand that keeps the light off the road for so long: while there's somebody to bring through she takes it back and holds it (keeps: how long, every time more: longer), after that it's a hand that has let go
  *  let: so long after a gust nobody answered the light begins to slide · slide: how long it takes · dark: how long it stays dark, and may still be fetched back · hair: how exactly the light must lie for the two lights to be there · five: five minutes
  *  cars: how many before the last one · gap, v: from one to the next, how fast */
-export const HOLD = { lead: 2.0, every: 8, push: 0.088, empty: 0.040, help: 3.6, let: 2.2, slide: 6, far: 0.46, dark: 5, hair: 0.0125, five: 300, cars: 27, gap: 9.6, v: 6.2, intro: 8 };
+export const HOLD = { lead: 2.0, every: 8, push: 0.088, empty: 0.040, help: 3.6, astray: 12, keeps: 9, longer: 6, let: 2.2, slide: 6, far: 0.46, dark: 5, hair: 0.0125, five: 300, cars: 27, gap: 9.6, v: 6.2, intro: 8 };
 const HIS = "#2e6a52";
 let N = null; export const now = () => N;
 export const need = () => { fetchSounds("lamp"); X.load("hold"); return Promise.all([HANDS.need(), ALOFT.need()]); };
@@ -68,7 +69,7 @@ function nudge() {
 }
 /** What thumb and stick ask for, in radians; the road holds on to the light a little as it goes by. */
 function steer(dt) {
-    const n = N, x = input.moveX || 0, c = n.S.set.camera, per = 2 * Math.atan(Math.tan(c.fov * PI / 360) * c.aspect) / innerWidth; let d = 0; if (n.f.on && n.f.far > 7) { d = n.f.dx * per * 1.15; } else if (Math.abs(x) > 0.25) d = x * 0.30 * dt; n.f.dx = 0; if (!d) { if (n.steers) { n.steers = false; n.catch = 0; if (Math.abs(n.goal) < 0.040) { n.goal = 0; n.coming = true; } } return false; }
+    const n = N; if (n.keep > 0) { n.f.dx = 0; return false; } const x = input.moveX || 0, c = n.S.set.camera, per = 2 * Math.atan(Math.tan(c.fov * PI / 360) * c.aspect) / innerWidth; let d = 0; if (n.f.on && n.f.far > 7) { d = n.f.dx * per * 1.15; } else if (Math.abs(x) > 0.25) d = x * 0.30 * dt; n.f.dx = 0; if (!d) { if (n.steers) { n.steers = false; n.catch = 0; if (Math.abs(n.goal) < 0.040) { n.goal = 0; n.coming = true; } } return false; }
     if (!n.steers) { n.steers = true; n.lastTouch = n.t; n.touch++; n.catch = 0; if (n.phase === "letting") nudge(); if (n.gust && n.gust.t < HOLD.lead) n.brace = HOLD.lead + 0.5; } n.lastTouch = n.t; n.off = 0;
     if (n.goal === 0) { n.catch += d; if (Math.abs(n.catch) < 0.028) return true; n.goal = Math.sign(n.catch) * 0.006; n.catch = 0; return true; } const g = n.goal + d; if (g * n.goal <= 0) { n.goal = 0; n.catch = 0; n.brace = Math.max(n.brace, 1); click(); return true; } n.goal = cl(g, -0.42, 0.42); n.rate = 13; return true;
 }
@@ -84,6 +85,10 @@ function light(dt) {
     const off = Math.abs(n.th) > (P === "empty" ? HOLD.hair : 0.02), mine = n.t - n.lastTouch; if (off && holding(P)) n.off += dt; else n.off = 0;
     // (cars on the road: she sees to it herself, whoever does nothing)
     if ((P === "cars" || P === "last" || P === "empty" && !n.seen) && n.off > HOLD.help && mine > HOLD.help * 0.8 && !n.steers) { n.goal = 0; n.rate = 5; n.coming = true; n.off = 0; n.log.push("herself"); }
+    // (a hand that never lets go and pushes the light off the road: nobody got through, and the five minutes hadn't even begun. It stayed like that for good)
+    n.keep = Math.max(0, (n.keep || 0) - dt); n.astray = off && holding(P) && !n.keep ? (n.astray || 0) + dt : Math.max(0, (n.astray || 0) - dt * 2);
+    if (n.astray > HOLD.astray && P === "empty" && n.seen) { n.astray = 0; n.phase = "letting"; n.lt = 0; n.sl = [n.th, Math.sign(n.th || 1)]; n.log.push("letgo"); }
+    else if (n.astray > HOLD.astray && (P !== "empty" || n.shut >= 1)) { n.astray = 0; n.kept = (n.kept || 0) + 1; n.keep = HOLD.keeps + HOLD.longer * (n.kept - 1); n.brace = n.keep + 0.5; n.goal = 0; n.rate = 5; n.coming = true; n.off = 0; n.log.push("keeps"); }
     // (nobody on the road any more: the light slides away)
     if (P === "empty" && n.seen && n.off > HOLD.let && mine > HOLD.let) { n.phase = "letting"; n.lt = 0; n.sl = [n.th, Math.sign(n.th || 1)]; n.log.push("letgo"); }
     if (n.phase === "letting") { n.lt += dt; const k = cl(n.lt / HOLD.slide); n.goal = n.th = lerp(n.sl[0], n.sl[1] * HOLD.far, k * k * (1.6 - 0.6 * k)); n.beam = 1 - ease((k - 0.55) / 0.45); if (n.lt > HOLD.slide + HOLD.dark) { n.phase = "done"; n.kind = n.fetched ? "again" : "once"; n.log.push(n.kind); } } else if (n.phase !== "done" && n.phase !== "turn") n.beam += (1 - n.beam) * tau(dt, 2.6);

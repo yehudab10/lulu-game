@@ -17,6 +17,7 @@ import { pick } from "./purse.js";
 import { facts } from "./state.js";
 import { Rail } from "./drrail.js";
 import { Walker } from "./drwalk.js";
+import { Headway } from "./headway.js";
 import { Push, PUSH } from "./push.js";
 import { makeCart, cartReady, HANDLE } from "./cart.js";
 import { promptAt } from "./night.js";
@@ -83,7 +84,7 @@ const say = id => { if (N && !N.lines.includes(id)) { N.lines.push(id); void tal
 function one(W_) {
     const p = place(W_, ["Avenue K", 60, -1.75, 0, -1], pc => pc.x > 74 && pc.x < 162 && pc.z > 136 && pc.z < 154 || Math.abs(pc.x - 86) < 8 && pc.z > 184 && pc.z < 206); N.phase = "out"; const h = N.house = HOUSE.house(ctx.scene); if (h) { h.g.visible = false; h.at(null); }
     for (let i = 0; i < 8; i++) N.gold.add(ONE.coins[0] + 0.35 * Math.sin(i * 2.1), ONE.coins[1] + ONE.coins[2] * i, true); N.lie = N.gold.L.map((c, i) => ({ ...c, i }));
-    const a = ONE.out[0], w = N.w = new Walker(N.L, N.T.town, [a[0], a[1], -PI / 2], { zone: (x, z) => Math.abs(x - 88) < 26 && z > 130 && z < 214, more: parked(N.T.town) }); w.way = { v: 2.1, pts: ONE.out.slice(1), then: () => { if (N) { N.phase = "walk"; N.w.from = N.w.moved; } } };
+    const a = ONE.out[0], w = N.w = new Walker(N.L, N.T.town, [a[0], a[1], -PI / 2], { zone: (x, z) => Math.abs(x - 88) < 26 && z > 130 && z < 214, more: parked(N.T.town) }); w.way = { v: 2.1, pts: ONE.out.slice(1), then: () => { if (N) { N.phase = "walk"; N.w.from = N.w.moved; N.walked = new Headway(); } } };
     N.eye = Object.assign(new Eye(SHOTS, () => N.pose, W), { fn: (dt, cam) => N.w && N.w.look(dt, cam) }); N.rail = new Rail(ONE.comes); N.s = 0; N.cart.level(1); N.cart.on = (what, k) => { if (what === "squeak") N.V.play("pulley", { take: 1 + (N.sq = (N.sq || 0) + 1) % 3, rate: 1.95, vol: 0.02 + 0.22 / (1 + (far() / 9) ** 2), hz: lerp(5200, 1500, cl(far() / 40)) }); }; hers(0, 0); N.sweep = null; return p;
 }
 const far = () => Math.hypot(N.pose.x - N.L.obj.position.x, N.pose.z - N.L.obj.position.z);
@@ -187,7 +188,7 @@ function tick(dt) {
     { const on = N.duck && (N.eye.name === "low" || N.eye.runs), q = N.lit, c = ctx.camera.position, m = N.M.obj.position, d = Math.hypot(c.x - m.x, c.z - m.z) || 1; q.intensity += ((on ? N.eye.runs ? 8 : 4.2 : 0) - q.intensity) * tau(dt, 6); if (on) q.position.set(m.x + (c.x - m.x) / d * 1.25, m.y + (N.eye.runs ? 1.35 : 1.15), m.z + (c.z - m.z) / d * 1.25); }
     if (N.B) { N.B.tick(dt); N.push.mi.h ??= 0; asks3(dt); }
     if (N.push) { N.push.tick(dt, { talk: says, mine: !N.B || N.phase === "push" || N.phase === "ready" || N.phase === "run" }); const q = N.sweep; if (q) { q.tick(dt, { s: N.push.s, left: PUSH.side, stands: N.push.hits > 0 || !!N.push.jam && N.push.jam.t > 1.2, coins: N.gold.L.slice(N.lie ? N.lie.length : 0) }); N.push.front = q.on && q.came && q.far > -34 && q.far < 24; noise(q); if (q.greets !== N.hi) { N.hi = q.greets; N.L.look(q.greets ? q.g : null); if (q.greets) N.M.pose("wave", 0.25); else { N.M.pose("stand", 0.3); N.push.mgo = null; } } } return; }
-    walking(dt); if (!N) return; walks(dt); if (N.phase === "walk") { if (N.stood === 2 && (N.coming || far() < ONE.near)) N.phase = "met"; else if (!N.coming && (N.stood ? N.stood === 2 && N.w.still > ONE.waits : N.w.still > (moved() ? ONE.still : ONE.first))) fetches(); else if (N.coming && !N.stood && N.pose.z < 156 && moved()) waits(); }
+    walking(dt); if (!N) return; walks(dt); if (N.phase === "walk") { N.walked.tick(dt, Math.hypot(N.w.x - ONE.stands[0], N.w.z - ONE.stands[1])); if (N.stood === 2 && (N.coming || far() < ONE.near)) N.phase = "met"; else if (!N.coming && (N.stood ? N.stood === 2 && (N.w.still > ONE.waits || N.walked.gone) : N.w.still > (moved() ? ONE.still : ONE.first) || N.walked.gone)) fetches(); else if (N.coming && !N.stood && N.pose.z < 156 && moved() && !N.walked.gone) waits(); }
     if (N.phase === "take") { N.at += dt; const go = -(input.moveY || 0) > 0.4; if (!N.took && N.at > 0.4 && (pressed() || go)) { input.pressed.interact = input.pressed.confirm = false; N.took = "lulu"; } else if (!N.took && N.at > ONE.take) N.took = "mirel"; N.asks = !N.took; if (N.asks && !ctx.paused) { promptAt(glyph("interact"), _v.set(0, HANDLE.y, HANDLE.z).applyMatrix4(N.cart.obj.matrixWorld), ctx.camera, 26); N.asked = true; } else if (N.asked) { N.asked = false; HUD.prompt(""); } }
     const L = N.L, M = N.M; if (!N.w) L.update(dt, { walk: L.walkV || 0, talk: says === "lulu" }); if (!N.stood || N.stood) M.update(dt, { walk: M.walkV || 0, talk: says === "mirel" });
 }

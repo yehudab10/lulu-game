@@ -2,6 +2,7 @@
 // The morning after: the storm has left salt on all the panes. Two rags, six panes, a few strokes each, and in each something comes to light; it isn't a scene for listening, it's cleaning windows.
 // A finger rubs, the stick does, ✋ is one stroke across. Whoever stops: Mirel goes on wiping, and goes on talking. What she really means is said from outside, through the place that's clean.
 // Then her hand, and it's wet. Whoever doesn't take it: she takes Lulu's. The last pane looks toward Lakewood.
+import { works, hammering } from "./lap.js";
 import * as THREE from "three";
 import { ctx, registerState, setState } from "../../core/ctx.js";
 import { input, rumble, addTouchButton } from "../../input.js";
@@ -54,7 +55,7 @@ registerState("smThem", {
 });
 addTouchButton({ id: "thHand", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && (N.want || N.on)) });
 const free = e => !(e.target && e.target.closest && e.target.closest("button,.btn,#touch [id^=tx_]")) && !ctx.paused;
-const FINGER = [["pointerdown", e => { if (!N || !free(e)) return; N.tap = true; N.f = { on: true, id: e.pointerId, x: e.clientX, y: e.clientY, new: true }; }], ["pointermove", e => { const f = N && N.f; if (f && f.on && f.id === e.pointerId) { f.x = e.clientX; f.y = e.clientY; } }], ["pointerup", e => { if (N && N.f.id === e.pointerId) N.f.on = false; }], ["pointercancel", e => { if (N && N.f.id === e.pointerId) N.f.on = false; }]];
+const FINGER = [["pointerdown", e => { if (!N || !free(e) || hammering(true)) return; N.tap = true; N.f = { on: true, id: e.pointerId, x: e.clientX, y: e.clientY, new: true }; }], ["pointermove", e => { const f = N && N.f; if (f && f.on && f.id === e.pointerId) { f.x = e.clientX; f.y = e.clientY; } }], ["pointerup", e => { if (N && N.f.id === e.pointerId) N.f.on = false; }], ["pointercancel", e => { if (N && N.f.id === e.pointerId) N.f.on = false; }]];
 
 /** A dish towel, checked all over, with a narrow hem: hers red, Mirel's yellow. */
 function towel(who, S) {
@@ -85,19 +86,20 @@ function move(who, to, dt, wipes, fast = 30) {
     const n = N, p = n.pose[who], a = [p[0], p[1]], k = tau(dt, fast); p[0] += (to[0] - p[0]) * k; p[1] += (to[1] - p[1]) * k; const d = Math.hypot(p[0] - a[0], p[1] - a[1]); if (wipes) n.G.wipe(a, p, TH.rag); if (d > 0.0005) { n.rags[who].a += (cl((p[0] - a[0]) / Math.max(dt, 1e-3) * 0.22, -0.30, 0.30) - n.rags[who].a) * tau(dt, 8); }
     if (wipes && d / Math.max(dt, 1e-3) > 0.25 && (n.squeak -= dt) <= 0) { n.squeak = 0.34 + (n.t * 7 % 1) * 0.2; rub(p[0], who === "lulu" ? 1 : 0.6, d / Math.max(dt, 1e-3)); if (who === "lulu") rumble(0.05, 0.16, 40); } return d;
 }
-function rub(x, vol, v) { const c = N.G.clean(); N.W.M.play("wipe", { vol: 0.34 * vol, pan: cl(x * 1.5, -0.7, 0.7), rate: 0.95 + 0.25 * cl(v * 0.5) }); if (c > 0.45) tone(1250 + 500 * c + v * 90, 0.07, "sine", 0.012 * vol, 1700 + 300 * c); }
+function rub(x, vol, v) { const c = N.G.clean(); works(c, 0.004); N.W.M.play("wipe", { vol: 0.34 * vol, pan: cl(x * 1.5, -0.7, 0.7), rate: 0.95 + 0.25 * cl(v * 0.5) }); if (c > 0.45) tone(1250 + 500 * c + v * 90, 0.07, "sine", 0.012 * vol, 1700 + 300 * c); }
 function wiping(dt, use) {
-    const n = N, L = n.pose.lulu, f = n.f; let mine = false;
+    const n = N, L = n.pose.lulu, f = n.f, was_ = n.G.clean(); let mine = false;
     if (n.on) {
         const x = Math.abs(input.moveX) > 0.12 ? input.moveX : 0, y = Math.abs(input.moveY) > 0.12 ? -input.moveY : 0, { hh, x: w } = n.G.rest();
         if (f.on) { const p = point(f); if (f.new) { f.new = false; n.stroke = null; move("lulu", p, 1, false, 60); } else move("lulu", p, dt, true); mine = true; } else if (x || y) { n.stroke = null; move("lulu", [cl(L[0] + x * TH.stick * dt * 6, -w, w), cl(L[1] + y * TH.stick * dt * 6, -hh * 0.92, hh * 0.92)], dt, true, 1 / 0.17); mine = true; }
         else if (use && !n.stroke) n.stroke = { t: 0, f: band(dirty()) };
     }
     if (n.stroke) { const s = n.stroke; mine = true; const was = s.t; s.t += dt; if (s.t < 0.16) move("lulu", s.f(0), dt, false, 24); else move("lulu", s.f(cl((s.t - 0.16) / TH.stroke[0])), dt, was > 0.16, 40); if (s.t > TH.stroke[0] + 0.16) { n.stroke = null; n.strokes = (n.strokes || 0) + 1; } }
-    if (mine) { n.last = n.t; n.did = true; n.rags.lulu.k += (1 - n.rags.lulu.k) * tau(dt, 14); } else if (n.on) { const { hh, x } = n.G.rest(), r = [Math.min(x - 0.05, 0.42) , -hh * 0.62]; if (n.t - n.last > 0.6) move("lulu", r, dt, false, 2.5); n.rags.lulu.k += (1 - n.rags.lulu.k) * tau(dt, 5); }
+    if (mine && (n.got = (n.got || 0) + n.G.clean() - was_) > 0.002) { n.last = n.t; n.got = 0; }          // (a rag that only lies there, or goes over what's clean, isn't wiping: then Mirel goes on)
+    if (mine) { n.did = true; n.rags.lulu.k += (1 - n.rags.lulu.k) * tau(dt, 14); } else if (n.on) { const { hh, x } = n.G.rest(), r = [Math.min(x - 0.05, 0.42) , -hh * 0.62]; if (n.t - n.last > 0.6) move("lulu", r, dt, false, 2.5); n.rags.lulu.k += (1 - n.rags.lulu.k) * tau(dt, 5); }
     // Mirel's: she does a corner of her own; when nobody else wipes, she goes on, third by third
     const { hh, x } = n.G.rest(), M = n.hers; if (n.still) { /* (she has stopped) */ } else if (n.on && n.t - n.last > TH.idle && n.G.clean() < TH.done && !M) n.hers = { t: 0, f: band(dirty()) };
-    if (n.hers) { const s = n.hers; s.t += dt; if (s.t < 0.4) move("mirel", s.f(0), dt, false, 9); else move("mirel", s.f(cl((s.t - 0.4) / TH.stroke[1])), dt, true, 30); if (s.t > TH.stroke[1] + 0.4 || mine) n.hers = null; }
+    if (n.hers) { const s = n.hers; s.t += dt; if (s.t < 0.4) move("mirel", s.f(0), dt, false, 9); else move("mirel", s.f(cl((s.t - 0.4) / TH.stroke[1])), dt, true, 30); if (s.t > TH.stroke[1] + 0.4 || mine && n.last === n.t) n.hers = null; }
     // (hers comes up now and then, two rounds, and goes down again: one is to look out)
     const mine_ = n.rubs || (n.on && (n.t - n.since) % TH.now[1] < TH.now[0]); if (!n.hers && !n.still && mine_) { const c = n.rubs || [-Math.min(x - 0.06, 0.55), hh * 0.42], a = n.t * 5.2; move("mirel", [c[0] + Math.cos(a) * 0.07, c[1] + Math.sin(a) * 0.05], dt, n.on && n.rags.mirel.k > 0.9, 9); }
     n.rags.mirel.k += ((!n.still && (n.hers || mine_) ? 1 : 0) - n.rags.mirel.k) * tau(dt, 5); if (!n.on && !n.rubs) n.rags.lulu.k += (0 - n.rags.lulu.k) * tau(dt, 5);

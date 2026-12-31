@@ -24,7 +24,7 @@ export const CUT = {
     kilt: { knee: 0.482 }, denimskirt: { knee: 0.425 }, teedress: { knee: 0.436, whole: 1 }, shirtdress: { whole: 1 }, sundress: { whole: 1 }, gown: { whole: 1, hem: 0.12 },
 };
 /** a coat that is closed down to her shins (without a long skirt in it `petti` closes it from below) · tops too thick to go under a jacket as they are ("slimtop": doll.js draws them in; "slimmer" under a cardigan, which is close itself) */
-const EASY = new Set(["tee", "sundress", "teedress", "jumpsuit", "plisse"]), LONG = new Set(["camel", "wool", "trench", "cape", "shawl"]), THICK = new Set(["cable", "hoodie", "tracktop", "vest"]), OPENJ = new Set(["blazer", "denimjacket", "sequins"]);
+const EASY = new Set(["tee", "sundress", "teedress", "jumpsuit", "plisse"]), LONG = new Set(["camel", "wool", "mustard", "trench", "cape", "shawl"]), THICK = new Set(["cable", "hoodie", "tracktop", "vest"]), OPENJ = new Set(["blazer", "denimjacket", "sequins"]);
 /** tights the color of skin, under a skirt at the knee, would read as bare legs: there the leggings are black */
 const LEGGINGS = "#1d1b22", bare = h => { const [r, g, b] = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); return r > 120 && r > g && g >= b && r - b > 18 && r - b < 130; };
 const SHORT = new Set(["tee", "elbow", "jumpsuit", "teedress", "plisse", "sundress"]);
@@ -39,11 +39,12 @@ const OVERCOAT = new Set(["wrap", "pearls", "bag", "kugel", "zipbag", "money", "
 /** what a layer hides: { slot: [bits] } ("*" = all of it) */
 const HIDES = {
     camel: { top: ["belly", "back", "sleeves", "cuffs", "hem"], skirt: ["band", "skirthip", "skirttop"] }, trench: { top: ["belly", "back", "sleeves", "cuffs", "hem"], skirt: ["band", "skirthip", "skirttop"] }, wool: { top: ["belly", "back", "sleeves", "cuffs", "hem", "strings"], skirt: ["band", "skirthip", "skirttop"] },
+    mustard: { top: ["belly", "back", "sleeves", "cuffs", "hem", "strings"], skirt: ["band", "skirthip", "skirttop"] },
     puffer: { top: ["*"], skirt: ["band", "skirthip"] }, robe: { top: ["*"], skirt: ["*"] }, cardigan: { top: ["back", "sleeves", "cuffs", "hem"] }, cable: { skirt: ["band", "skirthip"] }, lanes: { skirt: ["band", "skirthip"] }, crewtop: { skirt: ["band", "skirthip"] }, turtle: { skirt: ["band", "skirthip"] },
     hoodie: { skirt: ["band", "skirthip"] }, tracktop: { skirt: ["band", "skirthip"] }, peplum: { skirt: ["band", "skirthip"] }, vest: { skirt: ["band", "skirthip"] }, blazer: { top: ["sleeves", "cuffs", "arms", "jack", "slimtop"] }, sequins: { top: ["sleeves", "cuffs", "arms", "jack", "slimtop"] }, denimjacket: { top: ["sleeves", "cuffs", "arms", "jack", "slimtop"] },
     shawl: { top: ["belly", "back", "sleeves", "cuffs", "hem", "collar"], skirt: ["band", "skirthip", "skirttop"] }, cape: { top: ["belly", "back", "sleeves", "cuffs", "hem"], skirt: ["band", "skirthip", "skirttop"] },
 };
-const UPPER = ["bib", "belly", "back", "collar", "sleeves", "cuffs", "hem", "arms", "jack", "belt"], ARMS = new Set(["camel", "wool", "trench", "cape", "shawl", "cardigan"]);          // (her bare arms are inside these)
+const UPPER = ["bib", "belly", "back", "collar", "sleeves", "cuffs", "hem", "arms", "jack", "belt"], ARMS = new Set(["camel", "wool", "mustard", "trench", "cape", "shawl", "cardigan"]);          // (her bare arms are inside these)
 /** what hangs from her left hand (cloth.js moves it with her palm) */
 const CARRIED = /^(nurse|lawyer|bt|bcba|advisor|candidate|fin|corp)C?$|^pocketbook$|^tote$/;
 export const HAIRS = { sheitel: "sheitel", bouncy: "bouncy", avigail: "avigail" };

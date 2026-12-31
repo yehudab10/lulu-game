@@ -23,8 +23,8 @@ import { kugel, napkin } from "./towend.js";
 import "./towlines.js";
 NEEDS.forty = ["step-lulu", "night-out", "leaves", "foil", "sleeve", "room-full", "tow-horn", "gust"];
 const PI = Math.PI, V3 = THREE.Vector3, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r), rnd = (a, b) => a + Math.random() * (b - a);
-/** where she begins and where it goes on by itself; how fast; how long she has to stand before it's her spot, and before the wind comes · the lens: behind her, up, how far ahead it looks, field of view (upright, lying down) · where it begins */
-export const WALK = { from: 138, to: 191.5, x: [-236.7, -230.5], v: 2.15, spot: 0.7, idle: [7, 9], lens: [[5.4, 2.75, 5.5, 62], [4.6, 2.1, 6, 46]], high: [[-233.6, 21, 84], [-233.6, 17, 82]], secs: 5.2 };
+/** where she begins and where it goes on by itself; how fast; how long she has to stand before it's her spot, and before the wind comes · the lens: behind her, up, how far ahead it looks, field of view (upright, lying down) · where it begins · most: whoever only wanders about: after so long the wind has the napkin all the same, and late: after so long she goes after it, whatever the thumb does (one that never lets go would keep her out here for good) */
+export const WALK = { most: 70, late: 90, from: 138, to: 191.5, x: [-236.7, -230.5], v: 2.15, spot: 0.7, idle: [7, 9], lens: [[5.4, 2.75, 5.5, 62], [4.6, 2.1, 6, 46]], high: [[-233.6, 21, 84], [-233.6, 17, 82]], secs: 5.2 };
 /** The awning, and who stands there. Who sat beside whom at the end still stands beside them (o.seats) */
 export const PARTY = { at: [-227.9, 200.4], up: [[-232.9, 2.3, 195.4], 61], wide: [[-233.4, 1.7, 195.0], 34], who: ["bubbe", "adler", "marisol", "six", "ima", "kaminer", "zaidy", "robe"] };
 const TALL = ["bubbe", "adler", "zaidy", "ima", "marisol", "six", "kaminer", "robe"];
@@ -41,10 +41,10 @@ class Forty {
     // ── on foot ──
     /** The player's own hands; else what somebody else says she does: way = [x, z, how fast, where she looks then] */
     walk(dt) {
-        const mx = input.moveX || 0, my = -(input.moveY || 0), l = Math.min(1, Math.hypot(mx, my)); let want = 0, to = this.h, keep = false;
-        if (l > 0.18) { want = WALK.v * (0.45 + 0.55 * l); to = Math.atan2(-mx, my); this.mine = true; this.in = null; this.way = null; this.after = false; }
+        const mx = input.moveX || 0, my = -(input.moveY || 0), l = Math.min(1, Math.hypot(mx, my)); let want = 0, to = this.h, keep = false; const late = this.loose && this.t > WALK.late; if (late && !this.after) { this.after = true; this.in = null; }
+        if (l > 0.18 && !late) { want = WALK.v * (0.45 + 0.55 * l); to = Math.atan2(-mx, my); this.mine = true; this.in = null; this.way = null; this.after = false; }
         else if (this.after) { this.way = [lerp(this.nx, -234.1, 0.75), Math.min(this.nz - 2.0, WALK.to + 1), Math.min(2.5, WALK.v * 1.1)]; }
-        if (this.way && l <= 0.18) { const [x, z, v, look] = this.way, dx = x - this.x, dz = z - this.z, d = Math.hypot(dx, dz); if (d > 0.03) { want = Math.min(v, d / Math.max(dt, 0.001), 0.35 + d * 3); if (look == null || d > 0.5) to = Math.atan2(dx, dz); else { to = look; keep = true; } } else { if (look != null) to = look; if (!this.after) this.way = null; } if (keep && d > 0.03) { const s = Math.min(d, want * dt); this.x += dx / d * s; this.z += dz / d * s; this.v += (want - this.v) * tau(dt, 8); this.h += wrap(to - this.h) * tau(dt, 5); return; } }
+        if (this.way && (late || l <= 0.18)) { const [x, z, v, look] = this.way, dx = x - this.x, dz = z - this.z, d = Math.hypot(dx, dz); if (d > 0.03) { want = Math.min(v, d / Math.max(dt, 0.001), 0.35 + d * 3); if (look == null || d > 0.5) to = Math.atan2(dx, dz); else { to = look; keep = true; } } else { if (look != null) to = look; if (!this.after) this.way = null; } if (keep && d > 0.03) { const s = Math.min(d, want * dt); this.x += dx / d * s; this.z += dz / d * s; this.v += (want - this.v) * tau(dt, 8); this.h += wrap(to - this.h) * tau(dt, 5); return; } }
         if (want) { this.still = 0; this.moved += want * dt; } else this.still += dt; this.v += (want - this.v) * tau(dt, want ? 6 : 11); if (this.v < 0.04) this.v = 0; this.h += wrap(to - this.h) * tau(dt, 8); this.x = cl(this.x + Math.sin(this.h) * this.v * dt, ...WALK.x); this.z = Math.max(WALK.from - 10, this.z + Math.cos(this.h) * this.v * dt);
     }
     /** She has stopped: is that one of them? Then the middle of it, as one parks: a little back, a little forward */
@@ -55,7 +55,7 @@ class Forty {
     says() { if (this.said) return; this.said = true; void talk.say("theresaspot"); }
     /** Nobody at the stick: the wind takes the napkin out of her collar, along the empty street */
     wind(dt) {
-        const n = this.nap; if (!this.loose) { if (this.t < WALK.secs + 1.5 || this.still < (this.in ? WALK.idle[1] : WALK.idle[0]) || talk.speaking()) return; this.loose = true; this.M.play("gust", { vol: 0.35 }); this.M.play("sleeve", { vol: 0.5, rate: 1.3 }); this.root.attach(n); n.scale.setScalar(1.35); this.nx = n.position.x; this.nz = n.position.z; this.ny = n.position.y; this.nt = 0; this.L.look(n); }
+        const n = this.nap; if (!this.loose) { if (this.t < WALK.secs + 1.5 || this.still < (this.in ? WALK.idle[1] : WALK.idle[0]) && this.t < WALK.most || talk.speaking()) return; this.loose = true; this.M.play("gust", { vol: 0.35 }); this.M.play("sleeve", { vol: 0.5, rate: 1.3 }); this.root.attach(n); n.scale.setScalar(1.35); this.nx = n.position.x; this.nz = n.position.z; this.ny = n.position.y; this.nt = 0; this.L.look(n); }
         this.nt += dt; const t = this.nt; if (t > 0.9 && !this.left) { this.left = true; if (this.still > 1) { this.after = true; this.in = null; this.L.feel && this.L.feel("gasp"); } }
         const v = cl(t / 0.8) * (this.after ? cl(2.6 + (this.z + 3.4 - this.nz) * 1.1, 0.4, 4) : 3.4); this.nz += v * dt; this.nx += (0.9 * Math.sin(t * 1.3) + (-232.2 - this.nx) * 0.5) * dt; const y = 0.95 + 0.42 * Math.sin(t * 2.1) + 0.2 * Math.sin(t * 3.7); this.ny += (Math.max(0.12, y + 0.7 * Math.exp(-t)) - this.ny) * tau(dt, 4); n.position.set(this.nx, this.ny, this.nz); n.rotation.set(t * 2.3, 1.2 * Math.sin(t * 1.7), 0.9 * Math.sin(t * 2.9)); if (this.nz > WALK.to + 14) n.visible = false;
     }

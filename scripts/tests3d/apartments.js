@@ -56,12 +56,14 @@ module.exports = {
     await g(`(ctx.apartments.debug.riders.force = "none", document.querySelector('.apt-b[data-f="7"]').click(), true)`);
     t.check("she presses 7: the doors open on 7 and she's out in the hallway", await until(`${RT}.data.apt.place === 7 && !${RT}.data.apt.inCab && !ctx.apartments.debug.E.phase`, "on 7", 60000));
     const doors = await g(`${RT}.hots.filter(h => /7[A-M]/.test(typeof h.label === "function" ? h.label() : h.label)).length`); t.check("twelve doors on the floor", doors === 12, String(doors));
-    if (!await lift()) return; await t.key("Escape");
-    t.check("Esc at the panel pauses, as everywhere…", await until(`ctx.paused && !!document.querySelector(".pause-card")`, "paused", 10000));
+    // (a few frames after it came up: in the very first one the card hasn't been given a button yet, and which frame a key falls into is luck)
+    if (!await lift()) return; await t.frames(6); await t.tap(9);
+    t.check("☰ at the panel pauses, as everywhere…", await until(`ctx.paused && !!document.querySelector(".pause-card")`, "paused", 10000));
     await g(`([...document.querySelectorAll(".pause-card button")].find(b => /Resume/.test(b.textContent)).click(), true)`);
     t.check("…and Resume brings the panel back", await until(`!ctx.paused && ctx.apartments.debug.E.phase === "panel" && !!document.querySelector(".apt-grid")`, "the panel again", 10000));
-    await t.key("Backspace");
-    t.check("Backspace (○): she steps out where she was", await until(`!ctx.apartments.debug.E.phase && !${RT}.data.apt.inCab && ${RT}.data.apt.place === 7`, "stepped out", 20000));
+    for (const [k, w] of [["Escape", "Esc is the open card's Back, as on every card"], ["Backspace", "Backspace (○)"]]) {
+        if (k !== "Escape" && !await lift()) return; await t.frames(6); await t.key(k); t.check(`${w}: no pause, she steps out where she was`, await until(`!ctx.paused && !ctx.apartments.debug.E.phase && !${RT}.data.apt.inCab && ${RT}.data.apt.place === 7`, "stepped out", 20000));
+    }
     if (!await lift()) return;
     t.check("nobody presses anything: she walks out by herself", await until(`!ctx.apartments.debug.E.phase && !${RT}.data.apt.inCab && ${RT}.data.apt.place === 7`, "out by herself", 90000));
     t.check("…and the panel is gone from the screen", await until(`!(document.querySelector(".apt-grid") && document.querySelector(".apt-grid").getClientRects().length)`, "the panel is gone", 5000));

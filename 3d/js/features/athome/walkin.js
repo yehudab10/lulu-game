@@ -2,6 +2,7 @@
 //     class X extends Scene { constructor(o) { super(o); … this.go(async () => { … }) } }      show(new X(o))      what the scene has to say itself: every(dt, use) once a frame, away() when it's thrown away
 //     S.use(set, box)                 this set is on now; box { x0, x1, z0, z1 }: where the lens may stand while it follows (null: anywhere)
 //     S.person(key, folk, set)        → p: put(x, z, h) · await go([[x, z] …], v, face) · pose(name) · p.f the Folk itself · p.hand, p.hand2 = { x, y, z, w, left }: the palm is there, till it's null
+//     S.lower = { name: [up, wide] }  how much a picture gives way to the line on a small phone (talk.js: lower)
 //     S.cut(name, over)               a picture out of S.SHOTS: { up: [x, y, z, x, y, z, fov], wide: […], to: { up, wide }, sec, light }; over: seconds to get there from the last one, 0: a cut
 //     S.follow({ yaw, d, h, … })      behind her; the player walks (S.free = true). S.solid: boxes she goes round
 //     await S.hand(where, most)       ✋ over a point of the room, until it's pressed (true) or `most` seconds are over (false: then the scene goes on by itself)
@@ -58,8 +59,8 @@ export class Scene {
     async hand(where, most = 1e9) { const q = this.asks = { where, hit: false }; const ok = await this.when(() => q.hit, most); if (this.asks === q) this.asks = null; return ok; }
 
     // ── the lens ──
-    cut(name, over = 0) { const S = this.SHOTS[name]; if (!S) return void console.error("[story] no picture", name); this.F = null; this.shot = name; this.S = S; this.st = 0; this.over = over; if (over) { this.c0 = this.c.clone(); this.l0 = this.l.clone(); this.f0 = this.fov; } else this.snap = true; faces(this.set.camera, ...(S.about || []).map(k => this[k] && this[k].f)); if (S.go) S.go(); }
-    follow(o = {}) { const was = this.shot === "follow"; this.F = Object.assign({ d: 3.1, h: 1.98, look: 1.10, fov: [56, 44], ahead: 0.9, lag: 1.4 }, o); this.shot = "follow"; this.S = null; this.st = 0; this.over = o.over || 0; if (o.yaw != null) this.yaw = o.yaw; if (this.over) { this.c0 = this.c.clone(); this.l0 = this.l.clone(); this.f0 = this.fov; } else if (!was) this.snap = true; this.free = true; faces(this.set.camera); }
+    cut(name, over = 0) { const S = this.SHOTS[name]; if (!S) return void console.error("[story] no picture", name); this.F = null; this.shot = name; this.S = S; this.st = 0; this.over = over; this.lo0 = this.lo || 0; if (over) { this.c0 = this.c.clone(); this.l0 = this.l.clone(); this.f0 = this.fov; } else this.snap = true; faces(this.set.camera, ...(S.about || []).map(k => this[k] && this[k].f)); if (S.go) S.go(); }
+    follow(o = {}) { const was = this.shot === "follow"; this.F = Object.assign({ d: 3.1, h: 1.98, look: 1.10, fov: [56, 44], ahead: 0.9, lag: 1.4 }, o); this.shot = "follow"; this.S = null; this.st = 0; this.over = o.over || 0; this.lo0 = this.lo || 0; if (o.yaw != null) this.yaw = o.yaw; if (this.over) { this.c0 = this.c.clone(); this.l0 = this.l.clone(); this.f0 = this.fov; } else if (!was) this.snap = true; this.free = true; faces(this.set.camera); }
     lens(dt) {
         const w = isWide(), cam = this.set.camera, L = this.L; let c = _a, l = _b, f; this.st += dt; if (this.F) {
             const F = this.F, d = F.d * (w ? 1.12 : 1); if (L.v > 0.2 && !F.fixed) this.yaw += wrap(L.h - this.yaw) * tau(dt, F.lag * cl(1.3 - Math.abs(wrap(L.h - this.yaw)) / 2.6));
@@ -72,7 +73,7 @@ export class Scene {
             const S = this.S, q = v => (typeof v === "function" ? v(this) : v), P = q(w ? S.wide || S.up : S.up), k = S.to ? soft(this.st / (S.sec || 6)) : 0, Q = S.to ? q(w ? S.to.wide || S.to.up : S.to.up) : P; c.set(lerp(P[0], Q[0], k), lerp(P[1], Q[1], k), lerp(P[2], Q[2], k)); l.set(lerp(P[3], Q[3], k), lerp(P[4], Q[4], k), lerp(P[5], Q[5], k)); this.c.copy(c); this.l.copy(l); this.fov = f = lerp(P[6], Q[6], k);
         } else return;
         cam.position.copy(this.c); _c.copy(this.l); let fov = this.fov; if (this.over && this.st < this.over) { const k = soft(this.st / this.over); cam.position.lerpVectors(this.c0, this.c, k); _c.lerpVectors(this.l0, this.l, k); fov = lerp(this.f0, this.fov, k); }
-        if (this.shake > 0.001) { this.shake *= Math.exp(-dt * 8); cam.position.y += Math.sin(this.t * 57) * this.shake; } cam.lookAt(_c); if (Math.abs(cam.fov - fov) > 1e-3) { cam.fov = fov; cam.updateProjectionMatrix(); } this.snap = false; cam.updateMatrixWorld();
+        if (this.shake > 0.001) { this.shake *= Math.exp(-dt * 8); cam.position.y += Math.sin(this.t * 57) * this.shake; } cam.lookAt(_c); if (Math.abs(cam.fov - fov) > 1e-3) { cam.fov = fov; cam.updateProjectionMatrix(); } { const m = this.lower && this.lower[this.shot], a = m ? m[w ? 1 : 0] : 0; this.lo = this.over && this.st < this.over ? lerp(this.lo0 || 0, a, soft(this.st / this.over)) : a; talk.lower(cam, this.lo); } this.snap = false; cam.updateMatrixWorld();
     }
 
     step(dt, P = {}) {
