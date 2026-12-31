@@ -46,12 +46,14 @@ export class Corner {
     /** a point of the board: what's there → a thing, or null */
     at(x, z, near = 0.045) { let b = null, d = near; for (const T of this.things) { const o = T.id === "flag" ? this.flag : T.id.startsWith("button") ? this.row[+T.id[6]] : T.x, e = Math.hypot(o - x, T.z + (T.id === "flag" || T.r > 0.04 ? 0.02 : 0) - z) - T.r * 0.4; if (e < d) { d = e; b = T; } } return b; }
     lift(T, on = 1) { T.to = on; }
+    /** nobody's touching anything: the piece that's meant gives a little hop, by itself (one second) */
+    stirs(T) { T.stir = 1; }
     /** the piece that's just being moved (null: none): it's a finger's breadth off the ground, with a pale edge round it */
     holds(T) {
         if (T === this.held) return; const mesh = q => q === this.shop ? this.cloth : q.m; if (this.held) this.held.hold = 0; this.held = T; if (!T) { if (this.edge) this.edge.visible = false; return; } T.hold = 1; const m = mesh(T); if (!this.edge) { this.edge = new THREE.Mesh(m.geometry, this.rim); this.edge.name = "Edge"; } this.edge.geometry = m.geometry; this.edge.visible = true; m.add(this.edge);
     }
-    shows() { this.stop.m.position.x = this.shown; this.btn.forEach((T, i) => { T.m.position.x = this.row[i]; T.m.rotation.y = i * 1.7 + (this.row[i] - this.x0) * 9; }); this.shade.rotation.x = 0.42 + this.awn * 0.98; }
-    update(dt) { this.t += dt; this.shown += (this.flag - this.shown) * (1 - Math.exp(-dt * 30)); for (const T of this.things) { T.up += (T.to - T.up) * (1 - Math.exp(-dt * (T.to ? 12 : 9))); T.h = (T.h || 0) + ((T.hold && T !== this.shop ? 1 : 0) - (T.h || 0)) * (1 - Math.exp(-dt * 16)); T.m.position.y = T.y0 + 0.030 * T.up + 0.006 * T.h; T.m.rotation.z = 0.11 * T.up * Math.sin(this.t * 13 + T.x * 30); } this.shows(); }
+    shows() { this.stop.m.position.x = this.shown; this.btn.forEach((T, i) => { T.m.position.x = this.row[i]; T.m.rotation.y = i * 1.7 + (this.row[i] - this.x0) * 9; }); this.shade.rotation.x = 0.42 + this.awn * 0.98 + 0.30 * Math.abs(Math.sin((this.shop.stir || 0) * 3 * PI)) * (1 - this.awn); }
+    update(dt) { this.t += dt; this.shown += (this.flag - this.shown) * (1 - Math.exp(-dt * 30)); for (const T of this.things) { T.up += (T.to - T.up) * (1 - Math.exp(-dt * (T.to ? 12 : 9))); T.h = (T.h || 0) + ((T.hold && T !== this.shop ? 1 : 0) - (T.h || 0)) * (1 - Math.exp(-dt * 16)); T.stir = Math.max(0, (T.stir || 0) - dt); const j = T.stir && Math.sin(T.stir * PI) * Math.sin(this.t * 17); T.m.position.y = T.y0 + 0.030 * T.up + 0.006 * T.h + (T === this.shop ? 0 : 0.012 * Math.abs(j)); T.m.rotation.z = 0.11 * T.up * Math.sin(this.t * 13 + T.x * 30) + (T === this.shop ? 0 : 0.17 * j); } this.shows(); }
 }
 
 /** Hers: a clothes-peg with a round head, a bit of pink ribbon round it. No dots yet */
