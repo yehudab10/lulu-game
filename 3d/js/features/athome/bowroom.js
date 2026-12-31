@@ -2,8 +2,9 @@
 //     layout63(u)            the pictures: tie63 (the table and the window) · bell63 (the same, once it's done, with whoever stands beside the window) · laugh63 (from the window: Lulu holds on to the table, and behind her everybody) · leave63 (the door: the young mother, and the two with the tree)
 //     crowd(u, "held" | "roar" | "awed" | "content")      what's on their faces; roar: within a tenth of a second, all of them. How far it shakes them is u.merry (0 … 1), and Lulu u.hers
 import { hand, REST, TOP } from "../fivemin/upstairs.js";
-import { HOW, stood } from "./fullroom.js";
-const PI = Math.PI, { sin, abs } = Math, P3 = (xz, ry, how, more = {}) => ({ xz, ry, how, ...more });
+import * as THREE from "three";
+import { HOW, stood, BACK } from "./fullroom.js";
+const _v = new THREE.Vector3(), soft = k => (k = Math.min(1, Math.max(0, k)), k * k * (3 - 2 * k)), PI = Math.PI, { sin, abs } = Math, P3 = (xz, ry, how, more = {}) => ({ xz, ry, how, ...more });
 const MOOD = { held: { wide: 0.75, browL: 0.8, browR: 0.8, press: 0.3, still: 1 }, awed: { wide: 0.8, browL: 0.9, browR: 0.9, open: 0.25 }, content: { smile: 0.5, squint: 0.2, browL: 0.3, browR: 0.3 }, roar: { laugh: 1, smile: 0.75, squint: 0.55, open: 0.35, browL: 0.65, browR: 0.65 } };
 export function crowd(u, mood) { for (const n in u.who) if (n !== "lulu" && u.who[n].obj.visible) { const p = u.who[n].p; p.feel(mood === "roar" && p.face_ && p.face_.own.roar ? "roar" : MOOD[mood]); } }          // (whoever has a laugh of their own laughs that one)
 /** what laughing does to whoever's standing there: back with the head, forward with the shoulders, each in their own time */
@@ -20,9 +21,16 @@ export function layout63(u) {
     const rows = w ? { peg: N(-0.62, 2.42, at, "belly"), winston: N(0.66, 2.46, at, "heart"), connie: N(-1.14, 2.62, at - 0.2, "belly"), gus: N(1.20, 2.66, at + 0.2, "hangs"), neighbor: N(-0.24, 2.98, at, "heart"), robe: N(0.30, 3.02, at, "belly"), wants: N(-1.62, 3.05, at - 0.3, "hangs"), win1: N(1.70, 3.10, at + 0.3, "belly"), win2: N(0.88, 3.22, at, "hangs"), sofa: N(-0.84, 3.25, at, "hangs") }
         : { peg: N(-0.50, 2.45, at, "belly"), winston: N(0.52, 2.50, at, "heart"), neighbor: N(-0.18, 2.98, at, "heart"), connie: N(-0.74, 3.02, at, "belly"), gus: N(0.80, 3.05, at + 0.1, "hangs"), robe: N(0.30, 3.05, at, "belly"), wants: N(-0.46, 3.50, at, "hangs"), win1: N(0.56, 3.52, at, "belly"), sofa: N(0.05, 3.55, at, "hangs") };
     u.adds("laugh63", { glass: true, lay: "empty", cam: L.window.cam, lulu: { xz: [0.02, 1.80], ry: PI, how: holdson(u), mood: { laugh: 1, smile: 0.8, blink: 0.94, browL: 0.8, browR: 0.8, open: 0.40 }, look: [0.10, 1.35, -2.0] }, people: rows });
+    // she takes the receiver from Connie: D.takes 0 … 1 her hand goes there, D.has 0 … 1 it's at her own ear, and D.clamps 0 … 1 her shoulder holds it
+    const D = u.call63 = { takes: 0, has: 0, clamps: 0, at: null }, ph = D.phone = [L.kitchen[1] + (w ? 0.34 : 0.27), 1.44, BACK + 0.05];
+    u.adds("call63", { glass: true, lay: "empty", cam: L.window.cam, people: { connie: P3([ph[0] + 0.46, BACK + 0.50], -1.00, "phone", { sees: [ph[0] + 0.1, 1.42, BACK + 0.9], mood: { smile: 0.4, browL: 0.4, browR: 0.4 } }), ...(w ? { kid0: N(L.win + 0.10, -2.36, PI + 0.4, "hangs") } : {}) }, lulu: { xz: [ph[0] + (w ? 1.10 : 0.98), BACK + 0.74], ry: -0.42, mood: { smile: 0.5, browL: 0.4, browR: 0.4 }, look: [ph[0] + 0.6, 1.45, 1.2], how: (k, p) => ({ ...HOW.hangs(k, p), ...stood, spine: [0.04, 0, 0], chest: [0.02, 0, 0], head: [0, 0, 0], live(S) { const g = soft(D.takes), c = soft(D.clamps); if (D.at && (g > 0 || D.has > 0)) { _v.copy(D.at); p.obj.worldToLocal(_v); const f = [-0.55, 0.62, 0.30], h = [_v.x - f[0] * 0.09 / k, _v.y - f[1] * 0.09 / k, _v.z - f[2] * 0.09 / k], q = g * (1 - soft((D.clamps - 0.5) * 2)); S.R = { ...S.R, h: S.R.h.map((x, i) => x + (h[i] - x) * q), e: q > 0.3 ? [-1, -0.75, 0.1] : S.R.e, f: q > 0.3 ? f : S.R.f, p: q > 0.3 ? [0.2, 0.1, -0.9] : S.R.p, g: 0.3 + 0.5 * q, th: 0.6 }; } S.head[2] -= 0.30 * c; S.head[1] -= 0.10 * c; S.neck = [0, 0, -0.12 * c]; S.chest[2] -= 0.07 * c; } }) } });
+    // a peg with a scarf, on the third floor of the small house
+    u.adds("peg63", { glass: true, lay: "empty", cam: L.window.cam, lulu: null, people: {} });
     // the door
     const [a, b] = L.door, m = (a + b) / 2; u.adds("leave63", { glass: true, lay: "empty", out: [[m, -2.30], [m, -3.75]], cam: L.window.cam, lulu: null, people: w ? { mother: N(2.72, -1.62, -0.62, "baby"), tree1: N(3.36, -1.42, 0.3, "argues"), tree2: N(4.02, -1.30, -1.0, "argues") } : { mother: N(1.42, -1.72, -0.5, "baby"), tree1: N(1.96, -1.42, 0.5, "argues"), tree2: N(2.42, -1.30, -1.3, "argues") } }); return u;
 }
+/** the call's lens goes by where the telephone hangs, the peg's by where the small house stands */
+export const shots63 = (u, peg) => { const [x, , z] = u.call63.phone, p = peg; return { ...SHOTS63, call: { up: [x + 0.74, 1.52, z + 3.10, x + 0.72, 1.20, z + 0.6, 55], wide: [x + 0.62, 1.50, z + 2.85, x + 0.74, 1.27, z + 0.6, 38] }, peg: { up: [p.x + 0.040, p.y + 0.040, p.z + 0.34, p.x + 0.010, p.y + 0.004, p.z, 26], wide: [p.x + 0.05, p.y + 0.04, p.z + 0.34, p.x + 0.024, p.y + 0.004, p.z, 20] } }; };
 export const SHOTS63 = {
     laugh: { up: [0.26, 1.92, -0.62, 0.02, 1.27, 2.20, 46], wide: [0.42, 1.42, 0.02, 0.06, 1.16, 2.20, 42] },
     bell: { up: [0.14, 1.90, 2.12, -0.105, 1.16, -0.06, 60], wide: [0.10, 1.66, 1.98, 0.02, 1.10, -0.60, 52] },

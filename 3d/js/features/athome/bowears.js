@@ -10,6 +10,7 @@ export function ears63() {
     void X_.load("bow63"); const E = X_.mouth(), R = X_.mouth(); let t = 0, at = -9, run = []; const or = (n, o, f) => { const h = E.play(n, o); if (h) run.push(h); else if (f) f(); return h; };
     return {
         /** the big bow has pulled itself tight, far away */ tied() { E.play("leaves", { vol: 0.5, late: 0.6 }); },
+        /** the receiver, out of Connie's hand · and out of Lulu's shoulder */ takes() { E.play("cup", { vol: 0.25, rate: 0.7 }); }, drops() { E.play("cup", { vol: 0.5, rate: 0.6, late: 0.55 }); },
         snort() { or("snort-lulu", { vol: 1 }); },
         roars() { const h = R.play("roar-twenty", { vol: 1 }); if (h) run.push(h); for (let i = 0; i < 3; i++) E.play("cup", { vol: 0.35, rate: 1.1 + 0.12 * i, late: 0.10 + 0.13 * i }); },
         bell() { at = t; for (const w of [BELL.before, BELL.before + BELL.gap]) or("house-bell", { vol: BELL.vol, late: w }, () => { tone(1480, 0.30, "sine", 0.10, 1476, w); tone(2230, 0.22, "sine", 0.05, 2226, w); tone(740, 0.26, "sine", 0.03, 0, w); }); },
