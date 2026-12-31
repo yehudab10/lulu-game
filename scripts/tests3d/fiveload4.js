@@ -6,6 +6,6 @@ module.exports = require("./five/load.js")("fiveload4", [
   { n: "a scene's script, until loaded again", ...scene, how: "cut", till: "reload", want: "reload" },
   { n: "the drive, until loaded again", ...way, early: true, how: "cut", till: "reload", want: "reload" },
   { n: "the drive, never", ...way, early: true, how: "503", want: "title" },
-  { n: "a model, until loaded again", ch: 9, prev: "hmmail", at: "hmgold", file: /assets\/fivemin\/oldman\.glb$/, how: "503", till: "reload", want: "reload" },
+  { n: "a model, until loaded again", ch: 9, prev: "hmsecond", at: "hmcards", early: true, file: /assets\/fivemin\/gus\.glb$/, how: "503", till: "reload", want: "reload" },
   { n: "a voice, never", ch: 9, at: "hmboard", file: /athome\/voice\/[\w-]+\.mp3$/, how: "503", want: "on" },
 ]);
