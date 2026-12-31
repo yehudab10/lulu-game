@@ -1,5 +1,5 @@
-// Story Mode, 6.3 and 6.4 (bagel, drive-in, ramp, soup): twice through and out in the middle, and nothing stays behind: no shapes, no pictures, no sound, nothing on the page (as five/mem5.js does it for chapter 5).
-const X = "__lulu3d.ctx.five", ALL = [["bagel", "N.shot === 'wave' || N.t > 6"], ["movie", "N.t > 5"], ["ramp", "N.t > 5"], ["soup", "N.shot === 'all' && N.st > 1"], ["soup", "N.shot === 'lamp' && N.lt > 1"]];
+// Story Mode, 6.3 and 6.4 (bagel, drive-in, soup): twice through and out in the middle, and nothing stays behind: no shapes, no pictures, no sound, nothing on the page (as five/mem5.js does it for chapter 5).
+const X = "__lulu3d.ctx.five", ALL = [["bagel", "N.shot === 'wave' || N.t > 6"], ["movie", "N.t > 4"], ["soup", "N.shot === 'all' && N.st > 1"], ["soup", "N.shot === 'lamp' && N.lt > 1"]];
 module.exports = {
   name: "fivesoup4", save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: { width: 390, height: 844 },
   async run(t) {

@@ -30,11 +30,11 @@ export class Thread {
 }
 /** The cars on it. s: how far along the thread each one is. In the ring they drive bumper to bumper and slower; out on the line each has a little air in front: the same rule for all of them, so between two cars it always comes out even. */
 export class Convoy {
-    constructor(th) { this.th = th; this.t = 0; /** from this one on they stand and wait (0: nobody does) */ this.hold = 0; this.stop = 0; this.s = Float64Array.from({ length: RING.cars + 1 }, (_, i) => th.out - i * RING.gap); this.v = new Float32Array(RING.cars + 1); }
+    constructor(th) { this.th = th; this.t = 0; this.s = Float64Array.from({ length: RING.cars + 1 }, (_, i) => th.out - i * RING.gap); this.v = new Float32Array(RING.cars + 1); }
     /** v: how fast she drives. wait: the first few need a moment to dare. */
     tick(dt, v) {
-        this.t += dt; const { s, th } = this; this.stop += (((this.hold ? 1 : 0) - this.stop) * (1 - Math.exp(-dt * 1.6))); if (this.hold) this.from = this.hold; const slow = RING.gap / RING.far; s[0] = th.s; this.v[0] = v;
-        for (let i = 1; i < s.length; i++) { const dare = ease((this.t - 0.5 - Math.min(i, 7) * 0.3) / 1.4), far = s[i - 1] - s[i], w = v * lerp(slow, 1, ease((s[i] - th.out + 4) / 30)) * dare * (1 + 0.22 * ease((far - RING.far - 0.6) / 4) + 0.55 * ease((far - 16) / 26)) * (this.from && i >= this.from ? 1 - this.stop : 1), room = s[i - 1] - s[i] - 6.2, go = Math.min(w * dt, Math.max(0, room)); s[i] += go; this.v[i] = dt > 0 ? go / dt : 0; }
+        this.t += dt; const { s, th } = this; const slow = RING.gap / RING.far; s[0] = th.s; this.v[0] = v;
+        for (let i = 1; i < s.length; i++) { const dare = ease((this.t - 0.5 - Math.min(i, 7) * 0.3) / 1.4), far = s[i - 1] - s[i], w = v * lerp(slow, 1, ease((s[i] - th.out + 4) / 30)) * dare * (1 + 0.22 * ease((far - RING.far - 0.6) / 4) + 0.55 * ease((far - 16) / 26)), room = s[i - 1] - s[i] - 6.2, go = Math.min(w * dt, Math.max(0, room)); s[i] += go; this.v[i] = dt > 0 ? go / dt : 0; }
     }
     /** How many are still in the ring. */
     get inside() { let n = 0; for (let i = 1; i < this.s.length; i++) if (this.s[i] < this.th.out) n++; return n; }

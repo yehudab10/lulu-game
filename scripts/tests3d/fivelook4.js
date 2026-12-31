@@ -1,0 +1,2 @@
+// Pictures (only on this branch; five/look.js).
+module.exports = require("./five/look.js")("fivelook4", [["everybody", {}, "high", null, [["noon", "N.shot === 'noon' && N.st > 2"], ["street", "N.shot === 'street' && N.st > 2"], ["dina", "N.shot === 'dina' && N.st > 0.8"], ["lulu", "N.shot === 'lulu' && N.st > 0.8"], ["want", "N.want", 1], ["goes", "N.goes && N.me.v > 2"]]], ["lastrise", {}, "high", null, [["low", "N.t > 0.9"], ["up", "N.k > 0.5"], ["top", "N.k > 0.98"], ["late", "N.t > 6"]]]], false);

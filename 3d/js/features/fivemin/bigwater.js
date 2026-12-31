@@ -1,6 +1,6 @@
 // features/fivemin/bigwater.js — 6.3 THE RING OPENS (state "smWater", in waterset.js): a ring of a hundred cars on black water; Lulu drives into it, says hello, and turns out of it, and they come after her, in the line the player wrote (chapter 6). Names begin with bw….
-// Nobody speaks. She steers all the time: whoever does nothing is nudged by the man in the minivan, and on the gold the car finds its own way. The cars are one thread (waterpath.js), so nobody can be lost.
-// Two pictures only: behind her car, and straight from above. Between them the lens goes up, once.
+// Nobody speaks. She steers into the ring and out of it; whoever does nothing is nudged by the man in the minivan. The cars are one thread (waterpath.js), so nobody can be lost.
+// Behind her car; and when she turns out, one move of the lens without a cut (opening.js): a hand over the water beside her wheel, the others past it, up, and it stops raining.
 import * as THREE from "three";
 import { ctx, registerState, setState } from "../../core/ctx.js";
 import { input, glyph, rumble, addTouchButton } from "../../input.js";

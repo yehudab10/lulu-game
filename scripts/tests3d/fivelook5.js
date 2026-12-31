@@ -1,0 +1,2 @@
+// Pictures (only on this branch; five/look.js).
+module.exports = require("./five/look.js")("fivelook5", [["promise", {}, "high", null, [["coat", "N.shot === 'coat' && N.st > 0.4"], ["circle", "N.shot === 'circle' && N.st > 0.8"], ["told", "N.shot === 'told' && N.st > 0.6"], ["lu", "N.shot === 'lu' && N.st > 0.6"], ["button", "N.shot === 'button' && N.st > 0.9"], ["want", "N.want", 1], ["leaves", "N.shot === 'leaves' && N.st > 1.5"]]]], false);
