@@ -111,7 +111,8 @@ export class Nine {
     }
     /** a place by the wall is free again: somebody holds the next thing in through the door */
     took(q) { if (q.slot == null || !q.hung && q.p.z < -1.9 && Math.abs(q.p.x - this.X - q.slot) < 0.4) return; const x = q.slot; q.slot = null; q.waits = false; this.Z.wait(1.6).then(() => this.hand_(x)); }
-    spot(q, x, z) { for (let r = 0; r < 2.4; r += 0.12) for (let i = 0; i < 12; i++) { const a = i * PI / 6, [u, v] = this.bounds(q, x + Math.sin(a) * r, z + Math.cos(a) * r); if (v > -1.85 && this.fits(q, u, v)) return [u, v]; } return [x, z]; }
+    /** the nearest free place; least: rather one that's at least so far toward the window, if there is one */
+    spot(q, x, z, least = -1.85) { for (const m of least > -1.85 ? [least, -1.85] : [-1.85]) for (let r = 0; r < 2.4; r += 0.12) for (let i = 0; i < 12; i++) { const a = i * PI / 6, [u, v] = this.bounds(q, x + Math.sin(a) * r, z + Math.cos(a) * r); if (v > m && this.fits(q, u, v)) return [u, v]; } return [x, z]; }
     turns(q) { const t = this.things.table; if (!t || t.p.z < -1.9 || Math.hypot(t.p.x - q.p.x, t.p.z - q.p.z) > 1.3) { q.ryTo = 0; return; } const dx = t.p.x - q.p.x, dz = t.p.z - q.p.z; q.ryTo = Math.abs(dx) / t.half[0] > Math.abs(dz) / t.half[1] ? Math.sign(dx) * PI / 2 : dz > 0 ? 0 : PI; }
     up(q) { const X = this.X; q.hung = true; let x = q.p.x - X; x = x < 0 ? cl(x, -1.45, -1.2) : cl(x, 1.0, 1.35); const a = q.p.clone(), b = new V3(X + x, 1.28, -2.74); q.busy = true; this.Z.over(0.6, k => { q.p.lerpVectors(a, b, k); q.p.y += Math.sin(k * PI) * 0.1; }).then(() => { q.busy = false; q.to.copy(q.p); tone(320, 0.05, "triangle", 0.12, 180); noise(0.04, 0.1, 1100); }); }
     touched() { this.idle = 0; this.hands = true; }
@@ -180,14 +181,14 @@ export class Nine {
     coat_() { const c = this.coat = thing("coat"); c.position.set(this.X + 0.70, 1.50, -2.69); this.set.add(c); }
     // ── what she makes of it ──
     /** it'll get her a board further (she needn't look at it for that) */
-    good(q) { return q.step && !this.steps.includes(q.id) && (q.id === "table" ? q.p.z > 0.55 : q.id === "plant" ? q.p.z > 0.1 : true); }
+    good(q) { return q.step && !this.steps.includes(q.id) && (q.sure || (q.id === "table" ? q.p.z > 0.55 : q.id === "plant" ? q.p.z > 0.1 : true)); }
     async judge(q) {
         const f = this["is_" + q.id.replace("2", "")], n = this.steps.length; this.now_ = q; q.by = false; await f.call(this, q); this.now_ = null; if (this.steps.length > n && !this.firm) this.tough = 0; /* (only what's right counts: somebody who puts things down wrong without end isn't getting anywhere) */ if (this.steps.length === n) q.wrong = (q.wrong || 0) + 1; this.keeps();
     }
     keeps() { if (this.o.know) this.o.know("platzroom", this.where()); }
     where() { return Object.values(this.things).filter(q => q.p.z > -1.9 || q.hung).map(q => [q.id, +(q.p.x - this.X).toFixed(2), +q.p.z.toFixed(2), +(q.ryTo || 0).toFixed(2)]); }
     async is_table(q) {
-        if (q.p.z > 0.55) { await this.goes_(...this.byWindow(q), 0); this.p.look(new V3(this.X - 0.6, 1.9, 6)); this.p.feel("oh"); await this.wait(1.3); this.p.feel("level"); return this.right(q); }
+        if (q.sure || q.p.z > 0.55) { await this.goes_(...this.byWindow(q), 0); this.p.look(new V3(this.X - 0.6, 1.9, 6)); this.p.feel("oh"); await this.wait(1.3); this.p.feel("level"); return this.right(q); }
         // in the middle: round it once, and she's where she was
         if ((q.tried = (q.tried || 0) + 1) > 2) { this.p.look(q.g); await this.wait(1); return this.home(); }
         q.busy = true; const b = this.box(q), m = 0.36, c = [[b[1] + m, b[2] - m], [b[1] + m, b[3] + m], [b[0] - m, b[3] + m], [b[0] - m, b[2] - m]].map(c => [cl(c[0], this.side(c[1])[0] + 0.15, this.side(c[1])[1] - 0.15), cl(c[1], -2.4, 2.1)]); this.p.look(q.g); for (const e of [...c, c[0]]) await this.goes_(e[0], e[1], null, 5); q.busy = false; return this.home();
@@ -212,18 +213,18 @@ export class Nine {
     }
     /** where the sun lies on the floor: right by the window */
     async is_plant(q) {
-        if (q.p.z > 0.1) { await this.to(q, 0.26); const b = q.look.getObjectByName("Belt") || (() => { let r = null; q.look.traverse(m => { if (m.name === "Belt") r = m; }); return r; })(); await this.touches(new V3(q.p.x, 0.30, q.p.z), 0.4); if (b) b.visible = false; tone(900, 0.03, "square", 0.04, 500); return this.right(q); }
+        if (q.sure || q.p.z > 0.1) { await this.to(q, 0.26); const b = q.look.getObjectByName("Belt") || (() => { let r = null; q.look.traverse(m => { if (m.name === "Belt") r = m; }); return r; })(); await this.touches(new V3(q.p.x, 0.30, q.p.z), 0.4); if (b) b.visible = false; tone(900, 0.03, "square", 0.04, 500); return this.right(q); }
         await this.to(q, 0.26); await this.turnTo(0); this.p.look(null); await this.wait(2.2); return this.home();
     }
     async is_rug(q) { await this.to(q, 0.20); this.p.look(q.g); await this.wait(0.7); this.p.look(this.L.B.head); await this.wait(0.6); return this.right(q); }
     /** she clears her throat, and pushes it there with two fingers */
     async helps() {
         const all = LINE.map(k => this.things[k]).filter(q => q && !q.busy && !this.steps.includes(q.id)), q = all.includes(this.on_q) ? this.on_q : all[0]; if (!q) { this.idle = 0; return; } this.frees(); this.judged.length = 0; this.goes = q; this.helped++; const p = this.p; if (this.helped === 1) { noise(0.05, 0.10, 420); noise(0.09, 0.12, 330, 0.16); p.look(this.L.B.head); await this.wait(0.8); }
-        await this.to(q, 0.20); if (this.goes !== q) return this.home(); if (q.id === "clock") { q.from_ = [q.p.x, q.p.z]; q.p.x = this.X + q.best[0]; this.up(q); this.took(q); return this.judge(q); }
-        const X = this.X, at = !isWide() && TIGHT[q.id] || q.best, fin = this.spot(q, X + at[0], at[1]), h = p.hand = { x: 0, y: Math.min(0.85, (q.box0 || q.box).max.y), z: 0, w: 0 }, o = p.obj; let t = 0, a = [o.position.x - q.p.x, o.position.z - q.p.z]; const l = Math.hypot(...a), r = l || 1; const dir = Math.atan2(fin[0] - q.p.x, fin[1] - q.p.z); this.pose_ = "walk"; p.pose(this.going, 0.3); q.from_ = [q.p.x, q.p.z];
+        await this.to(q, 0.20); if (this.goes !== q) { this.gives = true; return this.home(); } if (q.id === "clock") { q.from_ = [q.p.x, q.p.z]; q.p.x = this.X + q.best[0]; this.up(q); this.took(q); return this.judge(q); }
+        const X = this.X, at = !isWide() && TIGHT[q.id] || q.best, fin = this.spot(q, X + at[0], at[1], { table: 0.56, plant: 0.11 }[q.id]), h = p.hand = { x: 0, y: Math.min(0.85, (q.box0 || q.box).max.y), z: 0, w: 0 }, o = p.obj; let t = 0, a = [o.position.x - q.p.x, o.position.z - q.p.z]; const l = Math.hypot(...a), r = l || 1; const dir = Math.atan2(fin[0] - q.p.x, fin[1] - q.p.z); this.pose_ = "walk"; p.pose(this.going, 0.3); q.from_ = [q.p.x, q.p.z];
         const got = await this.Z.when(dt => { dt = dt || 1e-4; if (this.goes !== q) return true; t += dt; const dx = fin[0] - q.p.x, dz = fin[1] - q.p.z, d = Math.hypot(dx, dz); if (d < 0.03) return true; const s = Math.min(d, 0.85 * dt * soft(t / 0.5) + 0.001), x0 = q.p.x, z0 = q.p.z; let nx = x0 + dx / d * s, nz = z0 + dz / d * s; if (t < 4 && this.fits(q, x0, z0)) { if (!this.fits(q, nx, z0)) { nx = x0; nz = z0 + Math.sign(dz || 1) * s; } if (!this.fits(q, nx, nz)) { nz = z0; if (nx === x0) nx = x0 + Math.sign(dx || 1) * s; } if (!this.fits(q, nx, nz)) { nx = x0; nz = z0; t += 0.1; } } q.p.x = q.to.x = nx; q.p.z = q.to.z = nz; if (q.id === "bed") q.tipTo = nz < -1.95 ? 1 : 0; this.creaks(q, s);
             const want = dir + PI, now = Math.atan2(a[0], a[1]), e = now + wrap(want - now) * (1 - Math.exp(-dt * 3)); a = [Math.sin(e) * r, Math.cos(e) * r]; const u = o.position.x, v = o.position.z; o.position.x += (q.p.x + a[0] - u) * (1 - Math.exp(-dt * 10)); o.position.z += (cl(q.p.z + a[1], -2.45, 2) - v) * (1 - Math.exp(-dt * 10)); p.face(q.p.x, q.p.z, dt, 7); this.walk = Math.min(1.2, Math.hypot(o.position.x - u, o.position.z - v) / dt); const top = this.box(q); h.x = cl(o.position.x, top[0], top[1]); h.z = cl(o.position.z, top[2], top[3]); h.w = Math.min(1, t / 0.4); return false; }, 14); void got;
-        this.walk = 0; p.hand = null; this.pose_ = ""; p.pose(this.hang, 0.3); if (this.goes !== q) return this.home(); this.goes = null; if (/chair/.test(q.id)) this.turns(q); this.took(q); return this.judge(q);
+        this.walk = 0; p.hand = null; this.pose_ = ""; p.pose(this.hang, 0.3); if (this.goes !== q) { this.gives = true; return this.home(); } this.goes = null; if (/chair/.test(q.id)) this.turns(q); this.took(q); q.sure = true; /* (where she has pushed it herself it's right, even if there was no room by the window any more. Otherwise she'd push it there again and again, and it would never go on) */ return this.judge(q);
     }
     /** how long nothing may come of it before she helps. Whoever is really arranging things has more time, and nothing's taken out of their hands so soon */
     get long() { const does = this.did_ < this.since, D = this.still.drag && this.idle < 1; return (does ? (this.tough ? T.again : T.stuck) : this.tough ? T.more : T.lost) + (D ? (does ? 15 : 6) : 0); }
@@ -232,7 +233,7 @@ export class Nine {
         this.idle = 0; this.offers = true; await this.wait(1.6); await this.nods();
         while (this.board < 8 && !this.gone) {
             await this.Z.when(() => this.judged.length || this.idle > T.idle || this.since > this.long, 1e9); const stuck = this.since > this.long, q = stuck ? this.judged.splice(0).find(d => this.good(d)) : this.judged.shift(); /* (nothing has got her any further for a long time: then she helps, however much is still waiting to be looked at) */
-            if (q) await this.judge(q); else { /* (somebody whose hand never stops, but nothing comes of it: then she isn't interrupted) */ this.firm = this.idle <= T.idle; if (this.firm) this.tough = 1; await this.helps(); this.firm = false; this.since = 0; }
+            if (q) await this.judge(q); else { /* (somebody whose hand never stops, but nothing comes of it: then she isn't interrupted) */ this.firm = this.idle <= T.idle; if (this.firm) this.tough = 1; this.gives = false; const was = this.since; await this.helps(); this.firm = false; this.since = this.gives ? Math.min(was, T.stuck - T.idle) : 0; /* (somebody took it out of her hands: then it's theirs for twelve seconds and more; but the clock doesn't begin again each time) */ }
         }
         // the eighth board. The sun's going, and there's one thing missing
         this.frees(); this.still.open = false; this.ending = true; this.p.look(new V3(this.X, 2.3, 5)); this.keeps(); this.p.feel("oh"); await this.Z.over(5, k => { this.dusk = k; }); this.p.feel("level"); await this.wait(1.2); this.done = true; if (this.o.then) this.over = true, this.then_ = this.o.then;
