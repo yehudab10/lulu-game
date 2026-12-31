@@ -70,11 +70,13 @@ export class Cards extends Scene {
     again_() { const C = this.C, F = this.facts; for (const [k, v] of [["busat", +C.flag.toFixed(3)], ["shopat", +C.awn.toFixed(2)], ["rowat", C.row.map(q => +q.toFixed(3))]]) if (F[k] != null && JSON.stringify(F[k]) !== JSON.stringify(v)) this.fact(k, v); }
     up_() { const F = this.P; this.P = null; if (!F) return; if (F.on === "flag" && this.step_ === "flag" && F.moved <= 8) this.takes(); if (F.up) this.C.lift(F.up, 0); if (F.on === "awn" && F.moved <= 8) this.snaps(); if (F.on === "row" && F.moved <= 8) this.nudges(F.i); this.again_(); this.still_ = 0; }
     // ── what the pieces do, whoever's hand it is ──
-    /** hold of the bus stop, or, a second time, it's fine where it is */
-    takes() { if (this.held_ || this.slid) { this.held_ = false; this.agree = true; return; } this.held_ = true; this.touches("flag"); tone(420, 0.06, "sine", 0.05, 520); rumble(0.15, 0.1, 20); }
+    /** hold of the bus stop, or, a second time, it's fine where it is. Only tapped, and never moved: then the second one slides it along by itself */
+    takes() {
+        if (this.itself) return; if (this.held_ && !this.slid) { const a = this.C.flag; this.itself = true; void this.Z.over(1.0, k => { if (!this.P && !this.helping) this.slides(lerp(a, this.C.green, soft(k))); }).then(() => { this.itself = this.held_ = false; if (this.step_ === "flag") this.agree = true; }); return; }
+        if (this.held_ || this.slid) { this.held_ = false; this.agree = true; return; } this.held_ = true; this.touches("flag"); tone(420, 0.06, "sine", 0.05, 520); rumble(0.15, 0.1, 20); }
     /** what comes next, and where its sign is: null while she's moving it, or when it's as it should be */
     offer() {
-        const s = this.step_, C = this.C, at = (x, y, z) => C.g.localToWorld(new V3(x, y, z)); if (this.helping || this.agree || this.P && (this.P.moved > 8 || this.P.thing)) return null;
+        const s = this.step_, C = this.C, at = (x, y, z) => C.g.localToWorld(new V3(x, y, z)); if (this.helping || this.itself || this.agree || this.P && (this.P.moved > 8 || this.P.thing)) return null;
         if (s === "dots") return this.brush.visible && this.peg.dots.length < 2 ? this.brush.position.clone().add(new V3(0.018, 0.036, 0.018)) : null; if (!this.plays_ || this.shot !== "table") return null;
         const m = 25 / (this.pxm || 500); /* (over the flag, under the awning: one has to see what it's about) */
         return s === "flag" ? (this.slid && !this.held_ ? null : at(C.shown + 0.02, 0.10 + m, Z.far)) : s === "awn" ? (C.awn < 1 ? at(C.shop.x, 0.045 - m, C.shop.z + 0.06) : null) : s === "row" && C.closed() < ROW - 1 ? at(C.row[0], 0.02, Z.near) : null;
