@@ -10,7 +10,7 @@ const gown = (i, on, style) => () => { const p = PP.neighbor(i), all = Object.fr
 export const NIGHT = {
     curls: gown(2, ["robe", "gown", "curls"], { a: "#3f7f8c", b: "#f0d9a0", c: "#c8743c", print: 2, d: "#8a5f9a", hair: "#2a1d18", skin: "#a08a7a" }),
     tree1: gown(0, ["robe", "gown", "scarf"], { a: "#8a5f9a", b: "#d9c4e8", c: "#7a4f9a", print: 0, d: "#c98aa6", hair: "#b9b0a6" }),
-    sofa: gown(4, ["gown", "shower"], { a: "#b8604a", b: "#e8a988", c: "#a8483a", print: 2, d: "#7fbfc4", hair: "#a59a90", skin: "#f3dccb" }),
+    sofa: gown(4, ["coat", "gown", "shower"], { a: "#b8604a", b: "#e8a988", c: "#a8483a", print: 2, d: "#7fbfc4", hair: "#a59a90", skin: "#f3dccb" }),
     arm: gown(2, ["robe", "gown", "specs", "scarf"], { a: "#3f6f5f", b: "#e6d8a4", c: "#8f4f78", print: 2, d: "#8f4f78", hair: "#8a7d72", skin: "#f3dccb" }),
     wants: gown(0, ["robe", "gown", "curls"], { a: "#5f8f5a", b: "#f4d7a8", c: "#6f9a4a", print: 0, d: "#d98a6a", hair: "#cfc8be", skin: "#f3dccb" }),
     neighbor: gown(5, ["pajama", "robe", "short"], { a: "#3f5f86", b: "#7fb0a8", c: "#e8d9a4", print: 1, d: "#6a4a34", hair: "#5a3a22" }),
