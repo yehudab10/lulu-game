@@ -6,7 +6,7 @@
 // Everything is measured in the scene's own seconds. Nobody may be in a scene more than LATE seconds longer than somebody who does it right (page: a script of the test's own, run before the first scene) (BY, below: the quicker of nobody and hand; measured, `ROW … nobody|hand`). Whoever is, is given MORE seconds, a picture is
 // saved, and the next scene begins by itself, so that one bad scene doesn't hide the ones behind it.
 // One line of the output per scene: ROW | chapter | scene | who | dev | seconds | over | still: the longest nothing moved in the picture (when) | dull: the longest without a line, another picture or another hand (when) | gone: the longest without Lulu (or her car) in the picture (when) | twice: lines | wrong: errors | where it was
-// FIVE_WHO="<who> <chapter> <dev> [wide]" somebody else, FIVE_FROM / FIVE_TO=<beat id> another stretch, FIVE_CAP=<seconds> another limit for every scene; FIVE_PROBE=<code> is asked where somebody is stuck.
+// FIVE_WHO="<who> <chapter> <dev> [wide]" somebody else, FIVE_FROM / FIVE_TO=<beat id> another stretch, FIVE_CAP=<seconds> another limit for every scene; FIVE_PROBE=<code> is asked where somebody is stuck, FIVE_DT=0.05 the longest step a slow phone ever takes (app.js).
 const J = JSON.stringify, LATE = 60, MORE = 60, NEW = 400;
 /** The scenes, in the order in which somebody comes through who never does anything. */
 const WAY = {
@@ -80,6 +80,7 @@ const NEAR = `import("/3d/js/features/fivemin/lap.js").then(m => { const c = __l
 module.exports = (name, who, ch, { dev = "touch", wide = false, from = "", to = "", facts = {}, page = "" } = {}) => ({
   name, save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: wide ? { width: 844, height: 390 } : { width: 390, height: 844 },
   async run(t) {
+    if (process.env.FIVE_DT) await t.page.route(/\/3d\/js\/app\.js/, async r => { const a = await r.fetch(), was = await a.text(), now = was.replace("if (ctx.TEST) dt = 1 / 30;", `if (ctx.TEST) dt = ${+process.env.FIVE_DT};`); if (now === was) throw new Error("FIVE_DT: app.js has changed"); await r.fulfill({ response: a, body: now }); });
     const p = t.page, origin = new URL(p.url()).origin, X = "__lulu3d.ctx.five", g = c => t.game(c), way = WAY[ch], one = process.env.FIVE_FROM || from || way[0], end = process.env.FIVE_TO || to, cap = +process.env.FIVE_CAP || 0, late = `${who}, ${dev}`, t0 = Date.now(), first = who === "nobody" || who === "hand";
     await p.goto(origin + "/3d/storymode.html?test&storymode=1&open=7"); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && ${X}`, "the story's page", 170000)) return; await p.evaluate(PAGE + `(${J(who)}, ${J(dev)})`); if (!await t.until("window.__odd && __odd.ok", "somebody sits down to play", 60000)) return;
     await p.evaluate(async () => { const A = await import("/3d/js/audio.js"); A.unlockAudio(); });
