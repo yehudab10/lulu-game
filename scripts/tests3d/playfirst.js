@@ -1,0 +1,22 @@
+// ▶ PLAY WITHOUT A WAIT (ci/ipad-smooth): counted, not timed. What the first seconds of the game need is on the graphics card while the title stands there
+// (features/interiors/worldkit.js, core/ahead.js): from the press on, no shader is built and none is drawn for the first time.  PLAYFIRST=print: every frame that asks for something
+const { HOOK, line, busy } = require("../lib/frameprobe.js");
+module.exports = {
+  name: "playfirst", fast: false, viewport: { width: 597, height: 417 },
+  save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } },
+  async run(t) {
+    const p = t.page, origin = new URL(p.url()).origin; await p.addInitScript(HOOK); await p.goto(origin + "/3d/index.html?test&shaderlog=0&enable=all&pets=1&worldkit=1");
+    if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && __lulu3d.frames > 10`, "the title", 120000)) return;
+    await p.evaluate(async () => { window.__ah = await import("/3d/js/core/ahead.js"); window.__wk = await import("/3d/js/features/interiors/worldkit.js"); window.__fp.tag = () => __lulu3d.state; window.__fp.on = true; });
+    if (!await t.until(`__lulu3d.ctx.town.standing.some(b => b.ready) && window.__ah.aheadLeft() === 0 && window.__wk.WORLD.drawn > 0`, "all of it has gone over", 240000)) return;
+    const w = await t.L(`({ W: window.__wk.WORLD, A: window.__ah.AHEAD })`); await t.frames(20);
+    const at = await p.evaluate(() => { const n = window.__fp.frames.length; document.querySelector("#screenCard #play").click(); return n; }); await t.frames(150);
+    const F = await p.evaluate(() => window.__fp.frames), after = F.slice(at), sum = k => after.reduce((n, f) => n + f[k], 0), base = F[at].f, title = F.slice(0, at);
+    for (const f of F) if (process.env.PLAYFIRST === "print" && busy(f)) console.log("    " + line(f, base), f.names.join(", ").slice(0, 400));
+    console.log(`    the title: ${title.length} frames, built ${title.reduce((n, f) => n + f.prog, 0)}, most in one ${Math.max(...title.map(f => f.prog))} · after the press: built ${sum("prog")} first ${sum("first")} wait ${sum("wait").toFixed(0)} ms · worst frame ${Math.max(...after.map(f => f.ms))} ms · most sent in one ${Math.max(...after.map(f => f.tex + f.buf)).toFixed(1)} MB`, JSON.stringify(w));
+    const names = after.flatMap(f => f.names.filter(n => /^first/.test(n)));
+    t.check("from ▶ PLAY on no shader is built", sum("prog") === 0, `${sum("prog")} in ${after.filter(f => f.prog).length} frames`);
+    t.check("…and none is drawn for the first time", sum("first") === 0, names.join(", ").slice(0, 1500));
+    await t.shot("playfirst");
+  },
+};

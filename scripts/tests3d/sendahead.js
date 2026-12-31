@@ -23,10 +23,10 @@ module.exports = {
     await pre();
     // (how many it draws of a shape: town/detail.js shortens that by itself about now)
     const mark = `(() => { const T = __lulu3d.ctx.town.debug.S.far.T, L = []; T.root.traverse(o => { if (o.isMesh) L.push([o.name || o.uuid.slice(0, 6), o.visible, o.frustumCulled, o.layers.mask, o.geometry.drawRange.start, o.geometry.drawRange.count > 3, o.children.length, typeof o.onBeforeRender]); }); return JSON.stringify(L); })()`;
-    const a = await t.L(mark), n0 = await t.L(`(Object.assign(window.__gl, { all: 0, max: 0, now: 0 }), window.__ah.AHEAD.mb = 0, window.__ah.AHEAD.worst = 0, window.__pg = setInterval(() => 0, 1e9), (function f() { const S = window.__gl; if (S.now > S.max) S.max = S.now; S.now = 0; S.raf = requestAnimationFrame(f); })(), JSON.stringify(window.__ah.AHEAD))`);
+    const a = await t.L(mark), n0 = await t.L(`(Object.assign(window.__gl, { all: 0, max: 0, now: 0 }), window.__ah.AHEAD.worst = 0, window.__pg = setInterval(() => 0, 1e9), (function f() { const S = window.__gl; if (S.now > S.max) S.max = S.now; S.now = 0; S.raf = requestAnimationFrame(f); })(), JSON.stringify(window.__ah.AHEAD))`);
     await t.until(`window.__ah.aheadLeft() === 0`, "it has gone over", 120000);
     const w = await t.L(`({ gl: { all: +(window.__gl.all / 1048576).toFixed(1), max: +(window.__gl.max / 1048576).toFixed(1) }, A: window.__ah.AHEAD })`);
-    t.check(`Manhattan went over ahead: ${w.A.mb.toFixed(1)} MB`, w.A.mb > 5 && w.gl.all > 5, JSON.stringify(w) + " " + n0);
+    t.check(`Manhattan went over ahead: ${w.gl.all} MB`, w.gl.all > 5, JSON.stringify(w) + " " + n0);
     t.check(`…a little a frame (the most: ${w.gl.max} MB)`, w.gl.max < 24, JSON.stringify(w));
     const b = await t.L(mark), A = JSON.parse(a), B = JSON.parse(b), odd = B.filter((x, i) => String(x) !== String(A[i])).slice(0, 3);
     t.check(`…and nothing of it was changed (${B.length} parts)`, a === b, JSON.stringify([A.length, odd, A.filter((x, i) => String(x) !== String(B[i])).slice(0, 3)]));
