@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { kit, movingBoxes } from "../realestate/rooms.js";
 import { slotById, optOf } from "../decor/data.js";
 import { buildOption, couchCover, disposeObj, animate, Kit } from "../decor/props.js";
-import { STUFF, ORDER, BARE, CHOSEN, arrange } from "./stuff.js";
+import { STUFF, ORDER, BARE, CHOSEN, arrange, walk, aside, placesToGo, sides } from "./stuff.js";
 const RAD = Math.PI / 180, V = THREE.Vector3;
 /** On its own feet at 0, 0, 0 (on a wall: its back there, its middle at 0; hanging: its middle at 0). → a group with its box */
 function stand(o, how) { const g = new THREE.Group(); g.add(o); o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new V()), at = how === "wall" ? new V(c.x, c.y, b.min.z) : how === "hang" ? c.clone() : new V(c.x, Math.min(b.min.y, 0.02), c.z); o.position.sub(at); b.translate(at.clone().negate()); g.userData.box = b; g.userData.was = at; return g; }
@@ -16,7 +16,7 @@ const table = () => { const k = new Kit(); k.box(0.46, 0.03, 0.40, "#B98A5E", 0,
 const rack = () => { const k = new Kit(); for (const x of [-1, 1]) k.box(0.03, 1.46, 0.30, "#B98A5E", x * 0.45, 0.73, 0); for (const y of [0.05, 0.55, 1.02, 1.45]) k.box(0.90, 0.03, 0.30, "#C99B6E", 0, y, 0); k.box(0.90, 1.42, 0.012, "#A97C52", 0, 0.73, -0.144); return k.build("Rack", { shadow: true }); };
 
 export class Stuff {
-    constructor({ own = x => x, add, plan, shadow = true }) { Object.assign(this, { own, add, plan, shadow }); this.items = new Map(); this.kept = {}; this.places = {}; this.got = []; }
+    constructor({ own = x => x, add, plan, shadow = true, onFoot = false }) { Object.assign(this, { own, add, plan, shadow, onFoot }); this.thin = new Set(); this.items = new Map(); this.kept = {}; this.places = {}; this.got = []; }
     put(it) { const was = this.items.get(it.key); if (was && was !== it) was.obj.visible = false; this.items.set(it.key, it); if (!it.obj.parent) this.add(it.obj); it.obj.visible = true; if (this.shadow && !it.dressed) { it.dressed = true; it.obj.traverse(m => { if (m.isMesh) { if (it.how !== "flat" && !(m.material.transparent && m.material.opacity < 0.9)) m.castShadow = true; m.receiveShadow = true; } }); } return it; }
     drop(key) { const it = this.items.get(key); if (it) { it.obj.visible = false; this.items.delete(key); } }
     /** decor's choice for a spot; null: nothing (a bed: the mattress on the floor, as long as she has no other) */
@@ -46,18 +46,28 @@ export class Stuff {
     }
     /** Everything where it belongs: at: what's saved. → { key: { x, z, ry, y } } */
     settle(at = this.saved || {}) {
-        this.saved = at; const L = [...this.items.values()].map(({ key, how, hx, hz, hy, y, at }) => ({ key, how, hx, hz, hy, y, at })); for (const k of this.got) if (!this.items.has(k)) L.push(Object.assign({ key: k }, STUFF[k])); const P = this.places = arrange(this.plan, L, at);
+        this.saved = at; const L = [...this.items.values()].map(({ key, how, hx, hz, hy, h, y, at }) => ({ key, how, hx, hz, hy, h, y, at })); for (const k of this.got) if (!this.items.has(k)) L.push(Object.assign({ key: k }, STUFF[k])); this.places = arrange(this.plan, L, at); if (this.onFoot) this.clear(L); const P = this.places;
         for (const it of this.items.values()) { const p = P[it.key], o = it.obj; o.position.set(p.x, it.how === "wall" || it.how === "hang" ? p.y : 0, p.z); o.rotation.set(0, p.ry * RAD, 0); if (it.how === "wall") o.rotateZ((p.tilt || 0) * RAD); if (it.how === "flat") o.position.y = 0.004 + 0.003 * (it.key === "carpet"); } return P;
     }
+    /** The regular game, where she walks about herself: what she has pushed into a doorway in the story (or across the way to her bed) lets her by. Only here: in the story it stays where it is. What finds no spot she walks through (thin). */
+    clear(L) {
+        this.thin.clear(); const hard = new Set(); for (let n = 0; n < 14; n++) {
+            const W = this.way = walk(this.plan, this.cols(L), placesToGo(this.plan, L, this.places), hard); if (!W.lost.length) return; if (n > 6) { for (const k of W.keys) this.thin.add(k); continue; }
+            const to = aside(this.plan, L, this.places, W.keys, W.lane, n > 2); for (const k of W.keys) if (to[k]) this.places[k] = to[k]; else hard.add(k);
+        }
+    }
     /** For whoever walks about in there: boxes that lie along the walls (a thing that stands askew: a few small ones). */
-    cols() {
-        const out = []; for (const it of this.items.values()) { if (it.how !== "floor" || it.h < 0.2) continue; const p = this.places[it.key]; if (!p) continue; const a = p.ry * RAD, c = Math.cos(a), s = Math.sin(a), sq = Math.abs(Math.sin(2 * a)) < 0.12, n = sq ? 1 : Math.max(1, Math.round(Math.max(it.hx, it.hz) / Math.min(it.hx, it.hz))), wide = it.hx >= it.hz;
-            for (let i = 0; i < n; i++) { const k = ((i + 0.5) / n * 2 - 1), u = wide ? k * it.hx : 0, v = wide ? 0 : k * it.hz, hx = (wide ? it.hx / n : it.hx), hz = (wide ? it.hz : it.hz / n), f = sq ? 1 : 0.86, x = p.x + u * c + v * s, z = p.z - u * s + v * c, w = (Math.abs(c) * hx + Math.abs(s) * hz) * f, d = (Math.abs(s) * hx + Math.abs(c) * hz) * f; out.push({ id: "stuff:" + it.key + (n > 1 ? i : ""), stuff: true, x0: x - w, x1: x + w, z0: z - d, z1: z + d, on: true }); } } return out;
+    cols(list = this.items.values()) {
+        const out = []; for (const it of list) { if (it.how !== "floor" || it.h < 0.2 || this.thin.has(it.key)) continue; const p = this.places[it.key]; if (!p) continue; const a = p.ry * RAD, c = Math.cos(a), s = Math.sin(a), sq = Math.abs(Math.sin(2 * a)) < 0.12, n = sq ? 1 : Math.max(1, Math.round(Math.max(it.hx, it.hz) / Math.min(it.hx, it.hz))), wide = it.hx >= it.hz;
+            for (let i = 0; i < n; i++) { const k = ((i + 0.5) / n * 2 - 1), u = wide ? k * it.hx : 0, v = wide ? 0 : k * it.hz, hx = (wide ? it.hx / n : it.hx), hz = (wide ? it.hz : it.hz / n), f = sq ? 1 : 0.86, x = p.x + u * c + v * s, z = p.z - u * s + v * c, w = (Math.abs(c) * hx + Math.abs(s) * hz) * f, d = (Math.abs(s) * hx + Math.abs(c) * hz) * f; out.push({ id: "stuff:" + it.key + (n > 1 ? i : ""), key: it.key, stuff: true, x0: x - w, x1: x + w, z0: z - d, z1: z + d, on: true }); } } return out;
     }
     /** What she sleeps in, where its foot end is and which way it's turned (its head: away from there). null: nowhere */
     bed() { const k = ["brass", "bed"].find(k => this.items.has(k)), p = k && this.places[k]; if (!p) return null; const it = this.items.get(k), a = p.ry * RAD, d = it.hz - 0.1; return { key: k, x: p.x + d * Math.sin(a), foot: p.z + d * Math.cos(a), ry: a, top: 0.62 }; }
-    /** Where one stands in front of a thing (beside: next to it, if there's room). */
-    front(key, far = 0.55, beside = false) { const it = this.items.get(key), p = this.places[key]; if (!it || !p) return null; const a = p.ry * RAD, B = this.plan, t = it.how === "wall" ? 0.9 : it.hz + far; const w = [[0, t], [it.hx + far, 0], [-it.hx - far, 0], [0, -t]]; if (beside) w.push(w.shift()); for (const [u, v] of w) { const x = p.x + u * Math.cos(a) + v * Math.sin(a), z = p.z - u * Math.sin(a) + v * Math.cos(a); if (Math.abs(z) < B.z - 0.45 && x > B.X0 + 0.4 && x < B.X1 - 0.4) return { x, z, look: [p.x, it.how === "floor" ? Math.min(1, it.h / 2) : p.y || 0.1, p.z] }; } return { x: p.x, z: 0.6, look: [p.x, 0.6, p.z] }; }
+    /** Where one stands in front of a thing (beside: next to it, if there's room), and in the regular game: where she gets to. */
+    front(key, far = 0.55, beside = false) {
+        const it = this.items.get(key), p = this.places[key]; if (!it || !p) return null; const L = sides(this.plan, it, p, far, beside), q = (this.way && L.find(([x, z]) => this.way.at(x, z, 0.35))) || L[0];
+        return q ? { x: q[0], z: q[1], look: [p.x, it.how === "floor" ? Math.min(1, it.h / 2) : p.y || 0.1, p.z] } : { x: p.x, z: 0.6, look: [p.x, 0.6, p.z] };
+    }
     tick(t, dt, o = {}) { for (const it of this.items.values()) { if (it.piece) it.piece.tick(t, dt, o[it.key] || {}); else if (it.lit) animate(it.obj.children[0], t, dt); } }
     free() { for (const it of new Set([...this.items.values(), ...Object.values(this.kept)])) if (it) { if (it.piece) it.piece.free(); disposeObj(it.obj); } this.items.clear(); this.kept = {}; }
 }

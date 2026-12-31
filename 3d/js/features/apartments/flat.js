@@ -27,15 +27,17 @@ export function shell(R, { id, wallM = null, hour = 12, has = {} } = {}) {
     R.add(V.pane = buildWindow(own, Object.assign({ z: bz }, win))); V.view = buildView(own, { x: win.x, y: win.y, z: bz - 0.07, w: win.w, h: win.h, floor: a.floor, front: a.front, unit: a.unit, ground: heightOf(a.floor) }); V.view.set(hour); R.add(V.view.g);
     // steam heat under the window; the house phone by the door
     const rx = win.x + win.w / 2 - 0.75; for (let k = 0; k < 9; k++) B.box(0.09, 0.5, 0.13, "#E9E5DA", rx - 0.5 + k * 0.125, 0.31, bz + 0.13); B.box(1.2, 0.05, 0.05, "#E9E5DA", rx, 0.1, bz + 0.13); B.box(0.05, 0.62, 0.05, "#C9C4B8", rx + 0.62, 0.31, bz + 0.13);
-    for (const q of V.plan.kitchen) B.put(q.name, q.x, q.z, Math.PI / 2, q.w, q.d); V.fridge = { x: V.plan.X0 + 1.45, z: -1.9 };
+    for (const q of V.plan.kitchen) { const o = B.put(q.name, q.x, q.z, Math.PI / 2, q.w, q.d); if (q.name === "Stove") V.stove = { o, x: q.x, z: q.z }; } V.fridge = { x: V.plan.X0 + 1.45, z: -1.9 };
     return V;
 }
 export const INSIDE = ["bed", "lamp", "art", "shelf", "rug", "wallpaper", "couch"];
 /** What stands in it (stand.js): what she chose, what she brought home (got), what came with the keys, if she hasn't moved in (in); everything where she put it (at). → Stuff; what she brought home comes when it's loaded: await T.came */
 export function fill(R, V, { decor = {}, got = [], at = {}, moved = false, bare = true, ok = () => true } = {}) {
-    const T = V.stuff = new Stuff({ own: x => { R.own(x); return x; }, add: o => R.add(o), plan: V.plan, shadow: false }); if (bare) T.bare(!moved); for (const s of INSIDE) if (decor && decor[s]) { if (s === "wallpaper") furnish(R, V, s, decor[s]); else T.choose(s, decor[s]); }
-    T.came = got.length ? T.bring(got, ok).then(() => { if (ok()) { T.settle(at); if (V.onStuff) V.onStuff(); } }).catch(e => console.error("[apartments] her things", e)) : Promise.resolve(); T.settle(at); return T;
+    const T = V.stuff = new Stuff({ own: x => { R.own(x); return x; }, add: o => R.add(o), plan: V.plan, shadow: false, onFoot: true }); if (bare) T.bare(!moved); for (const s of INSIDE) if (decor && decor[s]) { if (s === "wallpaper") furnish(R, V, s, decor[s]); else T.choose(s, decor[s]); }
+    T.came = got.length ? T.bring(got, ok).then(async () => { if (ok()) { T.settle(at); if (V.onStuff) V.onStuff(); if (got.includes("myroom")) await potOn(R, V, ok); } }).catch(e => console.error("[apartments] her things", e)) : Promise.resolve(); T.settle(at); return T;
 }
+/** She has eaten her first supper here: the pot on the stove is Ima's, not the one that came with the kitchen */
+async function potOn(R, V, ok) { const P = await import("./pieces.js"), S = V.stove; if (!ok() || !S || !S.o) return; S.o.traverse(o => { if (o.isMesh && o.material.name === "PotRed") o.visible = false; }); const p = P.imaPot(x => { R.own(x); return x; }); p.position.set(S.x, 0.93, S.z); R.add(p); }
 /** The whole flat with what she chose for it: decor = { slot: option } as the save has it; got, at, moved: herFlat() has them. */
 export function buildFlat(R, { id, decor = {}, hour = 12, got, at, moved } = {}) { const V = shell(R, { id, hour }); fill(R, V, { decor, got, at, moved }); return V; }
 /** Her flat in a save (`save3d.f`, every feature's part of it): the one she was given, else the first she bought → { id, apt, decor, gift } | null. */

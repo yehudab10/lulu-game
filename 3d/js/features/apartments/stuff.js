@@ -17,7 +17,7 @@ export const STUFF = {
     carpet:   { how: "flat", kind: "rug", hx: 1.45, hz: 1.0, h: 0.02, m: 1, mu: 0.6, at: [1, -1.0, -0.75, 180] },
     clock:    { how: "wall", kind: "clock", hx: 0.40, hy: 0.40, y: 1.75, at: [1, -1.05, 2.8, 180] },
     disco:    { how: "hang", kind: "disco", hx: 0.30, hz: 0.30, y: 1.86, at: [1, -2.2, 1.1, 0] },
-    goodlamp: { how: "floor", kind: "lamp", hx: 0.27, hz: 0.27, h: 1.72, m: 0.7, mu: 0.36, at: [1, -2.55, 0.65, 180] },
+    goodlamp: { how: "floor", kind: "lamp", hx: 0.27, hz: 0.27, h: 1.72, m: 0.7, mu: 0.36, at: [1, -2.35, 0.45, 180] },
     myroom:   { how: "wall", kind: "art", hx: 0.36, hy: 0.27, y: 1.55, at: [1, 0.2, 2.8, 180] },
 };
 export const ORDER = Object.keys(STUFF), isStuff = k => Object.hasOwn(STUFF, k);
@@ -73,6 +73,42 @@ export function arrange(P, items, at = {}) {
             let bd = 1e9; for (let x = P.X0 + 0.3; x < P.X1; x += 0.1) for (let z = -P.z + 0.3; z < P.z; z += 0.1) for (const t of [0, 90, 180, 270]) { const e = Math.hypot(x - x0, z - z0) + (t ? 0.9 : 0); if (e < bd - 1e-9 && !bad(x, z, (r0 + t) % 360, 0.01)) { bd = e; best = [x, z, (r0 + t) % 360]; } }
         }
         out[T.key] = { x: best[0], z: best[1], ry: best[2], y: 0 }; taken.push(corners(best[0], best[1], best[2] * RAD, T.hx, T.hz));
+    }
+    return out;
+}
+/** ON FOOT. In the story she pushes things wherever she likes, also into a doorway; in the regular game she has to get by. One goes from the front door to every place that counts, through things where there's no other way
+ * (that costs), and what stood in the way steps aside, as little as it takes.      cols: [{ key, x0, x1, z0, z1 }], what's in the way of somebody on foot · to: { name: [[x, z], …] }, one of them is enough · hard: Set, what found no other spot: rather through anything else
+ *     → { at(x, z, r): does she get there now, as near as r?, lost: [names], keys: Set, what stands in the way, lane: [[x, z] …], what has to stay free } */
+const C = 0.1, R = 0.299, FAR = 4;
+export function walk(P, cols, to, hard = null) {
+    const nx = Math.round((P.X1 - P.X0) / C), nz = Math.round(P.z * 2 / C), N = (nx + 1) * (nz + 1), X = i => P.X0 + i * C, Z = j => -P.z + j * C, id = (i, j) => j * (nx + 1) + i, no = new Uint8Array(N), by = new Int32Array(N), names = [...new Set(cols.map(c => c.key))];
+    const near = (b, f) => { for (let i = Math.max(0, Math.floor((b.x0 - R - P.X0) / C)); i <= nx && X(i) <= b.x1 + R; i++) for (let j = Math.max(0, Math.floor((b.z0 - R + P.z) / C)); j <= nz && Z(j) <= b.z1 + R; j++) if (Math.hypot(X(i) - Math.min(b.x1, Math.max(b.x0, X(i))), Z(j) - Math.min(b.z1, Math.max(b.z0, Z(j)))) < R) f(id(i, j)); };
+    for (const b of [...P.walls, ...P.fixed]) near(b, k => { no[k] = 1; }); for (const b of cols) near(b, k => { by[k] |= 1 << names.indexOf(b.key); });
+    let stuck = 0; if (hard) names.forEach((n, i) => { if (hard.has(n)) stuck |= 1 << i; }); const cost = new Int32Array(N).fill(1e9), from = new Int32Array(N).fill(-1), q = [[]], start = id(Math.round((P.doorX - P.X0) / C), Math.round((P.z * 2 - 0.9) / C)), free = new Uint8Array(N), put = (k, c, f) => { if (c >= cost[k]) return; cost[k] = c; from[k] = f; (q[c] = q[c] || []).push(k); };
+    put(start, 0, -1); for (let c = 0; c < q.length; c++) for (const k of q[c] || []) { if (cost[k] !== c) continue; const i = k % (nx + 1), j = (k - i) / (nx + 1); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = i + a, v = j + b, m = id(u, v); if (u >= 0 && v >= 0 && u <= nx && v <= nz && !no[m]) put(m, c + (by[m] ? (by[m] & stuck ? 400 : 30) : 1), k); } }
+    // (what she reaches without touching anything. If she comes in at the door into the middle of something: from the nearest spot beside it)
+    { let s = start, d = 1e9; if (by[s]) for (let k = 0; k < N; k++) if (!no[k] && !by[k]) { const i = k % (nx + 1), e = Math.hypot(X(i) - P.doorX, Z((k - i) / (nx + 1)) - P.z + 0.9); if (e < d) { d = e; s = k; } } const L = by[s] ? [] : [s]; if (L.length) free[s] = 1; for (let n = 0; n < L.length; n++) { const i = L[n] % (nx + 1), j = (L[n] - i) / (nx + 1); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = i + a, v = j + b, m = id(u, v); if (u >= 0 && v >= 0 && u <= nx && v <= nz && !no[m] && !by[m] && !free[m]) { free[m] = 1; L.push(m); } } } }
+    const best = (x, z, r, f) => { let b = -1, c = 1e9; for (let i = Math.max(0, Math.ceil((x - r - P.X0) / C)); i <= nx && X(i) <= x + r; i++) for (let j = Math.max(0, Math.ceil((z - r + P.z) / C)); j <= nz && Z(j) <= z + r; j++) { const k = id(i, j); if (Math.hypot(X(i) - x, Z(j) - z) <= r && f(k) < c) { c = f(k); b = k; } } return [b, c]; }, at = (x, z, r) => best(x, z, r, k => (free[k] ? 0 : 1e9))[0] >= 0;
+    const lost = [], keys = new Set(), lane = []; for (const [n, L] of Object.entries(to)) { if (L.some(([x, z]) => at(x, z, 0.5))) { const [k] = L.map(([x, z]) => best(x, z, 0.5, k => (free[k] ? cost[k] : 1e9))).sort((a, b) => a[1] - b[1])[0]; for (let m = k; m >= 0; m = from[m]) lane.push(m); continue; } lost.push(n); const [k] = L.map(([x, z]) => best(x, z, 0.5, k => cost[k])).sort((a, b) => a[1] - b[1])[0]; for (let m = k; m >= 0; m = from[m]) { lane.push(m); names.forEach((q, i) => { if (by[m] & (1 << i)) keys.add(q); }); } }
+    if (by[start]) { names.forEach((q, i) => { if (by[start] & (1 << i)) keys.add(q); }); lane.push(start); if (!lost.length) lost.push("door"); }
+    return { at, lost, keys, lane: [...new Set(lane)].map(k => { const i = k % (nx + 1); return [X(i), Z((k - i) / (nx + 1))]; }) };
+}
+/** What she wants to get to in there: { name: [[x, z], …] }, one of the spots is enough. Doors, fridge, stove, closet, window, every room, what she sleeps in, and whatever she can change or open: from any side of it */
+export function placesToGo(P, items, places) {
+    const b = P.fixed.find(q => q.k === "gold"), S = P.kitchen.find(q => q.name === "Stove"), to = { door: [[P.doorX, P.z - 0.8]], fridge: [[P.X0 + 1.45, -1.9]], stove: [[S.x + 0.76, S.z]], closet: [[P.bx + 2.1, 2.05]], window: P.n === 3 ? [[P.lx + 1.3, -1.9]] : [[P.lx + 2.1, -1.9]] };
+    if (P.fixed.some(q => q.k === "play")) to.play = [[P.lx + 1.75, -1.1]]; if (b) to.gold = [[(b.x0 + b.x1) / 2, b.z0 - 0.4]]; P.cx.forEach((x, i) => (to["room" + i] = [[x, 0], [x + 1, 0.4], [x - 1, 0.4], [x, 1.4], [x, -1.4]])); const sleeps = items.some(T => T.key === "brass") ? "brass" : "bed";
+    for (const T of items) if (places[T.key] && (T.key === sleeps || T.key === "boxes" || Object.hasOwn(CHOSEN, T.key))) { const l = sides(P, T, places[T.key]); if (l.length) to[T.key] = l; } return to;
+}
+/** Where one stands at a thing: before it, beside it, behind it; what's inside the rooms of it. */
+export function sides(P, T, p, far = 0.4, beside = false) { const a = p.ry * RAD, t = T.how === "wall" ? 0.9 : T.hz + far, w = [[0, t], [T.hx + far, 0], [-T.hx - far, 0], [0, -t]]; if (beside) w.push(w.shift()); return w.map(([u, v]) => [p.x + u * Math.cos(a) + v * Math.sin(a), p.z - u * Math.sin(a) + v * Math.cos(a)]).filter(([x, z]) => Math.abs(z) < P.z - 0.45 && x > P.X0 + 0.4 && x < P.X1 - 0.4); }
+/** Those in `keys` go to the nearest spot where they stand in nobody's way: not in the lane, not in anything else. → { key: { x, z, ry, y } }, or null for one that finds none within FAR */
+export function aside(P, items, places, keys, lane, loose = false) {
+    const box = c => ({ c, x0: Math.min(...c.map(p => p[0])), x1: Math.max(...c.map(p => p[0])), z0: Math.min(...c.map(p => p[1])), z1: Math.max(...c.map(p => p[1])) }), quad = (T, p) => box(corners(p.x, p.z, p.ry * RAD, T.hx, T.hz)), out = {}, H = R + 0.03;
+    const taken = [...P.walls, ...P.fixed].map(b => box(flatBox(b))), way = lane.filter((p, i) => i % 2 === 0 || i === lane.length - 1).map(([x, z]) => box([[x + H, z + H], [x + H, z - H], [x - H, z - H], [x - H, z + H]])), hits = (b, l, k) => l.some(t => b.x0 < t.x1 - k && b.x1 > t.x0 + k && b.z0 < t.z1 - k && b.z1 > t.z0 + k && overlap(b.c, t.c) > k);
+    const doors = P.zones.map(b => box(flatBox(b))), L = items.filter(T => T.how === "floor"); for (const T of L) if (!keys.has(T.key)) taken.push(quad(T, places[T.key]));
+    for (const T of L.filter(T => keys.has(T.key)).sort((a, b) => b.hx * b.hz - a.hx * a.hz)) {
+        const p = places[T.key]; let best = null; for (const keep of loose ? [way, doors] : [way]) if (!best) { let bd = FAR; const sq = Math.round(p.ry / 90) * 90 - p.ry; for (const t of [0, sq, sq + 90, sq - 90, sq + 180]) { const turn = Math.abs(t) / 100; for (let x = p.x - FAR; x <= p.x + FAR; x += C) { if (x < P.X0 || x > P.X1 || Math.abs(x - p.x) + turn >= bd) continue; for (let z = -P.z + 0.2; z < P.z; z += C) { const e = Math.hypot(x - p.x, z - p.z) + turn; if (e >= bd || keep === doors && e < 0.25) continue; const s = { x, z, ry: (p.ry + t + 360) % 360, y: 0 }, b = quad(T, s); if (hits(b, taken, 0.02) || hits(b, keep, 0.001)) continue; bd = e; best = s; } } } }          // (loose: no spot beside the way? Then one that only leaves the doorways free, and next time round the way goes past it)
+        out[T.key] = best; taken.push(quad(T, best || p));
     }
     return out;
 }
