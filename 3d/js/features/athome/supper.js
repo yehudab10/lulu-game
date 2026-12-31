@@ -1,4 +1,4 @@
-// features/athome/supper.js — TRIAL 5, THROUGH SOMEBODY'S DINNER, in gray (season 2, chapter 7; docs/next/home/cold.md 7.4, 2): a house comes straight at her with its door open. In, a hall, a kitchen with a waxed floor, a family of six round a table that slides from wall to wall, out at the back.
+// features/athome/supper.js — THROUGH SOMEBODY'S DINNER (season 2, chapter 7; docs/next/home/cold.md 7.4, 2): a house comes straight at her with its door open. In, a hall, a kitchen with a waxed floor, a family of six round a table that slides from wall to wall, out at the back.
 // The kitchen tips, first; then the table goes, with everybody at it, and they go on eating. She runs almost on the spot. Three times (T5.pass), on a beat.
 //   whoever does nothing: she goes under it on her stomach, and six pairs of feet go up without anybody looking down · whoever jumps: she lands on it and rides along between the plates, to the wall · left and right: a little out of the way, no more
 // NOTHING CAN GO WRONG and nothing takes longer: the clock is the same for everybody. In the back door, all the way, stands the light on the hill (hill.js).
@@ -12,25 +12,23 @@ import * as F from "../fivemin/neighbors.js";
 import * as PP from "../fivemin/people.js";
 import { dressed, hand, REST } from "../fivemin/upstairs.js";
 import * as talk from "../fivemin/talk.js";
-import { SAY } from "../fivemin/lines.js";
-import { shape, paving } from "./blocks.js";
+import { shape, paving, front, sketch, calmly } from "./slideshape.js";
 import { Hill } from "./hill.js";
-import { calmly } from "./four.js";
 import { isWide } from "./still.js";
 import { tone, noise } from "./sound.js";
 import { opens, shuts, heard, street, readySounds } from "./slidesound.js";
-for (const k of ["", "b", "c"]) SAY["goodevening7" + k] ||= ["man", "Good evening."];          // (the page's own word; it moves into the chapter's list with the real scene)
 const V = THREE.Vector3, RAD = Math.PI / 180, PI = Math.PI, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = clamp(k); return k * k * (3 - 2 * k); };
 /** Meters, seconds. speed: outside (the house comes, too), in the hall, on the wax, out at the back · pass: when the table meets her, counted from the kitchen's door; cross: how long it takes from wall to wall; tips: so long before that the room tips · lean: degrees · wall: how far out the table stands
+ *  from: she comes from the slide, a step before the door (down: so high above the ground; from the house before this one) · dark: how far up the hill the lights have gone out
  *  room: half its width, its height, where the kitchen begins and ends · near: the middle of the table is that far ahead of her: so she goes under its near end, and nobody sits between her and the lens · lens: behind her, above her, field of view, upright / lying down */
-export const T5 = { ears: "hillsupper", from: 24, out: -24.5, speed: [8.4, 6.2, 1.3, 4.6], pass: [2.0, 5.6, 9.0], cross: [1.5, 1.25, 1.05], tips: 0.75, lean: 3.4, wall: 2.3, room: [3.8, 3.7, -5, -19], top: 0.95, near: 1.35, lens: [[4.7, 2.5, 64], [4.9, 2.1, 46]], lamps: [-7.6, -11.8, -16], win: [-9.9, -13], look: { wall: "#CDBB9C", dado: "#7F9A8C", trim: "#EFE6D3", out: "#A8705A", tiles: ["#D9CBB0", "#8E5B4C"], tile: 1.5 } };
+export const T5 = { ears: "hillsupper", dark: 0.66, from: 2.6, out: -24.5, speed: [8.4, 6.2, 1.3, 4.6], pass: [2.0, 5.6, 9.0], cross: [1.5, 1.25, 1.05], tips: 0.75, lean: 3.4, wall: 2.3, room: [3.8, 3.7, -5, -19], top: 0.95, near: 1.35, lens: [[4.7, 2.5, 64], [4.9, 2.1, 46]], lamps: [-7.6, -11.8, -16], win: [-9.9, -13], look: { wall: "#CDBB9C", dado: "#7F9A8C", trim: "#EFE6D3", out: "#A8705A", tiles: ["#D9CBB0", "#8E5B4C"], tile: 1.5 } };
 const SEAT = 0.63, SEATS = [[-1, -0.95], [-1, 0], [-1, 0.95], [1, -0.95], [1, 0], [1, 0.95]];
 /** Six at table, and nobody one has met: three of them can say it, a different one each time */
 const FAMILY = [
     () => PP.guest(8, { a: "#8C5A6A", d: "#E8D6B8", hair: "#C9C2B8" }).wear({ pearls: false }), () => dressed(PP.passer(5), { a: "#6F7F56", d: "#4C4650", hair: "#6B4526" }, { fedora: false, beard: false }), () => PP.guest(1, { a: "#C08A3E", hair: "#3A2A22" }).wear({ pearls: false }),
     () => dressed(PP.passer(1), { a: "#7A5E86", d: "#4A4A56", hair: "#D8D2C8" }, { fedora: false }), () => PP.guest(11, { a: "#4F8A84", hair: "#8A5A34" }).wear({ pearls: false }), () => dressed(PP.passer(5), { a: "#5C7892", d: "#55483C", hair: "#2A2320" }, { fedora: false, beard: false }),
 ], MEN = [5, 3, 1];
-export const needSupper = () => Promise.all([PP.ready("lulu", "guest", "passer"), readySounds("hillsupper")]);
+export const needSupper = (ears = "hillsupper") => Promise.all([PP.ready("lulu", "guest", "passer"), readySounds(ears)]);
 export const SND = {
     slide: (k, s) => heard("supper-slide", { take: 1 + k, vol: 0.9, pan: -0.3 * s }, () => { noise(1.0, 0.10 + k * 0.03, 240); tone(70 + k * 8, 1.0, "sine", 0.16, 48); }), thud: k => heard("supper-bump", {}, () => { tone(66, 0.30, "sine", 0.42, 34); noise(0.10, 0.22, 300); for (let i = 0; i < 5; i++) tone(1500 + ((i * 7 + k * 3) % 5) * 330, 0.05, "triangle", 0.035, 0, 0.03 + i * 0.045); }), fork: () => heard("fork-clink", {}, () => { tone(2500, 0.035, "triangle", 0.035); tone(3100, 0.03, "triangle", 0.02, 0, 0.05); }), lamp: () => heard("fringe-swing", {}),
     jump: () => { tone(300, 0.14, "triangle", 0.08, 620); noise(0.09, 0.05, 1500); }, land: () => { tone(120, 0.14, "sine", 0.26, 60); noise(0.06, 0.12, 700); for (let i = 0; i < 3; i++) tone(1900 + i * 420, 0.04, "triangle", 0.03, 0, i * 0.03); }, belly: () => { noise(0.7, 0.09, 900); tone(240, 0.6, "sine", 0.05, 120); }, step: () => { tone(150, 0.05, "triangle", 0.05, 100); noise(0.03, 0.035, 1600); }, tip: () => tone(88, 0.55, "triangle", 0.06, 128), out: () => { tone(196, 0.9, "triangle", 0.14); tone(294, 0.9, "triangle", 0.09, 0, 0.09); },
@@ -42,10 +40,10 @@ export class Supper {
         const gray = own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 })); gray.onBeforeCompile = q => { q.fragmentShader = q.fragmentShader.replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += vColor * 0.35 * step(1.3, vColor.r);"); };
         const mesh = (g, m = gray, to = set) => { const o = new THREE.Mesh(own(g), m); o.frustumCulled = false; to.add(o); return o; }, many = (g, n, to) => { const o = new THREE.InstancedMesh(own(g), gray, n); o.frustumCulled = false; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); to.add(o); return o; };
         // the house: a front, a hall, the kitchen
-        const [w, h, z0, z1] = H, L = z0 - z1, m = (z0 + z1) / 2, { wall, dado, trim, out, tiles, tile } = K.look, W = [];
-        W.push([-3.3, -1, 0.1, 4.2, 9, 0.3, out], [3.3, -1, 0.1, 4.2, 9, 0.3, out], [0, 3.3, 0.1, 2.6, 4.7, 0.3, out], [0, 8, 0.1, 11.4, 0.4, 0.7, "#C6BFB4"], [0, 3.15, 0.34, 2.9, 0.22, 0.14, trim], [-1.3, 0, 0.34, 0.2, 3.2, 0.14, trim], [1.3, 0, 0.34, 0.2, 3.2, 0.14, trim], [0, -0.3, 1.0, 3.4, 0.28, 1.6, "#A79F94"]); for (const x of [-3.6, 3.6]) for (const y of [1.1, 4.9]) W.push([x, y, 0.27, 1.3, 1.7, 0.06, "#FFD27A", 1.7], [x, y - 0.16, 0.36, 1.6, 0.14, 0.24, trim]); W.push([-0, 4.9, 0.27, 1.3, 1.7, 0.06, "#FFD27A", 1.7], [1.86, 0.05, 0.85, 1.1, 2.9, 0.07, "#4B7A6A"]);
-        for (const s of [-1, 1]) W.push([s * 1.45, 0, z0 / 2, 0.1, h, -z0, "#B9A07C"], [s * 1.38, 1.0, z0 / 2, 0.06, 0.08, -z0, trim], [s * (w + 0.05), 0, m, 0.1, h, L, wall], [s * (w - 0.02), 0, m, 0.06, 1.05, L, dado], [s * (w - 0.03), 1.05, m, 0.1, 0.07, L, trim], [s * (1.5 + (w - 1.5) / 2), 0, z0, w - 1.5, h, 0.14, wall], [s * (1.1 + (w - 1.1) / 2), 0, z1, w - 1.1, h, 0.14, wall], [s * (1.1 + (w - 1.1) / 2), 0, z1 + 0.06, w - 1.1, 1.05, 0.08, dado], [s * 1.18, 0, z1 + 0.09, 0.16, 3.2, 0.12, trim]);
-        W.push([0, 3.1, z1, 2.4, h - 3.1, 0.14, wall], [0, 3.1, z1 + 0.09, 2.5, 0.16, 0.12, trim], [0, h, m, w * 2 + 0.2, 0.1, L, "#E4D9C4"], [0, h, z0 / 2, 3, 0.1, -z0, "#D8C8A8"]);
+        const [w, h, z0, z1] = H, L = z0 - z1, m = (z0 + z1) / 2, { wall, dado, trim, tiles, tile } = K.look, W = [];
+        W.push(...front(K));
+        for (const s of [-1, 1]) W.push([s * (w + 0.05), 0, m, 0.1, h, L, wall], [s * (w - 0.02), 0, m, 0.06, 1.05, L, dado], [s * (w - 0.03), 1.05, m, 0.1, 0.07, L, trim], [s * (1.5 + (w - 1.5) / 2), 0, z0, w - 1.5, h, 0.14, wall], [s * (1.1 + (w - 1.1) / 2), 0, z1, w - 1.1, h, 0.14, wall], [s * (1.1 + (w - 1.1) / 2), 0, z1 + 0.06, w - 1.1, 1.05, 0.08, dado], [s * 1.18, 0, z1 + 0.09, 0.16, 3.2, 0.12, trim]);
+        W.push([0, 3.1, z1, 2.4, h - 3.1, 0.14, wall], [0, 3.1, z1 + 0.09, 2.5, 0.16, 0.12, trim], [0, h, m, w * 2 + 0.2, 0.1, L, "#E4D9C4"]);
         this.walls(W, w, h);
         const house = mesh(shape(W)); house.receiveShadow = !low;
         // the windows in the long walls: outside, the town goes by
@@ -59,8 +57,8 @@ export class Supper {
         this.lamps = this.K.lamps.map((z, i) => { const o = mesh(shape([[0, -0.45, 0, 0.025, 0.45, 0.025, "#33271E"], ["c", 0, -0.62, 0, 0.32, 0.18, "#D9A441", 1.1], ["o", 0, -0.64, 0, 0.12, "#FFE9B0", 2.2]])); o.position.set(0, h + ((this.K.short || [])[i] || 0), z); return o; });
         // oranges: they show which way the floor goes, before the table does
         this.fruit = many(shape(this.K.loose || [["o", 0, 0, 0, 0.095, "#E8892E"], [0, 0.085, 0, 0.03, 0.03, 0.03, "#4F7A3C"]]), 11, set); this.fruits = Array.from({ length: 11 }, (_, i) => ({ x0: -3 + (i * 37 % 60) / 10, z0: this.K.room[2] - 1.6 - i * (this.K.room[2] - this.K.room[3] - 2.2) / 11, r: 0 }));
-        // who's standing up there in the street (the trial's red post)
-        this.post = mesh(shape([[0, 0, 0, 0.55, 1.35, 0.42, "#B4483E", 1.25], ["o", 0, 1.56, 0, 0.22, "#F5DEC2", 1.3], [0, 0, 0, 0.8, 0.12, 0.6, "#5C4A42"]]));
+        // who's standing up there in the street
+        this.post = mesh(sketch());
         // she
         const Q = this.L = F.lulu(); set.add(Q.obj); Q.def = { ...Q.def, step: { ...(Q.def.step || { stride: 0.62, lift: 0.05, bob: 0.012, sway: 0.02, roll: 0.03 }), stride: 1.0, lift: 0.08, bob: 0.02 } }; const P0 = Q.def.poses; P0.athomeFlat = { ...P0.stand, stiff: true, live: S => { S.turn = [0, 0, 0]; S.spine = [0, 0, 0]; S.head = [-0.75, 0, 0]; S.fL = [0.08, 0.06, -0.06, 0, 0.5]; S.fR = [-0.08, 0.02, -0.02, 0, 0.5]; for (const [s, g] of [["L", 1], ["R", -1]]) S[s] = { h: [g * 0.20, 1.72, 0.10], e: [g, -0.2, -0.2], g: 0.1 }; } }; P0.athomeSurf = { ...P0.stand, stiff: true, live: S => { S.turn = [0.05, 0, 0]; S.spine = [0.16, 0, 0]; S.head = [-0.1, 0, 0]; S.fL = [0.17, 0.10, 0.12, 0.2, 0]; S.fR = [-0.17, 0.10, -0.12, -0.2, 0]; for (const [s, g] of [["L", 1], ["R", -1]]) S[s] = { h: [g * 0.55, 1.10 + 0.10 * Math.sin((this.time || 0) * 9 + g), 0.08], e: [g, -0.4, -0.3], g: 0.12 }; } };
         this.M = new THREE.Matrix4(); opens(this.K.ears); this.keys(); this.begin(); this.update(0.001, null);
@@ -82,7 +80,7 @@ export class Supper {
         // what else isn't screwed down
         this.box = mesh(shape([[0, 0.05, 0, 0.85, 1.0, 1.5, "#B08850"], [0, 1.05, 0, 0.92, 0.06, 1.6, "#8A6236"], [0, 1.11, -0.35, 0.26, 0.42, 0.26, "#5F8C86"], ["o", 0, 1.68, -0.35, 0.27, "#6E8B5A"], [0, 1.11, 0.4, 0.3, 0.24, 0.4, "#D4644C"]])); this.ice = mesh(shape([[0, 0.05, 0, 0.85, 2.0, 0.95, "#E4E6E2"], [-0.45, 0.8, 0.3, 0.05, 0.5, 0.05, "#8C9298"], [0, 2.05, 0, 0.5, 0.25, 0.6, "#C98B52"]]));
     }
-    begin() { this.time = 0; this.state = "run"; this.x = 0; this.z = this.K.from; this.y = 0; this.vy = 0; this.mode = "run"; this.k = null; this.look = 0; this.hop = 0; this.roll = 0; this.sway = 0; this.swv = 0; this.aim = 0; this.side = 1; this.log = []; this.min = 9; this.said = false; this.held = 0; this.cy = this.K.lens[0][1]; this.cb = this.K.lens[0][0]; this.cx = 0; this.up = 0; this.done_ = {}; this.u = 0; this.strideT = 0; for (const q of this.fruits) { q.x = q.x0; q.v = 0; q.r = 0; } this.L.obj.rotation.set(0, PI, 0); this.L.pose("stand", 0); talk.hush(); }
+    begin() { this.time = 0; this.state = "run"; this.x = 0; this.z = this.K.from; this.y = this.K.down || 0; this.vy = 0; this.mode = "run"; this.k = null; this.look = 0; this.hop = 0; this.roll = 0; this.sway = 0; this.swv = 0; this.aim = 0; this.side = 1; this.log = []; this.min = 9; this.said = false; this.held = 0; this.cy = this.K.lens[0][1] + (this.K.down || 0) * 0.6; this.cb = this.K.lens[0][0]; this.cx = 0; this.up = 0; this.done_ = {}; this.u = 0; this.strideT = 0; for (const q of this.fruits) { q.x = q.x0; q.v = 0; q.r = 0; } this.L.obj.rotation.set(0, PI, 0); this.L.pose("stand", 0); talk.hush(); }
     once(id, f) { if (!this.done_[id]) { this.done_[id] = 1; f(); } }
     keys() { const el = document.getElementById("scene"); this.in = { jump: false, nudge: 0 }; let D = null; const d = e => { D = { id: e.pointerId, x: e.clientX }; this.in.jump = true; }, m = e => { if (D && D.id === e.pointerId) { this.in.nudge += (e.clientX - D.x) * 9 / Math.min(innerWidth, innerHeight); D.x = e.clientX; } }, u = () => { D = null; }; for (const [n, f] of [["pointerdown", d], ["pointermove", m], ["pointerup", u], ["pointercancel", u]]) el.addEventListener(n, f); this.unkey = () => { for (const [n, f] of [["pointerdown", d], ["pointermove", m], ["pointerup", u], ["pointercancel", u]]) el.removeEventListener(n, f); }; }
     /** Seconds since she came into the kitchen (before that: less than nothing) */
@@ -108,7 +106,7 @@ export class Supper {
     slips(slip) { slip(1, 3.4, this.box, 0.05); slip(2, 3.2, this.ice, 0.10); }
     // ── she ──
     her(dt, t, A, { jump, steer, nudge }) {
-        const L = this.L, o = L.obj, [w, , z0, z1] = this.K.room, tx = this.tx, inside = this.z < z0 && this.z > z1; if (this.state === "there") { this.held += dt; if (this.held > 1.2 && jump) this.begin(); }
+        const L = this.L, o = L.obj, [w, , z0, z1] = this.K.room, tx = this.tx, inside = this.z < z0 && this.z > z1; if (this.state === "there") { this.held += dt; void jump; }
         const most = this.z > z0 ? 0.55 : inside ? 1.5 : 0.7; this.aim = clamp(this.aim + nudge + steer * 3.4 * dt, -most, most); if (this.mode !== "ride" && this.mode !== "leap") this.x += (this.aim - this.x) * (1 - Math.exp(-dt * 8)); const near = Math.abs(tx - this.x), i = this.K.pass.findIndex((p, n) => t < p + this.K.cross[n] / 2), wait = i < 0 ? 9 : this.K.pass[i] - t, comes = i >= 0 && inside && wait < 0.95 && wait > -this.K.cross[i] / 2 + 0.25;
         if (this.mode === "run") {
             if (jump && comes) { this.mode = "leap"; this.k = 0; this.x0 = this.x; this.y0 = this.y; SND.jump(); L.pose("stand", 0.05); }
@@ -122,7 +120,7 @@ export class Supper {
         const flat = this.lie = (this.lie || 0) + ((this.mode === "flat" ? 1 : 0) - (this.lie || 0)) * (1 - Math.exp(-dt * 13)), z = this.z - (this.mode === "ride" ? 1.15 : 0); this.dz = (this.dz || 0) + (z - this.z - (this.dz || 0)) * (1 - Math.exp(-dt * 9));
         o.rotation.set(0, PI - clamp((this.aim - this.x) * 0.5, -0.4, 0.4) - (this.mode === "ride" ? this.roll * 0.5 : 0), 0, "YXZ"); o.rotation.x = flat * 1.42; o.position.set(this.x, this.y + flat * 0.15, this.z + this.dz + flat * 0.75);
         const feet = this.mode === "run" && this.y <= 0 ? (this.z < z0 && this.z > z1 ? 6.0 : 6.4) : 0; L.update(dt, { walk: feet, mood: this.mode === "flat" ? "gasp" : this.mode === "ride" ? "laugh" : "calm" }); if (feet) { this.strideT += dt; if (this.strideT > 0.155) { this.strideT = 0; SND.step(); } }
-        if (this.z < z1 - 2.7) this.once("off", () => { this.vy = 3.6; SND.jump(); }); if (this.z < this.K.out && this.state === "run") { this.state = "there"; this.secs = this.time; SND.out(); if (this.end) this.end(); }
+        if (this.z < z1 - 2.7) this.once("off", () => { this.vy = 3.6; SND.jump(); L.pose("athomeSurf", 0.15); }); if (this.z < this.K.out && this.state === "run") { this.state = "there"; this.secs = this.time; SND.out(); const f = this.end; if (f) { this.end = null; f(); } }
     }
     /** It meets her, and she has done nothing: down on her stomach */
     meets(L) { this.mode = "flat"; this.log.push("under"); SND.belly(); L.pose("athomeFlat", 0.10); this.vy = 0; this.y = 0; this.greets(0.25); this.look = 1.5; }
@@ -143,7 +141,7 @@ export class Supper {
     lens(dt) {
         const w = isWide(), C = this.cam, [B, U, fov] = this.K.lens[+w], f = k => 1 - Math.exp(-dt * k); if (C.fov !== fov) { C.fov = fov; C.updateProjectionMatrix(); } const flat = this.mode === "flat", ride = this.mode === "ride" || this.mode === "leap"; this.cy += ((flat ? U * 0.42 : ride ? U + 0.55 : U) - this.cy) * f(flat ? 7 : 4); this.cb += ((flat ? B * 0.86 : B) - this.cb) * f(4); this.cx += (this.x * 0.55 - this.cx) * f(4);
         const drop = this.z < this.K.room[3] - 2.6 ? Math.min(0, this.y) * 0.3 : 0; C.position.set(this.cx, this.cy + drop, this.z + this.cb); const a = this.a || (this.a = new V()); a.set(this.cx * 1.05 + (ride ? this.x * 0.2 : 0), (flat ? 0.55 : 1.0) + drop * 2, this.z - 3.2); C.up.set(0, 1, 0); C.lookAt(a); this.tilt = this.calm ? 0 : this.roll * this.K.lean + (this.z > this.K.room[2] ? 1.2 * Math.sin(this.time * 1.1) : 0); C.rotateZ(this.tilt * RAD); C.updateMatrixWorld();
-        const F_ = this.far; this.hill.position.set(C.position.x * 0.94, F_ * 0.34 * 0.8 + (this.cy) * 0.6 - 2.0, C.position.z - F_); this.hill.scale.setScalar(0.8); { const g = this.hill, D = 110, Y = 4.2, k = F_ / (D + this.cb), ux = C.position.x * (1 - k), uy = C.position.y + (Y - C.position.y) * k; this.H.set({ gone: 0.36, secs: this.time, post: [((ux - g.position.x) / 0.8 / (F_ * 5.6) + 0.5) * 2 - 0.5, (uy + 0.8 * k - g.position.y) / 0.8 / (F_ * 2.8) + 0.5] }); this.post.position.set(ux, uy, C.position.z - F_ * 0.96); this.post.scale.setScalar(k * 0.96); }
+        const F_ = this.far; this.hill.position.set(C.position.x * 0.94, F_ * 0.34 * 0.8 + (this.cy) * 0.6 - 2.0, C.position.z - F_); this.hill.scale.setScalar(0.8); { const g = this.hill, D = 110, Y = 4.2, k = F_ / (D + this.cb), ux = C.position.x * (1 - k), uy = C.position.y + (Y - C.position.y) * k; this.H.set({ gone: this.K.dark, secs: this.time, post: [((ux - g.position.x) / 0.8 / (F_ * 5.6) + 0.5) * 2 - 0.5, (uy + 0.8 * k - g.position.y) / 0.8 / (F_ * 2.8) + 0.5] }); this.post.position.set(ux, uy, C.position.z - F_ * 0.96); this.post.scale.setScalar(k * 0.96); }
         { const q = this.L.B.head.getWorldPosition(a); this.min = Math.min(this.min, q.distanceTo(C.position) - 0.24); for (const p of this.six || [this.man]) this.min = Math.min(this.min, p.B.head.getWorldPosition(a).distanceTo(C.position) - 0.2); }
     }
     get stats() { return { state: this.state, secs: this.secs, log: this.log.join(" "), min: this.min }; }

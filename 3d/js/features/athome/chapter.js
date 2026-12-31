@@ -86,14 +86,19 @@ export const SCENES = {
     // (chapter 4)
     screws: walks(() => import("./screws.js")), terrace: walks(() => import("./terrace.js")), nomops: walks(() => import("./nomops.js")),
     /* (dark: it ends in the dark; what comes next makes it light again) */ across: { dark: true, ears: "homepen", need: () => import("./pennight.js").then(M => M.need()), open: async o => (await import("./pennight.js")).open(o) },
+    // (chapter 7, 7.4: uphill, all four stretches)
+    roofs: { ears: "hillrun", need: async () => (await import("./slide.js")).needSlide(), open: async o => new (await import("./slide.js")).Slide({ ...o, part: "roofs" }) }, supper: { ears: "hillsupper", need: async () => (await import("./supper.js")).needSupper(), open: async o => new (await import("./supper.js")).Supper(o) },
+    bath: { ears: "hillbath", need: async () => { await import("./bath.js"); await (await import("./supper.js")).needSupper("hillbath"); }, open: async o => new (await import("./bath.js")).Bath(o) }, avenue: { ears: "hillrun", need: async () => (await import("./slide.js")).needSlide(), open: async o => new (await import("./slide.js")).Slide({ ...o, part: "avenue" }) },
     sign: walks(() => import("./sign.js"), () => Promise.all([PP.ready("lulu", "signman"), ensureModels(["lulu"])])),
 };
 /** The numbers key.md gives them: what's said in each (voices.js). The elevator is in 1.3, the hook's second half is 1.8, the wall and the evening have nobody's first line in them */
-const NR = { lamp: "1.1", paper: "1.2", lobby: "1.3", empty: "1.4", couch: "1.5", cupboard: "1.6", hook: "1.7", rooms: "1.10", sign: "1.12", lunch: "3.1", board: "3.2", eight: "3.3", lift: "3.3", cards: "3.3", mail: "3.5", dinnerway: "3.6", dinner: "3.6", napkin: "3.7", thursday: "3.8", evening: "2.1", newbutton: "2.6", across: "4.5", screws: "4.6", terrace: "4.7", nomops: "4.8" };
+const NR = { lamp: "1.1", paper: "1.2", lobby: "1.3", empty: "1.4", couch: "1.5", cupboard: "1.6", hook: "1.7", rooms: "1.10", sign: "1.12", lunch: "3.1", board: "3.2", eight: "3.3", lift: "3.3", cards: "3.3", mail: "3.5", dinnerway: "3.6", dinner: "3.6", napkin: "3.7", thursday: "3.8", evening: "2.1", newbutton: "2.6", across: "4.5", screws: "4.6", terrace: "4.7", nomops: "4.8", roofs: "7.4", supper: "7.4", bath: "7.4", avenue: "7.4" };
 /** As they come */
 export const ORDER = ["lamp", "paper", "lobby", "empty", "couch", "cupboard", "hook", "rooms", "sign"];
 /** Chapter 2 */
 export const ORDER2 = ["evening", "newbutton"];
-/** Which row a scene stands in: chapter 1, or the evening of 3.6 (the way in, and dinner) */
-export const rowOf = id => [ORDER, ["dinnerway", "dinner"]].find(r => r.includes(id)) || [id];
+/** Uphill (7.4) */
+export const UPHILL = ["roofs", "supper", "bath", "avenue"];
+/** Which row a scene stands in: chapter 1, the evening of 3.6 (the way in, and dinner), or uphill */
+export const rowOf = id => [ORDER, ["dinnerway", "dinner"], UPHILL].find(r => r.includes(id)) || [id];
 ctx.athome = { play, which, get now() { return now(); } };

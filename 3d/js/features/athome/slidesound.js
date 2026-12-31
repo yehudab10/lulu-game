@@ -1,4 +1,4 @@
-// features/athome/slidesound.js — what one hears on the hill (four.js, roofs.js) and in the houses (supper.js, bath.js). The files: assets/fivemin/sound (made by docs/story/sound/make/slide-sounds.py), played by the player Story Mode has (fivemin/sound.js).
+// features/athome/slidesound.js — what one hears on the hill (slide.js, roofs.js) and in the houses (supper.js, bath.js). The files: assets/fivemin/sound (made by docs/story/sound/make/slide-sounds.py), played by the player Story Mode has (fivemin/sound.js).
 // One mouth at a time, for whichever of them is there. heard(name, how, or): the recording; as long as it isn't there yet, `or` (the tones it was built with), so nothing is ever silent.
 import { ctx, hook } from "../../core/ctx.js";
 import { LOOPS, TAKES, NEEDS, load, free, has, mouth } from "../fivemin/sound.js";

@@ -56,5 +56,7 @@ Object.assign(SAY, {
     whatfor3: ["platz", "I still don't know what it's for."], goodmorning4: ["platz", "Good morning."],
     // 4.7 the terrace
     wheresleep: ["peg", "Where does she sleep, love?"], takeherapiece: ["peg", "Take her a piece."],
+    // 7.4 uphill: three men at three dinners, one each; and Ima
+    goodevening7: ["man", "Good evening."], goodevening7b: ["man", "Good evening."], goodevening7c: ["man", "Good evening."], nojacket: ["ima", "You're out without a JACKET."],
 });
 export { SAY, WHO };

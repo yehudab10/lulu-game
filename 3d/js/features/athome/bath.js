@@ -4,14 +4,14 @@
 import * as THREE from "three";
 import * as PP from "../fivemin/people.js";
 import { dressed, hand } from "../fivemin/upstairs.js";
-import { shape } from "./blocks.js";
+import { shape } from "./slideshape.js";
 import { heard } from "./slidesound.js";
 import { Supper } from "./supper.js";
 import { tone, noise } from "./sound.js";
 import { has } from "../fivemin/sound.js";
 const PI = Math.PI, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = clamp(k); return k * k * (3 - 2 * k); };
 export const BATH = { ears: "hillbath",
-    from: 20, out: -20.5, speed: [8.4, 6.2, 1.3, 4.6], pass: [2.6, 5.8], cross: [1.6, 1.35], tips: 0.75, lean: 3.4, wall: 1.75, room: [3.0, 3.5, -4.5, -14.6], top: 0.70, near: 0.92, lens: [[4.4, 2.45, 64], [3.8, 1.85, 50]], lamps: [-7.2, -11.8], short: [0, 0.34], win: [-10.6],
+    dark: 0.72, from: 9.5, down: 1.8, out: -20.5, speed: [8.4, 6.2, 1.3, 4.6], pass: [2.6, 5.8], cross: [1.6, 1.35], tips: 0.75, lean: 3.4, wall: 1.75, room: [3.0, 3.5, -4.5, -14.6], top: 0.70, near: 0.92, lens: [[4.4, 2.45, 64], [3.8, 1.85, 50]], lamps: [-7.2, -11.8], short: [0, 0.34], win: [-10.6],
     look: { wall: "#A9C0BC", dado: "#4F8088", trim: "#ECE9DE", out: "#77685C", tiles: ["#E2E4DC", "#3E4C54"], tile: 0.9 },
     loose: [["o", 0, 0.02, 0, 0.105, "#F2C230"], ["o", 0, 0.13, -0.05, 0.070, "#F2C230"], [0, 0.10, -0.13, 0.05, 0.03, 0.06, "#E07A2E"], [0, 0.03, 0.11, 0.06, 0.05, 0.06, "#E8B425"]],
 };

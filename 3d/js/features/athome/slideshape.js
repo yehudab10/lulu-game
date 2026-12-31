@@ -1,4 +1,4 @@
-// features/athome/blocks.js — SHAPES IN GRAY THAT ARE REPEATED: a list of boxes and balls becomes one geometry with its colors in it (a color above 1 shines), and a hill of a street, painted.
+// features/athome/slideshape.js — THE SLIDE'S SHAPES (slide.js, roofs.js, supper.js, bath.js): a list of boxes and balls becomes one geometry with its colors in it (a color above 1 shines). A block with its roof, the front of a house with its door open, the paving; and whether somebody wants it calm.
 import * as THREE from "three";
 const C = new THREE.Color();
 /** parts: [x, y (foot), z, w, h, d, color, shine = 1, turn = 0] or ["o", x, y, z, r, color, shine] or ["c", x, y, z, r, h, color, shine] (a drum, standing) */
@@ -16,15 +16,24 @@ export function block({ W, D, H = 9, wall, trim = "#8D8780", bumps = [], seed = 
     for (const s of [-1, 1]) L.push([s * (w2 + 1.4), -H, d2 - 1.5, 0.3, 2, 0.3, "#6E5F52"], ["o", s * (w2 + 1.4), -H + 3.1, d2 - 1.5, 1.35, "#75866A"]); L.push([0, -H, d2 + 1.1, W, 0.9, 0.7, "#66785C"], [w2 + 1.6, -H + 0.3, -1.6, 1.7, 0.7, 3.8, car], [w2 + 1.6, -H + 1, -1.8, 1.45, 0.55, 2, "#4C5560"], [0, -H, d2 + 0.7, 2.2, 0.8, 1.2, "#A79F94"]);
     return shape(L);
 }
-/** What's painted: the street goes on uphill, houses left and right of it, lights, haze where it begins. */
-export function hillPicture(sky, haze) {
-    const c = document.createElement("canvas"); c.width = c.height = 512; const g = c.getContext("2d"), S = g.createLinearGradient(0, 0, 0, 512); S.addColorStop(0, sky); S.addColorStop(0.42, "#D9A58E"); S.addColorStop(0.56, "#F2C391"); S.addColorStop(1, haze); g.fillStyle = S; g.fillRect(0, 0, 512, 512);
-    // (0.72 of the way down the ground begins, at 0.44 the street ends: that's what makes it a hill)
-    const Y0 = 372, Y1 = 226, mix = (a, b, k) => "#" + new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString(); g.fillStyle = mix("#7C7468", haze, 0.45); g.beginPath(); g.moveTo(0, 420); g.lineTo(0, 268); g.quadraticCurveTo(170, 246, 256, Y1); g.quadraticCurveTo(342, 246, 512, 268); g.lineTo(512, 420); g.fill();
-    for (let i = 26; i >= 0; i--) { const k = i / 26, q = (1 - k) ** 1.7, y = Y1 + (Y0 - Y1) * q, s = 3 + 46 * q, x = 4 + 27 * q; for (const d of [-1, 1]) for (let r = 2; r >= 0; r--) { const h = s * (0.85 + ((i * 7 + r * 3 + d + 9) % 5) * 0.12), X = 256 + d * (x + r * s * 1.25) - (d < 0 ? s : 0); g.fillStyle = mix(["#6F6660", "#7B6B66", "#69676C"][(i + r) % 3], haze, 0.10 + 0.42 * k); g.fillRect(X, y - h - r * s * 0.12, s, h + s * 0.5); g.fillStyle = "rgba(255,214,130,.85)"; for (let u = 0; u < 3; u++) for (let v = 0; v < 2; v++) if ((i * 5 + r * 3 + u * 7 + v * 11) % 5 < 3) g.fillRect(X + s * (0.14 + u * 0.29), y - h + s * (0.16 + v * 0.34) - r * s * 0.12, s * 0.15, s * 0.19); } }
-    g.fillStyle = mix("#857A78", haze, 0.22); g.beginPath(); g.moveTo(256 - 1.5, Y1); g.lineTo(256 + 1.5, Y1); g.lineTo(256 + 26, 430); g.lineTo(256 - 26, 430); g.fill(); g.strokeStyle = mix("#A99C92", haze, 0.3); g.lineWidth = 1.4; for (const d of [-1, 1]) { g.beginPath(); g.moveTo(256 + d * 1.5, Y1); g.lineTo(256 + d * 26.5, 430); g.stroke(); } g.strokeStyle = "rgba(60,48,46,.13)"; g.lineWidth = 1; for (let i = 0; i < 30; i++) { const q = (i / 30) ** 1.9, y = Y1 + 204 * q; if (i % 3 === 0) { g.beginPath(); g.moveTo(256 - 26 * q, y); g.lineTo(256 + 26 * q, y); g.stroke(); } } const H = g.createLinearGradient(0, 285, 0, 372); H.addColorStop(0, "rgba(0,0,0,0)"); H.addColorStop(1, haze); g.fillStyle = H; g.fillRect(0, 285, 512, 227); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-}
 /** The paving: a road, its stones, the sidewalks (one tile, 48 m across and 6 m along) */
 export function paving() {
     const c = document.createElement("canvas"); c.width = 512; c.height = 64; const g = c.getContext("2d"), r = (x0, x1, col) => { g.fillStyle = col; g.fillRect((x0 + 24) / 48 * 512, 0, (x1 - x0) / 48 * 512, 64); }; r(-24, 24, "#6D7260"); r(-9.5, 9.5, "#A9A196"); r(-5.6, 5.6, "#6F6D6D"); g.fillStyle = "#5F5D5E"; for (let i = 0; i < 4; i++) for (let j = 0; j < 14; j++) if ((i * 3 + j * 5) % 4 < 2) g.fillRect((-5.6 + j * 0.8 + (i % 2) * 0.4 + 24) / 48 * 512, i * 16, 7.6, 14.5); g.fillStyle = "rgba(60,50,45,.45)"; g.fillRect(0, 0, 512, 1.5); g.fillRect((-9.5 + 24) / 48 * 512, 32, 3.9 / 48 * 512, 1.5); g.fillRect((5.6 + 24) / 48 * 512, 32, 3.9 / 48 * 512, 1.5); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t;
 }
+
+/** The front of a house, its door open, and the hall behind it (y = 0: the floor in there, z = 0: the front, −z: in). K: { room: [half its width, how high, where the hall ends], look: { wall, trim, out } } (supper.js › T5) */
+export function front(K) {
+    const [, h, z0] = K.room, { trim, out } = K.look, s_ = 1.95, W = [[-3.3, -1, 0.1, 4.2, 9, 0.3, out], [3.3, -1, 0.1, 4.2, 9, 0.3, out], [0, 3.3, 0.1, 2.6, 4.7, 0.3, out], [0, 8, 0.1, 11.4, 0.4, 0.7, "#C6BFB4"], [0, 3.15, 0.34, 2.9, 0.22, 0.14, trim], [-1.3, 0, 0.34, 0.2, 3.2, 0.14, trim], [1.3, 0, 0.34, 0.2, 3.2, 0.14, trim], [0, -0.3, 1.0, 3.4, 0.28, 1.6, "#A79F94"]];
+    for (const x of [-3.6, 3.6]) for (const y of [1.1, 4.9]) W.push([x, y, 0.27, 1.3, 1.7, 0.06, "#FFD27A", 1.7], [x, y - 0.16, 0.36, 1.6, 0.14, 0.24, trim]); W.push([0, 4.9, 0.27, 1.3, 1.7, 0.06, "#FFD27A", 1.7], [1.86, 0.05, 0.85, 1.1, 2.9, 0.07, "#4B7A6A"]);
+    for (const s of [-1, 1]) W.push([s * 1.45, 0, z0 / 2, 0.1, h, -z0, "#B9A07C"], [s * 1.38, 1.0, z0 / 2, 0.06, 0.08, -z0, trim]); W.push([0, h, z0 / 2, 3, 0.1, -z0, "#D8C8A8"], [s_, 0, 1.9, 0.5, 0.45, 0.5, "#B4685A"], ["o", s_, 0.78, 1.9, 0.42, "#75866A"], [-s_, 0, 1.9, 0.5, 0.45, 0.5, "#B4685A"], ["o", -s_, 0.78, 1.9, 0.42, "#75866A"]); return W;
+}
+/** What one sees of its kitchen from outside, before one is in there: the walls, the floor, the back door */
+export function inside(K) {
+    const [w, h, z0, z1] = K.room, { wall, dado, trim, tiles, tile } = K.look, L = z0 - z1, m = (z0 + z1) / 2, W = [[0, -0.12, m, w * 2, 0.1, L, tiles[0]], [0, h, m, w * 2, 0.1, L, "#E4D9C4"], [0, 3.1, z1, 2.4, h - 3.1, 0.14, wall], [0, 3.1, z1 + 0.09, 2.5, 0.16, 0.12, trim], [0, -0.1, z0 / 2, 2.9, 0.1, -z0, "#7A5238"], [0, -0.095, z0 / 2, 1.3, 0.1, -z0 - 0.6, "#8C3F3A"]];
+    for (const s of [-1, 1]) W.push([s * (w + 0.05), 0, m, 0.1, h, L, wall], [s * (w - 0.02), 0, m, 0.06, 1.05, L, dado], [s * (1.1 + (w - 1.1) / 2), 0, z1, w - 1.1, h, 0.14, wall], [s * (1.1 + (w - 1.1) / 2), 0, z1 + 0.06, w - 1.1, 1.05, 0.08, dado], [s * 1.18, 0, z1 + 0.09, 0.16, 3.2, 0.12, trim]);
+    const n = tile / 2; for (let i = 0; i * n < w * 2 - 0.01; i++) for (let j = i % 2; j * n < L - 0.01; j += 2) W.push([-w + (i + 0.5) * n, -0.022, z0 - (j + 0.5) * n, n, 0.02, n, tiles[1]]); return W;
+}
+/** Ima as one sees her from far away: a coat, a head, a pot */
+export const sketch = () => shape([["c", 0, 0, 0, 0.32, 0.72, "#6E5470", 1.2], ["c", 0, 0.75, 0, 0.27, 0.60, "#D0208C", 1.4], ["o", 0, 1.47, 0.02, 0.17, "#F5DEC2", 1.3], ["o", 0, 1.54, -0.04, 0.19, "#6A4238"], [0.24, 0.80, 0.26, 0.34, 0.24, 0.3, "#C9D2D6", 1.4]]);
+/** Less motion, please: the device's setting, or the address (&calm=1) */
+export const calmly = () => { const q = new URLSearchParams(location.search).get("calm"); if (q !== null) return q !== "0"; try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };

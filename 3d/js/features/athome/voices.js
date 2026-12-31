@@ -185,6 +185,7 @@ export const SCENES = {
     "4.5": ["itstwofiftyeight", "oneavenue", "thatwasstraight", "thecircle"],
     "4.6": ["whatfor3", "goodmorning4"],
     "4.7": ["wheresleep", "takeherapiece"],
+    "7.4": ["goodevening7", "goodevening7b", "goodevening7c", "nojacket"],
 };
 voice.more(VOICES, new URL("../../../assets/athome/voice/", import.meta.url).href);
 const nr = n => { const [a, b] = n.split(".").map(Number); return a * 1000 + b; };
