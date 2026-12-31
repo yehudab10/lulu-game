@@ -1,5 +1,5 @@
 // features/athome/leftstart.js — 7.5, BEFORE THE ROWS (season 2, chapter 7; docs/next/home/cold.md): "It needs weight. Up here." The pen comes out of Lulu's pocket, and Platz doesn't take it. The whole house comes out in slippers, hands on shoulders, and then lets go: they all do something for a living. And for the first time Lulu rings somebody up beforehand.
-//     const B = new Before(S, { own, low })     S: the scene (left.js); everybody stands on its town, S.O.g (x across, z uphill)     await B.runs(): until the pen's down · B.update(dt) · B.skip(): as it is afterwards · B.back(): Lulu comes back up the middle, the pen still in her hand, and Ima has her by the collar again · B.free()
+//     const B = new Before(S, { own, low })     S: the scene (left.js); everybody stands on its town, S.O.g (x across, z uphill)     await B.runs(): until the pen's down · B.update(dt) · B.skip(): as it is afterwards · B.joins(): Lulu comes back up the middle, the pen still in her hand, and Ima has her by the collar again · B.free()
 import { hangs } from "./hairspoon.js";
 import * as THREE from "three";
 import * as PP from "../fivemin/people.js";
@@ -14,7 +14,7 @@ import { pot } from "./lobbythings.js";
 const SL = HILL7.slope, M4 = THREE.Matrix4;
 export const needBefore = () => Promise.all([needUpstairs("lulu", "ima", "bathrobe"), readyCrowd(), needWheels()]);
 /** big: how large the three are up here · at: where they stand · house: their front door, on the left (its street is the avenue) · post: the lamppost with the little box · apart: from one to the next while they come out · v: how fast · last: in the last picture, from high up, they're so much larger and stand so far apart, and the pen is so much longer, or nobody would see who it is · out: where whoever's in front lets go */
-export const B75 = { big: 1.92, at: { ima: [0, 0.6], lulu: [1.12, 0.15], platz: [2.75, 0.0] }, house: [-17.3, -30], post: [-17.0, -8], apart: 0.78, v: 1.45, out: 5.6, last: { more: 0.34, lulu: 1.46, platz: 3.12, pen: 2.0 } };
+export const B75 = { big: 1.92, at: { ima: [0, 0.6], lulu: [1.12, 0.15], platz: [2.75, 0.0] }, house: [-17.3, -30], post: [-17.0, -8], apart: 0.78, v: 1.45, out: 5.6, last: { more: 0.34, lulu: 1.46, platz: 2.96, pen: 2.0 } };
 /** upright | lying down */
 const H = B75.house, Q = B75.post, y = z => z * SL;
 export const SHOTS75 = {
@@ -79,7 +79,7 @@ export class Before {
     }
     skip() { this.puts("pull"); this.pen.visible = this.rec.visible = this.cord.visible = false; this.draws = this.offers = this.pocket = this.collar = 0; this.ima.f.hand = null; this.over = true; }
     /** the lens goes up, and she isn't the hand before it any more: there are three of them */
-    back() { const p = this.lulu; Object.assign(p, { x: 0.9, z: 13.5, h: PI, v: 0 }); p.f.obj.visible = true; p.f.obj.scale.setScalar(p.size * B75.big); this.L.look(null); this.L.pose("stand", 0); this.L.feel("wonder" in (this.L.def.moods || {}) ? "wonder" : "calm"); this.walks(p, [[1.2, 5.2], [B75.last.lulu, B75.at.lulu[1]]], 5.2); this.draws = 1; this.out = true; this.collar = 1; this.cw = 0; }
+    joins() { const p = this.lulu; Object.assign(p, { x: 0.9, z: 13.5, h: PI, v: 0 }); p.f.obj.visible = true; p.f.obj.scale.setScalar(p.size * B75.big); this.L.look(null); this.L.pose("stand", 0); this.L.feel("wonder" in (this.L.def.moods || {}) ? "wonder" : "calm"); this.walks(p, [[1.2, 5.2], [B75.last.lulu, B75.at.lulu[1]]], 5.2); this.draws = 1; this.out = true; this.collar = 1; this.cw = 0; }
     update(dt) {
         this.t += dt; const { ima, lulu, L, who: W } = this;
         this.V.update(dt); if (this.grow > 0 && this.where === "pull") { const k = B75.big * (1 + B75.last.more * this.grow); for (const p of [ima, this.platz, lulu]) p.f.obj.scale.setScalar(p.size * k); this.platz.x = lerp(B75.at.platz[0], B75.last.platz, this.grow); } for (const p of this.all) { if (!p.f.obj.visible) continue; let v = 0; if (p.way.length) { const [x, z] = p.way[0], dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); v = Math.min(p.v0, d / dt); if (d < Math.max(0.06, v * dt)) p.way.shift(); else { p.x += dx / d * v * dt; p.z += dz / d * v * dt; const h = Math.atan2(dx, dz); p.h += Math.atan2(Math.sin(h - p.h), Math.cos(h - p.h)) * tau(dt, 9); } if (!p.way.length) v = 0; } p.v += (v - p.v) * tau(dt, 10); this.stand(p, dt); const h = p.f.obj.rotation; void h; p.f.update(dt, { walk: p.steps || p.v / (p.f.obj.scale.x / p.size) }); }
