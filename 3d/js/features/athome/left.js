@@ -52,8 +52,8 @@ export class Left extends Scene {
         this.E.tick(P); this.pens(dt); if (P.done && P.over > 1.9 + T75.rests && !this.over_) { this.over_ = true; this.over75 = true; if (this.o.then) this.o.then(this); if (this.o.end) this.o.end(); }
         this.spot = !P.cur && P.pick() && !P.done ? this.badge() : null; this.thumb = "off";
     }
-    /** the button's sign: well away from the lights (a finger that wants to draw there must not press it) */
-    badge() { return this.O.place(isWide() ? -13 : -4.6, isWide() ? -8 : -10, this.m_ || (this.m_ = new V3()), 0.5); }
+    /** the button's sign: beside Ima, where nobody drives, and well away from the lights (a finger that wants to draw there must not press it) */
+    badge() { return this.O.place(isWide() ? -2.7 : -2.4, 1.2, this.m_ || (this.m_ = new V3()), 0.5); }
     /** the pen's before the lens: its tip lies on the line from the lens to where it's drawing; the hand comes in from the left, below, and never over Ima */
     pens(dt) {
         const P = this.P, C = this.room.camera; C.updateMatrixWorld(); const w = isWide(), sz = this.hand_.size = w ? 0.58 : 0.80; this.pen.scale.setScalar(sz / 0.80); const r = P.cur || P.pick(), q = _b, on = !!r && !P.done; if (P.cur) this.O.place(P.at[0], P.at[1], q, 0.05); else if (r) this.O.place(-PULL.mouth + 1, r.z0, q, 0.6); if (on) { q.applyMatrix4(C.matrixWorldInverse); q.multiplyScalar(T75.pen / -q.z); if (!P.cur) { q.x -= 0.05; q.y -= 0.06 + 0.012 * Math.sin(this.t * 2.4); } } else q.set(w ? -0.9 : -0.6, -1.1, -T75.pen); this.tip.lerp(q, tau(dt, P.cur ? 22 : 5)); const u = _c.set(-0.50, 0.58, 0.64).normalize().transformDirection(C.matrixWorld); this.pen.position.copy(this.tip).applyMatrix4(C.matrixWorld); this.pen.quaternion.setFromUnitVectors(_up, u); const dir = (x, y, z) => new V3(x, y, z).transformDirection(C.matrixWorld);
