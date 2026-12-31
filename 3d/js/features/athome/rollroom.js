@@ -29,7 +29,7 @@ export const ROOMS = {
 };
 // ── what their hands have, whatever their feet do
 const waist = (k, g, y = 0.98, x = 0.13) => hand(k, g, [x, y, 0.24], [1, -0.6, -0.3], [-0.75, 0.25, 0.55], [-0.2, 0.2, -1], { g: 0.7, th: 0.6 }), rail = (k, g) => hand(k, g, [0.31, 1.00, 0.13], [1, -0.6, -0.5], [0.55, 0.10, 0.75], [0.1, -0.98, 0.1], { g: 0.22 });
-const ARMS = {
+export const ARMS = {
     gown: k => ({ L: waist(k, 1, 1.12, 0.03), R: waist(k, -1, 0.99, 0.06) }), hang: k => ({ L: DOWN(k, 1), R: DOWN(k, -1) }), one: k => ({ L: DOWN(k, 1), R: waist(k, -1, 1.02, 0.12) }), curls: k => ({ L: { ...hand(k, 1, [0.150, 1.50, 0.06], [1, -0.5, 0.1], [-0.35, 0.85, 0], [-0.9, -0.2, 0.2], { g: 0.25 }) }, R: waist(k, -1, 0.99, 0.10) }),
     baby: k => ({ ...HOW.baby(k), spine: undefined, head: undefined }), pan: k => ({ L: SIDE(k, 1, 0.12, 1.02, 0.34), R: SIDE(k, -1, 0.05, 0.99, 0.30) }), leg: k => ({ L: UNDER(k, 1, 0.16, 0.95, 0.24), R: hand(k, -1, [0.10, 1.12, 0.25], [1, -0.6, -0.2], [-0.8, 0.4, 0.3], [-0.2, 0, -1], { g: 0.85, th: 0.8 }) }),
 };
@@ -37,7 +37,7 @@ const ARMS = {
 const BUSY = { mother: "LR", peg: "LR", six: "LR", connie: "L" };
 /** row: [z, who, from left to right] */
 const ROWS = [["a", 2.72, ["robe", "six", "curls", "neighbor"]], ["b", 3.20, ["gus", "mother", "connie", "wants"]], ["c", 3.78, ["chair0", "peg", "cart", "chair1", "chair2"]], ["k", -1.86, ["arm", "sofa", "tree1", "winston"]], ["p", -2.42, ["piano"]]];
-const WEAR = { robe: "gown", six: "leg", curls: "curls", neighbor: "one", gus: "gown", mother: "baby", connie: "curls", wants: "hang", peg: "pan", arm: "gown", sofa: "one", tree1: "hang", winston: "one" };
+export const WEAR = { robe: "gown", six: "leg", curls: "curls", neighbor: "one", gus: "gown", mother: "baby", connie: "curls", wants: "hang", peg: "pan", arm: "gown", sofa: "one", tree1: "hang", winston: "one" };
 const WIDTH = { piano: 1.46, cart: 0.62, chair0: 0.46, chair1: 0.46, chair2: 0.46 }, wideOf = n => WIDTH[n] || 0.47;
 const FACES = [{ wide: 0.75, browL: 0.9, browR: 0.9, open: 0.35, smile: 0.2 }, { wide: 0.35, browL: 0.5, browR: 0.3, press: 0.35, smile: 0.15 }, { smile: 0.12, squint: 0.12, browL: 0.15, browR: 0.15 }];
 
