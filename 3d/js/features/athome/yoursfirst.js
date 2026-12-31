@@ -13,6 +13,7 @@ import { tone, noise } from "./sound.js";
 import "./halllines.js";
 const BACK = 1.10, RAD = PI / 180, wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), v = new V3(), w = new V3();
 /** walk: m/s · off, beside: how far she stands from the wall, and beside the drawing's middle · nods: at most so many, and the round takes at most so many seconds · straight, crooked: from here on she says something else (degrees) · hand: how long it stays in the air · quiet: before she says it */
+const UP = new V3(0, 1, 0), QH = new THREE.Quaternion();
 export const T = { walk: 1.3, off: 0.85, beside: 0.18, nods: 5, round: 14, straight: 1.5, crooked: 14, hand: 1.7, quiet: 2.0 };
 /** nobody has one of these in her living room. It gets the longest nod */
 const SILLY = ["tub", "bean", "boat", "popcorn", "fish", "barber", "disco"];
@@ -33,7 +34,7 @@ export class Yours extends Stays {
         const near = this.flat.stops.reduce((b, c) => (Math.abs(c - X) < Math.abs(b - X) ? c : b)), side = this.side = near >= X ? 1 : -1;
         // Lulu beside her own door, on the side where the room isn't
         S.p.x = X - side * 0.70; S.p.z = -2.05; if (S.full(S.p.x, S.p.z, {})) { S.p.x = X + side * 0.78; S.p.z = -1.75; } S.h = Math.atan2(X - S.p.x, -2.5 - S.p.z); S.mood = "calm"; S.phase = "still"; this.at0 = wide ? near : lerp(X, near, 0.4); this.middle(this.at0, false);
-        const p = this.p = platz(); p.coat(0); set.add(p.obj); p.obj.position.set(X, 0.004, -2.62); p.obj.visible = false; p.pose("stand", 0); p.feel("level"); p.bend = Z => { const k = this.lean || 0, t = -this.tilt * k; Z.head[2] += t; Z.head[0] += this.nod || 0; };
+        const p = this.p = platz(); p.coat(0); set.add(p.obj); p.obj.position.set(X, 0.004, -2.62); p.obj.visible = false; p.pose("stand", 0); p.feel("level"); p.bend = Z => { const k = this.lean || 0, t = -this.tilt * k; Z.head[2] += t + (this.off_ || 0) * k; Z.head[0] += this.nod || 0; };
         this.plant = new THREE.Group(); this.plant.add(thing("plant")); this.plant.visible = false; set.add(this.plant); p.def.poses.yfBehind = { ...p.def.poses.behind, L: { h: [0.055, 0.905, -0.170], e: [2, -0.35, 0.25], f: [-0.9, -0.2, -0.1], p: [0.1, 0, 1], g: 0.45 }, R: { h: [-0.050, 0.890, -0.185], e: [-2, -0.35, 0.25], f: [0.9, -0.2, -0.1], p: [-0.1, 0, 1], g: 0.45 } }; this.has = "platz"; this.pass = 0; this.walk = 0; this.pots_ = null;
     }
     /** what she'll nod at: everything in that room, the big things first when there's a lot of it. She goes to the nearest one, and from there to the nearest one again */
@@ -65,6 +66,8 @@ export class Yours extends Stays {
     /** from behind: all of the drawing, and she next to it */
     get before() { const D = this.pic.p, wide = innerWidth >= innerHeight, tx = this.nz * this.g, tz = -this.nx * this.g, d = wide ? 2.6 : 3.0, s = 1.05, a = wide ? -0.26 : -0.30; return [D.x + this.nx * d + tx * s, 1.58, D.z + this.nz * d + tz * s, D.x + tx * a, 1.40, D.z + tz * a, wide ? 32 : 50]; }
     /** from the wall, where it hangs: her face. (the lens is behind the wall, and what's nearer than the wall's own paper isn't drawn) */
+    /** where she looks: the drawing, but with a high one only as far up as her hair still closes over her forehead */
+    get eyes() { const q = this.pic.g.getWorldPosition(new V3()); q.y = Math.min(q.y, 1.62); return q; }
     get face() { const [x, z] = this.spot, wide = innerWidth >= innerHeight, b = T.off + BACK; return [x - this.nx * b, 1.36, z - this.nz * b, x + this.nx * 0.3, wide ? 1.20 : 1.16, z + this.nz * 0.3, wide ? 28 : 40]; }
     /** Lulu, with the plant, and nothing to say */
     get lulus() { const o = this.L.obj, a = o.rotation.y, wide = innerWidth >= innerHeight, u = wide ? 0.55 : 0.35, d = 1.75, p = o.position; return [p.x + Math.sin(a) * d + Math.cos(a) * u, 1.36, p.z + Math.cos(a) * d - Math.sin(a) * u, p.x, 1.10, p.z, wide ? 34 : 46]; }
@@ -73,7 +76,7 @@ export class Yours extends Stays {
             const { p, L, pic: D } = this, head = f => f.B.head, to = this.spot, at = (x, y, z) => p.obj.localToWorld(new V3(x, y, z)); if (this.o.from === "picture") { this.opens(); this.pass = 1; this.has = "lulu"; p.obj.position.set(to[0], 0.004, to[1]); } else {
                 await this.wait(0.7); this.opens(); L.look(head(p)); p.look(head(L)); this.life.mood = "smile"; await this.wait(0.8); await this.say("yoursfirst"); await this.wait(0.1); await this.Z.over(0.55, k => { this.pass = soft(k); }); this.has = "lulu"; await this.wait(0.3); p.look(null); const t0 = this.t; await this.round(); await this.goes(...to); this.took_ = this.t - t0;
             }
-            this.life.h = Math.atan2(to[0] - this.life.p.x, to[1] - this.life.p.z); await this.turnTo(Math.atan2(-this.nx, -this.nz)); p.pose(this.pose = "yfBehind", 0.35); p.look(D.g); this.corner(this.before); await this.wait(1.3);
+            this.life.h = Math.atan2(to[0] - this.life.p.x, to[1] - this.life.p.z); await this.turnTo(Math.atan2(-this.nx, -this.nz)); p.pose(this.pose = "yfBehind", 0.35); p.look(this.eyes); this.corner(this.before); await this.wait(1.3);
             // as crooked as it hangs. Then from there
             await this.Z.over(1.1, k => { this.lean = soft(k); }); this.leant = true; await this.wait(0.6); this.wall_ = true; this.corner(this.face); await this.wait(0.7);
             // her hand goes up, stays in the air, and goes down again
@@ -82,11 +85,13 @@ export class Yours extends Stays {
             const P = p.hand = { x: 0, y: 0, z: 0, w: 0, left: false, pocket: true, pat: 0 }; p.look(at(0.085, 0.80, 0.42)); await this.Z.over(0.5, k => { P.w = soft(k); }); for (let i = 0; i < 2; i++) { await this.Z.over(0.55, k => { P.pat = Math.sin(k * PI); if (k > 0.5 && !P["n" + i]) { P["n" + i] = true; noise(0.05, 0.07, 420); } }); await this.wait(0.12); } this.patted = true; await this.wait(0.5); void this.Z.over(0.6, k => { P.w = 1 - soft(k); }).then(() => { if (p.hand === P) p.hand = null; });
             // nobody says anything. Lulu has never seen such an interesting plant
             this.wall_ = false; L.look(head(p)); this.corner(this.hers_ = this.lulus); await this.wait(T.quiet * 0.35); L.look(this.plant); this.life.mood = "ashamed"; await this.wait(T.quiet * 0.65);
-            p.look(D.g); this.wall_ = true; this.corner(this.face); await this.wait(0.35); const n = Math.abs(this.deg); await this.say(n < T.straight ? "itsstraight" : n > T.crooked ? "isthatonpurpose" : "fourdegrees"); await this.wait(0.5);
+            p.look(this.eyes); this.wall_ = true; this.corner(this.face); await this.wait(0.35); const n = Math.abs(this.deg); await this.say(n < T.straight ? "itsstraight" : n > T.crooked ? "isthatonpurpose" : "fourdegrees"); await this.wait(0.5);
             // and out into the hall: what's across it is next
             this.wall_ = false; this.corner(null); L.look(null); this.life.mood = "calm"; void this.Z.over(0.6, k => { this.lean = 1 - soft(k); }); p.look(null); this.away_ = true; const X = this.X; await this.goes(X, -2.45); this.left_ = true; await this.wait(0.25); this.ends();
         };
     }
+    /** Exactly as many degrees, as one sees it from the front: how she turns and nods while she looks at it adds a little of its own, and that's taken off again */
+    trues(dt) { const q = this.p.B.head.getWorldQuaternion(QH), h = UP.clone().applyQuaternion(q), e = -this.tilt - Math.atan2(h.x * this.nz - h.z * this.nx, h.y); this.off_ = cl((this.off_ || 0) + e * (1 - Math.exp(-dt * 6)), -0.12, 0.12); }
     /** her own door, and who's standing there */
     opens() { noise(0.06, 0.12, 900); tone(196, 0.07, "triangle", 0.10, 150); this.opened_ = true; this.flat.door.visible = false; this.plant.visible = true; }
     every(dt) {
@@ -95,7 +100,7 @@ export class Yours extends Stays {
         { const c = this.set.camera, near = this.wall_ ? BACK + 0.05 : 0.1; if (c.near !== near) { c.near = near; c.updateProjectionMatrix(); } this.pic.g.visible = !this.wall_; this.lid_.visible = !!this.near_; this.open_.visible = this.opened_ && !this.wall_; p.obj.visible = this.opened_ && (!this.near_ || this.near_ !== this.hers_); }
         // the plant: under Platz's left arm, then in both of Lulu's hands
         p.obj.updateMatrixWorld(true); L.obj.updateMatrixWorld(true); p.obj.localToWorld(v.set(0.225, 0.64, 0.06)); L.obj.localToWorld(w.set(0, 0.86, 0.30)); const k = this.pass; plant.position.lerpVectors(v, w, k); plant.position.y += 0.05 * Math.sin(k * PI); if (k > 0) for (const g of [1, -1]) { v.set(0.085 * g, 0.88, 0.30); L.obj.localToWorld(v); L.hand = { x: v.x, y: v.y, z: v.z, w: soft(k * 1.4), left: g > 0 }; L.reachOut(); } if (this.has === "platz" && !q) { v.set(0.225, 0.70, 0.17); p.obj.localToWorld(v); p.hand = { x: v.x, y: v.y, z: v.z, w: 1 - k, left: true, carries: true }; } else if (q && q.carries && this.has !== "platz") p.hand = null; else if (q && q.carries) { v.set(0.225, 0.70, 0.17); p.obj.localToWorld(v); q.x = v.x; q.y = v.y; q.z = v.z; q.w = 1 - k; }
-        p.update(dt, { walk: this.walk, talk: talk.speaking() === "platz" });
+        p.update(dt, { walk: this.walk, talk: talk.speaking() === "platz" }); if (this.lean === 1 && !(p.hand && p.hand.pocket)) this.trues(dt);
     }
     away() { if (this.p) { this.p.obj.removeFromParent(); if (this.p.own) this.p.own.dispose(); } }
 }
