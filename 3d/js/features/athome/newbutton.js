@@ -58,7 +58,7 @@ class NewButton extends Scene {
     }
     cut(...a) { super.cut(...a); this.all(); }
     shots() {
-        const u = this.u, w = u.wide, S = this.SHOTS, set = (n, a, b, o) => { S[n] = { up: a, wide: b, ...o }; }; { const [a, b, f] = [u.cam.at, u.cam.to, u.cam.fov], k = 0.07; S.room = { up: [...a, ...b, f] }; /* (slowly nearer, while the chair is on its way) */ S.chair = { up: S.room.up, to: { up: [...a.map((q, i) => q + (b[i] - q) * k), b[0] + 0.16, b[1], b[2], f] }, sec: 12 }; } const [lx, lz] = u.L.lulu;
+        const u = this.u, w = u.wide, S = this.SHOTS, set = (n, a, b, o) => { S[n] = { up: a || b /* (turned round, and the room isn't yet) */, wide: b, ...o }; }; { const [a, b, f] = [u.cam.at, u.cam.to, u.cam.fov], k = 0.07; S.room = { up: [...a, ...b, f] }; /* (slowly nearer, while the chair is on its way) */ S.chair = { up: S.room.up, to: { up: [...a.map((q, i) => q + (b[i] - q) * k), b[0] + 0.16, b[1], b[2], f] }, sec: 12 }; } const [lx, lz] = u.L.lulu;
         // (at her, from the table: it was her party)
         set("she", [lx + 0.40, 1.56, lz - 1.62, lx - 0.02, 1.30, lz, 50], [lx - 0.75, 1.66, lz - 1.62, lx - 0.06, 1.46, lz, 42]);
         const at = n => { const o = u.who[n].obj.position; return [o.x, o.z]; }, [wx, wz] = at("winston"), [cx, cz] = at("connie"), [mx, mz] = at("mother");
