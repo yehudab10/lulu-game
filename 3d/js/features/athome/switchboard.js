@@ -87,7 +87,7 @@ export class Switchboard extends Scene {
     end() { this.done = true; if (this.o.then) this.o.then(this); }
     speaks(id) { talk.hush(); this.say(id); }
     /** who's calling: in words the first time, and once more to whoever comes back to them later. Somebody who plugs the same one in and out hears only what one hears there */
-    asks_(id) { const H = this.heard_ || (this.heard_ = {}), t = H[id]; if (t != null && (this.last_ === id || this.t - t < 20)) return; H[id] = this.t; this.last_ = id; this.speaks(id); }
+    asks_(id) { const H = this.heard_ || (this.heard_ = {}), t = H[id]; if (t != null && (this.last_ === id || this.t - t < 45)) return; H[id] = this.t; this.last_ = id; this.speaks(id); }
     /** What calls.js says has happened, to be seen and heard */
     hears() {
         for (const e of this.B.happened.splice(0)) {
