@@ -27,7 +27,7 @@ export async function open(n = which, o = {}) {
     if (n === "sea") return C.show(await (await import("./seascene.js")).open({ quick: Q.get("quick") === "1", ...o }), true);          /* (6.2, by itself) */
     if (n === "seven") return C.show(await (await import("./seven.js")).open({ roofs: Q.get("roofs") === "1", ...o }), true);          /* (6.6, the lamp on its cord alone, in gray) */
     if (n === "usingthis") return C.show(await (await import("./usingthis.js")).open({ from: Q.get("from") || "", go: Q.has("go"), ...o }), true);          /* 7.8 C (from=cloth | full: a still; with &go=1 it plays on from there) */
-    if (n === "kept") return C.show(await (await import("./kept.js")).open({ pic: Q.get("pic") || "", n: Q.get("n") ?? undefined, ...o }), true);          /* (7.8 B, the chair, in gray) */
+    if (n === "kept") return C.show(await (await import("./kept.js")).open({ pic: Q.get("pic") || "", from: Q.get("from") || "", n: Q.get("n") ?? undefined, ...o }), true);          /* (7.8 B, the chair, in gray) */
     if (n === "bow") return C.show(await (await import("./bow.js")).open({ quick: Q.get("quick") === "1", ...o }), true);          /* (6.3, the hand alone, in gray) */
     if (n === "fullroom") return C.show(await (await import("./full.js")).open({ pic: Q.get("pic") || "", lamp: Q.get("lamp") || "", on: Q.get("on") || "", ...o }), true);          /* (chapter 5, in gray) */
     if (n === "pen") { const { open } = await import("./pennight.js"); return C.show(await open({ at: Q.get("at") ? +Q.get("at") : undefined, from: Q.get("from") || "turn", trial: true, end: () => again(n), ...o })); }          /* (4.5, the other side of the street) */
