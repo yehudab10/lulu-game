@@ -74,7 +74,7 @@ export class LastPicture extends Stays {
     }
     opens(k) { this.ajar_ = k; this.leaf.rotation.y = -1.75 * k; this.hall.visible = k > 0.002; for (const o of this.plank) o.visible = !this.hall.visible; this.hallLight.intensity = 7 * Math.min(1, k * 1.6); }
     update(dt, P) {
-        super.update(dt, P); if (this.gone) return; const c = this.set.camera, V = this.seen; if (!this.lens_) { const s = this.stands; s.p.copy(c.position); s.q.copy(c.quaternion); s.fov = c.fov; } else { const f = c.fov; this.lens_(c); if (Math.abs(c.fov - f) > 1e-4) c.updateProjectionMatrix(); c.updateMatrixWorld(); }
+        super.update(dt, P); if (this.gone) return; const c = this.set.camera, V = this.seen; if (V && V.set && (!ctx.view || ctx.view.scene !== V.set.scene)) V.show();          /* (the room shows itself when the scene begins, after sets(): then the morning would never be seen) */ if (!this.lens_) { const s = this.stands; s.p.copy(c.position); s.q.copy(c.quaternion); s.fov = c.fov; } else { const f = c.fov; this.lens_(c); if (Math.abs(c.fov - f) > 1e-4) c.updateProjectionMatrix(); c.updateMatrixWorld(); }
         const w = this.asks && this.asks.where, cam = V ? V.camera : c; if (w && !ctx.paused && (V || this.lens_) && cam) promptAt(glyph("interact"), typeof w === "function" ? w() : w, cam, 0);
     }
     every(dt, use) { this.end_.every(dt, use); }
