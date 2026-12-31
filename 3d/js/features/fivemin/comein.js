@@ -179,7 +179,7 @@ function rolling(dt, hit) {
 }
 /** The light from across the street, on their faces; and once the town is lit, on everything a little. */
 const _cool = new THREE.Color("#c8d4ff"), _gold = new THREE.Color("#ffb45e");
-function gild(dt) { N.gilt += ((N.gild || 0) - N.gilt) * tau(dt, 9); const g = N.gilt; if (N.phase === "kerb") N.key.color.copy(_cool).lerp(_gold, Math.min(1, g * 1.4)); if (N.lights) { N.S.set.hemi.color.lerp(_gold, 0.34 * (1 - ease(N.dawn) * 0.5)); if (!N.still) { N.still = true; N.S.set.scene.traverse(o => { if (o.name === "StillUp") o.visible = true; }); } } }
+function gild(dt) { N.gilt += ((N.gild || 0) - N.gilt) * tau(dt, 9); const g = N.gilt; if (N.phase === "kerb") N.key.color.copy(_cool).lerp(_gold, Math.min(1, g * 1.4)); if (N.lights) { N.S.set.hemi.color.lerp(_gold, 0.34 * (1 - ease(N.dawn) * 0.5)); if (!N.still) { N.still = true; N.S.set.scene.traverse(o => { if (o.name === "StillUp") o.visible = true; else if (o.isInstancedMesh && /window|glass/i.test(o.material.name) && o.material.emissive) { o.material.color.set("#2a1c10"); o.material.emissive.set("#ffae55"); o.material.emissiveIntensity = 0.8; } }); } } }
 const _blue = new THREE.Color("#5f7fae"), _day = new THREE.Color("#c4d4ec");
 function tick(dt) {
     const n = N, { M, B, U, L, S } = N; N.t += dt; thumbs.pedals(false); thumbs.stick("off"); if (!stage.world.run) talk.tick(dt); N.hit = tap(); N.Z.tick(dt); if (N !== n) return;
