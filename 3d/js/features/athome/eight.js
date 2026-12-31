@@ -13,7 +13,7 @@ export const need = () => Promise.all([import("./settle.js"), X.load("homeeight"
 export const open = o => hers({ ...o, make: Eight });
 export class Eight extends Stays {
     constructor(o) { super({ ...o, hour: 0.86 }); }
-    sets() { this.A = new Across(); this.A.hand(1); this.sits(); this.ear = X.mouth(); this.loud = 0; this.bell = 0; }
+    sets() { this.shows(20, 0); this.A = new Across(); this.A.hand(1); this.sits(); this.ear = X.mouth(); this.loud = 0; this.bell = 0; }
     script() {
         return async () => {
             const L = this.L; await this.wait(T.sits); this.looks(this.A); await this.wait(T.before); this.ear.play("clock-hands", { vol: 0.5 }); this.A.hand(0); await this.wait(0.35); this.loud = 1; rumble(0.7, 0.8, 900); await this.wait(T.strikes);

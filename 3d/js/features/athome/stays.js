@@ -21,11 +21,13 @@ const SEATS = ["couch", "tub", "boat", "spin", "bed"];
 export class Stays extends Settle {
     constructor(o) {
         super({ ...o, save: null, day: 1e9, pot: "stove", wakes: false, then: null }); this.next_ = o.then || null; this.wave = null; this.Z = waits(); this.said = []; this.asks = null; this.hour = o.hour ?? 1; this.life.wait = 1e9; const st = this.still; st.keep = true; st.mute = true; st.on.floor = () => { }; st.on.room = null; st.on.land = () => { }; st.on.pick = () => { }; Object.defineProperty(st, "marks", { get: () => [this.mid || 0] });
-        this.ready = this.ready.then(() => { this.things.forEach(T => { T.pull = { low: true, start() { }, move() { }, end() { }, tap: () => this.taps(T) }; }); this.life.me.pull = { low: true, start() { }, move() { }, end() { }, tap: () => this.taps(this.life.me) }; this.life.wait = 1e9; this.life.path = []; this.life.phase = "idle"; this.dusk = this.hour; this.sets(); this.set_ = true; st.stop(this.mid); this.update(0.001, null); this.idle = 0; this.t = 0; const f = this.script(); f().catch(e => { if (!this.gone) console.error("[story] " + this.constructor.name, e); }); });
+        this.ready = this.ready.then(() => { this.things.forEach(T => { T.pull = { low: true, start() { }, move() { }, end() { }, tap: () => this.taps(T) }; }); this.life.me.pull = { low: true, start() { }, move() { }, end() { }, tap: () => this.taps(this.life.me) }; { const C = this.get("carpet"); /* (she has lived here for a while) */ if (C && C.piece.rolled > 0) { C.piece.rolled = 0; C.open_ = true; C.piece.tick(); } } this.life.wait = 1e9; this.life.path = []; this.life.phase = "idle"; this.dusk = this.hour; this.sets(); this.set_ = true; st.stop(this.mid); this.update(0.001, null); this.idle = 0; this.t = 0; const f = this.script(); f().catch(e => { if (!this.gone) console.error("[story] " + this.constructor.name, e); }); });
     }
     /** what stands where, before one sees it */
     sets() { }
     script() { return async () => { }; }
+    /** her clock on the wall, if she has it: this late (and ten minutes slow, it always has been) */
+    shows(h, m) { const C = this.get("clock"); if (!C) return; const f = C.piece.tick, [, , hh, mm] = C.piece.obj.children, v = h * 60 + m - 10; C.piece.tick = (...a) => { f.apply(C.piece, a); const q = v + this.t / 60; hh.rotation.z = -(q / 60 % 12) * PI / 6; mm.rotation.z = -(q % 60) * PI / 30; }; }
     /** touched: it does what a thing does that's touched, and nothing more */
     taps(T) { if (T.person || T.roll) return; if (T.kind === "lamp") return void this.turnOn(T, !T.on); if (T.wall) { T.swing.v += 0.8; return; } if (T.hang) return void (T.sw.vx += 0.6); T.quiet = true; T.vy = 0.8; T.y = 0.001; T.wob = 0.03; T.ph = 0; tone(180 / T.heavy, 0.06, "triangle", 0.05, 240 / T.heavy); }
     /** Where she sat on her first evening, or where she'd sit now */
@@ -52,11 +54,15 @@ export class Stays extends Settle {
     wait(s) { return this.Z.wait(s); } when(f, m) { return this.Z.when(f, m); }
     say(id) { this.said.push(id); return talk.say(id); }
     async hand(where, most) { const q = this.asks = { where, hit: false }, ok = await this.when(() => q.hit, most); if (this.asks === q) this.asks = null; return ok; }
+    /** another corner of her own room, from close by: [x, y, z, x, y, z, fov]; null: the whole picture again */
+    corner(v) { this.near_ = v; }
+    /** the pots on the stove, and nobody there */
+    get kitchen() { const { x, y, z } = this.stove, w = innerWidth >= innerHeight; return w ? [x + 0.55, y + 0.62, z + 1.75, x + 0.12, y + 0.20, z, 40] : [x + 0.30, y + 0.62, z + 1.95, x + 0.02, y + 0.12, z, 50]; }
     looks(A) { this.seen = A; if (A) A.show(); else this.set.show(); }
     update(dt, P) {
         dt = Math.min(dt, 0.05); const use = !!(P && (P.interact || P.confirm)), d = this.dusk; if (use && this.asks) this.asks.hit = true; if (this.sat_) { const S = this.life; S.t = 1e9; S.wait = 1e9; } else if (!this.life.path.length && this.life.phase !== "walk") this.life.wait = 1e9; const c = this.life.chair; if (c >= 0 && this.life.on_) { const q = this.life.on_.piece.chairs[c]; q.v += (-Math.atan2(Math.sin(q.x), Math.cos(q.x)) * 26 - q.v * 6) * dt; }
-        this.again = 9; this.pump = 0; const p = P && { ...P, confirm: false, interact: false }; super.update(dt, p); if (this.dusk !== d && d < 1) this.dusk = this.hour; this.Z.tick(dt); if (this.every && this.set_) this.every(dt, use); if (this.seen) this.seen.update(dt); if (this.gone) return;
-        const w = this.asks && this.asks.where; if (w && !ctx.paused && !this.seen) { const v = typeof w === "function" ? w() : w; promptAt(glyph("interact"), v, this.set.camera, 0); } else HUD.prompt("");
+        this.again = 9; this.pump = 0; const p = P && { ...P, confirm: false, interact: false }; super.update(dt, p); if (this.dusk !== d && d < 1) this.dusk = this.hour; this.Z.tick(dt); if (this.near_) { const q = this.near_, c = this.set.camera; c.position.set(q[0], q[1], q[2]); c.fov = q[6]; c.updateProjectionMatrix(); c.lookAt(q[3], q[4], q[5]); c.updateMatrixWorld(); this.far_ = true; } else if (this.far_) { this.far_ = false; this.still.stop(this.mid); } if (this.every && this.set_) this.every(dt, use); if (this.seen) this.seen.update(dt); if (this.gone) return;
+        const w = this.asks && this.asks.where; if (w && !ctx.paused && !this.seen && !this.near_) { const v = typeof w === "function" ? w() : w; promptAt(glyph("interact"), v, this.set.camera, 0); } else HUD.prompt("");
     }
     /** It's over: the last picture stays until the next one is there */
     ends() { if (this.over) return; this.over = this.done = true; if (this.next_) this.then_ = this.next_; }

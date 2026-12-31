@@ -14,9 +14,9 @@ X.NEEDS.homethursday = ["hall-air", "lobby-step", "door-opens", "steel-door", "k
 export const need = () => Promise.all([PP.ready("lulu"), readyCrowd(), X.load("homethursday")]);
 export const open = async (o = {}) => { await need(); return new Thursday(o); };
 /** Seconds: she stands there and looks down the corridor · ✋ at most · ✋ on the door at most, each time · after the door has spoken until the hand is at 3:59, and at 4:00 · how long one sees it open */
-export const T = { starts: 1.5, walk: 5, push: 5, one: 7.5, four: 9.0, opens: 1.7 };
+export const T = { starts: 1.5, walk: 4, push: 3.5, one: 7.5, four: 9.0, opens: 1.7 };
 /** where she stops, where she stands back; how fast she comes */
-const AT = END + 0.56, BACK = END + 1.12, V = 2.15;
+const AT = END + 0.56, BACK = END + 1.50, V = 2.15;
 export class Thursday extends Scene {
     constructor(o) {
         super(o); const s = this.room = makeSet({ light: "indoor", shadows: gfx.T.shadows, sky: "#D8C8A4" }), own = x => { s.own(x); return x; }; s.keyLevel = 0.5; const C = this.C = new Corridor(own, { low: !gfx.T.shadows }); s.add(C.g); C.lights(s); this.M = X.mouth(); this.min = 58; this.hush = 0; this.way = 0; this.tk = 0; this.sway = 0;
@@ -32,21 +32,21 @@ export class Thursday extends Scene {
         this.SHOTS = {
             // from behind her, down the whole length of it; then along with her, in front of her: one sees her and what happens behind her
             long: { up: [0.42, 1.78, START + 2.5, -0.06, 1.18, START - 5, 50], wide: [0.62, 1.74, START + 2.1, -0.10, 1.32, START - 6, 36] },
-            along: { up: () => [0.34, 1.74, z() + 2.55, -0.02, 1.26, z() - 3.2, 54], wide: () => [0.72, 1.72, z() + 2.25, -0.10, 1.34, z() - 3.6, 40] },
-            front: { up: () => [0.10, 1.46, z() - 2.05, -0.02, 1.22, z() + 1.4, 54], wide: () => [-0.62, 1.48, z() - 2.0, 0.22, 1.32, z() + 1.6, 40] },
-            door: { up: [0.60, 1.86, E + 3.05, -0.06, 1.62, E, 48], wide: [1.05, 1.62, E + 2.75, -0.18, 1.66, E, 40] },
-            push: { up: [0.98, 1.50, E + 1.62, -0.06, 1.30, E + 0.30, 50], wide: [1.12, 1.46, E + 1.45, -0.02, 1.30, E + 0.28, 42] },
+            along: { up: () => [0.34, 1.74, z() + 2.75, -0.02, 1.16, z() - 3.2, 58], wide: () => [0.42, 1.86, z() + 2.5, -0.06, 1.30, z() - 3.6, 46] },
+            front: { up: () => [0.10, 1.66, z() - 3.0, -0.02, 1.16, z() + 1.4, 56], wide: () => [-0.34, 1.62, z() - 2.7, 0.10, 1.24, z() + 1.6, 44] },
+            door: { up: [0.55, 1.80, E + 3.75, -0.04, 1.66, E, 50], wide: [1.05, 1.62, E + 2.75, -0.18, 1.66, E, 40] },
+            push: { up: [1.36, 1.44, E + 0.98, -0.02, 1.26, E + 0.32, 54], wide: [1.38, 1.44, E + 0.92, -0.06, 1.28, E + 0.30, 42] },
             // all of them behind her
             hall: { up: [-0.02, 1.78, E + 0.42, 0.02, 1.14, E + 5.2, 58], wide: [-0.46, 1.72, E + 0.46, 0.20, 1.22, E + 5, 44] },
-            her: { up: [0.16, 1.45, E + 0.40, -0.01, 1.34, BACK, 48], wide: [0.40, 1.46, E + 0.42, -0.24, 1.38, BACK, 38] },
-            clock: { up: [0, 2.40, E + 1.62, 0, 2.62, E, 32], wide: [0.0, 2.52, E + 1.50, 0, 2.66, E, 27] },
-            waits: { up: [0.30, 1.66, E + 3.60, 0.0, 1.62, E, 44], wide: [0.55, 1.60, E + 3.40, -0.20, 1.72, E, 37], to: { up: [0.16, 1.66, E + 2.95, 0.0, 1.66, E, 44], wide: [0.36, 1.60, E + 2.85, -0.12, 1.74, E, 37] }, sec: 9 },
+            her: { up: [0.14, 1.46, E + 0.14, 0.0, 1.24, BACK, 52], wide: [0.36, 1.46, E + 0.16, -0.20, 1.30, BACK, 42] },
+            clock: { up: [0, 2.46, E + 1.95, 0, 2.74, E, 40], wide: [0.0, 2.52, E + 1.70, 0, 2.70, E, 31] },
+            waits: { up: [0.34, 1.76, E + 4.30, 0.0, 1.70, E, 46], wide: [0.75, 1.66, E + 3.90, -0.30, 1.72, E, 37], to: { up: [0.22, 1.76, E + 3.60, 0.0, 1.72, E, 46], wide: [0.66, 1.66, E + 3.30, -0.26, 1.76, E, 37] }, sec: 9 },
         };
     }
     async plays() {
         const L = this.L, C = this.C, f = L.f, door = new V3(0.24, 1.05, END + 0.08), panel = new V3(-0.02, 1.22, END + 0.06); this.cut("long"); f.look(new V3(0, 1.5, END)); await this.wait(T.starts);
         await this.hand(() => new V3(0, 1.30, START - 3.2), T.walk); this.goes = true; f.look(null); f.feel({ smile: 0.6, glad: 0.5 }); const there = L.go([[0, AT]], V); this.cut("along", 0.9);
-        await this.when(() => L.z < -5.6, 6); this.cut("front"); await this.when(() => L.z < -10.8, 6); this.cut("along"); await this.when(() => L.z < END + 3.9, 6); this.cut("door"); await there; L.pose("stand", 0.25);
+        await this.when(() => L.z < -5.6, 6); this.cut("front"); await this.when(() => L.z < -10.8, 6); this.cut("along"); await this.when(() => L.z < END + 2.7, 7); this.cut("door"); await there; L.pose("stand", 0.25);
         // it doesn't open. She waits a moment for it, as one does
         f.look(door); await this.wait(1.25); f.feel({ smile: 0.15, browL: 0.7, browR: 0.3 });
         await this.hand(() => panel, T.push); this.cut("push"); L.pose("press1", 0.22); await this.wait(0.26); this.thud(0.7); await this.wait(0.55); f.feel({ browL: 0.8, browR: 0.8, wide: 0.3, press: 0.2 }); L.pose("stand", 0.35); await this.wait(0.35);
@@ -65,7 +65,7 @@ export class Thursday extends Scene {
     every(dt, use) {
         const L = this.L, C = this.C, P = C.people, M = this.M; if (this.back) L.stick = 0.5; M.tick(this.silent ? 0.9 : 1); M.to("hall-air", this.hush ? 0.10 : 0.30, { tc: 0.7 });
         // they make room: whoever she comes near is at the wall already, his back to it
-        for (const r of C.row) { const to = this.goes && r.z > L.z - 5.4 - 1.4 * r.r ? 1 : 0; if (to > r.k) { if (!r.k) r.went = this.t; r.k = Math.min(1, r.k + dt / (0.36 + 0.24 * r.r)); const k = soft(r.k); r.p.x = lerp(r.x0, r.x, k); P.set(r.p, { stride: r.k < 1 ? 1 : 0, lean: -0.05 * k, armL: 0, armR: r.r > 0.86 ? 2.2 * k : 0, gape: this.hush ? 0.18 : 0.10 + 0.5 * (1 - k) }); }
+        for (const r of C.row) { const to = this.goes && r.z > L.z - 5.4 - 1.4 * r.r ? 1 : 0; if (to > r.k) { if (!r.k) r.went = this.t; r.k = Math.min(1, r.k + dt / (0.36 + 0.24 * r.r)); const k = soft(r.k); r.p.x = lerp(r.x0, r.x, k); P.set(r.p, { stride: r.k < 1 ? 1 : 0, lean: -0.05 * k, armL: 0, armR: 0, gape: this.hush ? 0.18 : 0.10 + 0.5 * (1 - k) }); }
             // once she's by, all of them look after her; and when she pushes, nobody breathes
             const a = Math.atan2(L.x - r.p.x, L.z - r.z); if (r.k >= 1) { r.p.yaw += wrapped(lerpYaw(-r.side * PI / 2, a, 0.42) - r.p.yaw) * tau(dt, 5); const y = cl(wrapped(a - r.p.yaw), -1, 1); if (Math.abs((r.y ?? 9) - y) > 0.02 || this.hush !== r.hush) { r.y = y; r.hush = this.hush; P.set(r.p, { yaw: y, stride: 0, gape: this.hush ? 0.12 : 0.22 * r.r, pitch: 0 }); } } }
         // the doors, one after the other, by themselves
