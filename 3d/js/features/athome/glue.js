@@ -1,0 +1,10 @@
+// features/athome/glue.js — SEVERAL THINGS THAT DON'T MOVE AGAINST EACH OTHER, DRAWN IN ONE GO. The things themselves stay where they are (who looks for them finds them), they just aren't drawn any more.
+//     const g = glue(parent, [meshes])     the same kind of material, points of the same kind; parent: what they all move with · g.mesh · g.dispose(): each for itself again
+import * as THREE from "three";
+export function glue(parent, list) {
+    const L = list.filter(m => m && m.isMesh && !m.isInstancedMesh && m.geometry.attributes.position && m.geometry.attributes.position.count && m.layers.isEnabled(0)); if (L.length < 2) return { mesh: null, dispose() {} };
+    parent.updateWorldMatrix(true, true); const inv = parent.matrixWorld.clone().invert(), M = new THREE.Matrix4(), N = new THREE.Matrix3(), v = new THREE.Vector3(), names = ["position", "normal", "color"], n = L.reduce((a, m) => a + (m.geometry.index || m.geometry.attributes.position).count, 0), out = names.map(() => new Float32Array(n * 3)); let at = 0;
+    for (const m of L) { const q = m.geometry, ix = q.index, A = names.map(k => q.attributes[k]), c = (ix || A[0]).count; M.multiplyMatrices(inv, m.matrixWorld); N.getNormalMatrix(M); const flip = M.determinant() < 0; for (let i = 0; i < c; i++) { const j = flip && i % 3 ? i - i % 3 + (3 - i % 3) : i, k = ix ? ix.getX(j) : j, o = (at + i) * 3; v.fromBufferAttribute(A[0], k).applyMatrix4(M).toArray(out[0], o); v.fromBufferAttribute(A[1], k).applyMatrix3(N).normalize().toArray(out[1], o); v.fromBufferAttribute(A[2], k).toArray(out[2], o); } at += c; }
+    const g = new THREE.BufferGeometry(); names.forEach((k, i) => g.setAttribute(k, new THREE.BufferAttribute(out[i], 3))); const mesh = new THREE.Mesh(g, L[0].material); mesh.name = "Glue"; mesh.castShadow = L.some(m => m.castShadow); mesh.receiveShadow = L.some(m => m.receiveShadow); parent.add(mesh); for (const m of L) m.layers.disable(0);
+    return { mesh, dispose() { g.dispose(); mesh.removeFromParent(); for (const m of L) m.layers.enable(0); } };
+}
