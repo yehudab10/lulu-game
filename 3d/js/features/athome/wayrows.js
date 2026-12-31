@@ -32,8 +32,8 @@ export function row({ side = 1, x0, x1, seed = 1, g = 5, rule = RULE }) {
             O.t = 0; O.gap = { a: P.a, b: P.b, x: (P.a + P.b) / 2, off: P.off }; return O.move = { ...O.gap, moves, secs: n ? t : 0, n };
         },
         /** The other way: whoever stands at that door goes up onto the sidewalk sideways, like crabs, one step in front, one behind. steps: how many → like opens() */
-        aside(x, g, lead = rule.lead, steps = 6) {
-            O.move = null; const n = cars.length; let best = null; for (let i = 0; i < n; i++) for (let j = i; j < Math.min(n, i + 3); j++) { const lo = i ? cars[i - 1].x + cars[i - 1].L + rule.bump : x0, hi = j < n - 1 ? cars[j + 1].x - cars[j + 1].L - rule.bump : x1; if (hi - lo < g) continue; const a = cl(x - g / 2, lo, hi - g), cost = Math.abs(a + g / 2 - x) * 6 + (j - i) * 5; if (!best || cost < best.cost) best = { cost, a, i, j, off: Math.abs(a + g / 2 - x) }; } if (!best || best.off > 2.2) return null;
+        aside(x, g, lead = rule.lead, most = 2.2, steps = 6) {
+            O.move = null; const n = cars.length; let best = null; for (let i = 0; i < n; i++) for (let j = i; j < Math.min(n, i + 3); j++) { const lo = i ? cars[i - 1].x + cars[i - 1].L + rule.bump : x0, hi = j < n - 1 ? cars[j + 1].x - cars[j + 1].L - rule.bump : x1; if (hi - lo < g) continue; const a = cl(x - g / 2, lo, hi - g), cost = Math.abs(a + g / 2 - x) * 6 + (j - i) * 5; if (!best || cost < best.cost) best = { cost, a, i, j, off: Math.abs(a + g / 2 - x) }; } if (!best || best.off > most) return null;
             const G = cars.splice(best.i, best.j - best.i + 1); cars.forEach((c, i) => { c.i = i; }); let t = lead, s = 0.17; const moves = Array.from({ length: steps }, (_, k) => { if (k) { t += s + (k === steps - 1 ? 0.06 : 0); s *= 0.88; } return { group: G, to: x, from: x, t0: t - 0.13, t1: t, last: k === steps - 1, k, n: steps, crab: true, did: false }; }); for (const c of G) c.crab = 0; O.t = 0; O.gap = { a: best.a, b: best.a + g, x: best.a + g / 2, off: best.off }; return O.move = { ...O.gap, moves, secs: t, n: steps, crab: true };
         },
         /** at once: where they are when it's over */

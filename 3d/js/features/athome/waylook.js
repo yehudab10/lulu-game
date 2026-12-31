@@ -4,16 +4,19 @@
 import * as THREE from "three";
 const PI = Math.PI, C = new THREE.Color(), V = THREE.Vector3, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const turn = (g, o) => { if (o.rx) g.rotateX(o.rx); if (o.ry) g.rotateY(o.ry); if (o.rz) g.rotateZ(o.rz); return g; };
+/** LOW: the same shapes with fewer corners */
+let low = false; export const plain = on => { low = on; };
 /** a box whose edges one could touch. r: how round · o: rx, ry, rz, top: so much narrower up there (x, z) */
 export const soft = (x, y, z, w, h, d, c, r = 0.04, o = {}) => {
-    r = Math.min(r, w / 2.01, h / 2.01, d / 2.01); const g = new THREE.BoxGeometry(2, 2, 2, 3, 3, 3), p = g.attributes.position, n = g.attributes.normal, H = [w / 2, h / 2, d / 2], q = [0, 0, 0], e = [0, 0, 0];
+    r = Math.min(r, w / 2.01, h / 2.01, d / 2.01); const g = new THREE.BoxGeometry(2, 2, 2, ...(low ? [1, 1, 1] : [3, 3, 3])), p = g.attributes.position, n = g.attributes.normal, H = [w / 2, h / 2, d / 2], q = [0, 0, 0], e = [0, 0, 0];
     for (let i = 0; i < p.count; i++) { let l = 0; for (let k = 0; k < 3; k++) { const s = p.getComponent(i, k), a = Math.abs(s) > 0.9 ? 1 : 0; q[k] = Math.sign(s) * (H[k] - r); e[k] = a * Math.sign(s); l += e[k] * e[k]; } l = Math.sqrt(l) || 1; const t = o.top ? 1 - (1 - o.top) * (q[1] / h + 0.5) : 1; p.setXYZ(i, (q[0] + e[0] / l * r) * t, q[1] + e[1] / l * r, (q[2] + e[2] / l * r) * t); n.setXYZ(i, e[0] / l, e[1] / l, e[2] / l); } return [turn(g, o).translate(x, y, z), c];
 };
+const N = n => (low ? Math.min(n, 6) : n);
 /** something turned: [[radius, height], …] from the bottom up */
-export const turned = (x, y, z, view, c, n = 14, o = {}) => [turn(new THREE.LatheGeometry(view.map(([r, h]) => new THREE.Vector2(Math.max(0.0001, r), h)), n), o).translate(x, y, z), c];
-export const ball = (x, y, z, r, c, o = {}) => [turn(new THREE.SphereGeometry(r, o.n || 10, Math.ceil((o.n || 10) * 0.7)).scale(o.x || 1, o.y || 1, o.z || 1), o).translate(x, y, z), c];
+export const turned = (x, y, z, view, c, n = 14, o = {}) => [turn(new THREE.LatheGeometry(view.map(([r, h]) => new THREE.Vector2(Math.max(0.0001, r), h)), low ? Math.min(n, 9) : n), o).translate(x, y, z), c];
+export const ball = (x, y, z, r, c, o = {}) => [turn(new THREE.SphereGeometry(r, N(o.n || 10), Math.ceil(N(o.n || 10) * 0.7)).scale(o.x || 1, o.y || 1, o.z || 1), o).translate(x, y, z), c];
 /** from a to b */
-export const rod = (a, b, r, c, n = 8, r1 = r) => { const u = new V(...a), v = new V(...b), d = v.clone().sub(u), g = new THREE.CylinderGeometry(r1, r, d.length(), n); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V(0, 1, 0), d.normalize())); u.add(v).multiplyScalar(0.5); return [g.translate(u.x, u.y, u.z), c]; };
+export const rod = (a, b, r, c, n = 8, r1 = r) => { const u = new V(...a), v = new V(...b), d = v.clone().sub(u), g = new THREE.CylinderGeometry(r1, r, d.length(), low ? Math.min(n, 5) : n); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new V(0, 1, 0), d.normalize())); u.add(v).multiplyScalar(0.5); return [g.translate(u.x, u.y, u.z), c]; };
 /** c may be a color, or f(x, y, z) → a color */
 export function mold(parts, { ground = false } = {}) {
     const P = [], N = [], K = [], q = [0, 0, 0]; for (const [g0, c] of parts) {
