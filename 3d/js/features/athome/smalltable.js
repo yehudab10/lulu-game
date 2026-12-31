@@ -6,6 +6,7 @@ import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import * as X from "../fivemin/sound.js";
 import { kugel } from "../fivemin/upstairs.js";
+import { towel } from "./dishtowel.js";
 import { Bag, lathe } from "../fivemin/guests.js";
 import { makePiece, readyPieces } from "../apartments/pieces.js";
 import { isStuff, STUFF } from "../apartments/stuff.js";
@@ -51,7 +52,7 @@ export function before(N) {
     const P = { over: false, ph: "" }, own = N.R.own, L = N.her, G = N.G, w = () => +(innerWidth >= innerHeight), v = (x, y, z) => new V3(N.big.position.x + x * K, N.big.position.y + y * K, N.big.position.z + z * K), M = X.mouth(); let cam = null, move = null, loud = 0, to = 0.85, hz = 2600, door = 0, shuts = 0, head = false, gone = false;
     const from = o => { const [p, q, f] = CAM[o][w()]; return { p: v(...p), q: v(...q), f }; }, cut = o => { move = null; cam = () => from(o); }, glide = (a, b, secs, mid = 0) => { let t = 0; const k = { over: false }; move = dt => { t += dt; k.over = t >= secs; }; cam = () => { const A = typeof a === "function" ? a() : from(a), B = from(b), e = soft(t / secs); A.p.lerp(B.p, e); A.p.y += mid * K * Math.sin(e * PI); A.q.lerp(B.q, e); A.f = lerp(A.f, B.f, e); return A; }; return () => k.over; };
     // she, in the room's own meters; the kugel in her arms
-    const mine = [], C = kugel(mine), D = L.def.poses, arm = (s, o = {}) => ({ h: [s * 0.135, 0.80, 0.262], e: [s, -0.7, -0.35], f: [-s * 0.55, 0.0, 0.85], p: [-s * 0.35, 0.93, 0], g: 0.25, ...o }); mine.forEach(own); D.carry = { ...D.stand, chest: [-0.03, 0, 0], L: arm(1), R: arm(-1) }; D.carryWalk = { ...D.walk, L: arm(1), R: arm(-1) }; C.obj.position.set(0, 0.805, 0.285); G.add(C.obj);
+    const mine = [], C = kugel(mine), D = L.def.poses, arm = (s, o = {}) => ({ h: [s * 0.135, 0.80, 0.262], e: [s, -0.7, -0.35], f: [-s * 0.55, 0.0, 0.85], p: [-s * 0.35, 0.93, 0], g: 0.25, ...o }); mine.forEach(own); D.carry = { ...D.stand, chest: [-0.03, 0, 0], L: arm(1), R: arm(-1) }; D.carryWalk = { ...D.walk, L: arm(1), R: arm(-1) }; C.obj.position.set(0, 0.805, 0.285); G.add(C.obj); C.obj.add(towel(own).obj); /* (her dish towel over it, 5.6) */
     const her = { x: 0, z: 0, ry: 0, v: 0, way: [] }, puts = () => { G.position.copy(v(her.x, 0, her.z)); G.quaternion.setFromAxisAngle(new V3(0, 1, 0), her.ry); G.scale.setScalar(K); }, walks = dt => { const q = her.way[0]; if (!q) { if (her.v) { her.v = 0; L.pose("carry", 0.35); } if (her.to != null) her.ry += Math.atan2(Math.sin(her.to - her.ry), Math.cos(her.to - her.ry)) * (1 - Math.exp(-dt * 5)); return; } const dx = q[0] - her.x, dz = q[1] - her.z, d = Math.hypot(dx, dz), s = Math.min(d, her.v * dt); if (!her.v) L.pose("carryWalk", 0.3); her.v += (Math.min(1.15, 0.3 + d * 2 + (her.way.length > 1 ? 1 : 0)) - her.v) * (1 - Math.exp(-dt * 6)); if (d > 1e-3) { her.x += dx / d * s; her.z += dz / d * s; const a = Math.atan2(dx, dz) - her.ry; her.ry += Math.atan2(Math.sin(a), Math.cos(a)) * (1 - Math.exp(-dt * 7)); } if (d < 0.05) her.way.shift(); };
     const looks = q => L.look(q && G.worldToLocal(q.clone()));
     // the light: the table's own, as at the end of the move back
@@ -68,7 +69,7 @@ export function before(N) {
         tone(1250, 0.03, "square", 0.05, 800); noise(0.02, 0.10, 2600); to = 0; await N.wait(0.25); for (let i = 0; i < 4; i++) noise(0.12, 0.05, 300 + i * 40, i * 0.22); tone(74, 0.9, "sine", 0.10, 58); P.ph = "opens"; await N.Z.over(S.swing, k => { H.open(1.0 * soft(k)); }); P.over = true;
     };
     P.update = dt => {
-        A.steam(dt);        if (move) move(dt); walks(dt); puts(); L.update(dt, { walk: her.v }); C.foil.visible = true; lit(); door += (shuts - door) * (shuts ? Math.min(1, dt * 5) : 0); if (shuts && door > 0.97 && door < 1) { door = 1; tone(95, 0.10, "sine", 0.16, 60); noise(0.05, 0.08, 500); } if (shuts) N.U.door(door); N.B.update(dt);
+        A.steam(dt);        if (move) move(dt); walks(dt); puts(); L.update(dt, { walk: her.v }); C.foil.visible = false; lit(); door += (shuts - door) * (shuts ? Math.min(1, dt * 5) : 0); if (shuts && door > 0.97 && door < 1) { door = 1; tone(95, 0.10, "sine", 0.16, 60); noise(0.05, 0.08, 500); } if (shuts) N.U.door(door); N.B.update(dt);
         loud += (to - loud) * (1 - Math.exp(-dt * 0.9)); M.to("kitchen-far", loud, { tc: 0.25, pan: -0.5, hz }); M.to("window-hum", 0.10 + 0.25 * (1 - loud), { tc: 0.4 }); M.tick();
         const c = N.set.camera, q = head ? (() => { const h = L.B.head.getWorldPosition(new V3()), f = new V3(Math.sin(her.ry), 0, Math.cos(her.ry)), s = new V3(f.z, 0, -f.x); return { p: h.clone().addScaledVector(f, (N.wide_ ? 0.92 : 1.25) * K).addScaledVector(s, 0.30 * K).add(new V3(0, 0.02 * K, 0)), q: h.addScaledVector(f, 0.06 * K).addScaledVector(s, N.wide_ ? 0 : 0.09 * K).add(new V3(0, 0.02 * K, 0)), f: N.wide_ ? 38 : 44 }; })() : cam(); c.position.copy(q.p); c.near = 2; c.fov = q.f; c.updateProjectionMatrix(); c.lookAt(q.q); c.updateMatrixWorld(); if (N.lamp_ === undefined) N.set.hemi.intensity += 0;
     };
