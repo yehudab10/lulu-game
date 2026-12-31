@@ -11,7 +11,7 @@ export const DAWN = { from: -10.8, cup: -6.4, watch: -3.0 };
 /** the lenses, in the turning over's own meters (x across the Parkway, z along it, minus: ahead), upright and lying down: [where, where to, how wide, how far it drifts] */
 const SHOT = {
     out: [[[-11.5, 1.6, 6.2], [-10.0, 1.05, -8], 52, [0.25, 0, -0.5]], [[-11.3, 1.55, 6.6], [-9.0, 1.2, -8], 40, [0.3, 0, -0.5]]],
-    cup: [[[4.15, 1.75, -9.7], [4.92, 1.18, -14], 44, [0, 0, -0.25]], [[4.0, 1.7, -10.0], [4.98, 1.20, -14], 32, [0, 0, -0.25]]],
+    cup: [[[3.45, 1.75, -9.8], [4.90, 1.18, -14], 44, [0, 0, -0.25]], [[3.3, 1.7, -10.1], [4.95, 1.20, -14], 32, [0, 0, -0.25]]],
     watch: [[[0.15, 1.4, -4.4], [0, 1.04, 0], 44, [-0.12, 0, 0.15]], [[0.3, 1.4, -3.9], [-0.05, 1.08, 0], 34, [-0.12, 0, 0.15]]],
 };
 /** the two cars of the cup: beside each other, one looks this way, the other one that way, the drivers' windows a hand apart */
