@@ -1,0 +1,35 @@
+// THE SPOON IN HER HAIR (athome/hairspoon.js, putback.js, doorstep.js; storymode=1&athome=fullroom&pic=putback&on=1): from the moment when she sticks it in (5.9) to the end of the chapter, upright and lying down, for whoever presses and whoever doesn't.
+//   in every picture in which one sees her head: it's there, there's one of it, its bowl's outside her hair and the end of its handle at it (measured against her mesh as it's bent just then)
+const run = async o => {
+  const T = await import("three"), N = window.__lulu3d.ctx.athome.now, R = N.sp_ ||= { t: 0, got: {}, bad: [], fist: 0 }, v = () => new T.Vector3(), ray = new T.Raycaster(), stop = new Function("N", "R", "return " + o.until); if (!N.byHand) { N.byHand = N.step; N.step = () => {}; }
+  for (let i = 0; i < 420 * 30; i++) {
+    N.byHand(1 / 30, {}); R.t += 1 / 30; for (let j = 0; j < 6; j++) await null; await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); });
+    if (N.asks && o.presses) N.asks.hit = true; const street = N.at_ && N.at_ === N.down, l = street ? N.down.L : N.u.who.lulu && N.u.who.lulu.p, pic = street ? N.down.pic : N.u.now;
+    if (pic !== R.pic) { R.pic = pic; R.n = 0; } R.n++; if (l && !N.at_ && pic === "stood" && R.n > 20 && N.P5.hers.visible) R.fist++;
+    if (l && N.P5 && N.P5.D.spoon && (!N.at_ || street && pic !== "step") && l.obj.visible && !l.onlyarm && R.n % 12 === 0 && !(pic === "stood" && N.P5.D.tuck < 1.4) && !(pic === "push" && N.P5.D.bang > 0 && N.P5.D.bang < 1.1)) {
+      const set = N.set.scene, cam = N.set.camera; set.updateMatrixWorld(true); cam.updateMatrixWorld(true); const S = []; l.B.head.traverse(q => { if (q.name === "HairSpoon") S.push(q); }); const G = R.got[pic] ||= { n: 0, out: 9, end: -9, seen: 0 }; G.n++; if (S.length !== 1 || !S[0].visible) { R.bad.push(`${pic}: ${S.length} of them`); continue; }
+      // from outside straight at the middle of her head, at the height of the point: the first thing one meets there is her hair
+      const mesh = []; l.obj.traverse(q => { if (q.isSkinnedMesh && q.visible) mesh.push(q); }); mesh.forEach(q => { q.boundingSphere = null; q.boundingBox = null; }); const I = l.B.head.matrixWorld.clone().invert(), k = l.obj.getWorldScale(v()).y, off = z => { const p = S[0].localToWorld(v().set(0, 0, z)), h = p.clone().applyMatrix4(I), m = l.B.head.localToWorld(v().set(0, h.y, 0)), d = m.sub(p).normalize(); ray.set(p.clone().addScaledVector(d, -0.4), d); ray.far = 1.2; const hit = ray.intersectObjects(mesh, false).find(x => { const A = x.object.geometry.attributes, i = x.face.a; let b = 0; for (let j = 1; j < 4; j++) if (A.skinWeight.getComponent(i, j) > A.skinWeight.getComponent(i, b)) b = j; const n = x.object.skeleton.bones[A.skinIndex.getComponent(i, b)].name; return n === "head"; }); return hit ? (hit.distance - 0.4) / k : 9; };
+      // (a long lock swings past it when she bends down. So besides: from how many of fourteen sides can one get at the bowl without going through her?)
+      { const c = S[0].localToWorld(v().set(0, 0, 0.145)); let free = 0; for (const [x, y, z] of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1],[1,1,1],[1,1,-1],[1,-1,1],[1,-1,-1],[-1,1,1],[-1,1,-1],[-1,-1,1],[-1,-1,-1]]) { const d = v().set(x, y, z).normalize().transformDirection(l.B.head.matrixWorld); ray.set(c.clone().addScaledVector(d, 0.5), d.negate()); ray.far = 0.5 - 0.03 * k; if (!ray.intersectObjects(mesh, false).length) free++; } (G.free ||= []).push(free); }
+      G.out = Math.min(G.out, +off(0.145).toFixed(3)); G.end = Math.max(G.end, +off(-0.045).toFixed(3)); const p = S[0].localToWorld(v().set(0, 0, 0.145)), e = p.clone().project(cam); if (Math.abs(e.x) < 1 && Math.abs(e.y) < 1 && e.z < 1) { const d = p.clone().sub(cam.position), far = d.length(); ray.set(cam.position, d.normalize()); ray.far = far - 0.05; if (!ray.intersectObjects(mesh, false).length) G.seen++; }
+    }
+    if (stop(N, R)) break;
+  }
+  return { t: +R.t.toFixed(1), got: R.got, bad: R.bad.slice(0, 5), fist: R.fist, over9: !!N.over9, over: !!N.over11, pic: R.pic };
+};
+module.exports = {
+  name: "homespoon", save3d: { settings: { quality: "low" } }, viewport: { width: 390, height: 844 },
+  async run(t) {
+    const p = t.page, origin = new URL(p.url()).origin;
+    for (const [w, h, presses, on, name] of [[390, 844, false, 1, "upright, nobody presses"], [844, 390, true, 1, "lying down, pressing"], [390, 844, true, 0, "upright, pressing"]].filter(x => !process.env.SPOON_WHO || x[4] === process.env.SPOON_WHO)) {
+      await p.setViewportSize({ width: w, height: h }); await p.goto(`${origin}/3d/storymode.html?test&storymode=1&athome=fullroom&pic=putback${on ? "&on=1" : ""}`); if (!await t.until("window.__lulu3d && __lulu3d.state === 'smHere' && !!__lulu3d.ctx.athome.now && !!__lulu3d.ctx.athome.now.P5", `5.9 opens, ${name}`, 150000)) return;
+      const k = w > h ? "wide" : presses ? "press" : "up", at = async (n, until) => { const o = await p.evaluate(run, { until, presses }); await t.frames(1); await t.shot(`${k}-${n}`); return o; }, D = "N.P5.D"; let o;
+      await at("stood", "N.u.now === 'stood' && R.n > 40"); for (const [n, s] of [["before", 0.1], ["up", 0.35], ["in", 0.55], ["there", 0.8], ["down", 1.35]]) await at("tuck-" + n, `N.u.now === 'stood' && ${D}.tuck > ${s}`); if (!presses) for (const [n, s] of [["lifts", 0.35], ["bangs", 0.58], ["back", 1.2]]) await at("bang-" + n, `${D}.bang > ${s}`);
+      for (const n of ["window", "look", "kneels", "hers9"]) await at(n, `N.u.now === '${n}' && R.n > 40`); await at("hers9-end", `${D}.clocks > 11.2`); if (on) await at("still", "N.u.now === 'still' && R.n > 30"); if (on) for (const n of ["lift", "lobby"]) await at(n, `N.down && N.at_ === N.down && N.down.pic === '${n}' && R.n > 30`); o = await p.evaluate(run, { until: on ? "N.over11" : "N.over9", presses });
+      const L = Object.entries(o.got); console.log(`    ${name}: ${JSON.stringify(o)}`); t.check(`${name}: it's played to the end`, on ? o.over : o.over9, JSON.stringify([o.t, o.pic])); t.check(`${name}: before that it's in her fist`, o.fist > 10, String(o.fist)); t.check(`${name}: one spoon, in every picture with her head in it`, !o.bad.length && L.length >= (on ? 6 : 4), `${o.bad.join(" · ")} ${L.map(x => x[0])}`);
+      t.check(`${name}: its bowl hangs outside, five centimeters and more from her head, and one can get at it from five sides of fourteen (but for a moment when a lock swings past)`, L.every(x => x[1].out > 0.05 && x[1].free.filter(f => f >= 5).length >= 0.75 * x[1].n), L.map(x => `${x[0]} ${x[1].out} ${x[1].free}`).join(" · ")); t.check(`${name}: and the other end is at her hair, no farther than three centimeters`, L.every(x => x[1].end < 0.03), L.filter(x => !(x[1].end < 0.03)).map(x => `${x[0]} ${x[1].end}`).join(" · ")); t.check(`${name}: one sees it in more than one picture`, L.filter(x => x[1].seen).length >= 2, L.map(x => `${x[0]} ${x[1].seen}/${x[1].n}`).join(" · "));
+    }
+    t.check("no errors", !t.errors.length, t.errors.slice(0, 3).join(" | "));
+  },
+};
