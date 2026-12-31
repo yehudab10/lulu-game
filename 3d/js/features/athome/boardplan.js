@@ -31,6 +31,8 @@ export const TREES = [[-0.50, 0.245], [0.13, 0.245], [0.28, 0.245], [0.44, 0.245
 export const BENCHES = [[-0.29, 0.580], [0.15, 0.580], [0.37, 0.580]], LAMPS = [[-0.51, 0.215], [0.35, 0.215], [0.52, 0.215], [-0.18, 0.655], [0.26, 0.655], [-0.62, 0.655]], SIGNS = [["OCEAN PKWY", -0.66, 0.225], ["AVENUE J", 0.535, 0.225], ["AVENUE K", -0.675, -0.395]];
 /** cars that stand · where cups stand (fullroom.js puts one on the promenade) */
 export const CARS = [[-0.30, 0.335], [0.22, 0.335], [0.86, 0.335], [-0.05, 0.435], [0.40, 0.435], [-0.60, 0.435], [0.14, 0.690], [0.30, 0.690]], CUP = [0.52, 0.55];
+/** 5.9, when somebody else tries it: Winston's bus (parked in front of the promenade), one of the LAMPS, one of the TREES: they go a finger's width (by), and nothing answers. On the right side, where the three of them can reach it */
+export const NUDGE = { by: 0.020, bus: [0.46, 0.690], lamp: [0.52, 0.215], tree: [0.83, 0.635] };
 /** WHERE THE TABLE COMES APART in chapter 6. z: a cut straight across, from rim to rim, between the sidewalk and the small road: the last leaf goes in there, in front of the green awning (6.8). x: a cut from the back to the front, to the left of Avenue K: Coney Island comes in there (6.2).
  *  NOTHING MAY STAND ON THEM, no house, no tree, no lamp, no bench: the two halves are pulled apart, and whatever stands across a cut would be torn in two or hang in the air. Roads, lawns, painted lines may cross. `free`: so far to either side (homebigboard.js looks) */
 export const SEAMS = { z: 0.125, x: -0.83, free: 0.006 };
