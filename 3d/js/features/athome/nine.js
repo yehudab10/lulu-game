@@ -21,6 +21,7 @@ import { makeFlat } from "./flatroom.js";
 import { Still, STILL, shot, isWide } from "./still.js";
 import { spots } from "./one.js";
 import { tone, noise } from "./sound.js";
+import { Cracks } from "./cracks.js";
 import "./halllines.js";
 const Q = new URLSearchParams(typeof location !== "undefined" ? location.search : ""), V3 = THREE.Vector3, _a = new V3(), _b = new V3(), PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, soft = k => (k = cl(k), k * k * (3 - 2 * k)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 /** Nine boards from the door to the window: how deep one is, where the first one's middle lies */
@@ -29,12 +30,12 @@ export const BOARD = 5.6 / 9, boardZ = i => -2.8 + (i - 0.5) * BOARD;
 export const T = { idle: 12, next: 3.2, stuck: 45, walk: 1.35 };
 /** What there is, in the order it's handed in. half: how wide and deep it stands · wall: where it waits (x from the door's middle) · best: where she'd put it herself · step: it gets her a board further */
 const L1 = -1.28, R1 = 1.0, L2 = -1.86;          // (L2 is narrow: a clock, a chair; the bed only in L1, or it would stand before the hook)
-const THINGS = [
+export const THINGS = [
     { id: "table", half: [0.44, 0.34], heavy: 1.2, best: [-0.62, 1.12], step: true }, { id: "chair", half: [0.23, 0.23], best: [-0.62, 0.50], step: true }, { id: "clock", half: [0.2, 0.08], best: [0.95, -2.7], step: true, small: true },
     { id: "bean", half: [0.42, 0.42], heavy: 0.8 }, { id: "bed", half: [0.41, 0.95], heavy: 1.3, best: [2.55, -1.35], step: true }, { id: "chair2", half: [0.23, 0.23], best: [0.10, 1.12], step: true }, { id: "rug", half: [0.62, 0.42], flat: true, best: [1.15, -0.35], step: true },
 ];
 /** upright the room is narrow: both chairs next to one another at the table, and the way to the window stays free */
-const TIGHT = { table: [-0.50, 1.05], chair: [-0.76, 0.34], chair2: [-0.22, 0.34], plant: [0.50, 0.75], bed: [-1.18, -0.98], rug: [0.45, -0.95] };
+export const TIGHT = { table: [-0.50, 1.05], chair: [-0.76, 0.34], chair2: [-0.22, 0.34], plant: [0.50, 0.75], bed: [-1.18, -0.98], rug: [0.45, -0.95] };
 /** what each board changes about her */
 const HER = { 2: p => p.coat(1), 3: (p, S) => { S.hang = "sides"; }, 4: p => p.coat(2), 5: (p, S) => { S.forgets = true; }, 6: (p, S) => { S.hang = "carries"; S.going = "carriesWalk"; p.coat(3, true); }, 7: (p, S) => S.hooks() };
 export const need = () => Promise.all([readyPlatz("all"), ensureModels([...NEED, "fiveLulu"]), F.luluReady()]);
@@ -58,15 +59,15 @@ export class Nine {
         const L = this.L = F.lulu(); set.add(L.obj); L.obj.position.set(X - 0.74, 0.008, -2.42); L.obj.rotation.y = 0.35; L.feel("smile");
         const st = this.still = new Still({ camera: set.camera, scene: set.scene, stops: [lx], push: "free", keep: true, on: { floor() { }, touch() { } } }); Object.defineProperty(st, "marks", { get: () => [this.mid] }); st.room = () => false;
         // (a finger on the sign itself counts, too: it lies over the picture and would keep the tap)
-        { const el = document.getElementById("scene"), v = new V3(), f = e => { const a = this.asks; if (!a || ctx.paused) return; const on = e.target.closest && e.target.closest(".prompt"); if (!on && e.target !== el) return; const b = el.getBoundingClientRect(); v.copy(a.where()).project(set.camera); if (on || Math.hypot((v.x + 1) / 2 * b.width + b.left - e.clientX, (1 - v.y) / 2 * b.height + b.top - e.clientY) < 90) { a.hit = true; this.touched(); } }; window.addEventListener("pointerdown", f); this.unhand = () => window.removeEventListener("pointerdown", f); }
-        this.things = {}; this.queue = THINGS.slice(); this.add({ id: "plant", half: [0.16, 0.16], small: true, best: [1.75, 0.85], step: true }, [0.52, boardZ(1) + 0.12]); this.follow(); for (const x of [R1, L1, L2]) this.hand_(x, true);
+        { const el = document.getElementById("scene"), v = new V3(), f = e => { const a = this.asks; if (!a || ctx.paused) return; const on = e.target.closest && e.target.closest(".prompt"); if (!on && e.target !== el) return; const b = el.getBoundingClientRect(); v.copy(a.where()).project(this.set.camera); if (on || Math.hypot((v.x + 1) / 2 * b.width + b.left - e.clientX, (1 - v.y) / 2 * b.height + b.top - e.clientY) < 90) { a.hit = true; this.touched(); } }; window.addEventListener("pointerdown", f); this.unhand = () => window.removeEventListener("pointerdown", f); }
+        this.things = {}; this.queue = THINGS.slice(); this.add({ id: "plant", half: [0.16, 0.16], small: true, best: [1.75, 0.85], step: true }, [0.52, boardZ(1) + 0.12]); this.follow(); if (this.stood) this.stood(); else for (const x of [R1, L1, L2]) this.hand_(x, true);
         for (let i = 2; i <= n0; i++) { this.board = i; if (i === 7) { p.coat(3); this.hang = "sides"; this.going = "walk"; this.coat_(); } else if (HER[i]) HER[i](p, this); } p.pose(this.hang, 0); this.dots = spots(set, R, Object.values(this.things).filter(q => !q.flat && !q.small)); this.set_ = true; this.run().catch(e => { if (!this.gone) console.error("[story] nine", e); });
     }
     get mid() { return isWide() ? this.lx : this.X - 0.25; }
     follow() { const w = isWide(); shot(this.set.camera, this.mid, this.still.lean * 0.5, w); /* (sideways the lens goes back a little when she's near the window: her shoes belong in the picture) */ const b = this.back_ = (this.back_ || 0) + ((w && this.board > 6 ? 1 : 0) - (this.back_ || 0)) * (1 - Math.exp(-(this.dt || 0) * 1.2)); if (w) this.set.camera.position.z += 0.62 * b; }
     // ── what's handed in ──
     add(d, at) {
-        const me = this, X = this.X, q = this.still.add({ ...d, at: [X + at[0], 0.008, at[1]], looks: [() => LOOK[d.id](this.own)], heavy: d.heavy || 1, free: true, tip: d.id === "bed" ? 1 : 0, waits: true, pull: { low: true, start(p) { me.touched(); q.off_ = [q.p.x - p.x, q.p.z - p.z]; q.from_ = [q.p.x, q.p.z]; me.goes = q === me.goes ? null : me.goes; q.wob = 0.03; if (q.busy) return; tone(150 / q.heavy, 0.07, "triangle", 0.08, 240); }, move(p, dt) { me.touched(); if (!q.busy) me.shove(q, p.x + q.off_[0], p.z + q.off_[1], dt); }, end() { me.touched(); if (!q.busy) me.lets(q); }, tap() { q.vy = 0.8; q.y = 0.001; q.wob = 0.03; } } });
+        const me = this, X = this.X, q = this.still.add({ ...d, at: [X + at[0], 0.008, at[1]], looks: [() => LOOK[d.id] ? LOOK[d.id](this.own) : stand(this.make(d.id))], heavy: d.heavy || 1, free: true, tip: d.id === "bed" ? 1 : 0, waits: true, pull: { low: true, start(p) { me.touched(); q.off_ = [q.p.x - p.x, q.p.z - p.z]; q.from_ = [q.p.x, q.p.z]; me.goes = q === me.goes ? null : me.goes; q.wob = 0.03; if (q.busy) return; tone(150 / q.heavy, 0.07, "triangle", 0.08, 240); }, move(p, dt) { me.touched(); if (!q.busy) me.shove(q, p.x + q.off_[0], p.z + q.off_[1], dt); }, end() { me.touched(); if (!q.busy) me.lets(q); }, tap() { q.vy = 0.8; q.y = 0.001; q.wob = 0.03; } } });
         { const b = q.box, w = (b.max.x - b.min.x) / 2, z = (b.max.z - b.min.z) / 2; if (d.id !== "bed" && !d.flat) q.half = [w, z]; } if (d.id === "clock") { this.hands_ = [[0.075, 0.010], [0.125, 0.007]].map(([l, w]) => { const m = new THREE.Mesh(this.own(new THREE.BoxGeometry(w, l, 0.004).translate(0, l / 2 - 0.01, 0)), this.own(new THREE.MeshStandardMaterial({ color: "#2B1F18" }))); m.position.set(0, 0.20, 0.032); q.look.add(m); return m; }); this.hands_[0].rotation.z = -PI * 2 * (4.4 / 12); this.hands_[1].rotation.z = -PI * 2 * 0.42; }
         this.things[d.id] = q; return q;
     }
@@ -179,6 +180,7 @@ export class Nine {
         this.walk = 0; p.hand = null; this.pose_ = ""; p.pose(this.hang, 0.3); if (this.goes !== q) return this.home(); this.goes = null; if (/chair/.test(q.id)) this.turns(q); this.took(q); return this.judge(q);
     }
     async run() {
+        if (!this.o.board && !Q.has("board")) { /* it's got round: down the hall first (cracks.js) */ const C = this.hall = new Cracks({ p: this.p, L: this.L }); this.room = this.set; this.set = C.set; C.set.show(); await this.Z.when(() => C.over, 20); if (this.gone) return; C.back(this.room); this.set = this.room; this.hall = null; this.set.show(); C.dispose(); this.p.pose(this.hang, 0); this.L.pose("stand", 0); this.idle = 0; }
         await this.wait(1.6); await this.nods();
         while (this.board < 8 && !this.gone) {
             await this.Z.when(() => this.judged.length || this.idle > (this.hands || !this.helped ? T.idle : T.next) && !this.still.drag || this.since > T.stuck && !this.still.drag, 1e9); const q = this.judged.shift();
@@ -191,11 +193,11 @@ export class Nine {
     taps() { const c = this.set.camera, pm = innerHeight / 2 / Math.tan(c.fov / 2 * PI / 180); for (const q of Object.values(this.things)) { const b = q.box, o = q.box0 || (q.box0 = b.clone()), m = 25 / (pm / Math.max(0.5, c.position.distanceTo(q.p))) - 0.07; if (q.id === "bed" && q.tip > 0.5) b.set(_a.set(-0.41, 0, -0.20), _b.set(0.41, 1.9, 0.20)); else b.copy(o); for (const k of ["x", "y", "z"]) { const mid = (b.min[k] + b.max[k]) / 2; if (b.max[k] - mid < m && !(q.flat && k === "y")) { b.min[k] = mid - m; b.max[k] = mid + m; } } } }
     sun() { const k = this.dusk || 0; if (k === this.d_ && this.set.sun.intensity < 2.9) return; this.d_ = k; const S = this.set; S.sun.color.set("#FFE2B4").lerp(new THREE.Color("#FF7F38"), soft(k * 1.3)); S.sun.intensity = 2.0 * (1 - 0.42 * soft(k)); S.hemi.intensity = lerp(1.25, 0.92, soft(k)); S.hemi.color.set("#FFF3E2").lerp(new THREE.Color("#D8B9C4"), soft(k * 1.2 - 0.2)); S.keyLevel = lerp(0.5, 0.30, soft(k)); /* (it stays red for a while: one still sees her face and her shoes) */ }
     update(dt, P) {
-        dt = Math.min(dt, 0.05); this.t += dt; this.dt = dt; this.since += dt; if (!this.still.drag && !(this.still.held && P && (Math.abs(P.moveX || 0) > 0.2))) this.idle += dt; const use = !!(P && (P.interact || P.confirm)); if (use || this.still.sel) this.hands = true; if (use) { this.idle = 0; if (this.asks) this.asks.hit = true; }
+        dt = Math.min(dt, 0.05); this.t += dt; this.dt = dt; this.since += dt; if (!this.still.drag && !(this.still.held && P && (Math.abs(P.moveX || 0) > 0.2))) this.idle += dt; const use = !!(P && (P.interact || P.confirm)); if (this.hall) { HUD.prompt(""); this.Z.tick(dt); if (this.hall && !this.gone) this.hall.over = this.hall.update(dt) || use && this.hall.t > 1.2; return; } if (use || this.still.sel) this.hands = true; if (use) { this.idle = 0; if (this.asks) this.asks.hit = true; }
         const w = this.mid; if (w !== this.w_) { this.w_ = w; this.still.stop(w); for (const q of Object.values(this.things)) if (!q.hung && !q.busy) [q.p.x, q.p.z] = this.bounds(q, q.p.x, q.p.z); }
-        this.still.update(dt, this.asks && use ? { ...P, confirm: false, interact: false } : P); this.Z.tick(dt); if (this.gone) return; const p = this.p; p.update(dt, { walk: this.walk || 0, talk: talk.speaking() === "platz" || talk.speaking() === "couldyouhelp" }); this.L.update(dt, {});
+        this.still.update(dt, this.asks && use ? { ...P, confirm: false, interact: false } : P); this.Z.tick(dt); if (this.gone) return; const p = this.p; p.update(dt, { walk: this.walk || 0, talk: talk.speaking() === "platz" || talk.speaking() === "couldyouhelp" }); for (const h of [this.lh, this.lh2]) if (h) { this.L.hand = h; this.L.reachOut(); } this.L.update(dt, { walk: this.lw || 0, sit: !!this.lsit, talk: talk.speaking() === "lulu" });
         for (const q of Object.values(this.things)) { if (q.tipTo != null) { q.tip += (q.tipTo - q.tip) * (1 - Math.exp(-dt * 7)); } if (q.id === "bed") { q.look.rotation.x = PI / 2 * q.tip * 0.95; q.look.position.set(0, q.tip * 0.95, -0.08 * q.tip); } if (q.ryTo !== q.ry && q.ryTo != null) q.ry += wrap(q.ryTo - q.ry) * (1 - Math.exp(-dt * 8)); }
         this.taps(); this.sun(); if (this.dots) this.dots(); this.follow(); this.set.camera.updateMatrixWorld(); const a = this.asks; if (a && !ctx.paused) promptAt(glyph("interact"), a.where(), this.set.camera, 46); else HUD.prompt("");
     }
-    free() { this.gone = true; this.unhand(); this.still.free(); talk.hush(); HUD.prompt(""); this.p.obj.removeFromParent(); this.L.free(); this.set.dispose(); }
+    free() { this.gone = true; if (this.hall) { this.hall.back(this.room); this.hall.dispose(); this.set = this.room; } this.unhand(); this.still.free(); talk.hush(); HUD.prompt(""); this.p.obj.removeFromParent(); this.L.free(); this.set.dispose(); }
 }

@@ -42,6 +42,7 @@ export class Cards extends Scene {
     // ── the pictures ──
     shots() {
         const u = this.u, one = c => [...c.at, ...c.to, c.fov], both = n => { const q = () => one(u.cams[n]); return { up: q, wide: q }; }, asp = () => innerWidth / innerHeight, fit = (w, d) => 2 * Math.atan(w / 2 / d / asp()) * 180 / PI;
+        this.lower = { table: [2.3, 0] };          // (the faces behind the little street, on a small phone: talk.js, lower)
         this.SHOTS = { room: both("room"), gus: both("gus"), pegs: both("peg"), winston: both("winston"), her: both("her"), steps: both("steps"), sill: both("sill") };
         // the peg: as big as a person. (Its head is where one points)
         { const z = PLATE[2]; this.SHOTS.dots = { up: [0, TOP + 0.150, z + 0.43, 0, TOP + 0.088, z, 22], wide: [0, TOP + 0.150, z + 0.43, 0, TOP + 0.092, z, 17] }; }
@@ -89,7 +90,7 @@ export class Cards extends Scene {
         const u = this.u, w = u.who; if (from !== "table") {
             if (from !== "peg") { this.cut("room"); await this.wait(1.0); w.lulu.look = "peg"; u.eyes(w.lulu); await this.say("gusislosing"); this.cut("gus"); await this.say("gusearly"); this.cut("her"); w.lulu.look = null; u.eyes(w.lulu); await this.say("whatdoido"); this.cut("room"); await this.say("movesomething"); }
             // a peg, a brush, a jar of paint: everybody makes their own
-            this.pegs.visible = true; w.lulu.obj.visible = false; this.cut("dots"); await this.wait(0.5); this.step_ = "dots"; this.brush.visible = true; this.quiet = 0; await this.when(() => this.peg.dots.length > 1, 1e6); this.step_ = ""; this.fact("herpeg", this.peg.dots.map(d => [...d])); await this.wait(0.9); this.brush.visible = false; tone(660, 0.1, "sine", 0.05, 880); await this.wait(0.7); w.peg.takes(true); this.leaves_ = 0.001; this.cut("sill"); await this.wait(2.2); this.leaves_ = 0; w.peg.takes(false); this.pegs.position.copy(u.sill);
+            this.pegs.visible = true; w.lulu.obj.visible = false; this.cut("dots"); await this.wait(0.5); this.step_ = "dots"; this.dotting = 0; this.brush.visible = true; this.quiet = 0; await this.when(() => this.peg.dots.length > 1, 1e6); this.step_ = ""; this.fact("herpeg", this.peg.dots.map(d => [...d])); await this.wait(0.9); this.brush.visible = false; tone(660, 0.1, "sine", 0.05, 880); await this.wait(0.7); w.peg.takes(true); this.leaves_ = 0.001; this.cut("sill"); await this.wait(2.2); this.leaves_ = 0; w.peg.takes(false); this.pegs.position.copy(u.sill);
             // Winston gives her his chair, and waits till she's sitting
             this.cut("winston"); w.winston.look = "lulu"; w.winston.up(); w.lulu.obj.position.set(-0.10, 0, 1.15); u.eyes(w.winston); await this.wait(0.5); noise(0.5, 0.10, 420); await this.Z.over(0.8, k => u.chair(soft(k))); await this.wait(0.3); await this.say("yourturn3");
         } else { w.winston.up(); for (const d of (this.o.knows && this.o.knows("herpeg")) || []) this.peg.dot(...d); this.pegs.visible = true; this.pegs.position.copy(u.sill); } u.chair(1); if (this.o.at) this.o.at("table");
@@ -129,7 +130,7 @@ export class Cards extends Scene {
 
     every(dt, use) {
         this.quiet += dt; if (this.plays_ && !this.helping) this.tried = (this.tried || 0) + dt; if (this.idle === 0) this.quiet = 0; this.still_ = (this.P ? 0 : (this.still_ || 0) + dt); if (use) this.presses(); this.steers(dt); this.dabbing = Math.max(0, (this.dabbing || 0) - dt);
-        if (this.step_ === "dots" && this.quiet > T.dot) { const n = this.peg.dots.length; this.dabs(n ? 0.34 : -0.34, n ? 0.12 : 0.08); }
+        if (this.step_ === "dots" && (this.quiet > T.dot || (this.dotting += dt) > T.dot * 2.5)) /* (a finger that never comes up paints one dot: the second is hers) */ { const n = this.peg.dots.length; this.dabs(n ? 0.34 : -0.34, n ? 0.12 : 0.08); }
         if (this.run) { const R = this.run, x = this.C.row[R.i], d = R.x - x; this.pushes(R.i, x + Math.sign(d) * Math.min(Math.abs(d), dt * 0.42)); this.still_ = 0; if (Math.abs(R.x - this.C.row[R.i]) < 1e-4 || Math.abs(d) < 1e-4) { this.run = null; this.again_(); } }
         this.C.update(dt); this.u.update(dt); this.jolt = Math.max(0, (this.jolt || 0) - dt * 2); this.C.g.position.y = H0 + 0.0022 * this.jolt * Math.abs(Math.sin(this.t * 38)); if (this.leaves_) { this.leaves_ += dt; const k = soft(cl((this.leaves_ - 0.45) / 0.8)), q = this.pegs.position.copy(this.u.sill), g = this.u.who.peg; q.x -= 0.16 * (1 - k); q.y += 0.15 * (1 - k); if (this.leaves_ > 1.25 && !this.clinks) { this.clinks = true; tone(1900, 0.06, "sine", 0.05, 1500); } g.p.hand = { x: q.x - 0.04, y: q.y - 0.004 + 0.03 * k, z: q.z + 0.070, w: 1 - soft(cl((this.leaves_ - 1.5) / 0.5)), g: 0.5 }; }
         { const c = this.u.who.connie, k = this.ck = lerp(this.ck || 0, this.helping && this.hx ? 1 : 0, tau(dt, 7)); c.p.hand = k > 0.02 && this.hx ? { x: this.hx.x + 0.02, y: this.hx.y + 0.055, z: this.hx.z + 0.02, w: k, g: 0.3 } : null; }

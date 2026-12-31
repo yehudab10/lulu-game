@@ -56,7 +56,7 @@ export class Scene {
 
     // ── words, the hand ──
     say(id) { this.said.push(id); const f = this.on[id]; if (f) this.Z.when(() => talk.log[talk.log.length - 1] === id && talk.speaking(), 8).then(ok => { if (ok && !this.gone) f(); }); return talk.say(id); }
-    async hand(where, most = 1e9) { const q = this.asks = { where, hit: false }; const ok = await this.when(() => q.hit, most); if (this.asks === q) this.asks = null; return ok; }
+    async hand(where, most = 1e9) { const q = this.asks = { where, hit: false }; promptAt.q = q; const ok = await this.when(() => q.hit, most); if (this.asks === q) this.asks = null; return ok; }
 
     // ── the lens ──
     cut(name, over = 0) { const S = this.SHOTS[name]; if (!S) return void console.error("[story] no picture", name); this.F = null; this.shot = name; this.S = S; this.st = 0; this.over = over; this.lo0 = this.lo || 0; if (over) { this.c0 = this.c.clone(); this.l0 = this.l.clone(); this.f0 = this.fov; } else this.snap = true; faces(this.set.camera, ...(S.about || []).map(k => this[k] && this[k].f)); if (S.go) S.go(); }
