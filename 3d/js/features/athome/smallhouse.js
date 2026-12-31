@@ -1,0 +1,25 @@
+// features/athome/smallhouse.js — THE HOUSE ON THE TABLE (chapter 5, docs/next/home/board.md 1 and 3), everything in it and nothing round it. GRAY so far.
+// It isn't her room made small: her room is the one that's always been there (settle.js), and the house is built round it, K times as large. Whoever wants it on a table scales the group by 1 / K: then it's 0.33 wide and 0.41 tall, its foot at y = 0 of `foot`.
+//     const H = smallhouse(own, { n })     H.g (in her room's own meters: 0 is the middle of her floor) · H.open(k): the front, 0 shut … 1 all the way · H.hook: where the small brass hook is · H.foot: y of the table under it · H.mid: [x, z] of the house's middle
+// Four rooms wide: her three, and at the end of the hall the one that was empty. Ten floors, hers the eighth over the lobby, as in the street.
+import * as THREE from "three";
+import { Kit } from "../decor/props.js";
+import { pic } from "./front.js";
+const PI = Math.PI;
+/** 1 on the table is so many meters in her room · a floor's height, how many below hers, how many there are · the front's plane, the back */
+export const K = 76, UP = 2.92, BELOW = 8, FLOORS = 10, FACE = 3.05, REAR = -6.35, W = 6.2;
+export function smallhouse(own, { n = 3 } = {}) {
+    const g = new THREE.Group(), foot = -BELOW * UP - 0.25, m4 = n + 1, X0 = W / 2, w = m4 * W + 0.30, h = FLOORS * UP + 0.25, k = new Kit(), wall = ["#E7D3B0", "#CFE0D6", "#E8C9BE", "#D8D3EA", "#F0E2B8"], wood = "#B98A5E", ply = "#D9B98C"; g.name = "SmallHouse";
+    const done = (q, name, to = g) => { const o = q.build(name, { shadow: true }); o.traverse(m => m.geometry && own(m.geometry)); to.add(o); return o; };
+    for (let f = 0; f <= FLOORS; f++) { const y = foot + 0.125 + f * UP; if (f !== BELOW) k.box(w, 0.22, FACE - REAR, ply, X0, y, (FACE + REAR) / 2); else for (const [z, d] of [[(REAR - 2.95) / 2, -2.95 - REAR]]) k.box(w, 0.22, d, ply, X0, y, z); }
+    for (const s of [-1, 1]) k.box(0.18, h, FACE - REAR, ply, X0 + s * (w / 2 - 0.02), foot + h / 2, (FACE + REAR) / 2); k.box(w, h, 0.12, ply, X0, foot + h / 2, REAR);
+    for (let f = 0; f < FLOORS; f++) { const y = foot + 0.24 + f * UP; for (let i = f === BELOW ? n : 0; i < m4; i++) { const x = (i - (n - 1) / 2) * W, c = wall[(f * 2 + i) % 5]; k.box(W - 0.1, UP - 0.2, 0.08, c, x, y + UP / 2 - 0.1, -2.8, { m: "glow" }); k.box(W - 0.1, 0.02, 5.7, wood, x, y, 0); if (i) k.box(0.12, UP - 0.2, 5.7, "#EFE6D2", x - W / 2, y + UP / 2 - 0.1, 0);
+        // (one thing on the floor)
+        const q = (f * 3 + i * 5) % 6; if (q === 0) { k.box(1.9, 0.5, 0.8, "#7C8FB0", x, y + 0.3, -1.6); k.box(1.9, 0.9, 0.2, "#6C7FA0", x, y + 0.5, -2.05); } else if (q === 1) { k.cyl(0.7, 0.6, 0.06, "#8A5A3A", x, y + 0.75, -1); k.cyl(0.06, 0.06, 0.75, "#6A4229", x, y + 0.37, -1); } else if (q === 2) { k.box(1.1, 0.5, 2.0, "#C98BA0", x + 1.2, y + 0.3, -1.6); } else if (q === 3) { k.box(1.2, 1.9, 0.4, "#7A5234", x - 1.4, y + 0.95, -2.5); } else if (q === 4) { k.box(1.5, 0.9, 0.6, "#EFEBE0", x - 1.6, y + 0.45, -2.4); } else k.cyl(0.35, 0.4, 0.6, "#5F8F55", x + 1.6, y + 0.3, -2.1); } }
+    { const x = (n - (n - 1) / 2) * W, y = foot + 0.24 + BELOW * UP; k.box(0.9, 0.05, 0.6, "#8A5A3A", x, y + 0.73, 1.2); for (const s of [-1, 1]) { k.box(0.06, 0.7, 0.5, "#8A5A3A", x + s * 0.4, y + 0.36, 1.2); k.box(0.42, 0.05, 0.42, "#A9743F", x + s * 0.85, y + 0.45, 1.1); k.box(0.04, 0.5, 0.42, "#A9743F", x + s * 1.05, y + 0.72, 1.1); } }
+    k.box(w + 0.5, 0.35, FACE - REAR + 0.5, "#8A6A5E", X0, foot + h + 0.17, (FACE + REAR) / 2); done(k, "HouseGray");
+    // the front: brick, windows with a light behind them, a green awning; it hangs on its left edge
+    const door = new THREE.Group(), T = own(pic(1024, Math.round(1024 * h / w), (x, a, b) => { x.fillStyle = "#A4553F"; x.fillRect(0, 0, a, b); const u = a / w; for (let f = 0; f < FLOORS; f++) for (let i = 0; i < m4 * 2; i++) { const X = ((i + 0.5) * W / 2 + 0.15) * u, Y = b - (0.24 + f * UP + 1.55) * u; x.fillStyle = "#F0E2CC"; x.fillRect(X - 0.95 * u, Y - 0.95 * u, 1.9 * u, 1.9 * u); x.fillStyle = (f * 7 + i * 3) % 5 ? "#FFD68A" : "#5A4A56"; x.fillRect(X - 0.8 * u, Y - 0.8 * u, 1.6 * u, 1.6 * u); x.fillStyle = "#F0E2CC"; x.fillRect(X - 0.05 * u, Y - 0.8 * u, 0.1 * u, 1.6 * u); } })), m = c => own(new THREE.MeshStandardMaterial({ roughness: 0.9, ...c }));
+    const leaf = new THREE.Mesh(own(new THREE.BoxGeometry(w, h, 0.22)), [m({ color: ply }), m({ color: ply }), m({ color: ply }), m({ color: ply }), m({ map: T }), m({ color: "#D9B98C" })]); leaf.position.set(w / 2, h / 2, 0.11); leaf.castShadow = true; door.add(leaf); { const q = new Kit(); q.box(2.6, 0.12, 1.6, "#3E8E57", w / 2, 2.5, 0.9, { rx: 0.25 }); q.torus(0.30, 0.07, "#D8A73A", w - 0.35, h * 0.46, 0.30, {}, PI * 1.5); done(q, "Awning", door); } door.position.set(X0 - w / 2, foot, FACE); g.add(door);
+    return { g, foot, w, h, mid: [X0, (FACE + REAR) / 2], hook: new THREE.Vector3(X0 + w / 2 - 0.35, foot + h * 0.46, FACE + 0.3), door, open(k_) { door.rotation.y = -k_ * 1.95; return this; } };
+}

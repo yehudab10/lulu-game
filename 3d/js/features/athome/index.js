@@ -13,7 +13,7 @@ const EVENING = { bell: {}, seats: { from: "seats" }, glasses: { from: "glasses"
 const Q = new URLSearchParams(location.search), n0 = Q.get("athome"), which = n0 === "home" || C.SCENES[n0] || EVENING[n0] ? n0 : +n0 || 1;
 /** What this page's address says about a scene */
 /** (chapter 3 comes after chapter 1: she has fished herself something) */ const HAS = () => ({ got: (Q.get("got") || "velvet,goodlamp,brass,carpet,clock,myroom").split(","), day: undefined });
-const SAID = { eight: HAS, mail: HAS, napkin: HAS, cards: () => ({ from: Q.get("from") || "" }), board: () => ({ seed: +Q.get("seed") || 0 }), lamp: () => ({ mirel: Q.get("lamp") ? Q.get("lamp") === "mirel" : undefined }), hook: () => ({ steer: Q.get("steer") === "stick" ? "stick" : "point", truck: Q.has("truck") ? +Q.get("truck") || 0 : 15, from: Q.get("from") || "", ...(Q.get("next") === "0" ? { next: null } : {}) }) };
+const SAID = { eight: HAS, mail: HAS, napkin: HAS, small: HAS, cards: () => ({ from: Q.get("from") || "" }), board: () => ({ seed: +Q.get("seed") || 0 }), lamp: () => ({ mirel: Q.get("lamp") ? Q.get("lamp") === "mirel" : undefined }), hook: () => ({ steer: Q.get("steer") === "stick" ? "stick" : "point", truck: Q.has("truck") ? +Q.get("truck") || 0 : 15, from: Q.get("from") || "", ...(Q.get("next") === "0" ? { next: null } : {}) }) };
 /** The scene, and after it the ones that follow. (Her rooms by themselves: only on &night=1 does anything come after them) */
 export async function open(n = which, o = {}) {
     C.stop(); if (!C.now()) while (ctx.state !== "title") await new Promise(r => setTimeout(r, 60));      // (the page is still on its way)
