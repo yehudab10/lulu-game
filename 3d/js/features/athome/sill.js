@@ -12,8 +12,8 @@ const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = k => (k = cl
 export const NEAR = {
     window: { up: { eye: [0.35, 1.40, -4.3], to: [0.0, 0.98, 0], fov: 50 }, wide: { eye: [0.45, 1.35, -4.6], to: [0.0, 1.00, 0], fov: 37 } },
     tomato: { up: { eye: [-2.0, 2.0, -6.2], to: [1.22, 0.06, -0.35], fov: 52 }, wide: { eye: [-1.45, 1.60, -4.7], to: [1.02, 0.28, -0.3], fov: 37 } },
-    nurse: { up: { eye: [0.90, 0.75, -6.4], to: [0.06, -1.34, 0], fov: 47 }, wide: { eye: [0.90, 0.60, -6.4], to: [0.05, -1.62, 0], fov: 33 } },
-    /** (closer and closer while she looks; her red shoes stay in the picture) */ watch: { up: { eye: [0.70, 0.45, -5.9], to: [0.06, -1.62, 0], fov: 43 }, wide: { eye: [0.75, 0.30, -5.9], to: [0.05, -1.83, 0], fov: 27.8 } },
+    /** (both faces in one picture: she's sitting up there enjoying the evening, and below her somebody would like to sleep) */ nurse: { up: { eye: [0.90, 0.00, -6.4], to: [0.06, -0.58, 0], fov: 54 }, wide: { eye: [0.90, 0.00, -6.4], to: [0.05, -0.58, 0], fov: 53 } },
+    /** (closer and closer while she looks; but no farther than both faces are in it, till the blind's down) */ watch: { up: { eye: [0.78, -0.15, -6.0], to: [0.06, -0.52, 0], fov: 54 }, wide: { eye: [0.80, -0.12, -6.0], to: [0.05, -0.54, 0], fov: 53 } },
 };
 /** how long nobody has to do anything before she does it herself; how long each part lasts, in seconds */
 export const LASTS = { alone: 4.5, climbs: 2.0, back: 3.4, card: 6.2, comes: 2.2, has: 4.6, lasts: 9.5, nurse: 13.2, after: 6.0 };
