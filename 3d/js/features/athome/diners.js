@@ -2,7 +2,7 @@
 //     const D = new Diners({ seats, low, own }) → D.group      seats: [{ x, z, y, ry, d, … }] (dinnerset.js › seats)
 //     every picture: D.set(i, P) for everybody, then D.done()          P = pose(does, t, ph, o): below; Lulu takes hers from the same function (dinner.js), so whoever changes a gesture changes it for all of them
 // ═══ THE RULE (binding, scripts/tests3d/homedinner.js checks it) ═══  Two hundred people who each stretch ONE arm up or forward look like a salute at a rally, whatever they've got in their hands. That's never to be seen here, not for a second.
-//     1. Nobody's elbow is ever straight: no hand farther from its shoulder than BENT (the shader doesn't let it either).   2. One hand by itself is never higher than the chin, except at the head (an ear, the nose, the hair), and never above the head.   3. Both up, elbows bent: that's all right.
+//     1. Nobody's elbow is ever straight: no hand farther from its shoulder than BENT (the shader doesn't let it either).   2. One hand by itself is never higher than the chin, except at the head (an ear, the nose, the hair), and never above the head.   3. Both up, elbows bent: that's all right.   4. A napkin is pink, always, whatever shines on it: the gleam leaves everything on a head alone (vColor, below). A white one with a point on it, two hundred times, is never to be seen here, not for a frame.
 //     bent(P) → "" or what's wrong with it. A new gesture goes into GESTURES, and then it's checked.
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -105,7 +105,7 @@ void dSeg(inout vec3 p,inout vec3 n,vec3 a,vec3 b){mat3 m=dFr(normalize(b-a));p=
 void dMove(inout vec3 p,inout vec3 n){
 int j=int(stuff.x+.5);bool gone=iD.w<-.82;
 #ifdef THING
-float c=stuff.y,far=1.+.55*smoothstep(1.4,5.,length(iM.xy));if(j==12){float f=floor(iF.z*.5)/8.;if(f<.06){p=vec3(0.,-50.,0.);return;}p=p*f*(.55+.45*far)+vec3(iM.x+.12*cos(iM.z),0.,iM.y);p.y+=iP.w+iM.w*(1.56+max(0.,iD.w));return;}if(j!=1)p*=far;else if(c>2.5){vec3 o=c<5.5?vec3(0.,1.30,.19):vec3(0.,1.47,0.);p=o+(p-o)*far;}else if(c>1.5){p.y*=1.35;}
+float c=stuff.y,far=1.+.55*smoothstep(1.4,5.,length(iM.xy));if(j==12){float f=floor(iF.z*.5)/8.;if(f<.06){p=vec3(0.,-50.,0.);return;}p=p*f*(.10+.58*far)+vec3(iM.x+.12*cos(iM.z),0.,iM.y);p.y+=iP.w+iM.w*(1.56+max(0.,iD.w));return;}if(j!=1)p*=far;else if(c>2.5){vec3 o=c<5.5?vec3(0.,1.30,.19):vec3(0.,1.47,0.);p=o+(p-o)*far;}else if(c>1.5){p.y*=1.35;}
 if(j==1){if(c<2.5){float k=iF.w;k=c<1.5?(k<=1.?k:max(0.,1.-(k-1.)*3.)):max(0.,k-1.);if(k<.02)gone=true;vec3 o=vec3(0.,1.30,.01);p*=k;p=o+(c<1.5?vec3(0.,.120-.10*(1.-k),-.01):vec3(0.,-.03,0.))+p;}
  else{float f=c<5.5?step(1.5,mod(iF.y,4.)):step(3.5,iF.y);if(f<.5)gone=true;}dHead(p,n);}
 else if(j==11){if(abs(iA.w-7.)>.4)gone=true;p+=iE.xyz;}
@@ -121,7 +121,7 @@ p*=iM.w;vec2 q=p.zx,m=n.zx;dR(q,iM.z);dR(m,iM.z);p.zx=q;n.zx=m;p.xz+=iM.xy;p.y+=
 `;
 function material(thing) {
     const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: thing ? THREE.DoubleSide : THREE.FrontSide }); m.name = thing ? "DinnerThings" : "Diners"; if (thing) m.defines = { THING: 1 };
-    m.onBeforeCompile = s => { s.vertexShader = GL + s.vertexShader.replace("#include <color_vertex>", thing ? "vColor=color;if(stuff.x>3.5?abs(stuff.y-4.)<.1&&stuff.x<7.5:stuff.y>5.5){float h=fract(iP.x*.00137+iP.y*.0021+iP.z*.0033);vColor=.10+.62*pow(.5+.5*cos(6.2832*(h+vec3(0.,.33,.67))),vec3(1.4));}{float f=floor(iF.z*.5)/8.;vColor=mix(vColor,vec3(1.9),stuff.x>11.5?1.:f*.85);}/* (everybody has taken off a shoe of their own) */" : "{float k=stuff.y;vColor=k<.5?color:k<1.5?dCol(iP.x):k<2.5?dCol(iP.y):k<3.5?dCol(iP.z):vec3(.85,.62,.22);}").replace("#include <beginnormal_vertex>", "vec3 objectNormal=normal;vec3 dP=position;dMove(dP,objectNormal);").replace("#include <begin_vertex>", "vec3 transformed=dP;"); };
+    m.onBeforeCompile = s => { s.vertexShader = GL + s.vertexShader.replace("#include <color_vertex>", thing ? "vColor=color;if(stuff.x>3.5?abs(stuff.y-4.)<.1&&stuff.x<7.5:stuff.y>5.5){float h=fract(iP.x*.00137+iP.y*.0021+iP.z*.0033);vColor=.10+.62*pow(.5+.5*cos(6.2832*(h+vec3(0.,.33,.67))),vec3(1.4));}{float f=floor(iF.z*.5)/8.;vColor=mix(vColor,vec3(1.9),stuff.x>11.5?1.:stuff.x>.5&&stuff.x<1.5&&(stuff.y<4.5||stuff.y>5.5)?0.:f*.85);}/* (everybody has taken off a shoe of their own) */" : "{float k=stuff.y;vColor=k<.5?color:k<1.5?dCol(iP.x):k<2.5?dCol(iP.y):k<3.5?dCol(iP.z):vec3(.85,.62,.22);}").replace("#include <beginnormal_vertex>", "vec3 objectNormal=normal;vec3 dP=position;dMove(dP,objectNormal);").replace("#include <begin_vertex>", "vec3 transformed=dP;"); };
     m.customProgramCacheKey = () => "diners" + !!thing; return m;
 }
 const HAIR = ["#2a1c18", "#4a3022", "#7a4a26", "#b07a3c", "#8f8a86", "#d8d3ca", "#1d1718", "#93401f"], SKIN = ["#f6d0ae", "#eebf96", "#dba67c", "#c18a60", "#96603f", "#f3c7a2"], GOWN = ["#2e7f8f", "#8d2f57", "#e0a23a", "#4b7a4e", "#c4512f", "#6a4f9c", "#33579b", "#d77f8e", "#f0d9b0"], SUIT = ["#262a3a", "#2f2530", "#3a2f2a", "#24333a", "#4a2a34"];
