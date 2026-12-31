@@ -35,7 +35,7 @@ export function line(c, m, t, out = Array.from({ length: N }, () => ({}))) {
     let k = 0; const bow = c * m; for (let i = 0; i <= HALF_N; i++) { const s = i / HALF_N * l; while (k < M - 1 && F[k + 1][3] < s) k++; const a = F[k], b = F[k + 1], u = cl((s - a[3]) / ((b[3] - a[3]) || 1)), x = mix(a[0], b[0], u), z = mix(a[1], b[1], u), e = mix(a[2], b[2], u), r = Math.hypot(x, z), near = Math.exp(-((r / 0.085) ** 2)), pinch = 1 - near * bow * (0.45 + 0.35 * t), q = i / HALF_N, w = WIDE * mix(1, 0.74, cl(c + m + 0.4 * t)) * pinch;
         // what lies over what: the middle band on top, the right end under the left one; the tips turn up a little
         const over = 0.012 + near * (q < 0.08 ? 0.055 * m : 0), tip = 0.022 * ease((q - 0.78) / 0.22), ear = 0.05 * bow * (0.4 + 0.6 * t) * ease((r - 0.08) / 0.25) * (q < 0.72 ? 1 : 0) + 0.025 * cl(m + c) * ease((r - 0.1) / 0.3) * (q < 0.7 ? 1 : 0);
-        for (const g of i ? [1, -1] : [1]) { const o = out[HALF_N + g * i]; o.x = AT.x + g * x; o.z = AT.z + z; o.e = e; o.w = w; o.y = over + tip + ear + (g > 0 ? 0 : near * c * 0.016 * (q > 0.3 ? 1 : 0)) + w / 2 * Math.sin(e * Math.PI / 2) * 0.96; o.s = g * q; } }
+        for (const g of i ? [1, -1] : [1]) { const o = out[HALF_N + g * i]; o.x = AT.x + g * x; o.z = AT.z + z; o.e = e; o.w = w; o.y = over + tip + ear + (g > 0 ? 0 : Math.exp(-((r / 0.14) ** 2)) * c * mix(0.046, 0.020, m) * ease((q - 0.35) / 0.2)) + w / 2 * Math.sin(e * Math.PI / 2) * 0.96; o.s = g * q; } }
     return out;
 }
 export class Tie {
