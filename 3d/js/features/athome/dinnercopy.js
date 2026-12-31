@@ -25,12 +25,14 @@ export class Copy {
     phase_(p) { this.phase = p; this.pt = 0; this.says("phase", { phase: p }); }
     /** she does this now, and from here it goes through the room. how: "wave" | "first" | "up" (slowly, from under the tables) | "back" (from the far wall to her) */
     look(change, how = "wave", secs = 0) {
-        const was = this.now, l = { ...was, ...change }; if (how === "wave" && !this.n) how = "first"; this.n++; this.log.push({ t: this.t, look: l, how }); if (this.log.length > 60) this.log.splice(1, 1); this.now = l; this.one = secs; this.at1 = this.t; if (how === "wave" || how === "first") { const W = this.waves, a = this.t + this.after({ how }, { d: 1, j: 1 }); if (!W.length || a - W[W.length - 1] >= this.cross) W.push(a); } this.says("look", { look: l, was, how }); return l;
+        const was = this.now, l = { ...was, ...change }; if (how === "wave" && !this.n) how = "first"; this.n++; const e = { t: this.t, look: l, how }; this.log.push(e); if (how === "first") this.slow = e; if (this.log.length > 60) this.log.splice(1, 1); this.now = l; this.one = secs; this.at1 = this.t; if (how === "wave" || how === "first") { const W = this.waves, a = this.gets(e, { d: 1, j: 1 }); if (!W.length || a - W[W.length - 1] >= this.cross) W.push(a); } this.says("look", { look: l, was, how }); return l;
     }
     // ── what somebody else sees ──
     after(e, p) { const W = this.cross, late = p.late ? N.late : 0; if (p.d <= 0) return 0; return e.how === "first" ? (p.first || N.rest + N.first * p.d + p.j * 0.4) + late : e.how === "up" ? (e.quick ? 0.4 + 1.5 * p.r : N.alone + N.heads * (0.25 * p.d + 0.75 * p.r)) + late : e.how === "back" ? W * (1 - p.d) + p.j * 0.1 : W * p.d + p.j * 0.16 + late; }
+    /** when it gets to them. The first one goes slowly, and nothing overtakes it */
+    gets(e, p) { const a = e.t + this.after(e, p), f = this.slow; return f && e !== f && e.how === "wave" && p.d > 0 ? Math.max(a, f.t + this.after(f, p) + Math.min(1.6, e.t - f.t)) : a; }
     /** → { look, t: how long ago it reached them, was: the one before it, e } */
-    seen(p, t = this.t) { const L = this.log; for (let i = L.length - 1; i >= 0; i--) { const k = t - L[i].t - this.after(L[i], p); if (k >= 0) return { look: L[i].look, t: k, was: i ? L[i - 1].look : REST, e: L[i] }; } return { look: REST, t: 99, was: REST, e: L[0] }; }
+    seen(p, t = this.t) { const L = this.log; for (let i = L.length - 1; i >= 0; i--) { const k = t - this.gets(L[i], p); if (k >= 0) return { look: L[i].look, t: k, was: i ? L[i - 1].look : REST, e: L[i] }; } return { look: REST, t: 99, was: REST, e: L[0] }; }
     /** where she leaned then → [to the side −1 … 1, up −1 … 1] */
     lean(p, t = this.t) { const i = Math.floor((t - this.cross * p.d - p.j * 0.06) * HZ); if (i < 0 || i < this.wrote - LONG + 2) return [0, 0]; const k = Math.min(i, this.wrote - 1) & (LONG - 1); return [this.X[k], this.Y[k]]; }
     /** the last beat that reached them → [seconds ago (9: long), its number] */

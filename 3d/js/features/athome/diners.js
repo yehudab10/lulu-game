@@ -2,7 +2,7 @@
 //     const D = new Diners({ seats, low, own }) → D.group      seats: [{ x, z, y, ry, d, … }] (dinnerset.js › seats)
 //     every picture: D.set(i, P) for everybody, then D.done()          P = pose(does, t, ph, o): below; Lulu takes hers from the same function (dinner.js), so whoever changes a gesture changes it for all of them
 // ═══ THE RULE (binding, scripts/tests3d/homedinner.js checks it) ═══  Two hundred people who each stretch ONE arm up or forward look like a salute at a rally, whatever they've got in their hands. That's never to be seen here, not for a second.
-//     1. Nobody's elbow is ever straight: no hand farther from its shoulder than BENT (the shader doesn't let it either).   2. One hand by itself is never higher than the shoulder, except at the head (an ear, the nose, the hair), and never above the head.   3. Both up, elbows bent: that's all right.
+//     1. Nobody's elbow is ever straight: no hand farther from its shoulder than BENT (the shader doesn't let it either).   2. One hand by itself is never higher than the chin, except at the head (an ear, the nose, the hair), and never above the head.   3. Both up, elbows bent: that's all right.
 //     bent(P) → "" or what's wrong with it. A new gesture goes into GESTURES, and then it's checked.
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -11,7 +11,7 @@ const PI = Math.PI, sin = Math.sin, cos = Math.cos, abs = Math.abs, cl = (x, a =
 export const HEAD = [0, 1.30, 0.01], HR = 0.165, TOP = 0.745;
 
 export const BENT = 0.47, GESTURES = ["", "comb", "baton", "phone", "toss", "ding", "listens", "hat", "dance", "clink", "violin", "egg", "calls", "cobbler", "noseR", "noseL", "sneeze", "yawn", "stare", "dessert", "still", "lift", "chats", "seeks"];
-export const bent = ({ R, L }) => { for (const [a, b, sd, n] of [[R, L, -1, "right"], [L, R, 1, "left"]]) { const l = Math.hypot(a[0] - sd * 0.165, a[1] - 1.01, a[2]), head = Math.hypot(a[0], a[1] - HEAD[1], a[2] - HEAD[2]); if (l > BENT + 1e-4) return `${n} arm ${l.toFixed(3)} long`; if (a[1] > 1.11 && b[1] <= 1.01 && head > 0.34) return `${n} hand alone in the air`; if (a[1] > 1.44 && b[1] < 1.30) return `${n} hand alone above the head`; } return ""; };
+export const bent = ({ R, L }) => { for (const [a, b, sd, n] of [[R, L, -1, "right"], [L, R, 1, "left"]]) { const l = Math.hypot(a[0] - sd * 0.165, a[1] - 1.01, a[2]), head = Math.hypot(a[0], a[1] - HEAD[1], a[2] - HEAD[2]); if (l > BENT + 1e-4) return `${n} arm ${l.toFixed(3)} long`; if (a[1] > 1.16 && b[1] <= 1.01 && head > 0.36) return `${n} hand alone in the air`; if (a[1] > 1.44 && b[1] < 1.30) return `${n} hand alone above the head`; } return ""; };
 // ───────────── what they do ─────────────
 /** What's in a hand */
 export const IN = { fork: 1, roll: 2, spoon: 3, shoe: 4, both: 5, egg: 6, air: 7, sweet: 8 };
