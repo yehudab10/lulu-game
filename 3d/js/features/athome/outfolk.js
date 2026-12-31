@@ -7,6 +7,7 @@ import * as PP from "../fivemin/people.js";
 import { everybody } from "../fivemin/acting.js";
 import { trolley, grips } from "../fivemin/homethings.js";
 import { clockman, readyClockman } from "../fivemin/clockman.js";
+import { POT } from "./boardplan.js";
 import { Bag } from "../fivemin/guests.js";
 const V3 = THREE.Vector3, STEPS = 8;
 /** what the figures' material makes out of a point's color (acting.js › material: hair and cloth that take a color are drawn in a gray of 0.62); without its patterns, nobody sees those from up here */
@@ -54,7 +55,7 @@ export function eatsOut(bake) {
 }
 /** Ima: ringing, the pot on her other arm; and going away with nothing in her hands, at her own pace */
 export function imaOut(bake) {
-    const m = PP.ima().wear({ towel: false }), S = m.def.poses.stand, b = new Bag(); b.cyl(0.135, 0.120, 0.150, "#4f8f96", 0, 0.075, 0, 0, 0, 0, 18).cyl(0.142, 0.142, 0.014, "#e9ecea", 0, 0.152, 0, 0, 0, 0, 18).ball(0.140, 0.045, 0.140, "#e6cf8c", 0, 0.158, 0, 12).ball(0.030, 0.026, 0.030, "#e6cf8c", 0, 0.212, 0, 7); for (const g of [-1, 1]) b.box(0.045, 0.018, 0.060, "#3d747a", g * 0.150, 0.115, 0).box(0.075, 0.012, 0.030, "#d9bf78", g * 0.040, 0.214, 0.012 * g, 0, g * 0.5, g * 0.5); const pot = b.done("Pot"), things = new THREE.Group(); things.add(pot); pot.position.set(0.075, 0.900, 0.270);
+    const m = PP.ima().wear({ towel: false }), S = m.def.poses.stand, b = new Bag(); b.cyl(0.135, 0.120, 0.150, POT.pot, 0, 0.075, 0, 0, 0, 0, 18).cyl(0.142, 0.142, 0.014, "#e9ecea", 0, 0.152, 0, 0, 0, 0, 18).ball(0.140, 0.045, 0.140, POT.cloth, 0, 0.158, 0, 12).ball(0.030, 0.026, 0.030, POT.cloth, 0, 0.212, 0, 7); for (const g of [-1, 1]) b.box(0.045, 0.018, 0.060, POT.rim, g * 0.150, 0.115, 0).box(0.075, 0.012, 0.030, POT.knot, g * 0.040, 0.214, 0.012 * g, 0, g * 0.5, g * 0.5); const pot = b.done("Pot"), things = new THREE.Group(); things.add(pot); pot.position.set(0.075, 0.900, 0.270);
     more(m, { rings: { ...S, chest: [0.08, 0.08, 0], head: [0.06, -0.10, 0.03], L: { h: [0.120, 0.880, 0.235], e: [1, -0.4, -0.5], f: [-0.72, 0.05, 0.68], p: [-0.05, 1, 0.05], g: 0.15 }, R: { h: [-0.190, 1.150, 0.330], e: [-0.9, -0.7, -0.2], f: [0.05, 0.25, 0.96], p: [0.2, -0.95, 0.1], g: 0.70, ix: 0.02 } } });
     const p = reads(m, bake, { name: "Ima", things, yaw: -0.3, size: 1.42, walk: { pose: "walk", speed: 0.95 }, looks: { rings: { pose: "rings" }, stand: { pose: "stand" } } }); p.dish = () => { pot.geometry.dispose(); }; p.dish(); return p;
 }

@@ -23,7 +23,7 @@ const _v = new V(), _w = new V();
 /** THE SECONDS. long: nobody has touched it, and Lulu does it · seen: it has been in the window for so long, and we go near · near: the small man in his kitchen, at least · idle: her hand rests so long, and she sets it down; most: or after so long, whatever she does · hang: all of them out of the window (one second longer than feels right) */
 export const SECS10 = { long: 9, seen: 1.1, near: 4.6, idle: 7, most: 32, hang: 8.0 };
 /** how far it goes on the board, from where it stood (outside: 9 times as far, answers.js), and how high; mid: where it's in the middle of the window · PARK: where she sets it down (and always to the right of the bus stop and its bench) */
-const GO = { x0: -0.15, x1: 0.47, y0: 0.06, y1: 0.31, mid: 0.211, high: 0.205 }, PARK = { x0: -0.22, x1: 0.46, z: 0.78 };
+const GO = { x0: -0.15, x1: 0.47, y0: 0.06, y1: 0.31, mid: 0.211, high: 0.205 }; export const PARK = { x0: -0.22, x1: 0.46, z: 0.78 };
 /** one hand (or both) on the sleeve of whoever's beside them */
 const clings = (l, r, s = 0, D = {}) => (k, p) => ({ live(S) { const c = ease(D.cling ?? 1); if (c < 1) for (const [g, on] of [["L", l], ["R", r]]) if (on) { const o = HOW.hangs(k, p)[g].h; S[g].h = S[g].h.map((x, i) => lerp(o[i], x, c)); } }, spine: [0.02, 0, 0.03 * s], chest: [0.02, 0, 0.02 * s], head: [-0.05, 0, 0.05 * s], L: l ? hand(k, 1, [0.31, 0.93, 0.13], [1, -0.7, -0.6], [0.75, 0.15, 0.55], [-0.2, -0.3, 0.9], { g: 0.75, th: 0.7 }) : HOW.hangs(k, p).L, R: r ? hand(k, -1, [0.31, 0.93, 0.13], [1, -0.7, -0.6], [0.75, 0.15, 0.55], [-0.2, -0.3, 0.9], { g: 0.75, th: 0.7 }) : HOW.hangs(k, p).R });
 /** out of the window as far as it goes, both hands on the sill (in: how far back somebody stands who only cranes) */
