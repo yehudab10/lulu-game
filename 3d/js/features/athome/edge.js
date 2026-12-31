@@ -12,13 +12,14 @@ import { CAST_, TOP } from "../fivemin/upstairs.js";
 import * as PP from "../fivemin/people.js";
 import { needFullroom, fullroom } from "./fullroom.js";
 import { bigBoard } from "./board.js";
+import { coldtable, LAST } from "./coldtable.js";
 import { Scene, V3, PI, cl, tau } from "./walkin.js";
 import { isWide } from "./still.js";
 import { Indoors } from "./indoors.js";
 import { Hand } from "./hand.js";
 import { Row, Late } from "./edgerow.js";
 import { edgeView } from "./edgeview.js";
-import { layout73, smallRow, smallAt, SMALL, SHOTS73 } from "./edgeroom.js";
+import { layout73, smallRow, smallAt, SMALL, SHOTS73, rise } from "./edgeroom.js";
 import { ears73 } from "./edgeears.js";
 import { Ride } from "./ride.js";
 import { calmly, warm } from "./slideshape.js";
@@ -34,8 +35,8 @@ const LADY = 1, FIRST = 0, HIS = 4;
 export class Edge extends Scene {
     constructor(o) {
         super(o); const s = this.room = makeSet({ light: "indoor", shadows: gfx.T.shadows, sky: "#2a1c14" }), low = this.low = !gfx.T.shadows, wide = isWide(), own = x => { s.own(x); return x; }; this.L = { v: 0, x: 0, y: 0, z: 0, h: 0, way: [] }; this.calm = !!calmly(); s.scene.fog = new THREE.Fog(HILL7.haze, 14, 118); s.camera.far = Math.max(s.camera.far, 400); s.camera.updateProjectionMatrix();
-        const D = this.D = { tips: {}, reach: {}, want: {} }, u = this.u = fullroom({ wide }); layout73(u, D); s.add(u.obj); u.lights(s); u.dummies(false); const B = this.B = bigBoard({ wide, low, light: true }); u.board.add(B.obj); const O = this.O = edgeView({ low, own }); O.calm = this.calm; O.k = 0; O.sea(0).bow(0); u.view.add(O.g); const S = this.S_ = smallRow({ own }); u.obj.add(S.g); this.R = new Row({ first: -1.2 }); this.W = new Late(this.R, HALF); this.R.k = 0; this.lamp = 0; this.lamps = []; u.obj.updateMatrixWorld(true);
-        const hand = who => { const h = new Hand({ who, size: 0.92, sleeve: 1.3, thin: 0.8 }); h.grip = { g: 0.86, ix: 0.04, th: 0.7 }; s.add(h.g); h.g.visible = false; return { h, at: new V3(0.9, TOP + 0.4, 1.5), to: null, k: 0 }; }; this.mine = hand(undefined); this.hers = hand(() => { const p = CAST_.mother(); p.free ||= () => p.obj.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); return p; });
+        const D = this.D = { tips: {}, reach: {}, want: {} }, u = this.u = fullroom({ wide, apart: true }); layout73(u, D); s.add(u.obj); u.lights(s); u.dummies(false); const B = this.B = bigBoard({ wide, low, light: true }); u.board.add(B.obj); const C = this.C = coldtable(u, B, { low, sea: 0 }).tip(1); if (B.parts.cars) B.parts.cars.visible = false; const O = this.O = edgeView({ low, own }); O.calm = this.calm; O.k = 0; O.sea(0).bow(0); u.view.add(O.g); const S = this.S_ = smallRow({ own }); C.on.add(S.g); this.R = new Row({ first: -1.2 }); this.W = new Late(this.R, HALF); this.R.k = 0; this.lamp = 0; this.lamps = []; u.obj.updateMatrixWorld(true);
+        const hand = who => { const h = new Hand({ who, size: 0.92, sleeve: 1.3, thin: 0.8 }); h.grip = { g: 0.86, ix: 0.04, th: 0.7 }; s.add(h.g); h.g.visible = false; return { h, at: new V3(0.9, TOP + 0.4, 1.5 + LAST), to: null, k: 0 }; }; this.mine = hand(undefined); this.hers = hand(() => { const p = CAST_.mother(); p.free ||= () => p.obj.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); return p; });
         this.E = ears73(); this.SHOTS = { ...SHOTS73 }; this.beat = "turn"; this.touches = 0; this.log = []; this.use(s, null); u.scene("turn73"); u.update(1 / 30); this.cut("turn"); this.taps(); this.go(() => this.plays());
     }
     /** a finger on the picture: whichever small house is nearest to it */
@@ -49,7 +50,7 @@ export class Edge extends Scene {
     over_(s, f) { const t0 = this.t; return this.when(() => { const k = cl((this.t - t0) / s); f(k); return k >= 1; }); }
     spotAt(i) { return () => { const v = smallAt(this.R.at[i], _a).clone(); v.y += 0.06; return v; }; }
     /** somebody's finger comes to number i and stands in front of it, on the side it's sliding to · and goes away again */
-    puts(H, i) { H.to = { i }; if (H.k <= 0.01) H.at.set(SMALL.x + (H === this.mine ? 0.35 : 0.75), TOP + 0.34, 1.40); } lifts(H) { H.to = null; }
+    puts(H, i) { H.to = { i }; if (H.k <= 0.01) H.at.set(SMALL.x + (H === this.mine ? 0.35 : 0.75), TOP + 0.44, 1.40 + LAST); } lifts(H) { H.to = null; }
     async plays() {
         const R = this.R, O = this.O, E = this.E, D = this.D, from = this.o.from || "", does = n => !from || PARTS.indexOf(from) <= PARTS.indexOf(n);
         if (!from) {
@@ -67,10 +68,10 @@ export class Edge extends Scene {
             // the young woman has only one hand free
             this.beat = "finger"; if (this.shot !== "both") { this.shows("both73"); this.cut("both"); } await this.when(() => R.at[LADY] > -0.16, 9); this.puts(this.hers, LADY); await this.when(() => R.at[LADY] > -0.02, 3); this.holds(LADY); await this.wait(HALF + 1.3);
             this.beat = "lady"; O.lady.look = null; this.cut(this.sees("lady")); await this.wait(0.7); O.lady.does("down"); await this.wait(2.7);
-            this.beat = "icing"; this.shows("mother73"); this.cut("mother"); await this.wait(1.3); this.u.says("lulu"); await this.say("foryoutoo"); this.u.says(null); await this.wait(0.7); O.lady.does("holds"); this.shows("both73"); this.cut("both"); await this.wait(0.5); this.lifts(this.hers); this.holds(LADY, false); await this.wait(2.0);
+            this.beat = "icing"; this.shows("mother73"); this.cut("mother"); await this.wait(1.3); this.u.says("lulu"); await this.say("foryoutoo"); this.u.says(null); { const f = this.u.who.mother.p; f.feel({ wide: 0.75, ache: 0.55, browL: 1, browR: 0.6, press: 0.35 }); f.look(new V3(0.27, 1.42, 1.9 + LAST)); } await this.over_(0.45, k => { D.wonders = k; }); await this.wait(1.0); D.wonders = 0; O.lady.does("holds"); this.shows("both73"); this.cut("both"); await this.wait(0.5); this.lifts(this.hers); this.holds(LADY, false); await this.wait(2.0);
             // and then there are fingers everywhere, one here, one there
             this.beat = "fingers"; this.shows("fingers73"); const six = R.near(3.55); this.track = { six }; this.cut("six"); await this.wait(0.35); D.want.six = 1; await this.when(() => R.at[six] > 3.70, 2); this.holds(six); await this.wait(1.5); this.holds(six, false); D.want.six = 0; await this.wait(0.4);
-            D.tips.tree1 = new V3(0.032, TOP + 0.075, 1.055); D.tips.tree2 = new V3(0.100, TOP + 0.080, 1.055); D.want.tree1 = D.want.tree2 = 1; this.cut("trees"); await this.wait(2.2); D.want.tree1 = D.want.tree2 = 0;
+            D.tips.tree1 = new V3(0.032, TOP + 0.075 + rise(0.03), 1.055 + LAST); D.tips.tree2 = new V3(0.100, TOP + 0.080 + rise(0.1), 1.055 + LAST); D.want.tree1 = D.want.tree2 = 1; this.cut("trees"); await this.wait(2.2); D.want.tree1 = D.want.tree2 = 0;
             const q = R.near(-3.2); this.track = { robe: q }; this.cut("robe"); D.want.robe = 1; await this.wait(0.7); R.pushes(q); await this.wait(1.5); D.want.robe = 0; await this.wait(0.7); this.track = null; this.shows("pocket73"); this.cut("robe"); await this.wait(1.0);
         }
         if (does("mine")) {
@@ -99,13 +100,13 @@ export class Edge extends Scene {
         if (this.lampAt && this.t > this.lampAt) this.lamp = cl(this.lamp + dt / 0.6); this.lamps.push([this.t, this.lamp]); while (this.lamps.length > 1 && this.lamps[1][0] <= this.t - HALF) this.lamps.shift(); this.B.tips(ease(this.lamp)); if (this.lampAt) O.tips(ease(this.lamps[0][1]));
         R.step(dt); this.W.step(dt); if (R.bumps) { const n = R.bumps; R.bumps = 0; if (R.held.size) { this.E.bump(Math.max(n, R.stuck)); if (this.shot === "both") this.shake = Math.max(this.shake, 0.004); } }
         const t = this.track; if (t) for (const n in t) { const v = D.tips[n] || (D.tips[n] = new V3()); smallAt(R.at[t[n]], v); v.x -= 0.064; v.y += 0.035; v.z += 0.01; } for (const n in D.want) D.reach[n] = (D.reach[n] || 0) + (D.want[n] - (D.reach[n] || 0)) * tau(dt, 9);
-        this.S_.update(R, this.t, O.slid * 0.028); this.B.update(dt); O.update(dt, { row: ["turn", "sea", "bow", "edge", "dot"].includes(this.beat) ? null : this.W, ladyAt: LADY, manAt: this.man === LADY ? -1 : this.man ?? HIS }); this.u.update(dt); this.E.tick(); this.poses(this.mine, dt); this.poses(this.hers, dt);
+        this.S_.update(R, this.t, O.slid * 0.028); this.B.update(dt); this.C.update(); if (this.beat === "dot") O.seen = this.set.camera.position.distanceTo(O.g.localToWorld(O.at("dot", _g))); O.update(dt, { row: ["turn", "sea", "bow", "edge", "dot"].includes(this.beat) ? null : this.W, ladyAt: LADY, manAt: this.man === LADY ? -1 : this.man ?? HIS }); this.u.update(dt); this.E.tick(); this.poses(this.mine, dt); this.poses(this.hers, dt);
     }
     poses(H, dt) {
-        const on = this.shot === "both", W = isWide(); if (H.to) { H.k = cl(H.k + dt / 0.28); smallAt(this.R.at[H.to.i], _b); _b.x -= 0.064; _b.y += 0.030; _b.z += 0.018; } else { H.k = cl(H.k - dt / 0.4); _b.copy(H.at); _b.y = Math.min(TOP + 0.36, _b.y + 1.2 * dt); _b.z = Math.min(1.5, _b.z + 1.6 * dt); _b.x += dt * 0.6; }
-        if (H.k <= 0 && !H.to) { H.h.g.visible = false; return; } H.at.lerp(_b, H.to ? tau(dt, 16) : 1); H.h.g.visible = on; if (!on) return; const f = _c.set(-0.30, -0.62, -0.72).normalize(), palm = _d.set(-0.2, -0.75, 0.62); palm.addScaledVector(f, -palm.dot(f)).normalize(); H.h.put(H.at, f, palm, _e.set(H === this.mine ? 0.42 : 0.62, 0.34, 0.84).normalize(), _f.set(0.35, W ? 0 : 0.25, 0.92).normalize(), dt);
+        const on = this.shot === "both", W = isWide(); if (H.to) { H.k = cl(H.k + dt / 0.28); smallAt(this.R.at[H.to.i], _b); _b.x -= 0.064; _b.y += 0.030; _b.z += 0.018; } else { H.k = cl(H.k - dt / 0.4); _b.copy(H.at); _b.y = Math.min(TOP + 0.46, _b.y + 1.2 * dt); _b.z = Math.min(1.5 + LAST, _b.z + 1.6 * dt); _b.x += dt * 0.6; }
+        if (H.k <= 0 && !H.to) { H.h.g.visible = false; return; } H.at.lerp(_b, H.to ? tau(dt, 16) : 1); H.h.g.visible = on; if (!on) return; const f = _c.set(-0.30, -0.62, -0.72).normalize(), palm = _d.set(-0.2, -0.75, 0.62); palm.addScaledVector(f, -palm.dot(f)).normalize(); H.h.put(H.at, f, palm, (W ? _e.set(H === this.mine ? 0.86 : 1.0, 0.36, 0.42) : _e.set(H === this.mine ? 0.42 : 0.62, 0.34, 0.84)).normalize(), _f.set(0.35, W ? 0 : 0.25, 0.92).normalize(), dt);
     }
-    away() { this.unhand(); this.E.stop(); for (const H of [this.mine, this.hers]) H.h.free(); this.O.dispose(); this.B.dispose(); this.u.dispose(); if (this.her) { this.her.obj.removeFromParent(); this.her.obj.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); } if (this.cab_) this.cab_.dispose(); this.room.dispose(); }
+    away() { this.unhand(); this.E.stop(); for (const H of [this.mine, this.hers]) H.h.free(); this.O.dispose(); this.C.dispose(); this.B.dispose(); this.u.dispose(); if (this.her) { this.her.obj.removeFromParent(); this.her.obj.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); } if (this.cab_) this.cab_.dispose(); this.room.dispose(); }
 }
-const [_a, _b, _c, _d, _e, _f] = Array.from({ length: 6 }, () => new V3());
+const [_a, _b, _c, _d, _e, _f, _g] = Array.from({ length: 7 }, () => new V3());
 Edge.prototype.px = Indoors.prototype.px; Edge.prototype.ray = Indoors.prototype.ray;
