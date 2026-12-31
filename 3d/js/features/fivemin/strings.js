@@ -87,7 +87,7 @@ function ready() { N.ready = N.t; }
 function others(dt, tapped) {
     const left = CORDS.map((d, i) => i).filter(i => i !== THICK && i !== N.at && !N.tried.has(CORDS[i].id)); N.tw = (N.tw || 0) + dt;
     if ((N.same > 1 || N.idle > 3.5) && !N.ready && left.length && N.tw > 0.55) { N.tw = 0; const i = left[N.twn = ((N.twn ?? -1) + 1) % left.length], s = N.S.S[i]; if (!(s.off > 0)) { s.to = 0.42; s.off = 0.13; s.lit = 0.5; } }
-    if (tapped || N.S.S[N.at].off > 0) return; if (N.same >= GO.same && left.length) { N.at = left[0]; N.same = 0; } else if (N.ready && N.same >= GO.same * 2) { N.at = THICK; N.same = 0; }
+    if (tapped || N.S.S[N.at].off > 0) return; if (N.same >= GO.same && left.length) { N.at = left[0]; N.same = 0; } else if (N.ready && N.t - N.ready > 9 && N.same >= GO.same * 2) { N.at = THICK; N.same = 0; }
 }
 function give() { if (N.phase !== "harp") return; N.phase = "all"; N.ht = 0; N.at = THICK; N.wait = false; const s = N.S.S[THICK]; s.to = 1; s.off = 9; s.c.hum(0); for (const d of CORDS) if (d.id !== "thick") sets(d.id); N.log.push([+N.t.toFixed(1), "all"]); cue("hall.all", () => { for (let i = 0; i < 12; i++) noise(0.04, 0.08, 700 + (i * 531) % 2600, i * 0.07); }); rumble(0.5, 0.4, 700); }
 
