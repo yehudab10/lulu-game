@@ -283,6 +283,12 @@ The notes already describe a made-up company, coins that are only earned in play
 
 Since 2026-12-27 the same rocket goes on to the moon. Players who are up there at the same time see each other's cartoon figure and username, as on the road and in town; they can wave with the preset gestures. No chat, nothing typed; a blocked player is never shown.
 
+## 🌙 Story Mode (in the app since 2026-12-31, after 2.1.0 was approved): one plain sentence for the NEXT submission
+
+Nothing of a new kind (no bets, nothing typed, no other players, no payments, nothing new sent to the server). But it's a whole second way to play with a button on the title, and the
+rejection of 2026-12-11 was about things the notes didn't mention. So when the next version is submitted, this goes into the notes (shorten another line: they are at 4,000 characters):
+"STORY MODE (second button on the title): a one-player story in chapters. Its voices, sounds and models load from lulu.boats, so it needs the internet."
+
 ## 🎙️ LATER, NOT IN THIS VERSION: voice chat between friends in a group (ci/voice)
 
 **Nothing here goes to Apple now.** The owner, 2026-12-27: "keep it off from the app version for now until approved our initial version". Voice chat is on the

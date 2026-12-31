@@ -3,6 +3,8 @@
 import { ctx, on, emit, addMenuItem } from "../../core/ctx.js";
 import { TILE_FIRST, showTitle } from "../../core/screens.js";
 import { shared, ownSave, flushShared, saveNow } from "../../core/save.js";
+import { isNative } from "../native/cap.js";
+import { SITE } from "../../core/far.js";
 import { SWITCH, open } from "./switch.js";
 export { SWITCH, open };
 
@@ -129,17 +131,15 @@ export function bring() {
     try { const l = ledger(), d = due(l, shared.peek()); if ((!d.coins && !d.bought.length) || !ownSave()) return 0; let r = null; shared.update(s => { r = book(l, s); }); return r ? r.coins : 0; } catch (e) { console.error("[story] purse", e); return 0; }
 }
 /** Out of the game and into the story. First: is its page there? Without a line the browser would show an empty page of its own, and in a game that's installed there's no way back from that. She's told on the button instead.
- *  Asked past the browser's own cache: a page and a switch from before today (ten minutes is what the site allows) would send her straight back to the title. (Put together here, so that scripts/copy-web.js doesn't look for it in the iPhone app.) */
-const PAGE = "storymode.html", AT = [PAGE, ["js", "features", "fivemin", "switch.js"].join("/")], WAIT = 10; let going = false, says = "";
+ *  Asked past the browser's own cache: a page and a switch from before today (ten minutes is what the site allows) would send her straight back to the title. (In the iPhone app the page is always there; what it needs from the website is asked for there: core/far.js.) */
+const PAGE = "storymode.html", APP = isNative(), AT = [PAGE, (APP ? SITE : "") + ["js", "features", "fivemin", "switch.js"].join("/")], WAIT = 10; let going = false, says = "";
 const there = () => (navigator.onLine === false ? Promise.resolve(false) : Promise.race([Promise.all(AT.map(u => fetch(u, { cache: "no-cache" }).then(r => r.ok))).then(l => l.every(Boolean), () => false), new Promise(r => setTimeout(() => r(false), WAIT * 1000))]));
 const tell = s => { if (s === says) return; says = s; if (ctx.state === "title") showTitle(true); };
 async function go() {
     if (going) return; going = true; const slow = setTimeout(() => tell("One moment…"), 600), ok = await there(); clearTimeout(slow); if (!ok || ctx.state !== "title") { going = false; return tell(ok ? "" : "It can't be reached right now. Try again in a moment."); }
     flushShared(); saveNow(); location.href = PAGE + (new URLSearchParams(location.search).has("storymode") ? "?storymode=1" : "");
 }
-/** Inside the iPhone app the story's page and its files aren't packed (scripts/copy-web.js), so there's no button there and nothing to bring home, switch or no switch. */
-const inApp = () => { try { const c = window.Capacitor; return !!(c && c.isNativePlatform && c.isNativePlatform()); } catch (e) { return false; } };
-if (open() && !window.__luluSave && !inApp()) {      // (the story's own page reads this file, too: there it is only the numbers)
+if (open() && !window.__luluSave) {      // (the story's own page reads this file, too: there it is only the numbers)
     TILE_FIRST.unshift("storymode"); addMenuItem("title", { id: "storymode", order: 7, group: "play", label: "🌙 Story Mode", sub: () => says, action: go });
     on("boot", bring); document.addEventListener("visibilitychange", () => { if (!document.hidden) bring(); }); window.addEventListener("pageshow", e => { if (e.persisted) { going = false; tell(""); bring(); } });
     ctx.storyDoor = { bring, bringHome, bringThings, ended };
