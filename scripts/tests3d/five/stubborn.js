@@ -37,6 +37,7 @@ const BY = {
   6: { everybody: 26, behindthem: 17, lastrise: 14, promise: 53, bigwater: 155, bagel: 58, movie: 20, ramp: 35, soup: 52, turnoff: 229, whohas: 48, whodrive: 22, thirtynine: 87, avenuek: 25, comein: 194 },
   7: { hmlamp: 25, hmpaper: 26, hmlobby: 50, hmlift: 46, hmempty: 65, hmcouch: 39, hmcupboard: 28, hmwall: 40, hmhook: 129, hmrooms: 192, hmsign: 34 },
   8: { hmbell: 29, hmseats: 70, hmglasses: 25, hmtow: 136, hmforty: 50, hmbutton: 115, hmcar: 41 },
+  9: { hmlunch: 17, hmboard: 113, hmeight: 11, hmsecond: 7, hmcards: 34, hmcorner: 87, hmway: 86, hmmail: 23, hmgold: 34, hmdinner: 117, hmnapkin: 22, hmthursday: 43 },
 };
 /** Said as often as it happens, on purpose. (push, thenleft: 1.12 calls again every so often while she still tries the wrong thing; fivebulb asks for that) */
 const MAY = ["push", "thenleft", "tapefive", "holdit", "doingit", "goright", "goleft", "lonely", "newcar", "weheard", "goon", "kickit", "kicklower"];
