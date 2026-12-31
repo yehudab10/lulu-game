@@ -28,8 +28,8 @@ import { world, mirelTo, fade } from "./stage.js";
 import { wx, wz, wH, toLocal } from "../town/plan.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = cl(k); return k * k * (3 - 2 * k); }, tau = (dt, r) => 1 - Math.exp(-dt * r), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), PK = K.PK, G = PK.ground;
 const _v = new THREE.Vector3(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _k = new THREE.Quaternion(), _n = {};
-/** The canopy (its middle, how long along the street, from … to across the pavement), where the car stands under it, where Lulu stands, her way round to her own door. Seconds: until she gets in by herself; until the bubby comes by; until the car finds the way by itself. Metres a second on the avenue, on the Parkway, near the light. */
-export const CT = { x: 128.25, long: 4.9, foot: { take: 5.2, by: [128.1, -60.9], secs: 13, max: 30, mall: [-239.0, 66], near: 6.6, idle: 9 }, from: -58.5, to: -67.6, high: 2.85, car: [128.2, -59.55], she: [125.35, -63.2], way: [[125.2, -60.4], [125.25, -58.2], [127.5, -57.85]], alone: 7, bubby: 90, self: 104, top: 12.5, row: 8.5, slow: 4.6 };
+/** The canopy (its middle, how long along the street, from … to across the pavement), where the car stands under it, where Lulu stands, her way round to her own door. Seconds: until she gets in by herself; until the bubby comes by, and if the car hasn't moved yet (sits); until the car finds the way by itself. Metres a second on the avenue, on the Parkway, near the light. */
+export const CT = { x: 128.25, long: 4.9, foot: { take: 5.2, by: [128.1, -60.9], secs: 13, max: 30, mall: [-239.0, 66], near: 6.6, idle: 9 }, from: -58.5, to: -67.6, high: 2.85, car: [128.2, -59.55], she: [125.35, -63.2], way: [[125.2, -60.4], [125.25, -58.2], [127.5, -57.85]], alone: 7, bubby: 90, sits: 31, self: 45, top: 12.5, row: 8.5, slow: 4.6 };
 /** (foot: how far from the car before she has taken the coat along · where she stands for that · seconds on the avenue, at the most · where the mall begins again · this near the bench she's there · standing about this long, she walks on by herself) */
 /** The story's own name. */
 export const TITLE = ["BACK IN", "FIVE MINUTES"];
@@ -70,7 +70,7 @@ function tick(dt, T) {
     if (N.phase === "car") {
         const far = Math.hypot(p.x - CT.car[0], p.z - CT.car[1]); if (far > 4) N.x.visible = false;          // (the camera drives out behind her, right through the canvas)
         if (far > 7 && !N.wet) { N.wet = true; COAT.set({ wet: true }); L.soaked && L.soaked(true); } N.row = lerp(N.row || 0, row(p) ? 1 : 0, tau(dt, 1.5));
-        if (N.at > CT.bubby && !N.bub && !(row(p) && p.z > 20)) passes(p); N.near = row(p) && Math.abs(p.z - K.gz()) < PK.reach; if (N.near && (input.pressed.interact || input.pressed.confirm || c.speed < 0.8 && N.stood > 0.7)) { input.pressed.interact = false; N.phase = "in"; N.at = 0; N.from = { ...p }; N.v0 = Math.max(2.5, c.speed); N.near = false; H.prompt(""); film(true); }
+        if (N.at > (N.moved ? CT.bubby : CT.sits) && !N.bub && !(row(p) && p.z > 20)) passes(p); N.near = row(p) && Math.abs(p.z - K.gz()) < PK.reach; if (N.near && (input.pressed.interact || input.pressed.confirm || c.speed < 0.8 && N.stood > 0.7)) { input.pressed.interact = false; N.phase = "in"; N.at = 0; N.from = { ...p }; N.v0 = Math.max(2.5, c.speed); N.near = false; H.prompt(""); film(true); }
         N.stood = N.near && c.speed < 0.8 ? (N.stood || 0) + dt : 0; if (N.near && !ctx.paused) { _v.set(wx(PK.row, K.gz()), 0.5, wz(PK.row, K.gz())); promptAt(glyph("interact"), _v, ctx.camera, 0); N.asked = true; } else if (N.asked) { N.asked = false; H.prompt(""); }
     }
     if (N.phase === "in" && N.at > IN + 0.9) arrive(); N.wipe.tick(dt, !!N.wet && !N.out);
