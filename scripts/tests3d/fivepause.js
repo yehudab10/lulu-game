@@ -1,11 +1,12 @@
 // Story Mode: WHAT STANDS BEHIND THE PAUSE MENU is the picture she was just looking at. In every scene that is played in the town itself (state "playing") the scene's own picture wasn't laid on while it was paused, so there stood the parked car from behind (parking.js › look, stage.js › the day), and the sky over the sea went green.
-// Each: before, paused for 40 frames, and on again; the lens, where it looks and how wide. A scene's own picture stands still to the centimetre; a drive may settle a little. FIVE_WHO=<scene> only one of them. Pictures: <scene>-0before / -1paused / -2after.
+// Each: before, paused for 40 frames, and on again; the lens, where it looks and how wide. A scene's own picture stands still to the centimetre; a drive may settle a little.
+// Seen once and not found (2026-12-31, a trial of this in the elevator, hmlift at 20 s): right after "Resume" ctx.paused was still read as true, while the picture showed no menu. Eleven more tries, six of them writing down who sets `paused`: never again. FIVE_WHO=<scene> only one of them. Pictures: <scene>-0before / -1paused / -2after.
 const { FACTS } = require("./five/stubborn.js"), J = JSON.stringify, SHOWN = `+(document.getElementById("touch") || { style: {} }).style.opacity < 0.05 && (document.getElementById("touch") || { style: {} }).style.opacity !== ""`;
 const DO = [      // chapter, scene, called, when (seconds into it, and what else), how far the lens may move (m), how much it may turn (rad)
     [4, "resting", "resting", 5, "", 0.05, 0.01], [5, "light", "light", 5, "", 0.05, 0.01], [1, "nice", "nice-first", 1, "+((document.getElementById('smVeil') || { style: {} }).style.opacity || 0) < 0.02 && __pz.clear > 1.2", 0.3, 0.05], [1, "nice", "nice-drive", 40, "", 1.5, 0.12], [3, "minutes", "minutes-drive", 6, "__lulu3d.car.speed > 5", 1.5, 0.12], [2, "parking", "parking-in", 3, SHOWN, 0.6, 0.12], [2, "townout", "townout-stop", 3, SHOWN, 0.6, 0.12],
 ];
-module.exports = {
-  name: "fivepause", save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: { width: 390, height: 844 },
+const make = (name, DO) => ({
+  name, save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: { width: 390, height: 844 },
   async run(t) {
     const p = t.page, origin = new URL(p.url()).origin, X = "__lulu3d.ctx.five", g = c => t.game(c), only = process.env.FIVE_WHO;
     await p.goto(origin + "/3d/storymode.html?test&storymode=1&open=7"); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && ${X}`, "the story's page", 170000)) return;
@@ -15,10 +16,11 @@ module.exports = {
     for (const [ch, id, name, at, when, far, turn] of DO) {
       const moving = /-(drive|in)$/.test(name);      // (the lens is measured from the car: on again, it falls back a little while she pulls away, further on a slow machine)
       if (only && !only.split(",").includes(id)) continue; await g(`(ctx.five.open = ${ch}, ctx.five.talk.log.length = 0, ctx.five.S.done.length = 0, ctx.five.S.after = null, (f => Object.keys(f).forEach(k => delete f[k]))(ctx.five.facts()), ctx.five.begin(${ch}), 0)`); await g(`(Object.assign(ctx.five.facts(), ${J(FACTS[ch] || {})}), ctx.five.play(${J(id)}), 0)`);
-      if (!await t.until(`__pz.id === ${J(id)} && __pz.t > ${at} && __lulu3d.state === "playing"${when ? ` && (${when})` : ""}`, `${name}: there`, 260000)) { t.check(`${name}: played`, false, await t.L("[__pz.id, __pz.t, __lulu3d.state].join(' ')")); continue; }
-      await t.shot(`${name}-0before`); const a = await lens(); await p.keyboard.press("Escape"); await t.frames(40); t.check(`${name}: paused`, await t.L("!!__lulu3d.ctx.paused")); await t.shot(`${name}-1paused`); const b = await lens(), [m, r, f] = off(a, b); console.log(`    PAUSE ${name}: moved ${m.toFixed(3)} m, turned ${r.toFixed(3)} rad, ${f.toFixed(1)} degrees wider or narrower`);
+      if (!await t.until(`__pz.id === ${J(id)} && __pz.t > ${at} && /^(playing|athome|sm)/.test(__lulu3d.state)${when ? ` && (${when})` : ""}`, `${name}: there`, 260000)) { t.check(`${name}: played`, false, await t.L("[__pz.id, __pz.t, __lulu3d.state].join(' ')")); continue; }
+      await t.shot(`${name}-0before`); const a = await lens(); await p.keyboard.press("Escape"); await t.frames(40); t.check(`${name}: paused`, await t.L("!!__lulu3d.ctx.paused")); await t.shot(`${name}-1paused`); const b = await lens(), [m, r, f] = off(a, b); console.log(`    PAUSE ${name}: moved ${m.toFixed(3)} m, turned ${r.toFixed(3)} rad, ${f.toFixed(1)} degrees wider or narrower (the lens, from the car: ${a[0].map(v => v.toFixed(1)).join(" ")}, ${a[2].toFixed(0)}°)`);
       const sky = Math.max(...a[3].map((v, i) => Math.abs(v - b[3][i]))); t.check(`${name}: under the same sky`, sky < 0.03, sky.toFixed(3)); t.check(`${name}: the same picture stands behind the menu`, m < far && r < turn && f < 6, J([m, r, f])); await t.frames(30); const c = off(b, await lens()); t.check(`${name}: and it stands still`, c[0] < (far > 1 ? 0.3 : 0.02), J(c));
       await t.L("(() => { const b = [...document.querySelectorAll('#screenCard button')].find(b => /resume/i.test(b.textContent)); if (b) b.click(); return !!b; })()"); await t.frames(3); await t.shot(`${name}-2after`); const o = off(b, await lens()); t.check(`${name}: and on from there`, !await t.L("!!__lulu3d.ctx.paused") && o[0] < (moving ? 3 : 1.5) && o[1] < 0.15, J(o));
     }
   },
-};
+});
+module.exports = make("fivepause", DO); module.exports.make = make;          // (other scenes: fivepause2.js)
