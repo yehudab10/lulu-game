@@ -1,7 +1,7 @@
 # the finalists of a casting on real lines: python trial.py h1 → per voice: own likeness, nearest other person, words right, pitch, pace, ends; then its best take of every line
 import sys,json,glob,os,re,numpy as np,soundfile as sf; M='/home/user/w/voices/3d/docs/story/sound/make'; sys.path.insert(0,M); D=sys.argv[1]; show=sys.argv[2].split(',') if len(sys.argv)>2 else []; sys.argv=['x']
 from importlib import import_module; V=import_module('five-voice'); E=import_module('fun-say').ear()
-ROLE=dict(kam='kaminer',kamb='kaminer',adl='adler',adlb='adler',wom='woman',womb='woman',guy='guy',guyb='guy',plaa='platz',plab='platz',plac='platz',plad='platz',plae='platz',peg='peg',pegb='peg',win='winston',winb='winston',con='connie',conb='connie',gus='gus',gusb='gus',fei='fein',feib='fein')
+ROLE=dict(kam='kaminer',kamb='kaminer',adl='adler',adlb='adler',wom='woman',womb='woman',guy='guy',guyb='guy',plaa='platz',plab='platz',plac='platz',plad='platz',plae='platz',peg='peg',pegb='peg',win='winston',winb='winston',con='connie',conb='connie',gus='gus',gusb='gus',fei='fein',feib='fein',feia='fein',feic='fein',feid='fein')
 S1={w:t for w,t in V.WHO.items() if t not in ROLE and w!='tape'}; R={t:E(*sf.read(f'{M}/takes-five/say/{t}.flac')) for t in list(S1.values())+list(ROLE)}; nm={t:w for w,t in S1.items()}|{t:t for t in ROLE}
 P=D+'/trial.json'; C=json.load(open(P)) if os.path.exists(P) else {}
 for d in sorted(glob.glob(D+'/voices-*')):

@@ -1651,7 +1651,8 @@
   "goodhere": {
    "try": [
     "Here is good.",
-    "I'll sit. [Here is good.]"
+    "I'll sit. [Here is good.]",
+    "No, no. [Here is good.] I'm sitting already."
    ]
   },
   "cantsee": {
@@ -1701,7 +1702,9 @@
   "needsit": {
    "try": [
     "It needs something.",
-    "Very good soup. [It needs something.]"
+    "Very good soup. [It needs something.]",
+    "Mm. Good. [It needs something.]",
+    "[It needs something.] Give me the salt."
    ]
   },
   "needsnothing": {
@@ -1714,7 +1717,9 @@
    "try": [
     "Very good.",
     "Mm. [Very good.]",
-    "[Very good.] Now it's soup."
+    "[Very good.] Now it's soup.",
+    "You see? [Very good.]",
+    "[Very good.] Very, very good. Eat."
    ]
   },
   "delicious": {
@@ -1739,13 +1744,17 @@
    "try": [
     "Thank you.",
     "A roll. [Thank you.]",
-    "[Thank you.] That's very nice."
+    "[Thank you.] That's very nice.",
+    "Oh, a roll. [Thank you.] I'll take the butter, too.",
+    "Yes. [Thank you.] Very kind."
    ]
   },
   "saidno": {
    "try": [
     "And I said no.",
-    "So he asked me. [And I said no.]"
+    "So he asked me. [And I said no.]",
+    "He asked me three times. [And I said no.] And that was that.",
+    "[And I said no.] Three times."
    ]
   },
   "saidnotoo": {
@@ -1757,7 +1766,9 @@
   "littlemore": {
    "try": [
     "A little more.",
-    "You're thin. [A little more.]"
+    "You're thin. [A little more.]",
+    "Here. [A little more.] You eat like a bird.",
+    "[A little more.] And a little more."
    ]
   },
   "yousitthere": {
@@ -1796,14 +1807,31 @@
   "isitfar": {
    "try": [
     "Is it far?",
-    "We're walking? [Is it far?]"
+    "We're walking? [Is it far?]",
+    "[Is it far?] I have my slippers on."
    ]
   },
   "andthepot": {
    "try": [
     "And bring the pot!",
-    "Lulu! [And bring the pot!]"
+    "Lulu! [And bring the pot!]",
+    "The soup, the spoons, [and bring the pot!]",
+    "[And bring the pot!] It's my good one!"
    ]
+  },
+  "thekugel": {
+   "try": [
+    "The kugel's in the car.",
+    "Oh no. [The kugel's in the car.]"
+   ]
+  },
+  "notme": {
+   "try": [
+    "That's not me.",
+    "Don't look at me. [That's not me.]",
+    "[That's not me.] I didn't do anything."
+   ],
+   "lu": -20
   }
  }
 }

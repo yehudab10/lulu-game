@@ -1,7 +1,7 @@
 # season 2: athome/lines.js of ci/five-voices, put together from the builders' branches, scene by scene, words exactly as they stand there. python homelines.py   (SRC: which branch has the accepted scene)
 import subprocess,re; R='/home/user/w/voices'; P='3d/js/features/athome/lines.js'
-SRC={n:'ci/home-one' for n in ('1.1','1.2','1.3','1.4','1.5','1.6','1.7','1.8','1.10','1.12')}; SRC.update({n:'ci/home-table' for n in ('2.1','2.2')})      # (1.11 stands with 1.10)
-TOW={'2.4':'itssigned cantakekugel notonorder','2.5':'theresaspot wellwalk isitfar andthepot'}      # chapter 2's big event has a file of its own, towlines.js on ci/home-run, without headings; thekugel belongs to 2.3
+SRC={n:'ci/home-one' for n in ('1.1','1.2','1.3','1.4','1.5','1.6','1.7','1.8','1.10','1.12')}; SRC.update({n:'ci/home-table' for n in ('2.1','2.2','2.3')})      # (1.11 stands with 1.10)
+TOW={'2.3':'thekugel','2.4':'itssigned cantakekugel notonorder','2.5':'theresaspot wellwalk isitfar andthepot'}      # chapter 2's big event has a file of its own, towlines.js on ci/home-run, without headings
 show=lambda b,p=P:subprocess.run(['git','-C',R,'show',f'origin/{b}:{p}'],capture_output=True,text=True,check=True).stdout
 def block(b,no):
     L=show(b).split('\n'); o=[]

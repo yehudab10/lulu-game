@@ -33,6 +33,10 @@ Object.assign(SAY, {
     needsit: ["bubbe", "It needs something."], needsnothing: ["ima", "It needs nothing."], verygood: ["bubbe", "Very good."], delicious: ["ima", "Delicious."],
     notbetter: ["adler", "It's not better from up close."], softpart: ["robe", "That was the soft part."], thankyou: ["zaidy", "Thank you."],
     saidno: ["bubbe", "And I said no."], saidnotoo: ["adler", "And I said no."], littlemore: ["ima", "A little more."], yousitthere: ["adler", "No, you sit there."],
+    // 2.3 the glasses
+    notme: ["adler", "That's not me."],
+    // 2.3
+    thekugel: ["ima", "The kugel's in the car."],
     // 2.4
     itssigned: ["driver", "It's signed, lady."], cantakekugel: ["lulu", "Can I take the kugel?"], notonorder: ["driver", "Kugel's not on it."],
     // 2.5
