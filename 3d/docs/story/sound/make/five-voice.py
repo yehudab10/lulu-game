@@ -12,7 +12,7 @@ def mp3(l): return f"{OUT2 if l.get('season')==2 else OUT}/{l['key']}.mp3"
 # who speaks with which take (takes-five/say/<name>.flac and words.json there; cut out of the casting's takes next door)
 WHO=dict(neighbor='u5',lulu='l5b',dina='d5c',bubbe='b5c',mirel='m5a',ima='i5',fraidy='f5',leibish='e5',zaidy='z5',bathrobe='r5',
  booth='o5',malka='k5',bubby='y5',man='n6',driveway='w5',sheets='s5',getz='g6',accordion='q5',cook='h5',aunt='a5',knee='t5',bride='j5',cousin='u5',
- tape='f5',bunim='p5',mendel='v5',bagelman='c6',radio='x6',gran='grn',clerk='clk',nurse='nura',clockman='guy',kid5='kid5',
+ tape='f5',bunim='p5',mendel='v5',bagelman='c6',radio='x6',gran='grn',clerk='clk',nurse='nura',clockman='guy',
  kaminer='kam',adler='adl',marisol='wom',street='wom',woman='wom',six='guy',signman='guy',guy='guy',guy2='guyb',driver='guyb',robe='r5',platz='plaa',thedoor='plaa',peg='peg',winston='win',connie='con',gus='gus',fein='feia')      # season 2 (a second letter b: the reserve); woman and guy play many small parts      # (tape: Fraidy, on an old tape in City Hall's windows)
 TAKES=H+'/takes-five/say'
 def takes():      # fun-say.py looks for them in the working folder
