@@ -10,7 +10,7 @@ import { needUpstairs, upstairs } from "../fivemin/upstairs.js";
 import { preload as clothes } from "../fivemin/lulu.js";
 import { NEEDS, load, free, mouth } from "../fivemin/sound.js";
 import * as talk from "../fivemin/talk.js";
-import { faces, stay } from "../fivemin/guard.js";
+import { distance, faces, stay } from "../fivemin/guard.js";
 import { Ride } from "./ride.js";
 import { beehive } from "./beehive.js";
 import { tone } from "./sound.js";
@@ -21,6 +21,8 @@ import "./towlines.js";
 NEEDS.homebutton = ["lobby-air", "motor", "ding", "shutter-pull", "bulb-click", "creak", "lamp-joint", "cushion", "sleeve", "slippers", "room-full", "chair-out", "chair-sits", "pat", "dish-give", "shoulder", "tow-clack", "wool-brush", "towel", "glass", "spoon", "dish-tug", "soup-given", "foil", "crumb", "strap", "step-lulu"];
 /** Seconds: before she (or somebody else) does it without the player: the kugel, the knife; before Peg puts something on her plate meanwhile */
 export const T = { kugel: 8, knife: 12, more: 5, falls: 2.5 };
+/** Whom a picture's about, if it isn't Lulu */
+const ABOUT = { mother: ["mother"], connie: ["connie"], winston: ["winston"], peg: ["peg"], gus: ["gus"], doyle: ["doyle", "connie"], calendar: ["doyle"], four: [] };
 const WHOSE = { neighbor: "mother" }, Q = () => new URLSearchParams(location.search);
 export const need = () => Promise.all([needUpstairs("lulu"), clothes(), void load("homebutton").catch(() => 0)]);
 export async function open(o = {}) { await need(); hear("2.6"); return new NewButton(o); }
@@ -47,8 +49,13 @@ class NewButton extends Scene {
     drops(u) { u.L.lulu = this.home0; for (const n in u.who) { const p = u.who[n].p; if (p.own && p.own.dispose) p.own.dispose(); else if (p.free) p.free(); } u.dispose(); }
     start(n, ...x) { this.did.push([n, ...x]); this.u.start(n); } done(n) { return this.when(() => this.u.is(n) === 2); }
     // ── the pictures ──
-    /** They're all in it together: nobody goes to dots before the lens (guard.js), it keeps off them instead */
-    all() { const c = this.set && this.set.camera; if (!c) return; faces(c, ...Object.values(this.u.who).map(w => w.p)); stay(c); }
+    /** Nobody's in dots before the lens (guard.js): whoever a picture is about, and whoever's far enough off, is there, wholly; who'd be right before it isn't. Decided once for each picture, when it begins. */
+    all() { for (const o of this.out || []) o.visible = true; this.out = []; this.sorted = false; }
+    sorts() {
+        if (this.sorted || this.hid || this.hive) return; this.sorted = true; const c = this.set.camera, of = ABOUT[this.shot] || ["lulu"], on = []; c.updateMatrixWorld();
+        for (const [n, w] of Object.entries(this.u.who)) { w.obj.updateWorldMatrix(true, true); if (of.includes(n) || distance(w.p, c.position) > 0.68) on.push(w.p); else if (w.obj.visible) { w.obj.visible = false; this.out.push(w.obj); } }
+        faces(c, ...on); stay(c);
+    }
     cut(...a) { super.cut(...a); this.all(); }
     shots() {
         const u = this.u, w = u.wide, S = this.SHOTS, set = (n, a, b, o) => { S[n] = { up: a, wide: b, ...o }; }; { const [a, b, f] = [u.cam.at, u.cam.to, u.cam.fov], k = 0.07; S.room = { up: [...a, ...b, f] }; /* (slowly nearer, while the chair is on its way) */ S.chair = { up: S.room.up, to: { up: [...a.map((q, i) => q + (b[i] - q) * k), b[0] + 0.16, b[1], b[2], f] }, sec: 12 }; } const [lx, lz] = u.L.lulu;
@@ -71,6 +78,7 @@ class NewButton extends Scene {
         if (this.shakes > 0) this.shakes = Math.max(0, this.shakes - dt * 1.5); if (this.falling) this.fall(dt); if (this.cuts != null) this.knife(dt); u.update(dt); 
         this.steps = (this.steps || 0) + L.v * dt; if (this.steps > 0.66) { this.steps = 0; this.M.play("step-lulu", { vol: 0.5 }); } const hum = this.ride.hum; this.full += ((this.loud || 0) - this.full) * tau(dt, 1.6); this.M.to("motor", 0.30 * hum, { rate: 0.72 + 0.28 * hum, hz: 700, tc: 0.2 }); this.M.to("lobby-air", this.ride.shown ? 0.8 : 0, { hz: 900, tc: 0.6 }); this.M.to("room-full", this.full, { tc: 0.3, hz: this.dull || 4200 }); this.M.tick(); void use; void P;
     }
+    lens(dt) { super.lens(dt); this.sorts(); }
     late() { const c = this.set.camera, u = this.u, v = this._v; c.updateMatrixWorld(); for (const n in u.who) { const d = u.who[n].p.B.head.getWorldPosition(v).distanceTo(c.position) - 0.24; if (d >= this.min || this.hid && n !== "lulu") continue; v.project(c); if (v.z < 1 && Math.abs(v.x) < 1.08 && Math.abs(v.y) < 1.08) { this.min = d; this.minAt = [this.shot, n]; } } }
     // ── her hair ──
     /** Over it goes, all in one piece, slowly at first: like a tree. t: seconds since it began */
@@ -114,7 +122,7 @@ class NewButton extends Scene {
         this.cut("connie"); await this.say("onthevan"); this.cut("winston"); await this.say("fineform");
     }
     async cutting() {
-        const l = this.who("lulu"); this.cut("hands"); this.start("foil"); await this.done("foil"); this.at3 = [0.012, 0.018, 0.35]; this.cuts = 0; this.u.cutting = true; await this.wait(0.35); void this.say("yourturn2"); this.thumb = "soft"; l.feel({ smile: 0.34, browL: 0.55, browR: 0.55, head: [0, 0, 0.03] }); let more = false; const at = () => { const K = this.u.K.obj; return this._v.set(K.position.x, K.position.y + 0.02, K.position.z - 0.19); };
+        const l = this.who("lulu"); this.cut("hands"); this.start("foil"); await this.done("foil"); this.at3 = [0.012, 0.018, 0.35]; this.cuts = 0; this.u.cutting = true; await this.wait(0.35); void this.say("yourturn2"); this.thumb = "off"; /* (the finger is on the pan: a stick under it would take the cut away) */ l.feel({ smile: 0.34, browL: 0.55, browR: 0.55, head: [0, 0, 0.03] }); let more = false; const at = () => { const K = this.u.K.obj; return this._v.set(K.position.x, K.position.y + 0.02, K.position.z - 0.19); };
         while (this.cuts < 4) {
             this.idle = 0; const t = this.t; let ok = false; for (;;) { ok = await this.hand(at, 0.5); if (ok || !this.drag && this.idle > (this.waits ?? T.knife)) break; if (this.idle > T.more && !more) { more = true; this.start("ladle"); } } if (!ok) break; void t; this.did.push(["cut", [...this.at3]]); this.u.knife(...this.at3); this.u.start("cut"); this.cuts++; await this.when(() => this.u.is("cut") === 2, 2);
             const [, , a] = this.at3; if (this.cuts < 4) this.at3 = [[-0.035, 0.022], [0.030, -0.036], [-0.018, -0.030]][this.cuts - 1].concat(a + 1.05); this.u.knife(...this.at3);
