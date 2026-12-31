@@ -5,6 +5,8 @@ import * as THREE from "three";
 import { Bag } from "../fivemin/guests.js";
 import { hand, REST, TOP } from "../fivemin/upstairs.js";
 import { BACK, HOW, stood } from "./fullroom.js";
+/** a row of street lamps on the board, along the sidewalk behind the bow, and the ones that belong to it outside: there since 6.3, and in 6.4 one can run along them */
+export const LAMPS64 = [-0.40, -0.285, -0.17, -0.055, 0.06, 0.205].map(x => [x, 0.215]), POSTS = [-8.2, -2.6, 0, 5.2];
 const V = THREE.Vector3, PI = Math.PI, _v = new V(), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), soft = k => (k = cl(k), k * k * (3 - 2 * k)), N = (x, z, ry, how, more = {}) => ({ xz: [x, z], ry, how, ...more });
 export function layout64(u) {
     const w = u.wide, L = u.L, cam = L.window.cam, more = o => ({ glass: true, lay: "empty", cam, ...o }), at = PI, glad = { smile: 0.6, browL: 0.5, browR: 0.5, wide: 0.2 };
