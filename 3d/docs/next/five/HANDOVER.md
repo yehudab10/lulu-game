@@ -4,6 +4,22 @@
 
 **Start here:** this page → `BRIEF.md` (season 1) → `../home/BRIEF.md` and `../home/the-four.md` (season 2) → "Where every piece stands" below. The agents of the old session can't be woken from another account; everything they made is on the branches named here.
 
+## STATE 2026-12-31, 06:00 UTC (read this first; what's further down is older)
+
+**Main 963f7832e:** season 1, season 2 chapter 1 (`OPEN` 7), the save code carries the story (door.js `pack`/`unpack`), gifts 1 and 2. Switch still off.
+
+**The opening = branch `ci/five-opening`** (884282d36): main + the bench (gifts 3) + `ci/five-stubborn` 1e6da2427 (with the kitchen's guard fix) + `ci/home-mattress` 92b864780 + the what's-new note + `SWITCH = true`. The date in the note must be the real day. File list of the round: 132 files, run 52909366023.
+Missing before it opens:
+1. two repairs in chapter 1 on `ci/five-stubborn`: 1.9 (stopping beside her with the foot on the brake rolls the car away, and nobody ever gets in), 1.10 (tower.js: walking by herself to the strap she "never arrives", every second starting point). Merge them, then a second round: chapter 1 whole, fiveagain*, fiveodd11, 17, core, platform, controller fiveodd35 52 53 36 54 55, keyboard fiveodd56 57 59 50 37.
+2. the list of `ci/five-slow` (run 52902818342): does lap.js ever take a hand that's getting somewhere? ring/strings "what she does anew counts", hmhook sideways, window up, the car after a tab switch. Most of the rest is the test itself.
+Then: squash onto main, `scripts/land.sh`, compare the files live, title button → Begin → back at phone size, the row in AGENTS.md (neutral words), tell the owner (the save code carries the story; two devices don't update by themselves until real accounts, roadmap 122).
+
+**After the opening:** gifts 4 (lighthouse, `ci/five-gifts` fa3e98a11, accepted; needs its GitHub run) · season 2 chapter 2 (`ci/home-land2c` 2552bb48b, joined and voiced, about half its files green; being played with stubborn hands on `ci/home-two`) · late but not stuck: 2.1 brake, 6.5, 5.7, 1.12 lines four times.
+
+**Chapter 3** (`ci/home-three`): whole and accepted, played from start to end. Open: Lulu cut off upright in the still picture (stays.js `middle()`), fountain and lamp in 3.7, the box over the 37; voices on `ci/home-voices3`.
+**Chapter 4:** 4.1/4.2 `ci/home-platz` (gray; closer and lower), 4.5 `ci/home-pen` (the pen in gray), 4.6 to 4.8 `ci/home-platz2` (gray accepted, being finished), 4.3/4.4 not begun. Chapter 5 "the full room": promised to the one who joined chapter 3.
+**Known red without us:** accountsfriends freezes on plain main (20 min).
+
 ## What the owner said (their words)
 
 - "I got a different idea. Let's pivot this story mode into its own game. For now u can park it at some slash of Lulu.boats. The new story mode would need to be more integrated with the current open world. Less serious but still beautiful and plot twisty, and dark, I guess it would be single player(?) but things can carry over to the main world such as exclusive items only from story mode."
