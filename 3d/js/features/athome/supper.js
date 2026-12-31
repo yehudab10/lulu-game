@@ -9,6 +9,8 @@ import { gfx } from "../../core/quality.js";
 import { input, rumble } from "../../input.js";
 import * as HUD from "../../hud.js";
 import * as F from "../fivemin/neighbors.js";
+import * as PP from "../fivemin/people.js";
+import { dressed, hand, REST } from "../fivemin/upstairs.js";
 import * as talk from "../fivemin/talk.js";
 import { SAY } from "../fivemin/lines.js";
 import { shape, paving } from "./blocks.js";
@@ -21,7 +23,13 @@ const V = THREE.Vector3, RAD = Math.PI / 180, PI = Math.PI, clamp = (x, a = 0, b
 /** Meters, seconds. speed: outside (the house comes, too), in the hall, on the wax, out at the back · pass: when the table meets her, counted from the kitchen's door; cross: how long it takes from wall to wall; tips: so long before that the room tips · lean: degrees · wall: how far out the table stands
  *  room: half its width, its height, where the kitchen begins and ends · near: the middle of the table is that far ahead of her: so she goes under its near end, and nobody sits between her and the lens · lens: behind her, above her, field of view, upright / lying down */
 export const T5 = { from: 24, out: -24.5, speed: [8.4, 6.2, 1.3, 4.6], pass: [2.0, 5.6, 9.0], cross: [1.5, 1.25, 1.05], tips: 0.75, lean: 3.4, wall: 2.3, room: [3.8, 3.7, -5, -19], top: 0.95, near: 1.35, lens: [[4.7, 2.5, 64], [4.9, 2.1, 46]] };
-const SEATS = [[-1, -0.95], [-1, 0], [-1, 0.95], [1, -0.95], [1, 0], [1, 0.95]], WEAR = ["#8C5A4A", "#5E7F78", "#A88A4E", "#6A6488", "#94606C", "#5C7892"], HAIR = ["#3A2A22", "#B9B4AC", "#6B4526", "#D8D2C8", "#2A2320", "#8A5A34"];
+const SEAT = 0.63, SEATS = [[-1, -0.95], [-1, 0], [-1, 0.95], [1, -0.95], [1, 0], [1, 0.95]];
+/** Six at table, and nobody one has met: three of them can say it, a different one each time */
+const FAMILY = [
+    () => PP.guest(8, { a: "#8C5A6A", d: "#E8D6B8", hair: "#C9C2B8" }).wear({ pearls: false }), () => dressed(PP.passer(5), { a: "#6F7F56", d: "#4C4650", hair: "#6B4526" }, { fedora: false, beard: false }), () => PP.guest(1, { a: "#C08A3E", hair: "#3A2A22" }).wear({ pearls: false }),
+    () => dressed(PP.passer(1), { a: "#7A5E86", d: "#4A4A56", hair: "#D8D2C8" }, { fedora: false }), () => PP.guest(11, { a: "#4F8A84", hair: "#8A5A34" }).wear({ pearls: false }), () => dressed(PP.passer(5), { a: "#5C7892", d: "#55483C", hair: "#2A2320" }, { fedora: false, beard: false }),
+], MEN = [5, 3, 1];
+export const needSupper = () => PP.ready("lulu", "guest", "passer");
 const SND = {
     slide: (k, s) => { noise(1.0, 0.10 + k * 0.03, 240); tone(70 + k * 8, 1.0, "sine", 0.16, 48); void s; }, thud: k => { tone(66, 0.30, "sine", 0.42, 34); noise(0.10, 0.22, 300); for (let i = 0; i < 5; i++) tone(1500 + ((i * 7 + k * 3) % 5) * 330, 0.05, "triangle", 0.035, 0, 0.03 + i * 0.045); }, fork: () => { tone(2500, 0.035, "triangle", 0.035); tone(3100, 0.03, "triangle", 0.02, 0, 0.05); },
     jump: () => { tone(300, 0.14, "triangle", 0.08, 620); noise(0.09, 0.05, 1500); }, land: () => { tone(120, 0.14, "sine", 0.26, 60); noise(0.06, 0.12, 700); for (let i = 0; i < 3; i++) tone(1900 + i * 420, 0.04, "triangle", 0.03, 0, i * 0.03); }, belly: () => { noise(0.7, 0.09, 900); tone(240, 0.6, "sine", 0.05, 120); }, step: () => { tone(150, 0.05, "triangle", 0.05, 100); noise(0.03, 0.035, 1600); }, tip: () => tone(88, 0.55, "triangle", 0.06, 128), out: () => { tone(196, 0.9, "triangle", 0.14); tone(294, 0.9, "triangle", 0.09, 0, 0.09); },
@@ -48,10 +56,15 @@ export class Supper {
         const pt = this.pave = own(paving()); pt.repeat.set(1, 60 / 6); const pg = new THREE.PlaneGeometry(48, 60); pg.rotateX(-PI / 2); this.floor = mesh(pg, own(new THREE.MeshStandardMaterial({ map: pt, roughness: 0.95 }))); this.floor.position.set(0, -0.32, 30);
         this.far = 62; const hg = new THREE.PlaneGeometry(this.far * 5.6, this.far * 2.8); { const u = hg.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) * 2 - 0.5); } this.hill = mesh(hg, P.mat); this.hill.renderOrder = -5;
         // the table: with its benches and six people it is one thing
-        const T = this.T = new THREE.Group(); set.add(T); const tw = "#9A6238", body = SEATS.flatMap(([s, z], i) => [[s * 1.0, 0.66, z, 0.42, 0.66, 0.46, WEAR[i]], [s * 0.82, 0.62, z, 0.5, 0.17, 0.4, "#3E3A48"]]); this.table = mesh(shape([[0, T5.top - 0.07, 0, 1.3, 0.07, 3.1, tw], ...[-1, 1].flatMap(e => [-1, 1].flatMap(s => [[s * 0.58, 0, e * 1.45, 0.08, T5.top - 0.07, 0.08, "#7C4C2A"], [s * 1.0, 0, e * 1.45, 0.07, 0.56, 0.07, "#7C4C2A"]])), ...[-1, 1].map(s => [s * 1.0, 0.56, 0, 0.42, 0.07, 3.1, "#8C5730"]), ...body]), gray, T); this.table.castShadow = !low;
+        const T = this.T = new THREE.Group(); set.add(T); const tw = "#9A6238"; this.table = mesh(shape([[0, T5.top - 0.07, 0, 1.3, 0.07, 3.1, tw], ...[-1, 1].flatMap(e => [-1, 1].flatMap(s => [[s * 0.58, 0, e * 1.45, 0.08, T5.top - 0.07, 0.08, "#7C4C2A"], [s * 1.0, 0, e * 1.45, 0.07, 0.56, 0.07, "#7C4C2A"]])), ...[-1, 1].map(s => [s * 1.0, 0.56, 0, 0.42, 0.07, 3.1, "#8C5730"])]), gray, T); this.table.castShadow = !low;
         this.dishes = mesh(shape([...SEATS.flatMap(([s, z]) => [["c", s * 0.42, 0, z, 0.17, 0.025, "#F3ECDC"], ["c", s * 0.42, 0.02, z, 0.10, 0.03, "#C97B3C"], ["c", s * 0.24, 0, z + 0.25, 0.045, 0.14, "#9FC0CC"]]), ["c", 0, 0, 0.35, 0.21, 0.24, "#7E8C96"], ["c", 0, 0.24, 0.35, 0.18, 0.02, "#D98A3E"], ["c", 0, 0, -0.7, 0.15, 0.10, "#B9753C"], ["o", 0, 0.14, -0.7, 0.10, "#D9A05A"]]), gray, T); this.dishes.position.y = T5.top;
-        // (heads look; hands with a fork go up and down; feet go up)
-        const eyes = [-1, 1].map(e => ["o", e * 0.085, 0.02, 0.205, 0.028, "#1E1714"]); this.heads = many(shape([["o", 0, 0, 0, 0.225, "#E5B692"], ...eyes, [0, -0.095, 0.205, 0.08, 0.016, 0.02, "#8E4A40"]]), 6, T); this.hair = many(shape([["o", 0, 0.05, -0.045, 0.24, "#FFFFFF"]]), 6, T); HAIR.forEach((c, i) => this.hair.setColorAt(i, new THREE.Color(c))); this.hands = many(shape([[0, -0.05, 0.16, 0.10, 0.10, 0.36, "#FFFFFF"], ["o", 0, 0, 0.36, 0.062, "#E5B692"], [0, 0, 0.42, 0.018, 0.018, 0.22, "#D8DCE0"]]), 6, T); WEAR.forEach((c, i) => this.hands.setColorAt(i, new THREE.Color(c))); this.feet = many(shape([[-0.09, -0.46, 0, 0.11, 0.46, 0.12, "#3E3A48"], [0.09, -0.46, 0, 0.11, 0.46, 0.12, "#3E3A48"], [-0.09, -0.56, 0.05, 0.13, 0.1, 0.25, "#B5574C"], [0.09, -0.56, 0.05, 0.13, 0.1, 0.25, "#B5574C"]]), 6, T);
+        // (they look when they feel like it; a fork goes up and down; feet go up. S: what the pose hands over, in the figure's own meters)
+        this.six = SEATS.map(([s, z], i) => {
+            const p = FAMILY[i](), k = p.obj.scale.y; p.def = { ...p.def, poses: { ...p.def.poses, supper: { sit: true, hips: [0, (SEAT + 0.085) / k - p.at0.hips.y, 0], spine: [0.05, 0, 0], chest: [0.06, 0, 0], neck: [0.02, 0, 0], head: [0.10, 0, 0], L: REST(k, 1, 0.17, T5.top + 0.035, 0.30), R: hand(k, -1, [0.15, 1.10, 0.34], [1, -0.5, -0.3], [-0.45, 0.10, 0.80], [-0.5, -0.6, -0.3], { g: 0.85, ix: 0.6, th: 0.8 }), fL: [0.085, 0, 0.30, 0.10, 0], fR: [-0.085, 0, 0.27, -0.10, 0],
+                live: S => { const b = this.bite || 0, u = this.toes || 0; S.R.h[1] += 0.16 * b / k; S.R.h[0] += 0.07 * b / k; S.R.h[2] -= 0.05 * b / k; S.head[0] += 0.05 * b - 0.10 * (this.lk || 0); for (const f of [S.fL, S.fR]) { f[1] += u * 0.42 / k; f[2] += u * 0.24 / k; } S.spine[0] -= u * 0.06; } } } };
+            p.obj.position.set(s * 1.0, 0, z); p.obj.rotation.y = -s * PI / 2; T.add(p.obj); p.pose("supper", 0); p.feel(["content", "calm", "warm"][i % 3]); p.obj.traverse(q => { if (q.isMesh) { q.frustumCulled = false; if (low) q.castShadow = false; } }); return p;
+        });
+        this.forks = many(shape([[0, -0.006, 0.02, 0.012, 0.012, 0.17, "#D8DCE0"], [0, -0.006, 0.12, 0.03, 0.008, 0.05, "#D8DCE0"]]), 6, T);
         // what else isn't screwed down
         this.box = mesh(shape([[0, 0.05, 0, 0.85, 1.0, 1.5, "#B08850"], [0, 1.05, 0, 0.92, 0.06, 1.6, "#8A6236"], [0, 1.11, -0.35, 0.26, 0.42, 0.26, "#5F8C86"], ["o", 0, 1.68, -0.35, 0.27, "#6E8B5A"], [0, 1.11, 0.4, 0.3, 0.24, 0.4, "#D4644C"]])); this.ice = mesh(shape([[0, 0.05, 0, 0.85, 2.0, 0.95, "#E4E6E2"], [-0.45, 0.8, 0.3, 0.05, 0.5, 0.05, "#8C9298"], [0, 2.05, 0, 0.5, 0.25, 0.6, "#C98B52"]]));
         this.lamps = [-7.6, -11.8, -16].map(z => { const o = mesh(shape([[0, -0.45, 0, 0.025, 0.45, 0.025, "#33271E"], ["c", 0, -0.62, 0, 0.32, 0.18, "#D9A441", 1.1], ["o", 0, -0.64, 0, 0.12, "#FFE9B0", 2.2]])); o.position.set(0, h, z); return o; });
@@ -90,7 +103,7 @@ export class Supper {
         const most = this.z > z0 ? 0.55 : inside ? 1.5 : 0.7; this.aim = clamp(this.aim + nudge + steer * 3.4 * dt, -most, most); if (this.mode !== "ride" && this.mode !== "leap") this.x += (this.aim - this.x) * (1 - Math.exp(-dt * 8)); const near = Math.abs(tx - this.x), i = T5.pass.findIndex((p, n) => t < p + T5.cross[n] / 2), wait = i < 0 ? 9 : T5.pass[i] - t, comes = i >= 0 && inside && wait < 0.95 && wait > -T5.cross[i] / 2 + 0.25;
         if (this.mode === "run") {
             if (jump && comes) { this.mode = "leap"; this.k = 0; this.x0 = this.x; this.y0 = this.y; SND.jump(); L.pose("stand", 0.05); }
-            else if (A.on && near < 1.55 && this.y < 0.35) { this.mode = "flat"; this.log.push("under"); SND.belly(); L.pose("athomeFlat", 0.10); this.vy = 0; this.y = 0; if (!this.said) { this.said = true; void talk.say("goodevening7", 0.25); } this.look = 1.5; }
+            else if (A.on && near < 1.55 && this.y < 0.35) { this.mode = "flat"; this.log.push("under"); SND.belly(); L.pose("athomeFlat", 0.10); this.vy = 0; this.y = 0; this.greets(0.25); this.look = 1.5; }
             else if (A.on && near < 1.2) { this.mode = "ride"; this.lands(); } else if (jump && this.y <= 0) { this.vy = 4.7; SND.jump(); }
             if (this.mode === "run") { this.vy -= 15 * dt; this.y = Math.max(this.z < z1 - 2.6 ? -4 : 0, this.y + this.vy * dt); if (this.y <= 0 && this.z > z1 - 2.6) this.vy = 0; }
         } else if (this.mode === "leap") { this.k += dt / 0.42; const k = clamp(this.k); this.x = lerp(this.x0, tx, ease(k)); this.y = lerp(this.y0, T5.top, k) + Math.sin(k * PI) * 0.85; if (k >= 1) { this.mode = "ride"; this.lands(); } }
@@ -102,19 +115,17 @@ export class Supper {
         const feet = this.mode === "run" && this.y <= 0 ? (this.z < z0 && this.z > z1 ? 6.0 : 6.4) : 0; L.update(dt, { walk: feet, mood: this.mode === "flat" ? "gasp" : this.mode === "ride" ? "laugh" : "calm" }); if (feet) { this.strideT += dt; if (this.strideT > 0.155) { this.strideT = 0; SND.step(); } }
         if (this.z < z1 - 2.7) this.once("off", () => { this.vy = 3.6; SND.jump(); }); if (this.z < T5.out && this.state === "run") { this.state = "there"; this.secs = this.time; SND.out(); if (this.end) this.end(); }
     }
-    lands() { this.k = 0; this.y = T5.top; this.vy = 0; this.log.push("over"); SND.land(); rumble(0.3, 0.3, 90); this.up = Math.max(this.up, 0.7); this.look = 1.7; this.L.pose("athomeSurf", 0.10); if (!this.said) { this.said = true; void talk.say("goodevening7", 0.35); } }
+    lands() { this.k = 0; this.y = T5.top; this.vy = 0; this.log.push("over"); SND.land(); rumble(0.3, 0.3, 90); this.up = Math.max(this.up, 0.7); this.look = 1.7; this.L.pose("athomeSurf", 0.10); this.greets(0.35); }
     off() { if (this.mode !== "ride") return; this.mode = "run"; this.vy = 3.4; this.aim = clamp(this.x * 0.3, -1.2, 1.2); this.L.pose("stand", 0.15); }
     // ── six people at dinner. They eat; nothing changes that ──
     folk(dt, A) {
-        const M = this.M, Q = new THREE.Quaternion(), E = new THREE.Euler(), p = new V(), one = new V(1, 1, 1); this.look = Math.max(0, this.look - dt); const lk = this.lk = (this.lk || 0) + ((this.look > 0.15 && this.look < 1.4 ? 1 : 0) - (this.lk || 0)) * (1 - Math.exp(-dt * 9)); this.toes = (this.toes || 0) + ((this.mode === "flat" ? 1 : 0) - (this.toes || 0)) * (1 - Math.exp(-dt * 12));
-        const b = (this.time / 1.5) % 1, bite = ease(b / 0.28) * (1 - ease((b - 0.5) / 0.28)); if (Math.floor(this.time / 1.5) !== this.lastBite) { this.lastBite = Math.floor(this.time / 1.5); if (this.z < 0 && this.z > T5.room[3]) SND.fork(); }
-        const h = this.L.obj.position; SEATS.forEach(([s, z], i) => {
-            const X = s * 0.98, bob = 0.05 * Math.abs(Math.sin(this.up * PI * 1.5)) * this.up, Y = 1.55 + bob - bite * 0.02 + ((i * 5) % 3) * 0.03, home = -s * PI / 2, dx = h.x - this.tx - X, dz = h.z - this.tz - z; let to = Math.atan2(dx, dz) - home; to = clamp(Math.atan2(Math.sin(to), Math.cos(to)), -1.25, 1.25); const down = this.mode === "flat" ? 0.10 : clamp((Y - h.y - 1.0) * 0.4, -0.35, 0.3);
-            Q.setFromEuler(E.set(0.16 * (1 - lk) - 0.10 * bite + lk * down, home + lk * to, 0, "YXZ")); this.heads.setMatrixAt(i, M.compose(p.set(X, Y, z), Q, one)); this.hair.setMatrixAt(i, M);
-            Q.setFromEuler(E.set(-0.55 * bite + 0.12, home + 0.12, 0, "YXZ")); this.hands.setMatrixAt(i, M.compose(p.set(X - s * 0.10, 1.14 + 0.13 * bite + bob, z + 0.2), Q, one));
-            Q.setFromEuler(E.set(-1.25 * this.toes, home, 0, "YXZ")); this.feet.setMatrixAt(i, M.compose(p.set(X - s * 0.40, 0.68, z), Q, one));
-        }); for (const m of [this.heads, this.hair, this.hands, this.feet]) m.instanceMatrix.needsUpdate = true; void A;
+        const M = this.M, one = this.one || (this.one = new V(1, 1, 1)), at = this.eyes || (this.eyes = new V()), f = k => 1 - Math.exp(-dt * k); this.look = Math.max(0, this.look - dt); this.lk = (this.lk || 0) + ((this.look > 0.15 && this.look < 1.4 ? 1 : 0) - (this.lk || 0)) * f(9); this.toes = (this.toes || 0) + ((this.mode === "flat" ? 1 : 0) - (this.toes || 0)) * f(12);
+        const b = (this.time / 1.5) % 1; this.bite = ease(b / 0.28) * (1 - ease((b - 0.5) / 0.28)); if (Math.floor(this.time / 1.5) !== this.lastBite) { this.lastBite = Math.floor(this.time / 1.5); if (this.z < 0 && this.z > T5.room[3]) SND.fork(); }
+        if (this.z > 14 && this.posed) return; this.posed = true;          /* (nobody sees them yet) */ this.L.B.head.getWorldPosition(at); const says = talk.speaking() === "man";
+        this.six.forEach((p, i) => { p.look(this.lk > 0.5 ? at : null); p.update(dt, { talk: says && i === this.host }); const q = p.world().propR, k = p.obj.scale.y; this.forks.setMatrixAt(i, M.compose(new V().copy(q.p).multiplyScalar(k), q.q, one).premultiply(new THREE.Matrix4().makeRotationY(p.obj.rotation.y).setPosition(p.obj.position))); }); this.forks.instanceMatrix.needsUpdate = true; void A;
     }
+    /** Once at a table, and somebody else than the last time */
+    greets(d) { if (this.said) return; this.said = true; this.host = MEN[(this.greeted = (this.greeted || 0) + 1) % MEN.length]; void talk.say("goodevening7", d); }
     rolls(dt) { const M = this.M, Q = new THREE.Quaternion(), E = new THREE.Euler(), p = new V(), one = new V(1, 1, 1), w = T5.room[0] - 0.15; this.fruits.forEach((q, i) => { q.v += -this.roll * (7.5 + (i % 4) * 1.6) * dt; q.v *= Math.exp(-dt * 0.35); q.x += q.v * dt; if (Math.abs(q.x) > w) { if (Math.abs(q.v) > 1.2) tone(260 + i * 14, 0.05, "sine", 0.03, 150); q.x = clamp(q.x, -w, w); q.v *= -0.32; } q.r -= q.v * dt / 0.095; Q.setFromEuler(E.set(0, 0, q.r)); this.fruit.setMatrixAt(i, M.compose(p.set(q.x, 0.095, q.z0), Q, one)); }); this.fruit.instanceMatrix.needsUpdate = true; }
     outside(dt) { this.rolls(dt); this.u += 2.2 * dt; this.town.offset.x = this.u * 0.06 % 1; this.pave.offset.y = (this.u / 6) % 1; }
     /** Behind her. It tips before the table goes, and that way: one sees why. Down with her when she's on her stomach, up when she stands on the table */
@@ -122,8 +133,8 @@ export class Supper {
         const w = isWide(), C = this.cam, [B, U, fov] = T5.lens[+w], f = k => 1 - Math.exp(-dt * k); if (C.fov !== fov) { C.fov = fov; C.updateProjectionMatrix(); } const flat = this.mode === "flat", ride = this.mode === "ride" || this.mode === "leap"; this.cy += ((flat ? U * 0.42 : ride ? U + 0.55 : U) - this.cy) * f(flat ? 7 : 4); this.cb += ((flat ? B * 0.86 : B) - this.cb) * f(4); this.cx += (this.x * 0.55 - this.cx) * f(4);
         const drop = this.z < T5.room[3] - 2.6 ? Math.min(0, this.y) * 0.3 : 0; C.position.set(this.cx, this.cy + drop, this.z + this.cb); const a = this.a || (this.a = new V()); a.set(this.cx * 1.05 + (ride ? this.x * 0.2 : 0), (flat ? 0.55 : 1.0) + drop * 2, this.z - 3.2); C.up.set(0, 1, 0); C.lookAt(a); this.tilt = this.calm ? 0 : this.roll * T5.lean + (this.z > T5.room[2] ? 1.2 * Math.sin(this.time * 1.1) : 0); C.rotateZ(this.tilt * RAD); C.updateMatrixWorld();
         const F_ = this.far; this.hill.position.set(C.position.x * 0.94, F_ * 0.34 * 0.8 + (this.cy) * 0.6 - 2.0, C.position.z - F_); this.hill.scale.setScalar(0.8); { const g = this.hill, D = 110, Y = 4.2, k = F_ / (D + this.cb), ux = C.position.x * (1 - k), uy = C.position.y + (Y - C.position.y) * k; this.H.set({ gone: 0.36, secs: this.time, post: [((ux - g.position.x) / 0.8 / (F_ * 5.6) + 0.5) * 2 - 0.5, (uy + 0.8 * k - g.position.y) / 0.8 / (F_ * 2.8) + 0.5] }); this.post.position.set(ux, uy, C.position.z - F_ * 0.96); this.post.scale.setScalar(k * 0.96); }
-        { const q = this.L.B.head.getWorldPosition(a); this.min = Math.min(this.min, q.distanceTo(C.position) - 0.24); }
+        { const q = this.L.B.head.getWorldPosition(a); this.min = Math.min(this.min, q.distanceTo(C.position) - 0.24); for (const p of this.six) this.min = Math.min(this.min, p.B.head.getWorldPosition(a).distanceTo(C.position) - 0.2); }
     }
     get stats() { return { state: this.state, secs: this.secs, log: this.log.join(" "), min: this.min }; }
-    free() { this.unkey(); talk.hush(); HUD.prompt(""); this.L.free(); this.set.dispose(); }
+    free() { this.unkey(); talk.hush(); HUD.prompt(""); this.L.free(); for (const p of this.six) p.obj.removeFromParent(); this.set.dispose(); }
 }
