@@ -13,6 +13,8 @@ NEEDS.homeglass = ["engine-idle", "laugh", "room-full"];
 export const fetches = () => load("homeglass"), ORANGE = "#FF8A1E";
 const V = THREE.Vector3, PI = Math.PI, sin = Math.sin, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = clamp(k), k * k * (3 - 2 * k)), soft = (dt, r) => 1 - Math.exp(-dt * r), wrap = a => Math.atan2(sin(a), Math.cos(a)), rnd = (a, b) => a + Math.random() * (b - a);
 /** Seconds. gap: from one who stops laughing to the next · before: her hands are up, and nobody says anything yet · after: she has said it, and nobody says anything yet · turn: from one orange light to the next (the trucks' lamps turn once in 1.9 s) · wall: so many go by up there before one comes down onto the faces · waits: then it's the player's; and nobody does anything: Dina · first: how long she's alone on the way · most: they're at the window by then, whoever has got stuck · hums: how long the hum takes to come up */
+/** Upright, at the window: so much higher than their eyes, a meter away, is what they look at */
+const LOOKS = 0.60;
 export const GLASS = { gap: 0.42, before: 0.95, after: 1.25, turn: 1.9, wall: 2, waits: 4.2, first: 0.9, most: 6.5, hums: 9 };
 const GAIT = { bubbe: 2.2, zaidy: 1.9, adler: 2.6, six: 2.1, marisol: 2.3, robe: 2.1, kaminer: 2.0, ima: 2.4, lulu: 2.7, dina: 2.6 }, FINE = [2637, 2349, 2794, 2093, 2489, 3136, 2217, 2960, 1976];
 /** A bar of light without edges, for the wall */
@@ -58,7 +60,7 @@ export function glasses(N) {
         let n = 0; for (const W of Z.who.values()) {
             W.late -= dt; if (W.late > 0) continue; if (!W.up) { W.up = true; W.wait = 0.5; W.g.p.only = 0; W.g.look(null); W.g.lifted(0); W.g.rises(0.5); } if ((W.wait = (W.wait || 0) - dt) > 0) continue; W.g.look(null);
             let s = GAIT[W.n] * dt, dx = 0, dz = 0; const x0 = W.x, z0 = W.z; while (W.path.length && s > 0) { dx = W.path[0][0] - W.x; dz = W.path[0][1] - W.z; const l = Math.hypot(dx, dz), k = Math.min(1, s / Math.max(1e-6, l)); W.x += dx * k; W.z += dz * k; s -= l * k; if (k >= 1) W.path.shift(); }
-            const v = Math.hypot(W.x - x0, W.z - z0) / Math.max(1e-6, dt); W.v = v; W.h += wrap((v > 0.2 ? Math.atan2(W.x - x0, W.z - z0) : W.ry) - W.h) * soft(dt, 9); W.g.walks(v > 0.1 ? v : 0); if (!W.path.length && !W.at) { W.at = true; W.g.does(W.n === "dina" ? "peek" : "window", 0.4); } if (W.at) n++;
+            const v = Math.hypot(W.x - x0, W.z - z0) / Math.max(1e-6, dt); W.v = v; W.h += wrap((v > 0.2 ? Math.atan2(W.x - x0, W.z - z0) : W.ry) - W.h) * soft(dt, 9); W.g.walks(v > 0.1 ? v : 0); if (!W.path.length && !W.at) { W.at = true; W.g.does(W.n === "dina" ? "peek" : "window", 0.4); if (!R.wide) { const h = W.g.p.socket("head").getWorldPosition(new V()); W.see = new V(h.x + Math.sin(W.ry), h.y + LOOKS, h.z + Math.cos(W.ry)); } } if (W.at) { n++; if (W.see) { W.g.p.only = 0; W.g.look(W.see); } }          /* (upright one sees them from further up, over the long table: across the street instead of straight down, or there are only crowns of hair) */
         }
         for (const W of Z.who.values()) { if (!W.up || W.wait > 0) continue; const o = W.g.obj; if (W.n === "dina" || W.n === "lulu") { /* (they live in the table's own space) */ const q = R.G.worldToLocal(new V(W.x, 0, W.z)); o.position.set(q.x, 0, q.z); o.rotation.set(0, W.h - R.G.rotation.y, 0); } else { o.position.set(W.x, 0, W.z); o.rotation.set(0, W.h, 0); } } return n / (names.length + 2);
     };
@@ -82,7 +84,7 @@ export function glasses(N) {
     Z.lens = () => {
         const c = set.camera, a = ease(Z.near), b = ease(Z.tilt); if (!a && !b) return; const A = N.G.adler, up = R.wide, p = c.position; let fov = c.fov; const r = new THREE.Euler().setFromQuaternion(c.quaternion, "YXZ"); let down = -r.x, yaw = r.y;
         if (a) { eye.set(A.x, 1.02, A.z); p.lerp(eye, a * (up ? 0.30 : 0.34)); fov = lerp(fov, up ? 32 : 46, a); const h = Math.hypot(eye.x - p.x, eye.z - p.z); down = lerp(down, Math.atan2(p.y - eye.y, h), a * 0.80); yaw = lerp(yaw, Math.atan2(p.x - eye.x, p.z - eye.z), a * 0.80); }
-        if (b) down += b * (up ? 0.13 : 0.17); const least = fov * PI / 360 + Math.atan2(p.y - 2.64, p.z + D / 2); down = Math.max(down, least); c.rotation.set(-down, yaw, 0, "YXZ"); if (Math.abs(c.fov - fov) > 1e-3) { c.fov = fov; c.updateProjectionMatrix(); }
+        if (b) { down += b * (up ? 0.13 : 0.04); if (!up) { p.y -= b * 0.65; p.z += b * 0.35; } } const least = fov * PI / 360 + Math.atan2(p.y - 2.64, p.z + D / 2); down = Math.max(down, least); c.rotation.set(-down, yaw, 0, "YXZ"); if (Math.abs(c.fov - fov) > 1e-3) { c.fov = fov; c.updateProjectionMatrix(); }
     };
     Z.free = () => { N.still.el.removeEventListener("pointerdown", touch); M.stop(0.15); R.side.position.copy(side0); free("homeglass"); };
     return Z;

@@ -11,7 +11,7 @@ const ROOT = path.resolve(__dirname, ".."), FILE = path.join(ROOT, "sw.json");
 const BIG_RE = new Function("return " + /const BIG_RE = (\/.*\/i);/.exec(fs.readFileSync(path.join(ROOT, "sw.js"), "utf8"))[1])();
 // (Story Mode's models aren't kept by the worker, sw.js: a new one must not make every player load the game's again)
 // (pictures the game never asks for — docs, the Blender preview, App Store art — don't count)
-const NOT_GAME = /^(store|docs|3d\/docs|3d\/assets\/story|3d\/assets\/fivemin|3d\/blender|scripts|ios|android|www|\.github)\//;
+const NOT_GAME = /^(store|docs|3d\/docs|3d\/assets\/story|3d\/assets\/fivemin|3d\/assets\/athome|3d\/blender|scripts|ios|android|www|\.github)\//;
 /** Every file the site serves (tracked + new, not ignored) that the worker keeps cache-first. */
 function bigFiles() {
   const out = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard"], { cwd: ROOT, maxBuffer: 64 << 20 }).toString();

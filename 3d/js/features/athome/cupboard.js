@@ -66,12 +66,14 @@ export class Cupboard extends Indoors {
     shots() {
         const near = () => { const [, h] = this.span(), q = this.out(this.fx_, this.fy_); return [q.x + OUT, q.y, q.z, q.x, q.y, q.z, 2 * Math.atan(h / 2 / OUT) * 180 / PI]; }, z0 = B.at[2] - 0.20;
         this.SHOTS = {
-            rolls: { up: [-1.9, 1.80, 2.45, -6.0, 1.25, -1.35, 50], wide: [-2.3, 1.75, 2.0, -6.0, 1.30, -0.75, 40], about: ["K", "L"] },
+            rolls: { up: () => this.along(), wide: [-2.3, 1.75, 2.0, -6.0, 1.30, -0.75, 40], about: ["K", "L"] },
             board: { up: [-0.85, 1.62, z0, -6.4, 1.40, z0, 50], wide: [-2.1, 1.60, z0, -6.4, 1.38, z0, 34], about: ["K", "L"] },
             near: { up: near, wide: near },
             hears: { up: [-5.45, 1.22, -3.1, -5.55, 1.52, 0.2, 44], wide: [-5.15, 1.22, -2.6, -5.35, 1.50, 0.2, 36], about: ["K", "L"] },
         };
     }
+    /** Upright the picture is narrow: it doesn't get to the mailboxes before the two of them do, it looks after them on their way there (between her head and his) and comes to a stand with them */
+    along() { const { L, K } = this, x = -1.62, z = 2.95, dir = p => Math.atan2(p.x - x, p.z - z), end = Math.atan2(-5.68 - x, -1.35 - z), to = this.rolls ? end : (dir(L) + dir(K)) / 2, dt = this.shot === "rolls" && this.st > this.seen_ ? this.st - this.seen_ : 0; this.seen_ = this.st; this.pan = this.pan == null || !this.st ? to : this.pan + (to - this.pan) * tau(dt, this.rolls ? 1.8 : 5); return [x, 1.80, z, x + Math.sin(this.pan) * 5.6, 1.08, z + Math.cos(this.pan) * 5.6, 50]; }
     // ── what happens ──
     async plays() {
         const { L, K } = this; this.cut("rolls"); K.f.look(this.out(0, 0.2)); L.f.look(K.f.B.head); K.go([[-5.0, -0.85], [-5.72, -1.02]], 1.3, -PI / 2); L.go([[-4.95, -1.85]], 1.05, -PI / 2 + 0.55); await this.when(() => K.v < 0.1 && this.t > 1 && !K.way.length, 6);

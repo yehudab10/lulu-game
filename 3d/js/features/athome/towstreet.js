@@ -8,14 +8,21 @@ const SIDE = [5.2, -9.0], CORNER = [20, -13.2];
 const V3 = THREE.Vector3, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), hash = i => { const q = Math.sin(i * 127.1 + 11.7) * 43758.5453; return q - Math.floor(q); };
 /** where something stands beside the column's way: → [s, l] */
 export function along(way, x, z) { let s = way.z0 - z, l = x - (way.cx - way.d * way.arc / way.turn); if (s > way.s) { const r = way.arc / way.turn, cx = x - way.cx, cz = z - way.cz, a = Math.atan2(-cz, -cx); if (a >= 0 && a < way.turn) { s = way.s + a * r; l = r - Math.hypot(cx, cz); } else { const ax = x - way.ex, az = z - way.ez; s = way.s + way.arc + ax * way.ux + az * way.uz; l = -ax * way.uz + az * way.ux; } } return [s, l]; }
-export function windows(T, way) {
-    const inv = T.root.matrixWorld.clone().invert(), M = new THREE.Matrix4(), v = new V3(), out = [], glow = T.mats && T.mats.glow; T.root.traverse(o => {
-        if (!o.isMesh || o.isInstancedMesh || o.material !== glow) return; const g = o.geometry, P = g.attributes.position, ix = g.index, n = P.count; if (!ix) return; if (!g.boundingSphere) g.computeBoundingSphere(); M.multiplyMatrices(inv, o.matrixWorld); v.copy(g.boundingSphere.center).applyMatrix4(M); if (Math.abs(along(way, v.x, v.z)[1]) > g.boundingSphere.radius + 34) return;
+/** every single pane of the town's lit windows whose lump of town reach(center, radius) wants: f([x0, y0, z0, x1, y1, z1]), the town's own meters */
+function panes(T, reach, f) {
+    const inv = T.root.matrixWorld.clone().invert(), M = new THREE.Matrix4(), v = new V3(), glow = T.mats && T.mats.glow; T.root.traverse(o => {
+        if (!o.isMesh || o.isInstancedMesh || o.material !== glow) return; const g = o.geometry, P = g.attributes.position, ix = g.index, n = P.count; if (!ix) return; if (!g.boundingSphere) g.computeBoundingSphere(); M.multiplyMatrices(inv, o.matrixWorld); v.copy(g.boundingSphere.center).applyMatrix4(M); if (!reach(v, g.boundingSphere.radius)) return;
         const par = new Int32Array(n), X = new Float32Array(n * 3), key = new Map(), find = i => { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; }; for (let i = 0; i < n; i++) { v.fromBufferAttribute(P, i).applyMatrix4(M); X[i * 3] = v.x; X[i * 3 + 1] = v.y; X[i * 3 + 2] = v.z; par[i] = i; const k = `${Math.round(v.x * 200)},${Math.round(v.y * 200)},${Math.round(v.z * 200)}`, j = key.get(k); if (j == null) key.set(k, i); else par[find(i)] = find(j); }
         for (let t = 0; t < ix.count; t += 3) { const a = find(ix.getX(t)); par[find(ix.getX(t + 1))] = a; par[find(ix.getX(t + 2))] = a; } const B = new Map(); for (let i = 0; i < n; i++) { const r = find(i); let b = B.get(r); if (!b) B.set(r, b = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]); for (let k = 0; k < 3; k++) { b[k] = Math.min(b[k], X[i * 3 + k]); b[k + 3] = Math.max(b[k + 3], X[i * 3 + k]); } }
-        for (const b of B.values()) { const w = Math.max(b[3] - b[0], b[5] - b[2]), h = b[4] - b[1], x = (b[0] + b[3]) / 2, z = (b[2] + b[5]) / 2, [s, l] = along(way, x, z); if (h < 1.1 || h > 1.7 || w > 1.5 || w < 0.9 || b[1] < 3 || b[1] > 14 || Math.abs(l) > 33 || s < 12 || s > 640) continue; const p = way.at(s, 0, {}), side = Math.sign(l), rx = -Math.cos(p.h), rz = Math.sin(p.h), nx = -side * rx, nz = -side * rz; if (s < way.s && b[3] - b[0] > 0.5) continue;          // (one in a side wall looks past us)
-            out.push({ s, l, x: x + nx * 0.02, z: z + nz * 0.02, y: b[1], yaw: Math.atan2(nx, nz) }); } }); return out.sort((a, b) => a.s - b.s);
+        for (const b of B.values()) f(b); });
 }
+export function windows(T, way) {
+    const out = []; panes(T, (v, r) => Math.abs(along(way, v.x, v.z)[1]) <= r + 34, b => {
+        const w = Math.max(b[3] - b[0], b[5] - b[2]), h = b[4] - b[1], x = (b[0] + b[3]) / 2, z = (b[2] + b[5]) / 2, [s, l] = along(way, x, z); if (h < 1.1 || h > 1.7 || w > 1.5 || w < 0.9 || b[1] < 3 || b[1] > 14 || Math.abs(l) > 33 || s < 12 || s > 640) return; const p = way.at(s, 0, {}), side = Math.sign(l), rx = -Math.cos(p.h), rz = Math.sin(p.h), nx = -side * rx, nz = -side * rz; if (s < way.s && b[3] - b[0] > 0.5) return;          // (one in a side wall looks past us)
+            out.push({ s, l, x: x + nx * 0.02, z: z + nz * 0.02, y: b[1], yaw: Math.atan2(nx, nz) }); }); return out.sort((a, b) => a.s - b.s);
+}
+/** the same for one house, what looks west and what looks north: { x0, x1, z0, z1 } → [{ x, y, z, w, h, north }] */
+export function front(T, a) { const out = []; panes(T, (v, r) => v.x + r > a.x0 && v.x - r < a.x1 && v.z + r > a.z0 && v.z - r < a.z1, b => { const u = b[3] - b[0], v = b[5] - b[2], h = b[4] - b[1], north = u > v, x = north ? (b[0] + b[3]) / 2 : b[0], z = north ? b[2] : (b[2] + b[5]) / 2; if (x > a.x0 && x < a.x1 && z > a.z0 && z < a.z1 && Math.min(u, v) < 0.4 && Math.max(u, v) > 0.4 && h > 0.4) out.push({ x, y: (b[1] + b[4]) / 2, z, w: Math.max(u, v), h, north }); }); return out; }
 export class Onlookers {
     /** L: windows() · n: how many there are at once. More and more of them toward the bend and round it */
     constructor(root, L, own, mat, way, n = 24) {
