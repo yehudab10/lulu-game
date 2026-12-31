@@ -34,10 +34,8 @@ export const ALSO = {
     everybody: ["youcoming", "rightbehind"], behindthem: ["annoyed"],
     bagel: ["isthislakewood", "almostlake", "thankslady"], soup: ["longway6", "eatwhile", "thelady", "somebodygot6", "whereto", "justback", "thatsforyou"],
     promise: ["goesround", "thenstopit", "holdittoo", "howdoiget", "sayhello6", "whatpromised", "themagain", "mgood6", "illbesix", "fiveminutes6", "okfive"],
-    turnoff: ["undersoon", "towerstood", "tillwind", "gooddriver6", "justyou", "justme", "askednotto", "iknowasked", "thestove", "somebodywent", "everybodydry", "mendelsit", "zaidyno", "itsmendel6", "lettingwetin", "yousaidfive", "iknowisaid"],
-    whohas: ["whosaidit", "didiwanttea", "didyougetit", "nonever", "whohasbunim", "dontlookatme"],
-    thirtynine: ["thatsme38", "yourelate", "didntcall", "soaskme", "itsfriday", "justbunim", "forawalk", "maybewalk"],
-    avenuek: ["mystore", "greenhat", "stillhaveit"],
+    turnoff: ["undersoon", "towerstood", "gooddriver6", "justyou", "justme", "askednotto", "iknowasked", "somebodywent", "mendelsit", "zaidyno", "itsmendel6", "lettingwetin", "yousaidfive", "iknowisaid", "whohasbunim"],
+    thirtynine: ["thatsme38", "yourelate", "didntcall", "soaskme", "forawalk", "maybewalk"],
     comein: ["youreup", "everynightup", "doesntsqueak", "ifsheknocks", "righthere", "likeanidiot", "ifalight", "leftitoff", "yougotold", "thekneesits", "sosayit", "hehadkeys", "itoldhim", "didyouthink", "ettieno", "walkedhome6", "askedwhere", "whatbuying", "rolls", "worthit", "yesworth", "wellgood", "dontforgive", "bubbeknows", "onlysaying", "areyoucold", "otherone", "itsticks", "youpushit", "howitopens", "leaveitin", "theressoup", "soupatfour", "fiveminutesin", "sitdoesnt", "comeinsoup", "okaylast"],
     // season 2, chapter 1 (features/athome: every scene says its own lines; the words are in athome/lines.js)
     hmlamp: ["inmyeyes", "whosthereima", "wantyourside", "notmoving", "butwhenyoudo"], hmpaper: ["yoursisblue", "whatswrong", "potback", "nowmyside"],

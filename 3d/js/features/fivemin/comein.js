@@ -1,4 +1,4 @@
-// features/fivemin/comein.js — 6.8, ROUND THE CORNER, 6.9 THE DOOR, 6.10 THE LAST MINUTE (state "smCome"; chapter 6, docs/next/five/bigwater.md). By itself: storymode.html?storymode=1&try=door (it begins on Avenue K: avenuek.js; &from=street|door|kerb: from there on).
+// features/fivemin/comein.js — 6.9 THE DOOR, 6.10 THE LAST MINUTE (state "smCome"; chapter 6, docs/next/five/bigwater.md). By itself: storymode.html?storymode=1&try=door (&from=door|kerb: from there on).
 // Every word and every pause is in this file. The street of 1.2 and 5.2 (dish.js › makePlace), wet, at four in the morning, with Bubbe's real rooms behind the door. The pictures are comeinpose.js, the faces and hands at the door atdoor.js, the kerb bunim.js.
 // THE HAND: the cart would like to roll. A touch, and Lulu has it; after a while her hand gets tired, and the wheel begins to squeak. Nothing depends on it, nobody asks for it: whoever holds it has it quiet at that door.
 import * as THREE from "three";
@@ -16,7 +16,6 @@ import { ensureModels } from "../../models.js";
 import { facts } from "./state.js";
 import { fetchHome } from "./ears.js";
 import { Rail } from "./drrail.js";
-import { Push } from "./push.js";
 import { makeCart, cartReady, HANDLE } from "./cart.js";
 import { promptAt } from "./night.js";
 import { Gold } from "./sheet.js";
@@ -28,7 +27,6 @@ import { waits } from "./waits.js";
 import { sash } from "./second.js";
 import { puts } from "./atdoor.js";
 import { coatReady } from "./lulu.js";
-import * as AVENUE from "./avenuek.js";
 import { feel, speaker, wetten, SHOT } from "./comeinpose.js";
 
 /** Seconds. up: Mirel's hand is up before it knocks · hush: nobody moves, after "No." · mouth: Bubbe's opens and shuts · past: Mirel looks past her · sees: the two pairs of feet · blue: on the kerb nothing happens, at least; most: at most · more: until somebody gets up by herself · dawn: how long the sky takes */
@@ -42,7 +40,7 @@ const COINS = () => { for (let i = 0; i < 8; i++) N.gold.add(-2.05, 12 + i * 5.4
 let N = null; export const now = () => N;
 
 Object.assign(X.NEEDS, { comein: ["cart-squeak", "coin", "knuckle", "front-door", "door-shuts", "one-bird", "sash", "earring-hand", "coin-picked", "coat-sleeve", "bulb-click", "kerb", "cart-sigh"] });
-export const need = () => { fetchHome(); return Promise.all([D.need(), FOLK.ready("lulu", "mirel", "bubbe", "bunim", "zaidy", "coatHeld", "gem"), ensureModels(SWEEP), X.load("comein"), X.load("push"), cartReady(), coatReady()]); };
+export const need = () => { fetchHome(); return Promise.all([D.need(), FOLK.ready("lulu", "mirel", "bubbe", "bunim", "zaidy", "coatHeld", "gem"), ensureModels(SWEEP), X.load("comein"), cartReady(), coatReady()]); };
 
 /** Somebody, and where they are: go([[x, z, y?]…], v, face) walks there. */
 function person(key, f) {
@@ -58,8 +56,7 @@ function person(key, f) {
         pose(n, s = 0.4) { p.still = n; p.walks = false; f.pose(n, s); return p; } });
 }
 
-export function enter({ free = false, empty = null, from = free && new URLSearchParams(location.search).get("from") || (free ? "walk" : "street") } = {}) {
-    if (from === "walk") return avenue({ free, empty });
+export function enter({ free = false, empty = null, from = free && new URLSearchParams(location.search).get("from") || "coat" } = {}) {
     HUD.prompt(""); const S = D.makePlace({ again: true, home: true, night: true, lamp: 0, blind: 0 }), sc = S.set.scene, root = new THREE.Group(); sc.add(root); S.update(0, 0, 50); S.snd.stop(); sc.traverse(o => { if (o.name === "StillUp") o.visible = false; }); S.set.sun.intensity = 0.42;
     N = { S, root, empty, free, from, V: X.mouth(), Z: waits(), t: 0, st: 0, phase: "", shot: "", snap: true, log: [], said: [], took: [], c: new V3(), l: new V3(), fov: 50, grip: 1, keep: 0, rv: 0, rolls: 0, squeaks: 0, touches: 0, dawn: 0, lamp: 0, door: 0, sash: sash(S), sashK: 1, cart: makeCart({ turn: EA.turn }), cz: 51.6 };
     N.M = person("mirel", FOLK.mirel()); N.B = person("bubbe", FOLK.bubbe()); N.L = person("lulu", FOLK.lulu()); N.U = person("bunim", FOLK.bunim({ suit: true })); N.Y = person("zaidy", FOLK.zaidy()); N.say = speaker(N, () => N);
@@ -72,12 +69,10 @@ export function enter({ free = false, empty = null, from = free && new URLSearch
 registerState("smCome", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
     enter() { if (!N) return; N.was = input.stick2d; input.stick2d = true; document.body.classList.add("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l) { N.lbl = l.textContent; l.textContent = ""; } A.updateEngine(0, 0, 0, 0, false, false); N.S.set.show(); },
-    exit() { if (!N) return; HUD.prompt(""); pushOff(); const n = N; N = null; input.stick2d = n.was; document.body.classList.remove("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l && n.lbl != null) l.textContent = n.lbl; title(0); n.V.stop(0.6); if (n.gold.dispose) n.gold.dispose(); if (n.sweep) n.sweep.free(); n.arm.free(); n.cart.dispose(); for (const p of [n.M, n.B, n.L, n.U, n.Y]) { p.f.hand = p.f.hand2 = null; p.f.obj.removeFromParent(); p.f.obj.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); if (p.f.own) p.f.own.dispose(); } n.S.dispose(); X.free("comein"); ctx.view = null; },
+    exit() { if (!N) return; HUD.prompt(""); const n = N; N = null; input.stick2d = n.was; document.body.classList.remove("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l && n.lbl != null) l.textContent = n.lbl; title(0); n.V.stop(0.6); if (n.gold.dispose) n.gold.dispose(); if (n.sweep) n.sweep.free(); n.arm.free(); n.cart.dispose(); for (const p of [n.M, n.B, n.L, n.U, n.Y]) { p.f.hand = p.f.hand2 = null; p.f.obj.removeFromParent(); p.f.obj.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); if (p.f.own) p.f.own.dispose(); } n.S.dispose(); X.free("comein"); ctx.view = null; },
     update(dt) { if (N) tick(dt); },
 });
 addTouchButton({ id: "smCome", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && N.asks) });
-/** The pushing is over: from here on the cart stands, and rolls, by this file. (push.js would take the cart with it.) */
-function pushOff() { const p = N.push; if (!p) return; N.push = null; const c = p.cart; p.cart = { dispose() {} }; p.dispose(); c.on = null; input.stick2d = true; document.body.classList.add("lulu-interior"); N.L.f.hand = N.L.f.hand2 = null; }
 
 // ───────────── what's over it ─────────────
 /** The light over the roofs (she drove: it still goes round). */
@@ -95,24 +90,17 @@ const cut = (name, o = {}) => { N.shot = name; N.snap = true; N.over = o.over ||
 const line = (id, after = 0.25) => N.say(id, after);
 const head = p => p.f.B.head, hear = (n, o) => N.V.play(n, o), coin = (m, vol) => hear("coin", { ...ringing(m), vol }), spot = (x, y, z) => new V3(x, y, z), inHall = () => N.S.rooms.spot(-6.3, 1.2, 1.2, new V3());
 
-/** 6.8 in the town, and then round the corner (only when it's opened by itself; in the chapter these are two beats). */
-async function avenue(o) {
-    stage.extend({ PLACES: AVENUE.PLACES }); await AVENUE.need(); await stage.setup({ place: "avenuek", mirel: "none" }); const n = AVENUE.now(); if (!n) return;
-    n.end = async () => { await stage.fade(1, 0.7); if (AVENUE.now() !== n) return; stage.clear(true); enter({ ...o, from: "street" }); if (!o.free) return; stage.fade(0, 0.7); };
-}
-async function plays(n, from) { if (from === "street") await street(); if (from !== "kerb") await door(from === "door"); await last(from === "kerb"); if (N === n) { n.done = true; if (!n.free) facts().home = true; if (n.empty) n.empty(); } }
-
-// ───────────── 6.8, round the corner: a coin before each door ─────────────
-async function street() {
-    const { M, U, L } = N; N.phase = "walk"; M.f.wear({ coat: false }); N.arm.visible = true; COINS(); N.pz = 46.0; M.put(-0.55, 46.0, 0, 0.02); U.put(-1.65, 46.1, 0, 0.02);
-    const push = N.push = new Push({ L: L.f, M: M.f, cart: N.cart, gold: N.gold, root: N.root, rail: new Rail([[EA.lane, 20], [EA.lane, 40], [EA.lane, 62]]), s: 23.5, room: [0.9, 0.5], turn: EA.turn, W: (x, z) => [x, z], mute: true, away: () => {}, halt: 0 });
-    L.pushes = true; push.lean = null; push.up = 1; push.v = 1.1; push.x = EA.lane; push.z = 43.4; N.walks = true; cut("street"); feel(U.f, "kind"); feel(M.f, "calm"); await when(() => N.pz > 52.4); N.walks = false; await when(() => push.v < 0.3 && push.z > 50.2, 3); await wait(0.2);
-}
+async function plays(n, from) { if (from !== "kerb") await door(from === "door"); await last(from === "kerb"); if (N === n) { n.done = true; if (!n.free) facts().home = true; if (n.empty) n.empty(); } }
 
 // ───────────── 6.9 ─────────────
 async function door(cold) {
-    const { M, B, U, L } = N; if (cold) { COINS(); M.f.wear({ coat: false }); N.arm.visible = true; } pushOff(); L.pushes = false; N.phase = "door"; const z = N.cz;
-    N.cart.obj.position.set(EA.lane, 0.03, z); N.cart.obj.rotation.set(0, 0, 0); N.cart.obj.updateMatrixWorld(true); L.put(EA.lane - 0.42, z - 0.98, 0.15, 0.03); L.pose("stand", 0.3); if (cold) { M.put(-1.2, 52.6, 0, 0.02); U.put(-1.75, 53.1, 0, 0.02); }
+    const { M, B, U, L } = N; COINS(); N.phase = "coat"; const z = N.cz;
+    N.cart.obj.position.set(EA.lane, 0.03, z); N.cart.obj.rotation.set(0, 0, 0); N.cart.obj.updateMatrixWorld(true); L.put(EA.lane - 0.42, z - 0.98, 0.15, 0.03); L.pose("stand", 0);
+    // the coat, held out behind her, and she doesn't look
+    if (!cold) {
+        M.put(-2.45, 51.45, -PI / 2, 0.02); U.put(-2.35, 52.85, -2.2, 0.02); M.pose("stand", 0); L.put(-1.42, 50.95, -PI / 2 + 0.25, 0.03); L.f.look(head(M)); feel(U.f, "kind"); feel(M.f, "calm"); cut("coat"); await wait(0.5); M.f.wear({ coat: false }); M.pose("holdsout", 0.2); N.out = FOLK.coatOut(M.f); hear("coat-sleeve", { vol: 0.5 }); await wait(0.7); L.f.hand2 = { x: -2.02, y: 0.86, z: 51.22, w: 1, left: false, g: 0.8 }; await wait(0.6); N.out.free(); N.out = null; L.f.hand2 = null; N.arm.visible = true; M.pose("stand", 0.4); feel(L.f, "smile"); await wait(0.7);
+    }
+    M.f.wear({ coat: false }); N.arm.visible = true; N.phase = "door"; L.f.look(null); L.put(EA.lane - 0.42, z - 0.98, 0.15, 0.03); M.put(-1.9, 52.2, 0, 0.02); U.put(-1.9, 53.1, 0, 0.02);
     // the ninth, out of the cart; and off she goes
     cut("ninth"); N.keep = N.t + 3.5; void U.go([[-2.05, z + 0.95]], 0.7, 2.2); await M.go([[-1.85, z + 0.35]], 1.2, 1.75); M.pose("point", 0.3); M.f.hand = { x: EA.lane, y: 0.98, z: z + 0.1, w: 1, left: false, g: 0.7 }; await wait(0.6); M.f.pinch(FOLK.chocCoin()); coin(HIGH(8), 0.5); M.f.hand = null; M.pose("turncoin", 0.4); await wait(0.8);
     U.pose("shoes", 0.8); feel(U.f, "ashamed"); void M.go([[-2.6, 52.0], ...EA.way.map(([x, q]) => [x, q, x < EA.porch ? EA.high : 0.12]), [...AT.M, EA.high]], 1.35, 0); await wait(0.5); cut("goes"); await wait(2.7);
@@ -189,24 +177,18 @@ function rolling(dt, hit) {
     } else if (N.rolling) { N.rv = Math.min(0.42, N.rv + 0.25 * dt); N.cz += N.rv * dt; const g = N.gone || 0; N.gone = g + N.rv * dt; if (Math.floor(N.gone / HAND.every) > Math.floor(g / HAND.every)) squeak(0.55); } else N.rv = 0;
     if (N.rolls > was && Math.floor(N.rolls / HAND.every) > Math.floor(was / HAND.every)) squeak(0.6); N.cart.obj.position.z = N.cz + N.rolls; N.cart.tick(dt, dt ? (N.rolls - was) / dt + (N.rolling ? N.rv : 0) : 0, 0);
 }
-/** The two of them go ahead, side by side. Whoever hurries doesn't catch up with them, whoever dawdles is waited for; whoever does nothing walks along. */
-function walking(dt) {
-    const { M, U, push } = N, gap = N.pz - push.z; if (N.walks) N.pz += cl(1.25 - (gap - 2.9) * 0.45, 0.25, 1.75) * dt; push.halt = N.walks ? push.s + Math.max(0, gap - 2.0) : push.s + (N.pz > 50 ? Math.max(0, 51.6 - push.z) : 0); if (N.walks) push.idle = Math.max(push.idle, 4.2);
-    for (const p of [M, U]) { const to = N.pz + (p === U ? 0.1 : 0), v = dt ? cl((to - p.z) / dt, 0, 2) : 0; p.v += (v - p.v) * tau(dt, 9); p.z = to; p.steps(); p.stands(dt); }
-    push.tick(dt, { talk: talk.speaking(), mine: !!N.walks }); N.cz = push.z;
-}
 const _blue = new THREE.Color("#5f7fae"), _day = new THREE.Color("#c4d4ec");
 function tick(dt) {
-    const n = N, { M, B, U, L, S } = N; N.t += dt; thumbs.pedals(false); thumbs.stick(N.phase === "walk" ? "on" : "off"); if (!stage.world.run) talk.tick(dt); N.hit = tap(); N.Z.tick(dt); if (N !== n) return;
-    if (N.push) walking(dt); else {
-        rolling(dt, N.hit); if (N.phase === "door") { N.cart.obj.updateMatrixWorld(true); _a.set(HANDLE.x, HANDLE.y, HANDLE.z).applyMatrix4(N.cart.obj.matrixWorld); L.f.hand = N.grip > 0.02 ? { x: _a.x, y: _a.y, z: _a.z, w: N.grip, left: true, g: 0.8 } : null; L.z = N.cz + N.rolls * 0.6 - 0.98; } else L.f.hand = null;
+    const n = N, { M, B, U, L, S } = N; N.t += dt; thumbs.pedals(false); thumbs.stick("off"); if (!stage.world.run) talk.tick(dt); N.hit = tap(); N.Z.tick(dt); if (N !== n) return;
+    {
+        rolling(dt, N.hit); if (N.phase === "door") { N.cart.obj.updateMatrixWorld(true); _a.set(HANDLE.x, HANDLE.y, HANDLE.z).applyMatrix4(N.cart.obj.matrixWorld); L.f.hand = N.grip > 0.02 ? { x: _a.x, y: _a.y, z: _a.z, w: N.grip, left: true, g: 0.8 } : null; L.z = N.cz + N.rolls * 0.6 - 0.98; } else L.f.hand = null; if (N.out) N.out.update(dt);
         for (const p of [M, B, U, L, N.Y]) if (p.f.obj.visible) p.tick(dt);
     }
     if (N.arm.visible) N.arm.on(L.f);
     // the light: the kitchen, the sky, and (she drove) the one over the roofs
     const R = S.rooms; if (N.lampTo) N.lamp += (N.lampTo - N.lamp) * tau(dt, 9); R.A.lamp = N.lamp; R.A.door = N.door; N.spill.intensity = 14 * N.lamp; N.glow.intensity = N.shot === "okay" ? 1 : 4; N.wet(N.lamp, N.dawn, S.set.camera); N.sash(N.sashK); if (N.dawnTo) N.dawn = Math.min(1, N.dawn + dt / T.dawn); { const k = ease(N.dawn); S.set.hemi.intensity = lerp(1.35, 1.9, k); S.set.scene.background.set("#14244c").lerp(_blue, k); if (S.set.scene.fog) S.set.scene.fog.color.copy(S.set.scene.background); S.set.hemi.color.set("#5a72a8").lerp(_day, k * 0.7); }
     N.ray.visible = facts().went === "lulu" && N.phase === "kerb"; if (N.ray.visible) { N.ray.rotation.set(-PI / 2, N.t / 7 * PI * 2, 0); N.ray.material.uniforms.uK.value = 0.9 * (1 - N.dawn * 0.5); }
-    if (N.sweep) N.sweep.tick(dt, { s: 90, stands: true, left: 0, coins: [{ u: AT.K.C[0] + 0.45, v: N.cz + 0.35 }] }); N.gold.tick(dt); N.V.tick(); S.update(dt, 0, N.push ? N.pz : 52); S.snd.stop(); view(dt);
+    if (N.sweep) N.sweep.tick(dt, { s: 90, stands: true, left: 0, coins: [{ u: AT.K.C[0] + 0.45, v: N.cz + 0.35 }] }); N.gold.tick(dt); N.V.tick(); S.update(dt, 0, 52); S.snd.stop(); view(dt);
     // ✋: only where something's under it. At the door it's there all the time, like the handle: it doesn't come and go, it doesn't ask
     const slips = N.phase === "door" && N.t > N.keep + 0.3 && N.rolls > 0.03 && N.rolls < HAND.roll[1], seen = slips && /^(ninth|goes|far)$/.test(N.shot); N.asks = !ctx.paused && (!!N.near || N.phase === "door" || !!N.nothing);
     if (!ctx.paused && (N.near || seen)) { if (N.near) _a.set(...N.near); else _a.set(0, HANDLE.y, HANDLE.z).applyMatrix4(N.cart.obj.matrixWorld); promptAt(glyph("interact"), _a, S.set.camera, 26); N.asked = true; } else if (N.asked) { N.asked = false; HUD.prompt(""); }
