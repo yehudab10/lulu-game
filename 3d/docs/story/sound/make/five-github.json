@@ -1,0 +1,41 @@
+{
+"machines": 1,
+"seeds": 6,
+"batch": 4,
+"jobs": [
+{
+"name": "thankyou75.1xe56ci",
+"voice": "l5b",
+"text": "Thank you.",
+"line": "Thank you.",
+"who": "lulu",
+"said": "Thank you."
+},
+{
+"name": "thankyou75.1xe56ci+1",
+"voice": "l5b",
+"text": "Thank you.",
+"line": "Thank you.",
+"who": "lulu",
+"said": "Oh. Thank you.",
+"part": [
+"Oh. ",
+"Thank you."
+]
+},
+{
+"name": "thankyou75.1xe56ci+2",
+"voice": "l5b",
+"text": "Thank you.",
+"line": "Thank you.",
+"who": "lulu",
+"said": "Hm? Yes. Thank you. Good night.",
+"part": [
+"Hm? Yes. ",
+"Thank you."
+]
+}
+],
+"castmachines": 0,
+"cast": []
+}

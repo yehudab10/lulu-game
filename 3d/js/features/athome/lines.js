@@ -119,7 +119,7 @@ Object.assign(SAY, {
     // 7.4
     nojacket: ["ima", "You're out without a JACKET."], goodevening7: ["man", "Good evening."], goodevening7b: ["man", "Good evening."], goodevening7c: ["man", "Good evening."],
     // 7.5
-    needsweight: ["platz", "It needs weight. Up here."], dotheleft: ["platz", "No. You do the left."], pullyourhouse: ["lulu", "It's Lulu. We're pulling your house. So you know."], hornsallowed: ["platz", "Horns are allowed."], aleg7: ["six", "This is a leg."], needaleg: ["six", "Now I need a leg."], 
+    needsweight: ["platz", "It needs weight. Up here."], dotheleft: ["platz", "No. You do the left."], pullyourhouse: ["lulu", "It's Lulu. We're pulling your house. So you know."], thankyou75: ["lulu", "Thank you."], hornsallowed: ["platz", "Horns are allowed."], aleg7: ["six", "This is a leg."], needaleg: ["six", "Now I need a leg."], 
     // 7.6
     gottencold: ["ima", "It's gotten cold."], wholetime: ["lulu", "You walked the whole TIME?"], inthearea: ["ima", "I was in the area."], shouldbesix: ["ima", "There should be six."], itiseight: ["platz", "It is eight. There's a meeting."], clearatable: ["ima", "Go on up. Clear a table."], 
     // 7.7
