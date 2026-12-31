@@ -12,11 +12,13 @@ function cut(m) {
 /** Call it every frame while it's on: what she wears may come later than she does. */
 export function armOnly(L, on = true) {
     const S = L.arm_ || (L.arm_ = { on: false, cut: new Map(), off: [] }); if (!on) { if (!S.on) return L; S.on = false; for (const [m, c] of S.cut) if (m.geometry === c.g) m.geometry = c.was; for (const c of S.cut.values()) c.g.setIndex(null); S.cut.clear(); for (const o of S.off) o.layers.enable(0); S.off = []; return L; }
-    S.on = true; for (const m of [L.bodyMesh, L.clothMesh]) { if (!m || !m.geometry.attributes.skinIndex) continue; const c = S.cut.get(m); if (c && m.geometry === c.g && c.ix === (c.was.index && c.was.index.array)) continue; const was = c && m.geometry === c.g ? c.was : m.geometry; m.geometry = was; const g = cut(m); S.cut.set(m, { g, was, ix: was.index && was.index.array }); m.geometry = g; }
+    S.on = true; for (const m of [L.bodyMesh, L.clothMesh]) { if (!m || !m.geometry.attributes.skinIndex) continue; const c = S.cut.get(m); if (c && m.geometry === c.g && c.ix === (c.was.index && c.was.index.array)) continue; const was = c && m.geometry === c.g ? c.was : m.geometry; m.geometry = was; const g = cut(m); S.cut.set(m, { g, was, ix: was.index && was.index.array }); m.geometry = g; if (c) c.g.dispose(); }
     L.obj.traverse(o => { if ((o.isMesh || o.isSprite) && o !== L.bodyMesh && o !== L.clothMesh && o.layers.isEnabled(0)) { o.layers.disable(0); S.off.push(o); } }); return L;
 }
 /** From the wrist to where two fingertips meet, in her meters. */
 export const TIPS = 0.105;
+/** Somebody goes for good: her bones' picture and the body that's only hers go, too (what everybody shares stays) */
+export function letsGo(f) { f.obj.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); if (o.geometry && !o.geometry.userData.kept) o.geometry.dispose(); }); if (f.free) f.free(); if (f.own) f.own.dispose(); f.obj.removeFromParent(); }
 export class Hand {
     constructor({ size = 1, sleeve = 1.2, thin = 1, who = F.lulu } = {}) {          // (who: somebody else's hand, in somebody else's sleeve)
         const L = this.L = who(), me = this; this.size = size; this.sleeve = sleeve; this.thin = thin; this.g = new THREE.Group(); this.g.add(L.obj); this.want = null; this.grip = { g: 0.3, ix: 0.34, th: 0.62 }; const P = L.def.poses; P.athomeHand = { ...P.stand, stiff: true, live(S, t, p) { if (p !== L || !me.want) return; const q = me.want; S.R = { h: q.h, e: q.e, f: q.f, p: q.p, ...me.grip }; } }; L.pose("athomeHand", 0); this.sh = L.at0.armR.clone(); L.fade = () => {};          // (she isn't drawn, only her arm: nobody's face can come too near the lens)
@@ -28,5 +30,5 @@ export class Hand {
     }
     /** Her sleeve goes on for a while longer than her arm: so that it leaves the picture and doesn't end in it. */
     pull(on) { const { armR: A, foreR: E } = this.L.B, [a, e] = this.at || (this.at = [A.position.clone(), E.position.clone()]); A.position.copy(a); E.position.copy(e); if (!on) return; const x = e.clone().multiplyScalar(this.sleeve / this.size / e.length()); E.position.add(x); A.position.sub(x.applyQuaternion(A.quaternion)); if (this.thin !== 1) { const W = this.L.B.handR, q = W.position.toArray().map(Math.abs), i = q.indexOf(Math.max(...q)), k = this.thin; E.scale.set(k, k, k).setComponent(i, 1); W.scale.set(1 / k, 1 / k, 1 / k).setComponent(i, 1); } this.g.updateMatrixWorld(true); }
-    free() { armOnly(this.L, false); this.L.free(); this.g.removeFromParent(); }
+    free() { for (const c of this.L.arm_ ? this.L.arm_.cut.values() : []) c.g.dispose(); armOnly(this.L, false); letsGo(this.L); this.g.removeFromParent(); }
 }
