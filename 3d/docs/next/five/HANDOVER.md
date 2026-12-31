@@ -17,7 +17,7 @@ Then: squash onto main, `scripts/land.sh`, compare the files live, title button 
 **After the opening:** gifts 4 (lighthouse, `ci/five-gifts` fa3e98a11, accepted; needs its GitHub run) · season 2 chapter 2 (`ci/home-land2c` 2552bb48b, joined and voiced, about half its files green; being played with stubborn hands on `ci/home-two`) · late but not stuck: 2.1 brake, 6.5, 5.7, 1.12 lines four times.
 
 **Chapter 3** (`ci/home-three`): whole and accepted, played from start to end. Open: Lulu cut off upright in the still picture (stays.js `middle()`), fountain and lamp in 3.7, the box over the 37; voices on `ci/home-voices3`.
-**Chapter 4:** 4.1/4.2 `ci/home-platz` (gray; closer and lower), 4.5 `ci/home-pen` (the pen in gray), 4.6 to 4.8 `ci/home-platz2` (gray accepted, being finished), 4.3/4.4 not begun. Chapter 5 "the full room": promised to the one who joined chapter 3.
+**Chapter 4:** 4.1/4.2 `ci/home-platz` (gray; closer and lower), 4.5 `ci/home-pen` (the pen in gray), 4.6 to 4.8 `ci/home-platz2` (gray accepted, being finished), 4.3/4.4 given to the one who builds 4.6 to 4.8, not begun. Chapter 5 "the full room": promised to the one who joined chapter 3.
 **Known red without us:** accountsfriends freezes on plain main (20 min).
 
 ## What the owner said (their words)
