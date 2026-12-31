@@ -72,7 +72,7 @@ export const VOICES = {
     thekugel: ["k9avj6", 1.34],
     itssigned: ["1ihmao", 1.04],
     cantakekugel: ["1rnbx1b", 1.06],
-    notonorder: ["zpzscc", 0.96],
+    notonorder: ["zpzscc", 1.03],
     theresaspot: ["fok5nq", 0.9],
     wellwalk: ["1klw5jr", 1.98],
     isitfar: ["qbgoes", 0.77],

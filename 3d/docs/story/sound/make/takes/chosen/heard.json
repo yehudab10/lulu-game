@@ -13829,17 +13829,17 @@
 "notonorder.zpzscc": {
 "off": 0,
 "ok": 1.0,
-"pace": 0.7,
-"swing": 3.0,
-"hz": 109,
-"like": 0.71,
-"secs": 0.9,
-"s": 6,
-"sc": 6.44,
+"pace": 0.76,
+"swing": 3.1,
+"hz": 106,
+"like": 0.68,
+"secs": 0.99,
+"s": 3,
+"sc": 6.52,
 "voice": "guyb",
 "take": "plain",
 "heard": "Kugel's not on it.",
-"from": "g6/voices-2/notonorder.zpzscc~6.wav"
+"from": "g6/voices-2/notonorder.zpzscc~3.wav"
 },
 "yousitthere.bje2tn": {
 "off": 0,

@@ -101,3 +101,12 @@ One recording a line of `3d/js/features/fivemin/lines.js`, in `3d/assets/fivemin
 - **A line for somebody without a voice of their own** ("SIDEWALK"): `as` in `five-lines.json` says whose voice.
 - **Two folders with one name:** a round's folder must not be called like a chapter (`h1`), or `pick` takes the chapter for a folder.
 - Taking finished lines over: `tools/togame.py key,key 2` (onto the season 2 branch in `voicesix`).
+- **Chapter 2** (46 lines, on ci/home-voices2): takes in `takes/home2/` (rounds gh28 to gh31), chosen ones in `takes/chosen/`. NEIGHBOR is season 1's cousin (`u5`), the tow truck driver is `guyb`, so that nobody takes him for the man from six. "Kugel's not on it." came out as "Google's" once the street's sound was on it, though the dry take was fine: `tools/fin.py` reads candidates back the way the game plays them, `tools/vot.py` measures whether a k is a k.
+- **A pitch ending on a finished file can mislead** ("falls" for a question): look at the curve, `tools/contour.py`.
+
+## Season 1, gone over once more (2026-12-31)
+
+- 71 of the weakest lines with about 1100 new takes, 4 replaced: `anhour`, `hessleeping`, `sorryow`, `around`. **The rule** (`tools/rule.py`): the old recording is an outlier among the same person's lines of about its length, the new one isn't, and words, sentence ends, pitch and length are all right. If in doubt the old one stays.
+- **Measure likeness against the person's other finished lines of about the same length**, not against the voice sample: `tools/scan1.py` makes the prints, `tools/suspects.py` lists who's nearest to somebody else, `tools/versus.py` compares new takes with the old recording.
+- **Shouts:** the machine speaks them rather than shouts them. `tools/effort.py` tells (energy at 1 to 5 kHz): "Then LEFT!" and "PUSH!" stayed the old ones for that.
+- `b5q`, `m5q`, `f5q`, `p5q` in `takes-five/say/` are second references for Bubbe, Mirel, Fraidy and Bunim, made of finished lines; for quiet lines often better than the first (`tools/ref1.py`).
