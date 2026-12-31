@@ -1,0 +1,30 @@
+// features/fivemin/lap.js — THE SAME HAND, AND NOTHING COMES OF IT. Every scene helps whoever does nothing: after a while Lulu walks by herself, the car goes, the door is knocked at. But any hand at all set that clock back, so whoever kept a thumb on the
+// stick against a wall, a foot on the brake, or tapped on where a ✋ had been, stood there for good. Here, before a scene sees what the hands do: one and the same hand for LAP.patience seconds, while nothing in the picture moves, nobody says anything new
+// → from then on it counts as a hand in her lap, and the scene does what it does for somebody whose hands are there. The moment that hand is lifted (LAP.lift), or does anything else, it's hers again.
+// A press on a ✋ that's really there always counts. Not in 5.7 (hold.js): there doing nothing is letting go.
+import { ctx, hook } from "../../core/ctx.js";
+import { input } from "../../input.js";
+import * as talk from "./talk.js";
+import * as ASK from "./choice.js";
+import { S } from "./state.js";
+/** patience: seconds · lift: so long nothing is touched, and the hand is gone (taps come one after the other), thumb: the same for a stick, which is either held or it isn't · other: how far a stick has to move to be another hand · ground: how far the lens moves before the picture counts as another one (m) */
+export const LAP = { patience: 15, lift: 1, thumb: 0.3, other: 0.5, ground: 2.5 };
+const N = { t: 0, up: 0, hand: null, off: false, at: null, log: 0, beat: "", said: new Set() }, KEYS = ["moveX", "moveY", "steer", "throttle", "brake"];
+/** Is her hand in her lap, whatever it does? (tests) */
+export const now = () => N;
+const clear = () => { N.t = 0; N.hand = null; N.off = false; }, there = e => !!e && e.checkVisibility() && getComputedStyle(e).opacity > 0.3;
+const asked = () => ASK.asking() || there(document.querySelector("#hud .prompt")) || [...document.querySelectorAll("#touchExtra button")].some(there);
+/** Something new: a line that hasn't been said in this scene, or the picture is somewhere else. */
+function news() {
+    let y = false; if (S.beat !== N.beat) { N.beat = S.beat; N.said.clear(); y = true; } if (talk.log.length < N.log) N.log = 0; while (N.log < talk.log.length) { const l = talk.log[N.log++]; if (!N.said.has(l)) { N.said.add(l); y = true; } }
+    const c = (ctx.view && ctx.view.camera || ctx.camera).position; if (!N.at || N.at.distanceTo(c) > LAP.ground) { N.at = c.clone(); y = true; } return y;
+}
+hook("input", (dt, P) => {
+    if (ctx.paused) return; if (!S.beat || ctx.state === "smHold" || ctx.state !== "playing" && !/^sm/.test(ctx.state)) return void clear();
+    const v = KEYS.map(k => input[k] || 0), press = P.interact || P.confirm || input.interactHeld, stick = v.some(q => Math.abs(q) > 0.2);
+    if (stick || press) N.up = 0; else if ((N.up += dt) > (N.thumb ? LAP.thumb : LAP.lift)) clear();
+    if (stick || press) N.thumb = v.slice(0, 3).some(q => Math.abs(q) > 0.2);
+    if (stick) { if (N.hand && Math.hypot(...v.map((q, i) => q - N.hand[i])) > LAP.other) clear(); N.hand = N.hand || v; }
+    if (news()) N.t = 0; else if (N.up < LAP.lift && !talk.speaking() && (N.t += dt) > LAP.patience) N.off = true;
+    if (!N.off) return; for (const k of KEYS) input[k] = 0; if (press && !asked()) { P.interact = P.confirm = false; input.interactHeld = false; }
+});
