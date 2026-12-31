@@ -49,9 +49,9 @@ export class Stuff {
         this.saved = at; const L = [...this.items.values()].map(({ key, how, hx, hz, hy, h, y, at }) => ({ key, how, hx, hz, hy, h, y, at })); for (const k of this.got) if (!this.items.has(k)) L.push(Object.assign({ key: k }, STUFF[k])); this.places = arrange(this.plan, L, at); if (this.onFoot) this.clear(L); const P = this.places;
         for (const it of this.items.values()) { const p = P[it.key], o = it.obj; o.position.set(p.x, it.how === "wall" || it.how === "hang" ? p.y : 0, p.z); o.rotation.set(0, p.ry * RAD, 0); if (it.how === "wall") o.rotateZ((p.tilt || 0) * RAD); if (it.how === "flat") o.position.y = 0.004 + 0.003 * (it.key === "carpet"); } return P;
     }
-    /** The regular game, where she walks about herself: what she has pushed into a doorway in the story (or across the way to her bed) lets her by. Only here: in the story it stays where it is. What finds no spot she walks through (thin). */
+    /** The regular game, where she walks about herself: what she has pushed into a doorway in the story (or across the way to her bed) lets her by. Only here: in the story it stays where it is. What finds no spot she walks through (thin). left: where everything stands in the story */
     clear(L) {
-        this.thin.clear(); const hard = new Set(); for (let n = 0; n < 14; n++) {
+        this.left = Object.assign({}, this.places); this.thin.clear(); const hard = new Set(); for (let n = 0; n < 14; n++) {
             const W = this.way = walk(this.plan, this.cols(L), placesToGo(this.plan, L, this.places), hard); if (!W.lost.length) return; if (n > 6) { for (const k of W.keys) this.thin.add(k); continue; }
             const to = aside(this.plan, L, this.places, W.keys, W.lane, n > 2); for (const k of W.keys) if (to[k]) this.places[k] = to[k]; else hard.add(k);
         }
@@ -65,7 +65,7 @@ export class Stuff {
     bed() { const k = ["brass", "bed"].find(k => this.items.has(k)), p = k && this.places[k]; if (!p) return null; const it = this.items.get(k), a = p.ry * RAD, d = it.hz - 0.1; return { key: k, x: p.x + d * Math.sin(a), foot: p.z + d * Math.cos(a), ry: a, top: 0.62 }; }
     /** Where one stands in front of a thing (beside: next to it, if there's room), and in the regular game: where she gets to. */
     front(key, far = 0.55, beside = false) {
-        const it = this.items.get(key), p = this.places[key]; if (!it || !p) return null; const L = sides(this.plan, it, p, far, beside), q = (this.way && L.find(([x, z]) => this.way.at(x, z, 0.35))) || L[0];
+        const it = this.items.get(key), p = this.places[key]; if (!it || !p) return null; const L = sides(this.plan, it, p, far, beside); let q = null; if (this.way) for (const r of [0.35, 0.55, 0.85]) q = q || L.find(([x, z]) => this.way.at(x, z, r)); q = q || L[0];
         return q ? { x: q[0], z: q[1], look: [p.x, it.how === "floor" ? Math.min(1, it.h / 2) : p.y || 0.1, p.z] } : { x: p.x, z: 0.6, look: [p.x, 0.6, p.z] };
     }
     tick(t, dt, o = {}) { for (const it of this.items.values()) { if (it.piece) it.piece.tick(t, dt, o[it.key] || {}); else if (it.lit) animate(it.obj.children[0], t, dt); } }
