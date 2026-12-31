@@ -8,6 +8,7 @@ import { input, addTouchButton } from "../../input.js";
 import * as HUD from "../../hud.js";
 import * as A from "../../audio.js";
 import * as talk from "../fivemin/talk.js";
+import * as thumbs from "../fivemin/thumbs.js";
 import * as FOLK from "../fivemin/people.js";
 import { waits } from "../fivemin/waits.js";
 import { faces, unwatch } from "../fivemin/guard.js";
@@ -86,7 +87,7 @@ export async function enter(o = {}) {
 /** somebody goes to where she's meant to be */
 function walks(f, dt, fast) { let v = 0; if (f.to) { const [x, z, h] = f.to, a = f.at, dx = x - a[0], dz = z - a[1], d = Math.hypot(dx, dz); if (d > 0.025) { v = Math.min(fast, d * 3.2 + 0.18); const s = Math.min(d, v * dt); a[0] += dx / d * s; a[1] += dz / d * s; a[2] += wrap((d > 0.22 ? Math.atan2(dx, dz) : h) - a[2]) * tau(dt, 8); } else { a[2] += wrap(h - a[2]) * tau(dt, 9); if (Math.abs(wrap(h - a[2])) < 0.03) { a[2] = h; f.to = null; } } } if (!(f === N.L && N.D.now === "turns")) f.obj.position.set(f.at[0], 0, f.at[1]); return v; }
 function tick(dt) {
-    const n = N; if (!n) return; n.t += dt; talk.tick(dt); if (n.o.card) { if (!n.carded && n.t > 0.15) { n.carded = true; card.chapter(n.o.card); } card.tick(dt); } n.sec = Math.min(n.sec + dt * 1.55, n.open === 1 && n.shot === "door" ? 1e4 : 120 + (n.shot === "clock" ? 3 : 0)); n.S.at(n.sec); const use = input.pressed.interact || input.pressed.confirm; if (use) input.pressed.interact = input.pressed.confirm = false; if (n.want && (use || n.tap || (input.moveY || 0) < -0.6 && n.shot === "floor")) n.hit = true; n.tap = false;
+    const n = N; if (!n) return; n.t += dt; thumbs.pedals(false); thumbs.stick("off"); talk.tick(dt); if (n.o.card) { if (!n.carded && n.t > 0.15) { n.carded = true; card.chapter(n.o.card); } card.tick(dt); } n.sec = Math.min(n.sec + dt * 1.55, n.open === 1 && n.shot === "door" ? 1e4 : 120 + (n.shot === "clock" ? 3 : 0)); n.S.at(n.sec); const use = input.pressed.interact || input.pressed.confirm; if (use) input.pressed.interact = input.pressed.confirm = false; if (n.want && (use || n.tap || (input.moveY || 0) < -0.6 && n.shot === "floor")) n.hit = true; n.tap = false;
     const { L, P, D, S } = n, sp = talk.speaking(), vl = walks(L, dt, 1.25), vp = walks(P, dt, 1.15); P.obj.rotation.y = P.at[2]; L.obj.rotation.y = L.at[2]; L.update(dt, { walk: vl, talk: sp === "lulu" }); D.update(dt, { walk: vp, talk: sp === "platz" });
     n.door += (n.open - n.door) * tau(dt, 3.2); S.hinge.rotation.y = 1.45 * n.door; S.dr.position.z = -(D.pull || 0) * R.drawer[2]; n.M.tick(); n.M.to("clock", 0.35, { tc: 0.6 }); n.Z.tick(dt);
     if (N !== n) return; const c = S.set.camera, tall = ctx.camera.aspect < 1, [a, b, f] = SHOT[n.shot][tall ? "t" : "w"]; c.position.set(...a); c.up.set(0, 1, 0); c.lookAt(...b); if (Math.abs(c.fov - f) > 0.01) { c.fov = f; c.updateProjectionMatrix(); } c.updateMatrixWorld();

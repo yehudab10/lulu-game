@@ -24,7 +24,7 @@ export const STEPAT = { pot: [0.10, 1.62], lamp: [5.35, 3.75], ima: [10.5, 5.2],
 const TOPOF = 0.045 + 0.200, LIT = new THREE.Color("#ffe9b0"), TIP = new V(), POTTOP = new V(STEPAT.pot[0], TOPOF + 0.03, STEPAT.pot[1]);
 /** the pot she carries every evening, a dish towel tied over it, its ends in a knot */
 export function covered() {
-    const b = new Bag(), { pot, rim, cloth, knot } = POT; b.cyl(0.135, 0.120, 0.150, pot, 0, 0.075, 0, 0, 0, 0, 28).cyl(0.143, 0.143, 0.030, cloth, 0, 0.146, 0, 0, 0, 0, 28).ball(0.141, 0.042, 0.141, cloth, 0, 0.158, 0, 20); for (const g of [-1, 1]) b.box(0.045, 0.018, 0.060, rim, g * 0.150, 0.110, 0).box(0.085, 0.012, 0.034, knot, g * 0.045, 0.212, 0.014 * g, 0, g * 0.5, g * 0.4); b.ball(0.026, 0.022, 0.026, cloth, 0, 0.208, 0, 12); for (let i = 0; i < 14; i++) { const a = i / 14 * PI * 2; b.ball(0.022, 0.020, 0.012, i % 2 ? "#dcc47e" : cloth, Math.cos(a) * 0.141, 0.128, Math.sin(a) * 0.141, 8); } return b.done("Pot");
+    const b = new Bag(), { pot, grip, cloth, knot } = POT; b.cyl(0.135, 0.125, 0.150, pot, 0, 0.075, 0, 0, 0, 0, 28).cyl(0.143, 0.143, 0.030, cloth, 0, 0.146, 0, 0, 0, 0, 28).ball(0.141, 0.042, 0.141, cloth, 0, 0.158, 0, 20); for (const g of [-1, 1]) b.add(new THREE.TorusGeometry(0.035, 0.009, 8, 14), grip, g * 0.150, 0.106, 0, PI / 2).box(0.085, 0.012, 0.034, knot, g * 0.045, 0.212, 0.014 * g, 0, g * 0.5, g * 0.4); b.ball(0.026, 0.022, 0.026, cloth, 0, 0.208, 0, 12); for (let i = 0; i < 14; i++) { const a = i / 14 * PI * 2; b.ball(0.022, 0.020, 0.012, i % 2 ? "#dcc47e" : cloth, Math.cos(a) * 0.141, 0.128, Math.sin(a) * 0.141, 8); } return b.done("Pot");
 }
 const HAND = [D3(0.62, -0.22, -0.70), D3(0.20, -0.98, 0.10), D3(-0.62, 0.42, 0.66), D3(-0.70, 0.25, 0.65)];
 export class Down {
