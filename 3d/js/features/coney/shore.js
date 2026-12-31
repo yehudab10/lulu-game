@@ -1,8 +1,10 @@
 // features/coney/shore.js — the terminal, the boardwalk, the sand, the sea, the pier and the clock (ci/coney). Everything that
-// stands still is merged into a handful of meshes (kit.js); what moves: the sea's ripples + foam, the clock's hands, the
+// stands still is merged into a handful of meshes (kit.js); what moves: the sea (core/sea.js), the clock's hands, the
 // ship on the horizon, the lights after dark. Frame + sizes: layout.js.
 import * as THREE from "three";
 import { ctx, on } from "../../core/ctx.js";
+import { save3d } from "../../core/save.js";
+import { makeSea } from "../../core/sea.js";
 import { models } from "../../models.js";
 import * as H from "../../hud.js";
 import { Merger } from "../town/kit.js";
@@ -13,12 +15,13 @@ import { SEA_SAY } from "./data.js";
 import { garden } from "./garden.js";
 import { Patches } from "../town/spill.js";
 
+const STILL = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };      // (…who wants less motion gets the calm sea too)
 const pick = a => a[Math.floor(Math.random() * a.length)];
 export const SEATS = [];
 const SEAT0 = 3900;
 /** A seat at local (x, z) facing h (friends see her on it: a fixed id by its order). */
 export function addSeat(x, z, h, o = {}) { const w = toWorld(x, z); SEATS.push(Object.assign({ x: w.x, z: w.z, rot: h, kind: "bench", id: SEAT0 + SEATS.length, seat: 0.05, label: "Sit and look at the sea" }, o)); }
-export const S = { sea: null, foam: [], tex: [], M: null, B: null, hands: null, ship: null, said: {}, wetT: 0 };
+export const S = { sea: null, M: null, B: null, hands: null, ship: null, said: {}, wetT: 0 };
 const COATS = ["#5D4037", "#1A237E", "#B71C1C", "#37474F", "#33691E", "#6A1B9A", "#8D6E63", "#00695C"], HATS = ["#C62828", "#1565C0", "#F9A825", "#455A64", "#6A1B9A"];
 const SUMMER = ["#FFFFFF", "#FFEB3B", "#4FC3F7", "#F48FB1", "#81C784", "#FF8A65"];
 /** Someone who stays put, dressed for the season (long sleeves + skirts always; a coat + a hat in the cold). */
@@ -65,22 +68,15 @@ function build(root) {
     const paint = tile(256, 256, (g, W, HH) => { g.fillStyle = "#CDBFA6"; g.fillRect(0, 0, W, HH); for (let i = 0; i < 700; i++) { g.fillStyle = R() < 0.5 ? "rgba(255,250,235,.25)" : "rgba(95,75,55,.14)"; g.fillRect(R() * W, R() * HH, 2 + R() * 3, 2); } g.strokeStyle = "rgba(80,62,45,.28)"; g.lineWidth = 2; g.strokeRect(0, 0, 128, 128); g.strokeRect(128, 128, 128, 128); }, 60, 11);
     flat(STREET_W, WALK.z0 - 11, 50, (WALK.z0 + 11) / 2, 0.05, std(paint, { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -4 }), "Coney_midway");
 
-    // ── the sand, the wet sand, the sea ──
+    // ── the sand, the sea ──
     const sand = tile(256, 256, (g, W, HH) => { g.fillStyle = w ? "#D9CBA8" : "#EAD9B0"; g.fillRect(0, 0, W, HH); for (let i = 0; i < 2200; i++) { const v = R(); g.fillStyle = v < 0.5 ? "rgba(170,140,95,.32)" : v < 0.8 ? "rgba(255,248,225,.45)" : "rgba(120,98,70,.28)"; g.fillRect(R() * W, R() * HH, 1 + R() * 2, 1 + R() * 1.5); }
-        for (let i = 0; i < 26; i++) { g.strokeStyle = "rgba(150,122,82,.17)"; g.lineWidth = 2; const y = R() * HH; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(W / 3, y + 8, W * 2 / 3, y - 8, W, y); g.stroke(); } }, 2400 / 13, 4.4);
-    S.sand = [std(sand, { roughness: 1, emissive: new THREE.Color("#5A4128"), emissiveMap: sand, emissiveIntensity: 0 }), std(sand, { roughness: 0.55, color: "#B7A27A", emissive: new THREE.Color("#3A2A1A"), emissiveMap: sand, emissiveIntensity: 0 })];
-    flat(2400, SAND.z1 - SAND.z0 + 1, 0, (SAND.z0 + SAND.z1) / 2, 0.04, S.sand[0], "Coney_sand");
-    if (!low) flat(2400, 11, 0, SAND.z1 - 4.5, 0.05, S.sand[1]);
-    const ripple = tile(256, 256, (g, W, HH) => { g.fillStyle = "#D2DEE4"; g.fillRect(0, 0, W, HH); for (let i = 0; i < 170; i++) { const x = R() * W, y = R() * HH, l = 10 + R() * 30; g.strokeStyle = R() < 0.5 ? "rgba(255,255,255,.55)" : "rgba(105,135,155,.38)"; g.lineWidth = 1 + R() * 2; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y + (R() - 0.5) * 7, x + l, y); g.stroke(); } }, 130, 50);
-    const sg = new THREE.PlaneGeometry(4000, 1500, 60, 16); sg.rotateX(-Math.PI / 2); sg.translate(0, 0.06, SEA.z0 - 2 + 750);
-    const n = sg.attributes.position.count, cols = new Float32Array(n * 3), c = new THREE.Color(), [a, b, d] = (w ? ["#7FA3A6", "#4C7487", "#33566E"] : ["#4FC0BE", "#1F78A8", "#1B5688"]).map(x => new THREE.Color(x));
-    for (let i = 0; i < n; i++) { const dz = sg.attributes.position.getZ(i) - SEA.z0, u = Math.min(1, Math.max(0, dz / 110)), v = Math.min(1, Math.max(0, (dz - 110) / 600)); c.copy(a).lerp(b, u).lerp(d, v); cols.set([c.r, c.g, c.b], i * 3); }
-    sg.setAttribute("color", new THREE.BufferAttribute(cols, 3));
-    S.sea = new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ map: ripple, vertexColors: true, roughness: 0.24, metalness: 0.08, emissive: new THREE.Color("#000000"), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-    S.sea.receiveShadow = true; S.sea.matrixAutoUpdate = false; S.sea.name = "Coney_sea"; root.add(S.sea);
-    const foam = tile(256, 64, g => { for (let i = 0; i < 90; i++) { const x = R() * 256, y = 10 + R() * 44, l = 14 + R() * 40; g.strokeStyle = `rgba(255,255,255,${0.45 + R() * 0.5})`; g.lineWidth = 2 + R() * 4; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y + (R() - 0.5) * 12, x + l, y); g.stroke(); } }, 60, 1, true);
-    S.foam = []; S.tex = [ripple, foam];
-    for (let k = 0; k < (low ? 1 : 3); k++) { const m = flat(2400, 3 + k * 0.8, 0, SEA.z0 - 0.5 + k * 4.2, 0.076 + k * 0.003, new THREE.MeshBasicMaterial({ map: foam, transparent: true, depthWrite: false, opacity: 0.8, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 }), "Coney_foam"); m.matrixAutoUpdate = true; m.renderOrder = 2; S.foam.push(m); }
+        for (let i = 0; i < 26; i++) { g.strokeStyle = "rgba(150,122,82,.17)"; g.lineWidth = 2; const y = R() * HH; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(W / 3, y + 8, W * 2 / 3, y - 8, W, y); g.stroke(); } }, 2400 / 13, 5);
+    S.sand = std(sand, { roughness: 1, emissive: new THREE.Color("#5A4128"), emissiveMap: sand, emissiveIntensity: 0 });
+    flat(2400, SAND.z1 - SAND.z0 + 8, 0, (SAND.z0 + SAND.z1) / 2 + 3.5, 0.04, S.sand, "Coney_sand");      // (…and on under the first of the water)
+    // (one sheet: the water, its foam and the sand it has wetted. The lamps along the pier stand in it after dark)
+    S.sea = makeSea({ x0: -2000, x1: 2000, shore: SEA.z0, y: 0.06, low, colors: w ? ["#7FA9A6", "#3F7488", "#2C536C"] : ["#58CCC0", "#1C80AE", "#175A8E"], blocks: [[PIER.x0, PIER.x1, 90, PIER.z1], [WALK.x0 - 7.4, WALK.x0 - 4.6, 78, 190], [WALK.x1 + 4.6, WALK.x1 + 7.4, 78, 190]], lamps: { x: [PIER.x0 + 0.5, PIER.x1 - 0.5], z0: PIER.z0 + 16, z1: PIER.z1, step: 26, y: 3.7 } });
+    S.sea.mesh.name = "Coney_sea"; root.add(S.sea.mesh);
+    for (let i = 0; i < 1560; i++) R();          // (the umbrellas and the rocks stand where they always stood: the old sea's two pictures took so many turns of the dice)
 
     // ── the rail on the sea side, its gaps (ramps to the sand), the benches facing out, bins, telescopes ──
     for (let x = WALK.x0; x < WALK.x1; x += 2.4) {
@@ -214,12 +210,9 @@ function hands() {
 }
 function tick(dt, t, p) {
     const k = nightK();
-    glow(S.M); if (S.spill) S.spill.userData.night(k); S.B.night(k); for (const m of S.sand) m.emissiveIntensity = k * 0.7; for (const m of S.wood) m.emissiveIntensity = k * 0.55;
-    const [rip, fo] = S.tex; rip.offset.set((rip.offset.x + dt * 0.005) % 1, (rip.offset.y - dt * 0.006) % 1); fo.offset.x = (fo.offset.x + dt * 0.008) % 1;
-    if (ctx.life && ctx.life.sea) { const q = (ctx.foot && ctx.foot.active && ctx.foot.pos) || ctx.car.pos, l = toLocal(q.x, q.z), e = toWorld(l.x, SEA.z0 + Math.sin(t * 0.5) * 1.9); ctx.life.sea(e.x, e.z, Math.max(0, -Math.cos(t * 0.5))); }      // (heard as the first strip runs up)
-    S.foam.forEach((m, i) => { const a = t * 0.5 + i * 1.8; m.position.z = Math.sin(a) * 1.9; m.material.opacity = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(a + 1.2)); });
-    // (the water carries the sky's own colour: gold at sunset, slate under cloud, near black at night)
-    if (ctx.scene.fog) S.sea.material.emissive.copy(ctx.scene.fog.color).multiplyScalar(0.3);
+    glow(S.M); if (S.spill) S.spill.userData.night(k); S.B.night(k); S.sand.emissiveIntensity = k * 0.7; for (const m of S.wood) m.emissiveIntensity = k * 0.55;
+    S.sea.update(dt, !!save3d.settings.calm || STILL.matches);
+    if (ctx.life && ctx.life.sea) { const q = (ctx.foot && ctx.foot.active && ctx.foot.pos) || ctx.car.pos, x = q.x - ORIGIN.x; ctx.life.sea(q.x, ORIGIN.z + S.sea.edge(x), S.sea.rush(x)); }      // (heard as it runs up)
     hands();
     // (the ship: one crossing in 20 minutes on the world's clock — the same ship for a friend beside her)
     const wt = (ctx.worldClock && ctx.worldClock.now ? ctx.worldClock.now() : Date.now()) / 1000; S.ship.position.x = 900 - ((wt / 1200) % 1) * 1800; S.ship.position.y = Math.sin(t * 0.3) * 0.25;
@@ -235,7 +228,8 @@ function water(p, dt) {
     if (!S.wet) { S.wet = true; if (ctx.time - (S.said.wet || -99) > 14) { S.said.wet = ctx.time; ctx.foot.say(F.lulu.obj, pick(winter() ? SEA_SAY.cold : SEA_SAY.warm), 2.4); } }
     if (in1 > 3.2) { const w = toWorld(p.x, SEA.z0 + 3.2); F.pos.z += (w.z - F.pos.z) * Math.min(1, dt * 9); if (F.vel) F.vel.z = Math.min(0, F.vel.z); if (ctx.time - (S.said.far || -99) > 14) { S.said.far = ctx.time; ctx.foot.say(F.lulu.obj, pick(SEA_SAY.far), 2.4); } }
 }
-addPiece("shore", root => { build(root); return { tick, dispose() { SEATS.length = 0; if (S.hz != null && ctx.horizon) ctx.horizon.on = S.hz; S.hz = null; S.lamps = null; Object.assign(S, { sea: null, foam: [], tex: [], M: null, B: null, hands: null, ship: null, sand: null, wood: null }); } }; });
+addPiece("shore", root => { build(root); return { tick, dispose() { SEATS.length = 0; if (S.sea) S.sea.dispose(); if (S.hz != null && ctx.horizon) ctx.horizon.on = S.hz; 
+    for (const k in S) if (k !== "said") S[k] = null; S.wetT = 0; S.wet = false; } }; });      // (everything: one mesh kept here keeps its parents, and with them the whole place)
 /** For other feet than hers (her pet's): on top of the boards, inside the pier's rails, and not out onto the sea. */
 function petGround(x, z) {
     if (!here()) return undefined; const l = toLocal(x, z), a = l.x, b = l.z; if (b < WALK.z0 || b > PIER.z1 + 60) return undefined;
