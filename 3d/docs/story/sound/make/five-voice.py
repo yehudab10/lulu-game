@@ -74,7 +74,7 @@ def where(l):
     if b[:3]=='h7.': return 'room'
     # chapter 6
     if l['key'] in('ninehours','forwhat6','lulu6'): return 'phone'
-    if b in('h6.2','h6.3','h6.4','h6.5','h6.6') and p in('driveway','cook','clerk','sheets','man','baker','lineman') or l['key']=='madethesea': return 'street'      # (down there, or right across)
+    if b in('h6.2','h6.3','h6.4','h6.5','h6.6') and p in('driveway','cook','clerk','sheets','man','baker','lineman') or l['key'] in('madethesea','leaveit6'): return 'street'      # (down there, or right across)
     if b[:3]=='h6.': return 'room'
     if b[0]=='h': return 'out'
     if b=='nice': return 'speaker far' if p=='zaidy' else 'speaker' if p=='bubbe' else 'car'

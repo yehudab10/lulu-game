@@ -2968,7 +2968,8 @@
     "No wet feet in the store!",
     "Hey! [No wet feet in the store!]",
     "No wet feet in the STORE!"
-   ]
+   ],
+   "pick": "1fulkwy+1~4"
   },
   "thatllbe": {
    "try": [
@@ -3065,7 +3066,8 @@
     "Miss. There's a line.",
     "Miss... There's a line.",
     "Miss? [Miss. There's a line.]"
-   ]
+   ],
+   "pick": "g3miya+1~5"
   },
   "madethesea": {
    "try": [
@@ -3078,7 +3080,8 @@
    "try": [
     "It's a very nice sea. There's a line.",
     "It's a very nice sea... There's a line."
-   ]
+   ],
+   "pick": "1c1qgc4+1~5"
   },
   "thatishers": {
    "try": [
@@ -3101,7 +3104,8 @@
     "LEAVE IT! LULU! LEAVE IT LIKE THAT!",
     "Hey, Lulu! Lulu! [LEAVE it! Lulu! Leave it like THAT!] It's perfect!"
    ],
-   "as": "guy"
+   "as": "guy",
+   "pick": "1bq1k1w+1~6"
   },
   "ninehours": {
    "try": [
@@ -3127,7 +3131,8 @@
     "Good evening. This is Platz. I am still here. [Lulu?]",
     "I am sitting by the telephone. I will wait. [Lulu?] Are you still there?",
     "What is it for? I see. [Lulu?] Hello?"
-   ]
+   ],
+   "pick": "17kwz26+4~6"
   },
   "inaminute": {
    "try": [
@@ -3245,7 +3250,8 @@
     "You're out without a jacket.",
     "Lulu. [You're out without a jacket.]",
     "Look at you. [You're out without a jacket.]"
-   ]
+   ],
+   "pick": "1h8x9lj+2~6"
   },
   "needsweight": {
    "try": [
@@ -3265,7 +3271,8 @@
     "It's Lulu... We're pulling your house. So you know.",
     "Hello? [It's Lulu. We're pulling your house. So you know.]"
    ],
-   "lu": -21
+   "lu": -21,
+   "pick": "1qyyg58+w2~3"
   },
   "hornsallowed": {
    "try": [
@@ -3290,7 +3297,8 @@
     "It's gotten cold.",
     "Oh. [It's gotten cold.]",
     "It's gotten cold, the soup."
-   ]
+   ],
+   "pick": "if24aj~4"
   },
   "wholetime": {
    "try": [
@@ -3303,13 +3311,15 @@
     "I was in the area.",
     "Oh, well. [I was in the area.]",
     "Mm. [I was in the area.]"
-   ]
+   ],
+   "pick": "rexi0q~1"
   },
   "shouldbesix": {
    "try": [
     "There should be six.",
     "Two, three. [There should be six.]"
-   ]
+   ],
+   "pick": "k8v43l+1~4"
   },
   "itiseight": {
    "try": [
@@ -3321,7 +3331,8 @@
    "try": [
     "Go on up. Clear a table.",
     "Go on. [Go on up. Clear a table.]"
-   ]
+   ],
+   "pick": "ix253r+1~6"
   },
   "lobby6": {
    "try": [
@@ -3386,7 +3397,8 @@
     "Here's a table!",
     "Look! [Here's a table!]",
     "Over here! [Here's a table!]"
-   ]
+   ],
+   "pick": "3dczih+1~1"
   },
   "needsdusting": {
    "try": [
@@ -3410,13 +3422,15 @@
    "try": [
     "Is anybody using this?",
     "Excuse me. [Is anybody using this?]"
-   ]
+   ],
+   "pick": "1bci0ey~3"
   },
   "sitalready": {
    "try": [
     "Sit. Everybody. It's cold already.",
     "Sit, sit. [Sit. Everybody. It's cold already.]"
-   ]
+   ],
+   "pick": "1n8e4ct~1"
   },
   "goodevening7": {
    "as": "booth",

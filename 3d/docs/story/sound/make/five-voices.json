@@ -748,6 +748,13 @@
 "seed": 6,
 "where": "car"
 },
+"clearatable": {
+"mark": "ix253r",
+"said": "Go on up. Clear a table.",
+"secs": 2.0,
+"seed": 6,
+"where": "street"
+},
 "closer": {
 "mark": "hmnlne",
 "said": "There. No, closer. I want the door.",
@@ -1931,6 +1938,13 @@
 "seed": 4,
 "where": "lamp"
 },
+"gottencold": {
+"mark": "if24aj",
+"said": "It's gotten cold.",
+"secs": 1.09,
+"seed": 4,
+"where": "street"
+},
 "gottheeggs": {
 "mark": "17j8xup",
 "said": "I got the eggs.",
@@ -2196,6 +2210,13 @@
 "secs": 2.5,
 "seed": 8,
 "where": "out"
+},
+"heresatable": {
+"mark": "3dczih",
+"said": "Here's a table!",
+"secs": 0.99,
+"seed": 1,
+"where": "next door"
 },
 "herleft": {
 "mark": "1qkbnqk",
@@ -2714,6 +2735,13 @@
 "secs": 4.56,
 "seed": 5,
 "where": "room"
+},
+"inthearea": {
+"mark": "rexi0q",
+"said": "I was in the area.",
+"secs": 1.3,
+"seed": 1,
+"where": "street"
 },
 "inthecart": {
 "mark": "b42xom",
@@ -3352,6 +3380,13 @@
 "seed": 6,
 "where": "lobby"
 },
+"leaveit6": {
+"mark": "1bq1k1w",
+"said": "Leave it! Lulu! Leave it like that!",
+"secs": 2.44,
+"seed": 6,
+"where": "street"
+},
 "leaveitin": {
 "mark": "ugb7xi",
 "said": "So leave it in.",
@@ -3561,6 +3596,13 @@
 "secs": 0.61,
 "seed": 4,
 "where": "room"
+},
+"lulu6": {
+"mark": "17kwz26",
+"said": "Lulu?",
+"secs": 0.51,
+"seed": 6,
+"where": "phone"
 },
 "luluno": {
 "mark": "127xkt8",
@@ -4122,6 +4164,13 @@
 "seed": 2,
 "where": "out"
 },
+"nicesea": {
+"mark": "1c1qgc4",
+"said": "It's a very nice sea. There's a line.",
+"secs": 1.87,
+"seed": 5,
+"where": "street"
+},
 "nicetoit": {
 "mark": "fxq11c",
 "said": "Be nice to it! It was my mother's!",
@@ -4240,6 +4289,13 @@
 "secs": 1.29,
 "seed": 6,
 "where": "car"
+},
+"nojacket": {
+"mark": "1h8x9lj",
+"said": "You're out without a jacket.",
+"secs": 1.26,
+"seed": 6,
+"where": "street"
 },
 "nonames": {
 "mark": "1skmca6",
@@ -4422,6 +4478,13 @@
 "secs": 2.04,
 "seed": 3,
 "where": "out"
+},
+"nowetfeet": {
+"mark": "1fulkwy",
+"said": "No wet feet in the store!",
+"secs": 1.48,
+"seed": 4,
+"where": "street"
 },
 "nowitruns": {
 "mark": "1hmx7vi",
@@ -4745,6 +4808,13 @@
 "seed": 2,
 "where": "car"
 },
+"pullyourhouse": {
+"mark": "1qyyg58",
+"said": "It's Lulu. We're pulling your house. So you know.",
+"secs": 3.61,
+"seed": 3,
+"where": "street"
+},
 "push": {
 "mark": "11jmd84",
 "said": "Push!",
@@ -5018,6 +5088,13 @@
 "seed": 6,
 "where": "phone"
 },
+"shouldbesix": {
+"mark": "k8v43l",
+"said": "There should be six.",
+"secs": 1.11,
+"seed": 4,
+"where": "street"
+},
 "showingoff": {
 "mark": "11ywj5u",
 "said": "He drove very nicely. He was showing off.",
@@ -5052,6 +5129,13 @@
 "secs": 1.79,
 "seed": 5,
 "where": "out"
+},
+"sitalready": {
+"mark": "1n8e4ct",
+"said": "Sit. Everybody. It's cold already.",
+"secs": 2.88,
+"seed": 1,
+"where": "room"
 },
 "sitdoesnt": {
 "mark": "13q5pjm",
@@ -5879,6 +5963,13 @@
 "seed": 7,
 "where": "car"
 },
+"theresaline": {
+"mark": "g3miya",
+"said": "Miss. There's a line.",
+"secs": 1.28,
+"seed": 5,
+"where": "street"
+},
 "theresaspot": {
 "mark": "fok5nq",
 "said": "There's a spot.",
@@ -6270,6 +6361,13 @@
 "secs": 2.36,
 "seed": 7,
 "where": "out"
+},
+"usingthis": {
+"mark": "1bci0ey",
+"said": "Is anybody using this?",
+"secs": 1.23,
+"seed": 3,
+"where": "room"
 },
 "verygood": {
 "mark": "lrp678",
