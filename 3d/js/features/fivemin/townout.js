@@ -14,7 +14,7 @@ import { WN } from "../life/windows.js";
 import { PG } from "../life/pigeons.js";
 import { Patches } from "../town/spill.js";
 import { CAR_U } from "../town/carshape.js";
-import { Homeward } from "./homeward.js";
+import { Homeward, turnBack } from "./homeward.js";
 import { blocksSight } from "../town/cops.js";
 import * as e8 from "./eighth.js";
 import { given } from "./lap.js";
@@ -127,8 +127,8 @@ function controls(ctl, dt) {
     // nobody's hands on anything: after a while the car goes home by itself, slowly (1.1 does the same). At once if hers have led nowhere for so long already: whoever held the brake stood there for both, twice
     if (ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1) { T.idle = 0; if (T.self) { T.self = false; T.home2.off(); } } else if ((T.idle += dt) > OUT.idle || given()) T.self = true;
     if (T.self && !T.stop) return T.home2.drive(ctl, dt);
-    ctl.boost = false; const c = ctx.car, p = dark.local(c.pos.x, c.pos.z), B = OUT.box, f = dark.local(c.pos.x + Math.sin(c.h), c.pos.z + Math.cos(c.h)), out = p.x < B[0] ? f.x < p.x : p.x > B[2] ? f.x > p.x : p.z < B[1] ? f.z < p.z : p.z > B[3] ? f.z > p.z : false;
-    if (out) { ctl.throttle = 0; ctl.brake = Math.max(ctl.brake, 1); ctl.hold = true; } if (c.speed > OUT.top) ctl.throttle = 0; if (!T.stop) T.home2.steer(ctl, dt);      // (two in the morning, wet, and somebody beside her who says when to brake)
+    ctl.boost = false; const c = ctx.car, p = dark.local(c.pos.x, c.pos.z), B = OUT.box;
+    const out = !T.stop && turnBack(T.home2, ctl, dt, (dx, dz) => p.x < B[0] ? dx < -0.05 : p.x > B[2] ? dx > 0.05 : p.z < B[1] ? dz < -0.05 : p.z > B[3] ? dz > 0.05 : false); if (c.speed > OUT.top) ctl.throttle = 0; if (!T.stop && !out) T.home2.steer(ctl, dt);      // (two in the morning, wet, and somebody beside her who says when to brake)
     if (T.stop) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; }
 }
 /** She has stopped outside: the picture comes round until the two of them sit in front of the window. */

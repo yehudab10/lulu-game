@@ -50,6 +50,9 @@ module.exports = {
     }
     if (await g(`ctx.state`) !== "footRun") { await g(`(L3.setState("playing"), ctx.foot.start("parked", { noIntro: true }), true)`); await t.until(`__lulu3d.state === "footRun" && !!__lulu3d.ctx.foot.debug.F`, "on foot", 8000); }
     await g(`(ctx.scandal.debug.reset(), ctx.scandal.debug.FORCE.holy = false, ${SD}.reset(), ${SD}.FORCE.holy = false, ${CD}.CF.force.shut = false, ${CD}.ST.force.hour = 11, true)`);
+    // (the world's own stories come with the calendar: while Mr. Gelt is on the front page his people say so instead, as they should. A day with nobody under fire: 2026-12-30)
+    await g(`(ctx.scandal.debug.FORCE.wday = ${Date.UTC(2026, 11, 30) / 864e5}, true)`);
+    t.check("…on a day nobody's in the paper", (await g(`ctx.scandal.under("gelt")`)) === "");
 
     await step("a company's receptionist", async () => {
       for (let i = 0; i < 6 && !(await g(`!!${CD}.CF.claimed`)); i++) { await g(`(${CD}.claimTick(), true)`); await t.frames(20); }

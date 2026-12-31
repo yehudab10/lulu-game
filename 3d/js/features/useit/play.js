@@ -489,11 +489,11 @@ function inFrame(F, x, z) { const c = Math.cos(F.rot), n = Math.sin(F.rot), dx =
 // …and a way IN from the sidewalk: the block's frontage circles (a row of r 1.25 "house" circles along its front line) stood
 //    right across the court's street side — she couldn't walk onto it. Switched off in front of the pad (re-done whenever
 //    the town's colliders are rebuilt: a new copy of the town on another lap)
-const GAP = { T: null, n: 0 };
+const GAP = { of: new WeakMap(), n: 0 };          // (of: town → its solids counted · weak: a town that is gone must be able to go)
 function openGap() {
     const C = P.court, T = ctx.town && ctx.town.active && ctx.town.debug && ctx.town.debug.S && ctx.town.debug.S.T;
-    if (!C || !C.F || !T || !T.colliders || (GAP.T === T && GAP.len === T.colliders.length)) return GAP.n;
-    if (GAP.T !== T) {
+    if (!C || !C.F || !T || !T.colliders || GAP.of.get(T) === T.colliders.length) return GAP.n;
+    if (!GAP.of.has(T)) {
         // the fence's solids (small circles along its three sides, as the town's hedges are), once per copy of the town
         GAP.n = 0;
         for (const [ax, az, bx, bz] of [[-FW, -7.3, FW, -7.3], [-FW, -7.3, -FW, 6.5], [FW, -7.3, FW, 6.5]]) {
@@ -501,7 +501,7 @@ function openGap() {
             for (let i = 0; i <= n; i++) { const w = at(C.F, ax + (bx - ax) * i / n, az + (bz - az) * i / n); T.addCollider({ x: w.x, z: w.z, r: 0.35, kind: "house", useitFence: true }); }
         }
     }
-    GAP.T = T; GAP.len = T.colliders.length;
+    GAP.of.set(T, T.colliders.length);
     for (const k of T.colliders) {
         if (k.useitFence) continue;
         if (k.off || k.kind !== "house" || k.r > 2) continue;

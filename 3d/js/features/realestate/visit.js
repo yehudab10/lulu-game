@@ -4,6 +4,7 @@
 // Which home: the one her days start at, else the one nearest her, in the town she's in (friends see the homes where she
 // stands). The home's id rides along as d.x.rv while the offer is open.
 import { ctx, on } from "../../core/ctx.js";
+import * as H from "../../hud.js";
 import { registry } from "./registry.js";
 import { lookup } from "./market.js";
 import { goHome, goBlock } from "./goto.js";
@@ -38,12 +39,13 @@ function start({ me, by }) {
         if (r && p && Math.hypot(r.ap.x - p.x, r.ap.z - p.z) > 20 && !goBlock(id)) goHome(id);
         return;
     }
-    // a friend: her home's id from her snapshot (give it a moment to arrive)
+    // a friend: her home's id from her snapshot (give it time to arrive: it's up for 30 s. After four seconds she stood where she was, and nobody said why)
     const t0 = performance.now();
     const look = () => {
         const peer = ctx.party.peer && ctx.party.peer(by), id = peer && peer.x && peer.x.rv;
         if (typeof id === "string") { goHome(id, { friend: true }); return; }
-        if (performance.now() - t0 < 4000) setTimeout(look, 150);
+        if (!roam()) return;
+        if (performance.now() - t0 < 20000) setTimeout(look, 150); else H.toast("The address got lost on the way. Ask her once more!", "red");
     };
     look();
 }

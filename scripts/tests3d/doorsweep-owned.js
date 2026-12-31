@@ -36,7 +36,8 @@ module.exports = {
 
     // ── real estate: a listed house (the viewing), the same house bought, the same house rented out ──
     await t.until(`__lulu3d.ctx.realestate.listings().length > 0`, "listings in Midwood", 20000);
-    const rec = await g(`(() => { for (const r of ctx.realestate.listings()) if (ctx.realestate.debug.buyNow(r.id)) return { id: r.id, x: r.ap.x, z: r.ap.z, nx: r.nx, nz: r.nz, address: r.address }; return null; })()`);
+    // (a house, with a front door of its own: a flat in the Parkway Arms may be listed first, and its door is the building's. Tests apartments*)
+    const rec = await g(`(() => { for (const r of ctx.realestate.listings()) if (!r.apt && ctx.realestate.debug.buyNow(r.id)) return { id: r.id, x: r.ap.x, z: r.ap.z, nx: r.nx, nz: r.nz, address: r.address }; return null; })()`);
     t.check(`she buys a house (${rec && rec.address})`, !!rec);
     await door("her own house", rec, /MY HOUSE|YOUR HOUSE/, { room: "realestateHouse" });
     if (rec) {
