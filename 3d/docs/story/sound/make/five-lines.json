@@ -3382,6 +3382,33 @@
     "Sit. Everybody. It's cold already.",
     "Sit, sit. [Sit. Everybody. It's cold already.]"
    ]
+  },
+  "goodevening7": {
+   "as": "booth",
+   "lu": -20,
+   "try": [
+    "Good evening.",
+    "Mm. [Good evening.]",
+    "Mm, mm. [Good evening.] Pass the salt."
+   ]
+  },
+  "goodevening7b": {
+   "as": "mendel",
+   "lu": -20,
+   "try": [
+    "Good evening.",
+    "Mm. [Good evening.]",
+    "Mm, mm. [Good evening.] Pass the salt."
+   ]
+  },
+  "goodevening7c": {
+   "as": "radio",
+   "lu": -20,
+   "try": [
+    "Good evening.",
+    "Mm. [Good evening.]",
+    "Mm, mm. [Good evening.] Pass the salt."
+   ]
   }
  }
 }

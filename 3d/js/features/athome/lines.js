@@ -117,7 +117,7 @@ Object.assign(SAY, {
     // 7.3
     foryoutoo: ["lulu", "It works for YOU?"], takehandsoff: ["peg", "Love. Take your hands off."], 
     // 7.4
-    nojacket: ["ima", "You're out without a JACKET."], 
+    nojacket: ["ima", "You're out without a JACKET."], goodevening7: ["sidewalk", "Good evening."], goodevening7b: ["sidewalk", "Good evening."], goodevening7c: ["sidewalk", "Good evening."],
     // 7.5
     needsweight: ["platz", "It needs weight. Up here."], dotheleft: ["platz", "No. You do the left."], pullyourhouse: ["lulu", "It's Lulu. We're pulling your house. So you know."], hornsallowed: ["platz", "Horns are allowed."], aleg7: ["six", "This is a leg."], needaleg: ["six", "Now I need a leg."], 
     // 7.6
