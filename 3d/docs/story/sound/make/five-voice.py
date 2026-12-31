@@ -10,7 +10,7 @@ ROOT=os.path.abspath(H+'/../../../../..'); OUT=ROOT+'/3d/assets/fivemin/voice'; 
 OUT2=ROOT+'/3d/assets/athome/voice'; JS2=ROOT+'/3d/js/features/athome/voices.js'      # season 2 (chapters h1 to h7): lines, list and recordings of its own
 def mp3(l): return f"{OUT2 if l.get('season')==2 else OUT}/{l['key']}.mp3"
 # who speaks with which take (takes-five/say/<name>.flac and words.json there; cut out of the casting's takes next door)
-WHO=dict(lulu='l5b',dina='d5c',bubbe='b5c',mirel='m5a',ima='i5',fraidy='f5',leibish='e5',zaidy='z5',bathrobe='r5',
+WHO=dict(neighbor='u5',lulu='l5b',dina='d5c',bubbe='b5c',mirel='m5a',ima='i5',fraidy='f5',leibish='e5',zaidy='z5',bathrobe='r5',
  booth='o5',malka='k5',bubby='y5',man='n6',driveway='w5',sheets='s5',getz='g6',accordion='q5',cook='h5',aunt='a5',knee='t5',bride='j5',cousin='u5',
  tape='f5',bunim='p5',mendel='v5',bagelman='c6',radio='x6',
  kaminer='kam',adler='adl',marisol='wom',street='wom',woman='wom',six='guy',signman='guy',guy='guy',guy2='guyb',driver='guyb',robe='r5',platz='plaa',peg='peg',winston='win',connie='con',gus='gus',fein='feia')      # season 2 (a second letter b: the reserve); woman and guy play many small parts      # (tape: Fraidy, on an old tape in City Hall's windows)
@@ -47,7 +47,7 @@ def where(l):
     if b in('h1.3','h1.5','h1.6'): return 'lobby'
     # chapter 2
     if l['key']=='saytheyknow': return 'phone'      # (the house phone by the door)
-    if b in('h2.1','h2.2'): return 'room'
+    if b in('h2.1','h2.2','h2.3','h2.6','h2.7'): return 'room'
     if l['key']=='andthepot': return 'far below'      # (from the far end of the street)
     if b[0]=='h': return 'out'
     if b=='nice': return 'speaker far' if p=='zaidy' else 'speaker' if p=='bubbe' else 'car'

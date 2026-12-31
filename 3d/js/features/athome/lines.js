@@ -41,6 +41,10 @@ Object.assign(SAY, {
     itssigned: ["driver", "It's signed, lady."], cantakekugel: ["lulu", "Can I take the kugel?"], notonorder: ["driver", "Kugel's not on it."],
     // 2.5
     theresaspot: ["lulu", "There's a spot."], wellwalk: ["ima", "We'll walk. It's nice out."], isitfar: ["zaidy", "Is it far?"], andthepot: ["ima", "And bring the pot!"],
+    // 2.6
+    haventeaten: ["peg", "You haven't eaten, love."], wasmyparty: ["lulu", "It was my party."], nobodyeats: ["peg", "Nobody eats at their own party. Sit. Make yourself at home."], takemine: ["gus", "Take mine. I ate yesterday."], onthevan: ["connie", "We saw you from the terrace! On the VAN!"], fineform: ["winston", "Very fine form."], yourturn2: ["winston", "It's your turn."], yourtrucks: ["lulu", "Those are YOUR trucks?"], minelove: ["peg", "Mine, love. It's on the side. There was a sign, so I get a list."], yoursisdown: ["peg", "Yours is downstairs. I took it off the list."], whosigns: ["lulu", "Who puts up the signs?"], nobodysees: ["neighbor", "Nobody gets to see her."],
+    // 2.7
+    thatsher: ["winston", "That's her."],
 });
 Object.assign(WHO, { driver: ["DRIVER", "#d9b48a"] });
 export { SAY, WHO };

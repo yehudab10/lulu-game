@@ -1915,7 +1915,9 @@
    "try": [
     "That's not me.",
     "Don't look at me. [That's not me.]",
-    "[That's not me.] I didn't do anything."
+    "[That's not me.] I didn't do anything.",
+    "Me? [That's not me.]",
+    "That's not me. No."
    ],
    "lu": -20
   },
@@ -1948,6 +1950,87 @@
   "anhour": {
    "pick": "ouwp06~2"
   },
-  "thatsall": {}
+  "thatsall": {},
+  "haventeaten": {
+   "try": [
+    "You haven't eaten, love.",
+    "Look at you. [You haven't eaten, love.]"
+   ]
+  },
+  "wasmyparty": {
+   "try": [
+    "It was my party.",
+    "I was busy. [It was my party.]"
+   ]
+  },
+  "nobodyeats": {
+   "try": [
+    "Nobody eats at their own party. Sit. Make yourself at home."
+   ]
+  },
+  "takemine": {
+   "try": [
+    "Take mine. I ate yesterday.",
+    "Take mine... I ate yesterday."
+   ]
+  },
+  "onthevan": {
+   "try": [
+    "We saw you from the terrace! On the VAN!",
+    "We saw you from the terrace! On the van!!"
+   ]
+  },
+  "fineform": {
+   "try": [
+    "Very fine form.",
+    "I must say. [Very fine form.]",
+    "[Very fine form.] I must say."
+   ]
+  },
+  "yourturn2": {
+   "try": [
+    "It's your turn.",
+    "Go ahead. [It's your turn.]",
+    "[It's your turn.] Go ahead."
+   ]
+  },
+  "yourtrucks": {
+   "try": [
+    "Those are YOUR trucks?",
+    "Wait. [Those are YOUR trucks?]"
+   ]
+  },
+  "minelove": {
+   "try": [
+    "Mine, love. It's on the side. There was a sign, so I get a list."
+   ]
+  },
+  "yoursisdown": {
+   "try": [
+    "Yours is downstairs. I took it off the list."
+   ]
+  },
+  "whosigns": {
+   "try": [
+    "Who puts up the signs?",
+    "So who puts up the signs?",
+    "But... [Who puts up the signs?]"
+   ]
+  },
+  "nobodysees": {
+   "try": [
+    "Nobody gets to see her.",
+    "Shh, the baby's asleep. [Nobody gets to see her.]",
+    "Nobody... gets to see her."
+   ],
+   "lu": -21.0
+  },
+  "thatsher": {
+   "try": [
+    "That's her.",
+    "There she is. [That's her.]",
+    "[That's her.] In the gray car."
+   ]
+  }
  }
 }
