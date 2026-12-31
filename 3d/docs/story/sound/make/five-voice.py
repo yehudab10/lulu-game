@@ -12,7 +12,7 @@ def mp3(l): return f"{OUT2 if l.get('season')==2 else OUT}/{l['key']}.mp3"
 # who speaks with which take (takes-five/say/<name>.flac and words.json there; cut out of the casting's takes next door)
 WHO=dict(neighbor='u5',lulu='l5b',dina='d5c',bubbe='b5c',mirel='m5a',ima='i5',fraidy='f5',leibish='e5',zaidy='z5',bathrobe='r5',
  booth='o5',malka='k5',bubby='y5',man='n6',driveway='w5',sheets='s5',getz='g6',accordion='q5',cook='h5',aunt='a5',knee='t5',bride='j5',cousin='u5',
- tape='f5',bunim='p5',mendel='v5',bagelman='c6',radio='x6',gran='grn',clerk='clk',nurse='nura',
+ tape='f5',bunim='p5',mendel='v5',bagelman='c6',radio='x6',gran='grn',clerk='clk',nurse='nura',clockman='guy',
  kaminer='kam',adler='adl',marisol='wom',street='wom',woman='wom',six='guy',signman='guy',guy='guy',guy2='guyb',driver='guyb',robe='r5',platz='plaa',thedoor='plaa',peg='peg',winston='win',connie='con',gus='gus',fein='feia')      # season 2 (a second letter b: the reserve); woman and guy play many small parts      # (tape: Fraidy, on an old tape in City Hall's windows)
 TAKES=H+'/takes-five/say'
 def takes():      # fun-say.py looks for them in the working folder
@@ -62,6 +62,11 @@ def where(l):
     if b=='h4.1': return 'room'
     if l['key']=='doubleparked' or b=='h4.3' and l['key']!='standhere' or b=='h4.4': return 'car'
     if b=='h4.5': return 'street'      # (Ocean Parkway at three in the morning, wet, nobody speaks)
+    # chapter 5
+    if l['key']=='whatisthisfor': return 'curtain'
+    if l['key']=='itsme5': return 'elevator'
+    if b in('h5.2','h5.3','h5.5','h5.8','h5.9','h5.10','h5.11') and p!='clockman': return 'room'
+    if p=='clockman': return 'street'      # (out of his own kitchen window, going past)
     if b[0]=='h': return 'out'
     if b=='nice': return 'speaker far' if p=='zaidy' else 'speaker' if p=='bubbe' else 'car'
     if b in('night','window','street') and p=='bubbe': return 'phone'
@@ -127,6 +132,7 @@ def treat(x,w,lu=-18.,cut=False):
     elif w=='empty': x=echo(x,.95,4800,.3,.012)      # three rooms with nothing in them: they say hello back
     elif w=='next door': x=echo(bp(x,120,1700),.5,2200,.3,.01)
     elif w=='door': x=echo(bp(x,90,2700),.4,2200,.16,.008)      # behind wood, close by (3.8)
+    elif w=='curtain': x=echo(bp(x,90,3600),.16,2600,.10,.003)      # from inside a bed, its curtains shut (5.3)
     elif w=='lamp': x=echo(x,.38,6500,.15,.006)      # the lamp room: all glass and iron
     elif w=='far below': x=echo(bp(x,220,3000),.6,2000,.22,.05)      # out of a car window, down on the road, going away
     elif w=='garage': x=echo(x,.55,4200,.24,.009)

@@ -74,6 +74,16 @@ Object.assign(SAY, {
     standhere: ["platz", "Stand here, please. Look like a car."], everyevening: ["nurse", "Every evening there's a spot! I'm so lucky!"], sixfortyone: ["platz", "It's six forty-one. Get in, please."], doubleparked: ["platz", "I was double-parked."],
     // 4.5
     itstwofiftyeight: ["platz", "It is two fifty-eight. Shoes."], oneavenue: ["platz", "One avenue. Gently, please."], thatwasstraight: ["platz", "That was straight."], thecircle: ["platz", "The circle was not necessary."],
+    // 5.1
+    emptyapartment: ["lulu", "There's an apartment. On my floor. It's empty."], haveacar: ["platz", "I have a car."], justlook: ["lulu", "You could just look at it."], tuesdayfour: ["platz", "Tuesday at four. I'll look at it."], 
+    // 5.2
+    yoursfirst: ["platz", "Yours first, please. For comparison."], fourdegrees: ["platz", "Four degrees. Leave it."], itsstraight: ["platz", "It's straight. I wouldn't have guessed."], isthatonpurpose: ["platz", "Is that on purpose? Leave it."], 
+    // 5.3
+    couldyouhelp: ["platz", "Could you help me, please."], whatisthisfor: ["platz", "What is this for?"], yesplatz: ["platz", "Yes."],
+    // 5.5
+    theodora: ["platz", "It's Theodora."], lulu5: ["lulu", "Lulu."], itwasontheform: ["platz", "Yes. It was on the form."], meetingtonight: ["platz", "At eight there's a meeting. It says all welcome."], nobodygoes: ["lulu", "Nobody goes to that."], itsayscake: ["platz", "It says there is cake."], 
+    // 5.6
+    itsme5: ["lulu", "I just wanted to say…"], 
 });
-Object.assign(WHO, { driver: ["DRIVER", "#d9b48a"], sidewalk: ["SIDEWALK", "#d9c9b0"], platz: ["PLATZ", "#d9c7a0"], nurse: ["NURSE", "#a9d8e0"] });
+Object.assign(WHO, { driver: ["DRIVER", "#d9b48a"], sidewalk: ["SIDEWALK", "#d9c9b0"], platz: ["PLATZ", "#d9c7a0"], nurse: ["NURSE", "#a9d8e0"], clockman: ["MAN WITH A CLOCK", "#d8c39a"] });
 export { SAY, WHO };

@@ -220,14 +220,14 @@
   },
   "catchagain": {
    "try": [
-    "Lululeh! Catch! Slower, it's\u2014",
-    "LULULEH! CATCH! Slower, it's\u2014"
+    "Lululeh! Catch! Slower, it's—",
+    "LULULEH! CATCH! Slower, it's—"
    ]
   },
   "thismirel": {
    "try": [
-    "Bubbe, this is Mearil, she\u2014",
-    "Bubby, this is Mihrel, she\u2014"
+    "Bubbe, this is Mearil, she—",
+    "Bubby, this is Mihrel, she—"
    ]
   },
   "bubbeshouse": {
@@ -379,9 +379,9 @@
   },
   "mireldash": {
    "try": [
-    "Mearil\u2014",
-    "Mihrel\u2014",
-    "[Meerel\u2014] wait!",
+    "Mearil—",
+    "Mihrel—",
+    "[Meerel—] wait!",
     "Meerel..."
    ],
    "pick": "6i~3"
@@ -814,7 +814,7 @@
   },
   "illbesix": {
    "try": [
-    "And I'll be\u2014",
+    "And I'll be—",
     "And I'll be..."
    ]
   },
@@ -1284,7 +1284,7 @@
   },
   "youpushit": {
    "try": [
-    "It doesn't stick. You push, and then\u2014",
+    "It doesn't stick. You push, and then—",
     "It doesn't stick. You push, and then...",
     "[It doesn't stick. You push, and then] you turn it to the left."
    ],
@@ -2536,7 +2536,10 @@
    "try": [
     "That's ME!",
     "That's me!",
-    "Wait. The lamp? [That's ME!]"
+    "Wait. The lamp? [That's ME!]",
+    "Hey! [THAT'S ME!] That's my couch!",
+    "Look, look! [That's ME!]",
+    "THAT'S ME!"
    ],
    "pick": "+1~3",
    "lu": -15.5
@@ -2577,6 +2580,135 @@
    ],
    "pick": "mtgzbw~5",
    "lu": -20.5
+  },
+  "emptyapartment": {
+   "try": [
+    "There's an apartment. On my floor. It's empty.",
+    "There's an apartment... On my floor... It's empty.",
+    "Um. [There's an apartment. On my floor. It's empty.]"
+   ]
+  },
+  "haveacar": {
+   "try": [
+    "I have a car.",
+    "Thank you. [I have a car.]",
+    "[I have a car.] It's parked."
+   ]
+  },
+  "justlook": {
+   "try": [
+    "You could just look at it.",
+    "I know. [You could just look at it.]",
+    "Well... [You could just look at it.]"
+   ]
+  },
+  "tuesdayfour": {
+   "try": [
+    "Tuesday at four. I'll look at it.",
+    "Yes. [Tuesday at four. I'll look at it.]",
+    "Tuesday at four... I'll look at it."
+   ]
+  },
+  "yoursfirst": {
+   "try": [
+    "Yours first, please. For comparison.",
+    "Good afternoon. [Yours first, please. For comparison.]",
+    "Yours first, please... For comparison."
+   ]
+  },
+  "fourdegrees": {
+   "try": [
+    "Four degrees. Leave it.",
+    "I see. [Four degrees. Leave it.]",
+    "Four degrees... Leave it."
+   ]
+  },
+  "itsstraight": {
+   "try": [
+    "It's straight. I wouldn't have guessed.",
+    "I see. [It's straight. I wouldn't have guessed.]",
+    "It's straight... I wouldn't have guessed."
+   ]
+  },
+  "isthatonpurpose": {
+   "try": [
+    "Is that on purpose? Leave it.",
+    "Excuse me. [Is that on purpose? Leave it.]",
+    "Is that on purpose?... Leave it."
+   ]
+  },
+  "couldyouhelp": {
+   "try": [
+    "Could you help me, please.",
+    "Excuse me. [Could you help me, please.]",
+    "[Could you help me, please.] I can't reach the floor."
+   ]
+  },
+  "whatisthisfor": {
+   "try": [
+    "What is this for?",
+    "Excuse me. [What is this for?]",
+    "A curtain. [What is this for?]"
+   ]
+  },
+  "yesplatz": {
+   "try": [
+    "Yes.",
+    "A table. [Yes.]",
+    "[Yes.] That's right.",
+    "Is it good? [Yes.] It's good."
+   ]
+  },
+  "theodora": {
+   "try": [
+    "It's Theodora.",
+    "My name. [It's Theodora.]",
+    "[It's Theodora.] That's my name."
+   ]
+  },
+  "lulu5": {
+   "try": [
+    "Lulu.",
+    "My name? [Lulu.]",
+    "[Lulu.] That's me.",
+    "And I'm... [Lulu.]"
+   ]
+  },
+  "itwasontheform": {
+   "try": [
+    "Yes. It was on the form.",
+    "Yes... It was on the form.",
+    "I know. [Yes. It was on the form.]"
+   ]
+  },
+  "meetingtonight": {
+   "try": [
+    "At eight there's a meeting. It says all welcome.",
+    "Tonight. [At eight there's a meeting. It says all welcome.]",
+    "At eight there's a meeting... It says all welcome."
+   ]
+  },
+  "nobodygoes": {
+   "try": [
+    "Nobody goes to that.",
+    "Oh. [Nobody goes to that.]",
+    "[Nobody goes to that.] I've never seen anybody."
+   ]
+  },
+  "itsayscake": {
+   "try": [
+    "It says there is cake.",
+    "But... [It says there is cake.]",
+    "I read it twice. [It says there is cake.]"
+   ]
+  },
+  "itsme5": {
+   "try": [
+    "I just wanted to say...",
+    "Hi! [I just wanted to say...]",
+    "I just wanted to say",
+    "Hello? [I just wanted to say] thank you."
+   ]
   }
  }
 }
