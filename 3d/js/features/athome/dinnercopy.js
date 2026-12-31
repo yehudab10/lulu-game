@@ -1,18 +1,19 @@
 // features/athome/dinnercopy.js — 3.6 THE DINNER, the part without a picture: what Lulu does, and when each of two hundred people does it, too (dinner.js shows it; scripts/tests3d/homedinner.js plays it a few hundred times without a picture).
 //     const C = new Copy({ seed, cross: 2 })      C.tap(id)  C.drag(x, y)  C.let()  C.tick(dt)      C.happened: what's to be heard and seen, in a row (whoever reads it empties it)
 //     id: "napkin" | "fork" | "roll" | "spoon" | "shoe" · "lulu" (her nose) · "chair" (up, down) · "cloth" (under the table) · "" (beside everything: with the baton in her hand that's a beat)
-//     C.now: a LOOK = { nap: 0 | 1 on her head | 2 before her face, ear: the fork behind it, nose: the spoon on it, does: what her hands do, at: "sit" | "chair" | "under" | "stand" | "rise" }
+//     C.now: a LOOK = { nap: 0 | 1 on her head | 2 before her face, nose: the spoon on it, does: what her hands do, at: "sit" | "chair" | "under" | "stand" | "rise" }
 // THE DELAY   Nobody copies anybody but her: C.seen(p, t) is the look she had when what somebody at that distance sees now left her. p = { d: 0 (she) … 1 (the far wall), r, j: numbers of their own, first: seconds, the first time }.
 //             The same with where she leans (C.lean(p, t)): pull her about, and it goes through the room like through water.
 export const THINGS = ["napkin", "fork", "roll", "spoon", "shoe"];
 /** one thing after the other, and then it's back on the table. In her hands (HAND) or on her */
-export const USES = { napkin: ["head", "mask"], fork: ["ear", "comb", "baton"], roll: ["phone", "toss"], spoon: ["nose", "ding"], shoe: ["listens", "hat"] };
-const HAND = { comb: 1, baton: 1, phone: 1, toss: 1, ding: 1, listens: 1, hat: 1 };
-/** two at once: something new */
-export const PAIRS = { "fork+roll": "dance", "fork+spoon": "clink", "fork+shoe": "violin", "roll+spoon": "egg", "roll+shoe": "calls", "shoe+spoon": "cobbler" };
+export const USES = { napkin: ["head", "mask"], fork: ["comb", "baton"], roll: ["phone", "toss"], spoon: ["nose"], shoe: ["listens", "hat"] };
+const HAND = { comb: 1, baton: 1, phone: 1, toss: 1, held: 1, listens: 1, hat: 1 };
+/** two at once: something new. (fork and spoon isn't one: from a few tables away it can't be told from eating, nor can a fork behind an ear. Then the first one goes back) */
+export const PAIRS = { "fork+roll": "dance", "fork+shoe": "violin", "roll+spoon": "egg", "roll+shoe": "calls", "shoe+spoon": "cobbler" };
+const pair = (a, b) => [a, b].sort().join("+");
 /** THE NUMBERS, in seconds. cross: how long it takes to the far wall. That's the joke. */
 export const N = { cross: 2.0, lady: 0.95, gent: 1.75, rest: 2.5, first: 3.0, late: 1.1, alone: 1.9, heads: 3.4, empty: 6, by: 9, bait: 58, baited: 8, waves: 3, knows: 20, stale: 20, long: 150, all: 172 };
-const REST = { nap: 0, ear: false, nose: false, does: "", at: "sit" }, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), HZ = 60, LONG = 1024;
+const REST = { nap: 0, nose: false, does: "", at: "sit" }, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), HZ = 60, LONG = 1024;
 /** What she does by herself when nobody does anything */
 const SELF = ["nose", "nose", "napkin", "spoon", "chair", "chair", "roll", "roll", "shoe", "fork"];
 
@@ -41,16 +42,16 @@ export class Copy {
     gust(p, t = this.t) { for (const g of this.gusts) { const k = t - g - this.cross * (1 - p.d); if (k >= 0 && k < 1.2) return k; } return -1; }
 
     // ── her hands ──
-    does() { const H = this.hands; if (!H.length) return ""; if (H.length === 1) return H[0][1]; return PAIRS[[H[0][0], H[1][0]].sort().join("+")]; }
-    use(id) { const h = this.hands.find(q => q[0] === id), w = this.now; return h ? h[1] : id === "fork" && w.ear ? "ear" : id === "spoon" && w.nose ? "nose" : id === "napkin" && w.nap ? USES.napkin[w.nap - 1] : ""; }
+    does() { const H = this.hands; if (!H.length) return ""; if (H.length === 1) return H[0][1]; return PAIRS[pair(H[0][0], H[1][0])]; }
+    use(id) { const h = this.hands.find(q => q[0] === id), w = this.now; return h ? h[1] : id === "spoon" && w.nose ? "nose" : id === "napkin" && w.nap ? USES.napkin[w.nap - 1] : ""; }
     thing(id) {
-        if (id === this.gone) return; const H = this.hands, U = USES[id], was = this.use(id), other = H.some(q => q[0] !== id), mine = H.some(q => q[0] === id); this.sways = 0;
+        if (id === this.gone) return; const H = this.hands = this.hands.filter(q => q[0] === id || PAIRS[pair(q[0], id)]), U = USES[id], was = this.use(id), other = H.some(q => q[0] !== id), mine = H.some(q => q[0] === id); this.sways = 0;
         if (id === "napkin") { const n = (this.now.nap + 1) % 3; if (!n) { this.look({ nap: 0, does: this.does() }); return void this.sneeze(); } this.tried.add(U[n - 1]); return void this.look({ nap: n, does: this.does() }); }
-        let next = U[U.indexOf(was) + 1] || ""; if (other) next = mine ? "" : U.find(u => HAND[u]);          // (something's in the other hand: then it's the two of them, and after that this one goes back)
-        const ch = {}; if (id === "fork") ch.ear = next === "ear"; if (id === "spoon") ch.nose = next === "nose"; this.hands = H.filter(q => q[0] !== id); if (HAND[next]) { this.hands.push([id, next]); if (this.hands.length > 2) this.hands.shift(); } ch.does = this.does(); this.look(ch); if (ch.does === "baton") { this.beatAt = this.t + 0.7; this.pace = 0.5; } this.tried.add(ch.does || next);
+        let next = U[U.indexOf(was) + 1] || ""; if (other) next = mine ? "" : U.find(u => HAND[u]) || "held";          // (something's in the other hand: then it's the two of them, and after that this one goes back)
+        const ch = {}; if (id === "spoon") ch.nose = next === "nose"; this.hands = H.filter(q => q[0] !== id); if (HAND[next]) { this.hands.push([id, next]); if (this.hands.length > 2) this.hands.shift(); } if (this.hands.length === 1 && this.hands[0][1] === "held") this.hands = []; ch.does = this.does(); this.look(ch); if (ch.does === "baton") { this.beatAt = this.t + 0.7; this.pace = 0.5; } this.tried.add(ch.does || next);
     }
     sneeze() { this.tried.add("sneeze"); this.look({ does: "sneeze" }, "wave", 1.5); this.back = this.t + 0.75 + this.cross + 0.3; }
-    empties(k = {}) { this.hands = []; this.sways = 0; return { does: "", ear: false, nose: false, ...k }; }
+    empties(k = {}) { this.hands = []; this.sways = 0; return { does: "", nose: false, ...k }; }
     // ── the hand ──
     get plays() { return this.phase === "play" || this.phase === "bait"; }
     tap(id) {
@@ -92,7 +93,7 @@ export class Copy {
         else if (P === "alone") { if (this.pt > N.alone) this.phase_("heads"); } else if (P === "heads") { if (this.pt > N.heads + N.late + 0.5) this.phase_("gent"); }
         else if (P === "gent") { if (this.pt > 6.5 || this.asks && this.pt > 0.8) this.looksAt(); } else if (P === "stare") { if (this.pt > this.cross + 1.3) this.phase_("gives"); } else if (P === "gives") { if (this.pt > 5.2) { this.met = true; this.idle = 0; this.phase_("play"); this.look({ does: "dessert", at: "sit" }, "wave", 3.4); } }
         else if (P === "yawn") { if (this.pt > 3.0 && !this.up2) { this.up2 = true; this.one = 0; this.look({ does: "", nap: 0, at: "rise" }); this.phase_("leaves"); } } else if (P === "leaves" && this.pt > 6.5 && !this.done) { this.done = true; this.says("done"); }
-        if (this.tried.size !== this.kinds) { this.kinds = this.tried.size; this.fresh = t; } const w = this.now; this.copied = w.does || (w.nose ? "nose" : w.ear ? "ear" : w.nap ? "napkin" : this.copied);
+        if (this.tried.size !== this.kinds) { this.kinds = this.tried.size; this.fresh = t; } const w = this.now; this.copied = w.does || (w.nose ? "nose" : w.nap ? "napkin" : this.copied);
     }
     bySelf() { const id = SELF[this.self++ % SELF.length]; this.idle = 0; this.sways = 0; if (id === "nose") return this.nose(); if (id === "chair") { this.climbs(); if (this.now.at === "chair") this.sways = this.t; return; } this.thing(id); }
 }
