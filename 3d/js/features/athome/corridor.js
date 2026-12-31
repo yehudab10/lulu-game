@@ -50,6 +50,8 @@ export class Corridor {
         const rnd = i => { const v = sin(i * 91.7 + 3.1) * 43758.5; return v - Math.floor(v); }, hats = new Set(P.groups.filter(m => /beard/.test(m.name)).flatMap(m => m.userData.L)), coats = P.people.filter(p => hats.has(p)), all = P.people.filter(p => !p.kid && !hats.has(p)), kids = P.people.filter(p => p.kid), take = (i, far) => (far && i % 7 === 3 && coats.length ? coats.pop() : i % 9 === 5 && kids.length ? kids.pop() : all.pop() || kids.pop() || coats.pop());
         this.doors.forEach((d, i) => { const p = take(i); if (!p) return; P.put(p, d.side * (W + 0.20), d.z + 0.04, -d.side * PI / 2); this.inside.push({ p, d }); });
         spots.forEach(([s, sz], i) => { const p = take(i, sz > END + 5); if (!p) return; const x = s * (W - 0.24 - 0.05 * rnd(i)), x0 = sz > 0 ? s * 1.25 : s * (0.62 + 0.62 * rnd(i + 50)); P.put(p, x0, sz, rnd(i + 9) * 6.28); this.row.push({ p, x, z: sz, side: s, x0, h0: p.yaw, k: 0, r: rnd(i + 77) }); });
+        // (and where each of them stands once she has gone by: they come after her, four abreast, and keep their distance; the ones at the far end stay where they are)
+        const near = END + 5.2, stuck = z => zs.some(d => Math.abs(z - d + DW / 2) < 0.30); this.row.filter(r => r.z > near).sort((a, b) => a.z - b.z).forEach((r, i) => { const c = i % 4; const x = (c - 1.5) * 0.62 + 0.10 * (r.r - 0.5); let z = near + Math.floor(i / 4) * 0.66 + 0.30 * rnd(i + 31) + (c % 2) * 0.22; if (Math.abs(x) > 0.55 && stuck(z)) z += 0.46; r.to = [x, Math.min(z, r.z + 0.2)]; });
         for (const p of [...all, ...kids, ...coats]) P.put(p, 0, 0, 0, -60); P.update(0.01); g.add(P.obj); this.clock(58);
     }
     /** so many minutes after three */

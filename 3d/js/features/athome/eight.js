@@ -13,11 +13,11 @@ export const need = () => Promise.all([import("./settle.js"), X.load("homeeight"
 export const open = o => hers({ ...o, make: Eight });
 export class Eight extends Stays {
     constructor(o) { super({ ...o, hour: 0.86 }); }
-    sets() { this.shows(20, 0); this.A = new Across(); this.A.hand(1); this.sits(); this.ear = X.mouth(); this.loud = 0; this.bell = 0; }
+    sets() { const D = this.L.def.poses, ear = g => ({ in: "head", h: [g * 0.250, 1.480, 0.030], e: [g, -0.9, 0.1], f: [-g * 0.12, 0.86, -0.2], p: [-g, 0.05, 0], g: 0.12, th: 0.3 }); for (const k of ["sit", "legs"]) D[k + "ears"] = { ...(D[k] || D.sit), head: [0.10, 0, 0], L: ear(1), R: ear(-1) }; /* (both hands over her ears) */ this.shows(20, 0); this.A = new Across(); this.A.hand(1); this.sits(); this.ear = X.mouth(); this.loud = 0; this.bell = 0; }
     script() {
         return async () => {
             const L = this.L; await this.wait(T.sits); this.looks(this.A); await this.wait(T.before); this.ear.play("clock-hands", { vol: 0.5 }); this.A.hand(0); await this.wait(0.35); this.loud = 1; rumble(0.7, 0.8, 900); await this.wait(T.strikes);
-            this.looks(null); this.life.mood = "surprised"; L.act("gasp"); rumble(0.6, 0.7, 1400); await this.wait(T.room); this.loud = 0; this.life.mood = "calm"; L.pose((this.life.legs ? "legs" : "sit"), 0.5); await this.wait(T.quiet);
+            this.looks(null); this.life.mood = "surprised"; L.pose((this.life.legs ? "legs" : "sit") + "ears", 0.22); rumble(0.6, 0.7, 1400); await this.wait(T.room); this.loud = 0; this.life.mood = "calm"; L.pose((this.life.legs ? "legs" : "sit"), 0.5); await this.wait(T.quiet);
             // (one is late)
             for (let i = 0; i < 3; i++) this.ding(2050, 0.10, i * 0.11); await this.wait(T.late); this.ends();
         };

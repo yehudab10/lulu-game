@@ -57,7 +57,7 @@ export class Stays extends Settle {
     /** another corner of her own room, from close by: [x, y, z, x, y, z, fov]; null: the whole picture again */
     corner(v) { this.near_ = v; }
     /** the pots on the stove, and nobody there */
-    get kitchen() { const { x, y, z } = this.stove, w = innerWidth >= innerHeight; return w ? [x + 0.55, y + 0.62, z + 1.75, x + 0.12, y + 0.20, z, 40] : [x + 0.30, y + 0.62, z + 1.95, x + 0.02, y + 0.12, z, 50]; }
+    get kitchen() { const { x, y, z } = this.stove, w = innerWidth >= innerHeight; B = this.flat.bounds, s = x > (B.x0 + B.x1) / 2 ? -1 : 1; return w ? [x + s * 1.75, y + 0.50, z + 0.45, x, y + 0.20, z + 0.05, 38] : [x + s * 1.95, y + 0.58, z + 0.30, x, y + 0.10, z, 48]; }
     looks(A) { this.seen = A; if (A) A.show(); else this.set.show(); }
     update(dt, P) {
         dt = Math.min(dt, 0.05); const use = !!(P && (P.interact || P.confirm)), d = this.dusk; if (use && this.asks) this.asks.hit = true; if (this.sat_) { const S = this.life; S.t = 1e9; S.wait = 1e9; } else if (!this.life.path.length && this.life.phase !== "walk") this.life.wait = 1e9; const c = this.life.chair; if (c >= 0 && this.life.on_) { const q = this.life.on_.piece.chairs[c]; q.v += (-Math.atan2(Math.sin(q.x), Math.cos(q.x)) * 26 - q.v * 6) * dt; }
