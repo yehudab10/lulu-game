@@ -84,5 +84,5 @@ const NR = { lamp: "1.1", paper: "1.2", lobby: "1.3", empty: "1.4", couch: "1.5"
 /** As they come */
 export const ORDER = ["lamp", "paper", "lobby", "empty", "couch", "cupboard", "hook", "rooms", "sign"];
 /** Chapter 2 */
-export const ORDER2 = ["evening"];
+export const ORDER2 = ["evening", "newbutton"];
 ctx.athome = { play, which, get now() { return now(); } };
