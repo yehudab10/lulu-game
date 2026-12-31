@@ -3,7 +3,7 @@
 import { store, saveSoon } from "../../core/save.js";
 export const NAMES = {
     goodlamp: false, tilt: 0, rejects: [], riders: false,          // what she took home and how she hung the picture (degrees) · ids of what she took off its place again
-    herpeg: null, seats: [], happy: 0, busat: null, shopat: null, rowat: null,
+    herpeg: null, seats: [], happy: 0, busat: null, shopat: null, rowat: null, copied: "",          // (copied: what two hundred people did after her last, at the dinner)
     pen: false, looped: false, slowed: false, platzroom: {}, housesat: null, followed: false, longstreet: false, ending: "",
 };
 const S = store("fiveknow", { facts: {} }), copy = v => (v && typeof v === "object" ? JSON.parse(JSON.stringify(v)) : v), there = k => { if (Object.hasOwn(NAMES, k)) return true; console.error("[story] no such fact:", k); return false; };

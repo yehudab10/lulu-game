@@ -1,7 +1,7 @@
 // SEASON 2, CHAPTER 3 (3d/js/features/fivemin/ch9.js; docs/next/home/up.md): the scenes have their own tests (homelunch, homeboard, homecards, homemail, homethursday); this one is about what's between them.  `(name, who, { wide, from, facts })`
 //   every beat once, in order; no line twice, nobody cut off, no black hole; the first page at the end
 //   facts: what she puts where in 3.3 is written down as she leaves it, the page is closed in the middle and opened again: it's all still there, and she comes back to the table
-const { SEE } = require("./homewhole.js"), J = JSON.stringify, WAY = ["hmlunch", "hmboard", "hmeight", "hmsecond", "hmcards", "hmcorner", "hmmail", "hmnapkin", "hmthursday"];
+const { SEE } = require("./homewhole.js"), J = JSON.stringify, WAY = ["hmlunch", "hmboard", "hmeight", "hmsecond", "hmcards", "hmcorner", "hmmail", "hmway", "hmdinner", "hmnapkin", "hmthursday"];
 module.exports = (name, who, { wide = false, from = WAY[0], facts = false } = {}) => ({
   name, save2d: { totalCoins: 777, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: process.env.FIVE_LOOK || "low" } }, hasTouch: true, viewport: wide ? { width: 844, height: 390 } : { width: 390, height: 844 },
   async run(t) {

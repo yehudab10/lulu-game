@@ -81,12 +81,15 @@ export const SCENES = {
     // (chapter 3, scene by scene: nothing leads to it yet)
     lunch: walks(() => import("./lunch.js")), board: walks(() => import("./switchboard.js")), cards: walks(() => import("./cards.js")), thursday: walks(() => import("./thursday.js")),
     eight: room(() => import("./eight.js")), lift: walks(() => import("./lift.js")), mail: room(() => import("./mail.js")), napkin: room(() => import("./napkin.js")),
+    /* 3.6 */ dinnerway: walks(() => import("./dinnerway.js")), dinner: walks(() => import("./dinner.js")),
     sign: walks(() => import("./sign.js"), () => Promise.all([PP.ready("lulu", "signman"), ensureModels(["lulu"])])),
 };
 /** The numbers key.md gives them: what's said in each (voices.js). The elevator is in 1.3, the hook's second half is 1.8, the wall and the evening have nobody's first line in them */
-const NR = { lamp: "1.1", paper: "1.2", lobby: "1.3", empty: "1.4", couch: "1.5", cupboard: "1.6", hook: "1.7", rooms: "1.10", sign: "1.12", lunch: "3.1", board: "3.2", eight: "3.3", lift: "3.3", cards: "3.3", mail: "3.5", napkin: "3.7", thursday: "3.8", evening: "2.1", newbutton: "2.6" };
+const NR = { lamp: "1.1", paper: "1.2", lobby: "1.3", empty: "1.4", couch: "1.5", cupboard: "1.6", hook: "1.7", rooms: "1.10", sign: "1.12", lunch: "3.1", board: "3.2", eight: "3.3", lift: "3.3", cards: "3.3", mail: "3.5", dinnerway: "3.6", dinner: "3.6", napkin: "3.7", thursday: "3.8", evening: "2.1", newbutton: "2.6" };
 /** As they come */
 export const ORDER = ["lamp", "paper", "lobby", "empty", "couch", "cupboard", "hook", "rooms", "sign"];
 /** Chapter 2 */
 export const ORDER2 = ["evening"];
+/** Which row a scene stands in: chapter 1, or the evening of 3.6 (the way in, and dinner) */
+export const rowOf = id => [ORDER, ["dinnerway", "dinner"]].find(r => r.includes(id)) || [id];
 ctx.athome = { play, which, get now() { return now(); } };

@@ -50,7 +50,7 @@ export const ALSO = {
     hmtow: ["thekugel", "itssigned", "cantakekugel", "notonorder"], hmforty: ["theresaspot", "wellwalk", "isitfar", "andthepot"],
     // season 2, chapter 3
     hmlunch: ["wantcommish", "whenisshe", "aftermylunch"], hmboard: ["treeoncar", "wherefirewood", "lostparrot", "iammorris", "toomuchlasagna", "permitshungry", "itstopped", "thursdayfour", "dontbelate", "shehasthursday"],
-    hmcards: ["gusislosing", "gusearly", "whatdoido", "movesomething", "yourturn3", "ifthebus", "didiwin", "onlytuesday", "justthecorner"], hmcorner: ["ifthebus", "didiwin", "onlytuesday", "justthecorner"], hmmail: ["itsallforyou"], hmthursday: ["threefiftyeight"],
+    hmcards: ["gusislosing", "gusearly", "whatdoido", "movesomething", "yourturn3", "ifthebus", "didiwin", "onlytuesday", "justthecorner"], hmcorner: ["ifthebus", "didiwin", "onlytuesday", "justthecorner"], hmmail: ["itsallforyou"], hmway: ["thursdaythisway", "whatdoyouthink", "itgoesup", "itgoesuptoo"], hmthursday: ["threefiftyeight"],
 };
 const walk = (s, out) => { if (typeof s === "string") { if (SAY[s]) out.add(s); } else if (Array.isArray(s)) { if (["do", "go", "beat"].includes(s[0])) return out; const from = ["until", "if", "while"].includes(s[0]) ? 2 : 0; for (let i = from; i < s.length; i++) walk(s[i], out); } return out; };
 /** The lines of a beat, by their ids */
