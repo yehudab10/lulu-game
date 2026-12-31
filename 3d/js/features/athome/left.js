@@ -19,6 +19,7 @@ import { ears75 } from "./leftears.js";
 import { Before, SHOTS75, needBefore } from "./leftstart.js";
 import { After } from "./leftleg.js";
 import { calmly, warm, shape } from "./slideshape.js";
+import { promptAt } from "../fivemin/night.js";
 import { HILL7 } from "./downhill.js";
 import "./coldlines.js";
 export const need = () => Promise.all([PP.ready("ima", "lulu", "six"), readyPlatz(), needBefore()]);
@@ -28,7 +29,7 @@ export const T75 = { lens: [[14.5, 14.5, -6.2, -34, 62], [12.0, 14.5, -6.0, -34,
 export class Left extends Scene {
     constructor(o) {
         super(o); const s = this.room = makeSet({ light: "night", shadows: false, sky: HILL7.sky }), own = x => { s.own(x); return x; }; this.low = !gfx.T.shadows; this.L = { v: 0, x: 0, y: 0, z: 0, h: 0, way: [] }; this.calm = !!calmly(); s.scene.fog = new THREE.Fog(HILL7.haze, ...HILL7.fog); s.camera.far = 500; s.camera.updateProjectionMatrix(); s.hemi.color.set("#C9D0E8"); s.hemi.groundColor.set("#A08C80"); s.hemi.intensity = 1.5; s.sun.color.set("#FFC796"); s.sun.intensity = 1.6; s.sun.position.set(-20, 40, -30);
-        const O = this.O = leftView({ own, low: this.low }); O.calm = this.calm; s.add(O.g); this.E = ears75(); this.P = new Pull({ on: (e, a, b) => this.hears(e, a, b) }); this.log = []; this.beat = "pull";
+        const O = this.O = leftView({ own, low: this.low }); O.calm = this.calm; s.add(O.g); this.E = ears75(); this.P = new Pull({ on: (e, a, b) => this.hears(e, a, b) }); this.log = []; this.beat = "pull"; this.sign = { hit: false }; /* (a finger right on the ✋: night.js. Without it only the round button heard her, and whoever pressed the sign itself waited for Platz's elbow) */
         const f = this.ima = PP.ima(); f.wear({ towel: false }); f.obj.scale.multiplyScalar(T75.people); O.g.add(f.obj); const z = this.platz = platz(); z.obj.scale.multiplyScalar(T75.people); O.g.add(z.obj); for (const [p, [x, w], h] of [[f, T75.ima, PI], [z, T75.platz, PI + 0.25]]) { p.obj.position.set(x, w * HILL7.slope, w); p.obj.rotation.y = h; p.obj.traverse(q => { if (q.isMesh) { q.frustumCulled = false; q.castShadow = false; } }); }
         const h = this.hand_ = new Hand({ size: 0.80, sleeve: 2.4, thin: 0.8 }); h.grip = { g: 0.80, ix: 0.52, th: 0.72 }; s.add(h.g); this.pen = new THREE.Mesh(own(shape([["c", 0, 0.012, 0, 0.0085, 0.150, "#F2EFE6", 1.1], ["c", 0, 0.150, 0, 0.0095, 0.045, "#2347C8", 1.2], ["c", 0, 0, 0, 0.0035, 0.014, "#2347C8", 1.4]])), own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4 }))); this.pen.frustumCulled = false; s.add(this.pen); this.tip = new V3(-0.5, -0.8, -T75.pen); this.at2 = [-PULL.mouth, PULL.from[0]]; this.held = false;
         this.SHOTS = { ...SHOTS75, road: { up: () => this.eye(0), wide: () => this.eye(1) } }; this.use(s, null); O.update(0, this.P); this.cut("road"); this.finger(); this.level = 0; this.big = T75.people; const B = this.B = new Before(this, { own, low: this.low }); this.A = new After(this, { own }); if (o.from === "leg") { B.skip(); this.P.all(); this.fin = T75.to; this.ends(); } else if (o.from === "pull") B.skip(); else { this.beat = "before"; this.hand_.g.visible = this.pen.visible = false; this.go(async () => { await B.runs(); this.beat = "pull"; }); }
@@ -43,7 +44,8 @@ export class Left extends Scene {
     hears(e, a, b) {
         this.log.push([+this.t.toFixed(1), e, e === "there" ? (a.side < 0 ? "L" : "R") + a.i : a]); const E = this.E; if (e === "down") E.toot(a); if (e === "sets" && b < 0) { E.comes(a); this.held = false; this.goal = null; this.stuck = false; } if (e === "sets" && b > 0) E.answers(a); if (e === "stops") E.puzzled(a); if (e === "there") { E.there(a.i, a.side); rumble(0.25, 0.2, 90); if (a.side < 0 && a.i === this.first) void 0; if (a.side > 0 && !this.looked) { this.looked = true; this.looks = 2.2; } } if (e === "tips") { E.tips(a); rumble(0.4, 0.1, 160); } if (e === "level") E.stops();
     }
-    every(dt, use) {
+    every(dt, use) { const q = this.sign; if (q.hit) { q.hit = false; use = true; } this.goes_(dt, use); if (this.spot) promptAt.q = q; else if (promptAt.q === q) promptAt.q = null; }
+    goes_(dt, use) {
         if (this.beat === "before") { this.B.update(dt); this.O.update(dt, this.P); this.E.tick(this.P); this.spot = null; this.thumb = "off"; return; }
         if (this.beat === "after") { if (this.A.beat !== "under") { this.P.update(dt); this.level = 1; this.B.update(dt); this.O.update(dt, this.P); } this.spot = null; this.A.update(dt, use); this.E.tick(this.P); this.thumb = "off"; return; }
         const P = this.P, O = this.O, mx = input.moveX || 0, my = input.moveY || 0, moved = Math.hypot(mx, my) > 0.25; if (use) { this.hits = 0.6; } if (this.hits > 0) { this.hits -= dt; if (!P.cur && P.alone()) this.hits = 0; }
@@ -51,10 +53,10 @@ export class Left extends Scene {
         if (this.goal && P.cur) { this.grown = cl((this.grown || 0) + dt / 0.35); const k = 1 - this.grown; P.draw(this.goal[0] + this.off_[0] * k, this.goal[1] + this.off_[1] * k); }
         // the stick pulls it: toward oneself is uphill (any other way, too, only more slowly: nobody's stuck because she pushes the wrong way)
         if (moved && !this.held && !P.elbow) { if (!P.cur && P.begin()) this.stuck = true; if (P.cur && this.stuck) { const r = P.cur, e = r.i ? [0, r.z] : P.at, v = 30; P.draw(e[0] + mx * v * dt * 1.5, e[1] + (Math.max(my, 0) + 0.4 * Math.max(-my, 0) + 0.3 * Math.abs(mx)) * v * dt * 1.35); } } else if (this.stuck && !moved) { this.stuckT = (this.stuckT || 0) + dt; if (this.stuckT > 0.5) { this.stuck = false; this.stuckT = 0; P.up(); } } else this.stuckT = 0;
-        P.update(dt); if (P.done && !this.fin) this.B.back(); if (P.done) this.fin = Math.min(T75.to, (this.fin || 0) + dt); this.B.grow = soft((this.fin || 0) / T75.to); O.all = cl(P.tips >= PULL.rows ? P.over / 1.5 : 0); this.level += (P.level - this.level) * tau(dt, 2.2); O.update(dt, P);
+        P.update(dt); if (P.done && !this.fin) this.B.joins(); if (P.done) this.fin = Math.min(T75.to, (this.fin || 0) + dt); this.B.grow = soft((this.fin || 0) / T75.to); O.all = cl(P.tips >= PULL.rows ? P.over / 1.5 : 0); this.level += (P.level - this.level) * tau(dt, 2.2); O.update(dt, P);
         this.B.update(dt); if (this.looks > 0) { this.looks -= dt; const r = P.L.find(q => q.there) || P.L[0], m = r.way.P[Math.floor(r.way.P.length * 0.45)]; this.platz.look(O.place(m[0], m[1], _a, 0.5)); if (this.looks <= 0) this.platz.look(null); }
         this.E.tick(P); this.pens(dt); if (P.done && P.over > 1.9 + T75.to + T75.rests - 2.6 && !this.over_) { this.ends(); }
-        this.spot = !P.cur && P.pick() && !P.done ? this.badge() : null; this.thumb = "off";
+        this.spot = !P.cur && P.pick(true) && !P.done ? this.badge() : null; this.thumb = "off";
     }
     /** they've stopped, it's level: and now the man from six */
     ends() { this.over_ = true; this.pulled = this.t; this.beat = "after"; this.spot = null; this.hand_.g.visible = this.pen.visible = false; this.go(async () => { await this.A.runs(); this.over75 = true; if (this.o.then) this.o.then(this); if (this.o.end) this.o.end(); }); }
@@ -65,6 +67,6 @@ export class Left extends Scene {
         const P = this.P, C = this.room.camera; C.updateMatrixWorld(); const w = isWide(), sz = this.hand_.size = w ? 0.58 : 0.80; this.pen.scale.setScalar(sz / 0.80); const r = P.cur || P.pick(), q = _b, on = !!r && !P.done; if (P.cur) this.O.place(...P.tip, q, 0.05); else if (r) this.O.place(-PULL.mouth + 1, r.i ? r.z : r.z0, q, 0.6); if (on) { q.applyMatrix4(C.matrixWorldInverse); q.multiplyScalar(T75.pen / -q.z); { const h = Math.tan(C.fov * PI / 360) * T75.pen, m = 0.09; q.x = cl(q.x, -h * C.aspect + m, h * C.aspect - m); q.y = cl(q.y, -h + m, h - m); } if (!P.cur) { q.x -= 0.05; q.y -= 0.06 + 0.012 * Math.sin(this.t * 2.4); } } else q.set(w ? -0.9 : -0.6, -1.1, -T75.pen); this.tip.lerp(q, tau(dt, P.cur ? 22 : 5)); const u = _c.set(-0.50, 0.58, 0.64).normalize().transformDirection(C.matrixWorld); this.pen.position.copy(this.tip).applyMatrix4(C.matrixWorld); this.pen.quaternion.setFromUnitVectors(_up, u); const dir = (x, y, z) => new V3(x, y, z).transformDirection(C.matrixWorld);
         const T = this.pen.position.clone().addScaledVector(u, 0.065 * sz); this.hand_.put(T, dir(0.55, 0.35, -0.72), dir(0.45, -0.75, -0.25), dir(-0.55, -0.62, 0.42), dir(-0.35, -0.80, 0.45), dt); this.hand_.g.visible = this.pen.visible = on || this.tip.y > -1;
     }
-    away() { this.unhand(); this.E.stop(); this.hand_.free(); this.A.free(); this.B.free(); this.O.dispose(); this.room.dispose(); }
+    away() { if (promptAt.q === this.sign) promptAt.q = null; this.unhand(); this.E.stop(); this.hand_.free(); this.A.free(); this.B.free(); this.O.dispose(); this.room.dispose(); }
 }
 const _a = new V3(), _b = new V3(), _c = new V3(), _up = new V3(0, 1, 0); void LEFT; void lerp;

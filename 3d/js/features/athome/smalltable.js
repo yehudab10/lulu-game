@@ -16,6 +16,7 @@ import { tone, noise } from "./sound.js";
 import { K } from "./smallhouse.js";
 import { TOP, BACK as WALL } from "./fullroom.js";
 import { page, cover } from "./notebook.js";
+export { page } from "./notebook.js";
 import { Y } from "./board.js";
 X.LOOPS["kitchen-far"] = 12; X.NEEDS.smalltable = ["kitchen-far", "window-hum"];
 const Q = new URLSearchParams(typeof location !== "undefined" ? location.search : ""), T0 = TOP + Y;

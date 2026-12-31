@@ -20,7 +20,9 @@ const OUT = { /* 7.6 */ hcsoup: [() => import("../athome/coldsoup.js"), "coldsou
 const INSIDE = {};
 /** Which way she's on: her own, or, once she has gone back to the soup (state.js › curb), the one she's looking at. That one only becomes hers when she has seen it through to the last picture */
 const ends = Object.keys(WAYS), back = () => knows("curb") !== "", which = () => { const e = knows(back() ? "curb" : "ending"); return ends.includes(e) ? e : "nothing"; }, went = e => know(back() ? "curb" : "ending", ends.includes(e) ? e : "nothing");
-const there = id => !!(OUT[id] || C.SCENES[OF[id][0]]), way = () => WAYS[which()];
+const there = id => !!(OUT[id] || C.SCENES[OF[id][0]]), own = () => WAYS[which()];
+/** The way she goes. As long as "told" or "kept" isn't built, the third one stands in for it: what she did stays written down as it was, and the log says which one it would have been */
+const way = () => (there(own()) || !there(WAYS.nothing) ? own() : WAYS.nothing), standsIn = id => id === WAYS.nothing && way() === id && own() !== id;
 /** What comes after it: the next one there is; after 7.7 the way she went; then the last picture; then the dark */
 export function after(id) { const i = ROW.indexOf(id), n = i < 0 ? null : ROW.slice(i + 1).find(there); if (n) return n; if (i >= 0 && there(way())) return way(); return id !== LAST && there(LAST) ? LAST : "hcdark"; }
 const first = ROW.find(there);
@@ -28,7 +30,7 @@ const first = ROW.find(there);
 function soon(id) { const n = after(id); if (n === "hcdark") return; if (OUT[n]) void OUT[n][0]().then(M => M.PLACES[OUT[n][1]].need()).catch(e => console.warn("[story] next", e)); else C.soon(OF[n][0]); }
 /** It plays; what it ends with is the way she went, if it's 7.7. (She begins in the middle of a way: then that's hers) */
 async function play(id) {
-    const [scene, o] = OF[id], mine = ends.find(k => WAYS[k] === id); if (mine) went(mine); soon(id);
+    const [scene, o] = OF[id], mine = ends.find(k => WAYS[k] === id); if (standsIn(id)) console.info(`[story] 7.8: this would have been "${which()}" (${own()} isn't there yet)`); else if (mine) went(mine); soon(id);
     const r = await C.play(scene, { ...o, card: id === first, know, knows, ending: which(), used: id === "hctable" && back() ? knows("ending") : "", at: k => { if (INSIDE[k]) mark(13, INSIDE[k]); } }); if (id === "hctable") went(r); if (after(id) === "hcdark" && back()) { know("ending", which()); know("curb", ""); }
 }
 let over = null; const place = (id, [file, name, nr]) => { let M = null; return { need: async () => { hear(nr); M = await file(); await M.PLACES[name].need(); }, make(w) { over = new Promise(then => M.opens({ then, from: "" })); soon(id); return M.PLACES[name].make(w); } }; };

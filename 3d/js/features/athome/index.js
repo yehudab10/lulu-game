@@ -3,6 +3,7 @@
 // helps: chapter 7, 7.2 (stophelping.js, rollroom.js), gray
 // left: chapter 7, 7.5 (left.js); &from=pull|leg: it begins there
 // edge: chapter 7, 7.3 (edge.js); &from=push|finger|mine|off|runs: it begins there
+// clear: chapter 7, 7.7 (clearatable.js), gray; &at=7: the elevator is there already
 // roofs, supper, bath, avenue: chapter 7, 7.4 (slide.js, supper.js, bath.js, slide.js again), one after the other; &calm=1: with a level lens and a cut instead of the look back
 import { ctx, setState } from "../../core/ctx.js";
 import { input } from "../../input.js";

@@ -18,13 +18,13 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-31 ──
-    { id: "story-slow-drive", date: "2026-12-31", kind: "small", emoji: "🌙", title: "The story takes a drive", web: true,
+    { id: "story-slow-drive", date: "2026-12-31", kind: "small", emoji: "🌙", title: "The story takes a drive",
       text: "Season two has a fourth chapter. You drive, and there's no hurry at all. Go on takes you straight there." },
-    { id: "story-thursday", date: "2026-12-31", kind: "small", emoji: "🌙", title: "One more story chapter", web: true,
+    { id: "story-thursday", date: "2026-12-31", kind: "small", emoji: "🌙", title: "One more story chapter",
       text: "Season two has a third chapter. The telephone is ringing, and somebody has to pick up. Go on takes you straight there." },
-    { id: "story-guests", date: "2026-12-31", kind: "small", emoji: "🔔", title: "Story Mode goes on", web: true,
+    { id: "story-guests", date: "2026-12-31", kind: "small", emoji: "🔔", title: "Story Mode goes on",
       text: "Season two has a second chapter. Somebody is at the door. If you've played the first one, Go on takes you straight there." },
-    { id: "story-mode", date: "2026-12-31", kind: "big", emoji: "🌙", title: "Story Mode is here", web: true,
+    { id: "story-mode", date: "2026-12-31", kind: "big", emoji: "🌙", title: "Story Mode is here",
       text: "A story for one player, chapter by chapter. The button is right under PLAY. Stop when you like, and go on where you were." },
     // ── 2026-12-30 ──
     { id: "toilet-moves-over", date: "2026-12-30", kind: "small", emoji: "🚽", title: "The golden toilet moved over",
