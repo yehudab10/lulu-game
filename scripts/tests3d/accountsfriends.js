@@ -138,6 +138,9 @@ module.exports = {
       t.check("an unblock made offline: lifted on the server too, and not back on her list", await B.until(`!(${blocksOnServer}.some(b => b.f === ${JSON.stringify(idC)})) && !ctx.friends.blocked.some(b => b.f === ${JSON.stringify(idC)})`, "the block is gone", 20000)); await sleep(600);
       await cut(B); await B.game(`(ctx.friends.block(${JSON.stringify(idC)}, ""), true)`); await sleep(1200); await back(B);
       t.check("a block made offline reaches the server", await B.until(`${blocksOnServer}.some(b => b.f === ${JSON.stringify(idC)})`, "the block is up", 20000)); t.check("…and stays on her list", await B.game(`ctx.friends.blocked.some(b => b.f === ${JSON.stringify(idC)})`));
+      // (a page that's done is closed. They all stayed open: while one waits, the test clock lets the others run flat out, and five of them kept the graphics process so busy with drawing
+      //  that a new page's first shader never got its turn: it stood at its start for as long as anybody waited)
+      await close(C);
 
       // ── WHO ──
       await A.game(`ctx.friends.setWho("nobody")`);
@@ -155,6 +158,7 @@ module.exports = {
       t.check("…and from B after its next hello", await B.until(`ctx.accounts.hello(true).then(() => 0) && !ctx.friends.list.some(f => f.f === ${JSON.stringify(idA)})`, "B drops A", 30000));
       await A.game(`ctx.accounts.hello(true)`); await sleep(600);
       t.check("…and doesn't come back on A", !await inList(A, idB));
+      await close(A); await close(B);
 
       // ── LIVE: both are PLAYING when they add each other (the owner, 2026-12-15: "we were able to add each other as
       //    friends but then it showed as if we're offline to each other") — nobody reopens 👯, nobody waits 5 minutes ──
