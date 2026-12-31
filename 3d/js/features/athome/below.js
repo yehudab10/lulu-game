@@ -17,7 +17,7 @@ import { tone, noise } from "./sound.js";
 const Q = new URLSearchParams(typeof location !== "undefined" ? location.search : ""), V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, soft = k => (k = cl(k), k * k * (3 - 2 * k)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 X.NEEDS.below = ["room-night", "night-out", "ding", "motor", "lamp-on", "lamp-off", "shutter-pull", "tires-dry"];
 /** Seconds. idle: then Lulu takes the lamp there herself · window: then she goes to it by herself · off: how long the lamp's out · press: how long one has for each time · hand: how long she keeps it up, before it's over */
-export const TIME = { idle: 12, tries: 3, window: 6, off: 0.75, press: 9, hand: 5.5 };
+export const TIME = { idle: 12, most: 40, tries: 3, window: 6, off: 0.75, press: 9, hand: 5.5 };
 export const need = () => Promise.all([needNine(), needDown(), X.load("below")]);
 export const open = async o => { await need(); return new Below(o); };
 /** [upright, sideways] = [at, to, fov]. near: over her shoulder · far: the whole house, and she's the smallest thing in the picture · above: out of the window, down */
@@ -36,9 +36,13 @@ export class Below extends Nine {
         // the lamp, the only one: a round foot, a shade the colour of honey
         this.lampM = this.own(new THREE.MeshStandardMaterial({ color: "#EBC77E", emissive: "#FFC25A", emissiveIntensity: 0, roughness: 0.8, side: THREE.DoubleSide })); this.lamp = this.add({ id: "lamp", half: [0.15, 0.15], small: true }, [0, -2.9]); this.lamp.waits = true; this.lamp.off = true; this.light = new THREE.PointLight("#FFC878", 0, 7, 1.3); this.set.add(this.light); this.lit = 0; this.dusk = 1;
     }
+    /** the ✋ is on the lamp, until it stands in the window */
+    offer() { const S = this.still, q = this.lamp; return S.open && this.offers && !S.drag && q && !q.off && !this.onSill ? q : null; }
     // (only the lamp can still be pushed)
-    shove(q, ...a) { return q === this.lamp && !this.lamp.off ? super.shove(q, ...a) : 0; }
-    lets(q) { if (q !== this.lamp || q.off) return; if (q.p.z > (isWide() ? 0.95 : 0.8)) { this.judged.push(q); return; } if (Math.hypot(q.p.x - q.from_[0], q.p.z - q.from_[1]) < 0.08) return; if (!this.fits(q, q.p.x, q.p.z)) { const s = this.spot(q, q.p.x, q.p.z); q.p.x = q.to.x = s[0]; q.p.z = q.to.z = s[1]; } noise(0.05, 0.08, 420); this.judged.push(q); }
+    shove(q, ...a) { if (q !== this.lamp || q.off) return 0; q.want = a[1]; return super.shove(q, ...a); }
+    /** at the window, or on its way there and only caught behind a chair: that's what was meant */
+    get there() { const q = this.lamp; return Math.max(q.p.z, q.want ?? -9) > (isWide() ? 0.95 : 0.8); }
+    lets(q) { if (q !== this.lamp || q.off) return; if (this.there) { this.judged.push(q); return; } if (Math.hypot(q.p.x - q.from_[0], q.p.z - q.from_[1]) < 0.08) return; if (!this.fits(q, q.p.x, q.p.z)) { const s = this.spot(q, q.p.x, q.p.z); q.p.x = q.to.x = s[0]; q.p.z = q.to.z = s[1]; } noise(0.05, 0.08, 420); this.judged.push(q); }
     make(id) { if (id !== "lamp") return null; const k = new Kit(); k.cyl(0.085, 0.105, 0.03, "#8A5A34", 0, 0.015, 0, {}, 24); k.cyl(0.013, 0.017, 0.26, "#8A5A34", 0, 0.15, 0, {}, 12); k.ball(0.036, "#8A5A34", 0, 0.09, 0, {}, 12); const g = k.build("LampFoot", { shadow: true }); g.traverse(m => m.geometry && this.own(m.geometry)); const s = new THREE.Mesh(this.own(new THREE.CylinderGeometry(0.095, 0.165, 0.19, 32, 1, true)), this.lampM); s.position.y = 0.33; s.castShadow = false; g.add(s); return g; }
     get sillX() { return this.mid + (isWide() ? 0.95 : 0.34); }
     follow() { super.follow(); const s = this.sill; if (!s) return; s.position.set(this.mid, 0, SILL.z); const c = this.set.camera; if (isWide()) c.position.y = 2.60; if (this.onSill) { const q = this.lamp; q.p.set(this.sillX, SILL.y, SILL.z); q.to.copy(q.p); } }
@@ -55,10 +59,10 @@ export class Below extends Nine {
     // ── the scene ──
     async run() {
         const L = this.L, p = this.p, X0 = this.X, q = this.lamp, M = this.M = X.mouth(), win = () => new V3(this.mid, 2.2, 6); this.p.look(null); this.still.open = true; if (Q.get("pic")) { this.puts(); this.on_ = 1; return this.outside(Q.get("pic") === "down"); }
-        p.look(win()); L.obj.position.set(X0 - 0.02, 0.008, -2.62); L.obj.rotation.y = 0; this.holds(true); await this.wait(0.5); const [x, z] = this.spot(q, X0 + (isWide() ? 0.75 : 0.30), -1.15); const go = this.lulu(x - 0.30, z - 0.22, 0.4); await this.wait(0.8); p.look(L.B.head); await go; await this.setsDown(new V3(x, 0.008, z)); q.waits = true; p.look(q.g); await this.lulu(X0 - 0.80, -2.36, 0.35); L.feel("smile"); this.idle = 0; this.hands = false; let tries = 0;
+        p.look(win()); L.obj.position.set(X0 - 0.02, 0.008, -2.62); L.obj.rotation.y = 0; this.holds(true); await this.wait(0.5); const [x, z] = this.spot(q, X0 + (isWide() ? 0.75 : 0.30), -1.15); const go = this.lulu(x - 0.30, z - 0.22, 0.4); await this.wait(0.8); p.look(L.B.head); await go; await this.setsDown(new V3(x, 0.008, z)); q.waits = true; p.look(q.g); await this.lulu(X0 - 0.80, -2.36, 0.35); L.feel("smile"); this.idle = 0; this.hands = false; this.offers = true; let tries = 0; const t0 = this.t;
         for (;;) {
-            await this.Z.when(() => this.judged.length || this.idle > TIME.idle && !this.still.drag, 1e9); if (this.gone) return; const got = this.judged.length; this.judged.length = 0;
-            if (!got || ++tries > TIME.tries && q.p.z <= 0.8) { await this.takes(); break; } if (q.p.z > (isWide() ? 0.95 : 0.8)) break;
+            await this.Z.when(() => this.judged.length || this.idle > TIME.idle || this.t - t0 > TIME.most, 1e9); if (this.gone) return; const got = this.judged.length; this.judged.length = 0;
+            if (!got || ++tries > TIME.tries && !this.there) { this.frees(); await this.takes(); break; } if (this.there) break;
             // in the corner: she looks at it, and looks at the window
             p.look(q.g); await this.wait(1.2); p.look(win()); await this.wait(1.4); this.idle = Math.min(this.idle, TIME.idle - 4);
         }
