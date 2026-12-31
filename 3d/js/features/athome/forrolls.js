@@ -47,8 +47,7 @@ export class Rolls extends Scene {
     }
     /** up to the front, past everybody */
     async front() {
-        const L = this.L; if (this.at) await L.go([FRONT], 1.4, PI); else await L.go([...(L.z > 3.4 ? [[1.4, Math.max(L.z, 6)]] : [[Math.min(L.x, 8), 2.2]]), [1.5, 2.15], FRONT], 1.75, PI);
-        this.cut("miss"); const M = this.A.line[0]; await this.wait(0.5); await this.say("theresaline"); L.turn = 1.05; L.f.look(new V3(M.x, 1.5, M.z)); await this.wait(0.25); L.f.feel({ smile: 0.75, browL: 0.5, browR: 0.5, squint: 0.2 }); await this.say("madethesea"); await this.wait(0.35); M.p.feel({ smile: 0.55, sad: 0.35, browL: 0.35, browR: 0.35, head: [0.03, 0, 0.10] }); await this.say("nicesea");
+        const L = this.L; /* (not close past his shoulder: along outside of them all, and in only at the door; and there one sees her from the front already) */ const near = L.go([...(this.at ? L.x > 0.15 && L.z < 3.4 ? [[Math.min(L.x, 1.3), 2.45]] : [] : L.z > 3.4 ? [[1.4, Math.max(L.z, 6)]] : [[Math.min(L.x, 8), 2.4]]), [-0.12, 2.42], FRONT], this.at ? 1.5 : 1.75, PI); await this.when(() => L.x < 0.3 && L.z < 2.0, 14); this.cut("miss"); await near; const M = this.A.line[0]; await this.wait(0.5); await this.say("theresaline"); L.turn = 1.05; L.f.look(new V3(M.x, 1.5, M.z)); await this.wait(0.25); L.f.feel({ smile: 0.75, browL: 0.5, browR: 0.5, squint: 0.2 }); await this.say("madethesea"); await this.wait(0.35); M.p.feel({ smile: 0.55, sad: 0.35, browL: 0.35, browR: 0.35, head: [0.03, 0, 0.10] }); await this.say("nicesea");
         // he's quite right. (And there they stand, all eight of them, and nobody minds)
         this.cut("pink"); L.f.feel({ wide: 0.45, press: 0.35, browL: 0.6, browR: 0.6, still: 1 }); await this.wait(0.7); this.pinkTo = 1; await this.wait(0.7); L.turn = -0.9; L.f.look(new V3(-1.4, 0.5, 2.4)); L.f.feel({ press: 0.75, sad: 0.45, heavy: 0.3, browL: 0.45, browR: 0.45, head: [0.10, 0, 0] }); await this.wait(1.25);
     }

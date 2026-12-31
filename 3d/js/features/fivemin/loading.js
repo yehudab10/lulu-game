@@ -2,6 +2,8 @@
 // goes on right there (some browsers remember a script that failed for as long as the page is open, so asking again doesn't help). Only then, or when there's no connection at all, the first page, with a line that says so (index.js › lost). A voice or a sound that's missing holds nobody up (voice.js, sound.js).
 //   await again(() => import("./ch4.js"))     await again(() => need(), { quietly: true })     gone(e): was it something that didn't come?
 import { saveNow } from "../../core/save.js";
+import { isNative } from "../native/cap.js";
+import { SITE } from "../../core/far.js";
 import { realNow } from "../../core/testclock.js";
 /** pauses: the breaths before the second and the third time (ms) · quiet: s without a single byte, with something on its way, and it isn't waited for any longer; blind: the same when it can only be a script (nobody sees a script's bytes until it's all there) · says: s until she's told that it takes a moment · probe: s for the question whether the page can be reached */
 export const LOADS = { pauses: [600, 2000], quiet: 14, blind: 30, says: 4, probe: 5 };
@@ -40,7 +42,7 @@ export const script = e => e === LATE || /module/i.test(String((e && e.message) 
 // ── once more from the start, to the same place ── { ch, beat, go: on its way there, ok: she has got there }
 const read = () => { try { return JSON.parse(sessionStorage.getItem(KEY)); } catch (e) { return null; } }, write = q => { try { sessionStorage.setItem(KEY, JSON.stringify(q)); return !!read(); } catch (e) { return false; } };
 let last = read();
-const there = () => (navigator.onLine === false ? Promise.resolve(false) : timed(fetch(location.pathname, { cache: "no-store" }).then(r => r.ok, () => false), LOADS.probe, false));
+const there = () => (navigator.onLine === false ? Promise.resolve(false) : timed(fetch(isNative() ? SITE + "storymode.html" : location.pathname, { cache: "no-store" }).then(r => r.ok, () => false), LOADS.probe, false));
 /** The page loads itself again and goes on at this place. false: it has done that for this place, or hasn't got anywhere since; it can't remember that it has; or the page can't be reached */
 export async function reload(ch, beat, still = () => true) {
     const q = read(); if (q && (!q.ok || q.ch === ch && q.beat === beat) || !await there() || !still() || !write({ ch, beat, go: true })) return false; saveNow(); location.reload(); return true;
