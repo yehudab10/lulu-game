@@ -4,7 +4,7 @@ import { Kit } from "../decor/props.js";
 import { pic } from "./front.js";
 const PI = Math.PI;
 /** The one that stands on the stove afterwards (settle.js › pots), 0.27 across. Its foot is at 0. */
-export function pot(own) { const k = new Kit(); k.cyl(0.135, 0.125, 0.17, "#7B8A93", 0, 0.085, 0, {}, 24); k.torus(0.135, 0.009, "#5E6B73", 0, 0.17, 0, { rx: PI / 2 }, PI * 2, 24); for (const s of [-1, 1]) k.torus(0.035, 0.009, "#3A3F44", s * 0.145, 0.13, 0, { rx: PI / 2 }, PI * 2, 12); k.cyl(0.137, 0.137, 0.012, "#8D9CA5", 0, 0.176, 0, {}, 24); k.ball(0.02, "#3A3F44", 0, 0.196, 0); const o = k.build("Pot", { shadow: true }); o.traverse(m => { if (m.geometry) own(m.geometry); }); return o; }
+export { imaPot as pot } from "../apartments/pieces.js";
 export function coin(own) { const g = new THREE.Group(), m = own(new THREE.MeshStandardMaterial({ color: "#F2C14A", metalness: 0.55, roughness: 0.28, emissive: "#6a4a08" })); g.add(new THREE.Mesh(own(new THREE.CylinderGeometry(0.036, 0.036, 0.007, 28)), m), new THREE.Mesh(own(new THREE.CylinderGeometry(0.028, 0.028, 0.0095, 24)), m)); return g; }
 /** The sheet he tears off. write(k): how far he's got */
 export function receipt(own) {

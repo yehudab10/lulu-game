@@ -106,5 +106,9 @@ const MAKE = {
         }, { side: THREE.FrontSide }); p.position.z = 0.012; obj.add(p); obj.add(kit("Tape", k => { k.box(0.72, 0.54, 0.006, "#8FC4DD", 0, 0, 0.006); k.ball(0.014, "#9AA0A6", 0, 0.285, 0.02, { m: "shiny" }); })); return { obj, tick() { }, act() { } };
     },
 };
+/** Ima's pot, 0.27 across; its foot is at 0. In the story it goes from hand to hand (athome/lobbythings.js), and from the first evening on it stands on her stove, here too. */
+/** The pot that came with the kitchen, off the stove (B.put("Stove")'s object): the red of it, and the black knob on its lid, which is one mesh with the burners (it hung in the air behind Ima's) */
+export function noPot(stove, own) { stove.traverse(o => { if (!o.isMesh) return; if (o.material.name === "PotRed") { o.visible = false; return; } if (o.material.name !== "KitBlack") return; const g = o.geometry.clone(), P = g.attributes.position; for (let i = 0; i < P.count; i++) if (P.getY(i) > 1.1) P.setXYZ(i, 0, 0.5, 0); own(g); o.geometry = g; }); }
+export function imaPot(own) { const k = new Kit(); k.cyl(0.135, 0.125, 0.17, "#7B8A93", 0, 0.085, 0, {}, 24); k.torus(0.135, 0.009, "#5E6B73", 0, 0.17, 0, { rx: PI / 2 }, PI * 2, 24); for (const s of [-1, 1]) k.torus(0.035, 0.009, "#3A3F44", s * 0.145, 0.13, 0, { rx: PI / 2 }, PI * 2, 12); k.cyl(0.137, 0.137, 0.012, "#8D9CA5", 0, 0.176, 0, {}, 24); k.ball(0.02, "#3A3F44", 0, 0.196, 0); const o = k.build("Pot", { shadow: true }); o.traverse(m => { if (m.geometry) own(m.geometry); }); return o; }
 /** One of them. on a wall: a plain back, so that there's something to see from the other side (the hall's wall is cut away in the regular game). */
 export function makePiece(key) { const p = MAKE[key](); p.key = key; p.obj.name = "Stuff_" + key; const f = p.free; p.free = () => { if (f) f(); p.obj.traverse(m => { if (m.userData.ownMap && m.material.map) m.material.map.dispose(); }); disposeObj(p.obj); }; return p; }
