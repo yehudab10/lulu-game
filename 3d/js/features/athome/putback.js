@@ -81,7 +81,7 @@ function layout(S, D) {
     u.adds("hers9", { glass: true, cam: w ? { at: [0.20, 1.36, -0.75], to: [kneel.xz[0] + 0.02, 1.38, 0.9], fov: 38 } : { at: [0.06, 1.38, -0.75], to: [kneel.xz[0] + 0.02, 1.32, 0.9], fov: 54 }, lulu: { ...kneel, mood: M.awed, look: [0.1, 1.5, -2.4] }, people: w ? { sofa: EARS(-0.12, 2.42, 2.9), arm: EARS(0.42, 2.08, 3.4), stoveman: EARS(-2.42, 1.15, 2.3) } : { sofa: EARS(0.17, 2.16, 3.3), arm: EARS(-0.99, 2.12, 2.8) } });
 }
 /** a napkin, a telephone with its receiver and its cord, a drop of glue, a spoon */
-function things(own) {
+export function things(own) {
     const g = new THREE.Group(), one = (n, f) => { const b = new Bag(); f(b); const m = b.done(n); own.push(m.geometry); m.castShadow = false; m.visible = false; g[n] = m; g.add(m); return m; };
     one("Napkin", b => b.box(0.13, 0.012, 0.12, "#f0a8b8", 0, 0, 0).box(0.09, 0.014, 0.10, "#f6c0cc", 0.03, -0.008, 0.03));
     one("Wall", b => { b.box(0.20, 0.30, 0.07, "#8fc4bc", 0, 0, 0).box(0.22, 0.03, 0.09, "#79b0a8", 0, 0.155, 0.01).cyl(0.075, 0.075, 0.02, "#f3efe4", 0, -0.02, 0.040, PI / 2, 0, 0, 18).cyl(0.030, 0.030, 0.024, "#8fc4bc", 0, -0.02, 0.042, PI / 2, 0, 0, 12); for (let i = 0; i < 10; i++) b.ball(0.010, 0.010, 0.006, "#5a5a62", 0.054 * sin(i * 0.56 + 0.4), -0.02 + 0.054 * cos(i * 0.56 + 0.4), 0.052, 6); });
@@ -122,7 +122,7 @@ export function ears(S) {
 export async function goesback(S, { hears = () => {} } = {}) {
     const u = () => S.u, D = S.P5.D, her = () => S.u.who.lulu.p, names = () => Object.keys(S.u.who).filter(n => n !== "lulu"), all = m => names().forEach(n => S.u.who[n].p.feel(m)), show = n => { S.beat = n; S.shows(n); u().says(null); }, say = async id => { S.speaks9 = true; u().says(SAY[id][0]); await S.say(id); u().says(null); S.speaks9 = false; }, over = (s, f) => { const t0 = S.t; return S.when(() => { const k = cl((S.t - t0) / s); f(k); return k >= 1; }); }; S.hears9 = hears; let p;
     // it's crooked. Her cheeks are red
-    D.hum = 0.55; show("puts"); S.F5.feels("hurt", true).looks("couch"); her().down = 0; await S.wait(0.7); await over(0.9, k => { her().down = k * 0.98; }); her().down = 1; hears("down"); await S.wait(0.9); S.F5.looks(null).feels("hurt"); await S.wait(0.35); D.hum = 0.10; await say("putitback");
+    D.hum = 0.55; show("puts"); S.F5.feels("hurt", true).looks("couch"); her().down = 0; await S.wait(0.7); await over(0.9, k => { her().down = k * 0.98; }); her().down = 1; if (S.crook) { await S.elsewhere(S.crook); S.F5.looks(null).feels("hurt"); await S.wait(0.6); } else { hears("down"); await S.wait(0.9); S.F5.looks(null).feels("hurt"); await S.wait(0.35); } D.hum = 0.10; await say("putitback");
     // they don't know what she means
     D.pull = 0; D.dust = 0; show("stood"); D.hum = 0.0; await S.wait(1.3); hears("chair"); await over(0.55, k => { D.pull = k; }); hears("dust"); void over(0.3, k => { D.dust = k; }); await S.wait(0.7); await say("yourself5"); void over(0.4, k => { D.dust = 1 - k; }); await S.wait(0.6);
     her().look(new V(0.5, 1.45, BACK)); her().feel(M.sees); await S.wait(0.8); show("cart"); { const from = u().wide ? 0.45 : 0.64; void over(7.7 * (1 - from), k => S.A.V.comes(from + (1 - from) * k)); } await S.wait(1.1); /* (she really is walking, with her cart) */ await say("whyisshewalking"); await S.wait(0.3);

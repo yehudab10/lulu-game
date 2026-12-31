@@ -8,7 +8,7 @@ import * as talk from "../fivemin/talk.js";
 import { Bag, lathe } from "../fivemin/guests.js";
 import { SAY } from "../fivemin/lines.js";
 import { couch as velvet, readyCouch } from "../apartments/velvet.js";
-import { R, BACK, G, sat, needFullroom } from "./fullroom.js";
+import { R, BACK, G, DOWN, sat, stood, needFullroom } from "./fullroom.js";
 import * as X from "../fivemin/sound.js";
 import "./fulllines.js";
 X.LOOPS["murmur-twenty"] = 14; X.NEEDS.foundyours = ["murmur-twenty", "cheer-all", "door-open", "light-clunk", "chair-sits", "cup"];
@@ -33,6 +33,10 @@ const PINCH = k => hand(k, -1, [0.225, 1.035, 0.33], [1, -0.9, -0.3], [-0.75, 0.
 /** her, from the front. Left hand: the cup, right hand: the small couch between two fingers */
 export const HERS = (k, p, P) => ({ live(S) { const c = ease(p.cup || 0), a = [0.215, 0.93, 0.25], b = [0.165, 0.945, 0.31]; S.L.h = a.map((x, i) => lerp(x, b[i], c) / k); S.R.h[1] += 0.004 * Math.sin(p.pt * 1.3); const d = ease(p.down || 0); if (d) { const to = [-0.10, 0.80, 0.30]; S.R.h = S.R.h.map((x, i) => lerp(x, to[i] / k, d)); S.chest[0] += 0.16 * d; } }, ...sat(k, p, S0), spine: [0.05, 0, 0], chest: [0.06, 0, 0], neck: [0, 0, 0], head: [-0.02, 0, 0.03],
     L: UNDER(k, 1, 0.215, 0.93, 0.25), R: PINCH(k) });
+/** the light for that: the lamp's down, the kitchen door shut, and the table shines up at her */
+export const alone = u => u.door(1).lamp(0.15).kitchen(1).glow([-0.15, TOP + 0.16, 0.95]);
+/** she, before any of them come: on her feet, bent over the table a little, the couch in front of her */
+const STANDS = k => ({ ...stood, spine: [0.13, 0, 0], chest: [0.10, 0, 0], neck: [0.05, 0, 0], head: [0.05, 0, 0.03], L: DOWN(k, 1), R: hand(k, -1, [0.17, 1.20, 0.38], [1, -0.9, -0.3], [-0.75, 0.42, 0.35], [-0.35, -0.45, 0.80], { g: 0.62, ix: 0.40, th: 0.75 }) });
 /** bent down to his own window, his plate held well to the side */
 const bends = k => ({ hips: [0, -0.05, -0.16], turn: [0.26, 0, 0], spine: [0.36, 0, 0], chest: [0.30, 0, 0], neck: [-0.18, 0, 0], head: [-0.42, 0, 0.12], L: REST(k, 1, 0.24, TOP + 0.035, 0.36), R: REST(k, -1, 0.20, TOP + 0.035, 0.38) });
 /** somebody's palm at a point of the room, k of the way there from where the hand is anyway */
@@ -50,7 +54,8 @@ function layout(u) {
         peg: N(-0.67, 2.08, "hangs", { ry: 2.75, mood: "warm" }), six: N(0.02, 1.70, k => ({ L: REST(k, 1), R: SPOON(k, -1, 0.16, 0.93, 0.30) }), { ry: -2.95, h: S0, mood: beams, live: (S, q) => { if (D.butter > 0) { S.spine[0] += 0.22 * D.butter; S.chest[0] += 0.14 * D.butter; S.head[0] -= 0.25 * D.butter; palm(S, q, "L", D.butterAt, ease(D.butter)); } } }),
         curls: N(-1.52, 2.35, "plate", { plate: "L", fork: "R", ry: 2.2, mood: laughs }), wants: N(-0.10, 2.55, "plate", { plate: "L", fork: "R", ry: 2.9, mood: beams }), tree2: N(-1.10, 2.85, "argues", { ry: 2.3, mood: laughs }), win2: N(-2.05, 1.55, "plate", { plate: "L", fork: "R", ry: 1.7, mood: beams }), sofa: N(-2.05, 2.75, "plate", { plate: "L", ry: 2.1, mood: beams }) } });
     // she by herself, when it begins: her face over the small couch, and the kitchen door bursts open beside her
-    u.adds("alone", { cam: from, lay: "empty", lulu: { xz: at, ry: ry - 0.12, sits: S0, how: HERS, look: from.at }, people: {} });
+    // (she stands where the scene before this one has left her, smallstreet.js › TABLE.her, the couch still in her hand. The lens is farther round than there, or it'd be the same picture once more, nearer)
+    { const [x, z, a] = w ? [-1.36, 1.23, Math.PI - 1.05] : [-0.70, 1.35, 1.75], q = w ? { a: a + 0.30, d: 2.30, y: 1.42, to: 1.32, fov: 26, dz: 0 } : { a: a + 0.22, d: 2.25, y: 1.50, to: 1.20, fov: 42, dz: 0.09 }; u.adds("alone", { cam: { at: [x + q.d * Math.sin(q.a), q.y, z + q.d * Math.cos(q.a)], to: [x, q.to, z + q.dz], fov: q.fov }, lay: "empty", lulu: { xz: [x, z], ry: a, how: STANDS, look: [0, 1.3, 0] }, people: {} }); }
     // Gus, from her eyes
     const [gx, gz] = G(w ? 62 : 50, R + 0.17); const back = L.supper.people;
     u.adds("gus", { cam: w ? { at: [-0.80, 1.40, 1.75], to: [0.52, 1.10, -0.55], fov: 38 } : { at: [-0.86, 1.42, 1.95], to: [0.42, 1.03, -0.65], fov: 56 }, lay: L.supper, lulu: null, people: { ...Object.fromEntries(["robe", "mother", "win1", "win2", "neighbor", "tree1", "pot", "wants", "kid0", "kid1"].map(n => [n, back[n]])),
@@ -73,7 +78,7 @@ export function found(u) {
     const lane = (a, r) => { const p = [], A = -43; if (a > A) { for (let q = A; q < a - 6; q += 11) p.push(G(q, 2.22)); if (r < 2.1) p.push(G(a, 2.22)); } p.push(G(a, r)); return p; };
     const F = { eye, T, D,
         /** before anybody comes: they're all in there, behind the wall, and only their voices are here */
-        waits() { u.scene("come"); u.door(1).lamp(0.15).kitchen(1); for (const n in u.L.come.people) if (n !== "stoveman") { w[n].obj.position.set(...[IN[0], 0, IN[1]]); w[n].x = IN[0]; w[n].z = IN[1]; w[n].obj.visible = false; w[n].hid = true; } F.t = -1; return F; },
+        waits() { u.scene("come"); u.glow(null).door(1).lamp(0.15).kitchen(1); for (const n in u.L.come.people) if (n !== "stoveman") { w[n].obj.position.set(...[IN[0], 0, IN[1]]); w[n].x = IN[0]; w[n].z = IN[1]; w[n].obj.visible = false; w[n].hid = true; } F.t = -1; return F; },
         /** the door bursts open: from here on they come by themselves */
         comes() { F.t = 0; u.gaze(eye, 0); ORDER[u.wide ? "wide" : "tall"].forEach(([n, a, d], i) => { w[n].starts = 0.15 + i * 0.40 + (i > 1 ? 0.25 : 0); u.goes(n, [[dx - 0.02, BACK - 0.55], OUT, ...lane(a, R + d)], { v: 1.42, wait: w[n].starts, from: [IN[0], IN[1] - 0.1 * (i % 2)] }); }); return F; },
         /** two of them ought to be in bed: out of the hall on tiptoe, as far as the door frame, and then as if they were part of it */
@@ -89,12 +94,17 @@ export function found(u) {
             D.t += dt; const now = u.now; if (D.told > 0 && (D.told -= dt) <= 0) u.says(undefined); if (F.t >= 0) { const e = F.t; F.t += dt; if (now === "come") { const k = cl(F.t / 0.20); u.door(1 - k + 0.10 * Math.sin(cl((F.t - 0.20) / 0.35) * PI)); if (F.t > 0.75) u.lamp(lerp(0.15, 1, ease((F.t - 0.75) / 0.30))); if (e < 0.75 && F.t >= 0.75 && F.on) F.on("lamp"); } }
             if (now === "come") for (const n in u.L.come.people) if (w[n].hid && F.t >= w[n].starts) { w[n].hid = false; w[n].obj.visible = true; }
             T.Cake.visible = now === "come" && w.peg.obj.visible; if (T.Cake.visible) { const W = w.peg.p.world(), k = w.peg.obj.scale.y; v.copy(W.propL.p).add(W.propR.p).multiplyScalar(0.5); v.y -= 0.02 / k; T.Cake.position.copy(w.peg.obj.localToWorld(v)); u.obj.worldToLocal(T.Cake.position); }
-            const h = now === "hers" && w.lulu, q = (h || now === "alone" || now === "puts" && !(w.lulu.p.down >= 1)) && w.lulu; T.Cup.visible = T.Butter.visible = !!h; T.Couch.visible = !!q; if (!q) return; const f = D.face || FACE.dazed; if (w.lulu.p.face_.name !== f) w.lulu.p.feel(f); D.red = (D.red || 0) + ((D.hot ? 1 : 0) - (D.red || 0)) * (1 - Math.exp(-dt * 1.6)); w.lulu.p.faceMesh.material.userData.flush.value = D.red;
+            const h = now === "hers" && w.lulu, q = (h || now === "alone" || now === "puts" && !(w.lulu.p.down >= 1)) && w.lulu, c = h || now === "puts" && w.lulu; T.Cup.visible = !!c; T.Butter.visible = !!h; T.Couch.visible = !!q; if (!q) return void (c && this.cup(dt)); const f = D.face || FACE.dazed; if (w.lulu.p.face_.name !== f) w.lulu.p.feel(f); D.red = (D.red || 0) + ((D.hot ? 1 : 0) - (D.red || 0)) * (1 - Math.exp(-dt * 1.6)); w.lulu.p.faceMesh.material.userData.flush.value = D.red;
             const l = w.lulu, H = l.p.world(), O = l.obj, put = (m, n, q, dy) => { v.copy(q); w[n].obj.localToWorld(v); u.obj.worldToLocal(v); v.y += dy; m.position.copy(v); };
-            put(T.Couch, "lulu", H.propR.p, 0); T.Couch.rotation.set(0.46, O.rotation.y + 0.10, 0.10, "YXZ"); l.p.tuck("R"); if (w.lulu.p.look) l.p.look(D.sees === "couch" ? v.copy(T.Couch.position).add(v2.set(0, 0.16, -0.10)).clone() : D.sees || v2.set(...u.cams.hers.at).clone()); if (!h) return; v2.set(0.215 / O.scale.y, 0.93 / O.scale.y, 0.30 / O.scale.y); O.localToWorld(v2); D.cupAt.copy(v2); D.cupAt.x -= 0.03;
-            D.over = D.has === "arm" ? 0 : cl((D.over || 0) + dt / 0.35); put(T.Cup, "arm", w.arm.p.world().propL.p, 0.012); v2.copy(T.Cup.position); put(T.Cup, "lulu", H.propL.p, 0.012); T.Cup.position.lerpVectors(v2, v, ease(D.over)); T.Cup.rotation.y = O.rotation.y - 0.9; l.p.cup = D.has === "lulu" ? cl((l.p.cup || 0) + dt / 0.6) : 0;
+            put(T.Couch, "lulu", H.propR.p, 0); T.Couch.rotation.set(0.46, O.rotation.y + 0.10, 0.10, "YXZ"); l.p.tuck("R"); if (w.lulu.p.look) l.p.look(D.sees === "couch" ? v.copy(T.Couch.position).add(v2.set(0, 0.16, -0.10)).clone() : D.sees || v2.set(...u.cams.hers.at).clone()); if (!h) return void (c && this.cup(dt)); v2.set(0.215 / O.scale.y, 0.93 / O.scale.y, 0.30 / O.scale.y); O.localToWorld(v2); D.cupAt.copy(v2); D.cupAt.x -= 0.03;
+            this.cup(dt);
             // the butter: there, under the hand, and back
             const b = D.reach === undefined ? -1 : (D.reach += dt), go = ease(b / 0.75), bk = ease((b - 1.05) / 0.95); D.butter = b < 0 ? 0 : go * (1 - ease((b - 2.1) / 0.5)); v.set(lerp(BUTTER[0], HOME[0], b < 1.05 ? 0 : bk), TOP, lerp(BUTTER[2], HOME[2], b < 1.05 ? 0 : bk)); T.Butter.position.copy(v); D.butterAt.copy(v); D.butterAt.y += 0.075; D.butterAt.z += 0.02;
+        },
+        /** the cup: in the hand it's put into, or on its way there. (She still has it when she sets the couch down) */
+        cup(dt) {
+            const l = w.lulu, H = l.p.world(), O = l.obj, put = (m, n, q, dy) => { v.copy(q); w[n].obj.localToWorld(v); u.obj.worldToLocal(v); v.y += dy; m.position.copy(v); };
+            D.over = D.has === "arm" ? 0 : cl((D.over || 0) + dt / 0.35); put(T.Cup, "arm", w.arm.p.world().propL.p, 0.012); v2.copy(T.Cup.position); put(T.Cup, "lulu", H.propL.p, 0.012); T.Cup.position.lerpVectors(v2, v, ease(D.over)); T.Cup.rotation.y = O.rotation.y - 0.9; l.p.cup = D.has === "lulu" ? cl((l.p.cup || 0) + dt / 0.6) : 0;
         },
         dispose() { T.removeFromParent(); trash.forEach(x => x.dispose()); } };
     return F;
@@ -107,7 +117,7 @@ export function ears(S) {
 /** 5.8 as it's played */
 export async function plays(S, { lamp = true, hears = () => {} } = {}) {
     const u = () => S.u, D = () => S.F5.D, over = (k, s) => { const q = D(), a = q[k], t0 = S.t; return S.when(() => { D()[k] = lerp(a, 1, cl((S.t - t0) / s)); return S.t - t0 >= s; }); }, say = async id => { u().says(SAY[id][0]); await S.say(id); u().says(null); }, off = (k, s) => { const t0 = S.t; return S.when(() => { D()[k] = 1 - cl((S.t - t0) / s); return S.t - t0 >= s; }); };
-    S.shows("alone"); u().door(1).lamp(0.15).kitchen(1); u().says(null); S.F5.feels("dazed").looks("couch"); await S.wait(0.8); hears("cheer"); await S.wait(0.7); hears("burst"); S.F5.looks(new V(-2.6, 1.5, -0.6)).feels("startled"); await S.wait(0.9);
+    S.shows("alone"); u().says(null); S.F5.feels("dazed").looks("couch"); await S.wait(0.8); hears("cheer"); await S.wait(0.7); hears("burst"); S.F5.looks(new V(-2.6, 1.5, -0.6)).feels("startled"); await S.wait(0.9);
     S.shows("come"); S.F5.waits(); S.F5.on = hears; S.F5.comes(); S.F5.feels("startled").looks(null); await S.wait(2.0); await say("thereyouare5"); await say(lamp ? "foundyours" : "foundyours2"); await S.when(() => S.F5.t > 8.4, 6);
     // they sit down where there's room
     S.shows("supper"); u().gaze(null, 0); u().says(undefined); hears("sit"); u().sitting.filter(n => n !== "lulu").forEach((n, i) => u().sits(n, 0.15 + (i * 5 % 9) * 0.27)); S.F5.kids(); S.asks5 = true; { const t0 = S.t; await S.when(() => S.t - t0 > 5.4 && !(D().told > 0) || S.t - t0 > 16); } S.asks5 = false; D().told = 0;
