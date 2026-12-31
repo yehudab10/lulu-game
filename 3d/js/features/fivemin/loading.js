@@ -34,6 +34,9 @@ export async function again(fn, { pauses = LOADS.pauses, quietly = false } = {})
 }
 export const gone = e => e === LATE || !!(e && (e.response || /failed to fetch|load failed|networkerror|imported module|module script|connection|\b[45]\d\d\b/i.test(String(e.message || e))));
 
+/** Was it a script? Some browsers don't ask for that one again as long as the page is open */
+export const script = e => e === LATE || /module/i.test(String((e && e.message) || e));
+
 // ── once more from the start, to the same place ── { ch, beat, go: on its way there, ok: she has got there }
 const read = () => { try { return JSON.parse(sessionStorage.getItem(KEY)); } catch (e) { return null; } }, write = q => { try { sessionStorage.setItem(KEY, JSON.stringify(q)); return !!read(); } catch (e) { return false; } };
 let last = read();
@@ -42,6 +45,8 @@ const there = () => (navigator.onLine === false ? Promise.resolve(false) : timed
 export async function reload(ch, beat, still = () => true) {
     const q = read(); if (q && (!q.ok || q.ch === ch && q.beat === beat) || !await there() || !still() || !write({ ch, beat, go: true })) return false; saveNow(); location.reload(); return true;
 }
+/** She asks for it herself, and a script has failed here: the page anew, and straight on; if it can't remember that, she gets its ordinary first page. false: it can't be reached */
+export async function renew(ch, beat) { if (!await there()) return false; write({ ch, beat, go: true }); saveNow(); location.reload(); return true; }
 /** The page has just been loaded again by itself, for this place? (Asked once) */
 export function resumes(ch, beat) { const q = read(); if (!q || !q.go) return false; last = { ...q, go: false }; return write(last) && q.ch === ch && q.beat === beat; }
 /** A scene stands: she has got somewhere */

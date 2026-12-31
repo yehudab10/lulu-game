@@ -47,6 +47,8 @@ const U = {
     // (tests teleport her into odd spots on purpose: in ?test the automatic rescue runs only with &enable=…,unstuck — not "all")
     autoOff: !!ctx.TEST && !/[?&]enable=[^&]*\bunstuck\b/.test(location.search),
 };
+/** (Story Mode only, features/fivemin/held.js) the story holds the picture or the car: nothing here may move anything */
+const theirs = () => !!(ctx.theirs && ctx.theirs());
 const fin = v => typeof v === "number" && isFinite(v);
 const townOn = () => !!(ctx.town && ctx.town.active && PL.STREETS.length);
 const footF = () => (ctx.foot && ctx.foot.debug ? ctx.foot.debug.F : null);
@@ -386,6 +388,7 @@ function done(how, auto, dist = 0, at = null) {
  */
 function rescue(opts = {}) {
     const auto = opts.auto || null;
+    if (theirs() && auto !== "nan") return null;
     const fades = clearFades();
     if (!auto && H.screenOpen()) H.hideScreen();          // (a card that lay under the pause menu isn't what she wants back now)
     const st = ctx.state;
@@ -527,7 +530,7 @@ const cooldown = () => Math.max(0, Math.ceil(U.COOLDOWN - (ctx.time - U.last)));
 const WALKABLE = new Set(["playing", "footRun", "interior"]);
 /** Is the button offered in this state? (a free-roaming one; a scene only once it has run for HUNG s) */
 function offer() {
-    if (!ctx.car || !ctx.world || (ctx.ads && ctx.ads.holding)) return false;
+    if (!ctx.car || !ctx.world || (ctx.ads && ctx.ads.holding) || theirs()) return false;
     const st = ctx.state, def = ctx.states[st];
     if (!def || st === "title" || st === "loading") return false;
     if (WALKABLE.has(st)) return true;

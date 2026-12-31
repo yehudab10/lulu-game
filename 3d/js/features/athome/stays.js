@@ -61,7 +61,7 @@ export class Stays extends Settle {
     potsOn(n) { const o = this.pots_ = stack(this.R.own, n); o.position.set(this.stove.x, this.stove.y, this.stove.z); this.set.add(o); }
     wait(s) { return this.Z.wait(s); } when(f, m) { return this.Z.when(f, m); }
     say(id) { this.said.push(id); return talk.say(id); }
-    async hand(where, most) { const q = this.asks = { where, hit: false }, ok = await this.when(() => q.hit, most); if (this.asks === q) this.asks = null; return ok; }
+    async hand(where, most) { const q = this.asks = promptAt.q = { where, hit: false }, ok = await this.when(() => q.hit, most); if (this.asks === q) this.asks = null; return ok; }
     /** another corner of her own room, from close by: [x, y, z, x, y, z, fov]; null: the whole picture again */
     corner(v) { this.near_ = v; }
     /** the pots on the stove, and nobody there */

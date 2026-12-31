@@ -12,7 +12,8 @@ import { tower } from "./tower.js";
 import { CH1 } from "./ch1.js";
 import { wanted, start } from "./try.js";
 import { finish } from "./door.js";
-import { again as anew, reload, resumes, afresh } from "./loading.js";
+import "./held.js";
+import { again as anew, reload, renew, resumes, script, afresh } from "./loading.js";
 borrow();
 const CH = { 1: CH1 }, LATER = { 2: () => import("./ch2.js"), 3: () => import("./ch3.js"), 4: () => import("./ch4.js"), 5: () => import("./ch5.js"), 6: () => import("./ch6.js"), 7: () => import("./ch7.js"), 8: () => import("./ch8.js"), 9: () => import("./ch9.js"), 10: () => import("./ch10.js"), 11: () => import("./ch11.js") };      // (a chapter comes when she gets there)
 let OPEN = 10;      // (the last chapter there is. Whoever wants to look further: &open=11)
@@ -28,8 +29,10 @@ export function play(beat = S.beat, dark = false) {
     const c = CH[S.ch] || CH1; if (!CH[S.ch]) begin(1); run = new Run(c, api); stage.world.run = run; run.play(beat || c.beats[0].id, true);
 }
 /** Something she needs here didn't come, not the third time either (loading.js). It stays dark, the page loads itself again and goes on right here; if that has happened already: the first page, and a line that says so. What she has done is all kept. */
-let sorry = false, coming = false;
-async function lost(e) { console.warn("[story] didn't come:", S.ch, S.beat, e); stop(true); stage.fade(1, 0); const mine = turn; if (await reload(S.ch, S.beat, () => mine === turn) || mine !== turn) return; coming = false; sorry = true; setState("title"); }
+let sorry = false, coming = false, stale = false;      // (stale: a script has failed on this page)
+async function lost(e) { console.warn("[story] didn't come:", S.ch, S.beat, e); if (script(e)) stale = true; stop(true); stage.fade(1, 0); const mine = turn; if (await reload(S.ch, S.beat, () => mine === turn) || mine !== turn) return; coming = false; sorry = true; setState("title"); }
+/** From the first page. Where a script has failed, the page is loaded anew first, or it would fail again; it's always her who asked for it, so that's no circle. */
+async function onward() { if (!stale) return play(); H.hideScreen(); stage.fade(1, 0); if (await renew(S.ch, S.beat)) return; stage.fade(0, 0); sorry = true; page(); }
 /** (which time she begins: a chapter still on its way when she goes back to the first page doesn't begin there by itself) */
 let turn = 0;
 function stop(dark = false) { turn++; if (run) run.stop(); run = stage.world.run = null; stage.clear(dark); }
@@ -61,9 +64,9 @@ registerState("title", Object.assign({}, T0, {
 }));
 const midway = () => S.ch > FIRST[season()] || S.ch > 0 && !!S.beat, ended = () => S.done.length > 0 && !midway();
 function page() {
-    H.hideScreen(); const on_ = midway(), sad = sorry; sorry = false; afresh(); const two = OPEN >= FIRST[2], now = season(), B = [], over1 = now === 1 && S.done.includes(6), other = { label: now === 1 ? "Season two" : "Season one", cls: "alt", action: () => { turnTo(3 - now); further().catch(() => 0).then(() => (S.ch ? play() : page())); } };
+    H.hideScreen(); const on_ = midway(), sad = sorry; sorry = false; afresh(); const two = OPEN >= FIRST[2], now = season(), B = [], over1 = now === 1 && S.done.includes(6), other = { label: now === 1 ? "Season two" : "Season one", cls: "alt", action: () => { turnTo(3 - now); further().catch(() => 0).then(() => (S.ch ? onward() : page())); } };
     if (two && over1 && !on_) B.push({ ...other, cls: "" });
-    if (on_) B.push({ label: "Go on", action: () => play() }); if (on_ && aside()) B.push({ label: "Back to where you were", cls: "alt", action: () => { back(); further().catch(() => 0).then(() => (S.ch ? play() : page())); } }); B.push({ label: on_ ? "From the beginning" : ended() ? "Play it again" : "Begin", cls: B.length ? "alt" : "", action: () => { again(); play(); } }); if (two && !B.some(b => b.label === other.label)) B.push(other); B.push({ label: "Back to the game", cls: "ghost", action: door });
+    if (on_) B.push({ label: "Go on", action: () => onward() }); if (on_ && aside()) B.push({ label: "Back to where you were", cls: "alt", action: () => { back(); further().catch(() => 0).then(() => (S.ch ? onward() : page())); } }); B.push({ label: on_ ? "From the beginning" : ended() ? "Play it again" : "Begin", cls: B.length ? "alt" : "", action: () => { again(); onward(); } }); if (two && !B.some(b => b.label === other.label)) B.push(other); B.push({ label: "Back to the game", cls: "ghost", action: door });
     H.showScreen(`<h2 class="sm-t">Story Mode</h2>${sad ? `<p class="sm-s">The connection dropped. Go on when you're ready.</p>` : ended() ? `<p class="sm-s">${over1 ? "That was season one." : "That's as far as it goes for now."}${two && over1 ? "" : " When there's more, it goes on from here."}</p>` : ""}`, B, { cls: "sm-title" });
 }
 addMenuItem("pause", { id: "title", order: 90, group: "exit", label: () => `${icon("home")} Story Mode's first page`, action: () => { ctx.paused = false; H.hideScreen(); setState("title"); } });
