@@ -80,6 +80,8 @@ export function unlockAudio() {
         buildWind();
         buildScreech();
         initSpatial(ctx, master);
+        // (a "running" from before the hold can come in after it, and the other way round: once more, then. Nobody else puts the sound to rest)
+        ctx.addEventListener("statechange", () => { if (held) { if (ctx.state === "running") rest(); } else if (ctx.state === "suspended") wake(); });
         if (held) rest();
     }
     // "suspended" (autoplay policy) or iOS's "interrupted" (a call, an ad, the app backgrounded)
