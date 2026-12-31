@@ -40,7 +40,7 @@ const _tw = {};
 function townSeats(out) {
     const T = ctx.town && ctx.town.active && ctx.town.debug && ctx.town.debug.S && ctx.town.debug.S.T;
     if (!T || !T.benches) return;
-    T.benches.forEach((b, i) => { townToWorld(b.x, b.z, _tw); out.push({ x: _tw.x, z: _tw.z, rot: townWH(b.rot), kind: "bench", id: 1000 + i }); });
+    T.benches.forEach((b, i) => { townToWorld(b.x, b.z, _tw); if (ctx.keepsakes && ctx.keepsakes.full(_tw)) return; out.push({ x: _tw.x, z: _tw.z, rot: townWH(b.rot), kind: "bench", id: 1000 + i }); });
 }
 const _list = [];
 /** Every seat within `r` m of (x, z). */
