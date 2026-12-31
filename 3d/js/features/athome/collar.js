@@ -1,6 +1,6 @@
 // features/athome/collar.js — THE LAST YARDS (season 2, chapter 7; docs/next/home/cold.md 7.4): they're the steepest. She slips: on the spot, on her knees, on her stomach; a hedge comes past, she grabs it, the hedge slides, too. ✋ Her hand. And stops: something's got her by the collar.
 //     const c = new Collar(slide, { mesh, gray, R, low })     c.begin()     c.shows(near, back): Ima herself (or, far away, slideshape.js › sketch())     c.starts(); then every frame: c.update(dt, tap), c.cam(camera, dt, wide), until c.over
-// OPEN: on a very weak phone (a sixth of the speed) single frames take about 200 ms here while she slips, every 0.4 s or so. Looked at: neither Ima's pot nor a hand is made at that moment, no shader, and it isn't the scraping sound. Cause unknown.
+// SLOW FRAMES HERE (about 200 ms, every fifth, on a test machine at a sixth of the speed): looked into 2026-12-31. It isn't this scene's code (1 to 12 ms a frame) and nothing is made at that moment: without a graphics chip the browser draws with the processor, and waits for five frames' drawing at once. The picture costs 23 ms there while she runs, 31 here, 33 looking back; no one thing in it stands out.
 // IMA WALKS. She doesn't hurry and she doesn't look at the ground; everything goes round her. She takes the next step, and the next.
 // IF NOTHING: Lulu puts her hand out by herself, a moment later. Nobody can slide away from here.
 import "./coldlines.js";
@@ -31,6 +31,7 @@ export class Collar {
             // (held up by her collar: on her toes, her shoulders by her ears)
             athomeHeld: { ...P0.stand, stiff: true, live: S => { const t = this.k3 || 0, q = 0.03 * Math.sin(t * 5) * Math.exp(-t * 0.6); S.turn = [0.03, 0, q]; S.spine = [-0.03, 0, 0]; S.chest = [-0.05, 0, 0]; S.neck = [0.10, 0, 0]; S.head = [0.02, this.gaze || 0, 0.06]; S.fL = [0.065, 0.02, 0.03, 0.05, 0.35]; S.fR = [-0.065, 0.03, -0.02, -0.05, 0.42]; for (const [s, g] of [["L", 1], ["R", -1]]) S[s] = { h: [g * 0.34, 0.90, 0.05], e: [g * 0.6, 0.1, -1], g: 0.10 }; } },
         });
+        this.sign = { hit: false };          // (a finger right on the ✋ itself: night.js)
         this.begin();
     }
     begin() { this.on = false; this.over = false; this.back = false; this.k = 0; this.k3 = 0; this.hold = this.out = this.bend = 0; this.phase = ""; this.hedge.visible = false; this.loud = 1; this.wait = 0; this.said = false; this.out_ = this.freeH = this.asks = false; this.ot = this.t2 = 0; this.cur = ""; this.I.hand = null; this.lie = 0; this.tapped = false; this.walks = 0; this.gaze = 0; HUD.prompt(""); }
@@ -49,7 +50,7 @@ export class Collar {
         if (!this.freeH && k > CO.hedge) this.hold = ease((k - CO.hedge) / (CO.holds - CO.hedge)); p(CO.holds, () => { noise(0.20, 0.13, 2200); rumble(0.3, 0.3, 120); }); if (k > CO.holds && !this.freeH && Math.floor(k * 2.2) !== Math.floor((k - dt) * 2.2)) noise(0.12, 0.05, 1600);
         // Ima
         const gap = this.w - r.w; if (!got && gap > CO.arm) { this.w -= Math.min(gap - CO.arm, CO.walk * (gap > 3.2 ? 1.25 : 1) * dt); this.walks = CO.walk; } else this.walks = got ? 0 : N.mean * 0.4;
-        if (!got && k > CO.asks) { this.asks = !this.out_; if (tap && this.asks) this.goes(); if (gap <= CO.arm + 0.05) this.wait += dt; if (this.wait > CO.alone && this.asks) this.goes(); if (this.out_) { this.out = ease((this.ot += dt) / 0.35); if (gap <= CO.arm + 0.05 && this.ot > 0.4) this.grab(); } else if (gap < 2.2) this.bend = 0; }
+        if (!got && k > CO.asks) { this.asks = !this.out_; if ((tap || this.sign.hit) && this.asks) this.goes(); this.sign.hit = false; if (gap <= CO.arm + 0.05) this.wait += dt; if (this.wait > CO.alone && this.asks) this.goes(); if (this.out_) { this.out = ease((this.ot += dt) / 0.35); if (gap <= CO.arm + 0.05 && this.ot > 0.4) this.grab(); } else if (gap < 2.2) this.bend = 0; }
         if (got) {
             this.k3 += dt; const t = this.k3; if (t > CO.up) this.w += (r.w + 0.62 - this.w) * (1 - Math.exp(-dt * 3.5)); this.hold *= Math.exp(-dt * 8); this.loud = lerp(0.12, 0.42, ease((t - 1) / 3)); if (t >= CO.up && t - dt < CO.up) { L.pose("athomeHeld", 0.42); tone(180, 0.35, "sine", 0.08, 330); } this.bend = 1 - ease((t - CO.up) / 0.7); if (!this.said && t > CO.says) { this.said = true; void talk.say("nojacket", 0.1); } if (this.said && !this.back && t > CO.says + 1.5 && !talk.speaking()) { this.back = true; this.t2 = 0; }
             if (this.back) { this.t2 += dt; this.gaze = lerp(0.55, 0, ease((this.t2 - 1.1) / 0.7)); if (this.t2 > CO.two) this.over = true; }
@@ -67,11 +68,11 @@ export class Collar {
         if (!got && this.cur !== "potarm") { I.pose("potarm", 0.2); this.cur = "potarm"; } if (got) this.cur = "potbend"; I.look(H); I.update(dt, { walk: got ? 0 : this.walks, talk: talk.speaking() === "ima" }); this.potAt();
     }
     /** ✋ where hers will be */
-    hand_() { if (!this.asks) return void (this.shown && (HUD.prompt(""), this.shown = false)); this.shown = true; const o = this.N.L.obj, v = this.hv || (this.hv = new V()); v.set(o.position.x - this.side * 0.18, 0.55, o.position.z - 2.1); promptAt(glyph("interact"), v, this.N.cam, 0); }
+    hand_() { if (!this.asks) { if (promptAt.q === this.sign) promptAt.q = null; return void (this.shown && (HUD.prompt(""), this.shown = false)); } this.shown = true; promptAt.q = this.sign; const o = this.N.L.obj, v = this.hv || (this.hv = new V()); v.set(o.position.x - this.side * 0.18, 0.55, o.position.z - 2.1); promptAt(glyph("interact"), v, this.N.cam, 0); }
     /** Behind her, low: over her one sees Ima coming. Then from above, both of them, and behind them all of it, down to the edge */
     cam(C, dt, w) {
         const N = this.N, r = N.run, got = this.phase === "got", A = N.A || (N.A = new V()), to = this.to || (this.to = new V()); if (this.back) { const z = -this.feet, d = w ? 2.5 : 3.0, s = 0.06 * ease(this.t2 / 3.4); C.position.set(-0.06, (w ? 1.55 : 1.85) + s, z - d - s * 3); A.set(-0.06, w ? 1.45 : 1.25, z + 4); C.up.set(0, 1, 0); C.lookAt(A); return; }
         const q = got ? ease((this.k3 - 0.1) / 1.3) : 0, near = ease(this.k / 1.6); to.set(lerp(lerp(r.x * 0.8, 0.10, near), w ? 0.95 : 0.62, q), lerp(lerp(3.3, w ? 1.75 : 2.15, near), w ? 1.45 : 1.55, q), -r.w + lerp(lerp(6.4, w ? 4.3 : 4.6, near), w ? 2.9 : 3.0, q)); this.co = Math.min(1, this.co + dt / 0.9); C.position.lerpVectors(this.cy, to, ease(this.co)); A.set(lerp(lerp(r.x * 0.8, 0.0, near), 0.18, q), lerp(0.9, lerp(w ? 0.75 : 0.72, 1.12, q), near), -r.w - lerp(lerp(7, 2.2, near), 0.45, q)); C.up.set(0, 1, 0); C.lookAt(A);
     }
-    free() { HUD.prompt(""); talk.hush(); this.I.obj.removeFromParent(); if (this.I.free) this.I.free(); }
+    free() { if (promptAt.q === this.sign) promptAt.q = null; HUD.prompt(""); talk.hush(); this.I.obj.removeFromParent(); if (this.I.free) this.I.free(); }
 }

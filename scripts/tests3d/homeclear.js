@@ -24,8 +24,11 @@ module.exports = {
             ["sat down, then the telephone after all", [["go", "chair"], ["press"], ["press"], ["press"], ["go", "house0"], ["press"], ["go", "phone"], ["press"], ["press"], ["until", 12], ["press"], ["away"]], "told", ["rests", "kept", null, null, "lifted", "told", "told", "told"]],
         ]) {
             if (!await open(n === "dialed" ? 844 : 390, n === "dialed" ? 390 : 844, n)) return; const E = await g(plays(plan)), S = J(E); console.log(`    ${n}: ${S}`); await t.shot(end + n.length);
-            t.check(`${n}: ${end}`, E.over && E.end && E.end.ending === end, S); t.check(`${n}: what she had in her hand on the way`, J(E.has) === J(has), S); t.check(`${n}: no ✋ where she stands at the beginning, and one at everything`, !E.first && E.hands.every(q => q[1]), S); t.check(`${n}: nobody says a word, and it's over in good time`, !E.said.length && E.t < 62 && E.t > 25, S); t.check(`${n}: at most 170 draws and 200,000 triangles`, E.calls <= 170 && E.tris <= 200000, S);
+            t.check(`${n}: ${end}`, E.over && E.end === end, S); t.check(`${n}: what she had in her hand on the way`, J(E.has) === J(has), S); t.check(`${n}: no ✋ where she stands at the beginning, and one at everything`, !E.first && E.hands.every(q => q[1]), S); t.check(`${n}: nobody says a word, and it's over in good time`, !E.said.length && E.t < 62 && E.t > 25, S); t.check(`${n}: at most 170 draws and 200,000 triangles`, E.calls <= 170 && E.tris <= 200000, S);
         }
+        // she's come back from the curb: what she did the time before looks a little used, and only that
+        const looks = async q => (await open(390, 844, "back " + q, `&at=7${q && "&used=" + q}`), await t.frames(3), await t.shot("back" + q), g("[N.horn.rotation.z, 0, N.before, N.floor]")), [no, told, kept] = [await looks(""), await looks("told"), await looks("kept")];
+        t.check("back from the curb: the receiver hangs askew after telling, and only then", Math.abs(told[0] - no[0]) > 0.1 && Math.abs(kept[0] - no[0]) < 0.01 && told[2] === "told" && kept[2] === "kept" && no[3] === 6, J([no, told, kept]));
         t.check("no errors", !t.errors.length, t.errors.slice(0, 3).join(" | "));
     },
 };

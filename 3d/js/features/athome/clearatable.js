@@ -3,7 +3,7 @@
 // THE HANDS   the stick walks her · ✋ only right next to something, and at everything the same: the telephone (picks up, dials L, hangs up), the chair (a hand on its back, sits down, gets up), two houses that stand crooked, the notebook on its string. Going away or pressing again undoes it, until the hand has passed 12.
 // NOTHING POINTS AT ANYTHING. No line, no light, no hint; the telephone and the chair are equally far from where she stands at the beginning (start()), and the one ✋ is as large as the other.
 // ONE PICTURE, and the lens stands still: her, the telephone, the chair and the dial are always in it.
-// Over (o.end): { ending }: "told" she's dialed · "kept" she sits · "nothing" neither, when the door opens. Whoever touches nothing: "nothing", after about 45 seconds.
+// Over (o.end): "told" she's dialed · "kept" she sits · "nothing" neither, when the door opens. Whoever touches nothing: "nothing", after about 45 seconds.
 import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
 import { gfx } from "../../core/quality.js";
@@ -36,7 +36,7 @@ export class Clear extends Scene {
     constructor(o) {
         super(o); const s = this.room = makeSet({ light: "indoor", shadows: false, sky: "#1d1512" }), wide = this.wide = isWide(), low = this.low = !gfx.T.shadows, mine = this.mine = [], own = q => { mine.push(q); return q; };
         const u = this.u = fullroom({ wide, apart: true, people: false, open: true }), L = u.L, B = this.B = bigBoard({ wide, low, light: true }); this.L_ = L; u.dummies(false); u.board.add(B.obj); B.shop({ x: 0.30, y: 0, z: 0.03 }); this.C = coldtable(u, B, { low, sea: 0.55 }); s.add(u.obj); u.lights(s);
-        const P = this.P = places(L, wide); u.adds("clear7", { cam: [0, 0, 0], lay: "none", lulu: null, people: {}, chairs: [[...P.chair, P.ry, "#8f8a84"]] }); u.scene("clear7"); u.door(1);
+        const P = this.P = places(L, wide); u.adds("clear7", { cam: [0, 0, 0], lay: "none", lulu: null, people: {}, chairs: [[...P.chair, P.ry, "#8f8a84"]] }); u.scene("clear7"); u.door(1); this.before = this.o.used || ""; this.seat(0);          /* (o.used: what she did the time before, if she came back here from the curb. That one looks a little used: the receiver hangs a bit askew, the chair stands turned a bit. Nobody says so) */
         this.things(own); this.dial(own); this.E = ears77(); this.has = null; this.floor = -1; this.next = T77.quiet; this.since = 9; this.ding = 9;
         const l = this.L = this.person("lulu", NB.lulu(), s), f = l.f, k = f.obj.scale.y; { const A = f.def.poses, base = { ...stood, spine: [0.03, 0, 0], chest: [0.03, 0, 0], neck: [0.02, 0, 0], head: [-0.02, 0, 0] }, D = this.D = { dials: 0 }, H = HOW.phone(k), live = S => { const a = D.dials * PI * 2, e = D.dials > 0 && D.dials < 1 ? 1 : 0; S.R.h[1] += 0.035 * Math.sin(a) * e; S.R.h[2] += 0.035 * Math.cos(a) * e; };
             f.def = { ...f.def, poses: { ...A, lifts7: { ...base, ...H }, dials7: { ...base, ...H, R: hand(k, -1, [0.30, 1.20, 0.30], [1, -0.9, -0.1], [-0.60, 0.25, 0.75], [-0.2, -0.9, 0.3], { g: 0.85, ix: 0.05, th: 0.7 }), live }, sits7: { ...base, ...sat(k, f, 0.46), L: hand(k, 1, [0.15, TOP + 0.03, 0.42], [1, -0.3, -0.4], [-0.35, -0.05, 0.9], [0, -0.99, -0.1], { g: 0.4 }), R: hand(k, -1, [0.15, TOP + 0.03, 0.42], [1, -0.3, -0.4], [-0.35, -0.05, 0.9], [0, -0.99, -0.1], { g: 0.4 }) } } }; }
@@ -88,12 +88,12 @@ export class Clear extends Scene {
         const L = this.L, was = this.has, P = this.P; this.has = null; if (was === "lifted" || was === "told") { this.E.hangs(); L.pose("stand", 0.3); await this.wait(0.2); } if (was === "rests") await this.lets(); if (was === "kept") { this.E.chair(0.7); this.sits = false; L.pose("stand", 0.4); const a = [L.x, L.z]; await this.Z.over(0.45, k => { const e = soft(k); L.x = lerp(a[0], P.beside[0], e); L.z = lerp(a[1], P.beside[1], e); this.seat(1 - e); }); } this.free = true;
     }
     /** the chair: 0 pulled out a little … 1 at the table, with her on it */
-    seat(k) { const P = this.P; this.u.chair(0, lerp(P.chair[0], P.seat[0], k), lerp(P.chair[1], P.seat[1], k), P.ry); }
+    seat(k) { const P = this.P; this.u.chair(0, lerp(P.chair[0], P.seat[0], k), lerp(P.chair[1], P.seat[1], k), P.ry + (this.before === "kept" ? 0.24 * (1 - k) : 0)); }
     async leaves() { if (this.busy) return; this.busy = true; await this.undo(); this.busy = false; }
     // ── the elevator comes up
     async script() {
-        const at = this.o.at || 0; if (at) { this.floor = FLOORS.indexOf(at); this.angle = this.needle.rotation.z = DIAL(this.floor); this.next = T77.floor; } await this.when(() => this.floor >= FLOORS.length - 1, 1e6); /* past 12: whatever she has in her hand now, counts */
-        this.free = false; await this.when(() => !this.busy, 4); await this.wait(1.1); this.E.opens(); await this.Z.over(T77.opens, k => { for (const w of this.wings) w.position.x = w.userData.s * (0.155 + 0.29 * soft(k)); }); await this.wait(0.5); this.over_ = true; const ending = this.has === "told" ? "told" : this.has === "kept" ? "kept" : "nothing"; if (this.o.end) this.o.end({ ending });
+        const at = this.o.floor || 0; if (at) { this.floor = FLOORS.indexOf(at); this.angle = this.needle.rotation.z = DIAL(this.floor); this.next = T77.floor; } await this.when(() => this.floor >= FLOORS.length - 1, 1e6); /* past 12: whatever she has in her hand now, counts */
+        this.free = false; await this.when(() => !this.busy, 4); await this.wait(1.1); this.E.opens(); await this.Z.over(T77.opens, k => { for (const w of this.wings) w.position.x = w.userData.s * (0.155 + 0.29 * soft(k)); }); await this.wait(0.5); this.over_ = true; const ending = this.has === "told" ? "told" : this.has === "kept" ? "kept" : "nothing"; if (this.o.end) this.o.end(ending);
     }
     every(dt, use) {
         const moves = Math.hypot(input.moveX || 0, input.moveY || 0) > 0.3; this.next -= dt * (this.has === "told" || this.has === "kept" ? T77.floor / T77.done : 1); this.ding += dt; if (this.next <= 0 && this.floor < FLOORS.length - 1) { this.floor++; this.next = T77.floor; this.ding = 0; this.E.floor(this.floor / (FLOORS.length - 1)); rumble(0.05, 0.08, 40); }
@@ -102,6 +102,6 @@ export class Clear extends Scene {
         const q = !this.busy && !this.locked && !this.reads && this.offer(); this.spot = q ? new V3(...q.hand) : null; for (const h of this.houses) h.g.rotation.set(0, turn(h.a, 0.0, h.k), 0.10 * (1 - h.k)); this.B.update(dt); this.doll.update(dt); this.C.update(); this.u.update(dt); this.E.tick(dt);
     }
     /** the receiver: on its hook, or at her ear */
-    late() { const r = this.horn, up = this.has === "lifted" || this.has === "told"; if (!up) { r.position.set(...this.lying); r.rotation.set(0, 0, PI / 2 - 0.0); return; } const b = this.L.f.B.head; b.getWorldPosition(r.position); b.getWorldQuaternion(r.quaternion); const k = this.L.f.obj.scale.y; r.position.add(new V3(0.235, 0.075, 0.055).multiplyScalar(k).applyQuaternion(r.quaternion)); r.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.45, -PI / 2, 0))); }
+    late() { const r = this.horn, up = this.has === "lifted" || this.has === "told"; if (!up) { r.position.set(...this.lying); r.rotation.set(0, 0, PI / 2 - (this.before === "told" ? 0.20 : 0)); return; } const b = this.L.f.B.head; b.getWorldPosition(r.position); b.getWorldQuaternion(r.quaternion); const k = this.L.f.obj.scale.y; r.position.add(new V3(0.235, 0.075, 0.055).multiplyScalar(k).applyQuaternion(r.quaternion)); r.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.45, -PI / 2, 0))); }
     away() { this.E.stop(); this.C.dispose(); this.B.dispose(); this.doll.dispose(); this.u.dispose(); this.mine.forEach(q => q.dispose()); this.room.dispose(); }
 }
