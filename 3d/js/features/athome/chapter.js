@@ -69,6 +69,8 @@ export async function hers(o = {}) {
 const walks = (file, need, ears = "") => ({ walk: true, ears, need: async () => { const M = await file(); await (need ? need(M) : M.need()); }, open: async o => (await file()).open(o) });
 const indoors = who => async () => { const I = await import("./indoors.js"); await I.need(...who); };
 const room = file => ({ need: async () => Promise.all([(await file()).need(), still()]), open: async o => (await file()).open(o) });          // (her own room, in chapter 3: stays.js)
+/** (its shaders, before it begins: slideshape.js) */
+const HOT = async s => (await import("./slideshape.js")).warm(s);
 export const SCENES = {
     lamp: { need: () => Promise.all([import("./lamp.js"), ensureModels(NEED), F.luluReady(), PP.ready("gent")]), open: async o => (await import("./lamp.js")).open(o) },
     paper: { ears: "homepaper", need: () => Promise.all([import("./paper.js"), import("./paperset.js").then(M => ensureModels(M.NEED)), F.luluReady()]), open: async o => (await import("./paper.js")).open(o) },
@@ -92,8 +94,8 @@ export const SCENES = {
     sea: walks(() => import("./seascene.js"), null, "sea62"), bow: walks(() => import("./bow.js"), null, "bow63"), rolls: walks(() => import("./forrolls.js")), line: walks(() => import("./line.js")),
     /* (dark: it ends in the dark; what comes next makes it light again) */ across: { dark: true, ears: "homepen", need: () => import("./pennight.js").then(M => M.need()), open: async o => (await import("./pennight.js")).open(o) },
     // (chapter 7, 7.4: uphill, all four stretches)
-    roofs: { ears: "hillrun", need: async () => (await import("./slide.js")).needSlide(), open: async o => new (await import("./slide.js")).Slide({ ...o, part: "roofs" }) }, supper: { ears: "hillsupper", need: async () => (await import("./supper.js")).needSupper(), open: async o => new (await import("./supper.js")).Supper(o) },
-    bath: { ears: "hillbath", need: async () => { await import("./bath.js"); await (await import("./supper.js")).needSupper("hillbath"); }, open: async o => new (await import("./bath.js")).Bath(o) }, avenue: { ears: "hillrun", need: async () => (await import("./slide.js")).needSlide(), open: async o => new (await import("./slide.js")).Slide({ ...o, part: "avenue" }) },
+    roofs: { ears: "hillrun", need: async () => (await import("./slide.js")).needSlide(), open: async o => HOT(new (await import("./slide.js")).Slide({ ...o, part: "roofs" })) }, supper: { ears: "hillsupper", need: async () => (await import("./supper.js")).needSupper(), open: async o => HOT(new (await import("./supper.js")).Supper(o)) },
+    bath: { ears: "hillbath", need: async () => { await import("./bath.js"); await (await import("./supper.js")).needSupper("hillbath"); }, open: async o => HOT(new (await import("./bath.js")).Bath(o)) }, avenue: { ears: "hillrun", need: async () => (await import("./slide.js")).needSlide(), open: async o => HOT(new (await import("./slide.js")).Slide({ ...o, part: "avenue" })) },
     sign: walks(() => import("./sign.js"), () => Promise.all([PP.ready("lulu", "signman"), ensureModels(["lulu"])])),
 };
 /** The numbers key.md gives them: what's said in each (voices.js). The elevator is in 1.3, the hook's second half is 1.8, the wall and the evening have nobody's first line in them */
