@@ -12,6 +12,7 @@ import { tower } from "./tower.js";
 import { CH1 } from "./ch1.js";
 import { wanted, start } from "./try.js";
 import { finish } from "./door.js";
+import "./held.js";
 import { again as anew, reload, renew, resumes, script, afresh } from "./loading.js";
 borrow();
 const CH = { 1: CH1 }, LATER = { 2: () => import("./ch2.js"), 3: () => import("./ch3.js"), 4: () => import("./ch4.js"), 5: () => import("./ch5.js"), 6: () => import("./ch6.js"), 7: () => import("./ch7.js"), 8: () => import("./ch8.js") };      // (a chapter comes when she gets there)
