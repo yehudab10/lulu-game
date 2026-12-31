@@ -6,8 +6,8 @@ import * as THREE from "three";
 import { kit, movingBoxes } from "../realestate/rooms.js";
 import { slotById, optOf } from "../decor/data.js";
 import { buildOption, couchCover, disposeObj, animate, Kit } from "../decor/props.js";
-import { STUFF, ORDER, BARE, CHOSEN, arrange, lettingBy, sides } from "./stuff.js";
-const RAD = Math.PI / 180, V = THREE.Vector3;
+import { STUFF, MORE, ORDER, BARE, CHOSEN, arrange, lettingBy, sides } from "./stuff.js";
+const RAD = Math.PI / 180, V = THREE.Vector3, PIECE = { ...STUFF, ...MORE };
 /** On its own feet at 0, 0, 0 (on a wall: its back there, its middle at 0; hanging: its middle at 0). → a group with its box */
 function stand(o, how) { const g = new THREE.Group(); g.add(o); o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new V()), at = how === "wall" ? new V(c.x, c.y, b.min.z) : how === "hang" ? c.clone() : new V(c.x, Math.min(b.min.y, 0.02), c.z); o.position.sub(at); b.translate(at.clone().negate()); g.userData.box = b; g.userData.was = at; return g; }
 const boxes = (n, seed) => { const g = new THREE.Group(), put = (w, h, d, c, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshStandardMaterial({ color: c, roughness: 0.9 })); m.userData.ownGeometry = m.userData.ownMaterial = true; m.position.set(x, y, z); g.add(m); return m; }; movingBoxes({ box: put, col() { } }, 0, 0, n, seed); return g; };
@@ -42,12 +42,12 @@ export class Stuff {
     }
     /** what she brought home. Its places are held for it at once; what it looks like comes when it's loaded */
     async bring(keys, ok = () => true) {
-        this.got = ORDER.filter(k => keys.includes(k)); if (!this.got.length) return; if (!(this.chosen && this.chosen.bed)) this.choose("bed", null); const P = await import("./pieces.js"); await P.readyPieces(this.got); if (!ok()) return;
-        for (const k of this.got) if (!this.items.has(k)) { const p = P.makePiece(k), S = STUFF[k], g = new THREE.Group(); g.add(p.obj); const h = S.how; g.userData.box = h === "wall" ? new THREE.Box3(new V(-S.hx, -S.hy, 0), new V(S.hx, S.hy, 0.16)) : h === "hang" ? new THREE.Box3(new V(-S.hx, -S.hx, -S.hz), new V(S.hx, S.hx, S.hz)) : new THREE.Box3(new V(-S.hx, 0, -S.hz), new V(S.hx, S.h, S.hz)); this.put(Object.assign({ key: k, y: 0 }, S, { obj: g, piece: p })); }
+        this.got = [...ORDER, ...Object.keys(MORE)].filter(k => keys.includes(k)); if (!this.got.length) return; if (!(this.chosen && this.chosen.bed)) this.choose("bed", null); const P = await import("./pieces.js"); await P.readyPieces(this.got); if (!ok()) return;
+        for (const k of this.got) if (!this.items.has(k)) { const p = P.makePiece(k), S = PIECE[k], g = new THREE.Group(); g.add(p.obj); const h = S.how; g.userData.box = h === "wall" ? new THREE.Box3(new V(-S.hx, -S.hy, 0), new V(S.hx, S.hy, 0.16)) : h === "hang" ? new THREE.Box3(new V(-S.hx, -S.hx, -S.hz), new V(S.hx, S.hx, S.hz)) : new THREE.Box3(new V(-S.hx, 0, -S.hz), new V(S.hx, S.h, S.hz)); this.put(Object.assign({ key: k, y: 0 }, S, { obj: g, piece: p })); }
     }
     /** Everything where it belongs: at: what's saved. → { key: { x, z, ry, y } }      slowly: nobody is to stand still over it (a very full home on a weak phone): then it all stands for a moment as it does in the story, and this.soon is a promise: settle(at) once more, and it's there at once */
     settle(at = this.saved || {}, slowly = false) {
-        this.saved = at; this.soon = null; const L = [...this.items.values()]; for (const k of this.got) if (!this.items.has(k)) L.push(Object.assign({ key: k }, STUFF[k])); const l = L.map(({ key, how, hx, hz, hy, h, y, at }) => ({ key, how, hx, hz, hy, h, y: y || 0, at })).sort((a, b) => (a.key < b.key ? -1 : 1)), key = JSON.stringify([this.plan.id, this.plan.fixed.map(q => q.k), this.onFoot, l, at]);
+        this.saved = at; this.soon = null; const L = [...this.items.values()]; for (const k of this.got) if (!this.items.has(k)) L.push(Object.assign({ key: k }, PIECE[k])); const l = L.map(({ key, how, hx, hz, hy, h, y, at }) => ({ key, how, hx, hz, hy, h, y: y || 0, at })).sort((a, b) => (a.key < b.key ? -1 : 1)), key = JSON.stringify([this.plan.id, this.plan.fixed.map(q => q.k), this.onFoot, l, at]);
         // (as long as nothing has moved, it's only worked out once)
         let was = KEPT.get(key); if (!was) {
             const left = arrange(this.plan, l, at), keep = q => { KEPT.set(key, was = { left, places: same(q.places), thin: q.thin, way: q.way }); if (KEPT.size > 3) KEPT.delete(KEPT.keys().next().value); }, none = new Set(); was = { left, places: left, thin: none, way: null };

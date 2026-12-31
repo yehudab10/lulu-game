@@ -33,7 +33,8 @@ import * as R from "./rules.js";
 import * as PL from "./plaques.js";
 import * as DLS from "./deals.js";
 import * as JT from "./jet.js";
-import { STORY, DEAL_LINES } from "./data.js";
+import { STORY, DEAL_LINES, NEIGHBOR as NB } from "./data.js";
+import { gift } from "../fivemin/door.js";
 
 // ── the switch (the bank's way) ──────────────────────────────────────────
 const Q = typeof location !== "undefined" ? location.search : "";
@@ -108,17 +109,19 @@ export function standing() {
     return stCache;
 }
 export const rung = () => (live() ? standing().rung : 0);
+/** …and what she's called: the same, or one above it (rules.js › titled). For words only; whatever a rung opens asks rung(). */
+export const title = () => (gift("rung") ? R.titled(standing()) : standing());
 
 // ── 📱 one modest row: her rung + the two things that would move it most ──
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function pinHtml() {
-    const s = standing(), nx = s.next;
+    const s = title(), nx = s.next;
     let h = `<div class="pw-card"><div class="pw-hat">${icon("hat")}</div><div class="pw-who"><b>${esc(s.name)}</b><small>${esc(s.line)}</small></div></div>`;
     const ladder = RUNGS.map((r, i) => `<span class="pw-step${i <= s.rung ? " on" : ""}${i === s.rung ? " me" : ""}" title="${esc(r[1])}"></span>`).join("");
     h += `<div class="pw-ladder" aria-hidden="true">${ladder}</div>`;
     if (s.top.length) h += s.top.map(p => `<div class="btn lp-row nonav pw-why" style="pointer-events:none"><span class="lp-av">${icon(p.pts < 0 ? "warn" : "up")}</span><span class="lp-tx"><b>${esc(p.words[0].toUpperCase() + p.words.slice(1))}</b><small>${p.pts < 0 ? "pulls you down" : "helps the most"}</small></span></div>`).join("");
     else h += `<p class="lp-empty">Nobody knows you yet. Buy a home, open a shop, be around.</p>`;
-    if (nx && OPENS[nx.rung]) h += `<p class="lp-fine">Next: ${esc(nx.name)} — ${esc(OPENS[nx.rung])}.</p>`;
+    if (nx && OPENS[nx.rung]) h += `<p class="lp-fine">Next: ${nx.rung > s.rung ? esc(nx.name) + " — " : ""}${esc(OPENS[nx.rung])}.</p>`;
     const mine = PL.mine();
     if (mine.length) h += `<p class="lp-fine">Your name is on ${mine.map(m => esc(m.room)).join(" · ")}.</p>`;
     return h;
@@ -127,7 +130,7 @@ on("boot", () => {
     try {
         if (!ctx.phone || !ctx.phone.addPin) return;
         ctx.phone.addPin({ id: "power", order: 57.5, visible: () => live() && !abroad(),
-            row: () => { const s = standing(); return { icon: "🎩", color: "#4E342E", title: "Who you are in town", sub: s.name }; },
+            row: () => { const s = title(); return { icon: "🎩", color: "#4E342E", title: "Who you are in town", sub: s.name }; },
             render(el) { el.innerHTML = pinHtml(); } });
     } catch (e) { console.warn("[power] phone", e); }
 });
@@ -209,7 +212,7 @@ export function mayor(kind, opts = {}) {
     return line;
 }
 function mayorRender(el) {
-    const s = standing(), left = mayorLeft(), friend = rung() >= F.mayorRung;
+    const s = title(), left = mayorLeft(), friend = rung() >= F.mayorRung;
     // (ci/freedom: anyone may call — a Nobody gets the aide and his envelope, not the mayor's favours: the office SAYS why)
     let h = friend ? `<div class="lp-note">${icon("crown")} <b>${esc(ML.name)}</b> — ${esc(mayorName())}'s office. ${left ? "One favor this week." : "You've had this week's favor."}</div>`
         : `<div class="lp-note">${icon("crown")} <b>${esc(ML.name)}</b> — "${esc(DEAL_LINES.aideNobody)}"</div>`;
@@ -236,6 +239,19 @@ on("boot", () => {
             when: () => live() && !abroad() });          // (ci/freedom: anyone can call; the favours are for the mayor's friends)
     } catch (e) { console.warn("[power] contact", e); }
 });
+
+// ── 📏 somebody down the hall (hers since fivemin/door.js › gift "favor"): one ticket a week, out of the Mayor's own week ──
+/** Ask her → what she says. Only a ticket that hasn't been paid (rules.js › loseable, as the Mayor): nothing ever comes back to the wallet. No second one for money, as the Mayor has: she doesn't take any. */
+export function neighbor() {
+    if (!live() || abroad() || !gift("favor")) return ""; if (holy()) return NB.rest; if (!mayorLeft()) return NB.used;
+    const L = ctx.cameras ? ctx.cameras.tickets() : [], t = R.loseable(L); if (!t) return L.some(x => x.owed > 0) ? NB.big : NB.none;
+    if (!ctx.cameras.lose(t.id)) return NB.none; S.mayor = R.mark(S.mayor, now()); saveSoon(); note("neighbor", { id: t.id }); return NB.done;
+}
+function neighborRender(el, said = "") {
+    el.innerHTML = `<button class="btn lp-row" data-nb="1"><span class="lp-tx"><b>${esc(NB.ask)}</b><small>${esc(NB.sub)}</small></span></button><p class="lp-fine" id="nbSaid">${said ? `${esc(NB.name)}: “${esc(said)}”` : ""}</p>`;
+    el.querySelector("[data-nb]").addEventListener("click", () => neighborRender(el, neighbor()));
+}
+on("boot", () => { try { if (ctx.community && ctx.community.addContact) ctx.community.addContact({ id: "neighbor", icon: "📏", name: NB.name, tag: NB.tag, color: "#6D5C3F", render: el => neighborRender(el), when: () => live() && !abroad() && gift("favor") }); } catch (e) { console.warn("[power] neighbor", e); } });
 
 // ── ✂️ the ribbon she cuts: the next time she walks in that town, the mayor brings the big scissors ──
 let ribT = 0;
@@ -276,7 +292,7 @@ hook("hud", dt => {
     if (!live() || (stT += dt) < stNext) return;
     stT = 0; stNext = F.streetGap[0] + Math.random() * (F.streetGap[1] - F.streetGap[0]);
     const talk = DLS.gossiping();          // (landing 3: in the paper → the street talks about it, at any rung)
-    if (ctx.state !== "footRun" || !ctx.town || !ctx.town.active || abroad() || ctx.dialogOpen || (rung() < F.streetRung && !talk)) return;
+    if (ctx.state !== "footRun" || !ctx.town || !ctx.town.active || abroad() || ctx.dialogOpen || (title().rung < F.streetRung && !talk)) return;
     const me = ctx.foot && ctx.foot.pos;
     if (!me || !ctx.foot.say) return;
     let best = null, bd = F.streetNear;
@@ -320,7 +336,7 @@ ctx.power = {
     get on() { return live(); },
     get rung() { return rung(); },
     standing: () => (live() ? standing() : null), facts,
-    favours, mayor, mayorLeft, pass, welcome,
+    favours, mayor, mayorLeft, neighbor, title: () => (live() ? title() : null), pass, welcome,
     /** (landing 3) found out: the standing drops, fading over played days. THE DOOR of roadmap 67's one scandal engine
      *  (features/scandal): the story about her runs in the paper / on KVETCH / on the street from here. story (optional):
      *  { head, size 1–3, src } — with none, the engine writes a headline of its own. → the story | undefined */

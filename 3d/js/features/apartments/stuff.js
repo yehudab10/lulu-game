@@ -20,6 +20,10 @@ export const STUFF = {
     goodlamp: { how: "floor", kind: "lamp", hx: 0.27, hz: 0.27, h: 1.72, m: 0.7, mu: 0.36, at: [1, -2.35, 0.45, 180] },
     myroom:   { how: "wall", kind: "art", hx: 0.36, hy: 0.27, y: 1.55, at: [1, 0.2, 2.8, 180] },
 };
+/** A piece of her own that only the regular game stands in her apartment (realestate/house.js), once it's hers (fivemin/door.js › gift): in no list of what she brought home, in no shop, worth nothing. */
+export const MORE = { pull: { how: "floor", kind: "lamp", hx: 0.25, hz: 0.25, h: 1.06, m: 0.7, mu: 0.4, at: [1, 2.35, -2.3, 0] } };
+/** What the cord goes through, one pull after the other: the hour outside this one window (view.js), then the real one again (null). */
+export const PULLS = [21, 8, 19, null];
 export const ORDER = Object.keys(STUFF), isStuff = k => Object.hasOwn(STUFF, k);
 /** What came with the keys: they're only there as long as she hasn't moved in (moved: false). boxes: from Ima's, by the wall between the kitchen and the window, whole in the first picture and in nobody's way (anywhere farther right one doesn't get past them to the window or to bed: test oldflat); the second pile's in the bedroom. */
 export const BARE = {
@@ -69,7 +73,7 @@ function onWall(P, x, z, ry, hx) {
 /** Where everything stands. What's saved stays where it is, unless something's there now that wasn't (another bed is wider than the one before); what isn't saved goes to the spot it has in the table, or the nearest one that's free. The same things in, the same places out. */
 export function arrange(P, items, at = {}) {
     const out = {}, taken = [...P.walls, ...P.fixed].map(flatBox), zones = P.zones.map(flatBox), room = r => (r >= 1 && P.n === 2 ? P.cx[r - 1] : r === 0 && P.n === 2 ? P.cx[0] + 1.2 : P.cx[r]), num = v => Array.isArray(v) && v.length >= 3 && v.every(Number.isFinite);
-    const list = items.slice().sort((a, b) => !!num(at[b.key]) - !!num(at[a.key]) || (a.key < b.key ? -1 : 1));
+    const list = items.slice().sort((a, b) => !!MORE[a.key] - !!MORE[b.key] || !!num(at[b.key]) - !!num(at[a.key]) || (a.key < b.key ? -1 : 1));
     for (const T of list) {
         const s = num(at[T.key]) ? at[T.key] : null, d = T.at, x0 = s ? s[0] / 100 : d ? room(d[0]) + d[1] : T.x, z0 = s ? s[1] / 100 : d ? d[2] : T.z, r0 = s ? s[2] : d ? d[3] : T.ry || 0;
         if (T.how === "wall") { out[T.key] = Object.assign(onWall(P, x0, z0, r0, T.hx), { y: s && s[3] ? s[3] / 100 : T.y, tilt: (s && s[4]) || 0 }); continue; }

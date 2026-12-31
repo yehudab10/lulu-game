@@ -19,8 +19,10 @@ import { slotById, optOf, PLAY } from "../decor/data.js";
 import { showPlay, playCorner, picture } from "./playcorner.js";
 import { disposeObj } from "../decor/props.js";
 import { furnish } from "./furnish.js";
-import { shell, fill, stuffOf, gaze } from "../apartments/flat.js";
-import { CHOSEN } from "../apartments/stuff.js";
+import { shell, fill, stuffOf, stuffHome, gaze } from "../apartments/flat.js";
+import { CHOSEN, PULLS } from "../apartments/stuff.js";
+import { gift } from "../fivemin/door.js";
+import { tone } from "../interiors/fx.js";
 import { isApt } from "../apartments/data.js";
 import { YARD_SLOTS } from "./yard.js";
 import { openPicker, pickerTick, pickerOpen, closePicker } from "../decor/picker.js";
@@ -121,7 +123,7 @@ function build(rt) {
         // (a friend visiting sees HER decorations here — what her client publishes for this home, party.js d.x.rdc)
         const fdc = visit && rec ? friendDecor(rec.id) : null;
         // (in an apartment every thing stands where she put it: features/apartments/stand.js)
-        if (F) { const D = {}; for (const id of DSLOTS.concat(["couch"])) { const o = visit ? fdc && fdc[id] : placedHere(id); if (o) D[id] = o; } V.onStuff = () => settled(rt); fill(rt, V, { decor: D, ...(visit || tn ? {} : stuffOf(S, rec.id)), bare: !tn, ok: () => !rt.disposed }); settled(rt); }
+        if (F) { const D = {}; for (const id of DSLOTS.concat(["couch"])) { const o = visit ? fdc && fdc[id] : placedHere(id); if (o) D[id] = o; } V.onStuff = () => settled(rt); fill(rt, V, { decor: D, ...(visit || tn ? {} : thingsIn(rec.id)), bare: !tn, ok: () => !rt.disposed }); if (!visit && !tn) rt.hot({ id: "pull", x: 0, z: 0, r: 0.95, label: "💡 Pull the cord", enabled: () => !!(V.stuff && V.stuff.items.has("pull")), action: pull }); settled(rt); }
         else for (const id of DSLOTS.concat(["couch"])) { const o = visit ? fdc && fdc[id] : placedHere(id); if (o) show(rt, id, o); }
         // 🕹️ (features/arcade) the mini cabinet she won for her shelf PLAYS — its ✋ and its little screen are the arcade's
         if (!visit && !tn && placedHere("shelf") === "arcade_minicab" && ctx.arcade && ctx.arcade.miniCab) {
@@ -224,7 +226,7 @@ function tick(rt, dt) {
     if (rt.data.spotTick) rt.data.spotTick(dt);
     if (rt.data.goldTick) rt.data.goldTick(dt);
     if (rt.data.V && rt.data.V.stuff) { const L = rt.lulu.obj.position, T = rt.data.V.stuff, f = T.places.fish; T.tick(rt.t, dt, f ? { fish: { look: LOOK.set(L.x - f.x, 0, L.z - f.z).applyAxisAngle(UP, -f.ry * Math.PI / 180) } } : {}); }
-    if (rt.data.V && rt.data.V.flat) { const v = rt.data.V.flat.view; v.update(dt, rt.set.camera); if ((rt.data.skyT = (rt.data.skyT || 0) - dt) <= 0) { rt.data.skyT = 5; v.set(skyHour()); } }
+    if (rt.data.V && rt.data.V.flat) { const v = rt.data.V.flat.view; v.update(dt, rt.set.camera); const P = rt.data.pull; if (P) { if (P.k < 1) { P.k = Math.min(1, P.k + dt / 1.6); const k = P.k * P.k * (3 - 2 * P.k); v.set((P.from + P.by * k) % 24); if (P.k === 1 && P.n === PULLS.length - 1) rt.data.pull = null; } } else if ((rt.data.skyT = (rt.data.skyT || 0) - dt) <= 0) { rt.data.skyT = 5; v.set(skyHour()); } }
     const V = rt.data.V, rel = rt.byId.realtor;
     if (!V || V.owner || !rel) return;
     // the realtor keeps up with her (walks to the room she's in, a step behind) and says a line per room
@@ -305,13 +307,21 @@ function show(rt, slot, opt) {
 /** (an apartment) Its things have found their places: nobody walks through them, and one changes a thing from in front of it, wherever it stands. */
 function settled(rt) {
     const T = rt.data.V && rt.data.V.stuff; if (!T || rt.disposed) return; rt.cols = rt.cols.filter(c => !c.stuff).concat(T.cols()); const at = (id, k, far, beside) => { const h = rt.hots.find(h => h.id === id), q = h && T.front(k, far, beside); if (q) { h.x = q.x; h.z = q.z; h.look = q.look; } };
-    for (const k of Object.keys(CHOSEN)) at("slot:" + k, k); at("boxes", "boxes", 0.5); const b = T.bed(); if (b) { at("perks:bed", b.key, 0.4, true); at("slot:bed", b.key); }
+    for (const k of Object.keys(CHOSEN)) at("slot:" + k, k); at("pull", "pull", 0.45); at("boxes", "boxes", 0.5); const b = T.bed(); if (b) { at("perks:bed", b.key, 0.4, true); at("slot:bed", b.key); }
     // (her little machine's screen is on the shelf, wherever that stands; one plays it from in front)
     const M = rt.data.V.mini, S = M && T.places.shelf; if (S) { const a = S.ry * Math.PI / 180, d = T.items.get("shelf"), w = d && d.obj.userData.was; if (w) { const u = 2.4 - w.x, v = -2.41 - w.z; Object.assign(M.screen, { x: S.x + u * Math.cos(a) + v * Math.sin(a), z: S.z - u * Math.sin(a) + v * Math.cos(a), ry: a }); at("minicab", "shelf"); if (rt.data.miniCab) rt.data.miniCab.place(); } }
 }
 const hasIn = (rec, mode) => ({ play: mode === "owner" && !!((S.decor[rec.id] || {}).play && S.decor[rec.id].play !== "none"), gold: mode === "owner" && !!(save3d.f && save3d.f.chopper && save3d.f.chopper.toilet) });
+/** What stands in this apartment of hers: what she brought home, and the lamp with the cord, if that's hers. */
+function thingsIn(id) { const X = stuffOf(S, id); if (gift("lamp") && stuffHome(S) === id) X.got = X.got.concat("pull"); return X; }
+/** ✋ The cord: outside THIS window it's another hour, and only to look at (view.js draws it from a number). The town, its clock, its shops and its jobs never hear of it, and when she comes in next it's the real hour again. */
+function pull(rt) {
+    const V = rt.data.V, v = V.flat.view, it = V.stuff.items.get("pull"), was = rt.data.pull, n = ((was ? was.n : -1) + 1) % PULLS.length, from = v.hour, to = PULLS[n] == null ? skyHour() : PULLS[n];
+    if (it && it.piece) it.piece.act(); tone(880, 0.05, "square", 0.05); rt.lulu.act("reach"); rt.data.pull = { n, from, by: ((to - from) % 24 + 24) % 24, k: 0 }; rt.bubble(PULLED[n], rt.lulu.obj, 2);
+}
+const PULLED = ["It's evening. I did that.", "Good morning!", "Seven o'clock. Something smells like supper.", "And now it's now."];
 /** Story Mode has put something somewhere (features/apartments › stuff): if she's standing in there, she sees it. */
-on("apartments:stuff", ({ id }) => { const rt = CUR.rt, V = rt && !rt.disposed && rt.data.V; if (!V || !V.stuff || CUR.mode !== "owner" || !CUR.rec || CUR.rec.id !== id || V.tenant) return; const X = stuffOf(S, id); V.stuff.bare(!X.moved); for (const k of Object.keys(CHOSEN)) V.stuff.choose(k, placedHere(k)); V.stuff.settle(X.at); settled(rt); V.stuff.bring(X.got, () => !rt.disposed).then(() => { if (!rt.disposed) { V.stuff.settle(X.at); settled(rt); } }).catch(e => console.error("[realestate] her things", e)); });
+on("apartments:stuff", ({ id }) => { const rt = CUR.rt, V = rt && !rt.disposed && rt.data.V; if (!V || !V.stuff || CUR.mode !== "owner" || !CUR.rec || CUR.rec.id !== id || V.tenant) return; const X = thingsIn(id); V.stuff.bare(!X.moved); for (const k of Object.keys(CHOSEN)) V.stuff.choose(k, placedHere(k)); V.stuff.settle(X.at); settled(rt); V.stuff.bring(X.got, () => !rt.disposed).then(() => { if (!rt.disposed) { V.stuff.settle(X.at); settled(rt); } }).catch(e => console.error("[realestate] her things", e)); });
 function trim(rt, slot) {
     const V = rt && rt.data.V, cache = V && V.cache && V.cache[slot]; if (V && V.stuff && CHOSEN[slot]) return show(rt, slot, placedHere(slot));
     if (!cache) return;
