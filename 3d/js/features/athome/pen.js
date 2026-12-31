@@ -40,7 +40,7 @@ export class Pen {
     update(dt, P) {
         this.t += dt; if (!this.on) return; const mx = input.moveX || 0, my = input.moveY || 0, R = this.R; if (P && input.device !== "touch") { if (Math.hypot(mx, my) > 0.25) { if (my < -0.85 && !this.was) R.halt(); else if (Math.abs(my) < 0.85 || R.halted <= 0) { this.sx = cl((this.sx ?? R.L.px) + mx * 10 * dt, -PEN.side, PEN.side); R.draw(this.sx, my * 8 * dt); } this.was = my < -0.85; } else { this.sx = undefined; this.was = false; } if (P.confirm || P.interact || P.jump) R.tap(R.P.filter(p => p.x < 0).length ? -1 : 1, -16); }
         if (this.I && !this.I.on && this.t - this.I.t > GRAY.tap[0]) { this.I.on = true; R.draw((this.I.x - innerWidth / 2) * this.I.s, 0); }
-        this.since = (this.since || 0) + dt; if (!R.passed && this.since > 4.5) R.comes(); R.update(dt, this.held); const L = R.L, by = R.P.filter(p => p.z < 8 && p.z > -28); this.sway = near(this.sway, by.length ? by.reduce((q, p) => q + p.x, 0) / by.length / PEN.side : 0, 1 - Math.exp(-dt * 1.6));          /* (the lens leans to where the nearest ones are) */
+        this.since = (this.since || 0) + dt; /* (Ima. Whoever does nothing sees the ripple first, and then her) */ if (R.led && !R.played) this.led = (this.led || 0) + dt; if (!R.passed && (R.played ? this.since > 4.5 : this.led > 6.5)) R.comes(); R.update(dt, this.held); const L = R.L, by = R.P.filter(p => p.z < 8 && p.z > -28); this.sway = near(this.sway, by.length ? by.reduce((q, p) => q + p.x, 0) / by.length / PEN.side : 0, 1 - Math.exp(-dt * 1.6));          /* (the lens leans to where the nearest ones are) */
         this.aim[0] = near(this.aim[0], -Math.atan2(L.x, 7), 1 - Math.exp(-dt * 12)); this.aim[1] = near(this.aim[1], R.halted > 0 ? 1.25 : 0.12, 1 - Math.exp(-dt * 14));
     }
     /** (o.amber: only their parking lights, as before; o.from: seconds since the first went on) */
@@ -54,9 +54,9 @@ export class Pen {
         const g = R.van, n = this.van; if (g) { this.e.set(0, g.h, 0); this.fleet.put(n, M.compose(this.p.set(g.x, 0.02, g.z), this.q.setFromEuler(this.e), this.one)); const b = cl(g.t / 0.8), front = e.z > g.z; for (const t of [-1, 1]) Q.put(g.x + (front ? 2.4 : -2.4) * Math.sin(g.h) + 0.70 * t, 0.80, g.z + (front ? 2.4 : -2.4), front ? [1.0, 0.90, 0.72] : GRAY.red, b * (front ? 1.7 : 1), front ? 2.1 : 1.1); } else if (n !== undefined) this.fleet.put(n, M.makeScale(0, 0, 0));
         Q.put(...HOME.lamp, [1.0, 0.80, 0.46], 1.9, 1.5 * near(1, 5, cl((big - 1) / 1.2))); for (const w of this.panes) Q.put(...w, [0.9, 0.62, 0.30], 0.30, 2.0); Q.done();
     }
-    /** where the lens is while she has it: → o.p, o.a, o.f. (When Ima comes it goes down to her, unless a finger is drawing) */
+    /** where the lens is while she has it: → o.p, o.a, o.f. (When Ima comes it goes down to her, unless a finger is drawing, or somebody crosses right behind the two of them: from down there he'd hide them) */
     lens(o, dt = 0) {
-        const w = innerWidth > innerHeight ? 1 : 0, L = GRAY.lens[w], N = GRAY.ima[w], g = this.R.van, to = g && !this.held && g.z > -40 && g.z < 3 ? 1 : 0; this.dv = near(this.dv || 0, to, 1 - Math.exp(-dt * 2.2)); this.dip = near(this.dip || 0, this.dv, 1 - Math.exp(-dt * 2.2)); const k = this.dip, X = g ? g.x : this.vx || 0; if (g) this.vx = g.x;
+        const w = innerWidth > innerHeight ? 1 : 0, L = GRAY.lens[w], N = GRAY.ima[w], g = this.R.van, to = g && !this.held && g.z > -44 && g.z < 3 && !this.R.P.some(p => p.z > -1 && p.z < 11 && (Math.abs(p.x) < 3 || Math.abs(p.vx) > 1.5)) ? 1 : 0; this.dv = near(this.dv || 0, to, 1 - Math.exp(-dt * 2.2)); this.dip = near(this.dip || 0, this.dv, 1 - Math.exp(-dt * 2.2)); const k = this.dip, X = g ? g.x : this.vx || 0; if (g) this.vx = g.x;
         o.p[0] = near(L.p[0] + this.sway * 0.3, N.p[0] * Math.sign(X || 1), k); o.p[1] = Math.exp(near(Math.log(L.p[1]), Math.log(N.p[1]), k)); o.p[2] = near(L.p[2], N.p[2], k); o.a[0] = near(L.a[0] + this.sway * 0.45, X * 0.6, k); o.a[1] = near(L.a[1], N.a[1], k); o.a[2] = near(L.a[2], N.a[2], k); o.f = near(L.f, N.f, k); return o;
     }
     free() { this.off(); this.lamps.free(); for (const m of this.kit) m.dispose(); }

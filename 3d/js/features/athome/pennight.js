@@ -5,9 +5,10 @@ import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
 import * as HUD from "../../hud.js";
 import * as talk from "../fivemin/talk.js";
+import { fade } from "../fivemin/stage.js";
 import { Turn, TURN, out, walked } from "./turnover.js";
 import { Pen, GRAY } from "./pen.js";
-import { boxes, fleet, wetGround, NIGHT } from "./penlook.js";
+import { boxes, fleet, wetGround, NIGHT, SEEN } from "./penlook.js";
 import { Folks, needFolk } from "./penfolk.js";
 import { Dawns, DAWN } from "./pendawn.js";
 import { penears } from "./pensound.js";
@@ -15,7 +16,7 @@ import "./penlines.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), near = (a, b, k) => a + (b - a) * k, ease = k => { k = cl(k); return k * k * (3 - 2 * k); }, PI = Math.PI, turnTo = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 export const need = needFolk;
 /** as a scene of chapter 4. o.end: it's over, and dark. She writes down: pen (it's in her pocket), looped (they drove a circle). She reads: capped (whoever never got Platz's pen to be put away: Platz thinks a moment longer before she holds it out) */
-export async function open(o = {}) { const [{ gfx }, K] = await Promise.all([import("../../core/quality.js"), import("../fivemin/know.js"), need()]); return new Across({ low: gfx.tier === "low", know: K.know, doubts: "capped" in K.NAMES && !K.knows("capped"), ...o }); }
+export async function open(o = {}) { const [{ gfx }, K] = await Promise.all([import("../../core/quality.js"), import("../fivemin/know.js"), need()]); return new Across({ low: gfx.tier === "low", know: K.know, doubts: "capped" in K.NAMES && !K.knows("capped"), ...o, end: () => { const go = o.end || o.then; if (go) void fade(1, 0.9).then(() => { go(); if (o.trial) fade(0, 0.6); }); } }); }
 /** cars of the Parkway that are as good as those of Avenue K: so many · CLOSE: the lens when the two of them are what counts (the pen is held out; "That was straight.") · AT: where they stand and which way they look (PEN_AT: where she holds it out): she, Platz; while the pen changes hands, and while it draws */
 const PEN_AT = [0.52, 1.0, 0.15], NEAR = 12, IMA = 40 + NEAR, CLOSE = [{ p: [0.5, 1.8, 6.9], a: [0.10, 1.15, -0.5], f: 50 }, { p: [0.5, 1.7, 6.2], a: [-0.7, 1.12, -0.5], f: 32 }], AT = { gives: [[0, 0, 1.15], [0.94, 0.02, -1.25]], draws: [[0, 0, PI], [0.74, 0.62, PI + 0.25]] };
 /** after the landing, seconds: the man waves · she looks at the pen · she holds it out, and says so · Lulu takes it · the lens goes up · it's hers */
@@ -27,7 +28,7 @@ export class Across {
         const F = this.fleet = fleet(41 + NEAR, S); this.T = new Turn(S, { own, mat, wet, fine: F, from: 40, slots: NEAR }); this.P = new Pen(S, { own, mat, paint: this.T.paint, fleet: F, van: IMA, low, trees: this.T.trees.map(([x, , z, ...k]) => { const [X, Z] = out(x, z); return [X, 0, Z, ...k]; }), cam: this.cam, end: () => { this.done = 0; } }); this.P.hears = (e, p) => this.hears(e, p);
         F.look(IMA, 3); F.shape(IMA, "minivan"); F.paint(IMA, "#8C6F86"); const K = this.K = new Folks(S, F, { low }), shape = this.shape = Array.from({ length: 41 + NEAR }, (_, i) => F.kinds[i]); K.man.into(3, shape[3]); K.ima.into(IMA, "minivan"); this.B = new Dawns(S, { fleet: F, folk: K, cup: [IMA - 1, IMA - 2], low });
         // a little light around the two of them that has no lamp: so one finds them from up there
-        const pool = this.pool = new THREE.Mesh(own(new THREE.PlaneGeometry(2, 2).rotateX(-PI / 2)), own(new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { k: { value: 1 } }, vertexShader: "varying vec2 q; void main() { q = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: "uniform float k; varying vec2 q; void main() { float r = dot(q, q); gl_FragColor = vec4(vec3(1.0, 0.93, 0.80) * k * (exp(-r * 5.0) - 0.0067) * step(r, 1.0), 1.0); }" }))); pool.renderOrder = 1; pool.frustumCulled = false; S.add(pool);
+        const pool = this.pool = new THREE.Mesh(own(new THREE.PlaneGeometry(2, 2).rotateX(-PI / 2)), own(new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { k: { value: 1 } }, vertexShader: "varying vec2 q; void main() { q = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }", fragmentShader: "uniform float k; varying vec2 q; void main() { float r = dot(q, q); gl_FragColor = vec4(vec3(1.0, 0.93, 0.80) * k * (exp(-r * 5.0) - 0.0067) * step(r, 1.0), 1.0); " + SEEN + " }" }))); pool.renderOrder = 1; pool.frustumCulled = false; S.add(pool);
         // (and the same light for their faces: from the lens's side, for them alone it would be too dear, so it only shines when the lens is down there)
         this.ears = penears(); this.w = []; this.done = -1; this.did = new Set(); if (from === "pen") { this.K.D.p.holds({ pen: 0 }); this.K.D.does("offers", { what: "pen" }); this.K.D.update(1, {}); for (const k of ["waves", "thinks", "offers", "says", "takes"]) this.did.add(k); this.has(); this.u = GIVE.hers + 2; } this.step(0);
     }
