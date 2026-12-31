@@ -6,7 +6,7 @@
 // Everything is measured in the scene's own seconds. Nobody may be in a scene more than LATE seconds longer than somebody who does it right (BY, below: the quicker of nobody and hand; measured, `ROW … nobody|hand`). Whoever is, is given MORE seconds, a picture is
 // saved, and the next scene begins by itself, so that one bad scene doesn't hide the ones behind it.
 // One line of the output per scene: ROW | chapter | scene | who | dev | seconds | over | still: the longest nothing moved in the picture (when) | dull: the longest without a line, another picture or another hand (when) | gone: the longest without Lulu (or her car) in the picture (when) | twice: lines | wrong: errors | where it was
-// FIVE_FROM / FIVE_TO=<beat id> play another stretch, FIVE_CAP=<seconds> another limit for every scene; FIVE_PROBE=<code> is asked where somebody is stuck.
+// FIVE_WHO="<who> <chapter> <dev> [wide]" somebody else, FIVE_FROM / FIVE_TO=<beat id> another stretch, FIVE_CAP=<seconds> another limit for every scene; FIVE_PROBE=<code> is asked where somebody is stuck.
 const J = JSON.stringify, LATE = 45, MORE = 60, NEW = 400;
 /** The scenes, in the order in which somebody comes through who never does anything. */
 const WAY = {
@@ -110,5 +110,5 @@ async function breaks(t, id, me, over) {
   }
 }
 /** Several of them, one after the other: [[who, chapter, { … }], …] */
-module.exports.list = (name, plays) => ({ ...module.exports(name, ...plays[0]), async run(t) { const v = t.page.viewportSize(); for (const [who, ch, o = {}] of plays) { await t.page.setViewportSize(o.wide ? { width: 844, height: 390 } : v); console.log(`  — ${who}, chapter ${ch}, ${o.dev || "touch"}`); await module.exports(name, who, ch, o).run(t); } } });
+module.exports.list = (name, plays) => ({ ...module.exports(name, ...plays[0]), async run(t) { const v = t.page.viewportSize(), w = (process.env.FIVE_WHO || "").split(" "); for (const [who, ch, o = {}] of w[1] ? [[w[0], +w[1], { dev: w[2] || "touch", wide: w[3] === "wide" }]] : plays) { await t.page.setViewportSize(o.wide ? { width: 844, height: 390 } : v); console.log(`  — ${who}, chapter ${ch}, ${o.dev || "touch"}`); await module.exports(name, who, ch, o).run(t); } } });
 Object.assign(module.exports, { WAY, FACTS, BY });
