@@ -11,6 +11,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { ctx, on } from "./core/ctx.js";
 import { LOD_BASE } from "./lod.js";
 import { keep } from "./core/kept.js";
+import { far } from "./core/far.js";
 import { onePaint } from "./core/onedraw.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
@@ -156,7 +157,7 @@ async function fetchModel(file) {
     const url = `assets/${file}.glb`, early = window.__lulu3dFirst && window.__lulu3dFirst[url];      // (index.html asked for the title's while the scripts were unpacked)
     if (early) { delete window.__lulu3dFirst[url]; const b = await early; if (b) { try { return await loader.parseAsync(b, "assets/"); } catch (e) { /* half a file: the usual way */ } } }
     for (let n = 0; ; n++) {
-        try { return await loader.loadAsync(url); }
+        try { return await loader.loadAsync(far(url)); }
         catch (e) { if (n >= RETRY.length || (e && e.response && e.response.status >= 400 && e.response.status < 500)) throw e; await wait(RETRY[n]); }
     }
 }

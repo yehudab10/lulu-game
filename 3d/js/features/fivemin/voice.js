@@ -7,11 +7,12 @@ import { synth } from "../interiors/fx.js";
 import { mark, keyOf, keysOf, soon, PLACE } from "./spoken.js";
 import { S } from "./state.js";
 import { VOICES } from "./voices.js";
+import { far } from "../../core/far.js";
 const BASE = new URL("../../../assets/fivemin/voice/", import.meta.url).href, UP = 1 / 0.55;      // (interiors/fx.js turns everything down to .55; a line comes out at −18 LUFS, as sound.js expects it)
 /** Another season's list and folder (athome/voices.js) */
 const AT = new Map(); export function more(list, base) { for (const k in list) { VOICES[k] = list[k]; AT.set(k, base); } }
 /** where it comes out; a test puts its own in */
-export const io = { get: synth, fetch: k => fetch(`${AT.get(k) || BASE}${k}.mp3`).then(r => (r.ok ? r.arrayBuffer() : null), () => null), log: null };
+export const io = { get: synth, fetch: k => fetch(far(`${AT.get(k) || BASE}${k}.mp3`)).then(r => (r.ok ? r.arrayBuffer() : null), () => null), log: null };
 
 const fits = (key, text) => !!VOICES[key] && VOICES[key][0] === mark(text);
 // ── which of them now: the scene she's in and the two after it (and where it may jump to) ──
