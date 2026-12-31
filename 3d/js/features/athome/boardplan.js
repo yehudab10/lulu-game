@@ -32,8 +32,8 @@ export const BENCHES = [[-0.29, 0.580], [0.15, 0.580], [0.37, 0.580]], LAMPS = [
 /** cars that stand · where cups stand (fullroom.js puts one on the promenade) */
 export const CARS = [[-0.30, 0.335], [0.22, 0.335], [0.86, 0.335], [-0.05, 0.435], [0.40, 0.435], [-0.60, 0.435], [0.14, 0.690], [0.30, 0.690]], CUP = [0.52, 0.55];
 /** 5.9, when somebody else tries it: Winston's bus (parked on Avenue J behind the houses), one of the LAMPS (at Avenue K), one of the TREES (that one's blown on: it bends, and springs back): x, z, and which way they go, a finger's width; and nothing answers. Each on a side of its own: the three of them never stand next to each other (the-four.md) */
-/** 5.10: the lamp a small child can reach, and how far it goes before it falls: x, z, angle (one of the LAMPS) · how far the two houses beside the gap turn to each other (more, and their corners touch) */
-export const TIPS = [-0.62, 0.655, 35 * Math.PI / 180], LOOKS = 8 * Math.PI / 180;
+/** 5.10: how far the lamp goes before it falls (NUDGE.lamp: the one Connie nudges in vain, and a small child can reach it from the back) · how far the two houses beside the gap turn to each other (more, and their corners touch) */
+export const TIPS = 35 * Math.PI / 180, LOOKS = 8 * Math.PI / 180;
 export const NUDGE = { bus: [0.62, -0.62, 0, 0.020], lamp: [-0.655, -0.50, 0.020, 0], tree: [0.86, 0.02, -0.030, 0] };
 /** WHERE THE TABLE COMES APART in chapter 6. z: a cut straight across, from rim to rim, between the sidewalk and the small road: the last leaf goes in there, in front of the green awning (6.8). x: a cut from the back to the front, to the left of Avenue K: Coney Island comes in there (6.2).
  *  NOTHING MAY STAND ON THEM, no house, no tree, no lamp, no bench: the two halves are pulled apart, and whatever stands across a cut would be torn in two or hang in the air. Roads, lawns, painted lines may cross. `free`: so far to either side (homebigboard.js looks) */
