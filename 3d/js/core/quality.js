@@ -10,7 +10,11 @@
 //   AUTO    picks a tier from the GPU (software renderers, integrated GPUs, phones, consoles / TVs)
 //           and then watches the frame rate: the resolution slides between the tier's floor and
 //           cap to hold 60 fps, and when the floor still can't, it steps down a tier (for this
-//           session). A display capped at 30 fps (iOS Low Power Mode) is not mistaken for a slow GPU.
+//           session). A steady 30 fps is either a display held there (iOS Low Power Mode) or a chip that misses every second
+//           picture (an iPad's many pixels): the two look the same, so it is TRIED once — a smaller picture for three
+//           seconds. Quicker: it was the chip, and the resolution finds its place. Not quicker: it is the system, the full
+//           picture comes back and stays. What a device held is remembered on that device (HELD_KEY): the next start begins
+//           there instead of stuttering its way down again.
 //
 // ctx.gfx = { setting, tier, T (the tier's numbers), pixelRatio, gpu, reason, info() }. Features read
 // ctx.gfx.tier (atmos particles, interiors' optional lights…) instead of the raw setting.
@@ -25,6 +29,8 @@ export const TIERS = {
 const ORDER = ["low", "medium", "high"];
 
 const coarse = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+// (an iPad calls itself a Mac, and with a trackpad its first pointer is a fine one: no Mac has a touch screen)
+const pad = typeof navigator !== "undefined" && navigator.maxTouchPoints > 1 && /iPad|Macintosh/.test(navigator.userAgent || "");
 const phone = coarse && Math.min(screen.width || 9999, screen.height || 9999) <= 900;
 
 export const gfx = {
@@ -59,14 +65,14 @@ export function guessTier(gpu, platform = {}) {
     if (ctx.TEST) gpu = "";
     if (/SwiftShader|llvmpipe|Software|Microsoft Basic Render/i.test(gpu)) return { tier: "low", reason: "software renderer" };
     if (/Mali-[GT]?[1-7]\d\b|Adreno \(TM\) [1-5]\d\d|PowerVR|Intel\(R\) (HD|UHD) Graphics [1-5]\d\d\b|GMA/i.test(gpu)) return { tier: "low", reason: "older GPU" };
-    if (coarse) return { tier: "medium", reason: phone ? "phone" : "tablet / touch" };
+    if (coarse || pad) return { tier: "medium", reason: phone ? "phone" : "tablet / touch" };
     if (/Intel|Iris|UHD|HD Graphics|Mali|Adreno/i.test(gpu)) return { tier: "medium", reason: "integrated GPU" };
     return { tier: "high", reason: gpu ? "desktop GPU" : "desktop" };
 }
 
 /** Resolve the setting (+ AUTO's guess / demotion) into gfx.tier / gfx.T and the pixel-ratio range. */
 // A graphics level forced for this page only (features/looktest: ?look=2&tier=low, the 🎨 panel) — never saved.
-let forced = null, fresh = false;          // (fresh: AUTO has just stepped down)
+let forced = null, fresh = false, started = false;          // (fresh: AUTO has just stepped down · started: the page has its first resolution)
 export function forceTier(t) { forced = TIERS[t] ? t : null; }
 
 export function resolveTier(renderer, platform) {
@@ -74,10 +80,11 @@ export function resolveTier(renderer, platform) {
     gfx.setting = forced || S.quality || "auto";
     if (!gfx.gpu) gfx.gpu = gpuName(renderer);
     let tier;
-    if (gfx.setting !== "auto" && TIERS[gfx.setting]) { tier = gfx.setting; gfx.reason = "chosen"; gfx.demoted = null; }
+    if (gfx.setting !== "auto" && TIERS[gfx.setting]) { tier = gfx.setting; gfx.reason = "chosen"; gfx.demoted = null; if (held && held.tier) { held = {}; try { localStorage.removeItem(HELD_KEY); } catch (e) { /* none */ } } }
     else {
         const g = guessTier(gfx.gpu, platform);
         tier = g.tier; gfx.reason = g.reason;
+        if (!held) { held = readHeld(); if (held.tier && ORDER.indexOf(held.tier) < ORDER.indexOf(tier)) gfx.demoted = held.tier; }
         if (gfx.demoted && ORDER.indexOf(gfx.demoted) < ORDER.indexOf(tier)) { tier = gfx.demoted; gfx.reason += " · stepped down (frame rate)"; }
     }
     gfx.tier = tier;
@@ -86,14 +93,31 @@ export function resolveTier(renderer, platform) {
     // (the caps are main's old ones — MEDIUM ≤ 1.5 on a phone too: AUTO must never start a phone at more pixels than before)
     const cap = tier === "low" ? 1 : gfx.T.pr;
     gfx.prCap = Math.min(dpr, cap);
-    if (fresh || gfx.setting !== "auto" || !gfx.pixelRatio || gfx.pixelRatio > gfx.prCap || gfx.pixelRatio < gfx.T.prMin) gfx.pixelRatio = gfx.prCap;
+    if (!started) { started = true; gfx.pixelRatio = gfx.prCap; A.play = gfx.setting === "auto" ? startAt(tier) : 0; }
+    else if (fresh || gfx.setting !== "auto" || gfx.pixelRatio > gfx.prCap || gfx.pixelRatio < gfx.T.prMin) { gfx.pixelRatio = gfx.prCap; if (fresh) A.play = 0; }
     fresh = false;
     return gfx;
 }
 
 // ── AUTO: hold 60 fps (resolution first, then the tier) ──────────────────
 const HOLD = typeof location !== "undefined" && new URLSearchParams(location.search).get("onedraw") === "ab";      // (a comparison is running: the same pixels both ways)
-const A = { t: 0, n: 0, sum: 0, near30: 0, slow: 0, fast: 0, low: 0, ceiling: 9, ceilT: 0, fps: 60, cool: 0 };
+const A = { t: 0, n: 0, sum: 0, near30: 0, slow: 0, fast: 0, low: 0, ceiling: 9, ceilT: 0, wait: 60, fps: 60, cool: 0, climbed: 0, play: 0, begun: false, title: false, sys: false, free: 0, fails: 0, chip: false, tr: null };
+
+// ── what this device held the last time (this browser only: her save goes from device to device) ──
+const HELD_KEY = "lulu3dPicture", HELD_DAYS = 14, LEVEL_DAYS = 2;       // (a level lower is tried again after two days: a hot afternoon isn't for ever)
+let held = null;           // { pr, shape, on (the level it held it on), tier (stepped down to), low (when), at }
+const shape = () => { const a = [Math.round(window.innerWidth / 50), Math.round(window.innerHeight / 50)].sort((x, y) => x - y); return a.join("x") + "@" + (window.devicePixelRatio || 1); };
+function readHeld() {
+    if (ctx.TEST && !window.__heldTest) return {};
+    try { const h = JSON.parse(localStorage.getItem(HELD_KEY)) || {}, days = (Date.now() - h.at) / 864e5; return !(days >= 0 && days < HELD_DAYS) ? {} : (Date.now() - (h.low || 0)) / 864e5 < LEVEL_DAYS ? h : { ...h, tier: null, pr: h.tier ? 0 : h.pr }; } catch (e) { return {}; }
+}
+let heldT = 0;
+function writeHeld() {
+    clearTimeout(heldT); const pr = A.play;
+    heldT = setTimeout(() => { if (ctx.TEST && !window.__heldTest) return; try { localStorage.setItem(HELD_KEY, JSON.stringify({ pr, shape: shape(), on: gfx.tier, tier: gfx.demoted, low: held && held.low, at: Date.now() })); } catch (e) { /* no room: it learns again */ } }, 1500);
+}
+/** The first resolution of a session's play: what it held here the last time (0: nothing known, the level's own). */
+const startAt = tier => (held && held.pr && held.on === tier && held.shape === shape() ? Math.max(gfx.T.prMin, Math.min(gfx.prCap, held.pr)) : 0);
 /**
  * Called once a frame (app.js) with the wall-clock interval and the JS work of that frame (ms).
  * Returns "res" when the pixel ratio changed, "tier" when AUTO stepped down a tier, else null.
@@ -103,10 +127,13 @@ export function adaptFrame(intervalMs, workMs) {
     // the title is a still picture: shown at the full pixel ratio (ci/icons, 2026-12-05) — AUTO doesn't trade its
     // sharpness for frames there, and back from a run it climbs straight to the cap; play picks up from there as usual
     if (ctx.state === "title") {
-        A.t = 0; A.n = 0; A.sum = 0; A.near30 = 0; A.slow = 0;
+        A.t = 0; A.n = 0; A.sum = 0; A.near30 = 0; A.slow = 0; A.title = true; A.tr = null;
         if (gfx.pixelRatio < gfx.prCap - 0.01) { gfx.pixelRatio = gfx.prCap; A.cool = 1.5; return "res"; }
         return null;
     }
+    // …into the world: at once at what play held before the title (the picture changes altogether here; it used to stutter its way down again)
+    if (A.title || (A.play && !A.begun)) { A.title = false; A.begun = true; if (A.play && A.play < gfx.pixelRatio - 0.01) { gfx.pixelRatio = Math.max(gfx.T.prMin, A.play); A.cool = 1; return "res"; } }
+    if (A.climbed > 0) A.climbed -= intervalMs;
     if (!(intervalMs > 0) || intervalMs > 120) return null;          // a hitch (loading, a tab switch): not a trend
     A.t += intervalMs; A.n++; A.sum += workMs || 0;
     if (intervalMs > 31.5 && intervalMs < 35.5) A.near30++;
@@ -117,34 +144,59 @@ export function adaptFrame(intervalMs, workMs) {
     const avg = A.t / A.n, work = A.sum / A.n, near30 = A.near30 / A.n;
     A.fps = 1000 / avg;
     A.t = 0; A.n = 0; A.sum = 0; A.near30 = 0;
-    // a display / power mode that caps rAF at 30: steady 33 ms with little work per frame → leave it be
-    gfx.capped30 = near30 > 0.85 && work < 9;
-    if (gfx.capped30 || A.cool > 0) return null;
-    const step = 0.1, floor = gfx.T.prMin, cap = Math.min(gfx.prCap, A.ceiling);
-    if (avg > 19) { A.slow++; A.fast = 0; } else if (avg < 17.6) { A.fast++; A.slow = 0; } else { A.slow = 0; A.fast = 0; }
+    const step = 0.1, floor = gfx.T.prMin, cap = Math.min(gfx.prCap, A.ceiling), at30 = near30 > 0.85;
+    const size = pr => { gfx.pixelRatio = pr; A.t = 0; A.slow = 0; A.fast = 0; return "res"; };
+    // (a display held at 30 never shows a picture sooner than 33 ms: three seconds of sooner ones and nothing holds it any more. One more try is
+    // allowed then, and no third in a session)
+    if (!A.sys || avg > 31.5) A.free = 0; else if (++A.free >= 3) A.sys = false;
+    const pace = A.sys ? 2 : 1;                // (held at 30: 30 is what it has to keep)
+    gfx.capped30 = at30 && work < 9 && (A.sys || A.fails > 1 || gfx.pixelRatio <= floor * 1.1);
+    if (A.cool > 0) return null;
+    if (A.tr) {
+        if (at30) {
+            if (++A.tr.n < 2) return null;
+            const deep = Math.max(floor, A.tr.from * TRY);
+            if (gfx.pixelRatio > deep + 0.01) { A.tr.n = 0; A.cool = 1; return size(deep); }        // (a small step first where the chip is known to be the slow one)
+            A.sys = true; A.fails++; gfx.capped30 = true; A.cool = 1; A.play = A.tr.from; A.tr = null; writeHeld(); return size(A.play);
+        }
+        if (avg < 31.5) { A.chip = true; A.ceiling = A.tr.from - step; A.ceilT = A.wait; A.play = gfx.pixelRatio; writeHeld(); }
+        A.tr = null;
+    }
+    if (gfx.capped30) return null;
+    if (at30 && work < 9) {
+        if (++A.slow < 2) return null;
+        const up = A.climbed > 0; if (up) { A.climbed = 0; A.wait = Math.min(960, A.wait * 2); }          // (one step too far up: the one before held)
+        A.tr = { from: gfx.pixelRatio, n: 0 }; A.cool = 1;
+        return size(Math.max(floor, A.chip ? gfx.pixelRatio - (up ? step : 2 * step) : gfx.pixelRatio * TRY));
+    }
+    if (avg > 19 * pace) { A.slow++; A.fast = 0; } else if (avg < 17.6 * pace) { A.fast++; A.slow = 0; } else { A.slow = 0; A.fast = 0; }
     if (A.slow >= 2) {
         A.slow = 0;
         if (gfx.pixelRatio > floor + 0.01) {
-            A.ceiling = gfx.pixelRatio - step; A.ceilT = 60;            // don't climb straight back up for a minute
-            gfx.pixelRatio = Math.max(floor, gfx.pixelRatio - (avg > 28 ? 2 * step : step));
-            A.cool = 1.5;
+            // (each time it climbed back up and couldn't hold it, it waits twice as long before the next try: every try is two seconds of stutter)
+            if (A.climbed > 0) { A.climbed = 0; A.wait = Math.min(960, A.wait * 2); }
+            A.ceiling = gfx.pixelRatio - step; A.ceilT = A.wait;            // don't climb straight back up for a minute
+            gfx.pixelRatio = Math.max(floor, gfx.pixelRatio - (avg > 28 * pace ? 2 * step : step));
+            A.play = gfx.pixelRatio; A.cool = 1.5; writeHeld();
             return "res";
         }
-        // at the floor and still slow → one tier down (this session)
-        if (avg > 22 && ++A.low >= 3 && gfx.tier !== "low") {
+        // at the floor and still slow → one tier down (this session, and the next ones for two days)
+        if (avg > 22 * pace && ++A.low >= 3 && gfx.tier !== "low") {
             A.low = 0;
             gfx.demoted = ORDER[ORDER.indexOf(gfx.tier) - 1];
             fresh = true;            // (resolveTier picks the new tier's cap — when the step is taken: its shaders are made first, app.js › applyGfxPending)
             A.cool = 3;
+            held = Object.assign(held || {}, { low: Date.now() }); A.play = 0; setTimeout(writeHeld, 3000);
             emit("gfx", { tier: gfx.demoted, why: "frame rate" });
             return "tier";
         }
     } else if (A.fast >= 4 && gfx.pixelRatio < cap - 0.01) {
-        A.fast = 0; A.low = 0;
+        A.fast = 0; A.low = 0; A.climbed = 10000;
         gfx.pixelRatio = Math.min(cap, gfx.pixelRatio + step);
-        A.cool = 2;
+        A.play = gfx.pixelRatio; A.cool = 2; writeHeld();
         return "res";
     }
     return null;
 }
-export function adaptReset() { Object.assign(A, { t: 0, n: 0, sum: 0, near30: 0, slow: 0, fast: 0, low: 0, cool: 1 }); }
+const TRY = 0.68;          // (under half the pixels: whatever took 17…33 ms for its pixels is under 17 with these)
+export function adaptReset() { Object.assign(A, { t: 0, n: 0, sum: 0, near30: 0, slow: 0, fast: 0, low: 0, cool: 1, sys: false, free: 0, fails: 0, chip: false, tr: null, wait: 60, climbed: 0, ceiling: 9, play: 0, title: false, begun: true }); }
