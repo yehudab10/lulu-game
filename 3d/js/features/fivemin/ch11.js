@@ -10,11 +10,11 @@ import { world as W } from "./stage.js";
 const ROW = ["hmcake", "hmyoursfirst", "hmnine", "hmbelow", "hmshoes", "hmlastbutton", "hmsmall", "hmyours", "hmback", "hmpast", "hmevery"];
 /** beat → [what chapter.js calls the scene, what it's opened with when she comes back right there] */
 const OF = {
-    /* 5.1 */ hmcake: ["cake"], /* 5.2 */ hmyoursfirst: ["yoursfirst"], /* 5.3 */ hmnine: ["nine"], /* 5.4 */ hmbelow: ["below"], /* 5.5 */ hmshoes: ["shoes"], /* 5.6 */ hmlastbutton: ["lastbutton"], /* 5.7 */ hmsmall: ["small"],
+    /* 5.2 */ hmyoursfirst: ["yoursfirst"], /* 5.3 */ hmnine: ["nine"], /* 5.4 */ hmbelow: ["below"], /* 5.5 */ hmshoes: ["shoes"], /* 5.6 */ hmlastbutton: ["lastbutton"], /* 5.7 */ hmsmall: ["small"],
     /* 5.8 to 5.11 */ hmyours: ["full", { pic: "all" }], hmback: ["full", { pic: "putback" }], hmpast: ["full", { pic: "past" }], hmevery: ["full", { pic: "every" }],
 };
 /** Out in the town: beat → [its file, what the file calls it, whose lines are needed there] (ch10.js › OUT) */
-const OUT = {};
+const OUT = { hmcake: [() => import("../athome/cake.js"), "hmcake", "5.1"] };
 /** How far she is inside a scene → the beat that begins there */
 const INSIDE = { putback: "hmback", past: "hmpast", every: "hmevery" };
 const ALL = ROW.filter(id => OUT[id] || C.SCENES[OF[id][0]]), first = ALL[0], of = id => (OUT[id] ? id : OF[id][0]), after = id => ALL.slice(ALL.indexOf(id) + 1).find(q => of(q) !== of(id));
