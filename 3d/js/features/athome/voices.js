@@ -68,6 +68,7 @@ export const VOICES = {
     saidnotoo: ["etr3b9", 0.9],
     littlemore: ["smpvlh", 1.0],
     yousitthere: ["bje2tn", 1.22],
+    notme: ["11wfmcz", 0.97],
     thekugel: ["k9avj6", 1.34],
     itssigned: ["1ihmao", 1.04],
     cantakekugel: ["1rnbx1b", 1.06],
@@ -76,6 +77,19 @@ export const VOICES = {
     wellwalk: ["1klw5jr", 1.98],
     isitfar: ["qbgoes", 0.77],
     andthepot: ["4gmobp", 1.05],
+    haventeaten: ["fwmvd4", 1.77],
+    wasmyparty: ["sy23q5", 0.86],
+    nobodyeats: ["mxwkep", 4.3],
+    takemine: ["12dmots", 2.12],
+    onthevan: ["1ia5ms5", 2.67],
+    fineform: ["1pecobb", 1.23],
+    yourturn2: ["1tzrw4y", 0.82],
+    yourtrucks: ["h78d5q", 1.01],
+    minelove: ["eqsbmd", 5.1],
+    yoursisdown: ["aojfxi", 2.85],
+    whosigns: ["sn8odm", 1.21],
+    nobodysees: ["kb3lhq", 1.37],
+    thatsher: ["17og1sl", 0.63],
 };
 /** what is said in which scene */
 export const SCENES = {
@@ -91,9 +105,11 @@ export const SCENES = {
     "1.12": ["iliveupthere", "congrats"],
     "2.1": ["saytheyknow", "smallsign", "wheresmypot"],
     "2.2": ["adraft", "goodhere", "cantsee", "roomforleg", "notstaying", "isanybody", "sheisnteating", "fromhouse", "fromcouch", "nowobble", "needsit", "needsnothing", "verygood", "delicious", "notbetter", "softpart", "thankyou", "saidno", "saidnotoo", "littlemore", "yousitthere"],
-    "2.3": ["thekugel"],
+    "2.3": ["notme", "thekugel"],
     "2.4": ["itssigned", "cantakekugel", "notonorder"],
     "2.5": ["theresaspot", "wellwalk", "isitfar", "andthepot"],
+    "2.6": ["haventeaten", "wasmyparty", "nobodyeats", "takemine", "onthevan", "fineform", "yourturn2", "yourtrucks", "minelove", "yoursisdown", "whosigns", "nobodysees"],
+    "2.7": ["thatsher"],
 };
 voice.more(VOICES, new URL("../../../assets/athome/voice/", import.meta.url).href);
 const nr = n => { const [a, b] = n.split(".").map(Number); return a * 1000 + b; };

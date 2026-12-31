@@ -1252,6 +1252,13 @@
 "seed": 6,
 "where": "out"
 },
+"fineform": {
+"mark": "1pecobb",
+"said": "Very fine form.",
+"secs": 1.23,
+"seed": 5,
+"where": "room"
+},
 "finehere": {
 "mark": "1q95hlh",
 "said": "I'm fine here, thank you.",
@@ -1797,6 +1804,13 @@
 "secs": 0.82,
 "seed": 8,
 "where": "garage"
+},
+"haventeaten": {
+"mark": "fwmvd4",
+"said": "You haven't eaten, love.",
+"secs": 1.77,
+"seed": 1,
+"where": "room"
 },
 "havetosit": {
 "mark": "xba05x",
@@ -3135,6 +3149,13 @@
 "seed": 7,
 "where": "out"
 },
+"minelove": {
+"mark": "eqsbmd",
+"said": "Mine, love. It's on the side. There was a sign, so I get a list.",
+"secs": 5.1,
+"seed": 5,
+"where": "room"
+},
 "minutesleft-40": {
 "mark": "1v3ac2u",
 "said": "You have 40 minutes left.",
@@ -3611,6 +3632,13 @@
 "seed": 5,
 "where": "room"
 },
+"nobodyeats": {
+"mark": "mxwkep",
+"said": "Nobody eats at their own party. Sit. Make yourself at home.",
+"secs": 4.3,
+"seed": 3,
+"where": "room"
+},
 "nobodyfixed": {
 "mark": "r7v94q",
 "said": "Nobody fixed it?",
@@ -3631,6 +3659,13 @@
 "secs": 2.2,
 "seed": 1,
 "where": "out"
+},
+"nobodysees": {
+"mark": "kb3lhq",
+"said": "Nobody gets to see her.",
+"secs": 1.37,
+"seed": 4,
+"where": "room"
 },
 "nobodytold": {
 "mark": "rp4t8l",
@@ -3729,6 +3764,13 @@
 "secs": 0.98,
 "seed": 2,
 "where": "out"
+},
+"notme": {
+"mark": "11wfmcz",
+"said": "That's not me.",
+"secs": 0.97,
+"seed": 3,
+"where": "room"
 },
 "notmine": {
 "mark": "1dy0i28",
@@ -3974,6 +4016,13 @@
 "secs": 1.12,
 "seed": 5,
 "where": "lobby"
+},
+"onthevan": {
+"mark": "1ia5ms5",
+"said": "We saw you from the terrace! On the van!",
+"secs": 2.67,
+"seed": 6,
+"where": "room"
 },
 "onthis": {
 "mark": "gdhmqi",
@@ -4766,6 +4815,13 @@
 "seed": 4,
 "where": "out"
 },
+"takemine": {
+"mark": "12dmots",
+"said": "Take mine. I ate yesterday.",
+"secs": 2.12,
+"seed": 3,
+"where": "room"
+},
 "taketake": {
 "mark": "ezsmed",
 "said": "Take, take. Nobody comes.",
@@ -4905,6 +4961,13 @@
 "secs": 0.9,
 "seed": 8,
 "where": "out"
+},
+"thatsher": {
+"mark": "17og1sl",
+"said": "That's her.",
+"secs": 0.63,
+"seed": 3,
+"where": "room"
 },
 "thatshim": {
 "mark": "sde8zv",
@@ -5529,6 +5592,13 @@
 "seed": 1,
 "where": "out"
 },
+"wasmyparty": {
+"mark": "sy23q5",
+"said": "It was my party.",
+"secs": 0.86,
+"seed": 1,
+"where": "room"
+},
 "wasnt": {
 "mark": "wphjkt",
 "said": "I wasn't going to.",
@@ -6047,6 +6117,13 @@
 "seed": 1,
 "where": "room"
 },
+"whosigns": {
+"mark": "sn8odm",
+"said": "Who puts up the signs?",
+"secs": 1.21,
+"seed": 1,
+"where": "room"
+},
 "whosthat": {
 "mark": "pem7sj",
 "said": "Who's that?",
@@ -6403,6 +6480,27 @@
 "secs": 1.08,
 "seed": 5,
 "where": "out"
+},
+"yoursisdown": {
+"mark": "aojfxi",
+"said": "Yours is downstairs. I took it off the list.",
+"secs": 2.85,
+"seed": 5,
+"where": "room"
+},
+"yourtrucks": {
+"mark": "h78d5q",
+"said": "Those are your trucks?",
+"secs": 1.01,
+"seed": 5,
+"where": "room"
+},
+"yourturn2": {
+"mark": "1tzrw4y",
+"said": "It's your turn.",
+"secs": 0.82,
+"seed": 3,
+"where": "room"
 },
 "yousaidfive": {
 "mark": "1e7g52k",

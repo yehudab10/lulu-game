@@ -1,0 +1,698 @@
+{
+"nobodysees.kb3lhq~1": {
+"ends": [
+[
+"Nobody gets to see her.",
+[
+-3.7,
+-5.0
+],
+""
+]
+],
+"ipa": "n oʊ b ʌ d i ɡ ɛ t s t ə s iː h ɚ",
+"names": []
+},
+"nobodysees.kb3lhq+2~1": {
+"ends": [
+[
+"Nobody gets to see her.",
+[
+6.7,
+3.2
+],
+"climbs"
+]
+],
+"ipa": "n oʊ b ʌ d i ɡ ɛ t s t ə s iː h ɚ",
+"names": []
+},
+"onthevan.1ia5ms5~1": {
+"ends": [
+[
+"We saw you from the terrace!",
+[
+-8.7,
+-8.2
+],
+""
+],
+[
+"On the VAN!",
+[
+-12.0,
+-8.2
+],
+""
+]
+],
+"ipa": "w iː s ɑː j uː f ɹ ʌ m ð ə t ɛ ɹ ɪ s ɔ n ð ə v æ n",
+"names": []
+},
+"onthevan.1ia5ms5+1~1": {
+"ends": [
+[
+"We saw you from the terrace!",
+[
+-6.7,
+-6.6
+],
+""
+],
+[
+"On the VAN!",
+[
+-6.8,
+-3.9
+],
+""
+]
+],
+"ipa": "w iː s ɑː j uː f ɹ ʌ m ð ə t ɛ ɹ ə s ɔ n ð ə v æ n",
+"names": []
+},
+"takemine.12dmots~1": {
+"ends": [
+[
+"Take mine.",
+[
+-5.3,
+-5.3
+],
+""
+],
+[
+"I ate yesterday.",
+[
+0.3,
+0.6
+],
+""
+]
+],
+"ipa": "t eɪ k m aɪ n aɪ eɪ t j ɛ s t ɚ d eɪ",
+"names": []
+},
+"takemine.12dmots+1~1": {
+"ends": [
+[
+"Take mine.",
+[
+-5.5,
+-5.6
+],
+""
+],
+[
+"I ate yesterday.",
+[
+-5.5,
+-6.7
+],
+""
+]
+],
+"ipa": "t eɪ k m aɪ n aɪ eɪ t j ɛ s t ɚ d eɪ",
+"names": []
+},
+"nobodysees.kb3lhq~2": {
+"ends": [
+[
+"Nobody gets to see her.",
+[
+-2.1,
+-4.5
+],
+""
+]
+],
+"ipa": "n oʊ b ʌ d i ɡ ɛ t s t ə s iː h ɚ",
+"names": []
+},
+"nobodysees.kb3lhq+2~2": {
+"ends": [
+[
+"Nobody gets to see her.",
+[
+-9.9,
+-7.2
+],
+""
+]
+],
+"ipa": "n oʊ b ʌ d i ɡ ɛ t s t ə s iː h ɚ",
+"names": []
+},
+"onthevan.1ia5ms5~2": {
+"ends": [
+[
+"We saw you from the terrace!",
+[
+-6.6,
+-6.1
+],
+""
+],
+[
+"On the VAN!",
+[
+-12.8,
+-7.3
+],
+""
+]
+],
+"ipa": "w iː s ɑː j uː f ɹ ʌ m ð ə t ɛ ɹ ɪ s ɔ n ð ə v æ n",
+"names": []
+},
+"onthevan.1ia5ms5+1~2": {
+"ends": [
+[
+"We saw you from the terrace!",
+[
+-3.8,
+-2.1
+],
+""
+],
+[
+"On the VAN!",
+[
+-14.5,
+-13.5
+],
+""
+]
+],
+"ipa": "w iː s ɑː j uː f ɹ ʌ m ð ə t ɛ ɹ s ɑː n ð ə v æ n",
+"names": []
+},
+"takemine.12dmots~2": {
+"ends": [
+[
+"Take mine.",
+[
+-0.3,
+0.0
+],
+""
+],
+[
+"I ate yesterday.",
+[
+-0.1,
+-0.1
+],
+""
+]
+],
+"ipa": "t eɪ k m aɪ n aɪ eɪ t j ɛ s t ɚ d eɪ",
+"names": []
+},
+"takemine.12dmots+1~2": {
+"ends": [
+[
+"Take mine.",
+[
+-4.9,
+-5.1
+],
+""
+],
+[
+"I ate yesterday.",
+[
+-2.9,
+-3.1
+],
+""
+]
+],
+"ipa": "t eɪ k m aɪ n aɪ eɪ t j ɛ s t ɚ d eɪ",
+"names": []
+},
+"nobodysees.kb3lhq~3": {
+"ends": [
+[
+"Nobody gets to see her.",
+[
+-4.6,
+-6.0
+],
+""
+]
+],
+"ipa": "n oʊ b ʌ d i ɡ ɛ t s t ə s iː h ɚ",
+"names": []
+},
+"nobodysees.kb3lhq+2~3": {
+"ends": [
+[
+"Nobody gets to see her.",
+[
+7.0,
+3.6
+],
+"climbs"
+]
+],
+"ipa": "n oʊ b ʌ d i ɡ ɛ t s t ə s iː h ɚ",
+"names": []
+},
+"onthevan.1ia5ms5~3": {
+"ends": [
+[
+"We saw you from the terrace!",
+[
+-5.7,
+-5.5
+],
+""
+],
+[
+"On the VAN!",
+[
+-9.1,
+-8.4
+],
+""
+]
+],
+"ipa": "w iː s ɑː j uː f ɹ ʌ m ð ə t ɛ ɹ ɪ s ɔ n ð ə v æ n",
+"names": []
+},
+"onthevan.1ia5ms5+1~3": {
+"ends": [
+[
+"We saw you from the terrace!",
+[
+-3.8,
+-4.1
+],
+""
+],
+[
+"On the VAN!",
+[
+-10.1,
+-6.9
+],
+""
+]
+],
+"ipa": "w iː s ɑː j uː f ɹ ʌ m ð ə t ɛ ɹ ɪ s ɔ n ð ə v æ n",
+"names": []
+},
+"takemine.12dmots~3": {
+"ends": [
+[
+"Take mine.",
+[
+-5.6,
+-6.0
+],
+""
+],
+[
+"I ate yesterday.",
+[
+-0.9,
+-3.6
+],
+""
+]
+],
+"ipa": "t eɪ k m aɪ n aɪ eɪ t j ɛ s t ɚ d eɪ",
+"names": []
+},
+"takemine.12dmots+1~3": {
+"ends": [
+[
+"Take mine.",
+[
+-4.5,
+-4.1
+],
+""
+],
+[
+"I ate yesterday.",
+[
+-3.4,
+-3.2
+],
+""
+]
+],
+"ipa": "t eɪ k m aɪ n aɪ eɪ t j ɛ s t ɚ d eɪ",
+"names": []
+},
+"nobodysees.kb3lhq~4": {
+"ends": [
+[
+"Nobody gets to see her.",
+[
+-2.0,
+-3.0
+],
+""
+]
+],
+"ipa": "n oʊ b ʌ d i ɡ ɛ t s t ə s iː h ɚ",
+"names": []
+},
+"nobodysees.kb3lhq+2~4": {
+"ends": [
+[
+"Nobody gets to see her.",
+[
+-1.8,
+-6.2
+],
+""
+]
+],
+"ipa": "n oʊ b ʌ d i ɡ ɛ t s t ə s iː h ɚ",
+"names": []
+},
+"onthevan.1ia5ms5~4": {
+"ends": [
+[
+"We saw you from the terrace!",
+[
+-5.9,
+-5.9
+],
+""
+],
+[
+"On the VAN!",
+[
+-5.7,
+-3.8
+],
+""
+]
+],
+"ipa": "w iː s ɑː j uː f ɹ ʌ m ð ə t ɛ ɹ ɪ s ɔ n ð ə v æ n",
+"names": []
+},
+"onthevan.1ia5ms5+1~4": {
+"ends": [
+[
+"We saw you from the terrace!",
+[
+-7.5,
+-6.4
+],
+""
+],
+[
+"On the VAN!",
+[
+-8.5,
+-6.2
+],
+""
+]
+],
+"ipa": "w iː s ɑː j uː f ɹ ʌ m ð ə t ɛ ɹ s ɔ n ð ə v æ n",
+"names": []
+},
+"takemine.12dmots~4": {
+"ends": [
+[
+"Take mine.",
+[
+-2.1,
+-5.4
+],
+""
+],
+[
+"I ate yesterday.",
+[
+-2.6,
+-2.1
+],
+""
+]
+],
+"ipa": "t eɪ k m aɪ n aɪ eɪ t j ɛ s t ɚ d eɪ",
+"names": []
+},
+"takemine.12dmots+1~4": {
+"ends": [
+[
+"Take mine.",
+[
+0.8,
+-0.7
+],
+""
+],
+[
+"I ate yesterday.",
+[
+-3.8,
+-3.9
+],
+""
+]
+],
+"ipa": "t eɪ k m aɪ n aɪ eɪ t j ɛ s t ɚ d eɪ",
+"names": []
+},
+"nobodysees.kb3lhq~5": {
+"ends": [
+[
+"Nobody gets to see her.",
+[
+-7.9,
+-6.8
+],
+""
+]
+],
+"ipa": "n oʊ b ʌ d i ɡ ɛ t s t ə s iː h ɜː",
+"names": []
+},
+"nobodysees.kb3lhq+2~5": {
+"ends": [
+[
+"Nobody gets to see her.",
+[
+-9.4,
+-4.2
+],
+""
+]
+],
+"ipa": "n oʊ b ʌ d i ɡ ɛ t s t ə s iː h ɚ",
+"names": []
+},
+"onthevan.1ia5ms5~5": {
+"ends": [
+[
+"We saw you from the terrace!",
+[
+-8.2,
+-8.4
+],
+""
+],
+[
+"On the VAN!",
+[
+-11.4,
+-7.4
+],
+""
+]
+],
+"ipa": "w iː s ɑː j uː f ɹ ʌ m ð ə t ɛ ɹ ə s ɔ n ð ə v æ n",
+"names": []
+},
+"onthevan.1ia5ms5+1~5": {
+"ends": [
+[
+"We saw you from the terrace!",
+[
+-8.9,
+-7.9
+],
+""
+],
+[
+"On the VAN!",
+[
+-12.8,
+-14.6
+],
+""
+]
+],
+"ipa": "w iː s ɑː j uː f ɹ ʌ m ð ə t ɛ ɹ ə s ɑː n ð ə v æ n",
+"names": []
+},
+"takemine.12dmots~5": {
+"ends": [
+[
+"Take mine.",
+[
+-5.2,
+-5.1
+],
+""
+],
+[
+"I ate yesterday.",
+[
+-3.2,
+-3.7
+],
+""
+]
+],
+"ipa": "t eɪ k m aɪ n aɪ eɪ t j ɛ s t ɚ d eɪ",
+"names": []
+},
+"takemine.12dmots+1~5": {
+"ends": [
+[
+"Take mine.",
+[
+-3.0,
+-2.6
+],
+""
+],
+[
+"I ate yesterday.",
+[
+-4.3,
+-4.2
+],
+""
+]
+],
+"ipa": "t eɪ k m aɪ n aɪ eɪ t j ɛ s t ɚ d eɪ",
+"names": []
+},
+"nobodysees.kb3lhq~6": {
+"ends": [
+[
+"Nobody gets to see her.",
+[
+-6.2,
+-5.1
+],
+""
+]
+],
+"ipa": "n oʊ b ʌ d i ɡ ɛ t s t ə s iː h ɚ",
+"names": []
+},
+"nobodysees.kb3lhq+2~6": {
+"ends": [
+[
+"Nobody gets to see her.",
+[
+-3.1,
+-6.7
+],
+""
+]
+],
+"ipa": "n oʊ b ʌ d i ɡ ɛ t s t ə s iː h ɚ",
+"names": []
+},
+"onthevan.1ia5ms5~6": {
+"ends": [
+[
+"We saw you from the terrace!",
+[
+-5.2,
+-4.5
+],
+""
+],
+[
+"On the VAN!",
+[
+-10.2,
+-9.4
+],
+""
+]
+],
+"ipa": "w iː s ɑː j uː f ɹ ʌ m ð ə t ɛ ɹ ɪ s ɑː n ð ə v æ n",
+"names": []
+},
+"onthevan.1ia5ms5+1~6": {
+"ends": [
+[
+"We saw you from the terrace!",
+[
+-6.6,
+-3.3
+],
+""
+],
+[
+"On the VAN!",
+[
+-6.5,
+-17.9
+],
+""
+]
+],
+"ipa": "w iː s ɑː j uː f ɹ ʌ m ð ə t ɛ ɹ ɪ s ɔ n ð ə v æ n",
+"names": []
+},
+"takemine.12dmots~6": {
+"ends": [
+[
+"Take mine.",
+[
+-5.0,
+-4.1
+],
+""
+],
+[
+"I ate yesterday.",
+[
+-4.1,
+-4.9
+],
+""
+]
+],
+"ipa": "t eɪ k m aɪ n aɪ eɪ t j ɛ s t ɚ d eɪ",
+"names": []
+},
+"takemine.12dmots+1~6": {
+"ends": [
+[
+"Take mine.",
+[
+-6.0,
+-5.7
+],
+""
+],
+[
+"I ate yesterday.",
+[
+-3.1,
+-3.1
+],
+""
+]
+],
+"ipa": "t eɪ k m aɪ n aɪ eɪ t j ɛ s t ɚ d eɪ",
+"names": []
+}
+}

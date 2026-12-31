@@ -1957,7 +1957,8 @@
    "try": [
     "You haven't eaten, love.",
     "Look at you. [You haven't eaten, love.]"
-   ]
+   ],
+   "pick": "fwmvd4~1"
   },
   "wasmyparty": {
    "try": [
@@ -1969,7 +1970,8 @@
   "nobodyeats": {
    "try": [
     "Nobody eats at their own party. Sit. Make yourself at home."
-   ]
+   ],
+   "pick": "mxwkep~3"
   },
   "takemine": {
    "try": [
@@ -2007,18 +2009,21 @@
     "Wait. [Those are YOUR trucks?]",
     "[Those are YOUR trucks?] All of them?",
     "Hold on. [Those are YOUR trucks?] All of them?"
-   ]
+   ],
+   "pick": "+1~5"
   },
   "minelove": {
    "try": [
     "Mine, love. It's on the side. There was a sign, so I get a list.",
     "Mine, love! It's on the side. There was a sign, so I get a list."
-   ]
+   ],
+   "pick": "+1~5"
   },
   "yoursisdown": {
    "try": [
     "Yours is downstairs. I took it off the list."
-   ]
+   ],
+   "pick": "aojfxi~5"
   },
   "whosigns": {
    "try": [

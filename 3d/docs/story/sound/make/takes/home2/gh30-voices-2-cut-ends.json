@@ -1,0 +1,758 @@
+{
+"yourturn2.1tzrw4y+2~1": {
+"ends": [
+[
+"It's your turn.",
+[
+-3.6,
+-3.9
+],
+""
+]
+],
+"ipa": "ɪ t s j oʊ t ɜː n",
+"names": []
+},
+"thatsher.17og1sl+1~1": {
+"ends": [
+[
+"That's her.",
+[
+-4.2,
+-3.6
+],
+""
+]
+],
+"ipa": "ð æ t s h ɚ",
+"names": []
+},
+"fineform.1pecobb+1~1": {
+"ends": [
+[
+"Very fine form.",
+[
+-1.8,
+-2.4
+],
+""
+]
+],
+"ipa": "v ɛ ɹ i f aɪ n f oːɹ m",
+"names": []
+},
+"fineform.1pecobb+2~1": {
+"ends": [
+[
+"Very fine form.",
+[
+-3.2,
+-2.5
+],
+""
+]
+],
+"ipa": "v ɛ ɹ i f aɪ n f ɔːɹ m",
+"names": []
+},
+"nobodysees.kb3lhq+1~1": {
+"ends": [
+[
+"Nobody gets to see her.",
+[
+-5.2,
+-7.1
+],
+""
+]
+],
+"ipa": "n oʊ b ʌ d i ɡ ɛ t s t ə s iː h ɚ",
+"names": []
+},
+"wasmyparty.sy23q5+1~1": {
+"ends": [
+[
+"It was my party.",
+[
+-8.2,
+-6.6
+],
+""
+]
+],
+"ipa": "ɪ t w ʌ z m aɪ p ɑːɹ ɾ i",
+"names": []
+},
+"yourtrucks.h78d5q+1~1": {
+"ends": [
+[
+"Those are YOUR trucks?",
+[
+1.9,
+2.1
+],
+""
+]
+],
+"ipa": "t ð z ɑːɹ j ɔːɹ t ɹ æ k s",
+"names": []
+},
+"whosigns.sn8odm+2~1": {
+"ends": [
+[
+"Who puts up the signs?",
+[
+-8.0,
+-7.9
+],
+""
+]
+],
+"ipa": "h uː p ʊ t s ʌ p ð ə s aɪ n z",
+"names": []
+},
+"notme.11wfmcz+2~1": {
+"ends": [
+[
+"That's not me.",
+[
+-0.2,
+-0.1
+],
+""
+]
+],
+"ipa": "ð æ t s n ɑː t m iː",
+"names": []
+},
+"yourturn2.1tzrw4y+2~2": {
+"ends": [
+[
+"It's your turn.",
+[
+-8.9,
+-8.9
+],
+""
+]
+],
+"ipa": "h ɪ t s j ɔːɹ t ɜː n",
+"names": []
+},
+"thatsher.17og1sl+1~2": {
+"ends": [
+[
+"That's her.",
+[
+-3.1,
+-2.9
+],
+""
+]
+],
+"ipa": "t ai5 ts ɜː",
+"names": []
+},
+"fineform.1pecobb+1~2": {
+"ends": [
+[
+"Very fine form.",
+[
+-4.3,
+-5.0
+],
+""
+]
+],
+"ipa": "v ɛ ɹ i f aɪ n f ɔːɹ m",
+"names": []
+},
+"fineform.1pecobb+2~2": {
+"ends": [
+[
+"Very fine form.",
+[
+-2.7,
+-2.5
+],
+""
+]
+],
+"ipa": "v ɛ ɹ i f aɪ n f ɔːɹ m",
+"names": []
+},
+"nobodysees.kb3lhq+1~2": {
+"ends": [
+[
+"Nobody gets to see her.",
+[
+-3.1,
+-4.9
+],
+""
+]
+],
+"ipa": "n oʊ b ʌ d i ɡ ɛ t s t ə s iː h ɚ",
+"names": []
+},
+"wasmyparty.sy23q5+1~2": {
+"ends": [
+[
+"It was my party.",
+[
+-9.1,
+-7.1
+],
+""
+]
+],
+"ipa": "ɪ t w ʌ z m aɪ p ɑːɹ ɾ i",
+"names": []
+},
+"yourtrucks.h78d5q+1~2": {
+"ends": [
+[
+"Those are YOUR trucks?",
+[
+2.4,
+2.7
+],
+""
+]
+],
+"ipa": "ð oʊ z ɑːɹ j ɔːɹ t ɹ ʌ k s",
+"names": []
+},
+"whosigns.sn8odm+2~2": {
+"ends": [
+[
+"Who puts up the signs?",
+[
+-12.7,
+-12.2
+],
+""
+]
+],
+"ipa": "h uː p ʊ t s ʌ p ð ə s aɪ n z",
+"names": []
+},
+"notme.11wfmcz+2~2": {
+"ends": [
+[
+"That's not me.",
+[
+-0.2,
+0.3
+],
+""
+]
+],
+"ipa": "ð æ s n ɑː t m iː",
+"names": []
+},
+"yourturn2.1tzrw4y+2~3": {
+"ends": [
+[
+"It's your turn.",
+[
+-2.6,
+-3.7
+],
+""
+]
+],
+"ipa": "ɪ t s j ɔːɹ t ɜː n",
+"names": []
+},
+"thatsher.17og1sl+1~3": {
+"ends": [
+[
+"That's her.",
+[
+-3.7,
+-3.2
+],
+""
+]
+],
+"ipa": "ð æ t s h ɜː",
+"names": []
+},
+"fineform.1pecobb+1~3": {
+"ends": [
+[
+"Very fine form.",
+[
+-3.2,
+-5.9
+],
+""
+]
+],
+"ipa": "v ɛ ɹ i f aɪ n f ɔːɹ m",
+"names": []
+},
+"fineform.1pecobb+2~3": {
+"ends": [
+[
+"Very fine form.",
+[
+-1.4,
+-0.6
+],
+""
+]
+],
+"ipa": "v ɛ ɹ i f aɪ n f oːɹ m",
+"names": []
+},
+"nobodysees.kb3lhq+1~3": {
+"ends": [
+[
+"Nobody gets to see her.",
+[
+-5.8,
+-5.8
+],
+""
+]
+],
+"ipa": "n oʊ b ʌ d i ɡ ɛ t s t ə s iː h ɚ",
+"names": []
+},
+"wasmyparty.sy23q5+1~3": {
+"ends": [
+[
+"It was my party.",
+[
+-9.4,
+-8.9
+],
+""
+]
+],
+"ipa": "ɪ t w ʌ z m aɪ p ɑːɹ ɾ i",
+"names": []
+},
+"yourtrucks.h78d5q+1~3": {
+"ends": [
+[
+"Those are YOUR trucks?",
+[
+0.0,
+0.2
+],
+""
+]
+],
+"ipa": "ð oʊ z ɑːɹ j ɔːɹ t ɹ ʌ k s",
+"names": []
+},
+"whosigns.sn8odm+2~3": {
+"ends": [
+[
+"Who puts up the signs?",
+[
+-11.5,
+-9.7
+],
+""
+]
+],
+"ipa": "h uː p ʊ t s ʌ p ð ə s aɪ n z",
+"names": []
+},
+"notme.11wfmcz+2~3": {
+"ends": [
+[
+"That's not me.",
+[
+-2.4,
+-2.8
+],
+""
+]
+],
+"ipa": "ð æ s n ɑː t m i",
+"names": []
+},
+"yourturn2.1tzrw4y+2~4": {
+"ends": [
+[
+"It's your turn.",
+[
+0.2,
+-1.0
+],
+""
+]
+],
+"ipa": "ɪ t s j ɔːɹ t ɜː n",
+"names": []
+},
+"thatsher.17og1sl+1~4": {
+"ends": [
+[
+"That's her.",
+[
+-2.6,
+-1.4
+],
+""
+]
+],
+"ipa": "ð ai5 th o5",
+"names": []
+},
+"fineform.1pecobb+1~4": {
+"ends": [
+[
+"Very fine form.",
+[
+-4.0,
+-3.7
+],
+""
+]
+],
+"ipa": "v ɛ ɹ i f aɪ n f ɔːɹ m",
+"names": []
+},
+"fineform.1pecobb+2~4": {
+"ends": [
+[
+"Very fine form.",
+[
+-5.1,
+-5.6
+],
+""
+]
+],
+"ipa": "v ɛ ɹ i f aɪ n f ɔːɹ m ɐ",
+"names": []
+},
+"nobodysees.kb3lhq+1~4": {
+"ends": [
+[
+"Nobody gets to see her.",
+[
+-5.0,
+-4.9
+],
+""
+]
+],
+"ipa": "n oʊ b ə d i ɡ ɛ t s t ə s iː h ɚ",
+"names": []
+},
+"wasmyparty.sy23q5+1~4": {
+"ends": [
+[
+"It was my party.",
+[
+-5.6,
+-5.7
+],
+""
+]
+],
+"ipa": "ɪ t w ʌ z m aɪ p ɑːɹ ɾ i",
+"names": []
+},
+"yourtrucks.h78d5q+1~4": {
+"ends": [
+[
+"Those are YOUR trucks?",
+[
+-0.5,
+0.3
+],
+""
+]
+],
+"ipa": "ð oʊ z ɑːɹ j ɔːɹ t ɹ ʌ k s",
+"names": []
+},
+"whosigns.sn8odm+2~4": {
+"ends": [
+[
+"Who puts up the signs?",
+[
+-10.1,
+-10.4
+],
+""
+]
+],
+"ipa": "h uː p ʊ t s ʌ p ð ə s aɪ n z",
+"names": []
+},
+"notme.11wfmcz+2~4": {
+"ends": [
+[
+"That's not me.",
+[
+-2.3,
+-0.5
+],
+""
+]
+],
+"ipa": "ð æ t s n ɑː t m iː",
+"names": []
+},
+"yourturn2.1tzrw4y+2~5": {
+"ends": [
+[
+"It's your turn.",
+[
+-3.2,
+-6.4
+],
+""
+]
+],
+"ipa": "ɪ t s j ɔːɹ t ɜː n",
+"names": []
+},
+"thatsher.17og1sl+1~5": {
+"ends": [
+[
+"That's her.",
+[
+-2.8,
+-2.6
+],
+""
+]
+],
+"ipa": "ð æ t ɚ",
+"names": []
+},
+"fineform.1pecobb+1~5": {
+"ends": [
+[
+"Very fine form.",
+[
+-3.9,
+-4.1
+],
+""
+]
+],
+"ipa": "v ɛ ɹ i f aɪ n f ɔːɹ m",
+"names": []
+},
+"fineform.1pecobb+2~5": {
+"ends": [
+[
+"Very fine form.",
+[
+-2.3,
+-5.0
+],
+""
+]
+],
+"ipa": "v ɛ ɹ i f aɪ n f ɔːɹ m",
+"names": []
+},
+"nobodysees.kb3lhq+1~5": {
+"ends": [
+[
+"Nobody gets to see her.",
+[
+-1.7,
+-1.1
+],
+""
+]
+],
+"ipa": "n oʊ b ʌ d i ɡ ɛ t s t ə s iː h ɚ",
+"names": []
+},
+"wasmyparty.sy23q5+1~5": {
+"ends": [
+[
+"It was my party.",
+[
+-3.8,
+-4.3
+],
+""
+]
+],
+"ipa": "ɪ t w ʌ z m aɪ p ɑːɹ ɾ i",
+"names": []
+},
+"yourtrucks.h78d5q+1~5": {
+"ends": [
+[
+"Those are YOUR trucks?",
+[
+2.0,
+2.3
+],
+""
+]
+],
+"ipa": "ð oʊ z ɑːɹ j ɚ t ɹ ʌ k s",
+"names": []
+},
+"whosigns.sn8odm+2~5": {
+"ends": [
+[
+"Who puts up the signs?",
+[
+-7.3,
+-6.9
+],
+""
+]
+],
+"ipa": "h uː p ʊ t s ʌ p ð ə s aɪ n z",
+"names": []
+},
+"notme.11wfmcz+2~5": {
+"ends": [
+[
+"That's not me.",
+[
+-3.5,
+-3.2
+],
+""
+]
+],
+"ipa": "ð æ t s n ɑː t m iː",
+"names": []
+},
+"yourturn2.1tzrw4y+2~6": {
+"ends": [
+[
+"It's your turn.",
+[
+-3.4,
+-4.3
+],
+""
+]
+],
+"ipa": "ɪ t s j ɔːɹ t ɜː n",
+"names": []
+},
+"thatsher.17og1sl+1~6": {
+"ends": [
+[
+"That's her.",
+[
+-3.8,
+-3.5
+],
+""
+]
+],
+"ipa": "ð æ s h ɚ",
+"names": []
+},
+"fineform.1pecobb+1~6": {
+"ends": [
+[
+"Very fine form.",
+[
+-2.2,
+-2.9
+],
+""
+]
+],
+"ipa": "v ɛ ɹ i f aɪ n f ɔːɹ m",
+"names": []
+},
+"fineform.1pecobb+2~6": {
+"ends": [
+[
+"Very fine form.",
+[
+-1.6,
+-2.2
+],
+""
+]
+],
+"ipa": "v ɛ ɹ i f aɪ n f ɔːɹ m",
+"names": []
+},
+"nobodysees.kb3lhq+1~6": {
+"ends": [
+[
+"Nobody gets to see her.",
+[
+-8.4,
+-6.5
+],
+""
+]
+],
+"ipa": "n oʊ b ʌ d i ɡ ɛ t s t ə s iː h ɚ",
+"names": []
+},
+"wasmyparty.sy23q5+1~6": {
+"ends": [
+[
+"It was my party.",
+[
+-11.0,
+-7.6
+],
+""
+]
+],
+"ipa": "ɪ t w ʌ z m aɪ p ɑːɹ ɾ i",
+"names": []
+},
+"yourtrucks.h78d5q+1~6": {
+"ends": [
+[
+"Those are YOUR trucks?",
+[
+4.0,
+3.7
+],
+""
+]
+],
+"ipa": "ð oʊ z ɑːɹ j ɔːɹ t ɹ ʌ k s",
+"names": []
+},
+"whosigns.sn8odm+2~6": {
+"ends": [
+[
+"Who puts up the signs?",
+[
+-12.0,
+-12.0
+],
+""
+]
+],
+"ipa": "h uː p ʊ t s ʌ p ð ə s aɪ n z",
+"names": []
+},
+"notme.11wfmcz+2~6": {
+"ends": [
+[
+"That's not me.",
+[
+0.8,
+1.8
+],
+"hangs"
+]
+],
+"ipa": "ð æ t s n ɑː t m iː",
+"names": []
+}
+}
