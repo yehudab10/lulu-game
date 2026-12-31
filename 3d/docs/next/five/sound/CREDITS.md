@@ -6,6 +6,8 @@ Wholly computed: `beep`, `truck-beep`, `bus-answers`, `ring-car`, `ring-night`, 
 
 `murmur-twenty` (2026-12-31) has no outside recording in it, either: twenty of the season's own invented voices, cut into syllables and shuffled. No word can be made out.
 
+"Put it back" (5.9, 2026-12-31) needed no new recording. `stop-tick-1` to `-3`, `stop-thump` and `clocks-300` are wholly computed (how: `3d/docs/story/sound/make/board-sounds.py`). The rest are made of sounds already listed here: `forks-twenty` of `spoon`, `cup` and `knuckle`; `stop-steps-1` to `-5` of `hall-step`; `slippers-window` of `slippers`, `chair-out`, `chair-under` and `chair-next-door`; `laugh-too-high` of `his-laugh`'s recording (611480).
+
 | no. | what | by | in | seen |
 |---|---|---|---|---|
 | [26349](https://freesound.org/people/Streety/sounds/26349/) | partypopper.flac | Streety | `popper` | 2026-12-29 |
@@ -258,7 +260,7 @@ Wholly computed: `beam-over`, `water-closes`. The thirty horns of `far-horn` and
 | [559470](https://freesound.org/people/Nox_Sound/sounds/559470/) | Foley_Mechanism_Wheel_Moderate_Rusty_Loop_Mono.wav | Nox_Sound | `cart-sigh`, `cart-squeak` | 2026-12-30 |
 | [570217](https://freesound.org/people/ja20208/sounds/570217/) | Car Honk MUS 152.mp3 | ja20208 | `far-horn` | 2026-12-30 |
 | [577320](https://freesound.org/people/TRP/sounds/577320/) | Tricycle wheel squeek.wav | TRP | `cart-sigh`, `cart-squeak` | 2026-12-30 |
-| [611480](https://freesound.org/people/cchenail/sounds/611480/) | Male Laugh | cchenail | `his-laugh` | 2026-12-30 |
+| [611480](https://freesound.org/people/cchenail/sounds/611480/) | Male Laugh | cchenail | `his-laugh`, `laugh-too-high` | 2026-12-30 |
 | [635488](https://freesound.org/people/kyles/sounds/635488/) | cart noisy push roll by hard floor squeaky rattly wheel.flac | kyles | `cart-jam` | 2026-12-30 |
 | [635917](https://freesound.org/people/Kinoton/sounds/635917/) | Slow Waves, Stony Beach | Kinoton | `sea-below` | 2026-12-28 |
 | [637863](https://freesound.org/people/kyles/sounds/637863/) | switch breaker flip on off click close various.flac | kyles | `on-brass` | 2026-12-29 |
