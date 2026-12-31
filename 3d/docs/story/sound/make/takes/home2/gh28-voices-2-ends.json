@@ -1,0 +1,806 @@
+{
+"adraft.1uhh77g~1": {
+"ends": [
+[
+"There's a draft here.",
+[
+-7.3,
+-7.1
+],
+""
+],
+[
+"I'm going over there.",
+[
+-8.0,
+-8.0
+],
+""
+]
+],
+"ipa": "ð ɛ z ɐ d ɹ æ f t h ɪɹ aɪ m ɡ oʊ ɪ ŋ oʊ v ɚ ð ɛ",
+"names": []
+},
+"itssigned.1ihmao~1": {
+"ends": [
+[
+"It's signed, lady.",
+[
+-2.4,
+-3.3
+],
+""
+]
+],
+"ipa": "ɪ t s aɪ n d l eɪ ɾ i",
+"names": []
+},
+"notonorder.zpzscc~1": {
+"ends": [
+[
+"Kugel's not on it.",
+[
+-5.6,
+-5.7
+],
+""
+]
+],
+"ipa": "k uː ɡ oː z n ɑː ɾ ɑː n ɪ t",
+"names": []
+},
+"needsnothing.238xey~1": {
+"ends": [
+[
+"It needs nothing.",
+[
+-3.4,
+-9.3
+],
+""
+]
+],
+"ipa": "ɪ t n iː d z n ʌ θ ɪ ŋ",
+"names": []
+},
+"andthepot.4gmobp~1": {
+"ends": [
+[
+"And bring the pot!",
+[
+6.9,
+2.7
+],
+"climbs"
+]
+],
+"ipa": "æ n d b ɹ ɪ ŋ ð ə p ɑː t",
+"names": []
+},
+"theresaspot.fok5nq~1": {
+"ends": [
+[
+"There's a spot.",
+[
+-2.9,
+-2.9
+],
+""
+]
+],
+"ipa": "ð ɜː ɹ ɪ z ɐ s p ɑː t",
+"names": []
+},
+"cantakekugel.1rnbx1b~1": {
+"ends": [
+[
+"Can I take the kugel?",
+[
+4.2,
+5.1
+],
+""
+]
+],
+"ipa": "k ʌ n aɪ t eɪ k ð ə k uː ɡ ɔ l",
+"names": []
+},
+"softpart.1x62fev~1": {
+"ends": [
+[
+"That was the soft part.",
+[
+-3.3,
+-6.3
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z ð ə s ɑː f t p ɑːɹ t",
+"names": []
+},
+"isanybody.jamony~1": {
+"ends": [
+[
+"Is anybody sitting there?",
+[
+-0.7,
+0.3
+],
+""
+]
+],
+"ipa": "ɪ z ɛ n i b ʌ d i s ɪ ɾ ɪ ŋ ð ɛ ɹ",
+"names": []
+},
+"adraft.1uhh77g~2": {
+"ends": [
+[
+"There's a draft here.",
+[
+-2.9,
+-9.1
+],
+""
+],
+[
+"I'm going over there.",
+[
+-4.2,
+-5.5
+],
+""
+]
+],
+"ipa": "ð ɛ z ɐ d ɹ æ f t h ɪɹ aɪ m ɡ oʊ ɪ ŋ oʊ v ɚ ð ɛ",
+"names": []
+},
+"itssigned.1ihmao~2": {
+"ends": [
+[
+"It's signed, lady.",
+[
+-1.8,
+-4.1
+],
+""
+]
+],
+"ipa": "ɪ t s s aɪ n d l eɪ ɾ i",
+"names": []
+},
+"notonorder.zpzscc~2": {
+"ends": [
+[
+"Kugel's not on it.",
+[
+-4.6,
+-5.5
+],
+""
+]
+],
+"ipa": "k uː ɡ ʊ l z n ɑː r ɑː n ɪ t",
+"names": []
+},
+"needsnothing.238xey~2": {
+"ends": [
+[
+"It needs nothing.",
+[
+-0.8,
+-5.6
+],
+""
+]
+],
+"ipa": "ɪ t n iː d z n ʌ θ ɪ ŋ",
+"names": []
+},
+"andthepot.4gmobp~2": {
+"ends": [
+[
+"And bring the pot!",
+[
+4.7,
+2.9
+],
+"climbs"
+]
+],
+"ipa": "æ n b ɹ ɪ ŋ ð ə p ɑː t",
+"names": []
+},
+"theresaspot.fok5nq~2": {
+"ends": [
+[
+"There's a spot.",
+[
+0.1,
+-0.1
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ ɪ z ɐ s p ɑː t",
+"names": []
+},
+"cantakekugel.1rnbx1b~2": {
+"ends": [
+[
+"Can I take the kugel?",
+[
+8.1,
+3.1
+],
+""
+]
+],
+"ipa": "k æ n aɪ t eɪ k ð ə k uː ɡ əl l",
+"names": []
+},
+"softpart.1x62fev~2": {
+"ends": [
+[
+"That was the soft part.",
+[
+-3.4,
+-4.6
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z ð ə s ɑː f t p ɑːɹ t",
+"names": []
+},
+"isanybody.jamony~2": {
+"ends": [
+[
+"Is anybody sitting there?",
+[
+0.9,
+1.1
+],
+""
+]
+],
+"ipa": "ɪ z ɛ n i b ʌ d i s ɪ ɾ ɪ ŋ ð ɛ ɹ",
+"names": []
+},
+"adraft.1uhh77g~3": {
+"ends": [
+[
+"There's a draft here.",
+[
+-1.9,
+-0.4
+],
+""
+],
+[
+"I'm going over there.",
+[
+-7.0,
+-4.9
+],
+""
+]
+],
+"ipa": "ð ɛ z ɐ d ɹ æ f t h ɪ ɹ aɪ m ɡ oʊ ɪ ŋ oʊ v ɚ ð ɛ",
+"names": []
+},
+"itssigned.1ihmao~3": {
+"ends": [
+[
+"It's signed, lady.",
+[
+-1.9,
+-3.9
+],
+""
+]
+],
+"ipa": "ɪ t s aɪ n d l eɪ ɾ i",
+"names": []
+},
+"notonorder.zpzscc~3": {
+"ends": [
+[
+"Kugel's not on it.",
+[
+-4.5,
+-4.4
+],
+""
+]
+],
+"ipa": "k uː ɡ əl z n ɑː ɾ ɑː n ɪ t",
+"names": []
+},
+"needsnothing.238xey~3": {
+"ends": [
+[
+"It needs nothing.",
+[
+-4.2,
+-9.3
+],
+""
+]
+],
+"ipa": "ɪ t n iː d z n a θ ɪ ŋ",
+"names": []
+},
+"andthepot.4gmobp~3": {
+"ends": [
+[
+"And bring the pot!",
+[
+-1.2,
+-0.9
+],
+""
+]
+],
+"ipa": "æ n d b ɹ ɪ ŋ ð ə p ɑː t",
+"names": []
+},
+"theresaspot.fok5nq~3": {
+"ends": [
+[
+"There's a spot.",
+[
+-5.2,
+0.2
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ ɪ z ɐ s p ɑː t",
+"names": []
+},
+"cantakekugel.1rnbx1b~3": {
+"ends": [
+[
+"Can I take the kugel?",
+[
+5.7,
+5.3
+],
+""
+]
+],
+"ipa": "k ə n aɪ t eɪ k ð ə k uː ɡ əl l",
+"names": []
+},
+"softpart.1x62fev~3": {
+"ends": [
+[
+"That was the soft part.",
+[
+-2.8,
+-4.6
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z ð ə s ɑː f t p ɑːɹ t",
+"names": []
+},
+"isanybody.jamony~3": {
+"ends": [
+[
+"Is anybody sitting there?",
+[
+1.8,
+2.9
+],
+""
+]
+],
+"ipa": "ɪ z ɛ n i b ʌ ɾ i s ɪ ɾ ɪ ŋ ð ɛ ɹ",
+"names": []
+},
+"adraft.1uhh77g~4": {
+"ends": [
+[
+"There's a draft here.",
+[
+1.2,
+2.6
+],
+"hangs"
+],
+[
+"I'm going over there.",
+[
+-10.8,
+-10.9
+],
+""
+]
+],
+"ipa": "ð ɛ z ɐ d ɹ æ f t h ɪɹ ɹ aɪ m ɡ oʊ ɪ ŋ oʊ v ɚ ð ɛ",
+"names": []
+},
+"itssigned.1ihmao~4": {
+"ends": [
+[
+"It's signed, lady.",
+[
+-2.2,
+-2.6
+],
+""
+]
+],
+"ipa": "ɪ t s aɪ n d l eɪ ɾ i",
+"names": []
+},
+"notonorder.zpzscc~4": {
+"ends": [
+[
+"Kugel's not on it.",
+[
+-0.9,
+-1.8
+],
+""
+]
+],
+"ipa": "k uː ɡ əl l z n ɑː ɾ ɑː n ɪ t",
+"names": []
+},
+"needsnothing.238xey~4": {
+"ends": [
+[
+"It needs nothing.",
+[
+-5.2,
+-3.7
+],
+""
+]
+],
+"ipa": "h ɪ t n iː d z n ʌ θ ɪ ŋ",
+"names": []
+},
+"andthepot.4gmobp~4": {
+"ends": [
+[
+"And bring the pot!",
+[
+2.8,
+3.6
+],
+"climbs"
+]
+],
+"ipa": "æ n d b ɹ ɪ ŋ ð ə p ɑː t",
+"names": []
+},
+"theresaspot.fok5nq~4": {
+"ends": [
+[
+"There's a spot.",
+[
+4.5,
+5.7
+],
+"climbs"
+]
+],
+"ipa": "ð ɜː z ɐ s p ɑː t",
+"names": []
+},
+"cantakekugel.1rnbx1b~4": {
+"ends": [
+[
+"Can I take the kugel?",
+[
+8.1,
+6.6
+],
+""
+]
+],
+"ipa": "k ʌ n aɪ t eɪ k ð ə k uː ɡ əl l",
+"names": []
+},
+"softpart.1x62fev~4": {
+"ends": [
+[
+"That was the soft part.",
+[
+-2.4,
+-5.9
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z ð ə s ɑː f t p ɑːɹ t",
+"names": []
+},
+"isanybody.jamony~4": {
+"ends": [
+[
+"Is anybody sitting there?",
+[
+1.9,
+3.1
+],
+""
+]
+],
+"ipa": "ɪ z ɛ n i b ʌ d i s ɪ ɾ ɪ ŋ ð ɛ ɹ",
+"names": []
+},
+"adraft.1uhh77g~5": {
+"ends": [
+[
+"There's a draft here.",
+[
+-3.9,
+-11.2
+],
+""
+],
+[
+"I'm going over there.",
+[
+-5.3,
+-7.8
+],
+""
+]
+],
+"ipa": "ð ɛ z ɐ d ɹ æ f t h ɪɹ aɪ m ɡ oʊ ɪ ŋ oʊ v ɚ ð ɛ ɹ",
+"names": []
+},
+"itssigned.1ihmao~5": {
+"ends": [
+[
+"It's signed, lady.",
+[
+-2.0,
+-3.2
+],
+""
+]
+],
+"ipa": "ɪ t s aɪ n d l eɪ d i",
+"names": []
+},
+"notonorder.zpzscc~5": {
+"ends": [
+[
+"Kugel's not on it.",
+[
+-3.0,
+-3.9
+],
+""
+]
+],
+"ipa": "k uː ɡ ʊ z n a r ɑː n ɪ t",
+"names": []
+},
+"needsnothing.238xey~5": {
+"ends": [
+[
+"It needs nothing.",
+[
+-0.8,
+-8.8
+],
+""
+]
+],
+"ipa": "ɪ t n iː d z n ʌ θ ɪ ŋ",
+"names": []
+},
+"andthepot.4gmobp~5": {
+"ends": [
+[
+"And bring the pot!",
+[
+1.7,
+2.7
+],
+"climbs"
+]
+],
+"ipa": "h æ n d b ɹ ɪ ŋ ð ə p ɑː t",
+"names": []
+},
+"theresaspot.fok5nq~5": {
+"ends": [
+[
+"There's a spot.",
+[
+-7.0,
+-5.7
+],
+""
+]
+],
+"ipa": "ð ɜː ɹ ɪ z ɐ s p ɑː t",
+"names": []
+},
+"cantakekugel.1rnbx1b~5": {
+"ends": [
+[
+"Can I take the kugel?",
+[
+5.7,
+5.3
+],
+""
+]
+],
+"ipa": "k ɛ n aɪ t eɪ k ð ə k uː ɡ əl l",
+"names": []
+},
+"softpart.1x62fev~5": {
+"ends": [
+[
+"That was the soft part.",
+[
+-3.7,
+-6.5
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z ð ə s ɑː f t p ɑːɹ t",
+"names": []
+},
+"isanybody.jamony~5": {
+"ends": [
+[
+"Is anybody sitting there?",
+[
+-0.7,
+-0.4
+],
+""
+]
+],
+"ipa": "ɪ z ɛ n i b ʌ ɾ i s ɪ ɾ ɪ ŋ ð æ ɹ",
+"names": []
+},
+"adraft.1uhh77g~6": {
+"ends": [
+[
+"There's a draft here.",
+[
+-2.5,
+-6.4
+],
+""
+],
+[
+"I'm going over there.",
+[
+-3.5,
+-3.8
+],
+""
+]
+],
+"ipa": "ð ɛ z ɐ d ɹ æ f t h ɪɹ aɪ m ɡ oʊ ɪ ŋ oʊ v ɚ ð ɛ",
+"names": []
+},
+"itssigned.1ihmao~6": {
+"ends": [
+[
+"It's signed, lady.",
+[
+-2.3,
+-2.7
+],
+""
+]
+],
+"ipa": "ɪ t s aɪ n d l eɪ ɾ i",
+"names": []
+},
+"notonorder.zpzscc~6": {
+"ends": [
+[
+"Kugel's not on it.",
+[
+-4.4,
+-4.6
+],
+""
+]
+],
+"ipa": "k uː ɡ əl l z n ɑː ɾ ɑː n ɪ t",
+"names": []
+},
+"needsnothing.238xey~6": {
+"ends": [
+[
+"It needs nothing.",
+[
+-2.2,
+-8.4
+],
+""
+]
+],
+"ipa": "ɪ t n iː d z n ʌ θ ɪ ŋ",
+"names": []
+},
+"andthepot.4gmobp~6": {
+"ends": [
+[
+"And bring the pot!",
+[
+3.3,
+2.5
+],
+"climbs"
+]
+],
+"ipa": "h æ n d b ɹ ɪ ŋ ð ə p ɑː t",
+"names": []
+},
+"theresaspot.fok5nq~6": {
+"ends": [
+[
+"There's a spot.",
+[
+1.5,
+2.8
+],
+"hangs"
+]
+],
+"ipa": "ð ɛɹ z ɐ s p ɑː t",
+"names": []
+},
+"cantakekugel.1rnbx1b~6": {
+"ends": [
+[
+"Can I take the kugel?",
+[
+5.8,
+5.7
+],
+""
+]
+],
+"ipa": "k æ n aɪ t eɪ k ð ə k uː ɡ əl l",
+"names": []
+},
+"softpart.1x62fev~6": {
+"ends": [
+[
+"That was the soft part.",
+[
+-1.9,
+-4.0
+],
+""
+]
+],
+"ipa": "ð æ t w ʌ z ð ə s ɑː f t p ɑːɹ t",
+"names": []
+},
+"isanybody.jamony~6": {
+"ends": [
+[
+"Is anybody sitting there?",
+[
+0.6,
+0.6
+],
+""
+]
+],
+"ipa": "ɪ z ɛ n i b ʌ i s ɪ ɾ ɪ ŋ ð ɛ ɹ",
+"names": []
+}
+}

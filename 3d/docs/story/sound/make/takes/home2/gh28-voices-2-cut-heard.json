@@ -1,0 +1,47 @@
+{
+"verygood.lrp678+2~1": {
+"off": 0,
+"ok": 1.0,
+"pace": 0.79,
+"swing": 3.7,
+"hz": 285,
+"like": 0.25,
+"secs": 0.66,
+"s": 1,
+"sc": 4.86,
+"gap": 60,
+"voice": "b5c",
+"take": "cut",
+"heard": "Very good!"
+},
+"saidno.etr3b9+1~1": {
+"off": 0,
+"ok": 1.0,
+"pace": 0.78,
+"swing": 2.8,
+"hz": 225,
+"like": 0.41,
+"secs": 0.82,
+"s": 1,
+"sc": 5.47,
+"gap": 83,
+"voice": "b5c",
+"take": "cut",
+"heard": "And I said no."
+},
+"needsit.izfrjh+1~1": {
+"off": 0,
+"ok": 1.0,
+"pace": 0.97,
+"swing": 5.4,
+"hz": 183,
+"like": 0.51,
+"secs": 1.31,
+"s": 1,
+"sc": 5.8,
+"gap": 60,
+"voice": "b5c",
+"take": "cut",
+"heard": "It needs something."
+}
+}

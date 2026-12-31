@@ -1,0 +1,134 @@
+{
+"tryfein4.feic~1": {
+"ends": [
+[
+"Don't be late.",
+[
+-4.2,
+-2.5
+],
+""
+],
+[
+"Don't be early.",
+[
+-3.1,
+-3.1
+],
+""
+],
+[
+"I didn't say anything.",
+[
+-2.0,
+-3.5
+],
+""
+]
+],
+"ipa": "d oʊ n t b i l eɪ t d oʊ t p ɜː l i aɪ d ɪ d ə n t s eɪ ɛ n i θ ɪ ŋ",
+"names": []
+},
+"tryfein1.feic~1": {
+"ends": [
+[
+"After my lunch.",
+[
+-3.2,
+-3.7
+],
+""
+],
+[
+"I haven't finished a lunch since Tuesday.",
+[
+-4.2,
+-3.4
+],
+""
+]
+],
+"ipa": "æ f t ɚ m aɪ l ʌ n tʃ aɪ h æ v ə n t f ɪ n ɪ ʃ t ɐ l ʌ n tʃ s ɪ n s t uː z d eɪ",
+"names": []
+},
+"notme.11wfmcz~1": {
+"ends": [
+[
+"That's not me.",
+[
+-1.3,
+-1.4
+],
+""
+]
+],
+"ipa": "ð æ t s n ɑː t m i",
+"names": []
+},
+"tryfein4.feic~2": {
+"ends": [
+[
+"Don't be late.",
+[
+-3.8,
+-3.1
+],
+""
+],
+[
+"Don't be early.",
+[
+-3.6,
+-4.2
+],
+""
+],
+[
+"I didn't say anything.",
+[
+-2.3,
+-3.8
+],
+""
+]
+],
+"ipa": "d oʊ n t b i l eɪ t d oʊ t b iː ɜː l i aɪ d ɪ d ə n t s eɪ ɛ n i θ ɪ ŋ",
+"names": []
+},
+"tryfein1.feic~2": {
+"ends": [
+[
+"After my lunch.",
+[
+-0.6,
+-0.6
+],
+""
+],
+[
+"I haven't finished a lunch since Tuesday.",
+[
+-1.5,
+-2.9
+],
+""
+]
+],
+"ipa": "æ f t ɚ m aɪ l ʌ n tʃ aɪ h æ v ə n t f ɪ n ɪ ʃ t ɐ l ʌ n tʃ s ɪ n s t uː z d eɪ",
+"names": []
+},
+"notme.11wfmcz~2": {
+"ends": [
+[
+"That's not me.",
+[
+3.8,
+3.1
+],
+"climbs"
+]
+],
+"ipa": "ð æ t s n ɑː t m i",
+"names": []
+}
+}

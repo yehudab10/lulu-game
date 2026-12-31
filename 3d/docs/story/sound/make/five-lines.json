@@ -47,11 +47,21 @@
   },
   "push": {
    "file": "push.flac",
-   "lu": -18
+   "lu": -18,
+   "try": [
+    "Push!",
+    "Come on, [PUSH!] Harder!",
+    "Now! PUSH!"
+   ]
   },
   "around": {
    "file": "around.flac",
-   "lu": -20
+   "lu": -20,
+   "try": [
+    "Push it around!",
+    "No, no! [Push it around!]",
+    "PUSH! PUSH IT AROUND!"
+   ]
   },
   "catchit": {
    "file": "catchit.flac"
@@ -91,7 +101,9 @@
   "boats": {
    "try": [
     "The boats.",
-    "The boats!"
+    "The boats!",
+    "You know what I mean. [The boats.]",
+    "For the boats. [The boats.]"
    ]
   },
   "speaker": {
@@ -135,7 +147,9 @@
    "try": [
     "Hello?",
     "Hello?!",
-    "Hellooo?"
+    "Hellooo?",
+    "[Hello?] Is anybody there?",
+    "Is this on? [Hello?]"
    ]
   },
   "where": {
@@ -160,7 +174,9 @@
   "ganzyes": {
    "try": [
     "Yes.",
-    "Yes..."
+    "Yes...",
+    "You told me. [Yes.]",
+    "[Yes.] You told me."
    ]
   },
   "missed-6": {
@@ -237,7 +253,9 @@
   "knowno": {
    "try": [
     "No.",
-    "No..."
+    "No...",
+    "You didn't know? [No.]",
+    "[No.] Nobody told me."
    ]
   },
   "iknowit": {
@@ -362,7 +380,9 @@
   "mireldash": {
    "try": [
     "Mearil\u2014",
-    "Mihrel\u2014"
+    "Mihrel\u2014",
+    "[Meerel\u2014] wait!",
+    "Meerel..."
    ],
    "pick": "6i~3"
   },
@@ -421,7 +441,12 @@
   },
   "thenleft": {
    "file": "thenleft.flac",
-   "lu": -18
+   "lu": -18,
+   "try": [
+    "Then left!",
+    "Right! [Then left!]",
+    "Go right! And THEN LEFT!"
+   ]
   },
   "goright": {
    "try": [
@@ -449,7 +474,12 @@
   },
   "haha": {
    "file": "haha.flac",
-   "lu": -19
+   "lu": -19,
+   "try": [
+    "Ha!",
+    "[Ha!] I knew it!",
+    "I knew it! [Ha!]"
+   ]
   },
   "lno": {
    "try": [
@@ -459,12 +489,16 @@
   },
   "andthen": {
    "try": [
-    "And then?"
+    "And then?",
+    "[And then?] What happened?",
+    "He yelled? [And then?]"
    ]
   },
   "sorryow": {
    "try": [
-    "Sorry."
+    "Sorry.",
+    "Ow! [Sorry.]",
+    "[Sorry.] Sorry, Bubbee."
    ]
   },
   "tapefive": {
@@ -540,7 +574,9 @@
   "itsthursday": {
    "try": [
     "Thursday.",
-    "Thursday..."
+    "Thursday...",
+    "What day is it? [Thursday.]",
+    "[Thursday.] It's Thursday."
    ],
    "lu": -21
   },
@@ -981,7 +1017,8 @@
   "rightbehind": {
    "try": [
     "I'm right behind you!",
-    "Go, go! [I'm right behind you!]"
+    "Go, go! [I'm right behind you!]",
+    "You go. [I'm right behind you!]"
    ],
    "pick": "+1~4"
   },
@@ -1028,7 +1065,8 @@
    "try": [
     "Somebody got her.",
     "I think so. [Somebody got her.]",
-    "Oh, sure. [Somebody got her.]"
+    "Oh, sure. [Somebody got her.]",
+    "Mirel? [Somebody got her.] Sure."
    ],
    "pick": "+1~4"
   },
@@ -1880,6 +1918,32 @@
     "[That's not me.] I didn't do anything."
    ],
    "lu": -20
+  },
+  "kicklower": {
+   "try": [
+    "Lower.",
+    "No, not there. [Lower.]",
+    "[Lower.] There."
+   ]
+  },
+  "sixtyyears": {
+   "try": [
+    "For sixty years?",
+    "For sixty YEARS?!",
+    "You waited [for sixty years?]"
+   ]
+  },
+  "awhile": {
+   "try": [
+    "Then a while.",
+    "First a minute. [Then a while.]"
+   ]
+  },
+  "whatsaid": {
+   "try": [
+    "So? What did they say?",
+    "[So? What did they say?] Tell me."
+   ]
   }
  }
 }

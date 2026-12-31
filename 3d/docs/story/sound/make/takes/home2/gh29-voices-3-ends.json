@@ -1,0 +1,1376 @@
+{
+"tryfein7.feid~1": {
+"ends": [
+[
+"There are a hundred people before you.",
+[
+-1.3,
+-1.9
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ ɑːɹ ɹ ɐ h ʌ n d ɹ ᵻ d p iː p əl b ᵻ f oːɹ j uː",
+"names": []
+},
+"tryfein6.feid~1": {
+"ends": [
+[
+"He's in there.",
+[
+-0.5,
+-0.9
+],
+""
+],
+[
+"You didn't hear it from me.",
+[
+-4.7,
+-5.6
+],
+""
+]
+],
+"ipa": "h iː z ɪ n ð ɛ j uː d ɪ d ə n t h ɪ ɹ ɪ t f ɹ ʌ m m iː",
+"names": []
+},
+"tryfein3.feid~1": {
+"ends": [
+[
+"Thursday at four.",
+[
+0.9,
+-0.1
+],
+""
+],
+[
+"Four minutes.",
+[
+-2.2,
+-1.4
+],
+""
+],
+[
+"Standing up.",
+[
+-1.5,
+-1.2
+],
+""
+]
+],
+"ipa": "θ ɜː z d eɪ æ t f ɔːɹ f oːɹ m ɪ n ɪ t s s t æ n d ɪ ŋ ʌ p",
+"names": []
+},
+"tryfein0.feid~1": {
+"ends": [
+[
+"The Commissioner?",
+[
+-1.3,
+0.0
+],
+""
+],
+[
+"Everybody wants the Commissioner.",
+[
+-0.1,
+-0.3
+],
+""
+]
+],
+"ipa": "ð ə k ə m ɪ ʃ ə n ɚ ɛ v ɹ i b ʌ d i w ʌ n t s ð ə k ə m ɪ ʃ ə n ɚ",
+"names": []
+},
+"tryfein8.feia~1": {
+"ends": [
+[
+"Give me the sandwich.",
+[
+-2.8,
+-2.7
+],
+""
+]
+],
+"ipa": "ɡ ɪ v m iː ð ə s æ n w ɪ tʃ",
+"names": []
+},
+"tryfein5.feia~1": {
+"ends": [
+[
+"I didn't say anything.",
+[
+-1.8,
+-2.3
+],
+""
+]
+],
+"ipa": "aɪ d ɪ d ə n t s eɪ ɛ n i θ ɪ ŋ",
+"names": []
+},
+"tryfein9.feia~1": {
+"ends": [
+[
+"Sit down.",
+[
+-2.5,
+-2.1
+],
+""
+],
+[
+"No, not there.",
+[
+-1.8,
+-1.5
+],
+""
+]
+],
+"ipa": "s ɪ t aʊ n n oʊ n ɑː t ð ɛ ɹ",
+"names": []
+},
+"tryfein2.feia~1": {
+"ends": [
+[
+"It stopped.",
+null,
+""
+],
+[
+"It never stopped.",
+[
+-0.4,
+0.2
+],
+""
+]
+],
+"ipa": "h ɪ t s t ɑː p t æ n d n ɛ v ɚ s t ɑː p t",
+"names": []
+},
+"tryfein8.feic~1": {
+"ends": [
+[
+"Give me the sandwich.",
+[
+-0.6,
+-0.4
+],
+""
+]
+],
+"ipa": "ɡ ɪ v m i ð ə s æ n d w ɪ tʃ",
+"names": []
+},
+"tryfein5.feic~1": {
+"ends": [
+[
+"I didn't say anything.",
+[
+-1.5,
+-4.0
+],
+""
+]
+],
+"ipa": "aɪ d ɪ d ə n t s eɪ ɛ n i θ ɪ ŋ",
+"names": []
+},
+"tryfein9.feic~1": {
+"ends": [
+[
+"Sit down.",
+[
+-3.7,
+-2.3
+],
+""
+],
+[
+"No, not there.",
+[
+-4.5,
+-3.3
+],
+""
+]
+],
+"ipa": "s ɪ t d aʊ n n oʊ n ɑː t ð eɪ",
+"names": []
+},
+"tryfein2.feic~1": {
+"ends": [
+[
+"It stopped.",
+[
+-0.6,
+0.3
+],
+""
+],
+[
+"It never stopped.",
+[
+-3.6,
+-3.5
+],
+""
+]
+],
+"ipa": "ɪ t s t ɑː p t ɪ t n ɛ v ɚ s t ɑː p t",
+"names": []
+},
+"tryfein7.feid~2": {
+"ends": [
+[
+"There are a hundred people before you.",
+[
+-0.7,
+-3.3
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ ɑːɹ ɹ ɐ h ʌ n d ɹ ᵻ d p iː p əl b ᵻ f oːɹ j uː",
+"names": []
+},
+"tryfein6.feid~2": {
+"ends": [
+[
+"He's in there.",
+[
+-2.4,
+-1.8
+],
+""
+],
+[
+"You didn't hear it from me.",
+[
+0.0,
+-4.1
+],
+""
+]
+],
+"ipa": "h iː z ɪ n ð æ j uː d ɪ d ə n t h ɪ ɹ ɪ t f ɹ ʌ m m iː",
+"names": []
+},
+"tryfein3.feid~2": {
+"ends": [
+[
+"Thursday at four.",
+[
+-5.3,
+-2.9
+],
+""
+],
+[
+"Four minutes.",
+[
+-3.0,
+-2.9
+],
+""
+],
+[
+"Standing up.",
+[
+-0.6,
+-0.6
+],
+""
+]
+],
+"ipa": "θ ɜː z d eɪ æ t f ɔːɹ f ɔːɹ m ɪ n ɪ t s s t æ n d ɪ ŋ ʌ p",
+"names": []
+},
+"tryfein0.feid~2": {
+"ends": [
+[
+"The Commissioner?",
+[
+-0.1,
+0.7
+],
+""
+],
+[
+"Everybody wants the Commissioner.",
+[
+2.0,
+1.6
+],
+"climbs"
+]
+],
+"ipa": "ð ə k ə m ɪ ʃ ə n ɚ ɛ v ɹ i b ʌ ɾ i w ʌ n t s ð ə k ə m ɪ ʃ ə n ɚ",
+"names": []
+},
+"tryfein8.feia~2": {
+"ends": [
+[
+"Give me the sandwich.",
+[
+-2.0,
+-2.2
+],
+""
+]
+],
+"ipa": "ɡ ɪ v m iː ð ə s æ n d w ɪ tʃ",
+"names": []
+},
+"tryfein5.feia~2": {
+"ends": [
+[
+"I didn't say anything.",
+[
+-1.8,
+-2.4
+],
+""
+]
+],
+"ipa": "h aɪ d ɪ d ə n t s eɪ ɛ n i θ ɪ ŋ",
+"names": []
+},
+"tryfein9.feia~2": {
+"ends": [
+[
+"Sit down.",
+[
+-1.7,
+-1.3
+],
+""
+],
+[
+"No, not there.",
+[
+-2.1,
+-0.8
+],
+""
+]
+],
+"ipa": "s ɪ t d aʊ n n oʊ n ɑː ð ɛ",
+"names": []
+},
+"tryfein2.feia~2": {
+"ends": [
+[
+"It stopped.",
+null,
+""
+],
+[
+"It never stopped.",
+[
+-0.3,
+-0.1
+],
+""
+]
+],
+"ipa": "h ɪ t s t ɑː p t ɪ t n ɛ v ɚ s t ɑː p t",
+"names": []
+},
+"tryfein8.feic~2": {
+"ends": [
+[
+"Give me the sandwich.",
+[
+-2.3,
+-2.4
+],
+""
+]
+],
+"ipa": "ɡ ɪ v m i ð ə s æ n w ɪ tʃ",
+"names": []
+},
+"tryfein5.feic~2": {
+"ends": [
+[
+"I didn't say anything.",
+[
+0.2,
+-0.9
+],
+""
+]
+],
+"ipa": "aɪ d ɪ d ə n t s eɪ ɛ n i θ ɪ ŋ",
+"names": []
+},
+"tryfein9.feic~2": {
+"ends": [
+[
+"Sit down.",
+[
+-5.3,
+-3.9
+],
+""
+],
+[
+"No, not there.",
+[
+-4.6,
+-2.9
+],
+""
+]
+],
+"ipa": "s ɪ t d aʊ n n oʊ n ɑː t ð ɛ",
+"names": []
+},
+"tryfein2.feic~2": {
+"ends": [
+[
+"It stopped.",
+[
+-5.6,
+-5.2
+],
+""
+],
+[
+"It never stopped.",
+[
+-2.7,
+-4.9
+],
+""
+]
+],
+"ipa": "ɪ t s t ɑː p t ɪ t n ɛ v ɚ s t ɑː p t",
+"names": []
+},
+"tryfein7.feid~3": {
+"ends": [
+[
+"There are a hundred people before you.",
+[
+-0.4,
+-0.7
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ ɑːɹ ɹ ɐ h ʌ n d ɹ ᵻ d p iː p əl b ᵻ f oːɹ j uː",
+"names": []
+},
+"tryfein6.feid~3": {
+"ends": [
+[
+"He's in there.",
+[
+-4.6,
+-3.0
+],
+""
+],
+[
+"You didn't hear it from me.",
+[
+-0.6,
+-3.1
+],
+""
+]
+],
+"ipa": "h iː z ɪ n ð æ j uː d ɪ d ə n h ɪ ɹ ɪ t f ɹ ʌ m m iː",
+"names": []
+},
+"tryfein3.feid~3": {
+"ends": [
+[
+"Thursday at four.",
+[
+-2.6,
+-1.8
+],
+""
+],
+[
+"Four minutes.",
+[
+-4.0,
+-2.2
+],
+""
+],
+[
+"Standing up.",
+[
+-1.1,
+-1.1
+],
+""
+]
+],
+"ipa": "θ ɜː z d eɪ æ t f ɔːɹ f ɔːɹ m ɪ n ɪ t s s t æ n d ɪ ŋ ʌ p",
+"names": []
+},
+"tryfein0.feid~3": {
+"ends": [
+[
+"The Commissioner?",
+[
+2.9,
+4.4
+],
+""
+],
+[
+"Everybody wants the Commissioner.",
+[
+2.0,
+2.0
+],
+"climbs"
+]
+],
+"ipa": "ð ə k ə m ɪ ʃ ə n ɚ ɛ v ɹ i b ʌ d i w ʌ n t s ð ə k ə m ɪ ʃ ə n ɚ",
+"names": []
+},
+"tryfein8.feia~3": {
+"ends": [
+[
+"Give me the sandwich.",
+[
+-1.7,
+-2.1
+],
+""
+]
+],
+"ipa": "ɡ ɪ v m i ð ə s æ n d w ɪ tʃ",
+"names": []
+},
+"tryfein5.feia~3": {
+"ends": [
+[
+"I didn't say anything.",
+[
+-3.5,
+-5.3
+],
+""
+]
+],
+"ipa": "aɪ d ɪ d ə n t s eɪ ɛ n i θ ɪ ŋ",
+"names": []
+},
+"tryfein9.feia~3": {
+"ends": [
+[
+"Sit down.",
+[
+-1.7,
+-1.3
+],
+""
+],
+[
+"No, not there.",
+[
+-2.1,
+-0.9
+],
+""
+]
+],
+"ipa": "s ɪ t d aʊ n n oʊ n ɑː ð ɛ ɹ",
+"names": []
+},
+"tryfein2.feia~3": {
+"ends": [
+[
+"It stopped.",
+null,
+""
+],
+[
+"It never stopped.",
+[
+-3.0,
+-0.7
+],
+""
+]
+],
+"ipa": "ɪ t s t ɑː p t h ɪ t n ɛ v ɚ s t ɑː p t",
+"names": []
+},
+"tryfein8.feic~3": {
+"ends": [
+[
+"Give me the sandwich.",
+[
+-1.9,
+-2.1
+],
+""
+]
+],
+"ipa": "ɡ ɪ v m iː ð ə s æ n d w ɪ tʃ",
+"names": []
+},
+"tryfein5.feic~3": {
+"ends": [
+[
+"I didn't say anything.",
+[
+-1.8,
+-4.6
+],
+""
+]
+],
+"ipa": "aɪ d ɪ d ə n t s eɪ ɛ n i θ ɪ ŋ",
+"names": []
+},
+"tryfein9.feic~3": {
+"ends": [
+[
+"Sit down.",
+[
+-6.8,
+-6.7
+],
+""
+],
+[
+"No, not there.",
+[
+-7.0,
+-3.9
+],
+""
+]
+],
+"ipa": "s ɪ t d aʊ n n oʊ n ɑː t ð ɛ",
+"names": []
+},
+"tryfein2.feic~3": {
+"ends": [
+[
+"It stopped.",
+[
+4.7,
+4.4
+],
+"climbs"
+],
+[
+"It never stopped.",
+[
+-2.5,
+-2.4
+],
+""
+]
+],
+"ipa": "ɪ t s t ɑː p t ɪ t n ɛ v ɚ s t ɑː p t",
+"names": []
+},
+"tryfein7.feid~4": {
+"ends": [
+[
+"There are a hundred people before you.",
+[
+-0.5,
+-1.3
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ ɑːɹ ɹ h ʌ n d ɹ ᵻ d p iː p əl b ᵻ f oːɹ j uː",
+"names": []
+},
+"tryfein6.feid~4": {
+"ends": [
+[
+"He's in there.",
+[
+1.5,
+2.2
+],
+"hangs"
+],
+[
+"You didn't hear it from me.",
+[
+0.5,
+0.1
+],
+"hangs"
+]
+],
+"ipa": "h iː z ɪ n ð ɛɹ j uː d ɪ d ə n t h ɪ ɹ ɪ t f ɹ ʌ m m iː",
+"names": []
+},
+"tryfein3.feid~4": {
+"ends": [
+[
+"Thursday at four.",
+[
+0.5,
+-0.2
+],
+""
+],
+[
+"Four minutes.",
+[
+0.7,
+0.6
+],
+"hangs"
+],
+[
+"Standing up.",
+[
+-0.8,
+-0.4
+],
+""
+]
+],
+"ipa": "θ ɜː z d eɪ æ t f ɔːɹ f ɔːɹ m ɪ n ɪ t s s t æ n d ɪ ŋ ʌ p",
+"names": []
+},
+"tryfein0.feid~4": {
+"ends": [
+[
+"The Commissioner?",
+[
+-5.0,
+-2.5
+],
+"falls"
+],
+[
+"Everybody wants the Commissioner.",
+[
+-0.7,
+-1.8
+],
+""
+]
+],
+"ipa": "ð ə k ə m ɪ ʃ ə n ɛ v ɹ i b ʌ d i w ʌ n t s ð ə k ə m ɪ ʃ ə n ɚ",
+"names": []
+},
+"tryfein8.feia~4": {
+"ends": [
+[
+"Give me the sandwich.",
+[
+-1.1,
+-0.7
+],
+""
+]
+],
+"ipa": "ɡ ɪ v m iː ð ə s æ n d w ɪ tʃ",
+"names": []
+},
+"tryfein5.feia~4": {
+"ends": [
+[
+"I didn't say anything.",
+[
+-2.1,
+-2.8
+],
+""
+]
+],
+"ipa": "aɪ d ɪ d ə n t s eɪ ɛ n i θ ɪ ŋ",
+"names": []
+},
+"tryfein9.feia~4": {
+"ends": [
+[
+"Sit down.",
+[
+-1.2,
+-0.5
+],
+""
+],
+[
+"No, not there.",
+[
+-1.0,
+0.4
+],
+""
+]
+],
+"ipa": "s ɪ t d aʊ n n oʊ n ɑː ð ɛ ɹ",
+"names": []
+},
+"tryfein2.feia~4": {
+"ends": [
+[
+"It stopped.",
+null,
+""
+],
+[
+"It never stopped.",
+[
+0.4,
+-0.2
+],
+""
+]
+],
+"ipa": "h ɪ t s t ɑː p t æ n d n ɛ v ɚ s t ɑː p t",
+"names": []
+},
+"tryfein8.feic~4": {
+"ends": [
+[
+"Give me the sandwich.",
+[
+-2.7,
+-1.9
+],
+""
+]
+],
+"ipa": "ɡ ɪ v m i ð ə s æ n d w ɪ tʃ",
+"names": []
+},
+"tryfein5.feic~4": {
+"ends": [
+[
+"I didn't say anything.",
+[
+-1.2,
+-3.4
+],
+""
+]
+],
+"ipa": "aɪ d ɪ d ə n t s eɪ ɛ n i θ ɪ ŋ",
+"names": []
+},
+"tryfein9.feic~4": {
+"ends": [
+[
+"Sit down.",
+[
+-1.8,
+-1.4
+],
+""
+],
+[
+"No, not there.",
+[
+-3.0,
+-2.6
+],
+""
+]
+],
+"ipa": "s ɪ t d aʊ n n oʊ n ɑː t ð ɛ",
+"names": []
+},
+"tryfein2.feic~4": {
+"ends": [
+[
+"It stopped.",
+[
+-4.8,
+-2.9
+],
+""
+],
+[
+"It never stopped.",
+[
+-4.5,
+-3.2
+],
+""
+]
+],
+"ipa": "ɪ t s t ɑː p t ɪ t n ɛ v ɚ s t ɑː p t",
+"names": []
+},
+"tryfein7.feid~5": {
+"ends": [
+[
+"There are a hundred people before you.",
+[
+0.5,
+-0.9
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ ɑːɹ ɹ ɐ h ʌ n d ɹ d p iː p əl b ᵻ f oːɹ j uː",
+"names": []
+},
+"tryfein6.feid~5": {
+"ends": [
+[
+"He's in there.",
+[
+-2.0,
+-1.7
+],
+""
+],
+[
+"You didn't hear it from me.",
+[
+-1.4,
+-2.8
+],
+""
+]
+],
+"ipa": "h iː z ɪ n ð ɛ j uː d ɪ d ə n t h ɪ ɹ ɪ t f ɹ ʌ m m iː",
+"names": []
+},
+"tryfein3.feid~5": {
+"ends": [
+[
+"Thursday at four.",
+[
+-3.1,
+-3.7
+],
+""
+],
+[
+"Four minutes.",
+[
+-3.4,
+-1.8
+],
+""
+],
+[
+"Standing up.",
+[
+-1.5,
+-1.3
+],
+""
+]
+],
+"ipa": "θ ɜː z d eɪ æ t f ɔːɹ f oːɹ m ɪ n ɪ t s s t æ n d ɪ ŋ ʌ p",
+"names": []
+},
+"tryfein0.feid~5": {
+"ends": [
+[
+"The Commissioner?",
+[
+4.5,
+4.6
+],
+""
+],
+[
+"Everybody wants the Commissioner.",
+[
+1.1,
+2.5
+],
+"hangs"
+]
+],
+"ipa": "ð ə k ə m ɪ ʃ ə n ɚ ɛ v ɹ i b ʌ d i w ʌ n t s ð ə k ə m ɪ ʃ ə n ɚ",
+"names": []
+},
+"tryfein8.feia~5": {
+"ends": [
+[
+"Give me the sandwich.",
+[
+-1.4,
+-3.3
+],
+""
+]
+],
+"ipa": "ɡ ɪ v m iː ð ə s æ n d w ɪ tʃ",
+"names": []
+},
+"tryfein5.feia~5": {
+"ends": [
+[
+"I didn't say anything.",
+[
+0.0,
+-1.5
+],
+""
+]
+],
+"ipa": "aɪ d ɪ d n t s eɪ ɛ n i θ ɪ ŋ",
+"names": []
+},
+"tryfein9.feia~5": {
+"ends": [
+[
+"Sit down.",
+[
+-2.3,
+-2.0
+],
+""
+],
+[
+"No, not there.",
+[
+-1.6,
+-1.5
+],
+""
+]
+],
+"ipa": "s ɪ t d aʊ n n oʊ n ɑː ð ɛ ɹ",
+"names": []
+},
+"tryfein2.feia~5": {
+"ends": [
+[
+"It stopped.",
+null,
+""
+],
+[
+"It never stopped.",
+[
+-1.2,
+-0.7
+],
+""
+]
+],
+"ipa": "h ɪ t s t ɑː p t ɪ d n ɛ v ɚ s t ɑː p t",
+"names": []
+},
+"tryfein8.feic~5": {
+"ends": [
+[
+"Give me the sandwich.",
+[
+-2.7,
+-2.2
+],
+""
+]
+],
+"ipa": "ɡ ɪ v m i ð ə s æ n d w ɪ tʃ",
+"names": []
+},
+"tryfein5.feic~5": {
+"ends": [
+[
+"I didn't say anything.",
+[
+-1.9,
+-2.2
+],
+""
+]
+],
+"ipa": "aɪ d ɪ d ə n t s eɪ ɛ n i θ ɪ ŋ",
+"names": []
+},
+"tryfein9.feic~5": {
+"ends": [
+[
+"Sit down.",
+[
+-1.9,
+-0.7
+],
+""
+],
+[
+"No, not there.",
+[
+-3.7,
+-2.9
+],
+""
+]
+],
+"ipa": "s ɪ t d aʊ n n oʊ n ɑː t ð ɛ ɹ",
+"names": []
+},
+"tryfein2.feic~5": {
+"ends": [
+[
+"It stopped.",
+[
+-3.9,
+-3.0
+],
+""
+],
+[
+"It never stopped.",
+[
+-2.2,
+-3.3
+],
+""
+]
+],
+"ipa": "ɪ t s t ɑː p t ɪ t n ɛ v ɚ s t ɑː p t",
+"names": []
+},
+"tryfein7.feid~6": {
+"ends": [
+[
+"There are a hundred people before you.",
+[
+-0.6,
+-4.1
+],
+""
+]
+],
+"ipa": "ð ɛ ɹ ɑːɹ ɹ ɐ h ʌ n d ɹ ə d p iː p əl b ᵻ f oːɹ j uː",
+"names": []
+},
+"tryfein6.feid~6": {
+"ends": [
+[
+"He's in there.",
+[
+-1.9,
+-2.6
+],
+""
+],
+[
+"You didn't hear it from me.",
+[
+-8.4,
+-8.1
+],
+""
+]
+],
+"ipa": "h iː z ɪ n ð æ j uː d ɪ d ə n t h ɪɹ ɹ ɪ t f ɹ ʌ m m iː",
+"names": []
+},
+"tryfein3.feid~6": {
+"ends": [
+[
+"Thursday at four.",
+[
+-2.2,
+-2.6
+],
+""
+],
+[
+"Four minutes.",
+[
+-1.5,
+-1.5
+],
+""
+],
+[
+"Standing up.",
+[
+-1.5,
+-1.4
+],
+""
+]
+],
+"ipa": "θ ɜː z d eɪ æ t f ɔːɹ f oːɹ m ɪ n ɪ t s s t æ n d ɪ ŋ ʌ p",
+"names": []
+},
+"tryfein0.feid~6": {
+"ends": [
+[
+"The Commissioner?",
+[
+-3.3,
+-0.3
+],
+"falls"
+],
+[
+"Everybody wants the Commissioner.",
+[
+-3.9,
+-4.9
+],
+""
+]
+],
+"ipa": "ð ə k ə m ɪ ʃ ə n ɚ ɛ v ɹ i b ʌ d i w ʌ n t s ð ə k ə m ɪ ʃ ə n ɚ",
+"names": []
+},
+"tryfein8.feia~6": {
+"ends": [
+[
+"Give me the sandwich.",
+[
+-2.1,
+-2.5
+],
+""
+]
+],
+"ipa": "ɡ ɪ v m iː ð ə s æ n d w ɪ tʃ",
+"names": []
+},
+"tryfein5.feia~6": {
+"ends": [
+[
+"I didn't say anything.",
+[
+-7.9,
+-6.9
+],
+""
+]
+],
+"ipa": "h aɪ d ɪ d ə n t s eɪ ɛ n i θ ɪ ŋ",
+"names": []
+},
+"tryfein9.feia~6": {
+"ends": [
+[
+"Sit down.",
+[
+-1.4,
+-0.9
+],
+""
+],
+[
+"No, not there.",
+[
+-2.5,
+-1.7
+],
+""
+]
+],
+"ipa": "s ɪ t d aʊ n n oʊ n ɑː t ð ɛ ɹ",
+"names": []
+},
+"tryfein2.feia~6": {
+"ends": [
+[
+"It stopped.",
+null,
+""
+],
+[
+"It never stopped.",
+[
+-0.5,
+-0.1
+],
+""
+]
+],
+"ipa": "h ɪ t s t ɑː p t æ n d n ɛ v ɚ s t ɑː p t",
+"names": []
+},
+"tryfein8.feic~6": {
+"ends": [
+[
+"Give me the sandwich.",
+[
+-2.3,
+-2.7
+],
+""
+]
+],
+"ipa": "ɡ ɪ v m i ð ə s æ n d w ɪ tʃ",
+"names": []
+},
+"tryfein5.feic~6": {
+"ends": [
+[
+"I didn't say anything.",
+[
+-1.8,
+-3.7
+],
+""
+]
+],
+"ipa": "aɪ d ɪ d ə n t s eɪ ɛ n i θ ɪ ŋ",
+"names": []
+},
+"tryfein9.feic~6": {
+"ends": [
+[
+"Sit down.",
+[
+-2.5,
+-2.4
+],
+""
+],
+[
+"No, not there.",
+[
+-2.8,
+-1.8
+],
+""
+]
+],
+"ipa": "s ɪ t d aʊ n n oʊ n ɑː t ð eɪ ɹ",
+"names": []
+},
+"tryfein2.feic~6": {
+"ends": [
+[
+"It stopped.",
+[
+-1.6,
+-1.0
+],
+""
+],
+[
+"It never stopped.",
+[
+-1.0,
+-1.7
+],
+""
+]
+],
+"ipa": "ɪ t s t ɑː p t ɪ t n ɛ v ɚ s t ɑː p t",
+"names": []
+}
+}

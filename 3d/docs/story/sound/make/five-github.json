@@ -1,1451 +1,875 @@
 {
-"machines": 6,
-"seeds": 5,
+"machines": 5,
+"seeds": 6,
 "batch": 4,
 "jobs": [
 {
-"name": "isthatfive.1jv5vcn",
+"name": "around.7ice3q",
 "voice": "m5a",
-"text": "Is that five?",
-"line": "Is that five?",
+"text": "PUSH IT AROUND!",
+"line": "PUSH IT AROUND!",
 "who": "mirel",
-"said": "Is THAT five?"
+"said": "Push it around!"
 },
 {
-"name": "isthatfive.1jv5vcn+0q",
+"name": "around.7ice3q+0q",
 "voice": "m5q",
-"text": "Is that five?",
-"line": "Is that five?",
+"text": "PUSH IT AROUND!",
+"line": "PUSH IT AROUND!",
 "who": "mirel",
-"said": "Is THAT five?"
+"said": "Push it around!"
 },
 {
-"name": "isthatfive.1jv5vcn+1",
+"name": "around.7ice3q+1",
 "voice": "m5a",
-"text": "Is that five?",
-"line": "Is that five?",
+"text": "PUSH IT AROUND!",
+"line": "PUSH IT AROUND!",
 "who": "mirel",
-"said": "Is that five?"
-},
-{
-"name": "isthatfive.1jv5vcn+1q",
-"voice": "m5q",
-"text": "Is that five?",
-"line": "Is that five?",
-"who": "mirel",
-"said": "Is that five?"
-},
-{
-"name": "isthatfive.1jv5vcn+2",
-"voice": "m5a",
-"text": "Is that five?",
-"line": "Is that five?",
-"who": "mirel",
-"said": "I'm counting. Is that five?",
+"said": "No, no! Push it around!",
 "part": [
-"I'm counting. ",
-"Is that five?"
+"No, no! ",
+"Push it around!"
 ]
 },
 {
-"name": "isthatfive.1jv5vcn+2q",
+"name": "around.7ice3q+1q",
 "voice": "m5q",
-"text": "Is that five?",
-"line": "Is that five?",
+"text": "PUSH IT AROUND!",
+"line": "PUSH IT AROUND!",
 "who": "mirel",
-"said": "I'm counting. Is that five?",
+"said": "No, no! Push it around!",
 "part": [
-"I'm counting. ",
-"Is that five?"
+"No, no! ",
+"Push it around!"
 ]
 },
 {
-"name": "twice.1xfjdwr",
+"name": "around.7ice3q+2",
 "voice": "m5a",
-"text": "Twice.",
-"line": "…Twice.",
+"text": "PUSH IT AROUND!",
+"line": "PUSH IT AROUND!",
 "who": "mirel",
-"said": "Twice!"
+"said": "PUSH! PUSH IT AROUND!"
 },
 {
-"name": "twice.1xfjdwr+0q",
+"name": "around.7ice3q+2q",
 "voice": "m5q",
-"text": "Twice.",
-"line": "…Twice.",
+"text": "PUSH IT AROUND!",
+"line": "PUSH IT AROUND!",
 "who": "mirel",
-"said": "Twice!"
+"said": "PUSH! PUSH IT AROUND!"
 },
 {
-"name": "twice.1xfjdwr+1",
+"name": "thenleft.jhaacq",
 "voice": "m5a",
-"text": "Twice.",
-"line": "…Twice.",
+"text": "Then LEFT!",
+"line": "Then LEFT!",
 "who": "mirel",
-"said": "Twice..."
+"said": "Then left!"
 },
 {
-"name": "twice.1xfjdwr+1q",
+"name": "thenleft.jhaacq+0q",
 "voice": "m5q",
-"text": "Twice.",
-"line": "…Twice.",
+"text": "Then LEFT!",
+"line": "Then LEFT!",
 "who": "mirel",
-"said": "Twice..."
+"said": "Then left!"
 },
 {
-"name": "twice.1xfjdwr+2",
+"name": "thenleft.jhaacq+1",
 "voice": "m5a",
-"text": "Twice.",
-"line": "…Twice.",
+"text": "Then LEFT!",
+"line": "Then LEFT!",
 "who": "mirel",
-"said": "Twice."
+"said": "Right! Then left!",
+"part": [
+"Right! ",
+"Then left!"
+]
 },
 {
-"name": "twice.1xfjdwr+2q",
+"name": "thenleft.jhaacq+1q",
 "voice": "m5q",
-"text": "Twice.",
-"line": "…Twice.",
+"text": "Then LEFT!",
+"line": "Then LEFT!",
 "who": "mirel",
-"said": "Twice."
-},
-{
-"name": "twice.1xfjdwr+3",
-"voice": "m5a",
-"text": "Twice.",
-"line": "…Twice.",
-"who": "mirel",
-"said": "I asked her. Twice.",
+"said": "Right! Then left!",
 "part": [
-"I asked her. ",
-"Twice."
+"Right! ",
+"Then left!"
 ]
 },
 {
-"name": "twice.1xfjdwr+3q",
+"name": "thenleft.jhaacq+2",
+"voice": "m5a",
+"text": "Then LEFT!",
+"line": "Then LEFT!",
+"who": "mirel",
+"said": "Go right! And THEN LEFT!"
+},
+{
+"name": "thenleft.jhaacq+2q",
 "voice": "m5q",
-"text": "Twice.",
-"line": "…Twice.",
+"text": "Then LEFT!",
+"line": "Then LEFT!",
 "who": "mirel",
-"said": "I asked her. Twice.",
-"part": [
-"I asked her. ",
-"Twice."
-]
+"said": "Go right! And THEN LEFT!"
 },
 {
-"name": "twice.1xfjdwr+4",
+"name": "push.11jmd84",
 "voice": "m5a",
-"text": "Twice.",
-"line": "…Twice.",
+"text": "PUSH!",
+"line": "PUSH!",
 "who": "mirel",
-"said": "You heard me. Twice. And that's enough.",
-"part": [
-"You heard me. ",
-"Twice."
-]
+"said": "Push!"
 },
 {
-"name": "twice.1xfjdwr+4q",
+"name": "push.11jmd84+0q",
 "voice": "m5q",
-"text": "Twice.",
-"line": "…Twice.",
+"text": "PUSH!",
+"line": "PUSH!",
 "who": "mirel",
-"said": "You heard me. Twice. And that's enough.",
-"part": [
-"You heard me. ",
-"Twice."
-]
+"said": "Push!"
 },
 {
-"name": "luluno.127xkt8",
-"voice": "f5",
-"text": "LULU!",
-"line": "LULU!",
-"who": "fraidy",
-"said": "LULU!!"
-},
-{
-"name": "luluno.127xkt8+0q",
-"voice": "f5q",
-"text": "LULU!",
-"line": "LULU!",
-"who": "fraidy",
-"said": "LULU!!"
-},
-{
-"name": "luluno.127xkt8+1",
-"voice": "f5",
-"text": "LULU!",
-"line": "LULU!",
-"who": "fraidy",
-"said": "Lulu!!"
-},
-{
-"name": "luluno.127xkt8+1q",
-"voice": "f5q",
-"text": "LULU!",
-"line": "LULU!",
-"who": "fraidy",
-"said": "Lulu!!"
-},
-{
-"name": "luluno.127xkt8+2",
-"voice": "f5",
-"text": "LULU!",
-"line": "LULU!",
-"who": "fraidy",
-"said": "Lulu! LULU! Don't touch that!",
-"part": [
-"Lulu! ",
-"LULU!"
-]
-},
-{
-"name": "luluno.127xkt8+2q",
-"voice": "f5q",
-"text": "LULU!",
-"line": "LULU!",
-"who": "fraidy",
-"said": "Lulu! LULU! Don't touch that!",
-"part": [
-"Lulu! ",
-"LULU!"
-]
-},
-{
-"name": "doingit.h6p4u4",
-"voice": "b5c",
-"text": "Lulu? Are you doing it or not?",
-"line": "Lulu? Are you doing it or not?",
-"who": "bubbe",
-"said": "Lulu? Are you doing it or not?"
-},
-{
-"name": "doingit.h6p4u4+0q",
-"voice": "b5q",
-"text": "Lulu? Are you doing it or not?",
-"line": "Lulu? Are you doing it or not?",
-"who": "bubbe",
-"said": "Lulu? Are you doing it or not?"
-},
-{
-"name": "soaked.i9tzl0",
-"voice": "b5c",
-"text": "You're soaked. Did you eat?",
-"line": "You're soaked. Did you eat?",
-"who": "bubbe",
-"said": "You're soaked. Did you eat?"
-},
-{
-"name": "soaked.i9tzl0+0q",
-"voice": "b5q",
-"text": "You're soaked. Did you eat?",
-"line": "You're soaked. Did you eat?",
-"who": "bubbe",
-"said": "You're soaked. Did you eat?"
-},
-{
-"name": "iwritelists.1ut5gvh",
-"voice": "b5c",
-"text": "So? I write lists.",
-"line": "So? I write lists.",
-"who": "bubbe",
-"said": "So? I write lists."
-},
-{
-"name": "iwritelists.1ut5gvh+0q",
-"voice": "b5q",
-"text": "So? I write lists.",
-"line": "So? I write lists.",
-"who": "bubbe",
-"said": "So? I write lists."
-},
-{
-"name": "gottheeggs.17j8xup",
-"voice": "b5c",
-"text": "I got the eggs.",
-"line": "I got the eggs.",
-"who": "bubbe",
-"said": "I got the eggs."
-},
-{
-"name": "gottheeggs.17j8xup+0q",
-"voice": "b5q",
-"text": "I got the eggs.",
-"line": "I got the eggs.",
-"who": "bubbe",
-"said": "I got the eggs."
-},
-{
-"name": "helpme.14g5mlb",
-"voice": "b5c",
-"text": "Come here, help me. My fingers are no good. Take this out.",
-"line": "Come here, help me. My fingers are no good. Take this out.",
-"who": "bubbe",
-"said": "Come here, help me. My fingers are no good. Take this out."
-},
-{
-"name": "helpme.14g5mlb+0q",
-"voice": "b5q",
-"text": "Come here, help me. My fingers are no good. Take this out.",
-"line": "Come here, help me. My fingers are no good. Take this out.",
-"who": "bubbe",
-"said": "Come here, help me. My fingers are no good. Take this out."
-},
-{
-"name": "ofcourseiknow.1kiloxg",
-"voice": "b5c",
-"text": "Of course I know her.",
-"line": "Of course I know her.",
-"who": "bubbe",
-"said": "Of course I know her."
-},
-{
-"name": "ofcourseiknow.1kiloxg+0q",
-"voice": "b5q",
-"text": "Of course I know her.",
-"line": "Of course I know her.",
-"who": "bubbe",
-"said": "Of course I know her."
-},
-{
-"name": "knowstory.qmbldt",
-"voice": "b5c",
-"text": "You know this story. There was a storm. Your Zaidy had a car.",
-"line": "You know this story. There was a storm. Your Zaidy had a car.",
-"who": "bubbe",
-"said": "You know this story. There was a storm. Your Zaidy had a car."
-},
-{
-"name": "knowstory.qmbldt+0q",
-"voice": "b5q",
-"text": "You know this story. There was a storm. Your Zaidy had a car.",
-"line": "You know this story. There was a storm. Your Zaidy had a car.",
-"who": "bubbe",
-"said": "You know this story. There was a storm. Your Zaidy had a car."
-},
-{
-"name": "andigotin.tt1p86",
-"voice": "b5c",
-"text": "He had one seat left. And I got in.",
-"line": "He had one seat left. And I got in.",
-"who": "bubbe",
-"said": "He had one seat left. And I got in."
-},
-{
-"name": "andigotin.tt1p86+0q",
-"voice": "b5q",
-"text": "He had one seat left. And I got in.",
-"line": "He had one seat left. And I got in.",
-"who": "bubbe",
-"said": "He had one seat left. And I got in."
-},
-{
-"name": "heldthedoor.1g0koyc",
-"voice": "b5c",
-"text": "She held the door for me. She said, you go. Take my earrings.",
-"line": "She held the door for me. She said, you go. Take my earrings.",
-"who": "bubbe",
-"said": "She held the door for me. She said, you go. Take my earrings."
-},
-{
-"name": "heldthedoor.1g0koyc+0q",
-"voice": "b5q",
-"text": "She held the door for me. She said, you go. Take my earrings.",
-"line": "She held the door for me. She said, you go. Take my earrings.",
-"who": "bubbe",
-"said": "She held the door for me. She said, you go. Take my earrings."
-},
-{
-"name": "theface.yeisku",
-"voice": "b5c",
-"text": "She said I had the face for them. She was being nice.",
-"line": "She said I had the face for them. She was being nice.",
-"who": "bubbe",
-"said": "She said I had the face for them. She was being nice."
-},
-{
-"name": "theface.yeisku+0q",
-"voice": "b5q",
-"text": "She said I had the face for them. She was being nice.",
-"line": "She said I had the face for them. She was being nice.",
-"who": "bubbe",
-"said": "She said I had the face for them. She was being nice."
-},
-{
-"name": "heyells.1k57woj",
-"voice": "b5c",
-"text": "And he leans out and he yells, 'Back in five minutes!' And he meant it, Lulu.",
-"line": "And he leans out and he yells, 'Back in five minutes!' And he meant it, Lulu.",
-"who": "bubbe",
-"said": "And he leans out and he yells, \"Back in five minutes!\" And he meant it, Lulu."
-},
-{
-"name": "heyells.1k57woj+0q",
-"voice": "b5q",
-"text": "And he leans out and he yells, 'Back in five minutes!' And he meant it, Lulu.",
-"line": "And he leans out and he yells, 'Back in five minutes!' And he meant it, Lulu.",
-"who": "bubbe",
-"said": "And he leans out and he yells, \"Back in five minutes!\" And he meant it, Lulu."
-},
-{
-"name": "sucheears.ids4cg",
-"voice": "b5c",
-"text": "Then it was raining, and we were talking. He had such ears.",
-"line": "Then it was raining, and we were talking. He had such ears.",
-"who": "bubbe",
-"said": "Then it was raining, and we were talking. He had such ears."
-},
-{
-"name": "sucheears.ids4cg+0q",
-"voice": "b5q",
-"text": "Then it was raining, and we were talking. He had such ears.",
-"line": "Then it was raining, and we were talking. He had such ears.",
-"who": "bubbe",
-"said": "Then it was raining, and we were talking. He had such ears."
-},
-{
-"name": "anhour.ouwp06",
-"voice": "b5c",
-"text": "It's an hour to Lakewood. I don't know where it went. Ow.",
-"line": "It's an hour to Lakewood. I don't know where it went. Ow.",
-"who": "bubbe",
-"said": "It's an hour to Lakewood. I don't know where it went. Ow."
-},
-{
-"name": "anhour.ouwp06+0q",
-"voice": "b5q",
-"text": "It's an hour to Lakewood. I don't know where it went. Ow.",
-"line": "It's an hour to Lakewood. I don't know where it went. Ow.",
-"who": "bubbe",
-"said": "It's an hour to Lakewood. I don't know where it went. Ow."
-},
-{
-"name": "inslippers.8a0s84",
-"voice": "b5c",
-"text": "So we get there. Everybody's on the sidewalk, in slippers. It's pitch dark.",
-"line": "So we get there. Everybody's on the sidewalk, in slippers. It's pitch dark.",
-"who": "bubbe",
-"said": "So we get there. Everybody's on the sidewalk, in slippers. It's pitch dark."
-},
-{
-"name": "inslippers.8a0s84+0q",
-"voice": "b5q",
-"text": "So we get there. Everybody's on the sidewalk, in slippers. It's pitch dark.",
-"line": "So we get there. Everybody's on the sidewalk, in slippers. It's pitch dark.",
-"who": "bubbe",
-"said": "So we get there. Everybody's on the sidewalk, in slippers. It's pitch dark."
-},
-{
-"name": "didsomebody.oenb7p",
-"voice": "b5c",
-"text": "I said, 'Did somebody get Mirel?' And somebody said, 'Yes.'",
-"line": "I said, 'Did somebody get Mirel?' And somebody said, 'Yes.'",
-"who": "bubbe",
-"said": "I said, \"Did somebody get Mearil?\" And somebody said, \"Yes.\""
-},
-{
-"name": "didsomebody.oenb7p+0q",
-"voice": "b5q",
-"text": "I said, 'Did somebody get Mirel?' And somebody said, 'Yes.'",
-"line": "I said, 'Did somebody get Mirel?' And somebody said, 'Yes.'",
-"who": "bubbe",
-"said": "I said, \"Did somebody get Mearil?\" And somebody said, \"Yes.\""
-},
-{
-"name": "theydidnt.1974c0h",
-"voice": "b5c",
-"text": "I don't know who. I heard how they said it. They didn't know.",
-"line": "I don't know who. I heard how they said it. They didn't know.",
-"who": "bubbe",
-"said": "I don't know who. I heard how they said it. They didn't know."
-},
-{
-"name": "theydidnt.1974c0h+0q",
-"voice": "b5q",
-"text": "I don't know who. I heard how they said it. They didn't know.",
-"line": "I don't know who. I heard how they said it. They didn't know.",
-"who": "bubbe",
-"said": "I don't know who. I heard how they said it. They didn't know."
-},
-{
-"name": "zaidygoing.1q08cd4",
-"voice": "b5c",
-"text": "Your Zaidy was going.",
-"line": "Your Zaidy was going.",
-"who": "bubbe",
-"said": "Your Zaydee was going."
-},
-{
-"name": "zaidygoing.1q08cd4+0q",
-"voice": "b5q",
-"text": "Your Zaidy was going.",
-"line": "Your Zaidy was going.",
-"who": "bubbe",
-"said": "Your Zaydee was going."
-},
-{
-"name": "zaidygoing.1q08cd4+1",
-"voice": "b5c",
-"text": "Your Zaidy was going.",
-"line": "Your Zaidy was going.",
-"who": "bubbe",
-"said": "Your Zaidy was going!"
-},
-{
-"name": "zaidygoing.1q08cd4+1q",
-"voice": "b5q",
-"text": "Your Zaidy was going.",
-"line": "Your Zaidy was going.",
-"who": "bubbe",
-"said": "Your Zaidy was going!"
-},
-{
-"name": "gaveussoup.clzhxb",
-"voice": "b5c",
-"text": "They gave us soup. He has the bowl in his hand.",
-"line": "They gave us soup. He has the bowl in his hand.",
-"who": "bubbe",
-"said": "They gave us soup. He has the bowl in his hand."
-},
-{
-"name": "gaveussoup.clzhxb+0q",
-"voice": "b5q",
-"text": "They gave us soup. He has the bowl in his hand.",
-"line": "They gave us soup. He has the bowl in his hand.",
-"who": "bubbe",
-"said": "They gave us soup. He has the bowl in his hand."
-},
-{
-"name": "yourfriend.1p81kfx",
-"voice": "b5c",
-"text": "And he jumps up. 'Your FRIEND!'",
-"line": "And he jumps up. 'Your FRIEND!'",
-"who": "bubbe",
-"said": "And he jumps up. 'Your friend!'"
-},
-{
-"name": "yourfriend.1p81kfx+0q",
-"voice": "b5q",
-"text": "And he jumps up. 'Your FRIEND!'",
-"line": "And he jumps up. 'Your FRIEND!'",
-"who": "bubbe",
-"said": "And he jumps up. 'Your friend!'"
-},
-{
-"name": "hehaskeys.ract9f",
-"voice": "b5c",
-"text": "He has the keys out. He's halfway to the car. And he turns around.",
-"line": "He has the keys out. He's halfway to the car. And he turns around.",
-"who": "bubbe",
-"said": "He has the keys out. He's halfway to the car. And he turns around."
-},
-{
-"name": "hehaskeys.ract9f+0q",
-"voice": "b5q",
-"text": "He has the keys out. He's halfway to the car. And he turns around.",
-"line": "He has the keys out. He's halfway to the car. And he turns around.",
-"who": "bubbe",
-"said": "He has the keys out. He's halfway to the car. And he turns around."
-},
-{
-"name": "didsomebodyget.1d6umf5",
-"voice": "b5c",
-"text": "He says to me, 'Or did somebody get her?'",
-"line": "He says to me, 'Or did somebody get her?'",
-"who": "bubbe",
-"said": "He says to me, \"Or did somebody get her?\""
-},
-{
-"name": "didsomebodyget.1d6umf5+0q",
-"voice": "b5q",
-"text": "He says to me, 'Or did somebody get her?'",
-"line": "He says to me, 'Or did somebody get her?'",
-"who": "bubbe",
-"said": "He says to me, \"Or did somebody get her?\""
-},
-{
-"name": "somebodygot.vhsm61",
-"voice": "b5c",
-"text": "And I said, 'Somebody got her.'",
-"line": "And I said, 'Somebody got her.'",
-"who": "bubbe",
-"said": "And I said, \"Somebody got her.\""
-},
-{
-"name": "somebodygot.vhsm61+0q",
-"voice": "b5q",
-"text": "And I said, 'Somebody got her.'",
-"line": "And I said, 'Somebody got her.'",
-"who": "bubbe",
-"said": "And I said, \"Somebody got her.\""
-},
-{
-"name": "wantedsit.1be1vgc",
-"voice": "b5c",
-"text": "I wanted him to sit down.",
-"line": "I wanted him to sit down.",
-"who": "bubbe",
-"said": "I wanted him to sit down."
-},
-{
-"name": "wantedsit.1be1vgc+0q",
-"voice": "b5q",
-"text": "I wanted him to sit down.",
-"line": "I wanted him to sit down.",
-"who": "bubbe",
-"said": "I wanted him to sit down."
-},
-{
-"name": "thatsall.7n6y62",
-"voice": "b5c",
-"text": "That's all it was. I wanted him to come back and sit down.",
-"line": "That's all it was. I wanted him to come back and sit down.",
-"who": "bubbe",
-"said": "That's all it was. I wanted him to come back and sit down."
-},
-{
-"name": "thatsall.7n6y62+0q",
-"voice": "b5q",
-"text": "That's all it was. I wanted him to come back and sit down.",
-"line": "That's all it was. I wanted him to come back and sit down.",
-"who": "bubbe",
-"said": "That's all it was. I wanted him to come back and sit down."
-},
-{
-"name": "everybodyhappy.15ig0c0",
-"voice": "b5c",
-"text": "In the morning the light was on, out there. Everybody was so happy.",
-"line": "In the morning the light was on, out there. Everybody was so happy.",
-"who": "bubbe",
-"said": "In the morning the light was on, out there. Everybody was so happy."
-},
-{
-"name": "everybodyhappy.15ig0c0+0q",
-"voice": "b5q",
-"text": "In the morning the light was on, out there. Everybody was so happy.",
-"line": "In the morning the light was on, out there. Everybody was so happy.",
-"who": "bubbe",
-"said": "In the morning the light was on, out there. Everybody was so happy."
-},
-{
-"name": "fewdays.1s5k6ws",
-"voice": "b5c",
-"text": "Then it's a few days, and nobody says anything. Then it's a month.",
-"line": "Then it's a few days, and nobody says anything. Then it's a month.",
-"who": "bubbe",
-"said": "Then it's a few days, and nobody says anything. Then it's a month."
-},
-{
-"name": "fewdays.1s5k6ws+0q",
-"voice": "b5q",
-"text": "Then it's a few days, and nobody says anything. Then it's a month.",
-"line": "Then it's a few days, and nobody says anything. Then it's a month.",
-"who": "bubbe",
-"said": "Then it's a few days, and nobody says anything. Then it's a month."
-},
-{
-"name": "tookmine.1kgwq7h",
-"voice": "b5c",
-"text": "By Chanukah they wanted to bend the road. I took a number, like everybody.",
-"line": "By Chanukah they wanted to bend the road. I took a number, like everybody.",
-"who": "bubbe",
-"said": "By Chanukah they wanted to bend the road. I took a number, like everybody."
-},
-{
-"name": "tookmine.1kgwq7h+0q",
-"voice": "b5q",
-"text": "By Chanukah they wanted to bend the road. I took a number, like everybody.",
-"line": "By Chanukah they wanted to bend the road. I took a number, like everybody.",
-"who": "bubbe",
-"said": "By Chanukah they wanted to bend the road. I took a number, like everybody."
-},
-{
-"name": "whoheldit.1idi60h",
-"voice": "b5c",
-"text": "I know. I always think somebody's going to ask who held the door.",
-"line": "I know. I always think somebody's going to ask who held the door.",
-"who": "bubbe",
-"said": "I know. I always think somebody's going to ask who held the door."
-},
-{
-"name": "whoheldit.1idi60h+0q",
-"voice": "b5q",
-"text": "I know. I always think somebody's going to ask who held the door.",
-"line": "I know. I always think somebody's going to ask who held the door.",
-"who": "bubbe",
-"said": "I know. I always think somebody's going to ask who held the door."
-},
-{
-"name": "youtakeit.zumvf8",
-"voice": "b5c",
-"text": "You take it to her.",
-"line": "You take it to her.",
-"who": "bubbe",
-"said": "You take it to her."
-},
-{
-"name": "youtakeit.zumvf8+0q",
-"voice": "b5q",
-"text": "You take it to her.",
-"line": "You take it to her.",
-"who": "bubbe",
-"said": "You take it to her."
-},
-{
-"name": "lpleasebubbe.7t9n1i",
-"voice": "b5c",
-"text": "Lululeh, please.",
-"line": "Lululeh, please.",
-"who": "bubbe",
-"said": "Lululeh, please."
-},
-{
-"name": "lpleasebubbe.7t9n1i+0q",
-"voice": "b5q",
-"text": "Lululeh, please.",
-"line": "Lululeh, please.",
-"who": "bubbe",
-"said": "Lululeh, please."
-},
-{
-"name": "fromstep.6jdogx",
-"voice": "b5c",
-"text": "It's from the step.",
-"line": "It's from the step.",
-"who": "bubbe",
-"said": "It's from the step."
-},
-{
-"name": "fromstep.6jdogx+0q",
-"voice": "b5q",
-"text": "It's from the step.",
-"line": "It's from the step.",
-"who": "bubbe",
-"said": "It's from the step."
-},
-{
-"name": "gohomelate.rgzvpl",
-"voice": "b5c",
-"text": "Go home. It's late.",
-"line": "Go home. It's late.",
-"who": "bubbe",
-"said": "Go home. It's late."
-},
-{
-"name": "gohomelate.rgzvpl+0q",
-"voice": "b5q",
-"text": "Go home. It's late.",
-"line": "Go home. It's late.",
-"who": "bubbe",
-"said": "Go home. It's late."
-},
-{
-"name": "hethinks.1j3i25x",
-"voice": "b5c",
-"text": "He thinks he forgot her. He asks me sometimes, how could he sit down.",
-"line": "He thinks he forgot her. He asks me sometimes, how could he sit down.",
-"who": "bubbe",
-"said": "He thinks he forgot her. He asks me sometimes, how could he sit down."
-},
-{
-"name": "hethinks.1j3i25x+0q",
-"voice": "b5q",
-"text": "He thinks he forgot her. He asks me sometimes, how could he sit down.",
-"line": "He thinks he forgot her. He asks me sometimes, how could he sit down.",
-"who": "bubbe",
-"said": "He thinks he forgot her. He asks me sometimes, how could he sit down."
-},
-{
-"name": "hewastired.1vqyetn",
-"voice": "b5c",
-"text": "I tell him he was tired.",
-"line": "I tell him he was tired.",
-"who": "bubbe",
-"said": "I tell him he was tired."
-},
-{
-"name": "hewastired.1vqyetn+0q",
-"voice": "b5q",
-"text": "I tell him he was tired.",
-"line": "I tell him he was tired.",
-"who": "bubbe",
-"said": "I tell him he was tired."
-},
-{
-"name": "hessleeping.1fqojl9",
-"voice": "b5c",
-"text": "He's sleeping, Lulu.",
-"line": "He's sleeping, Lulu.",
-"who": "bubbe",
-"said": "He's sleeping, Lulu."
-},
-{
-"name": "hessleeping.1fqojl9+0q",
-"voice": "b5q",
-"text": "He's sleeping, Lulu.",
-"line": "He's sleeping, Lulu.",
-"who": "bubbe",
-"said": "He's sleeping, Lulu."
-},
-{
-"name": "isthatit.679sjs",
+"name": "push.11jmd84+1",
 "voice": "m5a",
-"text": "Is that it?",
-"line": "Is that it?",
+"text": "PUSH!",
+"line": "PUSH!",
 "who": "mirel",
-"said": "Is that it?"
+"said": "Come on, PUSH! Harder!",
+"part": [
+"Come on, ",
+"PUSH!"
+]
 },
 {
-"name": "isthatit.679sjs+0q",
+"name": "push.11jmd84+1q",
 "voice": "m5q",
-"text": "Is that it?",
-"line": "Is that it?",
+"text": "PUSH!",
+"line": "PUSH!",
 "who": "mirel",
-"said": "Is that it?"
-},
-{
-"name": "isthatit.679sjs+1",
-"voice": "m5a",
-"text": "Is that it?",
-"line": "Is that it?",
-"who": "mirel",
-"said": "A light. Is that it?",
+"said": "Come on, PUSH! Harder!",
 "part": [
-"A light. ",
-"Is that it?"
+"Come on, ",
+"PUSH!"
 ]
 },
 {
-"name": "isthatit.679sjs+1q",
+"name": "push.11jmd84+2",
+"voice": "m5a",
+"text": "PUSH!",
+"line": "PUSH!",
+"who": "mirel",
+"said": "Now! PUSH!"
+},
+{
+"name": "push.11jmd84+2q",
 "voice": "m5q",
-"text": "Is that it?",
-"line": "Is that it?",
+"text": "PUSH!",
+"line": "PUSH!",
 "who": "mirel",
-"said": "A light. Is that it?",
-"part": [
-"A light. ",
-"Is that it?"
-]
+"said": "Now! PUSH!"
 },
 {
-"name": "isthatit.679sjs+2",
-"voice": "m5a",
-"text": "Is that it?",
-"line": "Is that it?",
-"who": "mirel",
-"said": "Is that it? It's small.",
+"name": "haha.mtz21",
+"voice": "l5b",
+"text": "Ha!",
+"line": "Ha!",
+"who": "lulu",
+"said": "Ha!"
+},
+{
+"name": "haha.mtz21+1",
+"voice": "l5b",
+"text": "Ha!",
+"line": "Ha!",
+"who": "lulu",
+"said": "Ha! I knew it!",
 "part": [
 "",
-"Is that it?"
+"Ha!"
 ]
 },
 {
-"name": "isthatit.679sjs+2q",
-"voice": "m5q",
-"text": "Is that it?",
-"line": "Is that it?",
-"who": "mirel",
-"said": "Is that it? It's small.",
+"name": "haha.mtz21+2",
+"voice": "l5b",
+"text": "Ha!",
+"line": "Ha!",
+"who": "lulu",
+"said": "I knew it! Ha!",
 "part": [
-"",
-"Is that it?"
+"I knew it! ",
+"Ha!"
 ]
 },
 {
-"name": "annoyed.1r8xl1u",
-"voice": "x6",
-"text": "Everybody's fine. Everybody's annoyed. If you're out there, follow the car ahead.",
-"line": "Everybody's fine. Everybody's annoyed. If you're out there, follow the car ahead.",
-"who": "radio",
-"said": "Everybody's fine. Everybody's annoyed. If you're out there, follow the car ahead."
-},
-{
-"name": "annoyed.1r8xl1u+1",
-"voice": "x6",
-"text": "Everybody's fine. Everybody's annoyed. If you're out there, follow the car ahead.",
-"line": "Everybody's fine. Everybody's annoyed. If you're out there, follow the car ahead.",
-"who": "radio",
-"said": "Everybody's fine. ... Everybody's annoyed. ... If you're out there, follow the car ahead."
-},
-{
-"name": "didyougetit.14ey24v+0q",
-"voice": "m5q",
-"text": "Did you get it?",
-"line": "…Did you get it?",
-"who": "mirel",
-"said": "Did you get it?"
-},
-{
-"name": "didyougetit.14ey24v+1q",
-"voice": "m5q",
-"text": "Did you get it?",
-"line": "…Did you get it?",
-"who": "mirel",
-"said": "You said yes to tea. Did you get it?",
-"part": [
-"You said yes to tea. ",
-"Did you get it?"
-]
-},
-{
-"name": "didyougetit.14ey24v+2q",
-"voice": "m5q",
-"text": "Did you get it?",
-"line": "…Did you get it?",
-"who": "mirel",
-"said": "Tea. Well. Did you get it?",
-"part": [
-"Tea. Well. ",
-"Did you get it?"
-]
-},
-{
-"name": "whohasbunim.1j87zv9+0q",
-"voice": "f5q",
-"text": "Who has BUNIM?",
-"line": "Who has BUNIM?",
-"who": "fraidy",
-"said": "Who has Boonim?"
-},
-{
-"name": "whohasbunim.1j87zv9+1q",
-"voice": "f5q",
-"text": "Who has BUNIM?",
-"line": "Who has BUNIM?",
-"who": "fraidy",
-"said": "Who has BOONIM?!"
-},
-{
-"name": "whohasbunim.1j87zv9+2q",
-"voice": "f5q",
-"text": "Who has BUNIM?",
-"line": "Who has BUNIM?",
-"who": "fraidy",
-"said": "Wait. Wait a minute. Who has Boonim?",
-"part": [
-"Wait. Wait a minute. ",
-"Who has Boonim?"
-]
-},
-{
-"name": "whohasbunim.1j87zv9+3q",
-"voice": "f5q",
-"text": "Who has BUNIM?",
-"line": "Who has BUNIM?",
-"who": "fraidy",
-"said": "We have everybody. Everybody's here. Who has Boonim?",
-"part": [
-"We have everybody. Everybody's here. ",
-"Who has Boonim?"
-]
-},
-{
-"name": "whohasbunim.1j87zv9+4q",
-"voice": "f5q",
-"text": "Who has BUNIM?",
-"line": "Who has BUNIM?",
-"who": "fraidy",
-"said": "Forget the string. Who has BOONIM? Somebody has to get him."
-},
-{
-"name": "whohasbunim.1j87zv9+5q",
-"voice": "f5q",
-"text": "Who has BUNIM?",
-"line": "Who has BUNIM?",
-"who": "fraidy",
-"said": "Who has Boonim? Nobody? Nobody has him?",
-"part": [
-"",
-"Who has Boonim?"
-]
-},
-{
-"name": "yourelate.hh4hze+0q",
-"voice": "m5q",
-"text": "You're late.",
-"line": "You're late.",
-"who": "mirel",
-"said": "You're late."
-},
-{
-"name": "yourelate.hh4hze+1q",
-"voice": "m5q",
-"text": "You're late.",
-"line": "You're late.",
-"who": "mirel",
-"said": "Look at the clock. You're late.",
-"part": [
-"Look at the clock. ",
-"You're late."
-]
-},
-{
-"name": "yourelate.hh4hze+2q",
-"voice": "m5q",
-"text": "You're late.",
-"line": "You're late.",
-"who": "mirel",
-"said": "It's ten to four. You're late.",
-"part": [
-"It's ten to four. ",
-"You're late."
-]
-},
-{
-"name": "yourelate.hh4hze+3",
+"name": "kicklower.19wz3x8",
 "voice": "m5a",
-"text": "You're late.",
-"line": "You're late.",
+"text": "Lower.",
+"line": "Lower.",
 "who": "mirel",
-"said": "Well. You're late. Sit.",
-"part": [
-"Well. ",
-"You're late."
-]
+"said": "Lower."
 },
 {
-"name": "yourelate.hh4hze+3q",
+"name": "kicklower.19wz3x8+w",
+"voice": "m5w",
+"text": "Lower.",
+"line": "Lower.",
+"who": "mirel",
+"said": "Lower."
+},
+{
+"name": "kicklower.19wz3x8+0q",
 "voice": "m5q",
-"text": "You're late.",
-"line": "You're late.",
+"text": "Lower.",
+"line": "Lower.",
 "who": "mirel",
-"said": "Well. You're late. Sit.",
+"said": "Lower."
+},
+{
+"name": "kicklower.19wz3x8+1",
+"voice": "m5a",
+"text": "Lower.",
+"line": "Lower.",
+"who": "mirel",
+"said": "No, not there. Lower.",
 "part": [
-"Well. ",
-"You're late."
+"No, not there. ",
+"Lower."
 ]
 },
 {
-"name": "forawalk.bfirlf+0q",
-"voice": "p5q",
-"text": "Would you like to go for a walk?",
-"line": "Would you like to go for a walk?",
-"who": "bunim",
-"said": "Would you like to go for a walk?"
-},
-{
-"name": "forawalk.bfirlf+1q",
-"voice": "p5q",
-"text": "Would you like to go for a walk?",
-"line": "Would you like to go for a walk?",
-"who": "bunim",
-"said": "Would you like... to go for a walk?"
-},
-{
-"name": "forawalk.bfirlf+2q",
-"voice": "p5q",
-"text": "Would you like to go for a walk?",
-"line": "Would you like to go for a walk?",
-"who": "bunim",
-"said": "I wanted to ask you something. Would you like to go for a walk?",
+"name": "kicklower.19wz3x8+w1",
+"voice": "m5w",
+"text": "Lower.",
+"line": "Lower.",
+"who": "mirel",
+"said": "No, not there. Lower.",
 "part": [
-"I wanted to ask you something. ",
-"Would you like to go for a walk?"
+"No, not there. ",
+"Lower."
 ]
 },
 {
-"name": "forawalk.bfirlf+3",
-"voice": "p5",
-"text": "Would you like to go for a walk?",
-"line": "Would you like to go for a walk?",
-"who": "bunim",
-"said": "Mirel? Would you like to go for a walk?",
+"name": "kicklower.19wz3x8+1q",
+"voice": "m5q",
+"text": "Lower.",
+"line": "Lower.",
+"who": "mirel",
+"said": "No, not there. Lower.",
+"part": [
+"No, not there. ",
+"Lower."
+]
+},
+{
+"name": "kicklower.19wz3x8+2",
+"voice": "m5a",
+"text": "Lower.",
+"line": "Lower.",
+"who": "mirel",
+"said": "Lower. There.",
+"part": [
+"",
+"Lower."
+]
+},
+{
+"name": "kicklower.19wz3x8+w2",
+"voice": "m5w",
+"text": "Lower.",
+"line": "Lower.",
+"who": "mirel",
+"said": "Lower. There.",
+"part": [
+"",
+"Lower."
+]
+},
+{
+"name": "kicklower.19wz3x8+2q",
+"voice": "m5q",
+"text": "Lower.",
+"line": "Lower.",
+"who": "mirel",
+"said": "Lower. There.",
+"part": [
+"",
+"Lower."
+]
+},
+{
+"name": "boats.1fzvipj",
+"voice": "b5c",
+"text": "The boats.",
+"line": "The boats.",
+"who": "bubbe",
+"said": "The boats."
+},
+{
+"name": "boats.1fzvipj+0q",
+"voice": "b5q",
+"text": "The boats.",
+"line": "The boats.",
+"who": "bubbe",
+"said": "The boats."
+},
+{
+"name": "boats.1fzvipj+1",
+"voice": "b5c",
+"text": "The boats.",
+"line": "The boats.",
+"who": "bubbe",
+"said": "The boats!"
+},
+{
+"name": "boats.1fzvipj+1q",
+"voice": "b5q",
+"text": "The boats.",
+"line": "The boats.",
+"who": "bubbe",
+"said": "The boats!"
+},
+{
+"name": "boats.1fzvipj+2",
+"voice": "b5c",
+"text": "The boats.",
+"line": "The boats.",
+"who": "bubbe",
+"said": "You know what I mean. The boats.",
+"part": [
+"You know what I mean. ",
+"The boats."
+]
+},
+{
+"name": "boats.1fzvipj+2q",
+"voice": "b5q",
+"text": "The boats.",
+"line": "The boats.",
+"who": "bubbe",
+"said": "You know what I mean. The boats.",
+"part": [
+"You know what I mean. ",
+"The boats."
+]
+},
+{
+"name": "boats.1fzvipj+3",
+"voice": "b5c",
+"text": "The boats.",
+"line": "The boats.",
+"who": "bubbe",
+"said": "For the boats. The boats.",
+"part": [
+"For the boats. ",
+"The boats."
+]
+},
+{
+"name": "boats.1fzvipj+3q",
+"voice": "b5q",
+"text": "The boats.",
+"line": "The boats.",
+"who": "bubbe",
+"said": "For the boats. The boats.",
+"part": [
+"For the boats. ",
+"The boats."
+]
+},
+{
+"name": "sorryow.pcb5fw",
+"voice": "l5b",
+"text": "Sorry.",
+"line": "Sorry.",
+"who": "lulu",
+"said": "Sorry."
+},
+{
+"name": "sorryow.pcb5fw+1",
+"voice": "l5b",
+"text": "Sorry.",
+"line": "Sorry.",
+"who": "lulu",
+"said": "Ow! Sorry.",
+"part": [
+"Ow! ",
+"Sorry."
+]
+},
+{
+"name": "sorryow.pcb5fw+2",
+"voice": "l5b",
+"text": "Sorry.",
+"line": "Sorry.",
+"who": "lulu",
+"said": "Sorry. Sorry, Bubbee.",
+"part": [
+"",
+"Sorry."
+]
+},
+{
+"name": "sixtyyears.11xgl0m",
+"voice": "l5b",
+"text": "For sixty YEARS?",
+"line": "For sixty YEARS?",
+"who": "lulu",
+"said": "For sixty years?"
+},
+{
+"name": "sixtyyears.11xgl0m+1",
+"voice": "l5b",
+"text": "For sixty YEARS?",
+"line": "For sixty YEARS?",
+"who": "lulu",
+"said": "For sixty YEARS?!"
+},
+{
+"name": "sixtyyears.11xgl0m+2",
+"voice": "l5b",
+"text": "For sixty YEARS?",
+"line": "For sixty YEARS?",
+"who": "lulu",
+"said": "You waited for sixty years?",
+"part": [
+"You waited ",
+"for sixty years?"
+]
+},
+{
+"name": "awhile.3gfq06",
+"voice": "m5a",
+"text": "Then a while.",
+"line": "Then a while.",
+"who": "mirel",
+"said": "Then a while."
+},
+{
+"name": "awhile.3gfq06+0q",
+"voice": "m5q",
+"text": "Then a while.",
+"line": "Then a while.",
+"who": "mirel",
+"said": "Then a while."
+},
+{
+"name": "awhile.3gfq06+1",
+"voice": "m5a",
+"text": "Then a while.",
+"line": "Then a while.",
+"who": "mirel",
+"said": "First a minute. Then a while.",
+"part": [
+"First a minute. ",
+"Then a while."
+]
+},
+{
+"name": "awhile.3gfq06+1q",
+"voice": "m5q",
+"text": "Then a while.",
+"line": "Then a while.",
+"who": "mirel",
+"said": "First a minute. Then a while.",
+"part": [
+"First a minute. ",
+"Then a while."
+]
+},
+{
+"name": "whatsaid.cgv8ft",
+"voice": "m5a",
+"text": "So? What did they say?",
+"line": "So? What did they say?",
+"who": "mirel",
+"said": "So? What did they say?"
+},
+{
+"name": "whatsaid.cgv8ft+0q",
+"voice": "m5q",
+"text": "So? What did they say?",
+"line": "So? What did they say?",
+"who": "mirel",
+"said": "So? What did they say?"
+},
+{
+"name": "whatsaid.cgv8ft+1",
+"voice": "m5a",
+"text": "So? What did they say?",
+"line": "So? What did they say?",
+"who": "mirel",
+"said": "So? What did they say? Tell me.",
+"part": [
+"",
+"So? What did they say?"
+]
+},
+{
+"name": "whatsaid.cgv8ft+1q",
+"voice": "m5q",
+"text": "So? What did they say?",
+"line": "So? What did they say?",
+"who": "mirel",
+"said": "So? What did they say? Tell me.",
+"part": [
+"",
+"So? What did they say?"
+]
+},
+{
+"name": "mireldash.7w366i",
+"voice": "l5b",
+"text": "Mirel—",
+"line": "Mirel—",
+"who": "lulu",
+"said": "Mearil—"
+},
+{
+"name": "mireldash.7w366i+1",
+"voice": "l5b",
+"text": "Mirel—",
+"line": "Mirel—",
+"who": "lulu",
+"said": "Mihrel—"
+},
+{
+"name": "mireldash.7w366i+2",
+"voice": "l5b",
+"text": "Mirel—",
+"line": "Mirel—",
+"who": "lulu",
+"said": "Meerel— wait!",
+"part": [
+"",
+"Meerel—"
+]
+},
+{
+"name": "mireldash.7w366i+3",
+"voice": "l5b",
+"text": "Mirel—",
+"line": "Mirel—",
+"who": "lulu",
+"said": "Meerel..."
+},
+{
+"name": "rightbehind.1n216uc",
+"voice": "l5b",
+"text": "I'm right behind you!",
+"line": "I'm right behind you!",
+"who": "lulu",
+"said": "I'm right behind you!"
+},
+{
+"name": "rightbehind.1n216uc+1",
+"voice": "l5b",
+"text": "I'm right behind you!",
+"line": "I'm right behind you!",
+"who": "lulu",
+"said": "Go, go! I'm right behind you!",
+"part": [
+"Go, go! ",
+"I'm right behind you!"
+]
+},
+{
+"name": "rightbehind.1n216uc+2",
+"voice": "l5b",
+"text": "I'm right behind you!",
+"line": "I'm right behind you!",
+"who": "lulu",
+"said": "You go. I'm right behind you!",
+"part": [
+"You go. ",
+"I'm right behind you!"
+]
+},
+{
+"name": "somebodygot6.1b397vq",
+"voice": "t5",
+"text": "Somebody got her.",
+"line": "Somebody got her.",
+"who": "knee",
+"said": "Somebody got her."
+},
+{
+"name": "somebodygot6.1b397vq+1",
+"voice": "t5",
+"text": "Somebody got her.",
+"line": "Somebody got her.",
+"who": "knee",
+"said": "I think so. Somebody got her.",
+"part": [
+"I think so. ",
+"Somebody got her."
+]
+},
+{
+"name": "somebodygot6.1b397vq+2",
+"voice": "t5",
+"text": "Somebody got her.",
+"line": "Somebody got her.",
+"who": "knee",
+"said": "Oh, sure. Somebody got her.",
+"part": [
+"Oh, sure. ",
+"Somebody got her."
+]
+},
+{
+"name": "somebodygot6.1b397vq+3",
+"voice": "t5",
+"text": "Somebody got her.",
+"line": "Somebody got her.",
+"who": "knee",
+"said": "Mirel? Somebody got her. Sure.",
 "part": [
 "Mirel? ",
-"Would you like to go for a walk?"
+"Somebody got her."
 ]
 },
 {
-"name": "forawalk.bfirlf+3q",
-"voice": "p5q",
-"text": "Would you like to go for a walk?",
-"line": "Would you like to go for a walk?",
-"who": "bunim",
-"said": "Mirel? Would you like to go for a walk?",
-"part": [
-"Mirel? ",
-"Would you like to go for a walk?"
-]
+"name": "hello.1dzagm4",
+"voice": "l5b",
+"text": "Hello?",
+"line": "Hello?",
+"who": "lulu",
+"said": "Hello?"
 },
 {
-"name": "youreup.1rtxhu5+0q",
-"voice": "m5q",
-"text": "You're up.",
-"line": "You're up.",
-"who": "mirel",
-"said": "You're up."
+"name": "hello.1dzagm4+1",
+"voice": "l5b",
+"text": "Hello?",
+"line": "Hello?",
+"who": "lulu",
+"said": "Hello?!"
 },
 {
-"name": "youreup.1rtxhu5+1q",
-"voice": "m5q",
-"text": "You're up.",
-"line": "You're up.",
-"who": "mirel",
-"said": "It's four in the morning. You're up.",
-"part": [
-"It's four in the morning. ",
-"You're up."
-]
+"name": "hello.1dzagm4+2",
+"voice": "l5b",
+"text": "Hello?",
+"line": "Hello?",
+"who": "lulu",
+"said": "Hellooo?"
 },
 {
-"name": "youreup.1rtxhu5+2q",
-"voice": "m5q",
-"text": "You're up.",
-"line": "You're up.",
-"who": "mirel",
-"said": "There's no light on. You're up.",
-"part": [
-"There's no light on. ",
-"You're up."
-]
-},
-{
-"name": "youreup.1rtxhu5+3q",
-"voice": "m5q",
-"text": "You're up.",
-"line": "You're up.",
-"who": "mirel",
-"said": "You're up. I didn't think you'd be up.",
+"name": "hello.1dzagm4+3",
+"voice": "l5b",
+"text": "Hello?",
+"line": "Hello?",
+"who": "lulu",
+"said": "Hello? Is anybody there?",
 "part": [
 "",
-"You're up."
+"Hello?"
 ]
 },
 {
-"name": "ettieno.mtgzbw+0q",
-"voice": "b5q",
-"text": "No.",
-"line": "No.",
-"who": "bubbe",
-"said": "No."
-},
-{
-"name": "ettieno.mtgzbw+1q",
-"voice": "b5q",
-"text": "No.",
-"line": "No.",
-"who": "bubbe",
-"said": "Did I think so? No.",
+"name": "hello.1dzagm4+4",
+"voice": "l5b",
+"text": "Hello?",
+"line": "Hello?",
+"who": "lulu",
+"said": "Is this on? Hello?",
 "part": [
-"Did I think so? ",
-"No."
+"Is this on? ",
+"Hello?"
 ]
 },
 {
-"name": "ettieno.mtgzbw+2q",
-"voice": "b5q",
-"text": "No.",
-"line": "No.",
-"who": "bubbe",
-"said": "You want to know what I thought. No. I didn't.",
-"part": [
-"You want to know what I thought. ",
-"No."
-]
-},
-{
-"name": "ettieno.mtgzbw+3q",
-"voice": "b5q",
-"text": "No.",
-"line": "No.",
-"who": "bubbe",
-"said": "Did I think somebody got you? No. I knew.",
-"part": [
-"Did I think somebody got you? ",
-"No."
-]
-},
-{
-"name": "ettieno.mtgzbw+4q",
-"voice": "b5q",
-"text": "No.",
-"line": "No.",
-"who": "bubbe",
-"said": "I'm telling you the truth. No.",
-"part": [
-"I'm telling you the truth. ",
-"No."
-]
-},
-{
-"name": "ettieno.mtgzbw+5q",
-"voice": "b5q",
-"text": "No.",
-"line": "No.",
-"who": "bubbe",
-"said": "No. I knew nobody got you.",
-"part": [
-"",
-"No."
-]
-},
-{
-"name": "ettieno.mtgzbw+6q",
-"voice": "b5q",
-"text": "No.",
-"line": "No.",
-"who": "bubbe",
-"said": "I told him that. I didn't think so. No.",
-"part": [
-"I told him that. I didn't think so. ",
-"No."
-]
-},
-{
-"name": "rolls.9oi7ob+0q",
-"voice": "m5q",
-"text": "Rolls.",
-"line": "Rolls.",
-"who": "mirel",
-"said": "Rolls."
-},
-{
-"name": "rolls.9oi7ob+1q",
-"voice": "m5q",
-"text": "Rolls.",
-"line": "Rolls.",
-"who": "mirel",
-"said": "What were you buying? Rolls.",
-"part": [
-"What were you buying? ",
-"Rolls."
-]
-},
-{
-"name": "rolls.9oi7ob+2q",
-"voice": "m5q",
-"text": "Rolls.",
-"line": "Rolls.",
-"who": "mirel",
-"said": "It was a big bag. Rolls.",
-"part": [
-"It was a big bag. ",
-"Rolls."
-]
-},
-{
-"name": "rolls.9oi7ob+3q",
-"voice": "m5q",
-"text": "Rolls.",
-"line": "Rolls.",
-"who": "mirel",
-"said": "I saw you through the window. Rolls.",
-"part": [
-"I saw you through the window. ",
-"Rolls."
-]
-},
-{
-"name": "rolls.9oi7ob+4q",
-"voice": "m5q",
-"text": "Rolls.",
-"line": "Rolls.",
-"who": "mirel",
-"said": "You bought a whole bag. Rolls. A dozen.",
-"part": [
-"You bought a whole bag. ",
-"Rolls."
-]
-},
-{
-"name": "yesworth.1ssev5m+0q",
-"voice": "b5q",
+"name": "ganzyes.1ssev5m",
+"voice": "l5b",
 "text": "Yes.",
 "line": "Yes.",
-"who": "bubbe",
+"who": "lulu",
 "said": "Yes."
 },
 {
-"name": "yesworth.1ssev5m+1q",
-"voice": "b5q",
+"name": "ganzyes.1ssev5m+1",
+"voice": "l5b",
 "text": "Yes.",
 "line": "Yes.",
-"who": "bubbe",
-"said": "Was he worth it? Yes.",
+"who": "lulu",
+"said": "Yes..."
+},
+{
+"name": "ganzyes.1ssev5m+2",
+"voice": "l5b",
+"text": "Yes.",
+"line": "Yes.",
+"who": "lulu",
+"said": "You told me. Yes.",
 "part": [
-"Was he worth it? ",
+"You told me. ",
 "Yes."
 ]
 },
 {
-"name": "yesworth.1ssev5m+2q",
-"voice": "b5q",
+"name": "ganzyes.1ssev5m+3",
+"voice": "l5b",
 "text": "Yes.",
 "line": "Yes.",
-"who": "bubbe",
-"said": "I'll tell you the truth. Yes. He was.",
-"part": [
-"I'll tell you the truth. ",
-"Yes."
-]
-},
-{
-"name": "yesworth.1ssev5m+3q",
-"voice": "b5q",
-"text": "Yes.",
-"line": "Yes.",
-"who": "bubbe",
-"said": "I'm not going to lie to you. Yes.",
-"part": [
-"I'm not going to lie to you. ",
-"Yes."
-]
-},
-{
-"name": "yesworth.1ssev5m+4q",
-"voice": "b5q",
-"text": "Yes.",
-"line": "Yes.",
-"who": "bubbe",
-"said": "I thought about it every night. Yes. He was worth it.",
-"part": [
-"I thought about it every night. ",
-"Yes."
-]
-},
-{
-"name": "yesworth.1ssev5m+5q",
-"voice": "b5q",
-"text": "Yes.",
-"line": "Yes.",
-"who": "bubbe",
-"said": "You want to know was he worth it. Yes.",
-"part": [
-"You want to know was he worth it. ",
-"Yes."
-]
-},
-{
-"name": "wellgood.1cc2tr4+0q",
-"voice": "m5q",
-"text": "Well. Good.",
-"line": "Well. Good.",
-"who": "mirel",
-"said": "Well. Good."
-},
-{
-"name": "wellgood.1cc2tr4+1q",
-"voice": "m5q",
-"text": "Well. Good.",
-"line": "Well. Good.",
-"who": "mirel",
-"said": "So he was worth it. Well. Good.",
-"part": [
-"So he was worth it. ",
-"Well. Good."
-]
-},
-{
-"name": "bubbeknows.ndf4zf+0q",
-"voice": "b5q",
-"text": "I know.",
-"line": "I know.",
-"who": "bubbe",
-"said": "I know."
-},
-{
-"name": "bubbeknows.ndf4zf+1q",
-"voice": "b5q",
-"text": "I know.",
-"line": "I know.",
-"who": "bubbe",
-"said": "You don't forgive me. I know.",
-"part": [
-"You don't forgive me. ",
-"I know."
-]
-},
-{
-"name": "bubbeknows.ndf4zf+2q",
-"voice": "b5q",
-"text": "I know.",
-"line": "I know.",
-"who": "bubbe",
-"said": "You don't have to tell me. I know.",
-"part": [
-"You don't have to tell me. ",
-"I know."
-]
-},
-{
-"name": "theressoup.1wyagqs+0q",
-"voice": "b5q",
-"text": "There's soup.",
-"line": "There's soup.",
-"who": "bubbe",
-"said": "There's soup."
-},
-{
-"name": "theressoup.1wyagqs+1q",
-"voice": "b5q",
-"text": "There's soup.",
-"line": "There's soup.",
-"who": "bubbe",
-"said": "Come in, sit down. There's soup.",
-"part": [
-"Come in, sit down. ",
-"There's soup."
-]
-},
-{
-"name": "theressoup.1wyagqs+2q",
-"voice": "b5q",
-"text": "There's soup.",
-"line": "There's soup.",
-"who": "bubbe",
-"said": "You're cold. There's soup.",
-"part": [
-"You're cold. ",
-"There's soup."
-]
-},
-{
-"name": "theressoup.1wyagqs+3q",
-"voice": "b5q",
-"text": "There's soup.",
-"line": "There's soup.",
-"who": "bubbe",
-"said": "There's soup. Sit down.",
+"who": "lulu",
+"said": "Yes. You told me.",
 "part": [
 "",
-"There's soup."
+"Yes."
 ]
 },
 {
-"name": "theressoup.1wyagqs+4q",
-"voice": "b5q",
-"text": "There's soup.",
-"line": "There's soup.",
-"who": "bubbe",
-"said": "Don't stand in the door like that. There's soup.",
+"name": "andthen.1uitjw6",
+"voice": "l5b",
+"text": "And then?",
+"line": "And then?",
+"who": "lulu",
+"said": "And then?"
+},
+{
+"name": "andthen.1uitjw6+1",
+"voice": "l5b",
+"text": "And then?",
+"line": "And then?",
+"who": "lulu",
+"said": "And then? What happened?",
 "part": [
-"Don't stand in the door like that. ",
-"There's soup."
+"",
+"And then?"
 ]
 },
 {
-"name": "sitdoesnt.13q5pjm+0q",
-"voice": "p5q",
-"text": "Sit. This one doesn't wobble.",
-"line": "Sit. This one doesn't wobble.",
-"who": "bunim",
-"said": "Sit. This one doesn't wobble."
+"name": "andthen.1uitjw6+2",
+"voice": "l5b",
+"text": "And then?",
+"line": "And then?",
+"who": "lulu",
+"said": "He yelled? And then?",
+"part": [
+"He yelled? ",
+"And then?"
+]
 },
 {
-"name": "comeinsoup.1xgkg3w+0q",
-"voice": "b5q",
-"text": "Lululeh! Come in, there's soup!",
-"line": "Lululeh! Come in, there's soup!",
-"who": "bubbe",
-"said": "Lululeh! Come in, there's soup!"
+"name": "knowno.mtgzbw",
+"voice": "m5a",
+"text": "No.",
+"line": "No.",
+"who": "mirel",
+"said": "No."
 },
 {
-"name": "comeinsoup.1xgkg3w+1q",
-"voice": "b5q",
-"text": "Lululeh! Come in, there's soup!",
-"line": "Lululeh! Come in, there's soup!",
-"who": "bubbe",
-"said": "Lululeh! Come IN! There's soup!"
+"name": "knowno.mtgzbw+0q",
+"voice": "m5q",
+"text": "No.",
+"line": "No.",
+"who": "mirel",
+"said": "No."
+},
+{
+"name": "knowno.mtgzbw+1",
+"voice": "m5a",
+"text": "No.",
+"line": "No.",
+"who": "mirel",
+"said": "No..."
+},
+{
+"name": "knowno.mtgzbw+1q",
+"voice": "m5q",
+"text": "No.",
+"line": "No.",
+"who": "mirel",
+"said": "No..."
+},
+{
+"name": "knowno.mtgzbw+2",
+"voice": "m5a",
+"text": "No.",
+"line": "No.",
+"who": "mirel",
+"said": "You didn't know? No.",
+"part": [
+"You didn't know? ",
+"No."
+]
+},
+{
+"name": "knowno.mtgzbw+2q",
+"voice": "m5q",
+"text": "No.",
+"line": "No.",
+"who": "mirel",
+"said": "You didn't know? No.",
+"part": [
+"You didn't know? ",
+"No."
+]
+},
+{
+"name": "knowno.mtgzbw+3",
+"voice": "m5a",
+"text": "No.",
+"line": "No.",
+"who": "mirel",
+"said": "No. Nobody told me.",
+"part": [
+"",
+"No."
+]
+},
+{
+"name": "knowno.mtgzbw+3q",
+"voice": "m5q",
+"text": "No.",
+"line": "No.",
+"who": "mirel",
+"said": "No. Nobody told me.",
+"part": [
+"",
+"No."
+]
+},
+{
+"name": "itsthursday.jjjchn",
+"voice": "l5b",
+"text": "Thursday.",
+"line": "Thursday.",
+"who": "lulu",
+"said": "Thursday."
+},
+{
+"name": "itsthursday.jjjchn+1",
+"voice": "l5b",
+"text": "Thursday.",
+"line": "Thursday.",
+"who": "lulu",
+"said": "Thursday..."
+},
+{
+"name": "itsthursday.jjjchn+2",
+"voice": "l5b",
+"text": "Thursday.",
+"line": "Thursday.",
+"who": "lulu",
+"said": "What day is it? Thursday.",
+"part": [
+"What day is it? ",
+"Thursday."
+]
+},
+{
+"name": "itsthursday.jjjchn+3",
+"voice": "l5b",
+"text": "Thursday.",
+"line": "Thursday.",
+"who": "lulu",
+"said": "Thursday. It's Thursday.",
+"part": [
+"",
+"Thursday."
+]
 }
 ],
 "castmachines": 0,
