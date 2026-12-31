@@ -139,7 +139,7 @@ def build_apts():
     WALLS = mat("Walls", "#A85A44", rough=0.9)
     w, d, h = 24.0, 16.0, 19.6
     parts = [B(coll, "body", (w, d, h), WALLS, (0, 0, h / 2)),
-             B(coll, "base", (w + 0.2, d + 0.2, 3.4), m["STONE"], (0, 0, 1.7)),
+             B(coll, "base", (w + 0.12, d + 0.12, 3.4), m["STONE"], (0, 0, 1.7)),          # (the ground-floor panes stand out 4 cm: with both in one plane they flickered)
              B(coll, "cornice", (w + 0.9, d + 0.9, 0.7), m["STONE"], (0, 0, h - 0.2)),
              B(coll, "parapet", (w, d, 0.6), WALLS, (0, 0, h + 0.4))]
     fy = -d / 2 - 0.05

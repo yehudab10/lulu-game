@@ -145,7 +145,7 @@ function frame() {
     if (E.phase === "car" || E.phase === "in") return "car"; if (E.phase === "hold" || E.phase === "back") return E.phase; if (E.phase !== "booth") return "house"; const w = talk.speaking(); if (w) E.ours = w === "mirel" || w === "lulu"; return E.ours ? "beam" : "booth";
 }
 export function look(dt, cam) {
-    if (!E) return; const on = E.phase === "drive" || E.phase === "in" && E.way.q < E.way.dur * 0.55 ? 0 : 1; if (!on) { E.k = 0; return; } if (ctx.paused) return; const [a, b, f] = shot(cam.aspect < 1), k0 = E.k, key = frame(), cut = !!E.cutKey && key !== E.cutKey; E.k = Math.min(1, E.k + dt / 2.2); const A = at(a[0], a[2], a[1], _v), B = at(b[0], b[2], b[1], _w); E.cutKey = key;
+    if (!E) return; const on = E.phase === "drive" || E.phase === "in" && E.way.q < E.way.dur * 0.55 ? 0 : 1; if (!on) { E.k = 0; return; } const [a, b, f] = shot(cam.aspect < 1), k0 = E.k, key = frame(), cut = !!E.cutKey && key !== E.cutKey; E.k = Math.min(1, E.k + dt / 2.2); const A = at(a[0], a[2], a[1], _v), B = at(b[0], b[2], b[1], _w); E.cutKey = key;
     if (!k0 || cut) { E.cam.copy(k0 ? A : cam.position); if (k0) { E.look.copy(B); E.fov = f; } else { cam.getWorldDirection(E.look).multiplyScalar(9).add(cam.position); E.fov = cam.fov; } faces(cam, E.phase === "car" || E.phase === "in" ? null : E.M); }
     const r = key === "car" ? 1.5 : 1.7; E.cam.lerp(A, tau(dt, r)); E.look.lerp(B, tau(dt, r + 0.5)); E.fov = lerp(E.fov, f, tau(dt, r)); cam.position.copy(E.cam); cam.quaternion.setFromRotationMatrix(_m.lookAt(E.cam, E.look, UP)); T.fov = cam.fov; cam.fov = E.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
 }
