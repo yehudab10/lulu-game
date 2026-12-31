@@ -150,7 +150,7 @@ function tick(dt, Pr) {
     if (S.slip.visible) { const m = L.B && L.B.handL; if (N.phase === "harp") S.slip.visible = false; else if (m && (N.phase === "to" || N.taking > 1)) { m.updateWorldMatrix(true, false); S.slip.position.setFromMatrixPosition(m.matrixWorld).y += 0.03; S.slip.rotation.y = N.h + PI; } else S.slip.position.set(HL.machine[0], 1.15, HL.machine[1] - 0.17); }
     if (N.v > 0.2 && (N.step += N.v * dt) > 0.62) { N.step = 0; cue("hall.step", () => { tone(330, 0.03, "triangle", 0.03, 200); noise(0.03, 0.03, 1500); }, cl(N.v / 1.6)); }
     thumbs.stick(stk); thumbs.pedals(false); L.obj.position.set(N.p.x, 0, N.p.z); L.obj.rotation.y = N.h; L.hand = hand; if (hand && L.reachOut) L.reachOut(); if (L.look) L.look(N.look ? _b.copy(S.his.position) : null); L.update(dt, { walk: N.v, talk: talk.speaking() === "lulu", mood });
-    { const on = !!SHOTS[N.shot].through; S.glow = on ? 0.65 : 1; N.warm.position.set(N.p.x + 0.45, 1.85, HL.back - 0.75); N.warm.intensity = on ? 0.35 + 2.1 * S.lamp[0] / 0.32 : 0; }          // (in the pictures from behind the wall only the red light would be on her face: red is the edge, the front is warm)
+    { const on = !!SHOTS[N.shot].through; S.glow = on ? 0.65 : 1; if (on) N.warm.position.set(N.p.x + 0.45, 1.85, HL.back - 0.75); else N.warm.position.set(N.p.x + 0.7, 1.9, N.p.z + 1.1); N.warm.intensity = on ? 0.35 + 2.1 * S.lamp[0] / 0.32 : N.shot === "room" ? 1.1 : 0; }          // (in the pictures from behind the wall only the red light would be on her face: red is the edge, the front is warm)
     S.update(dt); N.ears.update({ t: N.t, dark: N.dark ? 1 : 0 }); N.P.tick(dt); lens(dt); const n = N.near; promptAt(n && !talk.speaking() ? glyph("interact") : "", n ? _b.set(...n) : null, S.set.camera, 0);
 }
 
