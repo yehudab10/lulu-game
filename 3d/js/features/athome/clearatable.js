@@ -4,7 +4,7 @@
 // THE TWO SIGNS  on the telephone and on the chair there's a ✋ from the first second, both at once, one as large as the other, and nobody says which: a finger on one walks her there and does all of it; a finger on the other undoes that and goes there. (Without a finger: pressed from afar she looks at the one, then at the other)
 // NOTHING ELSE POINTS AT ANYTHING. No line, no light, no hint; the telephone and the chair are equally far from where she stands at the beginning (start()), and the one ✋ is as large as the other.
 // ONE PICTURE, and the lens stands still: her, the telephone, the chair and the dial are always in it.
-// Over (o.end): "told" she's dialed · "kept" she sits · "nothing" neither, when the door opens. Whoever touches nothing: "nothing", after about 45 seconds.
+// Over (o.end): "told" she's dialed · "kept" she sits: then the hand only just gets past 12, and it's over with the door still shut (7.8 B: they get out one floor below, she has put a table there; the hand swings back) · "nothing" neither. After "told" and "nothing" the door opens up here. Whoever touches nothing: "nothing", after about 45 seconds.
 import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
 import { gfx } from "../../core/quality.js";
@@ -34,6 +34,8 @@ export function start(P, z = BACK + 0.62) { const [ax, az] = P.tells, [bx, bz] =
 /** out of the table: the round one, longer to the left (the beach) and to the front (the last leaf) */
 export function round(x, z, r = 0.24) { const cx = cl(x, -LEAF, 0), cz = cl(z, 0, LAST), dx = x - cx, dz = z - cz, d = Math.hypot(dx, dz), m = WOOD + r; return d >= m ? [x, z] : d < 1e-4 ? [cx, cz - m] : [cx + dx / d * m, cz + dz / d * m]; }
 const _s = new V3(), BIG = [1.10, 1.35], turn = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k, HOUSES = [[-0.72, -1.28, 0.55, "#e3a487"], [0.06, -1.36, -0.62, "#b7ccb0"]], DIAL = i => PI * (1 - (i + 0.5) / FLOORS.length);
+/** the hand just past 12 (where 7.7 ends when she sits, and 7.8 B begins) */
+export const PAST = DIAL(FLOORS.length - 1.6);
 export class Clear extends Scene {
     constructor(o) {
         super(o); const s = this.room = makeSet({ light: "indoor", shadows: false, sky: "#1d1512" }), wide = this.wide = isWide(), low = this.low = !gfx.T.shadows, mine = this.mine = [], own = q => { mine.push(q); return q; };
@@ -73,7 +75,7 @@ export class Clear extends Scene {
         const e = this.lift = new THREE.Group(); e.position.set(x, 0, BACK - 1.12); this.u.obj.add(e); const w = 0.62, H = 1.96; add(new Bag().box(2 * w, H + 0.16, 0.02, "#7a4a34", 0, (H + 0.16) / 2, -0.03).box(w + 0.02, H, 0.01, "#ffe3ae", 0, H / 2, -0.012), "Shaft", e); this.wings = [-1, 1].map(s => { const m = add(new Bag().box(w / 2, H, 0.02, "#a9865a", 0, H / 2, 0).box(0.03, H - 0.3, 0.012, "#c7a470", 0, H / 2, 0.012), "Wing" + s, e); m.position.x = s * w / 4; m.userData.s = s; return m; });
     }
     // ── what she can do. on: where one stands for it · ✋: where the hand is
-    get locked() { return this.floor >= FLOORS.length - 1; }
+    get locked() { return !!this.past || this.floor >= FLOORS.length - 1; }
     spots() { const P = this.P, H = this.houses; return [{ id: "phone", at: P.tells, hand: [P.phone[0], P.phone[1] - 0.02, P.phone[2] + 0.10] }, { id: "chair", at: P.rests, hand: [P.chair[0] - Math.sin(P.ry) * 0.18, 0.92, P.chair[1] - Math.cos(P.ry) * 0.18] }, ...H.map((h, i) => ({ id: "house" + i, h, at: round(h.x * 1.4, h.z * 1.4, 0.30), hand: [h.x, TOP + 0.14, h.z], off: h.k > 0 })), { id: "note", at: [0.70, FRONTS + 0.36], hand: [0.70, 0.62, FRONTS + 0.06] }]; }
     offer() { if (this.has && this.done_ && input.device === "touch") return null;          /* (a finger that taps every sign there is mustn't undo it) */ if (this.has) return this.spots()[this.has === "rests" || this.has === "kept" ? 1 : 0]; let best = null, d = T77.near; for (const q of this.spots()) { if (q.off) continue; const e = Math.hypot(this.L.x - q.at[0], this.L.z - q.at[1]); if (e < d) { d = e; best = q; } } return best; }
     /** pressed. One thing at a time; whatever she's doing goes to its end first (under a second) */
@@ -109,12 +111,12 @@ export class Clear extends Scene {
     async leaves() { if (this.busy) return; this.busy = true; await this.undo(); this.busy = false; }
     // ── the elevator comes up
     async script() {
-        const at = this.o.floor || 0; if (at) { this.floor = FLOORS.indexOf(at); this.angle = this.needle.rotation.z = DIAL(this.floor); this.next = T77.floor; } await this.when(() => this.floor >= FLOORS.length - 1, 1e6); /* past 12: whatever she has in her hand now, counts */
-        this.free = false; await this.when(() => !this.busy && !this.going, 6); if (this.signs_) this.signs_.forEach(q => q.el.remove()); this.signs_ = null; await this.wait(1.1); this.E.opens(); await this.Z.over(T77.opens, k => { for (const w of this.wings) w.position.x = w.userData.s * (0.155 + 0.29 * soft(k)); }); await this.wait(0.5); this.over_ = true; const ending = this.has === "told" ? "told" : this.has === "kept" ? "kept" : "nothing"; if (this.o.end) this.o.end(ending);
+        const at = this.o.floor || 0; if (at) { this.floor = FLOORS.indexOf(at); this.angle = this.needle.rotation.z = DIAL(this.floor); this.next = T77.floor; } await this.when(() => this.locked, 1e6); /* past 12: whatever she has in her hand now, counts */
+        this.free = false; await this.when(() => !this.busy && !this.going, 6); if (this.signs_) this.signs_.forEach(q => q.el.remove()); this.signs_ = null; await this.wait(1.1); if (!this.past) { this.E.opens(); await this.Z.over(T77.opens, k => { for (const w of this.wings) w.position.x = w.userData.s * (0.155 + 0.29 * soft(k)); }); await this.wait(0.5); } this.over_ = true; const ending = this.has === "told" ? "told" : this.has === "kept" ? "kept" : "nothing"; if (this.o.end) this.o.end(ending);
     }
     every(dt, use) {
-        const moves = Math.hypot(input.moveX || 0, input.moveY || 0) > 0.3; this.next -= dt * (this.has === "told" || this.has === "kept" ? T77.floor / T77.done : 1); this.ding += dt; if (this.next <= 0 && this.floor < FLOORS.length - 1) { this.floor++; this.next = T77.floor; this.ding = 0; this.doll.nudge(0.25 + 0.75 * this.floor / (FLOORS.length - 1)); this.E.floor(this.floor / (FLOORS.length - 1)); rumble(0.05, 0.08, 40); }
-        { const to = this.floor < 0 ? DIAL(0) + 0.16 : DIAL(this.floor); this.angle += (to - this.angle) * tau(dt, 16); this.needle.rotation.z = this.angle + 0.05 * Math.exp(-this.ding * 7) * Math.sin(this.ding * 38); }
+        const moves = Math.hypot(input.moveX || 0, input.moveY || 0) > 0.3; this.next -= dt * (this.has === "told" || this.has === "kept" ? T77.floor / T77.done : 1); this.ding += dt; if (this.next <= 0 && !this.past && this.floor === FLOORS.length - 2 && this.has === "kept") this.past = true; if (this.next <= 0 && !this.past && this.floor < FLOORS.length - 1) { this.floor++; this.next = T77.floor; this.ding = 0; this.doll.nudge(0.25 + 0.75 * this.floor / (FLOORS.length - 1)); this.E.floor(this.floor / (FLOORS.length - 1)); rumble(0.05, 0.08, 40); }
+        { const to = this.floor < 0 ? DIAL(0) + 0.16 : this.past ? PAST : DIAL(this.floor); this.angle += (to - this.angle) * tau(dt, this.past ? 5 : 16); this.needle.rotation.z = this.angle + 0.05 * Math.exp(-this.ding * 7) * Math.sin(this.ding * 38); }
         this.since += dt; if (this.reads && (use || moves)) { if (this.since > 0.5) this.shut = true; } else if (!this.locked && !this.busy && !this.going) { if (moves && this.has) void this.leaves(); else if (use) { const q = this.offer(); if (q) { this.since = 0; void this.does(q); } else if (!this.has) void this.glances(); } }
         this.signs(); const q = !this.busy && !this.going && !this.locked && !this.reads && this.offer(); this.spot = q ? new V3(...q.hand) : null; for (const h of this.houses) h.g.rotation.set(0, turn(h.a, 0.0, h.k), 0.10 * (1 - h.k)); this.B.update(dt); this.doll.update(dt); this.C.update(); this.u.update(dt); this.E.tick(dt);
     }

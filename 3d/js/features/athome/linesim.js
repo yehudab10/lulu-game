@@ -40,7 +40,7 @@ export class Corner {
 
     // ── the hydrant ──
     hops(dir) {
-        const H = this.hyd, M = this.man, far = M.inside || M.st === "gone" ? 0 : cl((M.x - H.x) * 0.5, -1.1, 1.1); H.on = true; H.vy = H.y > 0.05 ? Math.min(2.6, Math.sqrt(26 * Math.max(0.02, 1.7 - H.y))) : 3.4; /* (it can be kept up in the air, but not sent up over the roofs) */ H.vx = dir ? dir * 1.5 : far; if (Math.abs(H.x) > 3.6) H.vx = -Math.sign(H.x) * 2.6; /* (whoever flicks it out there where one doesn't see it gets it back) */ H.sq = -0.35; H.legs = Math.max(H.legs, 0.6); this.on("hop"); if (M.st === "in") { M.st = "leaves"; M.s = 0; }
+        const H = this.hyd, M = this.man, far = M.inside || M.st === "gone" ? 0 : cl((M.x - H.x) * 0.5, -1.1, 1.1); H.on = true; H.vy = H.y > 0.05 ? Math.min(2.6, Math.sqrt(26 * Math.max(0.02, 1.7 - H.y))) : 3.4; /* (it can be kept up in the air, but not sent up over the roofs) */ H.vx = dir ? dir * 1.5 : far; if (M.side && M.st === "strolls") H.vx = cl((GAP + 1.48 - H.x) * 1.6, -1.5, 1.5); /* (it's meant to stand beside the car now: whoever goes on flicking it would otherwise send it to him over and over, and nobody would ever look at it) */ if (Math.abs(H.x) > 3.6) H.vx = -Math.sign(H.x) * 2.6; /* (whoever flicks it out there where one doesn't see it gets it back) */ H.sq = -0.35; H.legs = Math.max(H.legs, 0.6); this.on("hop"); if (M.st === "in") { M.st = "leaves"; M.s = 0; }
         // (he hears it: he jumps a little himself, and looks round. If he saw it, he hurries)
         else if (!M.inside && ["walk", "stops", "looks"].includes(M.st)) { if (M.st === "looks" && M.look > 0.6) { M.calm = Math.min(3, M.calm + 1); M.saw = true; } }
     }
