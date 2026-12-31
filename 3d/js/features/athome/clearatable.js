@@ -13,12 +13,12 @@ import { hand, TOP, GLASS } from "../fivemin/upstairs.js";
 import * as NB from "../fivemin/neighbors.js";
 import { Scene, V3, PI, cl, lerp, soft, tau } from "./walkin.js";
 import { isWide } from "./still.js";
-import { fullroom, needEmpty, BACK, HIGH, WIN, SILL, TOPS, HOW, stood, sat } from "./fullroom.js";
+import { fullroom, needEmpty, BACK, FRONT, HIGH, WIN, SILL, TOPS, HOW, stood, sat } from "./fullroom.js";
 import { bigBoard } from "./board.js";
 import { WOOD } from "./boardplan.js";
 import { LEAF } from "./leafbeach.js";
 import { coldtable, LAST, FRONTS } from "./coldtable.js";
-import { DARK } from "./rollroom.js";
+import { dollhouse } from "./dollhouse.js";
 import { ears77 } from "./rollears.js";
 export const need = () => Promise.all([needEmpty(), NB.luluReady()]);
 export const open = async (o = {}) => { await need(); return new Clear(o); };
@@ -26,12 +26,12 @@ export const FLOORS = ["L", 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14];
 /** seconds. quiet: before the hand moves for the first time · floor: from one to the next; done: the same, once she's dialed or sat down (nobody wants to wait for something she's already answered) · note: so long the notebook, at most · opens: the door, at the end · near: this close to where one stands for it, and there's the ✋, meters */
 export const T77 = { quiet: 2.4, floor: 3.35, done: 2.0, note: 5, opens: 1.5, near: 0.62 };
 /** the two ways out of here, as far from the table as they are from her: where one stands for them */
-export function places(L, wide) { const phone = [L.kitchen[1] + (wide ? 0.34 : 0.27), 1.44, BACK + 0.05], chair = [1.96, -0.58], ry = Math.atan2(-chair[0], -chair[1]), s = Math.sin(ry), c = Math.cos(ry); return { phone, chair, ry, tells: [phone[0] + 0.48, BACK + 0.52], rests: [chair[0] - s * 0.50, chair[1] - c * 0.50], seat: [chair[0] + s * 0.20, chair[1] + c * 0.20], beside: [chair[0] - c * 0.50, chair[1] + s * 0.50] }; }
+export function places(L, wide) { const phone = [L.kitchen[1] + (wide ? 0.34 : 0.165), 1.44, BACK + 0.05], chair = [1.96, -0.58], ry = Math.atan2(-chair[0], -chair[1]), s = Math.sin(ry), c = Math.cos(ry); return { phone, chair, ry, tells: [phone[0] + 0.48, BACK + 0.52], rests: [chair[0] - s * 0.50, chair[1] - c * 0.50], seat: [chair[0] + s * 0.20, chair[1] + c * 0.20], beside: [chair[0] - c * 0.50, chair[1] + s * 0.50] }; }
 /** where she stands at the beginning: before the window, and to the one and to the other it's the same number of steps, straight ahead, and nothing in between */
 export function start(P, z = BACK + 0.62) { const [ax, az] = P.tells, [bx, bz] = P.rests; return [(bx * bx - ax * ax + (bz - z) ** 2 - (az - z) ** 2) / (2 * (bx - ax)), z]; }
 /** out of the table: the round one, longer to the left (the beach) and to the front (the last leaf) */
 export function round(x, z, r = 0.24) { const cx = cl(x, -LEAF, 0), cz = cl(z, 0, LAST), dx = x - cx, dz = z - cz, d = Math.hypot(dx, dz), m = WOOD + r; return d >= m ? [x, z] : d < 1e-4 ? [cx, cz - m] : [cx + dx / d * m, cz + dz / d * m]; }
-const BIG = 1.35, turn = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k, HOUSES = [[-0.72, -1.28, 0.55, "#e3a487"], [0.06, -1.36, -0.62, "#b7ccb0"]], DIAL = i => PI * (1 - (i + 0.5) / FLOORS.length);
+const BIG = [1.10, 1.35], turn = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k, HOUSES = [[-0.72, -1.28, 0.55, "#e3a487"], [0.06, -1.36, -0.62, "#b7ccb0"]], DIAL = i => PI * (1 - (i + 0.5) / FLOORS.length);
 export class Clear extends Scene {
     constructor(o) {
         super(o); const s = this.room = makeSet({ light: "indoor", shadows: false, sky: "#1d1512" }), wide = this.wide = isWide(), low = this.low = !gfx.T.shadows, mine = this.mine = [], own = q => { mine.push(q); return q; };
@@ -41,7 +41,7 @@ export class Clear extends Scene {
         const l = this.L = this.person("lulu", NB.lulu(), s), f = l.f, k = f.obj.scale.y; { const A = f.def.poses, base = { ...stood, spine: [0.03, 0, 0], chest: [0.03, 0, 0], neck: [0.02, 0, 0], head: [-0.02, 0, 0] }, D = this.D = { dials: 0 }, H = HOW.phone(k), live = S => { const a = D.dials * PI * 2, e = D.dials > 0 && D.dials < 1 ? 1 : 0; S.R.h[1] += 0.035 * Math.sin(a) * e; S.R.h[2] += 0.035 * Math.cos(a) * e; };
             f.def = { ...f.def, poses: { ...A, lifts7: { ...base, ...H }, dials7: { ...base, ...H, R: hand(k, -1, [0.30, 1.20, 0.30], [1, -0.9, -0.1], [-0.60, 0.25, 0.75], [-0.2, -0.9, 0.3], { g: 0.85, ix: 0.05, th: 0.7 }), live }, sits7: { ...base, ...sat(k, f, 0.46), L: hand(k, 1, [0.15, TOP + 0.03, 0.42], [1, -0.3, -0.4], [-0.35, -0.05, 0.9], [0, -0.99, -0.1], { g: 0.4 }), R: hand(k, -1, [0.15, TOP + 0.03, 0.42], [1, -0.3, -0.4], [-0.35, -0.05, 0.9], [0, -0.99, -0.1], { g: 0.4 }) } } }; }
         { const up = f.update.bind(f); f.update = (dt, q = {}) => up(dt, { ...q, sit: this.sits }); this.sits = false; } const S0 = this.from = start(P); l.put(...S0, 0.12); l.steps = () => this.E.wood(); const [x0, x1] = L.half; this.bounds = { x0: x0 + 0.30, x1: x1 - 0.30, z0: BACK + 0.42, z1: FRONTS + 0.95 }; { const [d0, d1] = L.door; this.solid = [{ id: "leaf", x0: d1 + 0.02, x1: d1 + 0.10 + Math.sin(L.leaf) * (d1 - d0), z0: BACK, z1: BACK + 0.10 + Math.cos(L.leaf) * (d1 - d0) }]; }
-        this.SHOTS = { room: { up: [0.30, 6.10, 10.90, 0.30, 0.95, -0.95, 47], wide: [0.55, 3.10, 5.50, 0.66, 1.02, -1.30, 40] }, note: { up: [0.70, 0.64, FRONTS + 0.68, 0.70, 0.575, FRONTS, 33], wide: [0.70, 0.64, FRONTS + 0.68, 0.70, 0.575, FRONTS, 24] } };
+        this.SHOTS = { room: { up: [0.30, 6.10, 10.90, 0.30, 0.42, -0.95, 47], wide: [0.55, 3.10, 5.50, 0.66, 1.02, -1.30, 40] }, note: { up: [0.70, 0.64, FRONTS + 0.68, 0.70, 0.575, FRONTS, 33], wide: [0.70, 0.64, FRONTS + 0.68, 0.70, 0.575, FRONTS, 24] } };
         this.speed = 1.7; this.yaw = PI; this.off = 0; this.use(s, null); this.cut("room"); this.free = true; this.go(() => this.script());
     }
     /** a table and what's beside it */
@@ -49,13 +49,13 @@ export class Clear extends Scene {
     // ── what's in the room that isn't the room's
     things(own) {
         const P = this.P, u = this.u, put = (b, n, to = u.obj) => { const m = b.done(n); own(m.geometry); m.castShadow = false; to.add(m); return m; }, blue = "#8fc4bc";
-        /* (on a dark board, and a third larger than life: from here it has to be as easy to see as the chair) */ { const b = new Bag().box(0.29, 0.44, 0.03, "#5a3a30", 0, 0.01, -0.030).box(0.20, 0.30, 0.07, blue, 0, 0, 0).box(0.22, 0.03, 0.09, "#79b0a8", 0, 0.155, 0.01).cyl(0.075, 0.075, 0.02, "#f3efe4", 0, -0.02, 0.040, PI / 2, 0, 0, 18).cyl(0.030, 0.030, 0.024, blue, 0, -0.02, 0.042, PI / 2, 0, 0, 12); for (let i = 0; i < 10; i++) b.ball(0.010, 0.010, 0.006, "#5a5a62", 0.054 * Math.sin(i * 0.56 + 0.4), -0.02 + 0.054 * Math.cos(i * 0.56 + 0.4), 0.052, 6); { const m = put(b, "Telephone"); m.position.set(...P.phone); m.scale.setScalar(BIG); }
-            this.horn = put(new Bag().rod([0, -0.085, 0.018], [0, 0.085, 0.018], 0.014, blue, 7).ball(0.030, 0.026, 0.026, blue, 0, 0.092, 0, 8).ball(0.030, 0.026, 0.026, blue, 0, -0.092, 0, 8), "Receiver"); this.horn.scale.setScalar(BIG); }
+        /* (on a dark board, and a third larger than life: from here it has to be as easy to see as the chair) */ { const b = new Bag().box(0.29, 0.44, 0.03, "#5a3a30", 0, 0.01, -0.030).box(0.20, 0.30, 0.07, blue, 0, 0, 0).box(0.22, 0.03, 0.09, "#79b0a8", 0, 0.155, 0.01).cyl(0.075, 0.075, 0.02, "#f3efe4", 0, -0.02, 0.040, PI / 2, 0, 0, 18).cyl(0.030, 0.030, 0.024, blue, 0, -0.02, 0.042, PI / 2, 0, 0, 12); for (let i = 0; i < 10; i++) b.ball(0.010, 0.010, 0.006, "#5a5a62", 0.054 * Math.sin(i * 0.56 + 0.4), -0.02 + 0.054 * Math.cos(i * 0.56 + 0.4), 0.052, 6); { const m = put(b, "Telephone"); m.position.set(...P.phone); m.scale.setScalar(BIG[+this.wide]); }
+            this.horn = put(new Bag().rod([0, -0.085, 0.018], [0, 0.085, 0.018], 0.014, blue, 7).ball(0.030, 0.026, 0.026, blue, 0, 0.092, 0, 8).ball(0.030, 0.026, 0.026, blue, 0, -0.092, 0, 8), "Receiver"); this.horn.scale.setScalar(BIG[+this.wide]); }
         this.houses = HOUSES.map(([x, z, a, c], i) => { const g = put(new Bag().box(0.10, 0.12, 0.09, c, 0, 0.06, 0).box(0.012, 0.045, 0.004, "#5a3a30", 0, 0.022, 0.046).box(0.112, 0.012, 0.102, "#80598c", 0, 0.126, 0), "House" + i, this.C.on); g.position.set(x, 0, z); g.rotation.set(0, a, 0.10); return { g, x, z, a, k: 0 }; });
         { const w = 0.170, h = 0.235, at = [0.70, 0.575, FRONTS + 0.035], g = new THREE.Group(); g.position.set(...at); this.u.obj.add(g); put(new Bag().box(w, h, 0.012, "#e9dfc6", 0, 0, -0.008).rod([0, h / 2, 0], [0, TOP - at[1] + 0.004, -0.045], 0.003, "#b98a3a", 5), "Notebook", g); this.note = g;
             if (typeof document !== "undefined" && document.createElement) void import("./smalltable.js").then(T => { if (this.gone) return; const c = document.createElement("canvas"); c.width = 860; c.height = 1190; T.page(c.getContext("2d"), 860, 1190); const t = own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(own(new THREE.PlaneGeometry(w, h)), own(new THREE.MeshStandardMaterial({ map: t, roughness: 0.92 }))); m.position.z = 0.001; m.name = "Page"; g.add(m); }); }
         /* five cups on the edge */ { const b = new Bag(); [[-1.52, 0.62], [-0.72, 1.62], [0.30, 1.80], [1.16, 1.24], [1.26, -0.60]].forEach(([x, z], i) => lathe(b, GLASS, ["#f0b060", "#e8e2d8", "#a8d0c4"][i % 3], x, 0, z, 10)); put(b, "Cups", this.C.on); }
-        /* round the room: dark (the ceiling's off) */ { const [x0, x1] = this.L_.half, b = new Bag().box(40, 24, 0.02, "#ffffff", 0, HIGH + 12, BACK).box(16, 40, 0.02, "#ffffff", x1 + 8.06, 0, BACK).box(16, 40, 0.02, "#ffffff", x0 - 8.06, 0, BACK).box(40, 12, 0.02, "#ffffff", 0, -6.04, BACK), m = put(b, "Dark"); m.material = own(new THREE.MeshBasicMaterial({ color: DARK })); }
+        /* the house cut open round it, as in 7.2 (dollhouse.js): nothing leans any more, and the picture downstairs has stayed crooked */ this.doll = dollhouse({ wide: this.wide, half: this.L_.half, back: BACK, front: FRONT, high: HIGH }); u.obj.add(this.doll.obj); for (let i = 0; i < 9; i++) this.doll.lands(); for (let i = 0; i < 90; i++) this.doll.update(0.03);
         /* outside: a quite ordinary night, and it has stars */ { const b = new Bag().box(WIN, TOPS - SILL, 0.01, "#1c2748", 0, (TOPS - SILL) / 2, -0.12); for (let i = 0; i < 16; i++) b.box(0.014, 0.014, 0.004, "#dfe6f5", ((i * 0.618) % 1 - 0.5) * (WIN - 0.2), 0.75 + ((i * 0.377) % 1) * 1.25, -0.11); const m = put(b, "Night", u.view); m.material = own(new THREE.MeshBasicMaterial({ vertexColors: true })); }
         [this.lying, this.told] = [[P.phone[0] - 0.02, P.phone[1] + 0.02, P.phone[2] + 0.080], 0];
     }
@@ -99,9 +99,9 @@ export class Clear extends Scene {
         const moves = Math.hypot(input.moveX || 0, input.moveY || 0) > 0.3; this.next -= dt * (this.has === "told" || this.has === "kept" ? T77.floor / T77.done : 1); this.ding += dt; if (this.next <= 0 && this.floor < FLOORS.length - 1) { this.floor++; this.next = T77.floor; this.ding = 0; this.E.floor(this.floor / (FLOORS.length - 1)); rumble(0.05, 0.08, 40); }
         { const to = this.floor < 0 ? DIAL(0) + 0.16 : DIAL(this.floor); this.angle += (to - this.angle) * tau(dt, 16); this.needle.rotation.z = this.angle + 0.05 * Math.exp(-this.ding * 7) * Math.sin(this.ding * 38); }
         this.since += dt; if (this.reads && (use || moves)) { if (this.since > 0.5) this.shut = true; } else if (!this.locked && !this.busy) { if (moves && this.has) void this.leaves(); else if (use) { const q = this.offer(); if (q) { this.since = 0; void this.does(q); } } }
-        const q = !this.busy && !this.locked && !this.reads && this.offer(); this.spot = q ? new V3(...q.hand) : null; for (const h of this.houses) h.g.rotation.set(0, turn(h.a, 0.0, h.k), 0.10 * (1 - h.k)); this.B.update(dt); this.C.update(); this.u.update(dt); this.E.tick(dt);
+        const q = !this.busy && !this.locked && !this.reads && this.offer(); this.spot = q ? new V3(...q.hand) : null; for (const h of this.houses) h.g.rotation.set(0, turn(h.a, 0.0, h.k), 0.10 * (1 - h.k)); this.B.update(dt); this.doll.update(dt); this.C.update(); this.u.update(dt); this.E.tick(dt);
     }
     /** the receiver: on its hook, or at her ear */
     late() { const r = this.horn, up = this.has === "lifted" || this.has === "told"; if (!up) { r.position.set(...this.lying); r.rotation.set(0, 0, PI / 2 - 0.0); return; } const b = this.L.f.B.head; b.getWorldPosition(r.position); b.getWorldQuaternion(r.quaternion); const k = this.L.f.obj.scale.y; r.position.add(new V3(0.235, 0.075, 0.055).multiplyScalar(k).applyQuaternion(r.quaternion)); r.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.45, -PI / 2, 0))); }
-    away() { this.E.stop(); this.C.dispose(); this.B.dispose(); this.u.dispose(); this.mine.forEach(q => q.dispose()); this.room.dispose(); }
+    away() { this.E.stop(); this.C.dispose(); this.B.dispose(); this.doll.dispose(); this.u.dispose(); this.mine.forEach(q => q.dispose()); this.room.dispose(); }
 }
