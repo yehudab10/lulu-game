@@ -74,7 +74,7 @@ export const VOICES = {
     slowerhere: ["irsa0m", 2.22],
     newcurtains: ["1870s0u", 1.72],
     thatone: ["1p56ptd", 1.66],
-    thatsme: ["rd9u57", 0.72],
+    thatsme: ["rd9u57", 0.76],
     couchalot: ["aawj66", 1.23],
     leavelighton: ["rn8hhk", 1.33],
     arefourover: ["1mkf41", 1.44],

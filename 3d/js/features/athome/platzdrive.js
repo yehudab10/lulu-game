@@ -6,6 +6,7 @@ import { ctx, on, hook } from "../../core/ctx.js";
 import * as HUD from "../../hud.js";
 import * as stage from "../fivemin/stage.js";
 import * as talk from "../fivemin/talk.js";
+import * as thumbs from "../fivemin/thumbs.js";
 import * as FOLK from "../fivemin/people.js";
 import { lulu } from "../fivemin/neighbors.js";
 import { platz, readyPlatz } from "../fivemin/platz.js";
@@ -79,7 +80,7 @@ class Drive {
     writes() { if (this.held || this.finger || this.busy > 0) return; if (this.at <= 1) { this.p.pose("carwrite", 0.25); this.p.feel("write"); this.busy = 1.9; } else { this.p.look(this.L.B.head); this.p.feel("level"); this.busy = 1.5; this.looks = 1.5; } }
     ends() { this.ended = true; leaves(this.o); }
     tick(dt) {
-        this.t += dt; while (this.first.length && this.first[0][0] <= this.t) this.first.shift()[1](); WS.gustT = Math.max(WS.gustT, 20); const c = ctx.car, s = talk.speaking(); this.judges(dt); if (this.film > 0) this.film -= dt; if (this.looks > 0 && (this.looks -= dt) <= 0) this.p.look(null); if (this.blink) { this.beat -= dt; if (this.beat <= 0) { this.beat = PD.tick; this.tock = !this.tock; this.M.play("light-clunk", { vol: 0.30, rate: this.tock ? 2.0 : 1.65, take: 1 }); } }
+        this.t += dt; if (!this.on || this.ended) { thumbs.pedals(false); thumbs.stick("off"); } while (this.first.length && this.first[0][0] <= this.t) this.first.shift()[1](); WS.gustT = Math.max(WS.gustT, 20); const c = ctx.car, s = talk.speaking(); this.judges(dt); if (this.film > 0) this.film -= dt; if (this.looks > 0 && (this.looks -= dt) <= 0) this.p.look(null); if (this.blink) { this.beat -= dt; if (this.beat <= 0) { this.beat = PD.tick; this.tock = !this.tock; this.M.play("light-clunk", { vol: 0.30, rate: this.tock ? 2.0 : 1.65, take: 1 }); } }
         this.G.brakes = this.brakes; this.G.blink = this.blink; this.G.tick(dt); this.L.steer = -(c.steerVal || 0); this.L.update(dt, { sit: true, talk: s === "lulu" }); this.D.update(dt, { sit: true, talk: s === "platz" });
     }
     /** a small car: the lens is nearer and lower than behind her own. And three times it's in front of the windshield, for a second */
