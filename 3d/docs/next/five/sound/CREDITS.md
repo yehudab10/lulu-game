@@ -4,6 +4,10 @@ Everything in `3d/assets/fivemin/sound/` is either computed in `five.py` or made
 
 Wholly computed: `beep`, `truck-beep`, `bus-answers`, `ring-car`, `ring-night`, `window` (Mirel's tune), `radio` (the tune is ours too), and the ringing of the big glass in most of the bulb's sounds; `horn-far` is the game's own horn, computed again and put far away; `horn-van` is the minivan behind her; `light-pass` is computed too, and so are `horn-here`, `horn-park`, `horn-dent`, `kerb`, the six of `answer`, `ball-wall`, `bike-bell` and `tram-bell`.
 
+`murmur-twenty` (2026-12-31) has no outside recording in it, either: twenty of the season's own invented voices, cut into syllables and shuffled. No word can be made out.
+
+"Put it back" (5.9, 2026-12-31) needed no new recording. `stop-tick-1` to `-3`, `stop-thump` and `clocks-300` are wholly computed (how: `3d/docs/story/sound/make/board-sounds.py`). The rest are made of sounds already listed here: `forks-twenty` of `spoon`, `cup` and `knuckle`; `stop-steps-1` to `-5` of `hall-step`; `slippers-window` of `slippers`, `chair-out`, `chair-under` and `chair-next-door`; `laugh-too-high` of `his-laugh`'s recording (611480).
+
 | no. | what | by | in | seen |
 |---|---|---|---|---|
 | [26349](https://freesound.org/people/Streety/sounds/26349/) | partypopper.flac | Streety | `popper` | 2026-12-29 |
@@ -256,7 +260,7 @@ Wholly computed: `beam-over`, `water-closes`. The thirty horns of `far-horn` and
 | [559470](https://freesound.org/people/Nox_Sound/sounds/559470/) | Foley_Mechanism_Wheel_Moderate_Rusty_Loop_Mono.wav | Nox_Sound | `cart-sigh`, `cart-squeak` | 2026-12-30 |
 | [570217](https://freesound.org/people/ja20208/sounds/570217/) | Car Honk MUS 152.mp3 | ja20208 | `far-horn` | 2026-12-30 |
 | [577320](https://freesound.org/people/TRP/sounds/577320/) | Tricycle wheel squeek.wav | TRP | `cart-sigh`, `cart-squeak` | 2026-12-30 |
-| [611480](https://freesound.org/people/cchenail/sounds/611480/) | Male Laugh | cchenail | `his-laugh` | 2026-12-30 |
+| [611480](https://freesound.org/people/cchenail/sounds/611480/) | Male Laugh | cchenail | `his-laugh`, `laugh-too-high` | 2026-12-30 |
 | [635488](https://freesound.org/people/kyles/sounds/635488/) | cart noisy push roll by hard floor squeaky rattly wheel.flac | kyles | `cart-jam` | 2026-12-30 |
 | [635917](https://freesound.org/people/Kinoton/sounds/635917/) | Slow Waves, Stony Beach | Kinoton | `sea-below` | 2026-12-28 |
 | [637863](https://freesound.org/people/kyles/sounds/637863/) | switch breaker flip on off click close various.flac | kyles | `on-brass` | 2026-12-29 |
@@ -451,6 +455,10 @@ Computed: the alarms' beep (`tow-beep`), and a short low body under some of the 
 | [830203](https://freesound.org/people/Filmscore/sounds/830203/) | Leather Car Seat Handling | Filmscore | `tow-seat` | 2026-12-30 |
 | [873905](https://freesound.org/people/cb9382/sounds/873905/) | Scrubbing Mic with Brush | cb9382 | `tow-wash` | 2026-12-30 |
 | [877037](https://freesound.org/people/joerhino71/sounds/877037/) | Glass Taps | joerhino71 | `tow-glass` | 2026-12-30 |
+
+The sounds of season 2, chapter 6, are made by `3d/docs/story/sound/make/turn-sounds.py`, computed or out of files listed above, nothing from anywhere else: `roar-twenty` (`laugh-1…4`, `his-laugh-2…3`), `snort-lulu` (`up-laugh-lulu`), `table-opens` (`gold-drawer-1`, `spoon-1…4`), `sea-comes` (`wave-road`), `wheel-stops` (`creak-1`), `corn-bite` (`bite`), `houses-chord-1…2` (`reed-62…74`, `creak-1…2`), `washing-snap` (`sheet`), `horn-puzzled`, `horn-resigned` (`near-horn-1`), `plate-soft-1…5` (`bowl`), `slippers-down-two`, `leg-down`, `slippers-down-gus`, `slippers-down-peg` (`slippers-1…3`, `soup-step-1…3`, `stair-1, 4, 5`; the murmur in the first is the season's own invented voice, in bits and backwards). Computed throughout: `house-bell`, `bell-two`, `bell-stops`, `board-hum`, `gold-off`, `gold-pure`, `leaf-clack`, `sea-laps`, `broom-knock-3`, `broom-knock-2`, `nail-tk-1…3`, `card-turn-1…3`, `car-bump-1…4`, `platz-breath`.
+
+`goodnights-room`, `receiver-hello-1…2` and `come-in-1…3` are the season's own invented voices, put together by `3d/docs/story/sound/make/turn-voices.py`.
 
 The sounds of 7.4 are made by `3d/docs/story/sound/make/slide-sounds.py`, computed or out of files listed above, nothing from anywhere else: `slide-off` (`creak-1`), `roof-creak-1…3` (`creak-1…2`), `awning-catch`, `awning-throw` (`sheet`, `spoon-2`), `supper-slide-1…3` (`chair-out`, `chair-under`, `creak-2`, `spoon-1…4`), `supper-bump` (`cup`), `fork-clink-1…4` (`spoon-1…4`), `tub-bump` (`splash-2`), `cart-past` (`cart-land-1`). Computed throughout: `slide-street`, `roof-tock-brick`, `-wood`, `-tin`, `tub-slide-1…2`, `carp-plop`, `fringe-swing-1…2`, `pot-bounce-1…3`, `look-back`.
 

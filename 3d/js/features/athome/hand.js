@@ -18,8 +18,8 @@ export function armOnly(L, on = true) {
 /** From the wrist to where two fingertips meet, in her meters. */
 export const TIPS = 0.105;
 export class Hand {
-    constructor({ size = 1, sleeve = 1.2, thin = 1 } = {}) {
-        const L = this.L = F.lulu(), me = this; this.size = size; this.sleeve = sleeve; this.thin = thin; this.g = new THREE.Group(); this.g.add(L.obj); this.want = null; this.grip = { g: 0.3, ix: 0.34, th: 0.62 }; const P = L.def.poses; P.athomeHand = { ...P.stand, stiff: true, live(S, t, p) { if (p !== L || !me.want) return; const q = me.want; S.R = { h: q.h, e: q.e, f: q.f, p: q.p, ...me.grip }; } }; L.pose("athomeHand", 0); this.sh = L.at0.armR.clone(); L.fade = () => {};          // (she isn't drawn, only her arm: nobody's face can come too near the lens)
+    constructor({ size = 1, sleeve = 1.2, thin = 1, who = F.lulu } = {}) {          // (who: somebody else's hand, in somebody else's sleeve)
+        const L = this.L = who(), me = this; this.size = size; this.sleeve = sleeve; this.thin = thin; this.g = new THREE.Group(); this.g.add(L.obj); this.want = null; this.grip = { g: 0.3, ix: 0.34, th: 0.62 }; const P = L.def.poses; P.athomeHand = { ...P.stand, stiff: true, live(S, t, p) { if (p !== L || !me.want) return; const q = me.want; S.R = { h: q.h, e: q.e, f: q.f, p: q.p, ...me.grip }; } }; L.pose("athomeHand", 0); this.sh = L.at0.armR.clone(); L.fade = () => {};          // (she isn't drawn, only her arm: nobody's face can come too near the lens)
     }
     /** tip: where the fingertips are · f: which way they point · palm: which way the palm looks · fore: from the wrist to the elbow · up: from the elbow to the shoulder (directions in the world) */
     put(tip, f, palm, fore, up, dt = 1 / 30) {
