@@ -4,7 +4,7 @@
 
 **Start here:** this page → `BRIEF.md` (season 1) → `../home/BRIEF.md` and `../home/the-four.md` (season 2) → "Where every piece stands" below. The agents of the old session can't be woken from another account; everything they made is on the branches named here.
 
-## STATE 2026-12-31, 13:50 UTC (read this first; what's further down is older)
+## STATE 2026-12-31, 14:35 UTC (read this first; what's further down is older)
 
 **STORY MODE IS OPEN TO EVERYBODY on lulu.boats since 07:15 UTC** (`SWITCH = true`, `OPEN` 10: season 1 whole, season 2 chapters 1 to 4). Main is 5ad1648b9; chapter 4 was played on the live site from the end of chapter 3 to its own end, no errors. Landed since the opening: front yards, bad connections, season 2 chapter 2, slow hands at the table, "I'm stuck" hidden while the story holds the picture, silence behind the pause menu and out of sight (4018f3430), chapter 3 (37c1d76dc), names shared between chapters (ec1fa9eb7). Not in the iPhone app. Two devices don't update by themselves until real accounts (roadmap 122).
 
@@ -15,11 +15,11 @@
 2. **Chapter 5** as soon as it's joined, then 6 and 7 together (or at most a day apart; never 6 without 7).
 
 **Being built:**
-- **5.1, 5.2** `ci/home-cake` (ada20a006a8c4bdcd), just begun. **5.3 to 5.7** `ci/home-five` (a9a46d216cf57e032): 5.3 and 5.7's main part finished; to come: 5.7 before the front opens, the hall beat, 5.4, 5.5, 5.6.
-- **5.8 to 5.11** `ci/home-full` (a7e69e75a726a2c48): 5.8 to 5.10 accepted (eb0164b3f). 5.11 being built, six notes given (the pot must be the same one everywhere). Then this helper joins chapter 5 (`ch11.js`).
-- **Board and window** `ci/home-board` (af4431def5480d6f5): finished (6c00eac4e). Now 6.6, 6.8, 6.10 on `ci/home-seven`, and the little brass bell for all of chapter 6.
-- **Chapter 6** `ci/home-turn` (a0511fc612d02016e): 6.3 accepted (1ebcf4286), two repairs; then 6.2 (the table opens in the middle), 6.4. `ci/home-line` (a3ffcb6af4303632c): 6.5 being built in full, then 6.7, 6.9, 6.1.
-- **Chapter 7** `ci/home-slide` 883961297 (aa0cfde9503343e27): 7.4 plays in one piece and is accepted, three notes given (look back, hitches, "she's getting bigger"); now 7.3, then 7.5. 7.1, 7.2, 7.6 to 7.9 have nobody yet.
+- **5.1, 5.2** `ci/home-cake` (ada20a006a8c4bdcd). **5.4 to 5.6** `ci/home-five` (a9a46d216cf57e032): 5.3 finished, 5.7 whole, 5.4's picture accepted.
+- **Chapter 5 joined** on `ci/home-full` (a7e69e75a726a2c48), `ch11.js`: plays from 5.3 to its end untouched, 541 s, test `homedown`; what's missing leaves itself out.
+- **6.6, 6.8, 6.10** `ci/home-seven` (af4431def5480d6f5): 6.6's lamp, roofs and postcard accepted; to come: a fire escape under her feet, the windowsill, "it lasts".
+- **Chapter 6**: trunk `ci/home-turn` (a0511fc612d02016e, who also joins it as `ch12.js`): 6.3 accepted; 6.2, 6.4 being built. `ci/home-line` (a3ffcb6af4303632c): 6.5, then 6.7, 6.9, 6.1. ORDER of the shared room files (fullroom, board, answers, boardplan, outfolk, turnlines): `ci/home-full` -> `ci/home-turn` -> `ci/home-line`, `ci/home-seven`, `ci/home-edge`.
+- **Chapter 7** (aa0cfde9503343e27): 7.4 on `ci/home-slide`, plays in one piece, three notes given; 7.3 on `ci/home-edge`, then 7.5. HANDED OUT: 7.1 af4431def5480d6f5 after 6.10 (the same eye); 7.2, 7.7 a7e69e75a726a2c48. PLANNED: 7.6 and 7.8 A ada20a006a8c4bdcd, 7.8 B and 7.9 a9a46d216cf57e032, 7.8 C a0511fc612d02016e.
 - **Voices** (a22eae59b797f3a30): chapter 5 done, chapter 6 being recorded, then chapter 7 as the page stands (no new speakers).
 - **The gray trials** (athome two/three/four/around/runner/blocks/town.js) stay off main; the slide's files are slide.js and slideshape.js.
 
