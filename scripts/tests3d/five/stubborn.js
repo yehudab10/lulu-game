@@ -32,9 +32,8 @@ const BY = {
   6: { everybody: 26, behindthem: 17, lastrise: 14, promise: 53, bigwater: 155, bagel: 58, movie: 20, ramp: 35, soup: 52, turnoff: 229, whohas: 48, whodrive: 22, thirtynine: 87, avenuek: 25, comein: 194 },
   7: { hmlamp: 25, hmpaper: 26, hmlobby: 50, hmlift: 46, hmempty: 65, hmcouch: 39, hmcupboard: 28, hmwall: 40, hmhook: 129, hmrooms: 192, hmsign: 34 },
 };
-/** NOT A TARGET. Seconds more than LATE for three scenes that were looked at and left as they are: they end, but late, and are to be looked at again after the opening. In brackets: somebody who does it right. */
+/** NOT A TARGET. Seconds more than LATE for two scenes that were looked at and left as they are: they end, but late, and are to be looked at again after the opening. In brackets: somebody who does it right. */
 const LONG = {
-  townout: 60,          // the brake held: 264 to 265 s here, and not yet through after 286 on GitHub, before the brake stopped counting as news (166). After whatsoup the car drives by itself, at 7.6 m/s, for 85 s without a line: why its way is so long hasn't been looked into
   bigwater: 30,         // the stick held 241 s, the wrong way 217 s (155; nobody at all 172): the ring's clocks run for whoever does something, only twice as long (bigwater.js, 2 x WAIT)
   hold: 180,            // whoever goes on doing anything: still there after 359 s (239). On purpose: letting go is doing nothing, and it ends by itself after HOLD.five = 300 s alone in it
 };

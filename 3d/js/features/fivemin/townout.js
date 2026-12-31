@@ -17,6 +17,7 @@ import { CAR_U } from "../town/carshape.js";
 import { Homeward } from "./homeward.js";
 import { blocksSight } from "../town/cops.js";
 import * as e8 from "./eighth.js";
+import { given } from "./lap.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k);
 /** Where she comes in (street, metres along it, lane), how long each part is at least and at most (s), how far the light reaches (m). close: so long near her mother's window and still not stopped (she has been past it, or only ever taps the gas): the car stops there */
 export const OUT = { street: "E 15th St", along: -122, d: 0, speed: 8, top: 10.5, beam: 34, first: 2.6, idle: 24, words: 9, patience: 9, houses: [8, 28, 50], shops: [5, 24, 30], full: 4.2, roll: 12, still: 5, close: 9, box: [-318, -262, 218, 292] };
@@ -123,8 +124,8 @@ const F_ = i => T.F.rnd[i];
 function view(p, fx, fz) { const ax = Math.abs(fx) > Math.abs(fz), a = ax ? fx : fz; if (Math.abs(a) < 0.94) return 0; const B = OUT.box; return ax ? (a > 0 ? B[2] - p.x : p.x - B[0]) : a > 0 ? B[3] - p.z : p.z - B[1]; }
 function controls(ctl, dt) {
     if (!T || e8.controls(ctl, dt)) return;
-    // nobody's hands on anything: after a while the car goes home by itself, slowly (1.1 does the same)
-    if (ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1) { T.idle = 0; if (T.self) { T.self = false; T.home2.off(); } } else if ((T.idle += dt) > OUT.idle) T.self = true;
+    // nobody's hands on anything: after a while the car goes home by itself, slowly (1.1 does the same). At once if hers have led nowhere for so long already: whoever held the brake stood there for both, twice
+    if (ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1) { T.idle = 0; if (T.self) { T.self = false; T.home2.off(); } } else if ((T.idle += dt) > OUT.idle || given()) T.self = true;
     if (T.self && !T.stop) return T.home2.drive(ctl, dt);
     ctl.boost = false; const c = ctx.car, p = dark.local(c.pos.x, c.pos.z), B = OUT.box, f = dark.local(c.pos.x + Math.sin(c.h), c.pos.z + Math.cos(c.h)), out = p.x < B[0] ? f.x < p.x : p.x > B[2] ? f.x > p.x : p.z < B[1] ? f.z < p.z : p.z > B[3] ? f.z > p.z : false;
     if (out) { ctl.throttle = 0; ctl.brake = Math.max(ctl.brake, 1); ctl.hold = true; } if (c.speed > OUT.top) ctl.throttle = 0; if (!T.stop) T.home2.steer(ctl, dt);      // (two in the morning, wet, and somebody beside her who says when to brake)
