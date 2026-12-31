@@ -19,12 +19,12 @@ export const onSpot = r => !!r && r.town === TOWN && Math.abs(r.lx - SPOT.x) < S
 
 /** The sign: green letters on white, readable from the road and from the door. (0,0,0) = the pole's foot, its face to +z. */
 export function sign(words) {
-    const g = new THREE.Group(), W = 0.92, H = 0.62, L = words.split("\n"), own = m => { m.matrixAutoUpdate = false; m.updateMatrix(); g.add(m); return m; }; g.name = "HerSpot";
+    const g = new THREE.Group(), W = 1.25, H = 0.84, L = words.split("\n"), own = m => { m.matrixAutoUpdate = false; m.updateMatrix(); g.add(m); return m; }; g.name = "HerSpot";
     const c = document.createElement("canvas"); c.width = 512; c.height = 344; const q = c.getContext("2d"); q.fillStyle = "#FBFAF4"; q.fillRect(0, 0, 512, 344); q.strokeStyle = "#1B5E3B"; q.lineWidth = 12; q.strokeRect(14, 14, 484, 316); q.fillStyle = "#1B5E3B"; q.textAlign = "center"; q.textBaseline = "middle";
     let px = 84; do { q.font = `700 ${px}px Fredoka, sans-serif`; px -= 2; } while (px > 20 && L.some(l => q.measureText(l).width > 440)); L.forEach((l, i) => q.fillText(l, 256, 176 + (i - (L.length - 1) / 2) * Math.min(100, px * 1.3)));
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const face = new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 }), iron = new THREE.MeshStandardMaterial({ color: "#59625F", roughness: 0.5, metalness: 0.3 });
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.75, 10), iron); pole.position.y = 1.375; own(pole).castShadow = true; const back = new THREE.Mesh(new THREE.BoxGeometry(W + 0.03, H + 0.03, 0.02), iron); back.position.set(0, 2.38, 0.045); own(back);
-    for (const s of [1, -1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), face); m.position.set(0, 2.38, 0.045 + s * 0.012); m.rotation.y = s > 0 ? 0 : Math.PI; own(m); } return g;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 2.75, 10), iron); pole.position.y = 1.375; own(pole).castShadow = true; const back = new THREE.Mesh(new THREE.BoxGeometry(W + 0.03, H + 0.03, 0.02), iron); back.position.set(0, 2.36, 0.045); own(back);
+    for (const s of [1, -1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), face); m.position.set(0, 2.36, 0.045 + s * 0.012); m.rotation.y = s > 0 ? 0 : Math.PI; own(m); } return g;
 }
 function drop() { if (!G.obj) return; G.obj.removeFromParent(); G.obj.traverse(o => { if (o.isMesh) { o.geometry.dispose(); if (o.material.map) o.material.map.dispose(); o.material.dispose(); } }); G.obj = null; G.at = ""; }
 /** Put up where the town stands now, or taken down. */
