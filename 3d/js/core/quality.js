@@ -146,10 +146,11 @@ export function adaptFrame(intervalMs, workMs) {
     A.t = 0; A.n = 0; A.sum = 0; A.near30 = 0;
     const step = 0.1, floor = gfx.T.prMin, cap = Math.min(gfx.prCap, A.ceiling), at30 = near30 > 0.85;
     const size = pr => { gfx.pixelRatio = pr; A.t = 0; A.slow = 0; A.fast = 0; return "res"; };
-    // (a whole minute at 60: whatever held it at 30 is over — one more try is allowed, and no third in a session)
-    if (!A.sys || avg > 20) A.free = 0; else if (++A.free >= 60 && A.fails < 2) A.sys = false;
+    // (a display held at 30 never shows a picture sooner than 33 ms: three seconds of sooner ones and nothing holds it any more. One more try is
+    // allowed then, and no third in a session)
+    if (!A.sys || avg > 31.5) A.free = 0; else if (++A.free >= 3) A.sys = false;
     const pace = A.sys ? 2 : 1;                // (held at 30: 30 is what it has to keep)
-    gfx.capped30 = at30 && work < 9 && (A.sys || gfx.pixelRatio <= floor * 1.1);
+    gfx.capped30 = at30 && work < 9 && (A.sys || A.fails > 1 || gfx.pixelRatio <= floor * 1.1);
     if (A.cool > 0) return null;
     if (A.tr) {
         if (at30) {

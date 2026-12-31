@@ -393,7 +393,7 @@ The line carries one thing at a time: the scripts → what the title's picture s
   and the next ones for two days. **A steady 30 fps** (ci/ipad-smooth) is either a display held there (iOS Low Power Mode) or a chip that
   misses every second picture (an iPad on MEDIUM draws 2.2–3.1 million pixels, an iPhone 0.7): AUTO tries a smaller picture ONCE for ~3 s
   (`TRY`). Quicker → it was the chip, the resolution finds its place; not quicker → the system: the full picture is back and stays
-  (`capped30`; one more try at the most, after a whole minute at 60). A climb that fails doubles the wait before the next (60 s … 16 min). What a
+  (`capped30`; one more try at the most, once pictures have come sooner than every 33 ms again). A climb that fails doubles the wait before the next (60 s … 16 min). What a
   device held is kept on it (`localStorage.lulu3dPicture`, 14 days; not in `?test`): the title is always at full sharpness, play begins at
   what was held. Test `gfxpad` (made-up chips; no real iPad was measured). The `gfx` event fires after a change.
 * **Far LODs** (`lod.js`): `farLod(obj)` → past `LOD.dist` the model shows ONE merged vertex-coloured mesh

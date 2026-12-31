@@ -22,6 +22,8 @@ module.exports = {
     t.check("Low Power Mode (a display held at 30): one try, the full picture back within five seconds, and never again", low.every(r => r.pr === 1.5 && r.capped && !r.tier && r.n === 2 && r.at[1][0] - r.at[0][0] <= 5), JSON.stringify(low));
     const later = await sim(`const a = play(10, 60), b = play(10, 60, { held: true }), n = play(10, 300, { held: true }).n; return { a, b, n };`);
     t.check("Low Power Mode switched on while she plays: the picture stays as good as it was, and no level is lost", later.b.pr >= later.a.pr - 0.01 && !later.b.tier && later.b.n <= 4 && later.n === 0, JSON.stringify(later));
+    const over = await sim(`const a = play(3, 30, { held: true }); play(3, 10); const b = play(14, 60); return { a, b, tries: (() => { let n = 0; for (let i = 0; i < 6; i++) { play(3, 20); n += play(3, 20, { held: true }).n; } return n; })() };`);
+    t.check("Low Power Mode is over (a light moment ran quicker than 30): a slow chip gets its smaller picture again; switched on and off all day, two tries at the most", over.a.pr === 1.5 && over.b.pr < 1.2 && !over.b.tier && over.tries <= 6, JSON.stringify(over));
     // each climb that fails waits twice as long before the next one
     const climb = await sim(`const a = play(11, 60), b = play(11, 540); return { a, b };`); t.check("it doesn't try the higher resolution over and over", climb.b.n <= 8, JSON.stringify(climb));
     // the title at full sharpness, play at what it held — in one change, as the picture changes anyway
