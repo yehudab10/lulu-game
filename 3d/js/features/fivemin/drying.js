@@ -8,7 +8,7 @@ import * as old from "./oldstreet.js";
 import * as talk from "./talk.js";
 import * as puddle from "./puddle.js";
 import { Homeward } from "./homeward.js";
-import { inTheWay } from "./drrail.js";
+import { inTheWay, Rail, carOn } from "./drrail.js";
 import { given } from "./lap.js";
 import { hideTagged } from "../town/kit.js";
 import { street, streetPoint, streetCoords, toLocal, toWorld, PL } from "../town/plan.js";
@@ -108,8 +108,17 @@ function goal(p, dt) {
     D.off1 = left > 90 ? D.off1 + dt : 0; if (D.near && !D.stopped && (left < -26 || D.off1 > 4) && r && r.left > 55) { D.goal = { street: r.st.name, along: r.along + r.dir * 40 }; go(99); room(); }      // (she drove past: then it's the next one. All these houses look alike)
     if (D.near && ctx.car.speed < 0.6 && left < 20) D.stopped = true;
 }
+/** Somebody drove into a front yard, between a tree and a porch, and let go: the car doesn't get out of there by itself (it went to and fro there for good). It backs out the way it came, as far as the street. Every metre she drives is written down; what she backs up is crossed out again. */
+export const OUT = { step: 1, most: 80, sec: 7, near: 4, v: 2.6 };
+function trail(ctl, dt) {
+    const c = ctx.car, p = me(), C = D.trail || (D.trail = []), l = C[C.length - 1], r = road(p), on = !!r && Math.abs(r.d) < 3.6; if (D.out) { if (!D.self) { D.out = null; return false; } const q = D.out; q.s = carOn(q.rail, q.s, -Math.min(OUT.v, 0.4 + q.s), ctl, dt); if (q.s < 0.05) { D.out = null; D.trail = []; D.home.off(); D.home.line = null; } return true; }
+    if (!l || Math.hypot(p.x - l.x, p.z - l.z) >= OUT.step) { if (l && c.vF < 0 && C.length > 1) C.pop(); else C.push({ x: p.x, z: p.z, on }); if (C.length > OUT.most) C.shift(); }
+    const a = D.at_; if (!D.self || on || !a || Math.hypot(p.x - a.x, p.z - a.z) > OUT.near) { D.at_ = { x: p.x, z: p.z }; D.sits = 0; return false; } if ((D.sits += dt) < OUT.sec) return false; D.sits = 0;
+    let i = C.length - 1; while (i >= 0 && !C[i].on) i--; if (i < 0) return false; const W = C.slice(Math.max(0, i - 2)).filter(q => Math.hypot(q.x - p.x, q.z - p.z) > OUT.step); if (W.length < 2) return false; const rail = new Rail([...W.map(q => [q.x, q.z]), [p.x, p.z]], null, Math.atan2(p.fx, p.fz)); D.out = { rail, s: rail.len }; return false;
+}
 export function controls(ctl, dt) {
     if (!D) return; const c = ctx.car; if (ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1) { D.idle = 0; if (D.self) { D.self = false; D.home.off(); } } else if ((D.idle += dt) > 5 || given()) D.self = true; const see = D.pool && D.pool.w.mesh.visible && D.pool.d < 25 && D.pool.seen < 5, slow = D.near ? 6 : see ? 4 : D.halling && D.hallT < 7 && D.lookAt ? 5 : D.vanOn ? 2.4 : 0;
+    if (!D.stopped && trail(ctl, dt)) return;
     // the kerb in front of the door: the last metres go by themselves, over to the right, and the brake
     if (D.stopped) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; ctl.steer = 0; return; }
     if (D.near && D.left < 24 && D.left > -26) { const p = me(), r = road(p); if (r) { const d = r.d * r.dir, a = Math.asin(cl((-r.st.uz * r.dir) * p.fx + (r.st.ux * r.dir) * p.fz, -1, 1)), want = lerp(3.7, 1.6, cl((D.left - 5) / 13)), top = cl(D.left * 0.42, 0, 6); Object.assign(ctl, { steer: cl(((want - d) * 0.16 - a) * 2.4, -1, 1), throttle: c.speed < top ? 0.35 : 0, brake: D.left < 1 ? 1 : c.speed > top + 0.4 ? 0.45 : 0, hold: D.left < 1, fine: false, analog: true, boost: false, handbrake: false }); return; } }
