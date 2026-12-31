@@ -86,11 +86,13 @@ export class Switchboard extends Scene {
     }
     end() { this.done = true; if (this.o.then) this.o.then(this); }
     speaks(id) { talk.hush(); this.say(id); }
+    /** who's calling: in words the first time, and once more to whoever comes back to them later. Somebody who plugs the same one in and out hears only what one hears there */
+    asks_(id) { const H = this.heard_ || (this.heard_ = {}), t = H[id]; if (t != null && (this.last_ === id || this.t - t < 20)) return; H[id] = this.t; this.last_ = id; this.speaks(id); }
     /** What calls.js says has happened, to be seen and heard */
     hears() {
         for (const e of this.B.happened.splice(0)) {
             const K = this.look, h = e.i != null ? this.B.holes[e.i] : null; if (e.is === "calls") { K[e.i].pop = 1; K[e.i].on = this.t; SND.buzz(e.i); }
-            else if (e.is === "hears") { if (!e.second) { SND.plug(); this.out_(e.i); } K[e.i].pop = 1.7; rumble(0.2, 0.15, 40); if (WHO[e.who].line) this.speaks(WHO[e.who].line); SND.sounds(e.who, 1, 1); }
+            else if (e.is === "hears") { if (!e.second) { SND.plug(); this.out_(e.i); } K[e.i].pop = 1.7; rumble(0.2, 0.15, 40); if (WHO[e.who].line) this.asks_(WHO[e.who].line); SND.sounds(e.who, 1, 1); }
             else if (e.is === "nobody") { SND.plug(); this.out_(e.i); K[e.i].pop = 1; if (e.i === OFFICE.parking) this.waves(e.i, "hush"); else SND.sounds("nobody", 1, 1); }
             else if (e.is === "out") { SND.pop(); this.cord = this.cord.filter(c => !(c.open && c.a === e.i)); }
             else if (e.is === "pluck") { const c = this.cord.find(q => q.gold && (q.a === e.i || q.b === e.i)); if (c) c.twang = 1; tone(392 + e.i % 5 * 49, 0.35, "triangle", 0.09, 380 + e.i % 5 * 49); }
