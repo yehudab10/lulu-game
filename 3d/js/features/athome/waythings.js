@@ -86,4 +86,4 @@ export function things(root, own, mat, Z, { low = false } = {}) {
 }
 /** on y = 0 */
 const stands = g => { g.translate(0, -g.boundingBox.min.y, 0); g.computeBoundingBox(); return g; };
-const BUS = { signs: b => [[0, b.max.y - 0.42, b.max.z + 0.02, 0], [b.max.x + 0.02, b.max.y - 0.42, b.max.z - 2.3, PI / 2], [b.min.x - 0.02, b.max.y - 0.42, b.max.z - 2.3, -PI / 2]] };
+const BUS = { signs: b => [[0, b.max.y - 0.42, b.max.z + 0.02, 0], [b.max.x + 0.02, b.max.y - 0.42, b.max.z - 4.6, PI / 2], [b.min.x - 0.02, b.max.y - 0.42, b.max.z - 4.6, -PI / 2]] };
