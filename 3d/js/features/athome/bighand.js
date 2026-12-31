@@ -1,7 +1,7 @@
 // features/athome/bighand.js — LULU'S RIGHT HAND, SEEN FROM VERY NEAR (5.7; docs/next/home/board.md 3). Her own has a few dozen corners, which is plenty for a cup and nothing for a picture that's all hand. This one's
 // round all over, with fingernails, in her own skin color, and it holds something thin between thumb and forefinger. It sits on her own wrist, so her own arm carries it, in her own sleeve.
 //     const H = bigHand(L, own)      H.at: an Object3D where the two fingertips meet (whatever she holds hangs on it) · H.free(): her own hand's back
-// How: a few rounded rods and a palm, melted together (a distance to all of them, the skin's where it's nothing), once, when the scene is made. About 5,000 triangles.
+// How: a few rounded rods and a palm, melted together (a distance to all of them, the skin's where it's nothing), once, when the scene is made. About 7,000 triangles.
 import * as THREE from "three";
 const V = THREE.Vector3, HAND = /^(handR|(fg|ix|th)R\d)$/;
 // every place in: along the fingers · toward the thumb · out of the palm (meters, from the wrist)
@@ -41,7 +41,7 @@ function nail(f, own, mat, thumb) {
     const m = new THREE.Mesh(own(new THREE.SphereGeometry(1, 20, 14)), mat), x = up.clone().cross(z).normalize(); m.matrixAutoUpdate = false; m.matrix.makeBasis(x.multiplyScalar(r * 0.74), up.clone().multiplyScalar(r * 0.42), z.clone().multiplyScalar(r * 1.02)).setPosition(b.addScaledVector(up, r * 0.70).addScaledVector(z, r * 0.12)); return m;
 }
 let shape = null;
-export function bigHand(L, own, { cell = 0.0026 } = {}) {
+export function bigHand(L, own, { cell = 0.0038 } = {}) {
     const g = new THREE.Group(), B = L.B.handR, s = shape || (shape = net(cell)), col = new THREE.Color().setRGB(0.6396, 0.3669, 0.2496), mat = own(new THREE.MeshStandardMaterial({ color: col, roughness: 0.62 })), pink = own(new THREE.MeshStandardMaterial({ color: "#EE8FA6", roughness: 0.28 })); g.name = "BigHand";
     // (her bones rest unturned: the arm goes down and out at forty degrees, the palm looks at her, the thumb's in front)
     const a = new V(-0.6428, -0.7660, 0), t = new V(0, 0, 1), p = new V(0.7660, -0.6428, 0); g.matrixAutoUpdate = false; g.matrix.makeBasis(a, t, p);

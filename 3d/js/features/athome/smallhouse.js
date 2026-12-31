@@ -9,7 +9,7 @@ const PI = Math.PI;
 /** 1 on the table is so many meters in her room · a floor's height, how many below hers, how many there are · the front's plane, the back */
 export const K = 76, UP = 2.92, BELOW = 8, FLOORS = 10, FACE = 3.05, REAR = -6.35, W = 6.2;
 export function smallhouse(own, { n = 3 } = {}) {
-    const g = new THREE.Group(), foot = -BELOW * UP - 0.25, m4 = n + 1, X0 = W / 2, w = m4 * W + 0.30, h = FLOORS * UP + 0.25, k = new Kit(), wall = ["#E7D3B0", "#CFE0D6", "#E8C9BE", "#D8D3EA", "#F0E2B8"], wood = "#B98A5E", ply = "#D9B98C"; g.name = "SmallHouse";
+    const g = new THREE.Group(), foot = -BELOW * UP - 0.25, m4 = n + 1, X0 = W / 2, w = m4 * W + 0.30, h = FLOORS * UP + 0.25, k = new Kit(), wall = ["#8E7650", "#5F7A74", "#8A6256", "#6E688A", "#94804E"], wood = "#B98A5E", ply = "#D9B98C"; g.name = "SmallHouse";
     const done = (q, name, to = g) => { const o = q.build(name, { shadow: true }); o.traverse(m => m.geometry && own(m.geometry)); to.add(o); return o; };
     for (let f = 0; f <= FLOORS; f++) { const y = foot + 0.125 + f * UP; if (f !== BELOW) k.box(w, 0.22, FACE - REAR, ply, X0, y, (FACE + REAR) / 2); else for (const [z, d] of [[(REAR - 2.95) / 2, -2.95 - REAR]]) k.box(w, 0.22, d, ply, X0, y, z); }
     for (const s of [-1, 1]) k.box(0.18, h, FACE - REAR, ply, X0 + s * (w / 2 - 0.02), foot + h / 2, (FACE + REAR) / 2); k.box(w, h, 0.12, ply, X0, foot + h / 2, REAR);
