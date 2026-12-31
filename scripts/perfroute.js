@@ -30,6 +30,7 @@ const ONLY = process.env.PERFROUTE_SCENES ? process.env.PERFROUTE_SCENES.split("
 const SHOTS = process.env.PERFROUTE_SHOTS || "";
 const OUT = process.env.PERFROUTE_OUT || path.join(ROOT, "smoke-shots", `perfroute-${TIER}-x${CPU}.json`);
 const VIEW = (([w, h]) => ({ width: w, height: h }))((process.env.PERFROUTE_SIZE || (LEGS[0] === "ipad" ? "1180x820" : "844x390")).split("x").map(Number));
+const MEM = !!process.env.PERFROUTE_MEM;      // (what is held in memory after each scene; counting it makes every frame dearer: not in the run that times)
 const ROUNDS = +(process.env.PERFROUTE_ROUNDS || 1), PR = +(process.env.PERFROUTE_PR || 0);      // (PR: draw at this pixel ratio; the script's time goes into painting pixels in software otherwise)
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg",
   ".mp3": "audio/mpeg", ".glb": "model/gltf-binary", ".json": "application/json", ".webp": "image/webp", ".woff2": "font/woff2" };
@@ -38,7 +39,9 @@ const SAVE2D = { totalCoins: 3000, cruiseUnlocked: true, cruisePlayed: true, own
 const SAVE3D = { best: 1000, settings: { quality: TIER, vibration: true, invertLook: false, steerSens: 1, calm: false, tv: "off", hud: 1, hudMode: "full", chatter: "normal" },
   f: { meta: { tutorialDone: true } } };
 if (process.env.PERFROUTE_F) Object.assign(SAVE3D.f, JSON.parse(process.env.PERFROUTE_F));
-const BASEQ = (process.env.PERFROUTE_QUERY || "") + "&enable=all&shabbosDate=2026-11-16T15:00&seasonDate=2026-11-16T12:00&randomCalls=0&mpurl=" + encodeURIComponent("ws://127.0.0.1:9");
+// (features with a switch of their own aren't on by "all" in a test page: the iPad's round has every one a player has)
+const OWN = LEGS[0] === "ipad" ? ",latelulu,outwork,bureau,phonestore,guys,misrad,bigshot,unstuck,scandal,purpose,finance,corporate,react,dmv,secretary,abroad,tamper,bank,richcrime,robbery,soldiers,fedprison,careers,careersmayor,secrets,insure,yacht,trade,highlife,power,feds,sem,buzz,pets" : "";
+const BASEQ = (process.env.PERFROUTE_QUERY || "") + "&enable=all" + OWN + "&shabbosDate=2026-11-16T15:00&seasonDate=2026-11-16T12:00&randomCalls=0&mpurl=" + encodeURIComponent("ws://127.0.0.1:9");
 
 // ── the --compare table ──
 function compare(a, b) {
@@ -155,16 +158,17 @@ const KEPT = () => { const W = window.__held = { cv: [], au: [] }, ce = document
 const FCOLS = ["scene", "t0", "ms", "allocB", "newProg", "draws", "prog", "compileMs", "tex", "texMB", "texMs", "buf", "bufMB", "bufMs", "store", "storeKB", "storeMs", "html", "htmlMs",
   "oProg", "oCompileMs", "oTex", "oTexMs", "oStore", "oHtml", "gl", "tris"];
 
+const heapTo = async (cdp, file) => { const f = fs.openSync(file, "w"), h = m => fs.writeSync(f, m.chunk); cdp.on("HeapProfiler.addHeapSnapshotChunk", h); await cdp.send("HeapProfiler.takeHeapSnapshot", { reportProgress: false }); cdp.off("HeapProfiler.addHeapSnapshotChunk", h); fs.closeSync(f); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const server = await serve();
   const base = `http://127.0.0.1:${server.address().port}`;
   const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required", "--enable-precise-memory-info"] });
   const R = { tier: TIER, cpu: CPU, when: new Date().toISOString(), view: VIEW, scenes: {}, long: [], errors: [], skipped: [] };
-  const allFrames = [];
+  const allFrames = [], busy = {};       // (busy: which functions an ordinary frame goes into, a scene)
   for (const leg of LEGS) {
     const context = await browser.newContext(leg === "ipad" ? { viewport: VIEW, hasTouch: true, isMobile: true } : { viewport: VIEW });
-    if (leg === "ipad") { await context.addInitScript(require("./smooth/textures.js").HOOK); await context.addInitScript(KEPT); }
+    if (leg === "ipad") { if (MEM) { await context.addInitScript(require("./smooth/textures.js").HOOK); await context.addInitScript(KEPT); } }
     await context.addInitScript(PROBE, { s2: SAVE2D, s3: SAVE3D });
     await context.route(/fonts\.(googleapis|gstatic)\.com|workers\.dev/, r => r.abort());
     const page = await context.newPage();
@@ -198,7 +202,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       await L(`(window.__pr.on = false)`);
       if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `${leg}-${name}.png`) }).catch(() => { }); }
       const info = await g(`(() => { const r = L3.renderer; return { textures: r.info.memory.textures, geometries: r.info.memory.geometries, programs: (r.info.programs || []).length, state: L3.state }; })()`).catch(() => ({}));
-      if (leg === "ipad") { await cdp.send("HeapProfiler.collectGarbage"); await frames(2); await cdp.send("HeapProfiler.collectGarbage"); info.held = await L(`window.__held.sum()`); }
+      if (MEM && leg === "ipad") { await cdp.send("HeapProfiler.collectGarbage"); await frames(2); await cdp.send("HeapProfiler.collectGarbage"); info.held = await L(`window.__held.sum()`); if (process.env.PERFROUTE_HEAP && name.match(process.env.PERFROUTE_HEAP)) await heapTo(cdp, path.join(path.dirname(OUT), name + ".heapsnapshot")); }
       info.warm = await L(`import("./js/core/warm.js").then(m => m.warmStats ? m.warmStats() : null).catch(() => null)`).catch(() => null);
       R.scenes[k] = Object.assign({ wallS: Math.round((Date.now() - s0) / 1000) }, info);
       console.log(`  ${k}: ${R.scenes[k].wallS} s · ${JSON.stringify(info)}`);
@@ -238,7 +242,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         await S("street", async () => { await onFoot("out on her street"); await walk(150); });
         await S("car", async () => { await toPlaying(); await drive(150); });
         await S("midwood", async () => { await townIn("midwood", "Avenue J", -200); await drive(240); });
-        await S("store", async () => { await g(`ctx.foot.start("droveOff", { noIntro: true })`); await onFoot("on foot by the store"); await room("makolet"); });
+        await S("store", async () => { await g(`ctx.foot.start("droveOff", { noIntro: true })`); await onFoot("on foot by the store"); await room("clothesShop"); });
         await S("highway", async () => { await toPlaying(); if (await g(`ctx.town.active`)) { await g(`ctx.town.leave("reset")`); await frames(10); await toPlaying(); }
           await g(`(() => { const r = ctx.world.road, s = ctx.car.s + 400, p = r.point(s, 5.25, {}); ctx.car.place(p.x, p.z, p.h); ctx.car.s = s; ctx.car.d = 5.25; ctx.car.vF = 27; ctx.world.prebuild(s); ctx.cam.snap && ctx.cam.snap(); return true; })()`);
           await g(`(window.__drive = 27, true)`); await frames(400); await g(`(window.__drive = 0, true)`); });
@@ -246,7 +250,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         await S("train", async () => { await townIn("midwood", "Avenue J", -200); await g(`(ctx.car.vF = 0, ctx.foot.start("droveOff", { noIntro: true }))`); await onFoot("back in Midwood"); await frames(20);
           await g(`(ctx.coney.debug.find(), ctx.coney.debug.board("coney", "test"), true)`); await until(`__lulu3d.ctx.coney.debug.CAR.rt && __lulu3d.ctx.coney.debug.CAR.rt.data.riders && __lulu3d.state === "interior"`, "in the train car", 60000); await frames(200);
           await g(`(ctx.coney.debug.CAR.rt.data.t = Math.max(ctx.coney.debug.CAR.rt.data.t, 30), true)`); await until(`__lulu3d.ctx.coney.in() && __lulu3d.state === "footRun" && !__lulu3d.ctx.coney.debug.Q.to`, "out at the last stop", 120000); await frames(30); });
-        await S("coney", async () => { await g(`(() => { const o = ctx.coney.origin, F = ctx.foot.debug.F; F.pos.set(o.x - 20, 0, o.z + 80); F.lulu.obj.position.copy(F.pos); F.h = F.camYaw = 0; if (ctx.cam.free) ctx.cam.free.yaw = 0; ctx.cam.snap(); return true; })()`); await walk(200); });
+        await S("coney", async () => { await g(`(Object.assign(ctx.coney.debug.C.force, { shut: false, open: true, month: 6 }), ctx.yacht.debug.FORCE.holy = false, true)`); await g(`(() => { const o = ctx.coney.origin, F = ctx.foot.debug.F; F.pos.set(o.x - 20, 0, o.z + 80); F.lulu.obj.position.copy(F.pos); F.h = F.camYaw = 0; if (ctx.cam.free) ctx.cam.free.yaw = 0; ctx.cam.snap(); return true; })()`); await walk(200); });
         await S("yacht", async () => { const Y = "ctx.yacht.debug"; await g(`(${Y}.put(-13, 1.5, 0, Math.PI / 2), true)`); await until(`!!__lulu3d.${Y}.B.ship`, "a ship at the berth", 60000); await frames(40); await g(`(${Y}.put(18.6, 0, 2.4, Math.PI / 2), true)`); await frames(60);
           await g(`(() => { const s = ctx.foot.debug.interactables(); if (s && s.ent && s.ent.act) s.ent.act(); return s && s.label; })()`); if (await until(`__lulu3d.${Y}.HERE.rt && __lulu3d.${Y}.HERE.rt.ready && __lulu3d.state === "interior"`, "inside the yacht", 60000)) { await walk(60); await g(`(${Y}.HERE.rt.leave(), true)`); } await onFoot("out on deck"); await frames(60); });
         await S("trainhome", async () => { await g(`(ctx.coney.debug.board("home", "test"), true)`); await until(`__lulu3d.ctx.coney.debug.CAR.rt && __lulu3d.ctx.coney.debug.CAR.rt.data.riders && __lulu3d.state === "interior"`, "in the train home", 60000); await frames(60);
@@ -374,6 +378,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
         let prev = a;
         for (let j = si; j < samples.length && samples[j][0] <= b; j++) {
           const dt = samples[j][0] - prev; prev = samples[j][0];
+          if (o.ms <= 33) { const [gm, lf] = label(samples[j][1]), A = busy[o.scene] || (busy[o.scene] = { n: 0, game: new Map(), leaf: new Map() }); if (A.f !== f) { A.f = f; A.n++; } A.game.set(gm, (A.game.get(gm) || 0) + dt); A.leaf.set(lf, (A.leaf.get(lf) || 0) + dt); }
           const cf = nodes.get(samples[j][1]).callFrame;
           if (cf.functionName === "(garbage collector)") { o.gcMs += dt; continue; }
           const [gm, lf] = label(samples[j][1]); by.set(gm, (by.get(gm) || 0) + dt); leaf.set(lf, (leaf.get(lf) || 0) + dt);
@@ -415,6 +420,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       f.store && `${f.store} saves ${f.storeKB} KB ${f.storeMs} ms`, f.html && `${f.html} innerHTML ${f.htmlMs} ms`, f.gcMs > 2 && `GC ${f.gcMs} ms`].filter(Boolean).join(" · ");
     console.log(`  ${f.ms.toFixed(0).padStart(5)} ms  ${f.scene}  ${what}\n         ${(f.top || []).join(" | ")}\n         leaf: ${(f.leaf || []).join(" | ")}`);
   }
+  const top = (M, n, k) => [...M].sort((a, b) => b[1] - a[1]).slice(0, k).map(([f, v]) => `${(v / n).toFixed(2)} ${f}`).join(" | ");
+  R.busy = {}; if (process.env.PERFROUTE_BUSY) console.log("\nAN ORDINARY FRAME (≤ 33 ms), ms a frame:");
+  for (const [k, A] of Object.entries(busy)) { R.busy[k] = { n: A.n, game: Object.fromEntries([...A.game].sort((a, b) => b[1] - a[1]).slice(0, 60).map(([f, v]) => [f, +(v / A.n).toFixed(3)])), leaf: Object.fromEntries([...A.leaf].sort((a, b) => b[1] - a[1]).slice(0, 60).map(([f, v]) => [f, +(v / A.n).toFixed(3)])) };
+    if (process.env.PERFROUTE_BUSY) console.log(`  ${k} (${A.n})\n     ${top(A.game, A.n, 16)}\n     leaf: ${top(A.leaf, A.n, 12)}`); }
   if (R.skipped.length) console.log("\nSKIPPED: " + R.skipped.join("\n  "));
   if (R.errors.length) console.log("\nPAGE ERRORS: " + R.errors.slice(0, 8).join("\n  "));
   R.frames = allFrames.map(f => [f.scene, f.ms, f.allocB, f.gcMs, f.draws]);

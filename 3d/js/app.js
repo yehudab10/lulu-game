@@ -20,7 +20,7 @@ import { skipInput, skipping, skipBefore, skipAfter, FF_DT, FF_STEPS } from "./c
 import { pause, applyUiSettings, openMenuItem, revealMenuItem, titleLabels, openView, titleView } from "./core/screens.js";
 import { resetRun, startRun, endRun, damage, addCoins, KO } from "./core/driving.js";
 import { applyTvMode, detectPlatform } from "./core/platform.js";
-import { gfx, TIERS, resolveTier, adaptFrame } from "./core/quality.js";
+import { gfx, TIERS, resolveTier, adaptFrame, chipTime } from "./core/quality.js";
 import { updateLods, LOD, installShadowProxies } from "./lod.js";
 import { installOneDraw } from "./core/onedraw.js";
 import { gfxFrame } from "./core/gfx.js";
@@ -551,7 +551,19 @@ let gfxPending = null;
 function adaptQuality(intervalMs, workMs) {
     if (ctx.skipping || gfxPending === "tier") return;          // (a step is on its way: nothing more is asked for until it's taken)
     const r = adaptFrame(intervalMs, workMs);
+    if (gfx.ask) timeChip();
     if (r) gfxPending = r === "tier" || gfxPending === "tier" ? "tier" : "res";
+}
+/** From the end of our work to the moment the chip is done with this picture (a fence behind the frame's last draw, looked at every few ms).
+ *  Only while AUTO asks: a steady 30 fps is either a display held there or a chip that can't do more (core/quality.js). */
+let fence = null;
+function timeChip() {
+    const gl = renderer.getContext(); if (fence || !gl.fenceSync || gl.isContextLost()) return;
+    const f = fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t0 = performance.now(); if (!f) return;
+    gl.flush();
+    const look = () => { if (gl.isContextLost()) { fence = null; return; } const ms = performance.now() - t0, done = gl.getSyncParameter(f, gl.SYNC_STATUS) === gl.SIGNALED;
+        if (!done && ms < 100) { setTimeout(look, 2); return; } gl.deleteSync(f); fence = null; chipTime(gfx.chipMs = ms); };
+    setTimeout(look, 2);
 }
 function applyGfxPending() {
     const r = gfxPending;
@@ -572,7 +584,7 @@ function underNext(fn) {
     try { fn(); } finally { renderer.setRenderTarget(rt); S.enabled = was; S.autoUpdate = auto; if (lamp) lamp.visible = lit; }
 }
 /** Tests: AUTO asked for a change ("res" / "tier") — it lands at the top of the next frame. */
-ctx.gfxDebug = { queue(r) { gfxPending = r; return true; }, get pending() { return gfxPending; } };
+ctx.gfxDebug = { queue(r) { gfxPending = r; return true; }, get pending() { return gfxPending; }, timeChip };
 
 document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
 // 🗂️ She opened the game in another tab / window: that one has the save now (core/save.js), this one stands still and says so.
