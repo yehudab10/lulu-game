@@ -118,8 +118,9 @@ const SECS = { fraidy: 1.2, bathrobe: 1.7 };
 async function down(p, i) { const D = N.P.DOOR, z = D.z[0] + 0.35, h = PI / 2 + ROPE.bus[2], at = (x, y) => { const v = N.P.fromBus(x, 0, z); return { x: v.x, z: v.z, y }; }; await walkTo(p, [{ ...at(0.92, D.floor), h }], 0.5); const n = N; await when(() => p.turn === undefined, 1); if (N !== n) return; const e = at(1.62, 0); Object.assign(p, { x: e.x, z: e.z, y: 0, h, downs: true, v: 0 }); p.f.obj.position.set(p.x, -N.P.deep, p.z); await stepDown(p.f, { steps: [[0.40, 0.70], [0.19, 0.34]], secs: SECS[p.key] || 1.45, pole: { x: -0.30, z: -0.62 } }); if (N !== n) return; p.downs = false; await walkTo(p, [{ x: p.side - 0.9 + i * 0.1, y: 0, z: -7.6 + i * 0.5 }, { x: sideOf(p), y: 0, z: LEG.set[0] + p.slot * WAY.gap, h: PI }], 0.5); p.holds = true; }
 const inBus = (p, x, dz) => { const D = N.P.DOOR, v = N.P.fromBus(x, 0, (D.z[0] + D.z[1]) / 2 + dz); put(p, v.x, v.z, PI / 2 + ROPE.bus[2], D.floor); };
 /** All five on the rope, the first one at z. */
-function march(z) { N.lead = z; for (const p of N.five) { put(p, sideOf(p), z + p.slot * WAY.gap); p.march = p.holds = true; p.rope = 1; p.look = null; } }
-async function leg([z, long], secs) { const to = z - long; N.phase = "walk"; N.go = 1; await when(() => N.lead <= to, secs || 1e9); N.phase = "still"; N.go = 0; }
+function march(z) { N.leg = null; N.lead = z; for (const p of N.five) { put(p, sideOf(p), z + p.slot * WAY.gap); p.march = p.holds = true; p.rope = 1; p.look = null; } }
+/* (nobody has to wait for the end of a leg: the next one takes over, and the old one doesn't stop them any more. And whatever happens, it ends) */
+async function leg([z, long], secs) { const to = z - long, me = N.leg = {}, n = N; N.phase = "walk"; N.go = 1; await when(() => n.leg !== me || N.lead <= to, secs || long / WAY.v * 2.5); if (n.leg !== me) return; N.phase = "still"; N.go = 0; }
 /** From up at the lamp: the two lights, and what's dark in front of them. a: how far along they are when one looks, and how fast that time goes (it isn't the same time: a minute goes by up there in a few seconds) */
 async function above(z, secs, fast) { march(z); N.phase = "above"; N.go = 1; N.fast = fast; cut("above"); await wait(secs); N.fast = 1; N.go = 0; }
 
@@ -223,7 +224,7 @@ const SHOT = {
     out: { t: [[1.35, 1.35, -3.3], [-2.9, 0.80, -6.4], 52], w: [[1.7, 1.25, -3.2], [-2.5, 0.92, -6.2], 38], k: 0.8 },
     front: { rel: 1, t: [[1.0, 1.95, -3.9], [-0.02, 0.66, 1.4], 48], w: [[1.7, 1.15, -3.4], [-0.25, 0.88, 1.9], 38], go: 0.85 },
     back: { rel: 1, t: [[1.05, 2.05, -3.7], [-0.02, 0.92, 3.4], 44], w: [[1.25, 1.45, -3.0], [-0.1, 1.0, 5.0], 34] },
-    toward: { rel: 1, t: [[0.95, 1.75, 7.4], [-0.35, 1.25, -6.0], 46], w: [[1.5, 1.45, 7.2], [-0.2, 1.25, -6.0], 32], go: 0.8 },
+    toward: { rel: 1, t: [[1.25, 2.05, 8.8], [-0.35, 1.25, -6.0], 44], w: [[1.5, 1.45, 7.2], [-0.2, 1.25, -6.0], 32], go: 0.8 },
     step: { t: [[1.35, 1.45, -196.4], [-0.9, 0.95, -200.6], 48], w: [[1.6, 1.35, -196.6], [-0.7, 1.02, -200.6], 36] },
     him: { t: [[0.62, 1.36, -200.80], [-0.98, 1.20, -200.20], 40], w: [[0.62, 1.34, -200.80], [-0.92, 1.24, -200.12], 28], k: 0.6 },
     up: { t: [[2.1, 0.75, -194.4], [-1.6, 13.5, -207], 62], w: [[2.6, 0.75, -192.2], [-2.5, 11.5, -207], 52] },
