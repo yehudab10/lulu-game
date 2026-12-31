@@ -52,7 +52,7 @@ function ensure() {
     return p;
 }
 /** Whatever a guest was up to, it stops (a door, the car, she's gone): down off the car, nothing in its mouth. */
-export function endErrand() { const e = W.errand; W.errand = null; if (e && e.stop) e.stop(W.comp); if (W.comp) { W.comp.y = 0; W.comp.up = null; } }
+export function endErrand() { const e = W.errand; W.errand = null; if (e && e.stop) e.stop(W.comp); if (W.comp) { W.comp.y = (W.where === "foot" && W.comp.gy) || 0; W.comp.up = null; } }
 export function drop() {
     if (W.ball) { W.ball.dispose(); W.ball = null; } W.fetch = null; endErrand();
     if (W.comp) { W.comp.dispose(); W.comp = null; }
