@@ -32,7 +32,7 @@ const KNOT = 1.5, ORDER = ["shop", "book", "crumb", "leaf", "knot"], LENS72 = { 
 export class Helps extends Scene {
     constructor(o) {
         super(o); const s = this.room = makeSet({ light: "indoor", shadows: false, sky: "#1d1512" }), wide = this.wide = isWide(), low = this.low = !gfx.T.shadows; this.L = { v: 0, x: 0, y: 0, z: 0, h: 0, way: [] };
-        const R = this.R = rollRoom({ wide, low }), u = this.u = R.u; s.add(u.obj); u.lights(s); R.light = s.three[0]; this.lean7(); this.E = ears72(); R.on = (k, ...a) => this.hears(k, ...a); this.X = THINGS(wide); this.used = []; this.n = 0; this.fx = {}; this.props(); const h = this.hand_ = new Hand({ size: 1.02, sleeve: 2.6, thin: 0.8 }); h.grip = { g: 0.35, ix: 0.3, th: 0.5 }; s.add(h.g); this.at = new V3(0.30, TOP + 0.3, 1.9);
+        const R = this.R = rollRoom({ wide, low }), u = this.u = R.u; s.add(u.obj); u.lights(s); R.light = s.three[0]; this.lean7(); this.E = ears72(); R.on = (k, ...a) => this.hears(k, ...a); this.X = THINGS(wide); this.helped = []; this.n = 0; this.fx = {}; this.props(); const h = this.hand_ = new Hand({ size: 1.02, sleeve: 2.6, thin: 0.8 }); h.grip = { g: 0.35, ix: 0.3, th: 0.5 }; s.add(h.g); this.at = new V3(0.30, TOP + 0.3, 1.9);
         const c = R.cam[wide ? "wide" : "up"]; this.SHOTS = { ...LENS72, room: { up: c, wide: c }, ...this.near() }; this.use(s, null); this.show("room"); this.finger(); this.go(() => this.script());
     }
     // ── the things on the table that aren't part of the board
@@ -65,7 +65,7 @@ export class Helps extends Scene {
         const inside = ["lulu", "connie", "lean", "under", "above"].includes(n), end = ["lean", "under", "above"].includes(n); this.R.shell.visible = inside; const d = this.u.obj.getObjectByName("Dark"); d.visible = !inside; if (end && !this.R.still) { this.R.scene("lean7"); if (this.stays) this.R.cart.visible = this.R.piano.visible = false; this.R.cart.visible = false; } this.R.bare = n === "hand" ? true : n === "connie" ? ["curls", "six", "wants", "lulu"] : n === "lulu" ? ["robe", "neighbor", "gus"] : n === "lean" && !this.met ? ["gus"] : null; if (n === "under") this.met = true; if (end) { const G = this.u.who.gus.obj; G.rotation.order = "YXZ"; G.rotation.x = 1.48; G.position.y = 0.13; } this.room.camera.near = n === "room" ? 2 : 0.1; this.room.camera.updateProjectionMatrix(); this.cut(n);
     }
     // ── the hands
-    get left() { return ORDER.filter(n => !this.used.includes(n)).concat(this.n ? ["lean"] : []); }
+    get left() { return ORDER.filter(n => !this.helped.includes(n)).concat(this.n ? ["lean"] : []); }
     place(n, v) { const P = this.X[n]; return this.R.C.on.localToWorld(v.set(...(this.fx[n] && this.shot !== "hand" ? P.at : P.at))); }
     does(n) { if (!this.picks || this.chose) return; this.chose = n; }
     finger() {
@@ -84,27 +84,27 @@ export class Helps extends Scene {
         const h = this.hand_, on = this.shot === "hand", n = this.busy || this.sel, P = n && this.X[n], g = h.grip; h.g.visible = on; if (!on || !P) return; this.place(n, _c); const k = this.busy ? this.k_ || 0 : 0, near = this.busy ? soft(cl((this.near_ || 0))) : 0; if (P.pull) _c.add(_d.set(...P.pull).multiplyScalar(soft(k))); _c.add(_d.set(0.05, 0.15, 0.10).multiplyScalar(1 - near)); if (!P.pull) _c.add(_d.set(0.12, 0.03, 0.12)); this.at.lerp(_c, tau(dt, this.busy ? 16 : 5));
         const G = P.grip || [0.3, 0.2, 0.4], open = [0.25, 0.2, 0.3]; ["g", "ix", "th"].forEach((q, i) => { g[q] = lerp(g[q], this.busy && near > 0.6 ? G[i] : open[i], tau(dt, 12)); }); const f = _d.set(-0.18, -0.62, -0.76).normalize(), palm = _e.set(-0.25, -0.70, 0.55); palm.addScaledVector(f, -palm.dot(f)).normalize(); h.put(this.at, f, palm, _f.set(0.34, 0.42, 0.84).normalize(), _g.set(0.25, 0.35, 0.90).normalize(), dt);
     }
-    async over(s, f) { let k = 0; await this.when(() => { k = cl(k + this.dt_ / s); f(k); return k >= 1; }); }
+    async slowly(s, f) { let k = 0; await this.when(() => { k = cl(k + this.dt_ / s); f(k); return k >= 1; }); }
     /** till she's done something. → which · null: nobody has touched anything · "lean" */
     async choose() { this.chose = null; this.picks = true; this.rests = 0; this.held = true; const most = this.n ? T72.later : T72.waits; await this.when(() => this.chose || this.rests > most, 60); this.picks = false; return this.chose; }
     /** what she does to the small street, and the room, LATE seconds after */
     async helps(id) {
-        this.busy = id; this.near_ = this.k_ = 0; await this.over(T72.hand, k => { this.near_ = k; }); this.E.does(id); if (id === "crumb") this.E.blows(); let t = 0; const late = LATE, cut = 0.52; await this.when(() => { t += this.dt_; this.k_ = cl(t / 0.34); this.thing(id, this.k_); return t >= cut; }); this.busy = null; this.used.push(id); this.thing(id, 1); this.show("room"); await this.wait(late - cut); await this.rolls(id);
+        this.busy = id; this.near_ = this.k_ = 0; await this.slowly(T72.hand, k => { this.near_ = k; }); this.E.does(id); if (id === "crumb") this.E.blows(); let t = 0; const late = LATE, cut = 0.52; await this.when(() => { t += this.dt_; this.k_ = cl(t / 0.34); this.thing(id, this.k_); return t >= cut; }); this.busy = null; this.helped.push(id); this.thing(id, 1); this.show("room"); await this.wait(late - cut); await this.rolls(id);
     }
     async rolls(id) { const n = this.n++; this.R.does(id, n); const R = this.R; await this.when(() => R.t > LEANS + 2 * BEAT + (n === 1 || n === 2 ? 0.45 : T72.back), 12); if (n === 1) { this.show("lulu"); R.settle(); this.u.who.lulu.p.feel({ mad: 0.25, wide: 0.4, browL: 0.5, browR: 0.2 }); await this.wait(0.25); this.u.says("lulu"); await this.say("gentle7"); this.u.says(null); await this.wait(0.25); } if (n === 2) { this.show("connie"); R.settle(); this.u.who.connie.p.feel({ mad: 0.45, wide: 0.5, browL: 0.1, browR: 0.1 }); await this.wait(0.2); this.u.says("connie"); await this.say("stophelping"); this.u.says(null); await this.wait(0.45); } }
     async script() {
-        await this.wait(T72.first); while (this.used.length < ORDER.length) {
+        await this.wait(T72.first); while (this.helped.length < ORDER.length) {
             this.show("hand"); await this.wait(0.35); const q = await this.choose(); if (q === "lean") break;
             // (nobody's touched anything: she straightens her chair. That's enough)
             if (!q) { this.show("room"); this.E.chair(); await this.wait(0.55); do { await this.rolls(null); if (this.n < 3) this.show("room"); } while (this.n < 3); break; }
-            await this.helps(q); if (this.used.length === ORDER.length) break;
+            await this.helps(q); if (this.helped.length === ORDER.length) break;
         }
         await this.ends();
     }
     /** only to catch her breath */
     async ends() {
-        const D = this.D, R = this.R, C = R.C, lu = this.u.who.lulu.p; R.n = -1; this.show("lean"); lu.feel({ blink: 0.6, open: 0.3, smile: 0.1 }); await this.over(T72.leans, k => { D.lean = soft(k); D.nod = soft(k); }); await this.wait(0.35); this.E.tips(); let v = 0, k = 0; await this.when(() => { v += 9 * this.dt_; k += v * this.dt_; if (k >= 1) { k = 1; v *= -0.28; if (Math.abs(v) < 0.35) { C.tip(1); D.down = 1; return true; } } C.tip(k); D.down = k; return false; }, 4); this.E.down(); rumble(0.5, 0.4, 80); lu.feel({ wide: 0.9, browL: 0.9, browR: 0.9, open: 0.2 }); await this.wait(0.7);
-        this.show("under"); await this.wait(0.5); this.u.says("gus"); await this.say("noleg"); this.u.says(null); await this.wait(0.35); this.show("lean"); await this.wait(0.5); await this.over(0.45, k_ => { D.off = soft(k_); }); await this.wait(1.0); this.show("above"); await this.wait(T72.stands); this.over_ = true; if (this.o.end) this.o.end({ turned: R.stays.turned });
+        const D = this.D, R = this.R, C = R.C, lu = this.u.who.lulu.p; R.n = -1; this.show("lean"); lu.feel({ blink: 0.6, open: 0.3, smile: 0.1 }); await this.slowly(T72.leans, k => { D.lean = soft(k); D.nod = soft(k); }); await this.wait(0.35); this.E.tips(); let v = 0, k = 0; await this.when(() => { v += 9 * this.dt_; k += v * this.dt_; if (k >= 1) { k = 1; v *= -0.28; if (Math.abs(v) < 0.35) { C.tip(1); D.down = 1; return true; } } C.tip(k); D.down = k; return false; }, 4); this.E.down(); rumble(0.5, 0.4, 80); lu.feel({ wide: 0.9, browL: 0.9, browR: 0.9, open: 0.2 }); await this.wait(0.7);
+        this.show("under"); await this.wait(0.5); this.u.says("gus"); await this.say("noleg"); this.u.says(null); await this.wait(0.35); this.show("lean"); await this.wait(0.5); await this.slowly(0.45, k_ => { D.off = soft(k_); }); await this.wait(1.0); this.show("above"); await this.wait(T72.stands); this.over_ = true; if (this.o.end) this.o.end({ turned: R.stays.turned });
     }
     away() { this.unhand(); this.E.stop(); this.hand_.free(); this.mine.forEach(g => g.dispose()); this.R.dispose(); this.room.dispose(); }
 }

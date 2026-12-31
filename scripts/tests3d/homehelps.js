@@ -9,7 +9,7 @@ const plays = how => `(async () => { const N = ${A}, R = N.R, O = { pics: [], ca
       for (const q of L) for (const r of L) if (q !== r && q.row === r.row && q.i < r.i && r.x - q.x < O.near) { O.near = r.x - q.x; O.who = q.n + "/" + r.n + " " + R.n + " " + R.t.toFixed(2); }
       if (R.t > 0.9 && R.t < 3.2) { const f = L.filter(q => N.u.who && N.u.who[q.n] && q.dir), m = f.reduce((s, q) => s + q.f, 0) / (f.length || 1); O.sync[R.n] = Math.max(O.sync[R.n] || 0, ...f.map(q => Math.abs(q.f - m))); }
       if (i % 5 === 0) { N.set.scene.updateMatrixWorld(true); for (const n in N.u.who) { const w = N.u.who[n]; if (n === "lulu" || !w.obj.visible) continue; for (const d of ["L", "R"]) { const B = w.p.B, s = B["arm" + d], l = B["fore" + d], h = B["hand" + d]; s.getWorldPosition(a); l.getWorldPosition(b); h.getWorldPosition(c); const up = c.y - a.y, st = a.distanceTo(c) / (a.distanceTo(b) + b.distanceTo(c)); if (st > 0.93 && (up > -0.10)) O.arms.push([n, d, R.n, +R.t.toFixed(2), +st.toFixed(2), +up.toFixed(2)]); } } } } } }
-  O.t = +(i / 30).toFixed(1); O.over = N.over_; O.said = N.said.slice(); O.n = N.n; O.used = N.used.slice(); O.arms = O.arms.slice(0, 6); O.tip = R.C.k; return O; })()`;
+  O.t = +(i / 30).toFixed(1); O.over = N.over_; O.said = N.said.slice(); O.n = N.n; O.used = N.helped.slice(); O.arms = O.arms.slice(0, 6); O.tip = R.C.k; return O; })()`;
 module.exports = {
     name: "homehelps", save3d: { settings: { quality: process.env.FIVE_LOOK || "low" } }, viewport: { width: 390, height: 844 },
     async run(t) {
