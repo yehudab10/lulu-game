@@ -1,18 +1,21 @@
 // features/fivemin/opening.js — THE RING OPENS, SEEN FROM THE WATER (chapter 6.3; bigwater.js › view plays it from the moment she turns out). One move, no cut:
-// beside her front wheel, a hand over the water, the gold going on under the surface · she drives on, the lens stays, and turns round: out of the ring they come, one pair of lamps after the other, and past it · then it climbs, backward, ahead of her, till the ring and the thread lie there together, and the sky has opened.
+// before her front wheel, two hands over the water, looking back past it: her face above, behind her their lamps coming round, warm on her fender · she drives on, the lens stays, and turns round: out of the ring they come, one pair of lamps after the other, and past it · then it climbs, backward, ahead of her, till the ring and the thread lie there together, and the sky has opened.
 // Whoever wants no big movements (soft) gets three pictures that stand still, with a cut between them.
 import * as THREE from "three";
 import { soft } from "./storm.js";
 const V = THREE.Vector3, PI = Math.PI, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = cl(k); return k * k * (3 - 2 * k); }, smoother = k => { k = cl(k); return k * k * k * (k * (k * 6 - 15) + 10); }, tau = (dt, r) => 1 - Math.exp(-dt * r), UP = new V(0, 1, 0), _a = new V(), _b = new V(), _c = new V(), _d = new V(), _m = new THREE.Matrix4();
 /** Seconds after she's out: stays: when the lens lets her go, over how long · turns: from … over · climbs: from … over · rain: when it begins to stop, how long that takes · clear: the same for the sky · long: all of it */
-export const OPEN = { stays: [1.9, 1.5], turns: [2.7, 2.6], climbs: [11.6, 8.0], rain: [7.5, 8.0], clear: [9.5, 9.0], long: 24.5 };
+export const OPEN = { stays: [1.7, 1.4], turns: [1.75, 2.0], climbs: [11.6, 8.0], rain: [7.5, 8.0], clear: [9.5, 9.0], long: 24.5 };
 /** wheel: to her right, up, ahead of her (m); off, by: when it stays behind it moves this far aside, and up to there: nobody drives over it, and one looks into their windshields · left: how far to the left it looks (rad), down: how much · back: the same when it looks into the ring · top: up, ahead of her, how far from the line toward the middle, what it looks at (x, y, z) · fov: at the wheel, looking back, at the top */
 export const LENS = {
-    t: { wheel: [1.78, 0.27, -0.75], off: 3.0, by: 0.72, left: 0.26, down: 0.035, back: 2.84, rise: 0.085, top: { y: 50, on: 66, in: -30, look: [2, 4, 20] }, fov: [60, 58, 62] },
-    w: { wheel: [1.86, 0.25, -0.95], off: 3.0, by: 0.66, left: 0.40, down: 0.020, back: 2.72, rise: 0.035, top: { y: 36, on: 74, in: -26, look: [8, -10, 0] }, fov: [40, 42, 44] },
+    t: { wheel: [2.0, 0.20, 3.4], off: 3.5, by: 0.78, left: 2.75, down: 0.035, back: 2.84, rise: 0.085, top: { y: 50, on: 66, in: -30, look: [2, 4, 20] }, fov: [60, 58, 62] },
+    w: { wheel: [2.6, 0.28, 3.8], off: 3.3, by: 0.70, left: 2.6, down: 0.020, back: 2.72, rise: 0.035, top: { y: 36, on: 74, in: -26, look: [14, -9, 0] }, fov: [40, 42, 38] },
 };
 /** How far it has got: { climb, rain, clear }: 0 … 1 */
 export function far(u) { const k = ([a, l], f = ease) => f((u - a) / l); return { climb: k(OPEN.climbs, smoother), rain: 1 - k(OPEN.rain), clear: k(OPEN.clear) }; }
+
+/** How much of the others' lamplight lies on her car: as long as one looks at it. */
+export const warm = u => 1 - ease((u - OPEN.stays[0]) / 1.6);
 
 /** One frame of it. N: bigwater's; u: seconds since she turned out. */
 export function view(N, dt, u) {

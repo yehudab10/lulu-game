@@ -21,6 +21,6 @@ export function dome(add, shader) {
     const m = add(new THREE.Mesh(new THREE.SphereGeometry(3600, 24, 12), shader({ side: THREE.BackSide, depthWrite: false, vertexShader: "varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: `varying vec3 p;uniform float uT;
 ${NOISE}${SKY}
 void main(){vec3 d=normalize(p);float u=max(d.y,0.),n=fbm(d.xz/(u+.18)*1.2+uT*.01);vec3 c=skyAt(d,n);
-if(uClear>.001){float o=opened(u,n);if(o>.01)c+=(vec3(.86,.93,1.)*stars(d,760.)*1.7+vec3(.62,.74,1.)*field(vec3(d.z,d.y,-d.x),620.,31.)*.55)*o*smoothstep(-.01,.06,u)*(.8+.2*sin(uT*2.+p.x));vec3 e=d-uMoon;float r=length(e);c=mix(c,vec3(.98,.95,.84)*(1.05-.16*vn(d.xy*95.)),(1.-smoothstep(.0245,.0265,r))*o);}
+if(uClear>.001){float o=opened(u,n);if(o>.01)c+=(vec3(.86,.93,1.)*stars(d,760.)*1.7+vec3(.62,.74,1.)*field(vec3(d.z,d.y,-d.x),620.,31.)*.55)*o*smoothstep(-.01,.06,u)*(.8+.2*sin(uT*2.+p.x));vec3 e=d-uMoon;float r=length(e);c=mix(c,vec3(.86,.82,.70)*(1.06-.30*vn(d.xy*74.)-.10*vn(d.yz*190.)),(1.-smoothstep(.0215,.0228,r))*o);}
 gl_FragColor=vec4(c,1.);${END}}` }))); m.renderOrder = -5; return m;
 }

@@ -22,7 +22,7 @@ const y = z => SOUP.high * ease((z - 45) / 42), x = z => (z > 0 ? -5 * ease(z / 
 const SHOT = {
     hug: { rel: "at", t: [[-0.02, 1.50, -0.85], [-0.13, 1.22, 1.5], 40], w: [[-0.05, 1.46, -0.75], [-0.13, 1.24, 1.5], 30], drift: [0, 0, 0.035] },
     bowl: { rel: "at", t: [[0.12, 1.62, -1.45], [0.23, 1.16, 1.5], 40], w: [[0.05, 1.56, -1.15], [0.16, 1.16, 1.5], 32] },
-    all: { rel: "at", t: [[0.10, 1.68, -2.75], [0.0, 1.10, 1.7], 41], w: [[0.30, 1.58, -1.55], [0.04, 1.12, 1.8], 36] },
+    all: { rel: "at", t: [[0.10, 1.62, -2.75], [0.0, 1.40, 1.7], 41], w: [[0.30, 1.58, -1.55], [0.04, 1.12, 1.8], 36] },
     wall: { rel: "at", t: [[-0.60, 1.82, 2.55], [0.10, 1.10, -1.6], 49], w: [[-0.80, 1.72, 2.15], [-0.30, 1.14, -1.6], 36] },
     puts: { rel: "at", t: [[-1.02, 1.52, 1.12], [-0.10, 0.99, 0.0], 43], w: [[-1.18, 1.42, 0.92], [-0.08, 1.02, 0.0], 30] },
     stays: { rel: "at", t: [[-0.34, 1.32, -1.35], [-0.24, 1.08, 1.6], 45], w: [[-0.34, 1.22, -1.05], [-0.14, 1.12, 1.6], 35] },
@@ -129,8 +129,8 @@ function street(N, dt, h) {
 function gulps(N) { N.gulp = 0; N.drank = N.lowers = false; N.lu.pose("sip", 0.45); N.log.push("eats"); }
 /** The last ones, along the street behind everybody: a white veil at the end, and she's asleep. */
 function rolls(N, dt) {
-    if (!N.G.root.visible) { N.w8.obj.visible = N.stick.visible = false; return; } if (N.roll > 70) return; N.roll += SOUP.last * dt * (1 - 0.52 * ease((N.roll - 21) / 6) * (1 - ease((N.roll - 42) / 8))); for (const [i, back] of LAST) { const q = N.list[i]; q.x = N.at.x + IN.from + N.roll - back; q.y = SOUP.high - 0.14; q.z = N.at.z + IN.z; q.h = PI / 2; q.on = 1; q.lamp = 1; if (N.roll > 69) { q.x = 0; q.z = 6000; q.y = -60; q.on = 0; q.mine = false; } }
-    const q = N.list[100], b = N.w8, v = N.S.veil, on = N.roll < 69; b.obj.visible = N.stick.visible = on; if (v.children[1]) v.children[1].visible = false; if (!on) return; b.obj.position.set(q.x, q.y + 0.60, q.z); b.obj.rotation.set(0, q.h, 0.03 * sin(N.t * 0.9)); b.update(dt, { wind: 0.4 }); N.stick.position.set(q.x + 0.265, q.y + 2.0, q.z);
+    if (!N.G.root.visible) { N.w8.obj.visible = N.stick.visible = false; return; } if (N.roll > 70) return; N.roll += SOUP.last * dt * (1 - 0.64 * ease((N.roll - 21) / 6) * (1 - ease((N.roll - 42) / 8))); for (const [i, back] of LAST) { const q = N.list[i]; q.x = N.at.x + IN.from + N.roll - back; q.y = SOUP.high - 0.14; q.z = N.at.z + IN.z; q.h = PI / 2; q.on = 1; q.lamp = 1; if (N.roll > 69) { q.x = 0; q.z = 6000; q.y = -60; q.on = 0; q.mine = false; } }
+    const q = N.list[100], b = N.w8, v = N.S.veil, on = N.roll < 69; b.obj.visible = N.stick.visible = on; if (v.children[1]) v.children[1].visible = false; if (!on) return; v.scale.setScalar(0.78); b.obj.position.set(q.x, q.y + 0.60, q.z); b.obj.rotation.set(0, q.h, 0.03 * sin(N.t * 0.9)); b.update(dt, { wind: 0.4 }); N.stick.position.set(q.x + 0.265, q.y + 2.0, q.z);
 }
 /** The light out there means her. */
 async function flashes(N) { N.sig = 0; N.log.push("lightsays"); await wait(2.2); if (sea.st !== N || N.phase !== "eat" || N.done) return; puts(N.d, 0.62, 0.62, PI + 0.25, false).v = 1.6; N.d.act("point"); N.d.look(_far(N)); }
