@@ -58,7 +58,7 @@ const TURNED = { ...WINDS, live: undefined, L: { ...WHEEL.eveCorner.L } };
 /** up at the window, past the frame; what's left of the cake is in her hand */
 const LOOKS = { ...LOW, spine: [0.10, 0.10, 0], chest: [0.08, 0.14, 0], neck: [-0.06, 0.06, 0], head: [-0.16, 0, 0], L: { ...WHEEL.eveCorner.L }, R: { h: [-0.075, 0.600, 0.215], e: [-1, -0.8, -0.2], f: [0.40, 0.55, 0.35], p: [0.60, 0.15, -0.55], g: 0.48, ix: 0.40, th: 0.62 } };
 /** the ruler, straight across, before one eye: how long is it (she's turned to the window; Lulu holds the plate) */
-const RULES = { ...WINDS, live: undefined, head: [0.10, 0.06, 0.10], L: { ...WHEEL.eveCorner.L }, R: { h: [0.150, 0.955, 0.330], e: [-0.6, -1, 0.2], f: [0.10, 0.98, 0.10], p: [0.99, -0.10, 0], g: 0.88, ix: 0.80, th: 0.8 } };
+const RULES = { ...WINDS, live: undefined, head: [0.10, 0.06, 0.10], L: { ...WHEEL.eveCorner.L }, R: { h: [0.165, 1.015, 0.320], e: [-0.6, -1, 0.2], f: [0.10, 0.98, 0.10], p: [0.99, -0.10, 0], g: 0.88, ix: 0.80, th: 0.8 } };
 const EATS = { ...LOW, head: [0.03, 0, 0], L: { h: [0.105, 0.455, 0.165], e: [1, -0.3, -0.5], f: [-0.62, 0.05, 0.75], p: [0, 0.95, 0], g: 0.18, th: 0.3 }, R: { h: [-0.075, 0.600, 0.215], e: [-1, -0.8, -0.2], f: [0.40, 0.55, 0.35], p: [0.60, 0.15, -0.55], g: 0.48, ix: 0.40, th: 0.62 }, live(S, t, p) { const k = p.bites || 0; S.R.h[1] += 0.120 * k; S.R.h[2] -= 0.030 * k; S.R.h[0] += 0.020 * k; S.head[0] += 0.07 * k; } };
 /** what's on it: chapter 4's cake, asphalt and a white line */
 function piece(k, x0, x1) { const [w, h, l] = CK.cake, c = (x0 + x1) / 2 * w, b = (x1 - x0) * w; k.box(b, h - 0.010, l - 0.002, "#5B4038", c, (h - 0.010) / 2, 0); k.box(b, 0.010, l, "#50525C", c, h - 0.005, 0); k.box(b * 0.999, 0.003, 0.012, "#FBF7EC", c, h + 0.001, 0.026); }
