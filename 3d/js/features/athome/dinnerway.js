@@ -114,7 +114,7 @@ export class Way extends Scene {
     shots() {
         const [hx, hz] = HOST, [sx, sz] = STOP, [lx, lz] = LADY, [cx, cz] = CUFF, on = (p, to, d, side = 0) => { const a = Math.atan2(to[0] - p[0], to[1] - p[1]) + side; return [p[0] + sin(a) * d, p[1] + cos(a) * d]; };
         const she = on(STOP, FOOT, 1.75, 0.32), lady = on(LADY, STOP, 1.25, -0.25), cuff = on(CUFF, STOP, 1.30, 0.15), ca = Math.atan2(cuff[0] - cx, cuff[1] - cz), qx = cos(ca) * 0.15, qz = -sin(ca) * 0.15, back = [sx - DIR[0] * 2.75 - SIDE[0] * 0.50, sz - DIR[1] * 2.75 - SIDE[1] * 0.50], bw = [sx - DIR[0] * 2.5 - SIDE[0] * 0.9, sz - DIR[1] * 2.5 - SIDE[1] * 0.9], top = [FOOT[0] + DIR[0] * 1.6, FOOT[1] + DIR[1] * 1.6]; void hx; void hz;
-        this.SHOTS = {
+        this.lower = { she: [0, 2.2], lady: [0, 1.4] }; this.SHOTS = {
             line: { up: [2.15, 2.25, 8.9, -0.50, 2.05, -4.0, 58], wide: [3.3, 1.9, 9.6, -1.9, 1.85, -4.0, 40], about: ["L"] },
             please: { up: [1.95, 1.62, 7.0, 1.12, 1.22, 4.1, 50], wide: [3.35, 1.45, 6.6, 0.95, 1.12, 4.45, 40], about: ["L"] },
             enter: { up: [1.0, 3.2, 11.9, 0.0, 1.45, 1.5, 58], wide: [1.9, 2.8, 11.9, -0.2, 1.5, 1.5, 44], to: { up: [0.7, 3.1, 11.6, 0.0, 1.5, 1.0, 57], wide: [1.4, 2.7, 11.6, -0.1, 1.5, 1.0, 43] }, sec: 3, about: ["L"] },
