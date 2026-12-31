@@ -34,6 +34,9 @@ export function say(id, after = 0.35) {
 export function show(id, long = 0, who = "") { const p = say(id, 0.1), q = Q[Q.length - 1]; if (q && q.id === id) { q.shown = true; if (who) q.l = [who, q.l[1], q.l[2]]; if (long) q.dur = Math.max(1.1, long); } return p; }
 /** Said next, before whatever waits, even while the others hold. */
 export function aside(id) { const p = say(id, 0.6), a = Q.pop(); if (!a) return p; a.aside = true; if (cur && !cur.on) { Q.unshift(cur); cur = null; } Q.unshift(a); return p; }
+/** ROOM FOR THE WORDS. A line is as many pixels high on a small phone as on a big one, so there it takes more of the picture: this moves the picture down by as much (the lens stays where it is and looks the same way; what one taps goes along, it's in the projection).
+ *  cam: whose picture · more: 0: not at all, 1: as much as the line takes, … Nothing from 844 px upright and 560 px lying down. A scene says it anew with every picture (evening.js; walkin.js: this.lower). */
+export function lower(cam, more = 1) { const W = innerWidth, H = innerHeight, s = more * (H >= W ? Math.min(0.1, Math.max(0, (844 - H) * 0.00041)) : Math.min(0.1, Math.max(0, (560 - H) * 0.0004))), was = cam.view && cam.view.enabled ? -cam.view.offsetY : 0; if (Math.abs(was - s) < 1e-4) return; cam.view = s ? { enabled: true, fullWidth: 1, fullHeight: 1, offsetX: 0, offsetY: -s, width: 1, height: 1 } : null; cam.updateProjectionMatrix(); }
 export const speaking = () => (cur && cur.on ? cur.l[0] : null);
 export const idle = () => !cur && !Q.length;
 /** A breath before it, where the page has "…": somebody's thinking, or somebody has trailed off. (Only spoken: a reader has his own time.) */
