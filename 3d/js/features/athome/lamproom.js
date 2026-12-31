@@ -47,7 +47,7 @@ export class LampRoom extends Scene {
     /** the pictures at the board, and the one straight down out of the window */
     closes() {
         const l = this.lampAt, x = l.x + 0.02, y = TOP + 0.05, z = l.z, b = this.from, mx = (b.x + this.to.x) / 2, mz = (b.z + this.to.z) / 2, d = this.V.down, X = this.u.L.win, q = [X + d.at[0], SILL + d.at[1], BACK + d.at[2], X + d.to[0], SILL + d.to[1], BACK + d.to[2], d.fov];
-        return { lamp: { up: [x + 0.03, y + 0.17, z + 0.40, x + 0.035, y - 0.005, z, 40], wide: [x + 0.04, y + 0.14, z + 0.38, x + 0.05, y - 0.005, z, 34] }, bench: { up: [mx + 0.06, TOP + 1.18, mz + 1.20, mx, TOP, mz + 0.02, 50], wide: [mx + 0.05, TOP + 0.95, mz + 1.12, mx, TOP, mz + 0.06, 42] }, leans: { up: q, wide: q } };
+        return { lamp: { up: [x - 0.012, y + 0.17, z + 0.42, x - 0.010, y - 0.005, z, 42], wide: [x + 0.04, y + 0.14, z + 0.38, x + 0.05, y - 0.005, z, 34] }, bench: { up: [mx + 0.10, TOP + 1.22, mz + 1.24, mx + 0.05, TOP, mz + 0.02, 53], wide: [mx + 0.05, TOP + 0.95, mz + 1.12, mx, TOP, mz + 0.06, 42] }, leans: { up: q, wide: q } };
     }
     // ── a finger: it takes the thing along, as far as it goes on the glass
     ends() { const m = this.move, a = m === "lamp" ? _a.copy(this.lampAt) : _a.copy(this.from), b = m === "lamp" ? _b.copy(this.lampAt).setX(this.lampAt.x + 0.039) : _b.copy(this.to); a.y += TOP + 0.04; b.y += TOP + 0.04; const p = this.px(a), q = this.px(b); return [q[0] - p[0], q[1] - p[1]]; }

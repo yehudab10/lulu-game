@@ -13,7 +13,7 @@ const PI = Math.PI, V = THREE.Vector3, _v = new V(), N = (x, z, ry, how, more = 
 /** the pot under her left arm (onlylamp.js has it the same): where its middle is, in her own meters, and that arm round it */
 export const TUCK = [0.275, 0.80, 0.075], ROUND = { h: [0.335, 0.815, 0.235], e: [1, -0.15, -0.55], f: [-0.70, -0.30, 0.62], p: [-0.55, 0.45, -0.70], g: 0.25 };
 /** on the table's edge, on a napkin: x, z · the plate in front of her */
-export const SPOT = [-0.37, 1.27], DISH = [0.03, 1.36], HER = [0.02, 1.80];
+export const SPOT = [-0.31, 1.27], DISH = [0.03, 1.36], HER = [0.02, 1.80];
 const quiet = { wide: 0.30, browL: 0.6, browR: 0.6, press: 0.15 };
 /** how he carries it: under his right arm, flat against his side, his hand under its edge */
 const CARRIES = k => ({ ...stood, spine: [0.02, 0, 0.05], chest: [0.02, 0, 0.03], L: HOW.hangs(k, { at0: { armL: { y: 1.12 } } }).L, R: hand(k, -1, [0.265, 0.70, 0.12], [1, -0.15, -0.7], [-0.35, -0.15, 0.92], [-0.3, 0.95, 0], { g: 0.35 }) });
@@ -34,10 +34,10 @@ export function layout61(u, D) {
 }
 const tucked = k => ({ ...ROUND, h: ROUND.h.map(x => x / k) });
 export const SHOTS61 = {
-    only: { up: [0.12, 1.66, -0.52, 0.02, 1.27, 1.95, 48], wide: [0.24, 1.58, -0.26, 0.06, 1.33, 1.95, 42] },
+    only: { up: [0.12, 1.66, -0.52, -0.03, 1.27, 1.95, 49], wide: [0.24, 1.58, -0.26, 0.06, 1.33, 1.95, 42] },
     cheer: { up: [0.20, 1.80, -0.66, 0.02, 1.16, 2.40, 46], wide: [0.36, 1.62, -0.10, 0.06, 1.20, 2.40, 44] },
-    eye: { up: [0.10, 1.74, -0.10, 0.24, 1.17, 1.90, 48], wide: [0.12, 1.74, -0.12, 0.22, 1.20, 1.90, 43] },
-    apart: { up: [-0.10, 1.62, -0.35, 0.46, 1.08, 2.05, 48], wide: [0.05, 1.52, -0.05, 0.62, 1.06, 2.05, 42] },
+    eye: { up: [0.10, 1.74, -0.10, 0.24, 1.17, 1.90, 48], wide: [0.12, 1.74, -0.22, 0.22, 1.29, 1.90, 44] },
+    apart: { up: [-0.10, 1.62, -0.35, 0.46, 1.08, 2.05, 48], wide: [0.05, 1.60, -0.25, 0.56, 1.24, 2.05, 44] },
 };
 /** the door's lens goes by where the door is */
 export const shots61 = (u, D) => { const m = D.door; return { ...SHOTS61, win: { up: u.cams.window.at.concat(u.cams.window.to, u.cams.window.fov), wide: u.cams.window.at.concat(u.cams.window.to, u.cams.window.fov) }, door: { up: [m - 0.62, 1.56, 0.75, m - 0.10, 1.12, -2.40, 50], wide: [m - 1.05, 1.50, 1.05, m - 0.30, 1.10, -2.30, 42] } }; };
