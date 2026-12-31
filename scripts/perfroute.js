@@ -180,7 +180,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const tap = async i => { await L(`__btn(${i}, 1)`); await frames(2); await L(`__btn(${i}, 0)`); await frames(2); };
     // the CPU profile runs over the whole leg; a calibration mark ties its clock to performance.now()
     await cdp.send("Profiler.enable"); await cdp.send("Profiler.setSamplingInterval", { interval: 500 });
-    const q = leg === "us" ? "" : `&abroad=il&town=${leg}`;
+    const q = leg === "us" ? "" : leg === "ipad" ? "&shaderlog=0" : `&abroad=il&town=${leg}`;
     await page.goto(`${base}/3d/?test${BASEQ}${q}`);
     if (!await until(`window.__lulu3d && __lulu3d.state === "title"`, "boot", 240000)) { await context.close(); continue; }
     if (PR) await L(`Promise.all([import("./js/core/quality.js")]).then(([m]) => { for (const t of Object.values(m.TIERS)) t.pr = ${PR}; __lulu3d.ctx.applySettings(); })`);
@@ -231,10 +231,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       await scene("title", async () => { await frames(30);
         await until(`(() => { const T = __lulu3d.ctx.town; return !T || !T.standing || T.standing.some(b => b.ready); })()`, "home standing behind the title", 120000); await frames(60); });
       for (let n = 1; n <= ROUNDS; n++) { const S = (name, fn) => scene(n > 1 ? name + n : name, fn);
-        await S("street", async () => {
-          if (n === 1) { await L(`document.querySelector("#screenCard #play").click()`); await onFoot("home start"); await setAtmos("noon", "clear"); }
-          await walk(120); });
-        await S("home", async () => { await g(`(ctx.interiors.luluHome.warm && ctx.interiors.luluHome.warm(), true)`); await room("luluHome"); });
+        // (▶ PLAY: she wakes up in her house)
+        await S("home", async () => {
+          if (n === 1) { await L(`document.querySelector("#screenCard #play").click()`); await until(`__lulu3d.state === "footRun" || (window.__interiors && window.__interiors.room && window.__interiors.room.ready)`, "home start", 180000); await setAtmos("noon", "clear"); }
+          if (await g(`L3.state === "interior"`)) { await walk(90, 0.3); await leaveRoom(); } else await room("luluHome"); });
+        await S("street", async () => { await onFoot("out on her street"); await walk(150); });
         await S("car", async () => { await toPlaying(); await drive(150); });
         await S("midwood", async () => { await townIn("midwood", "Avenue J", -200); await drive(240); });
         await S("store", async () => { await g(`ctx.foot.start("droveOff", { noIntro: true })`); await onFoot("on foot by the store"); await room("makolet"); });
