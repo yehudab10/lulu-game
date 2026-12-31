@@ -4,7 +4,29 @@
 
 **Start here:** this page → `BRIEF.md` (season 1) → `../home/BRIEF.md` and `../home/the-four.md` (season 2) → "Where every piece stands" below. The agents of the old session can't be woken from another account; everything they made is on the branches named here.
 
-## STATE 2026-12-31, 18:15 UTC (read this first; what's further down is older)
+## STATE 2026-12-31, 21:00 UTC (read this first; what's further down is older)
+
+**OWNER, this evening:** bugs from the iPad app (pet missing on the yacht's deck, music overlapping in the car and in stores, Coney Island's water should look like Story Mode's, "performance is also important", "send out another few agents to work on fixing bugs or improving looks"); a car in 2.6 that wouldn't move after a wrong turn; and "When the world spins over into the past … the screen kinda lags for 2-3 secs … get rid of that lag somehow without ruining the quality" (iPad Pro 11 2018 and a newer iPhone). "Feel free to continue with what u were doing."
+
+**LIVE since then:** bb7066ec9 (car turns round by itself: `homeward.js turnBack`, `headway.js Jam`, test `fivestray`; the pet on the yacht; 3.3's signs; a finger right on the hand, test `homefinger`), in the app too. af87d3b5b (one song at a time in `3d/js/audio.js`; a town she has left is let go of, test `townleak`).
+
+**LANDING, in this order:**
+1. `ci/next-b` = Coney's sea (`3d/js/core/sea.js`, test `coneysea`) + the nightly repairs up to 1055e3900. GitHub 53034205834.
+2. `ci/next-c` 8a7eaf403 = the same + **CHAPTER 5** (`OPEN` 11, from `ci/home-full` d8b64192a). GitHub 53035908282. Afterwards play it live from the end of chapter 4 (`/home/user/w/scratch/goon5.cjs`, `after=[10,"hmnomops"]`).
+3. `ci/nightly-red` 7a420d9f5: herring race on a shared clock, "Come to my place" waits 20 s; read, tests green (53034070297), not landed.
+
+**BEING BUILT (agents; SendMessage to the id):**
+- The hang at the flip in 2.3: afc81a1069b63bfe7, `ci/story-flip` from main. First 2.3, then a table of the other big changes of scene.
+- iPad: a7d51cfe99c2c4b87, `ci/ipad-smooth` (automatic picture quality; check 120 Hz and red `nolag`; then the shaders at PLAY, Coney by train, the art block, uploading a town in portions).
+- Nightly run: af941cf1b2e11fdbe, `ci/nightly-red`: only accountsfriends is left (it hangs).
+- **Chapter 6** trunk `ci/home-turn` 0e02aa7c0 (a0511fc612d02016e): 6.2 to 6.8 in it, 6.1 being built; 6.10 accepted on `ci/home-seven` 7f1bdcb42 (af4431def5480d6f5, then 7.1); 6.7 to its full length, then 6.9 on `ci/home-line` (a3ffcb6af4303632c).
+- **Chapter 7:** row on `ci/home-ends` f89ca418e (a22eae59b797f3a30: 7.6 to the end); 7.5 accepted `ci/home-left` 89f5c5bf6 (aa0cfde9503343e27: first the finger on the hand in the other scenes, `ci/home-finger`, then joins chapter 7); 7.7 `cleartable` on `ci/home-roll` (a7e69e75a726a2c48); 7.8 A `ci/home-told` 0ace8cce3, plan and gray pictures ACCEPTED (ada20a006a8c4bdcd); 7.8 B "The chair", plan coming (a9a46d216cf57e032), later 7.9.
+- Never 6 without 7.
+
+**LEARNED:** 5.3 went on forever if the table came last and there was no room left by the window: only a player who does things in an odd ORDER found it. Every scene with several tasks needs a test that does them in the worst order.
+**Small, for later:** 2.3 `puddledry` with the stick held to the left all the time takes 178 s instead of 105; the same before the car fix, so it isn't from that.
+
+### What was written at 18:15 UTC
 
 **STORY MODE IS IN THE IPHONE APP, too, since 18:01 UTC** (owner: "Btw has approved the Lulu game and is on the App Store. So if you can put story mode in iOS as well that'd be great"). Main e505e1434, `ota` stable 20261231.1725-e505e14, over the air, no new App Store version. How it works: the page, its pack (`3d/play/story/`, 7.5 MB) and the pictures are in the bundle; every `.glb` and `.mp3` of `assets/fivemin` and `assets/athome` comes from lulu.boats while one plays, by `far(url)` in `3d/js/core/far.js`. RULES: a new place that fetches such a file goes through `far()`; a model that's live is never renamed or removed (an app may be some hours older than the site); links in the app name `index.html`; `scripts/copy-web.js` leaves out what's `FAR`; news notes no longer have `web: true`. Tests: `storyinapp` (plays the real bundle), `storyapp` (the OLD story stays out). A phone that's up to date loads about 10 MB, a fresh install 25 to 40 (over 30 waits for Wi-Fi). NOBODY has tried it on a real iPhone; the owner's been asked to. One sentence for Apple's review notes is in `store/RESUBMIT_18PLUS.md`.
 
