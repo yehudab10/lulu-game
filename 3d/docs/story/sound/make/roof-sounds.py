@@ -47,4 +47,13 @@ def grating():
     out('grating-sit',room(high(X,240),.3,.14,400,3600),-9)
 def tomato():
     X=np.zeros(s(.45)); put(X,hiss(.10,700,3400,lambda k:k**2*(1-k)**.4)*.5,.0); put(X,ring([620,980,1540],[.018,.014,.009],[1,.7,.4],.08),.10,.6); put(X,click(.003,500,2600),.10,.5); put(X,hiss(.07,500,1900,lambda k:np.sin(np.pi*k)**2)*.22,.15); out('peel-tomato',room(high(X,260),.15,.10,400,3600),-13)
-if __name__=='__main__': main({'roof-trumpet':trumpet,'roof-party':party,'sill-window':window,'grating-sit':grating,'peel-tomato':tomato},sys.argv)
+def street():      # 6.8: warm wind, the sea in it, a slow fan, a few leaves; all of it on a circle of 12 s, and it never swells to anything
+    n=s(12.); T=np.arange(n)/SR; w=2*np.pi*T/12
+    def air(a,b,o=2): x=R.standard_normal(n); return norm(band(np.r_[x,x],a,b,o)[n:])      # (twice round, the second time: no seam)
+    X=air(300,1000)*(.62+.14*np.sin(w+.4)+.09*np.sin(2*w+2)+.05*np.sin(5*w+1))*.55+air(700,2200)*(.40+.16*np.sin(2*w+4)+.08*np.sin(3*w))*.22
+    X+=air(260,900)*np.clip(np.sin(3*w-.6),0,1)**1.6*.26+air(1200,3400)*np.clip(np.sin(3*w-1.1),0,1)**3*.07      # (the sea: every four seconds, from far away)
+    b=(T*20/12*1.)%1; X+=air(320,760)*np.exp(-((b-.5)/.13)**2)*.20      # (the fan: five blades would whirr, one hears only one of them)
+    for i in range(20): ring_put(X,ring([612,934],[.010,.007],[1,.5],.06),i*.6+.31,.035)
+    for at in (1.7,2.05,6.4,9.1,9.35,9.7): d=R.uniform(.18,.34); ring_put(X,hiss(d,2200,6000,lambda k:np.sin(np.pi*k)**2*(1+.6*np.sin(k*70))),at,R.uniform(.05,.09))
+    loop('long-street',high(X,240),-10)
+if __name__=='__main__': main({'long-street':street,'roof-trumpet':trumpet,'roof-party':party,'sill-window':window,'grating-sit':grating,'peel-tomato':tomato},sys.argv)
