@@ -74,7 +74,7 @@ function dressCar() {
     const car = ctx.car; if (!car || !D.coat) return; if (!D.lamp || D.lamp.how !== D.how) { if (!D.how) { if (D.lamp) D.lamp.visible = false; } else { if (D.lamp) D.lamp.free(); D.lamp = P.lamp(D.how); } }
     const h = host(), f = D.how && h && h.front; if (D.lamp && D.how) { D.lamp.visible = !!f; if (f && D.lamp.parent !== f) { f.add(D.lamp); D.lamp.position.set(0, HANG.y, HANG.z); } }
     // (at the wheel the seat is one place for everybody: ctx.car.attach. Parked, nobody sits in it)
-    const has = car.attached && car.attached.passenger, on = !!D.how && waiting() && h && h.seat, free = on && h.car && (!has || has === D.coat) && !riders(); if (has === D.coat && !free) car.attach("passenger", null); if (!on) { if (D.coat.parent) D.coat.removeFromParent(); return; }
+    const has = car.attached && car.attached.passenger, on = !!D.how && waiting() && h && h.seat, free = on && h.car && (!has || has === D.coat) && !riders() && !ctx.keepsakes.front; if (has === D.coat && !free) car.attach("passenger", null); if (!on) { if (D.coat.parent) D.coat.removeFromParent(); return; }
     if (h.car) { if (free && has !== D.coat) car.attach("passenger", D.coat); } else if (D.coat.parent !== h.seat) h.seat.add(D.coat);
 }
 /** beside the passenger's door of her own car, wherever she left it (null: no coat in it, or it isn't hers she came in) */
