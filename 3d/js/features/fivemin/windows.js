@@ -10,6 +10,7 @@ import * as HUD from "../../hud.js";
 import * as A from "../../audio.js";
 import { tone, noise } from "../interiors/fx.js";
 import * as talk from "./talk.js";
+import * as thumbs from "./thumbs.js";
 import { facts } from "./state.js";
 import { ears, hear, fetchHome } from "./ears.js";
 import * as FOLK from "./people.js";
@@ -19,8 +20,8 @@ import { hall, H, at, HAND } from "./hallset.js";
 /** The same hall with the lamps on, for 4.6 (strings.js): eleven steps, three windows. */
 export { shortHall } from "./hallset.js";
 const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r);
-/** v: along the string, by herself / when it pulls · idle: seconds until it pulls · walk: off the string · reach: one hand's way · steps: how far back the lobby is, wherever she is · on, off: how far before a window its lamp goes on, how far behind it out · far: so far into the hall until all of them say it */
-export const GO = { v: 1.0, pull: 0.5, idle: 2.6, walk: 1.45, reach: 0.62, steps: 6.3, on: 2.4, off: 2.0, far: 8.0 };
+/** v: along the string, by herself / when it pulls · more: whoever leaves it to the string is pulled faster and faster, so much on top · idle: seconds until it pulls · walk: off the string · reach: one hand's way · steps: how far back the lobby is, wherever she is · on, off: how far before a window its lamp goes on, how far behind it out · far: so far into the hall until all of them say it */
+export const GO = { v: 1.25, pull: 0.5, more: 1.5, idle: 2.6, walk: 1.45, reach: 0.62, steps: 6.3, on: 2.4, off: 2.0, far: 8.0 };
 const FWD = PI, SX = 0.17;          // (she looks to -z · how far left of the string she goes)
 let N = null; export const now = () => N;
 const kind = () => ({ with: "with", back: "back" })[facts().came] || "late", SAYS = { late: "backinfive", back: "backinfive", with: "comeon" };
@@ -73,7 +74,7 @@ const PH = {
     string(dt, x, y, l, use) {
         const n = N, up = l > 0.25 && y > -0.35 * l; if (use && !n.opened) { const w = nearest(); if (w) { lets(); return knock(w.i); } }
         n.backs = l > 0.45 && y < -0.6 * l && !n.opened ? (n.backs || 0) + dt : 0; if (n.backs > 0.22) { n.backs = 0; lets(); behind(); phase("off"); n.ref = { q: Math.atan2(-x, y), yaw: FWD }; return; }
-        n.idle = up ? 0 : n.idle + dt; let v = up ? GO.v * cl(l * 1.15, 0.4, 1) : 0; if (n.idle > GO.idle) { const q = (n.idle - GO.idle) % 1.5; if (q < dt + 1e-4) { snd("windows.tug", () => tone(120, 0.1, "triangle", 0.05, 95)); rumble(0.18, 0.1, 60); } v = GO.pull * 1.5 * (1 - ease((q - 0.75) / 0.6)) + 0.04; }          // (it pulls: a hand's breadth at a time)
+        n.idle = up ? 0 : n.idle + dt; let v = up ? GO.v * cl(l * 1.15, 0.4, 1) : 0; if (n.idle > GO.idle) { const q = (n.idle - GO.idle) % 1.5; if (q < dt + 1e-4) { snd("windows.tug", () => tone(120, 0.1, "triangle", 0.05, 95)); rumble(0.18, 0.1, 60); } n.tow = (n.tow || 0) + dt; const m = GO.more * cl((n.tow - 4) / 7); v = GO.pull * (1 + m) * (1.5 - (1.5 - 0.35 * m) * ease((q - 0.75) / 0.6)) + 0.04; }          // (it pulls: a hand's breadth at a time)
         n.v = lerp(n.v, v, tau(dt, 7)); n.p.z -= n.v * dt; n.p.x = lerp(n.p.x, H.string[0] - SX, tau(dt, 5)); n.h += wrap(FWD - 0.10 - n.h) * tau(dt, 6); hands(dt, true);
         if (n.door != null) { if (n.p.z < n.door + 3.2) once("crack", () => snd("windows.crack", () => noise(0.3, 0.03, 500))); if (n.p.z < n.door + 1.02) { n.p.z = n.door + 1.02; n.v = 0; phase("door"); } }
         else if (n.p.z < H.mouth + 1.2) opens(); if (n.opened && n.door == null && n.p.z < H.mouth - GO.far) all();
@@ -98,11 +99,11 @@ const PH = {
         S.U.uShut.value = ease((t - T.fall) / (T.shut - T.fall)); if (t >= T.shut) { if (once("bang")) { S.U.uAll.value = 0; S.quiet = true; n.dark = 1; S.gone(); n.shake = 1; rumble(1, 1, 260); n.L.act("gasp"); if (T.own) { noise(0.35, 0.5, 260); tone(58, 0.5, "sine", 0.5, 34); } n.L.look(null); } }
         if (t >= T.dark) last();
     },
-    last(dt, x, y, l) {
-        const n = N, S = n.S, t = n.ht, K = n.kind, T = n.Z, i = S.N; hands(dt, t > T.end - 0.9); const f = t < 0.1 ? 0 : t < 0.18 ? 0.6 : t < 0.36 ? 0.08 : t < 0.5 ? 0.8 : 1; if (!n.shutting) S.lamp(i, f); S.sign(i, 0.10 * f); n.h += wrap((t > 0.7 && t < T.end - 0.7 ? n.h0 : FWD) - n.h) * tau(dt, 3.2); if (t > 0.4) once("turns", () => { n.L.look(new V3(S.at.x, 1.35, S.at.z)); n.L.feel("calm"); });
-        if (t > T.say) once("says", () => talk.show(SAYS[K], T.back ? T.door - 0.3 : T.secs)); if (K === "back") { if (t > T.back) once("imback", () => talk.show("imbackhere", 1.3)); if (t > T.up) { if (once("goesup")) S.show(); S.open(i, lerp(HAND, 1, ease((t - T.up) / 1.2))); S.sign(i, 0.5 * ease((t - T.up) / 1.2)); } }
-        if (K === "late" && t > T.secs + 0.5) { if (once("shutlast")) { n.shutting = true; snd("windows.lastshut", () => noise(0.2, 0.08, 280), pan(S.at.side)); } const k = ease((t - T.secs - 0.5) / 0.7); S.open(i, HAND * (1 - k)); S.lamp(i, 1 - k * 0.995); }
-        if (t > T.end) { n.L.look(null); S.quiet = false; n.snap = true; n.fov = 0; finds(); }
+    last(dt) {          // first only the window, close, and its crack of light: her voice comes out of it. Then her face, and nothing for two seconds. Then what this one does
+        const n = N, S = n.S, t = n.ht, K = n.kind, T = n.Z, i = S.N, shot = t > T.face && t < T.win ? "face" : "win"; if (n.shot !== shot) { n.shot = shot; n.shot0 = t; n.snap = true; n.fov = 0; } hands(dt, t > T.end - 0.5); const f = t < 0.1 ? 0 : t < 0.18 ? 0.6 : t < 0.36 ? 0.08 : t < 0.5 ? 0.8 : 1; if (!n.shutting) S.lamp(i, f); n.h += wrap(n.h0 - n.h) * tau(dt, 3.2); once("turns", () => { n.L.look(new V3(S.at.x, 1.35, S.at.z)); n.L.feel({ wide: 0.6, browL: 0.35, browR: 0.35, sad: 0.35, press: 0.12 }); });          // (she listens: her mouth is shut)
+        if (t > T.say) once("says", () => talk.show(SAYS[K], T.back ? T.face - T.say - 0.1 : T.secs, "tape")); if (K === "back") { if (t > T.back) once("imback", () => talk.show("imbackhere", 1.3, "tape")); if (t > T.up) { if (once("goesup")) S.show(); S.open(i, lerp(HAND, 1, ease((t - T.up) / 1.2))); } }
+        if (K === "late" && t > T.win + 0.35) { if (once("shutlast")) { n.shutting = true; snd("windows.lastshut", () => noise(0.2, 0.08, 280), pan(S.at.side)); } const k = ease((t - T.win - 0.35) / 0.7); S.open(i, HAND * (1 - k)); S.lamp(i, 1 - k * 0.995); }
+        if (t > T.end) { n.L.look(null); n.L.feel("calm"); S.quiet = false; n.snap = true; n.fov = 0; S.sign(i, n.shutting ? 0 : 0.10); finds(); }
     },
     door(dt) { const n = N; hands(dt, n.ht < 0.5); if (n.ht > 0.35) { once("open", () => { n.L.look(null); }); const k = ease((n.ht - 0.35) / 0.5); if (n.ht < 1.6) n.L.hand = { x: 0.33, y: 1.02, z: n.door + 0.07, w: k, left: false }; } if (n.ht > 1.1) { n.S.end.hinge.rotation.y = 0.5 * ease((n.ht - 1.1) / 0.9); if (once("white")) fade(1, 0.9, "#f0b566").then(() => fade(1, 0.35, "#000")).then(() => { if (N && N.res) N.res(); }); } },
 };
@@ -112,11 +113,11 @@ function knock(i) { const n = N, o = i + 1 < H.n ? i + 1 : i - 1; n.K = { i, j: 
 
 /** The walls stop. From in front of her to as far as one can see, lamp after lamp. */
 function opens() { const n = N; if (n.opened) return; n.opened = true; n.S.U.uOpen.value = 0; n.log.push("opens"); snd("windows.opens", () => noise(1.2, 0.05, 700)); n.L.feel("surprised"); }
-function all() { const T = hear("windows.all"); phase("all"); N.T = T && T.shut ? T : { fall: 8.05, shut: 8.5, dark: 11.7, own: !T }; }
+function all() { const T = hear("windows.all"); phase("all"); N.T = T && T.shut ? T : { fall: 9.25, shut: 9.7, dark: 12.8, own: !T }; }
 /** Black. One is open, very close: beside her; and further on a door, and light under it. The rest of the hall is gone. */
 function last() {
     const n = N, S = n.S, side = -1, z = n.p.z - 1.15; S.last(-1.22, z, side); S.open(S.N, HAND); n.door = n.p.z - 6.6; S.end.position.set(0, 0, n.door); S.end.visible = true; string(); S.U.uAll.value = 1; S.U.uOpen.value = -1; phase("last"); n.h0 = Math.atan2(S.at.x - n.p.x, S.at.z - n.p.z); n.off.yaw = n.off.up = 0; n.snap = true; n.dark = 0;
-    const r = hear("windows.last", n.kind, pan(side)), d = { late: { secs: 2.44 }, with: { secs: 2.95 }, back: { door: 3.56, back: 4.61, up: 5.82, secs: 5.97 } }[n.kind], T = n.Z = { ...(r && r.secs ? r : d), say: 0.45 }; T.end = n.kind === "back" ? T.up + 3.0 : n.kind === "late" ? T.secs + 2.2 : T.secs + 0.5;
+    const r = hear("windows.last", n.kind, pan(side)), d = { late: { secs: 2.44 }, with: { secs: 2.95 }, back: { door: 3.56, back: 4.61, up: 5.82, secs: 5.97 } }[n.kind], T = n.Z = { ...(r && r.secs ? r : d), say: 0.45 }; T.face = n.kind === "late" ? T.secs + 0.45 : n.kind === "with" ? T.secs + 0.35 : 2.7; T.win = n.kind === "late" ? T.face + 2.3 : n.kind === "with" ? 99 : T.up - 0.35; T.end = n.kind === "back" ? T.up + 3.2 : n.kind === "late" ? T.win + 1.9 : T.face + 2.3; n.shot = "";
 }
 
 function lamps(dt) {
@@ -129,11 +130,15 @@ function lamps(dt) {
         if (n.phase === "string" && d < 0.35 && d > -0.6 && !n.said.has(i) && !n.opened) says(i, w);
     }
 }
-/** Where one looks from: behind her, a little to the left, the string on the right. When the walls stop, lower and further back; for the last window from beside her. Off the string it goes round with her. */
+/** Where one looks from: behind her, a little to the left, the string on the right. When the walls stop, lower and further back; for the last window from across it, then from beside it at her. Off the string it goes round with her. */
 const S0 = n => n.door + 6.6, _w = new V3(), V = (x, y, z) => _w.set(x, y, z);
 function place(dt = 0) {
     const n = N, p = n.p, tall = ctx.camera.aspect < 1, cam = n.S.set.camera, ph = n.phase; let e, l, fov = tall ? 62 : 46, r = 4;
-    if (ph === "last") { const z = S0(n); e = tall ? new V3(2.45, 1.55, z - 3.55) : new V3(1.55, 1.42, z - 2.75); l = tall ? new V3(-0.52, 1.20, z - 0.52) : new V3(-0.50, 1.26, z - 0.50); fov = tall ? 66 : 44; r = 2; n.fov = fov; if (n.kind === "back" && n.Z) { const k = ease((n.ht - n.Z.up - 0.1) / 2.4); e.lerp(V(tall ? 2.05 : 1.75, 1.66, z - (tall ? 0.62 : 0.45)), k); l.lerp(V(-0.75, tall ? 1.25 : 1.35, z - (tall ? 0.80 : 0.78)), k); r = 6; } }          // (from the other side, for once: her face, and what she hears it from)
+    if (ph === "last") {
+        const w = n.S.at, u = n.ht - (n.shot0 || 0); if (n.shot === "face") { n.L.obj.updateWorldMatrix(true, true); const q = n.L.socket("head").getWorldPosition(new V3()), a = Math.atan2(w.x - p.x, w.z - p.z) + 0.42, d = 1.22 - 0.02 * u; e = new V3(q.x + Math.sin(a) * d, q.y + 0.02, q.z + Math.cos(a) * d); l = new V3(q.x, q.y + (tall ? 0.07 : 0.15), q.z); fov = tall ? 50 : 38; }          // (between her and the window: what light there is comes from there)
+        // (the little room: a little from above and from the side, a chair is a chair)
+        else { const k = 0.09 * Math.min(4, u); e = new V3(w.x + (tall ? 2.95 : 2.45) - k, 1.50, w.z); l = new V3(w.x, tall ? 1.06 : 1.36, w.z); fov = tall ? 50 : 27; if (n.kind === "back" && n.ht > n.Z.win) { const q = ease((n.ht - n.Z.up) / 2.2); e.lerp(V(w.x + (tall ? 2.05 : 1.95), 1.98, w.z + 0.50), q); l.lerp(V(w.x - 0.3, tall ? 1.18 : 1.36, w.z - 0.03), q); } } r = 30; n.fov = fov;
+    }
     else if (ph === "door") { e = new V3(p.x - (tall ? 0.62 : 1.15), 1.62, p.z + 2.15); l = new V3(0.05, 0.95, n.door); r = 2; }
     else if (n.opened && n.door == null) { const k = ease((H.mouth + 1.0 - p.z) / 5.5), y = n.off.yaw, d = lerp(2.45, tall ? 4.6 : 4.0, k); e = new V3(p.x - lerp(0.36, 0.7, k) + Math.sin(y) * d, lerp(1.66, 0.95, k), p.z + Math.cos(y) * d); l = new V3(p.x + lerp(-0.05, 0.25, k) - Math.sin(y) * 4, lerp(1.14, tall ? 3.7 : 2.55, k) + n.off.up * 4, p.z - Math.cos(y) * 4 + 0.2); fov = lerp(fov, tall ? 76 : 58, k); r = 1.6; }
     else { const y = n.yaw, s = Math.sin(y), c = Math.cos(y), d = tall ? 3.15 : 2.35, inn = ph === "knock" ? 1 : 0; e = new V3(p.x * (inn ? 0.4 : 0.55) - s * d + c * (tall ? 0.62 : 0.50), tall ? 1.78 : 1.66, p.z - c * d - s * 0.30); l = new V3(p.x * 0.8 + s * 2.6, 1.10, p.z + c * 2.6); if (inn && n.K) { const w = at(n.K.i); l.set(lerp(p.x, w.x, 0.35), 1.24, p.z - 0.55); } { const b = n.S.back.position.z, k = ph === "off" ? ease((p.z - b + 1.5) / 1.3) * cl(c) : 0; if (k > 0) { e.lerp(V(p.x * 0.5 + 0.16, 1.62, Math.min(b - 0.55, p.z - 1.5)), k); l.lerp(V(p.x * 0.4 - 0.05, 1.32, b + 3), k); } } if (n.door != null) e.x = p.x - (tall ? 0.55 : 0.95); e.x = cl(e.x, -H.half + 0.66, H.half - 0.66); r = ph === "off" ? 5 : 3.2; }
@@ -151,6 +156,7 @@ function tick(dt) {
     if (n.door != null) { const d = n.p.z - n.door, k = ease((S.at && n.p.z < S.at.z + 0.4 ? 1 : 0.25) * 1.0); n.ck = lerp(n.ck || 0, k, tau(dt, 1.2)); S.end.spill.value = n.ck; S.end.l.intensity = 1.5 * n.ck + (n.phase === "door" ? 6 * ease((n.ht - 1.1) / 0.9) : 0); void d; }
     const sway = n.phase === "string" && n.idle > GO.idle ? 0.02 * Math.sin(n.t * 4) : 0; L.obj.position.set(n.p.x, 0, n.p.z); L.obj.rotation.set(sway, n.h, 0); L.update(dt, { walk: n.v > 0.08 ? n.v : 0, talk: talk.speaking() === "lulu" && n.phase !== "last" });
     let near = 0, side = 0; for (let i = 0; i < H.n; i++) if (S.get(i, 1) > 0.4) { const w = at(i), d = Math.hypot(w.x - n.p.x, w.z - n.p.z), k = cl((4 - d) / 2.9); if (k > near) { near = k; side = w.side; } } if (S.at && S.get(S.N, 1) > 0.4) { near = cl((4 - Math.hypot(S.at.x - n.p.x, S.at.z - n.p.z)) / 2.9); side = S.at.side; }
+    thumbs.stick(n.phase === "off" ? "on" : n.phase === "string" ? (n.opened && n.idle > 0.6 ? "soft" : "on") : n.phase === "all" ? "soft" : "off");
     n.ears.update({ t: n.t, near, pan: pan(side), open: n.opened && n.door == null ? cl(S.U.uOpen.value / 4) : 0, on: near > 0 ? 1 : 0 }); place(dt);
 }
 
