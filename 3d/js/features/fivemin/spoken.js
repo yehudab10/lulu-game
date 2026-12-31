@@ -49,6 +49,9 @@ export const ALSO = {
     hmbell: ["saytheyknow", "smallsign", "wheresmypot"], hmseats: ["adraft", "goodhere", "cantsee", "roomforleg", "notstaying", "isanybody", "sheisnteating", "fromhouse", "fromcouch", "nowobble", "needsit", "needsnothing", "verygood", "delicious", "notbetter", "softpart", "thankyou", "saidno", "saidnotoo", "littlemore", "yousitthere"], hmglasses: ["notme"],
     hmtow: ["thekugel", "itssigned", "cantakekugel", "notonorder"], hmforty: ["theresaspot", "wellwalk", "isitfar", "andthepot"],
     hmbutton: ["haventeaten", "wasmyparty", "nobodyeats", "takemine", "onthevan", "fineform", "yourturn2", "yourtrucks", "minelove", "yoursisdown", "whosigns", "nobodysees"], hmcar: ["thatsher"],
+    // season 2, chapter 3
+    hmlunch: ["wantcommish", "whenisshe", "aftermylunch"], hmboard: ["treeoncar", "wherefirewood", "lostparrot", "iammorris", "toomuchlasagna", "permitshungry", "itstopped", "thursdayfour", "dontbelate", "shehasthursday"],
+    hmcards: ["gusislosing", "gusearly", "whatdoido", "movesomething", "yourturn3", "ifthebus", "didiwin", "onlytuesday", "justthecorner"], hmcorner: ["ifthebus", "didiwin", "onlytuesday", "justthecorner"], hmmail: ["itsallforyou"], hmway: ["rightatyourdoor", "closer", "fish4", "idontneed", "thatsthursday"], hmgold: ["thursdaythisway", "whatdoyouthink", "itgoesup", "itgoesuptoo"], hmthursday: ["threefiftyeight"],
 };
 const walk = (s, out) => { if (typeof s === "string") { if (SAY[s]) out.add(s); } else if (Array.isArray(s)) { if (["do", "go", "beat"].includes(s[0])) return out; const from = ["until", "if", "while"].includes(s[0]) ? 2 : 0; for (let i = from; i < s.length; i++) walk(s[i], out); } return out; };
 /** The lines of a beat, by their ids */
