@@ -106,6 +106,7 @@ export const SCENES = {
     // (7.4: uphill, all four stretches)
     roofs: { ears: "hillrun", need: async () => (await import("./slide.js")).needSlide(), open: async o => HOT(new (await import("./slide.js")).Slide({ ...o, part: "roofs" })) }, supper: { ears: "hillsupper", need: async () => (await import("./supper.js")).needSupper(), open: async o => HOT(new (await import("./supper.js")).Supper(o)) },
     bath: { ears: "hillbath", need: async () => { await import("./bath.js"); await (await import("./supper.js")).needSupper("hillbath"); }, open: async o => HOT(new (await import("./bath.js")).Bath(o)) }, avenue: { ears: "hillrun", need: async () => (await import("./slide.js")).needSlide(), open: async o => HOT(new (await import("./slide.js")).Slide({ ...o, part: "avenue" })) },
+    /* 7.8 A: whoever kept everybody's things apart (fivemin/ch13.js: "told") */ told: { walk: true, ears: "told", need: async () => (await import("./told.js")).need(), open: async o => (await import("./told.js")).open(o) },
     /* 7.8 C: whoever went to the cold table with Ima's pot in their head (fivemin/ch13.js: "nothing") */ nothing: { walk: true, ears: "usingthis", need: async () => (await import("./usingthis.js")).need(), open: async o => (await import("./usingthis.js")).open(o) },
     sign: walks(() => import("./sign.js"), () => Promise.all([PP.ready("lulu", "signman"), ensureModels(["lulu"])])),
 }; SCENES.clear = SCENES.cleartable;          // (its trial address)
