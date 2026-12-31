@@ -220,14 +220,14 @@
   },
   "catchagain": {
    "try": [
-    "Lululeh! Catch! Slower, it's—",
-    "LULULEH! CATCH! Slower, it's—"
+    "Lululeh! Catch! Slower, it's\u2014",
+    "LULULEH! CATCH! Slower, it's\u2014"
    ]
   },
   "thismirel": {
    "try": [
-    "Bubbe, this is Mearil, she—",
-    "Bubby, this is Mihrel, she—"
+    "Bubbe, this is Mearil, she\u2014",
+    "Bubby, this is Mihrel, she\u2014"
    ]
   },
   "bubbeshouse": {
@@ -379,9 +379,9 @@
   },
   "mireldash": {
    "try": [
-    "Mearil—",
-    "Mihrel—",
-    "[Meerel—] wait!",
+    "Mearil\u2014",
+    "Mihrel\u2014",
+    "[Meerel\u2014] wait!",
     "Meerel..."
    ],
    "pick": "6i~3"
@@ -814,7 +814,7 @@
   },
   "illbesix": {
    "try": [
-    "And I'll be—",
+    "And I'll be\u2014",
     "And I'll be..."
    ]
   },
@@ -1284,7 +1284,7 @@
   },
   "youpushit": {
    "try": [
-    "It doesn't stick. You push, and then—",
+    "It doesn't stick. You push, and then\u2014",
     "It doesn't stick. You push, and then...",
     "[It doesn't stick. You push, and then] you turn it to the left."
    ],
@@ -2292,7 +2292,8 @@
     "It is three fifty-eight.",
     "Not yet. [It is three fifty-eight.]",
     "[It is three fifty-eight.] Two more minutes."
-   ]
+   ],
+   "pick": "4bmt5a~34"
   },
   "rightatyourdoor": {
    "try": [

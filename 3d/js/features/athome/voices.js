@@ -96,6 +96,7 @@ export const VOICES = {
     whatdoyouthink: ["spuus2", 2.72],
     itgoesup: ["1jnkmwj", 1.23],
     itgoesuptoo: ["1jnkmwj", 1.3],
+    threefiftyeight: ["4bmt5a", 1.62],
     thekugel: ["k9avj6", 1.34],
     itssigned: ["1ihmao", 1.04],
     cantakekugel: ["1rnbx1b", 1.06],
@@ -148,6 +149,7 @@ export const SCENES = {
     "3.4": ["rightatyourdoor", "closer", "thatsthursday", "fish4", "idontneed"],
     "3.5": ["itsallforyou"],
     "3.6": ["thursdaythisway", "whatdoyouthink", "itgoesup", "itgoesuptoo"],
+    "3.8": ["threefiftyeight"],
 };
 voice.more(VOICES, new URL("../../../assets/athome/voice/", import.meta.url).href);
 const nr = n => { const [a, b] = n.split(".").map(Number); return a * 1000 + b; };
