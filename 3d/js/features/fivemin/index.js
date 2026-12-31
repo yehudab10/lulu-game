@@ -4,7 +4,7 @@ import * as H from "../../hud.js";
 import { icon } from "../../core/icons.js";
 import { pause } from "../../core/screens.js";
 import { saveSoon } from "../../core/save.js";
-import { S, facts, begin, again, aside, back, borrow, mark, season, seasonOf, turnTo, FIRST } from "./state.js";
+import { S, facts, begin, again, aside, back, borrow, mark, season, seasonOf, turnTo, FIRST, SOUP, soup, curb } from "./state.js";
 import { Run } from "./run.js";
 import * as stage from "./stage.js";
 import * as talk from "./talk.js";
@@ -66,8 +66,8 @@ const midway = () => S.ch > FIRST[season()] || S.ch > 0 && !!S.beat, ended = () 
 function page() {
     H.hideScreen(); const on_ = midway(), sad = sorry; sorry = false; afresh(); const two = OPEN >= FIRST[2], now = season(), B = [], over1 = now === 1 && S.done.includes(6), other = { label: now === 1 ? "Season two" : "Season one", cls: "alt", action: () => { turnTo(3 - now); further().catch(() => 0).then(() => (S.ch ? onward() : page())); } };
     if (two && over1 && !on_) B.push({ ...other, cls: "" });
-    if (on_) B.push({ label: "Go on", action: () => onward() }); if (on_ && aside()) B.push({ label: "Back to where you were", cls: "alt", action: () => { back(); further().catch(() => 0).then(() => (S.ch ? onward() : page())); } }); B.push({ label: on_ ? "From the beginning" : ended() ? "Play it again" : "Begin", cls: B.length ? "alt" : "", action: () => { again(); onward(); } }); if (two && !B.some(b => b.label === other.label)) B.push(other); B.push({ label: "Back to the game", cls: "ghost", action: door });
-    H.showScreen(`<h2 class="sm-t">Story Mode</h2>${sad ? `<p class="sm-s">The connection dropped. Go on when you're ready.</p>` : ended() ? `<p class="sm-s">${over1 ? "That was season one." : "That's as far as it goes for now."}${two && over1 ? "" : " When there's more, it goes on from here."}</p>` : ""}`, B, { cls: "sm-title" });
+    if (on_) B.push({ label: "Go on", action: () => onward() }); if (on_ && aside()) B.push({ label: "Back to where you were", cls: "alt", action: () => { back(); further().catch(() => 0).then(() => (S.ch ? onward() : page())); } }); if (soup() && OPEN >= SOUP[0]) B.push({ label: "Back to the curb", cls: B.length ? "alt" : "", action: () => { curb(); onward(); } }); B.push({ label: on_ ? "From the beginning" : ended() ? "Play it again" : "Begin", cls: B.length ? "alt" : "", action: () => { again(); onward(); } }); if (two && !B.some(b => b.label === other.label)) B.push(other); B.push({ label: "Back to the game", cls: "ghost", action: door });
+    H.showScreen(`<h2 class="sm-t">Story Mode</h2>${sad ? `<p class="sm-s">The connection dropped. Go on when you're ready.</p>` : ended() ? `<p class="sm-s">${soup() && OPEN >= SOUP[0] ? "There's still soup." : over1 ? "That was season one." : "That's as far as it goes for now."}${two && over1 || soup() ? "" : " When there's more, it goes on from here."}</p>` : ""}`, B, { cls: "sm-title" });
 }
 addMenuItem("pause", { id: "title", order: 90, group: "exit", label: () => `${icon("home")} Story Mode's first page`, action: () => { ctx.paused = false; H.hideScreen(); setState("title"); } });
 addMenuItem("pause", { id: "restart", visible: () => false, label: "", action() { } });

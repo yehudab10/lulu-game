@@ -1,7 +1,7 @@
 // features/fivemin/state.js — WHERE SHE IS IN THE STORY: the chapter, the beat, a few facts, the minutes played. In the page's own save (core/save.js › __luluSave); the
 // regular game's isn't opened for writing. Every beat can set itself up from this, so a reload, a crash and tomorrow all begin the same beat again.
 import { store, saveSoon, save3d } from "../../core/save.js";
-import { all, forget, restore } from "./know.js";
+import { all, forget, know, restore } from "./know.js";
 export const S = store("fivemin", { ch: 0, beat: "", facts: {}, t: 0, done: [], after: null, kept: null, at: {} });
 export const facts = () => S.facts || (S.facts = {});
 export function mark(ch, beat) { S.ch = ch; S.beat = beat; saveSoon(); }
@@ -16,6 +16,9 @@ export function again() { const n = FIRST[season()], q = place(); if ((S.ch > n 
 /** Is there something farther on that she could go back to? */
 export const aside = () => !!S.kept && far(S.kept) >= S.ch;
 export function back() { const k = S.kept; if (!k) return; S.kept = null; put(k); saveSoon(); }
+/** BACK TO THE CURB (chapter 7, after its end): from 7.6 on again, with everything as she left it. Her place at the end is put aside with what she knows, so her own ending can't get lost on the way (ch13.js; know.js › curb). All of it lies in the two stores the save code carries. */
+export const SOUP = [13, "hcsoup"], soup = () => !S.ch && !!S.after && S.after[0] === SOUP[0] && S.done.includes(SOUP[0]);
+export function curb() { if (!soup()) return false; S.kept = place(); know("curb", "back"); [S.ch, S.beat] = SOUP; S.after = null; saveSoon(); return true; }
 /** Into the other season: where she was there (at its end, too: then she isn't in any chapter), or its beginning. */
 export function turnTo(n) {
     if (season() === n && (S.ch || S.after)) return; if (!S.at) S.at = {}; const q = S.at[n]; if (S.ch || S.after || S.kept) S.at[3 - n] = { ...place(), kept: S.kept }; delete S.at[n]; if (q) { S.kept = q.kept || null; delete q.kept; put(q); return void saveSoon(); } S.kept = null; begin(FIRST[n]);
