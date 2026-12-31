@@ -12,7 +12,7 @@ import { ctx, emit } from "../../core/ctx.js";
 import { defineInterior, sliced, pick, pool } from "../interiors/engine.js";
 import { rooms, signTexture, D } from "./rooms.js";
 import { TOWNS, MAYOR, TICKET, WINDOWS, CLOSED, RESTS, CLERKS, COMPLAINTS, BOARD, WAITING, SECRETARY, OUT_CUTTING } from "./data.js";
-import { S, saveSoon, force, townId, mayorIn, closedWindow, stat } from "./state.js";
+import { S, saveSoon, force, townId, mayorIn, closedWindow, stat, kept } from "./state.js";
 import { dressHall } from "./hall-set.js";
 
 /** Other modules (stages 2–3) add what a window can DO: addWindowHook(id, async (rt, who, clerkName, { picked }) → true when
@@ -64,13 +64,13 @@ export const LOBBY_DEF = defineInterior({
 /** Dress the room for the town she's in (the title chip). */
 export function nameLobby(town) {
     const T = TOWNS[town] || TOWNS.lakewood;
-    LOBBY_DEF.name = T.name; LOBBY_DEF.short = T.short; LOBBY_DEF.title = T.title; LOBBY_DEF.tagline = T.tagline;
+    LOBBY_DEF.name = T.name; LOBBY_DEF.short = T.short; LOBBY_DEF.title = T.title; LOBBY_DEF.tagline = (kept(town) || {}).tagline || T.tagline;
     if (ctx.interiors.cityhall) ctx.interiors.cityhall.name = T.name;
 }
 
 function* build(rt) {
-    const town = townId(), T = TOWNS[town] || TOWNS.lakewood, MY = MAYOR[town] || MAYOR.lakewood;
-    const V = rt.data.V = { town, display: null, ding: 20 + Math.random() * 15, dingT: 0, closed: closedWindow(), mayor: mayorIn() };
+    const town = townId(), T = TOWNS[town] || TOWNS.lakewood, MY = MAYOR[town] || MAYOR.lakewood, K = kept(town);
+    const V = rt.data.V = { town, kept: K, display: null, ding: 20 + Math.random() * 15, dingT: 0, closed: closedWindow(), mayor: mayorIn() };
     rt.root.visible = false;
     const B = rooms(rt, 3, { floors: ["#8D6E63", "#D7CCC8", "#BCAAA4"], walls: ["#E8E0CF", "#EDE6D6", "#E3DAC7"], door: 1, doorDx: 0 });
     const [MO, LB, WN] = B.cx, bz = -D / 2;
@@ -106,6 +106,7 @@ function* build(rt) {
     V.tex37 = rt.own(signTexture(["NOW SERVING", String(TICKET.nowServing)], 1.4, 0.7, { bg: "#1B1B1B", fg: ["#FF5252", "#FF1744"], font: 60, sizes: [0.7, 1.9] }));
     V.tex38 = rt.own(signTexture(["NOW SERVING", String(TICKET.nowServing + 1)], 1.4, 0.7, { bg: "#1B1B1B", fg: ["#FF5252", "#FF1744"], font: 60, sizes: [0.7, 1.9] }));
     V.display = B.sign(["NOW SERVING", String(TICKET.nowServing)], LB + 2.2, 2.25, bz + 0.02, 1.4, 0.7, { bg: "#1B1B1B", fg: ["#FF5252", "#FF1744"] });
+    if (K && K.now) V.tex37 = rt.own(signTexture(["NOW SERVING", String(K.now)], 1.4, 0.7, { bg: "#1B1B1B", fg: ["#FF5252", "#FF1744"], font: 60, sizes: [0.7, 1.9] }));
     V.display.material.map = V.tex37;
     // the notice board + the mayor's poster
     B.box(1.5, 1.0, 0.04, "#A1887F", LB + 0.4, 1.55, bz + 0.03);
@@ -117,11 +118,12 @@ function* build(rt) {
         B.box(0.06, 0.4, 0.4, "#5D4037", LB + bx - 0.75, 0.2, 0.35); B.box(0.06, 0.4, 0.4, "#5D4037", LB + bx + 0.75, 0.2, 0.35);
         B.col("bench" + bx, LB + bx - 0.82, LB + bx + 0.82, 0.1, 0.68);
     }
-    const waiting = WAITING.slice().sort(() => Math.random() - 0.5).slice(0, 2);
+    const waiting = K && K.waiting ? K.waiting() : WAITING.slice().sort(() => Math.random() - 0.5).slice(0, 2);
     V.waiting = waiting;
     waiting.forEach((w, i) => {
         const x = LB + (i ? 1.35 : -1.7);
-        try { rt.person("wait" + i, i ? "npcWoman" : "npcMan", { x, z: 0.32, ry: Math.PI }, { name: w.name, colors: w.colors, pose: { sit: true }, y: 0.05, faceLulu: false, collide: false }); } catch (e) { /* model */ }
+        try { rt.person("wait" + i, /^A man\b/.test(w.name) ? "npcMan" : "npcWoman", { x, z: 0.32, ry: Math.PI }, { name: w.name, colors: w.colors, pose: { sit: true }, y: w.cushion ? 0.09 : 0.05, faceLulu: false, collide: false }); } catch (e) { /* model */ }
+        if (w.cushion) { const c = new THREE.Mesh(rt.own(new THREE.SphereGeometry(1, 20, 10)), B.mat(w.cushion)); V.cushion = c; c.scale.set(0.3, 0.05, 0.23); c.position.set(x, 0.54, 0.33); c.castShadow = c.receiveShadow = true; rt.add(c); }
     });
     // the secretary at her desk (back-left, beside the doorway into the mayor's office)
     B.put("Desk", LB - 1.95, -1.9, 0, 1.4, 0.7);
@@ -139,13 +141,14 @@ function* build(rt) {
         const x = wx[i], shut = V.closed === i;
         const g = B.box(1.9, 1.1, 0.03, glass, x, 1.65, cz + 0.05); g.material = rt.own(new THREE.MeshStandardMaterial({ color: "#B3E5FC", transparent: true, opacity: 0.35, roughness: 0.1 }));
         B.sign([w.label], x + 0.12, 2.45, cz + 0.08, 1.56, 0.36, { bg: accent, fg: "#FFFFFF", font: 64 });       // (lettering only: hall-set.js paints the drawn icon beside it — no emoji on a sign)
-        if (shut) B.sign(["BACK IN", "5 MINUTES"], x, 1.45, cz + 0.08, 0.9, 0.55, { bg: "#FFF59D", fg: ["#C62828", "#3E2723"], font: 64, border: "#C62828" });
+        if (shut && K && K.back) B.sign([K.back, " "], x, 1.45, cz + 0.08, 0.9, 0.55, { bg: "#FFF59D", fg: ["#C62828"], font: 110, border: "#C62828" });
+        else if (shut) B.sign(["BACK IN", "5 MINUTES"], x, 1.45, cz + 0.08, 0.9, 0.55, { bg: "#FFF59D", fg: ["#C62828", "#3E2723"], font: 64, border: "#C62828" });
         else {
             const L = CLERK_LOOKS[w.id];
             try { rt.person("clerk_" + w.id, L.key, { x, z: bz + 0.55, ry: 0 }, { name: L.name, colors: L.colors, pose: {}, faceLulu: false, collide: false }); } catch (e) { /* model */ }
         }
         rt.hot({ id: "win_" + w.id, x, z: cz + 0.95, r: 0.95, who: shut ? null : "clerk_" + w.id,
-            label: () => shut ? `🚪 ${w.label} — back in 5 minutes` : (WIN_LABELS[w.id] && WIN_LABELS[w.id]()) || `${w.emoji} ${w.label} window`,
+            label: () => shut ? `🚪 ${w.label} — ${K && K.back ? K.back : "back in 5 minutes"}` : (WIN_LABELS[w.id] && WIN_LABELS[w.id]()) || `${w.emoji} ${w.label} window`,
             action: r => windowTalk(r, w, shut) });
     });
 
@@ -183,11 +186,12 @@ function* build(rt) {
 }
 
 async function takeNumber(rt) {
+    const V = rt.data.V;
     S.ticket = (S.ticket || 411) + 1;
     S.pulls = (S.pulls || 0) + 1;
     saveSoon();
     stat("cityhallTickets");
-    const line = S.pulls > 12 && Math.random() < 0.3 ? TICKET.tooMany : pick(TICKET.pulls).replace("{n}", S.ticket);
+    const line = S.pulls > 12 && Math.random() < 0.3 ? TICKET.tooMany : pick((V.kept && V.kept.pulls) || TICKET.pulls).replace("{n}", S.ticket);
     await rt.say("🎫 Take-a-number", line, { emoji: "🎫", color: "#C62828" });
 }
 
@@ -201,19 +205,20 @@ async function windowTalk(rt, w, shut, as = null) {
     const day = ctx.seasons && ctx.seasons.day ? ctx.seasons.day() : null;
     if (day && (day.shabbos || day.yomtov)) return rt.say(w.label, pick(RESTS).replace("{day}", day.shabbos ? "Shabbos" : "Yom Tov"), { emoji: "🕯️", color: "#795548" });
     if (shut) {
-        await rt.say(`${w.label}`, closedLine(), { emoji: "🚪", color: "#795548" });
+        const K = kept(rt.data.V.town), gone = !!(K && K.back);
+        await rt.say(`${w.label}`, gone ? pick(K.closed) : closedLine(), { emoji: "🚪", color: "#795548" });
         if (rt.disposed) return;
         const i0 = WINDOWS.indexOf(w), nb = [i0 - 1, i0 + 1].map(i => WINDOWS[i]).find(x => x && rt.byId["clerk_" + x.id]);
         if (!nb) return;
         const NL = CLERK_LOOKS[nb.id], nwho = rt.byId["clerk_" + nb.id], away = CLERK_LOOKS[w.id].name;
-        const ask = pick(COVER.ask).replace("{away}", away).replace("{win}", w.label.toLowerCase()).replace("{fee}", `${COVER.fee} coins`);
+        const ask = pick(COVER.ask.filter(l => !gone || !/five minutes/i.test(l))).replace("{away}", away).replace("{win}", w.label.toLowerCase()).replace("{fee}", `${COVER.fee} coins`);
         // (waiting first: a blind press never pays — the envelope is a choice she makes)
         const k = await rt.choose(NL.name, ask, [COVER.wait, `☕ "For the coffee fund" — ${COVER.fee} 💰`], { emoji: NL.emoji, person: nwho });
         if (rt.disposed || k !== 1 || !rt.pay(COVER.fee)) return;
         stat("cityhallCovered");
         try { if (ctx.react && ctx.react.did) ctx.react.did("coffeefund", { crooked: 1 }, [], "hall"); } catch (e) { /* no react */ }
         emit("cityhall:corrupt", { who: nb.id, act: "cover", n: COVER.fee });
-        await rt.say(NL.name, pick(COVER.done), { emoji: NL.emoji, person: nwho });
+        await rt.say(NL.name, pick(COVER.done.filter(l => !gone || !/BACK IN/.test(l))), { emoji: NL.emoji, person: nwho });
         if (rt.disposed) return;
         return windowTalk(rt, w, false, { L: NL, who: nwho });
     }
@@ -284,7 +289,7 @@ function tick(rt, dt) {
         return;
     }
     // (🌍 a shared room: the ding on the world clock — the same moment on every screen; rt.moment)
-    if (force.noDing) return;
+    if (force.noDing || (V.kept && V.kept.now)) return;
     const pm = ctx.policy ? ctx.policy.of(V.town, "permits") : 1;      // (careers › the mayor governs: the Permits line moves faster / slower)
     rt.moment("ding", 28 / pm, 48 / pm, dt, () => {
         V.dingT = 1.6;

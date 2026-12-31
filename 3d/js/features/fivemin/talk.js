@@ -30,8 +30,8 @@ export function say(id, after = 0.35) {
     let l = SAY[id]; const n = l && typeof l[1] === "function" ? num(id) : 0; if (l && typeof l[1] === "function") l = [l[0], l[1](n), l[2]]; if (!l) { console.error("[story] no line", id); return Promise.resolve(); }
     return new Promise(res => Q.push({ id, l, n, t: 0, wait: 0, on: false, after, dur: secs(l[1]), res }));
 }
-/** Only the words: somebody is heard saying it already (a tape behind a shutter: ears.js). It stays `long` seconds, or as long as one reads. */
-export function show(id, long = 0) { const p = say(id, 0.1), q = Q[Q.length - 1]; if (q && q.id === id) { q.shown = true; if (long) q.dur = Math.max(1.1, long); } return p; }
+/** Only the words: somebody is heard saying it already (a tape behind a shutter: ears.js). It stays `long` seconds, or as long as one reads. `who`: it isn't who the line belongs to that one hears it from (a window that speaks with her voice). */
+export function show(id, long = 0, who = "") { const p = say(id, 0.1), q = Q[Q.length - 1]; if (q && q.id === id) { q.shown = true; if (who) q.l = [who, q.l[1], q.l[2]]; if (long) q.dur = Math.max(1.1, long); } return p; }
 /** Said next, before whatever waits, even while the others hold. */
 export function aside(id) { const p = say(id, 0.6), a = Q.pop(); if (!a) return p; a.aside = true; if (cur && !cur.on) { Q.unshift(cur); cur = null; } Q.unshift(a); return p; }
 export const speaking = () => (cur && cur.on ? cur.l[0] : null);

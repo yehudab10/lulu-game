@@ -11,10 +11,12 @@ import * as talk from "./talk.js";
 import { tower } from "./tower.js";
 import { CH1 } from "./ch1.js";
 import { wanted, start } from "./try.js";
+import { finish } from "./door.js";
 borrow();
 const CH = { 1: CH1 }, LATER = { 2: () => import("./ch2.js"), 3: () => import("./ch3.js"), 4: () => import("./ch4.js"), 5: () => import("./ch5.js"), 6: () => import("./ch6.js"), 7: () => import("./ch7.js"), 8: () => import("./ch8.js"), 9: () => import("./ch9.js") };      // (a chapter comes when she gets there)
-let OPEN = 6;      // (the last chapter there is. Whoever wants to look further: &open=7 … &open=9)
+let OPEN = 7;      // (the last chapter there is. Whoever wants to look further: &open=8, &open=9)
 { const n = +new URLSearchParams(location.search).get("open"); if (LATER[n]) OPEN = n; }
+const LAST = 6;      // (season one is over after this one: the regular game is told how, door.js › finish)
 const JOINS = new Set([3]);      // (3.1 is 2.6's last picture)
 const chapter = async n => { if (!CH[n]) { const m = await LATER[n](); stage.extend(m); CH[n] = m["CH" + n]; } return CH[n]; };
 let run = null;
@@ -29,7 +31,7 @@ let turn = 0;
 function stop(dark = false) { turn++; if (run) run.stop(); run = stage.world.run = null; stage.clear(dark); }
 /** A chapter is over: into the next one, by way of the dark. After the last scene there is: the dark, and then the first page. */
 async function over(n) {
-    const mine = run, more = n < OPEN && seasonOf(n + 1) === seasonOf(n);      /* (a season ends on the first page, and the next one begins there) */ if (!S.done.includes(n)) S.done.push(n); if (more && JOINS.has(n + 1)) return joined(n + 1, mine); S.after = more ? null : [n, mine.beat.id]; if (!more) S.kept = null; S.beat = ""; S.ch = more ? n + 1 : 0; saveSoon();
+    const mine = run, more = n < OPEN && seasonOf(n + 1) === seasonOf(n);      /* (a season ends on the first page, and the next one begins there) */ if (!S.done.includes(n)) S.done.push(n); if (n === LAST) finish(facts().went); if (more && JOINS.has(n + 1)) return joined(n + 1, mine); S.after = more ? null : [n, mine.beat.id]; if (!more) S.kept = null; S.beat = ""; S.ch = more ? n + 1 : 0; saveSoon();
     await Promise.all([stage.rest(), more ? chapter(n + 1).catch(() => 0) : 0]); if (run !== mine) return;      // (she went to the first page meanwhile)
     if (more) return void play("", true); setState("title"); stage.fade(1, 0); stage.fade(0, 1.8);
 }
@@ -64,5 +66,7 @@ addMenuItem("pause", { id: "restart", visible: () => false, label: "", action() 
 on("state", ({ to }) => { if (to === "title") stop(); });
 /** After the last scene there is, it's evening on the first page, too. */
 const EVENING = 0.492; for (const k of ["titleClock", "titleLook"]) { const was = ctx.atmos[k]; ctx.atmos[k] = () => (ended() ? EVENING : was ? was() : null); }
-on("boot", () => { stage.hushWorld(); document.body.classList.add("storymode"); });
+/** Whoever finished it before the ledger knew of endings: it's written down when the page opens. (Where she was at its end: put aside, or in the season that isn't on.) */
+function finished() { if (!S.done.includes(LAST)) return; const one = S.at && S.at[1], q = [S.kept, S, one && one.kept, one].find(q => q && q.facts && q.facts.went); finish(q && q.facts.went); }
+on("boot", () => { finished(); stage.hushWorld(); document.body.classList.add("storymode"); });
 ctx.five = { S, facts, play, begin, stop, stage, talk, tower, get run() { return run; }, set open(n) { OPEN = n; } };      // (open: only the tests look further than the players)

@@ -6,7 +6,7 @@
 // ── Menu groups ──────────────────────────────────────────────────────────
 // ONE GAME, NOT A MENU OF MODES (roadmap 10): the HOME screen shows a compact top bar (coins,
 // streak…), the logo, ONE big ▶ PLAY (the open world — she starts at home on foot; never locked)
-// and two small play tiles under it (👯 Friends · 👧 Dina), then one tile per other group, each
+// and small play tiles under it (today one: 🌙 Story Mode, the owner's exception, a page of its own: features/fivemin/door.js), then one tile per other group, each
 // opening a sub-menu. The Story Trip, the Parking Challenge and the Erev Shabbos Rush are NOT
 // title modes any more — they start from inside the world (features/onegame).
 //     group: "play"   → the hero (the first by order: ▶ PLAY) + up to PLAY_TILES small tiles

@@ -228,7 +228,8 @@ export function startShift(id, seed = null) {
     if (blocked(id)) return false;
     const r = ROLES[id], rec = S().roles[id];
     const sd = seed != null ? seed >>> 0 : (Math.random() * 2 ** 31) >>> 0;
-    const plan = R.planShift(r, rec.rank, sd);
+    const K = ctx.keepsakes, dealt = K && K.gone && (r.calls || []).some(c => K.gone(c.id)) ? Object.assign({}, r, { calls: r.calls.filter(c => !K.gone(c.id)) }) : r;      // (who isn't there any more doesn't come to her window: features/keepsakes)
+    const plan = R.planShift(dealt, rec.rank, sd);
     const sh = { role: id, seed: sd, calls: plan.calls, i: 0, leg: 0, res: [], t: plan.secs, secs: plan.secs, town: townId(), at: now(), wear: null, back: false };
     S().shift = sh;
     dressFor(r, sh);
