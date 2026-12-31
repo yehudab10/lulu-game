@@ -1,60 +1,8 @@
 {
-"machines": 2,
+"machines": 5,
 "seeds": 6,
-"batch": 4,
+"batch": 2,
 "jobs": [
-{
-"name": "notme.11wfmcz",
-"voice": "adl",
-"text": "That's not me.",
-"line": "That's not me.",
-"who": "adler",
-"said": "That's not me."
-},
-{
-"name": "notme.11wfmcz+1",
-"voice": "adl",
-"text": "That's not me.",
-"line": "That's not me.",
-"who": "adler",
-"said": "Don't look at me. That's not me.",
-"part": [
-"Don't look at me. ",
-"That's not me."
-]
-},
-{
-"name": "notme.11wfmcz+2",
-"voice": "adl",
-"text": "That's not me.",
-"line": "That's not me.",
-"who": "adler",
-"said": "That's not me. I didn't do anything.",
-"part": [
-"",
-"That's not me."
-]
-},
-{
-"name": "notme.11wfmcz+3",
-"voice": "adl",
-"text": "That's not me.",
-"line": "That's not me.",
-"who": "adler",
-"said": "Me? That's not me.",
-"part": [
-"Me? ",
-"That's not me."
-]
-},
-{
-"name": "notme.11wfmcz+4",
-"voice": "adl",
-"text": "That's not me.",
-"line": "That's not me.",
-"who": "adler",
-"said": "That's not me. No."
-},
 {
 "name": "haventeaten.fwmvd4",
 "voice": "peg",
@@ -76,128 +24,12 @@
 ]
 },
 {
-"name": "wasmyparty.sy23q5",
-"voice": "l5b",
-"text": "It was my party.",
-"line": "It was my party.",
-"who": "lulu",
-"said": "It was my party."
-},
-{
-"name": "wasmyparty.sy23q5+1",
-"voice": "l5b",
-"text": "It was my party.",
-"line": "It was my party.",
-"who": "lulu",
-"said": "I was busy. It was my party.",
-"part": [
-"I was busy. ",
-"It was my party."
-]
-},
-{
 "name": "nobodyeats.mxwkep",
 "voice": "peg",
 "text": "Nobody eats at their own party. Sit. Make yourself at home.",
 "line": "Nobody eats at their own party. Sit. Make yourself at home.",
 "who": "peg",
 "said": "Nobody eats at their own party. Sit. Make yourself at home."
-},
-{
-"name": "takemine.12dmots",
-"voice": "gus",
-"text": "Take mine. I ate yesterday.",
-"line": "Take mine. I ate yesterday.",
-"who": "gus",
-"said": "Take mine. I ate yesterday."
-},
-{
-"name": "takemine.12dmots+1",
-"voice": "gus",
-"text": "Take mine. I ate yesterday.",
-"line": "Take mine. I ate yesterday.",
-"who": "gus",
-"said": "Take mine... I ate yesterday."
-},
-{
-"name": "onthevan.1ia5ms5",
-"voice": "con",
-"text": "We saw you from the terrace! On the VAN!",
-"line": "We saw you from the terrace! On the VAN!",
-"who": "connie",
-"said": "We saw you from the terrace! On the VAN!"
-},
-{
-"name": "onthevan.1ia5ms5+1",
-"voice": "con",
-"text": "We saw you from the terrace! On the VAN!",
-"line": "We saw you from the terrace! On the VAN!",
-"who": "connie",
-"said": "We saw you from the terrace! On the van!!"
-},
-{
-"name": "fineform.1pecobb",
-"voice": "win",
-"text": "Very fine form.",
-"line": "Very fine form.",
-"who": "winston",
-"said": "Very fine form."
-},
-{
-"name": "fineform.1pecobb+1",
-"voice": "win",
-"text": "Very fine form.",
-"line": "Very fine form.",
-"who": "winston",
-"said": "I must say. Very fine form.",
-"part": [
-"I must say. ",
-"Very fine form."
-]
-},
-{
-"name": "fineform.1pecobb+2",
-"voice": "win",
-"text": "Very fine form.",
-"line": "Very fine form.",
-"who": "winston",
-"said": "Very fine form. I must say.",
-"part": [
-"",
-"Very fine form."
-]
-},
-{
-"name": "yourturn2.1tzrw4y",
-"voice": "win",
-"text": "It's your turn.",
-"line": "It's your turn.",
-"who": "winston",
-"said": "It's your turn."
-},
-{
-"name": "yourturn2.1tzrw4y+1",
-"voice": "win",
-"text": "It's your turn.",
-"line": "It's your turn.",
-"who": "winston",
-"said": "Go ahead. It's your turn.",
-"part": [
-"Go ahead. ",
-"It's your turn."
-]
-},
-{
-"name": "yourturn2.1tzrw4y+2",
-"voice": "win",
-"text": "It's your turn.",
-"line": "It's your turn.",
-"who": "winston",
-"said": "It's your turn. Go ahead.",
-"part": [
-"",
-"It's your turn."
-]
 },
 {
 "name": "yourtrucks.h78d5q",
@@ -220,6 +52,30 @@
 ]
 },
 {
+"name": "yourtrucks.h78d5q+2",
+"voice": "l5b",
+"text": "Those are YOUR trucks?",
+"line": "Those are YOUR trucks?",
+"who": "lulu",
+"said": "Those are YOUR trucks? All of them?",
+"part": [
+"",
+"Those are YOUR trucks?"
+]
+},
+{
+"name": "yourtrucks.h78d5q+3",
+"voice": "l5b",
+"text": "Those are YOUR trucks?",
+"line": "Those are YOUR trucks?",
+"who": "lulu",
+"said": "Hold on. Those are YOUR trucks? All of them?",
+"part": [
+"Hold on. ",
+"Those are YOUR trucks?"
+]
+},
+{
 "name": "minelove.eqsbmd",
 "voice": "peg",
 "text": "Mine, love. It's on the side. There was a sign, so I get a list.",
@@ -228,100 +84,20 @@
 "said": "Mine, love. It's on the side. There was a sign, so I get a list."
 },
 {
+"name": "minelove.eqsbmd+1",
+"voice": "peg",
+"text": "Mine, love. It's on the side. There was a sign, so I get a list.",
+"line": "Mine, love. It's on the side. There was a sign, so I get a list.",
+"who": "peg",
+"said": "Mine, love! It's on the side. There was a sign, so I get a list."
+},
+{
 "name": "yoursisdown.aojfxi",
 "voice": "peg",
 "text": "Yours is downstairs. I took it off the list.",
 "line": "Yours is downstairs. I took it off the list.",
 "who": "peg",
 "said": "Yours is downstairs. I took it off the list."
-},
-{
-"name": "whosigns.sn8odm",
-"voice": "l5b",
-"text": "Who puts up the signs?",
-"line": "Who puts up the signs?",
-"who": "lulu",
-"said": "Who puts up the signs?"
-},
-{
-"name": "whosigns.sn8odm+1",
-"voice": "l5b",
-"text": "Who puts up the signs?",
-"line": "Who puts up the signs?",
-"who": "lulu",
-"said": "So who puts up the signs?"
-},
-{
-"name": "whosigns.sn8odm+2",
-"voice": "l5b",
-"text": "Who puts up the signs?",
-"line": "Who puts up the signs?",
-"who": "lulu",
-"said": "But... Who puts up the signs?",
-"part": [
-"But... ",
-"Who puts up the signs?"
-]
-},
-{
-"name": "nobodysees.kb3lhq",
-"voice": "u5",
-"text": "Nobody gets to see her.",
-"line": "Nobody gets to see her.",
-"who": "neighbor",
-"said": "Nobody gets to see her."
-},
-{
-"name": "nobodysees.kb3lhq+1",
-"voice": "u5",
-"text": "Nobody gets to see her.",
-"line": "Nobody gets to see her.",
-"who": "neighbor",
-"said": "Shh, the baby's asleep. Nobody gets to see her.",
-"part": [
-"Shh, the baby's asleep. ",
-"Nobody gets to see her."
-]
-},
-{
-"name": "nobodysees.kb3lhq+2",
-"voice": "u5",
-"text": "Nobody gets to see her.",
-"line": "Nobody gets to see her.",
-"who": "neighbor",
-"said": "Nobody... gets to see her."
-},
-{
-"name": "thatsher.17og1sl",
-"voice": "win",
-"text": "That's her.",
-"line": "That's her.",
-"who": "winston",
-"said": "That's her."
-},
-{
-"name": "thatsher.17og1sl+1",
-"voice": "win",
-"text": "That's her.",
-"line": "That's her.",
-"who": "winston",
-"said": "There she is. That's her.",
-"part": [
-"There she is. ",
-"That's her."
-]
-},
-{
-"name": "thatsher.17og1sl+2",
-"voice": "win",
-"text": "That's her.",
-"line": "That's her.",
-"who": "winston",
-"said": "That's her. In the gray car.",
-"part": [
-"",
-"That's her."
-]
 }
 ],
 "castmachines": 0,

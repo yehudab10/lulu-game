@@ -1920,7 +1920,8 @@
     "Me? [That's not me.]",
     "That's not me. No."
    ],
-   "lu": -20
+   "lu": -20,
+   "pick": "+2~3"
   },
   "kicklower": {
    "try": [
@@ -1962,7 +1963,8 @@
    "try": [
     "It was my party.",
     "I was busy. [It was my party.]"
-   ]
+   ],
+   "pick": "+1~1"
   },
   "nobodyeats": {
    "try": [
@@ -1973,37 +1975,44 @@
    "try": [
     "Take mine. I ate yesterday.",
     "Take mine... I ate yesterday."
-   ]
+   ],
+   "pick": "12dmots~3"
   },
   "onthevan": {
    "try": [
     "We saw you from the terrace! On the VAN!",
     "We saw you from the terrace! On the van!!"
-   ]
+   ],
+   "pick": "1ia5ms5~6"
   },
   "fineform": {
    "try": [
     "Very fine form.",
     "I must say. [Very fine form.]",
     "[Very fine form.] I must say."
-   ]
+   ],
+   "pick": "+1~5"
   },
   "yourturn2": {
    "try": [
     "It's your turn.",
     "Go ahead. [It's your turn.]",
     "[It's your turn.] Go ahead."
-   ]
+   ],
+   "pick": "+2~3"
   },
   "yourtrucks": {
    "try": [
     "Those are YOUR trucks?",
-    "Wait. [Those are YOUR trucks?]"
+    "Wait. [Those are YOUR trucks?]",
+    "[Those are YOUR trucks?] All of them?",
+    "Hold on. [Those are YOUR trucks?] All of them?"
    ]
   },
   "minelove": {
    "try": [
-    "Mine, love. It's on the side. There was a sign, so I get a list."
+    "Mine, love. It's on the side. There was a sign, so I get a list.",
+    "Mine, love! It's on the side. There was a sign, so I get a list."
    ]
   },
   "yoursisdown": {
@@ -2016,7 +2025,8 @@
     "Who puts up the signs?",
     "So who puts up the signs?",
     "But... [Who puts up the signs?]"
-   ]
+   ],
+   "pick": "+2~1"
   },
   "nobodysees": {
    "try": [
@@ -2024,14 +2034,16 @@
     "Shh, the baby's asleep. [Nobody gets to see her.]",
     "Nobody... gets to see her."
    ],
-   "lu": -21.0
+   "lu": -21.0,
+   "pick": "kb3lhq~4"
   },
   "thatsher": {
    "try": [
     "That's her.",
     "There she is. [That's her.]",
     "[That's her.] In the gray car."
-   ]
+   ],
+   "pick": "+1~3"
   },
   "hessleeping": {
    "pick": "1fqojl9+0q~4"
