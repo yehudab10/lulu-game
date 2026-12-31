@@ -4,7 +4,8 @@
 //   day() 1.1 the drive · home() 1.2 to 1.4 the dish, the night, the garage · storm() 1.5 to 1.7 the weather, one and the same from the road to the light · rope() the climb · lamp() the bulb and the light · tune() hers
 // Every file already sits where it belongs under somebody talking (−18 LUFS a line), so `vol` 1 means: as meant. No sound is ever the only way something is said. Without files, without sound, with the game muted: all of it does nothing, quietly.
 import { ctx, hook } from "../../core/ctx.js";
-import { holdAll, audioHeld } from "../../audio.js";
+import { holdAll, audioHeld, sharedAudio, sharedOut } from "../../audio.js";
+import { save3d } from "../../core/save.js";
 import { synth } from "../interiors/fx.js";
 import { A as TA, B as TB, notes } from "./tune.js";
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * clamp(k), rnd = (a, b) => a + Math.random() * (b - a);
@@ -45,7 +46,14 @@ export const files = L => [...new Set(L.flatMap(n => (TAKES[n] ? Array.from({ le
 /** where it comes out; a test puts its own in */
 /** The net can be gone for a moment, and then everything that's on its way is lost at once, a whole place: so twice more, a little later. (A file that isn't there isn't asked for again) */
 const again = (u, k = 0) => fetch(u).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => (k > 1 ? null : new Promise(r => setTimeout(r, 400 + 1200 * k)).then(() => again(u, k + 1))));
-export const io = { get() { if (audioHeld()) return null; const s = synth(); return s && s.ac.state === "running" ? s : null; /* (a phone call takes the sound: its clock stands still, and all that began meanwhile would go off at once afterwards) */ }, fetch: n => again(`${BASE}${n}.mp3`), log: null };
+// A phone call takes the sound: its clock stands still, and all that began meanwhile would go off at once afterwards. So nothing begins while it doesn't run, but for the second after a touch: then it's just waking up (the very first touch, too), and what begins waits for it.
+let hand = -1e9, first = null; const asleep = () => { const a = sharedAudio(); return !a || a.state !== "running"; };
+for (const e of ["touchend", "click", "keydown"]) window.addEventListener(e, () => { if (asleep() && performance.now() - hand > 10000) hand = performance.now(); }, { capture: true, passive: true });
+export const io = {
+    get() {
+        if (audioHeld()) return null; const s = synth(); if (s && s.ac.state === "running") return s; if (performance.now() - hand > 1000) return null; if (s) return s;
+        const ac = sharedAudio(); if (!ac || save3d.sound === false || ctx.skipping) return null; if (!first) { first = ac.createGain(); first.gain.value = 0.55; first.connect(sharedOut()); } return { ac, out: first };      // (interiors/fx.js › synth only begins once it runs)
+    }, fetch: n => again(`${BASE}${n}.mp3`), log: null };
 const UP = 1 / 0.55;      // (interiors/fx.js turns everything down to .55 on its way out; a file at vol 1 should come out as loud as it is)
 const bufs = new Map(), busy = new Map(), held = new Map(), last = {};
 /** Fetch and unpack what a place needs (call it a scene ahead); free() lets go of it again. What two places share is only there once. */
