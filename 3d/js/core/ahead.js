@@ -9,7 +9,8 @@ import { ctx, hook, emit } from "./ctx.js";
 import { Rehearsal, SCREEN, things } from "./rehearse.js";
 
 /** What a moment needs that no list can describe: a feature's own material. `make()` → a mesh with it (features/interiors/worldkit.js asks for its
- *  shader while the title stands there). Into the scene with it, or not: as the feature likes; the material is the one it will use. */
+ *  shader while the title stands there). Into the scene with it, or not: as the feature likes; the material is the one it will use, or one made only for this:
+ *  then `mesh.userData.once = [its pictures]`, and all of it goes again (the shader stays: core/kept.js). */
 export const NEEDS = { play: [], coney: [] };
 export function needs(moment, make) { NEEDS[moment].push(make); emit("ahead:needs", { moment, make }); }          // (a feature may load after the title came up)
 
