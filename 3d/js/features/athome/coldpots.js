@@ -3,20 +3,20 @@
 // Meters: coldsoup.js' own (0 / 0: the curb in front of the awning, x along the street, z out into it).
 /** Its radius, how high it is. It has two handles: that's what clanks, twice a turn */
 export const R = 0.153, H = 0.19;
-/** What comes, one after another. from: how far up the street · lane: how far out · to: where it lies in the end · v: how fast at first, how fast when it begins to circle · ring: how big the circle is · size */
+/** What comes, one after another. from: how far up the street · lane: how far out · bow: so far before the end it begins to swing over to the curb · to: where it lies in the end · v: how fast at first, how fast when it begins to circle · ring: how big the circle is · size */
 export const POTS = [
     { from: -15, lane: 3.0, to: [-0.02, 0.98], v: [5.6, 1.35], ring: 0.42, size: 1 }, { from: -14, lane: 2.7, to: [-0.50, 0.90], v: [5.4, 1.25], ring: 0.36, size: 0.94 },
     { from: -14, lane: 3.2, to: [0.40, 1.02], v: [5.4, 1.35], ring: 0.40, size: 0.88 }, { from: -15.4, lane: 2.7, to: [-0.24, 1.36], v: [5.6, 1.25], ring: 0.34, size: 0.97 },          // (these two together)
-    { from: -9.5, lane: 2.6, to: [0.16, 1.34], v: [3.0, 1.0], ring: 0.20, size: 0.56 },          // (the smallest one, a good while after)
+    { from: -10.6, lane: 2.5, bow: 8.4, to: [0.16, 1.34], v: [3.3, 1.0], ring: 0.20, size: 0.56 },          // (the smallest one, a good while after)
 ];
 const PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = k => (k = cl(k), k * k * (3 - 2 * k)), lerp = (a, b, k) => a + (b - a) * k;
 /** The wobble at the end: how long, how many turns of the rim a second at first and at the end, how askew at first */
 const WOB = { secs: 1.75, first: 2.1, most: 15, tilt: 0.95 };
 export function pot(k) {
-    const o = POTS[k], r = R * o.size, [v0, v1] = o.v, q = o.ring, [ex, ez] = o.to;
+    const o = POTS[k], r = R * o.size, [v0, v1] = o.v, q = o.ring, [ex, ez] = o.to, bow = o.bow || 5.2;
     // the way: along the lane, over to the curb in one long bow, then once round, and there it is. A point every 2 cm, with the length so far
     const P = [], put = (x, z) => { const l = P[P.length - 1]; P.push([x, z, l ? l[2] + Math.hypot(x - l[0], z - l[1]) : 0]); };
-    for (let x = o.from; x < ex; x += 0.02) put(x, lerp(o.lane, ez, ease((x - (ex - 5.2)) / 5.2))); const ring0 = P[P.length - 1][2]; for (let a = 0.05; a <= 2 * PI; a += 0.05) { const w = q * (1 - 0.35 * a / (2 * PI)); put(ex + w * Math.sin(a), ez + w * (1 - Math.cos(a)) * 0.9); } const L = P[P.length - 1][2];
+    for (let x = o.from; x < ex; x += 0.02) put(x, lerp(o.lane, ez, ease((x - (ex - bow)) / bow))); const ring0 = P[P.length - 1][2]; for (let a = 0.05; a <= 2 * PI; a += 0.05) { const w = q * (1 - 0.35 * a / (2 * PI)); put(ex + w * Math.sin(a), ez + w * (1 - Math.cos(a)) * 0.9); } const L = P[P.length - 1][2];
     // how fast: v0 at the top, v1 where the circle begins, next to nothing at the end of it
     const speed = s => s < ring0 ? Math.sqrt(lerp(v0 * v0, v1 * v1, s / ring0)) : lerp(v1, 0.42, (s - ring0) / (L - ring0)), T = [[0, 0]]; { let s = 0, t = 0; const dt = 1 / 240; while (s < L) { s += speed(s) * dt; t += dt; T.push([t, Math.min(s, L)]); } } const tr = T[T.length - 1][0], secs = tr + WOB.secs;
     const along = t => { const i = cl(t * 240, 0, T.length - 1), a = Math.floor(i), b = Math.min(T.length - 1, a + 1); return lerp(T[a][1], T[b][1], i - a); }; let hint = 0;
