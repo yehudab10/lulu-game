@@ -4,7 +4,7 @@
 
 **Start here:** this page → `BRIEF.md` (season 1) → `../home/BRIEF.md` and `../home/the-four.md` (season 2) → "Where every piece stands" below. The agents of the old session can't be woken from another account; everything they made is on the branches named here.
 
-## STATE 2026-12-31, 13:15 UTC (read this first; what's further down is older)
+## STATE 2026-12-31, 12:27 UTC (read this first; what's further down is older)
 
 **STORY MODE IS OPEN TO EVERYBODY on lulu.boats since 07:15 UTC** (`SWITCH = true`, `OPEN` 9: season 1 whole, season 2 chapters 1 to 3). Main is ec1fa9eb7. Landed since the opening: front yards, bad connections, season 2 chapter 2, slow hands at the table, "I'm stuck" hidden while the story holds the picture, silence behind the pause menu and out of sight (4018f3430), chapter 3 (37c1d76dc), names shared between chapters (ec1fa9eb7). Not in the iPhone app. Two devices don't update by themselves until real accounts (roadmap 122).
 
