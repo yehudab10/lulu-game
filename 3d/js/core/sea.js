@@ -121,7 +121,7 @@ float w=smoothstep(-.06,.06,d)*mix(.36,1.,smoothstep(.1,5.,d));a=w+(1.-w)*.58*sm
 }
 // ── round what stands in it: a little shade, a little foam ──
 float by=1e3;for(int i=0;i<BLOCKS;i++){vec2 b=max(uBlock[i].xz-vP,vP-uBlock[i].yw);b=max(b,0.);by=min(by,dot(b,b));}
-if(by<16.){by=sqrt(by);float w=step(.4,z);col*=1.-.34*w*exp(-by*.9);float ne=1.-by*.62+(A.w-.5)*.8+.08*sin(SEC(${(TAU * 60).toFixed(4)})+x*.31+z*.23);foam=max(foam,w*smoothstep(.0,.5,ne)*smoothstep(.62-.22*ne,.86-.22*ne,C.z)*(BY-.45*BY*uNight));}
+if(by<16.){by=sqrt(by);float w=step(.4,z);col*=1.-.34*w*exp(-by*.9);float ne=1.-by*.95+(A.w-.5)*.7+.08*sin(SEC(${(TAU * 60).toFixed(4)})+x*.31+z*.23);foam=max(foam,w*smoothstep(.0,.5,ne)*smoothstep(.74-.14*ne,1.02-.14*ne,C.z)*(BY-.45*BY*uNight));}
 #ifdef RINGS
 if(uRain>.05&&D<30.){vec2 g=vP*1.3,i=floor(g),fr=fract(g)-.5;float h=fract(sin(dot(mod(i,97.),vec2(12.99,78.23)))*437.58),t=fract(SEC(floor(260.+180.*h))+h*7.);float r=length(fr-(vec2(h,fract(h*17.3))-.5)*.5),rr=(r-t*.40)*24.;col+=sky*exp(-rr*rr)*(1.-t)*uRain*.42*near*step(.0,z);}
 #endif
@@ -130,10 +130,11 @@ if(uRain>.05&&D<30.){vec2 g=vP*1.3,i=floor(g),fr=fract(g)-.5;float h=fract(sin(d
 if(uNight>.05&&z>1.){vec3 R=reflect(V,normalize(vec3(n.x*.55,1.,n.y*.95)));float sd=R.x>0.?1.:-1.,lx=x<uLampA.x?uLampA.x:uLampA.y;float t=(lx-x)/(abs(R.x)>1e-3?R.x:1e-3);if(t>0.&&t<150.){float lz=z+R.z*t,ly=R.y*t-uLampB.y,c=(lz-uLampA.z)/uLampB.x;float dz=(fract(c+.5)-.5)*uLampB.x;
 col+=vec3(1.,.66,.30)*uNight*1.5*exp(-dz*dz*1.1-ly*ly*.32)*step(-.5,c)*step(lz,uLampA.w+1.)*(.35+mirror*1.3);}}
 #endif
+foam*=1.-.6*smoothstep(.35,.85,-V.y)*smoothstep(6.,14.,z)*near;     // (straight down on it in deep water it would be a net)
 col=mix(col,vec3(.93,.975,1.)*lit*1.02+sky*.06,foam*.94);a=a+(1.-a)*foam*.94;
 // (exactly what the sky shows in that direction, also a little below the horizon, where one looks from high up: world.js › buildSky + features/atmos/sky.js. Straight to the screen the sky has no film curve
 // and its glow is laid over it there, so it is added here in the same way)
-float haze=smoothstep(uSeen.x,uSeen.y,D);
+float low_=smoothstep(-.034,-.001,V.y),haze=max(smoothstep(uSeen.x,uSeen.y,D),low_*low_*.88);     // (from low down hundreds of metres lie in two rows of dots: there it goes by the angle)
 #ifdef USE_FOG
 haze=max(smoothstep(fogNear,fogFar,D),haze);
 #endif
@@ -158,7 +159,7 @@ export function makeSea({ x0 = -2000, x1 = 2000, shore = 0, y = 0, far = 1640, c
         uSun: v(new THREE.Vector3(0, 1, 0)), uSunH: v(new THREE.Vector2(0, 1)), uWay: v(1), uRun: v(1), uRain: v(0), uNight: v(0), uBlock: v(box), uSeen: v(new THREE.Vector2(700, 1500)),
         uLampA: v(new THREE.Vector4()), uLampB: v(new THREE.Vector2(26, 3.7)),
     });
-    const defines = { BLOCKS: box.length, BACK: back.toFixed(1), BY: low ? "0.30" : "0.72", ROLL: low ? "6.5" : "1.0", NET: low ? "7.0" : "10.0", TAU_: TAU.toFixed(6) }; if (!low) Object.assign(defines, { FINE: 1, RINGS: 1 });
+    const defines = { BLOCKS: box.length, BACK: back.toFixed(1), BY: low ? "0.25" : "0.50", ROLL: low ? "6.5" : "1.0", NET: low ? "7.0" : "10.0", TAU_: TAU.toFixed(6) }; if (!low) Object.assign(defines, { FINE: 1, RINGS: 1 });
     if (lamps && !low) { defines.LAMPS = 1; U.uLampA.value.set(lamps.x[0], lamps.x[1], lamps.z0 - shore, lamps.z1 - shore); U.uLampB.value.set(lamps.step, lamps.y); }
     const m = new THREE.ShaderMaterial({ name: "Sea", uniforms: U, defines, vertexShader: VERT, fragmentShader: FRAG, lights: true, fog: true, transparent: true, premultipliedAlpha: true, depthWrite: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     const mesh = new THREE.Mesh(g, m); mesh.name = "Sea"; mesh.receiveShadow = !low; mesh.renderOrder = -0.5; mesh.matrixAutoUpdate = false;
