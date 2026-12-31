@@ -57,7 +57,7 @@
 | `whodrive` | 28 | **0** | goes |
 | `thirtynine` 6.7 | 90 | **45** | The only stop before the door. **Open it**: the string, DING, 38, the clock jerks. Six lines. 39 |
 | `avenuek` 6.8 | 30 | **0** | goes. She hands Lulu the coat at Bubbe's steps instead, without looking |
-| `comein` 6.9, 6.10 | 230 | **130** | The door, 50 s: nine lines and one that nobody says. **The cart wants to roll**, the only time now. Then the kerb, where today nothing happens for a minute, and there the NEW thing, 20 s: the town (section 3). "Okay.", the last picture and the title as they are |
+| `comein` 6.9, 6.10 | 230 | **130** | The door, 55 s: eleven lines and one that nobody says. **The cart wants to roll**, the only time now. Then the kerb, where today nothing happens for a minute, and there the NEW thing, 20 s: the town (section 3). "Okay.", the last picture and the title as they are |
 | **Together** | **1,212** | **519** | **8:39** |
 
 *(`comein` was still running when the numbers were sent to me. By its last picture it had taken 230 s, not 125, so chapter 6 is even longer than reported: 20 minutes.)*
@@ -99,7 +99,7 @@ So the weather goes: orange evening, rain (two minutes), stars, lantern light, m
 
 ## 5. For all scenes
 
-- **Doing something is always quicker than doing nothing.** Today it's the other way round in several places. Whatever helps itself, helps itself later than a player would, and never does it better. In a test: every ✋ pressed must end the scene sooner than none.
+- **Doing something is always quicker than doing nothing.** Today it's the other way round in several places. Whatever helps itself, helps itself later than a player would, and never does it better. Every slice says two numbers, for somebody who taps and for somebody who does nothing; the first one is always the smaller. The tests `fivepace1` … (five/pace.js) play a stretch both ways and measure it.
 - **Nothing stands still for more than 8 s,** except where it's meant (the empty road in 5.7, the kerb).
 - **Hints come from the people in it,** and they're true: in the ring Mirel's "Say hello.", then the beam that lies down where to go. `behindthem` and `whodrive` need no hints any more: they go. (For whoever builds `ci/story-hints`: in chapter 6 only the ring and road A are left.)
 - **No new recordings.** Every line on this page exists. Lines are only taken out, and "Get in." moves to the end of 5.3.
@@ -182,8 +182,8 @@ So the weather goes: orange evening, rain (two minutes), stars, lantern light, m
 - *Goes:* BUNIM "That was my store. Across there. Well, now it's a bank." · MIREL "There was a green one in the window." · BUNIM "I still have it."
 
 **6.9 / 6.10 `comein`**
-- *Stays:* BUBBE "I'm up every night. Your wheel squeaks." · BUBBE "I left it off. I didn't want you to think I was waiting." · MIREL "So say it." · BUBBE "He was going back for you. He had the keys in his hand." · BUBBE "I told him somebody got you." · MIREL "Did you think somebody got me?" · MIREL "I don't forgive you." · BUBBE "There's soup." · MIREL "Five minutes." · BUBBE "Lululeh! Come in, there's soup!" · LULU "Okay."
-- *Goes:* MIREL "You're up." · MIREL "It doesn't squeak." · BUBBE "And I stand here. I think, if she knocks, I'll open." · MIREL "Here? Right here?" · BUBBE "Behind the door. In my coat, like an idiot." · MIREL "I thought, if there's a light on, I'll knock." · MIREL "You got old, Ettie." · BUBBE "It's mostly the knees." · BUBBE "No." · MIREL "I walked home, you know. When it was dry. You were in the bakery." · MIREL "Somebody asked you where I was. I was across the street." · BUBBE "…What was I buying?" · MIREL "Rolls." · MIREL "Was he worth it?" · BUBBE "Yes." · MIREL "Well. Good." · BUBBE "I know." · MIREL "I'm only saying, so you know." · BUBBE "All right. Are you cold? I'm cold." · MIREL "Where's the other one?" · BUBBE "It won't come out. It sticks." · MIREL "It doesn't stick. You push, and then—" · BUBBE "I know how it opens, Mirel." · MIREL "So leave it in." · MIREL "At four in the morning?" · BUNIM "Sit. This one doesn't wobble."
+- *Stays:* BUBBE "I'm up every night. Your wheel squeaks." · BUBBE "I left it off. I didn't want you to think I was waiting." · MIREL "You got old, Ettie." · BUBBE "It's mostly the knees." · MIREL "So say it." · BUBBE "He was going back for you. He had the keys in his hand." · BUBBE "I told him somebody got you." · MIREL "Did you think somebody got me?" · MIREL "I don't forgive you." · BUBBE "There's soup." · MIREL "Five minutes." · BUBBE "Lululeh! Come in, there's soup!" · LULU "Okay."
+- *Goes:* MIREL "You're up." · MIREL "It doesn't squeak." · BUBBE "And I stand here. I think, if she knocks, I'll open." · MIREL "Here? Right here?" · BUBBE "Behind the door. In my coat, like an idiot." · MIREL "I thought, if there's a light on, I'll knock." · BUBBE "No." · MIREL "I walked home, you know. When it was dry. You were in the bakery." · MIREL "Somebody asked you where I was. I was across the street." · BUBBE "…What was I buying?" · MIREL "Rolls." · MIREL "Was he worth it?" · BUBBE "Yes." · MIREL "Well. Good." · BUBBE "I know." · MIREL "I'm only saying, so you know." · BUBBE "All right. Are you cold? I'm cold." · MIREL "Where's the other one?" · BUBBE "It won't come out. It sticks." · MIREL "It doesn't stick. You push, and then—" · BUBBE "I know how it opens, Mirel." · MIREL "So leave it in." · MIREL "At four in the morning?" · BUNIM "Sit. This one doesn't wobble."
 
 ## 7. What it does to the saves
 
@@ -219,7 +219,7 @@ I've checked who reads what:
 
 ## 9. The slices
 
-*Biggest win first; each lands by itself and leaves the chapter whole. Every one is played through with `myplay.cjs` before it's handed over, and the number goes into this table.*
+*Each lands by itself, in whatever order they're finished, and leaves the chapter whole. Every one is played through before it's handed over, once by somebody who taps and once by somebody who does nothing, and the two numbers go into this table. Branches: 1 and 5 `ci/story-faster`, 2 `ci/faster-dark`, 3 `ci/faster-water`, 4 and 6 `ci/faster-gold`. The save landing (`run.js` › whereIs, `ch6.js` › gone) goes first: slice 3 needs it.*
 
 | | What | Saves about | Tests that have to follow |
 |---|---|---|---|
