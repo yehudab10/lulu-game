@@ -3,7 +3,8 @@
 //   wedding() 3.7 to 3.9 the people (the band: band.js)
 //   day() 1.1 the drive · home() 1.2 to 1.4 the dish, the night, the garage · storm() 1.5 to 1.7 the weather, one and the same from the road to the light · rope() the climb · lamp() the bulb and the light · tune() hers
 // Every file already sits where it belongs under somebody talking (−18 LUFS a line), so `vol` 1 means: as meant. No sound is ever the only way something is said. Without files, without sound, with the game muted: all of it does nothing, quietly.
-import { ctx } from "../../core/ctx.js";
+import { ctx, hook } from "../../core/ctx.js";
+import { holdAll, audioHeld } from "../../audio.js";
 import { synth } from "../interiors/fx.js";
 import { A as TA, B as TB, notes } from "./tune.js";
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * clamp(k), rnd = (a, b) => a + Math.random() * (b - a);
@@ -44,7 +45,7 @@ export const files = L => [...new Set(L.flatMap(n => (TAKES[n] ? Array.from({ le
 /** where it comes out; a test puts its own in */
 /** The net can be gone for a moment, and then everything that's on its way is lost at once, a whole place: so twice more, a little later. (A file that isn't there isn't asked for again) */
 const again = (u, k = 0) => fetch(u).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => (k > 1 ? null : new Promise(r => setTimeout(r, 400 + 1200 * k)).then(() => again(u, k + 1))));
-export const io = { get: synth, fetch: n => again(`${BASE}${n}.mp3`), log: null };
+export const io = { get: () => (audioHeld() ? null : synth()), fetch: n => again(`${BASE}${n}.mp3`), log: null };
 const UP = 1 / 0.55;      // (interiors/fx.js turns everything down to .55 on its way out; a file at vol 1 should come out as loud as it is)
 const bufs = new Map(), busy = new Map(), held = new Map(), last = {};
 /** Fetch and unpack what a place needs (call it a scene ahead); free() lets go of it again. What two places share is only there once. */
@@ -58,10 +59,16 @@ function trim(n, b) { if (LOOPS[n] || !b) return b; const D = Array.from({ lengt
 export function free(place) { held.delete(place); const stay = new Set([...held.values()].flat()); for (const n of [...bufs.keys()]) if (!stay.has(n)) bufs.delete(n); }
 export const has = n => !!bufs.get(n);
 export const mem = () => [...bufs.values()].reduce((s, b) => s + (b ? b.length * 4 * b.numberOfChannels : 0), 0);
+/** THE PAUSE. Behind the menu most scenes stand still altogether, so nobody told their sounds: the rain and the room went on, softly. So every mouth that's open is told here. They get quiet, and then they hang on nothing: what isn't heard isn't reckoned either, and goes on where it was.
+ *  In another tab, or with the phone put away, the whole sound stops. */
+export const OPEN = new Set(); let still = 0;
+hook("tick", dt => { if (!ctx.paused) { if (still) { still = 0; for (const m of OPEN) m.rest(0); } return; } const was = still; still += dt || 1 / 60; if (!was) for (const m of OPEN) m.rest(1); else if (was < 0.5 && still >= 0.5) for (const m of OPEN) m.rest(2); }, 990);
+let mine = false;      // (only what was held here is let go here: a second tab or an ad holds it for its own reasons)
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { if (mine) { mine = false; holdAll(false); } return; } if (!still) { still = 1e-6; for (const m of OPEN) m.rest(1); } /* (no more pictures there, so the pause above isn't told either) */ setTimeout(() => { if (document.hidden && !mine && !audioHeld()) { mine = true; holdAll(true); } }, 200); });
 /** One mouth: everything that belongs to one place comes out of it and stops with it. */
 export function mouth() {
-    let bus = null, ac = null, over = false, level = UP; const loops = new Map(), once = new Set();
-    const open = () => { if (over) return null; const s = io.get(); if (!s) { if (bus) bus.gain.setTargetAtTime(0, ac.currentTime, 0.06); return null; } if (!bus) { ac = s.ac; bus = ac.createGain(); bus.gain.value = level; bus.connect(s.out); } return ac; };
+    let bus = null, ac = null, out = null, over = false, level = UP; const loops = new Map(), once = new Set();
+    const open = () => { if (over) return null; const s = io.get(); if (!s) { if (bus) bus.gain.setTargetAtTime(0, ac.currentTime, 0.06); return null; } if (!bus) { ac = s.ac; bus = ac.createGain(); bus.gain.value = level; bus.connect(out = s.out); } return ac; };
     const chain = (b, o) => { const s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(), p = ac.createStereoPanner ? ac.createStereoPanner() : null; s.buffer = b; f.type = "lowpass"; f.frequency.value = o.hz || 16000; f.Q.value = 0.4; s.playbackRate.value = o.rate || 1; if (p) p.pan.value = clamp(o.pan || 0, -1, 1); s.connect(f).connect(g); (p ? g.connect(p) : g).connect(bus); return { s, g, f, p }; };
     const M = {
         /** play(name, { vol, pan −1…1, rate, hz: nothing above that, late: seconds from now, take, secs: let go after so many }) → { end(seconds) } or null */
@@ -80,10 +87,12 @@ export function mouth() {
         /** once a frame: the pause, and the game's own switch */
         tick(k = 1) { const v = ctx.paused ? 0 : k * UP; if (!bus) level = v;      /* (it begins as quiet as it's meant to be, not at full and then down) */
             if (!open()) return; if (Math.abs(v - level) > 0.004) { level = v; bus.gain.setTargetAtTime(v, ac.currentTime, v < 0.01 ? 0.05 : 0.2); } },
+        /** the pause: 1 quiet, 2 off the line, 0 on again as loud as it was meant to be */
+        rest(k) { if (!bus || over) return; if (k === 2) return void bus.disconnect(); if (!k) bus.connect(out); bus.gain.setTargetAtTime(k ? 0 : level, ac.currentTime, k ? 0.05 : 0.2); },
         now: () => (open() ? ac.currentTime : -1),
         /** what goes round, and how loud each of it is meant to be right now (for tests) */ loops: () => Object.fromEntries([...loops].map(([n, L]) => [n, L.v || 0])),
-        stop(s = 0.5) { if (over) return; over = true; if (!bus) return; bus.gain.setTargetAtTime(0, ac.currentTime, s / 3); const b = bus; setTimeout(() => { for (const L of loops.values()) for (const h of L.h) try { h.s.stop(); } catch (e) { /* stopped */ } for (const h of once) try { h.s.stop(); } catch (e) { /* over */ } loops.clear(); once.clear(); b.disconnect(); }, s * 2000); },
-    }; return M;
+        stop(s = 0.5) { if (over) return; over = true; OPEN.delete(M); if (!bus) return; bus.gain.setTargetAtTime(0, ac.currentTime, s / 3); const b = bus; setTimeout(() => { for (const L of loops.values()) for (const h of L.h) try { h.s.stop(); } catch (e) { /* stopped */ } for (const h of once) try { h.s.stop(); } catch (e) { /* over */ } loops.clear(); once.clear(); b.disconnect(); }, s * 2000); },
+    }; OPEN.add(M); return M;
 }
 
 // ───────────────────────── 1.5 to 1.7 · the storm ─────────────────────────

@@ -1,0 +1,24 @@
+// Story Mode: BEHIND THE PAUSE MENU NOTHING SOUNDS, and with the page out of sight the whole sound stands still (features/fivemin/sound.js › THE PAUSE, band.js › hush). Until 2026-12-31 the rain and the rooms went on softly there, and the band at its full loudness.
+// Every source that has begun and not ended is measured, times every gain between it and the speaker (so a source turned all the way down is silent, and one that's only turned down isn't). Afterwards it all comes back.
+const { FACTS } = require("./five/stubborn.js"), J = JSON.stringify, X = "__lulu3d.ctx.five", CTX = "__lulu3d.ctx";
+const EAR = () => {
+  const all = [], out = new Map(), was = AudioNode.prototype.connect, off = AudioNode.prototype.disconnect;
+  AudioNode.prototype.connect = function (to, ...a) { if (to instanceof AudioNode) { if (!out.has(this)) out.set(this, new Set()); out.get(this).add(to); } return was.call(this, to, ...a); };
+  AudioNode.prototype.disconnect = function (...a) { if (!a.length) out.delete(this); else if (a[0] instanceof AudioNode && out.has(this)) out.get(this).delete(a[0]); return off.apply(this, a); };
+  for (const C of [AudioBufferSourceNode, OscillatorNode, AudioScheduledSourceNode]) { if (!Object.prototype.hasOwnProperty.call(C.prototype, "start")) continue; const st = C.prototype.start; C.prototype.start = function (...a) { const e = { n: this, on: true }; all.push(e); this.addEventListener("ended", () => { e.on = false; }); return st.apply(this, a); }; }
+  window.__sounds = async () => { const L = all.filter(e => e.on); for (const e of L) { e.an = e.n.context.createAnalyser(); e.an.fftSize = 8192; was.call(e.n, e.an); } await new Promise(r => setTimeout(r, 500)); let sum = 0;
+    const way = (n, g, k) => { if (k > 14) return 0; if (n instanceof AudioDestinationNode) return g; if (n instanceof GainNode) g *= Math.abs(n.gain.value); return Math.max(0, ...[...(out.get(n) || [])].map(q => way(q, g, k + 1))); };
+    for (const e of L) { const b = new Float32Array(8192); e.an.getFloatTimeDomainData(b); try { off.call(e.n, e.an); } catch (x) { /* over */ } sum += Math.sqrt(b.reduce((s, v) => s + v * v, 0) / b.length) * way(e.n, 1, 0); } return +sum.toFixed(5); };
+};
+module.exports = { name: "fivequiet", save2d: { totalCoins: 777, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: { width: 390, height: 844 }, async run(t) {
+  const p = t.page, origin = new URL(p.url()).origin, g = c => t.game(c), sounds = () => p.evaluate("__sounds()"), state = () => p.evaluate(async () => { const A = await import("/3d/js/audio.js"); return A.sharedAudio() ? A.sharedAudio().state : "none"; });
+  const hide = v => p.evaluate(v => { if (v) Object.defineProperty(document, "hidden", { configurable: true, get: () => true }); else delete document.hidden; document.dispatchEvent(new Event("visibilitychange")); }, v), wait = async (s, ms) => { for (const end = Date.now() + ms; Date.now() < end;) { if (await state() === s) return true; await p.waitForTimeout(200); } return false; };
+  await p.addInitScript(EAR); await p.goto(origin + "/3d/storymode.html?test&storymode=1&open=8"); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && ${X}`, "the story's page", 170000)) return; await p.evaluate(async () => { (await import("/3d/js/audio.js")).unlockAudio(); });
+  for (const [ch, id, at] of [[4, "windows", 6], [1, "road", 8], [3, "hundred", 20], [6, "behindthem", 5], [7, "hmlobby", 9], [8, "hmtow", 9]]) {
+    if (process.env.FIVE_WHO && process.env.FIVE_WHO !== id) continue;
+    await g(`(ctx.five.open = 8, ctx.five.begin(${ch}), Object.assign(ctx.five.facts(), ${J(FACTS[ch] || {})}), ctx.five.play(${J(id)}), 0)`); if (!await t.until(`${X}.S.beat === "${id}" && ${X}.run && ${X}.run.waits.size && ${X}.S.t > ${at}`, `${id}: there`, 200000)) return;
+    const loud = await sounds(); await p.keyboard.press("Escape"); if (!await t.until(`${CTX}.paused`, `${id}: paused`, 20000)) return; await t.frames(40); await p.waitForTimeout(1500); const quiet = await sounds(); t.check(`${id}: behind the menu nothing sounds`, loud > 0.001 && quiet < 0.0002, `${loud} → ${quiet}`);
+    await hide(true); t.check(`${id}: out of sight the whole sound stands still`, await wait("suspended", 20000)); await hide(false); t.check(`${id}: and it's there again`, await wait("running", 20000)); t.check(`${id}: still paused, still quiet`, await t.L(`!!${CTX}.paused`) && await sounds() < 0.0002);
+    await p.evaluate(`[...document.querySelectorAll("#screenCard button")].find(b => /resume/i.test(b.textContent)).click()`); let back = 0; for (let k = 0; k < 8 && back < Math.min(0.3 * loud, 0.01); k++) { await t.frames(20); back = Math.max(back, await sounds()); } t.check(`${id}: on again, and one hears it`, back >= Math.min(0.3 * loud, 0.01), `${loud} → ${back}`);
+  }
+} };
