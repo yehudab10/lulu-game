@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { kit, movingBoxes } from "../realestate/rooms.js";
 import { slotById, optOf } from "../decor/data.js";
 import { buildOption, couchCover, disposeObj, animate, Kit } from "../decor/props.js";
-import { STUFF, ORDER, BARE, CHOSEN, arrange, letBy, sides } from "./stuff.js";
+import { STUFF, ORDER, BARE, CHOSEN, arrange, lettingBy, sides } from "./stuff.js";
 const RAD = Math.PI / 180, V = THREE.Vector3;
 /** On its own feet at 0, 0, 0 (on a wall: its back there, its middle at 0; hanging: its middle at 0). → a group with its box */
 function stand(o, how) { const g = new THREE.Group(); g.add(o); o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new V()), at = how === "wall" ? new V(c.x, c.y, b.min.z) : how === "hang" ? c.clone() : new V(c.x, Math.min(b.min.y, 0.02), c.z); o.position.sub(at); b.translate(at.clone().negate()); g.userData.box = b; g.userData.was = at; return g; }
@@ -15,6 +15,7 @@ const boxes = (n, seed) => { const g = new THREE.Group(), put = (w, h, d, c, x, 
 const table = () => { const k = new Kit(); k.box(0.46, 0.03, 0.40, "#B98A5E", 0, 0.515, 0); k.box(0.40, 0.16, 0.34, "#C99B6E", 0, 0.42, 0); k.ball(0.014, "#E8C15A", 0, 0.42, 0.18, { m: "shiny" }); for (const x of [-1, 1]) for (const z of [-1, 1]) k.cyl(0.016, 0.012, 0.36, "#B98A5E", x * 0.18, 0.18, z * 0.15); return k.build("Table", { shadow: true }); };
 const rack = () => { const k = new Kit(); for (const x of [-1, 1]) k.box(0.03, 1.46, 0.30, "#B98A5E", x * 0.45, 0.73, 0); for (const y of [0.05, 0.55, 1.02, 1.45]) k.box(0.90, 0.03, 0.30, "#C99B6E", 0, y, 0); k.box(0.90, 1.42, 0.012, "#A97C52", 0, 0.73, -0.144); return k.build("Rack", { shadow: true }); };
 
+const KEPT = new Map(), same = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { ...v }]));
 export class Stuff {
     constructor({ own = x => x, add, plan, shadow = true, onFoot = false }) { Object.assign(this, { own, add, plan, shadow, onFoot }); this.thin = new Set(); this.items = new Map(); this.kept = {}; this.places = {}; this.got = []; }
     put(it) { const was = this.items.get(it.key); if (was && was !== it) was.obj.visible = false; this.items.set(it.key, it); if (!it.obj.parent) this.add(it.obj); it.obj.visible = true; if (this.shadow && !it.dressed) { it.dressed = true; it.obj.traverse(m => { if (m.isMesh) { if (it.how !== "flat" && !(m.material.transparent && m.material.opacity < 0.9)) m.castShadow = true; m.receiveShadow = true; } }); } return it; }
@@ -44,13 +45,19 @@ export class Stuff {
         this.got = ORDER.filter(k => keys.includes(k)); if (!this.got.length) return; if (!(this.chosen && this.chosen.bed)) this.choose("bed", null); const P = await import("./pieces.js"); await P.readyPieces(this.got); if (!ok()) return;
         for (const k of this.got) if (!this.items.has(k)) { const p = P.makePiece(k), S = STUFF[k], g = new THREE.Group(); g.add(p.obj); const h = S.how; g.userData.box = h === "wall" ? new THREE.Box3(new V(-S.hx, -S.hy, 0), new V(S.hx, S.hy, 0.16)) : h === "hang" ? new THREE.Box3(new V(-S.hx, -S.hx, -S.hz), new V(S.hx, S.hx, S.hz)) : new THREE.Box3(new V(-S.hx, 0, -S.hz), new V(S.hx, S.h, S.hz)); this.put(Object.assign({ key: k, y: 0 }, S, { obj: g, piece: p })); }
     }
-    /** Everything where it belongs: at: what's saved. → { key: { x, z, ry, y } } */
-    settle(at = this.saved || {}) {
-        this.saved = at; const L = [...this.items.values()].map(({ key, how, hx, hz, hy, h, y, at }) => ({ key, how, hx, hz, hy, h, y, at })); for (const k of this.got) if (!this.items.has(k)) L.push(Object.assign({ key: k }, STUFF[k])); this.places = arrange(this.plan, L, at); if (this.onFoot) this.clear(L); const P = this.places;
+    /** Everything where it belongs: at: what's saved. → { key: { x, z, ry, y } }      slowly: nobody is to stand still over it (a very full home on a weak phone): then it all stands for a moment as it does in the story, and this.soon is a promise: settle(at) once more, and it's there at once */
+    settle(at = this.saved || {}, slowly = false) {
+        this.saved = at; this.soon = null; const L = [...this.items.values()]; for (const k of this.got) if (!this.items.has(k)) L.push(Object.assign({ key: k }, STUFF[k])); const l = L.map(({ key, how, hx, hz, hy, h, y, at }) => ({ key, how, hx, hz, hy, h, y: y || 0, at })).sort((a, b) => (a.key < b.key ? -1 : 1)), key = JSON.stringify([this.plan.id, this.plan.fixed.map(q => q.k), this.onFoot, l, at]);
+        // (as long as nothing has moved, it's only worked out once)
+        let was = KEPT.get(key); if (!was) {
+            const left = arrange(this.plan, l, at), keep = q => { KEPT.set(key, was = { left, places: same(q.places), thin: q.thin, way: q.way }); if (KEPT.size > 3) KEPT.delete(KEPT.keys().next().value); }, none = new Set(); was = { left, places: left, thin: none, way: null };
+            if (!this.onFoot) keep(was); else { const G = lettingBy(this.plan, l, left, (places, thin) => this.cols(l, places, thin)), go = ms => { for (const t = performance.now(); ;) { const q = G.next(); if (q.done) { keep(q.value); return true; } if (performance.now() - t > ms) return false; } }; if (!go(slowly ? 8 : 1e9)) this.soon = (async () => { do await new Promise(r => setTimeout(r)); while (!go(8)); })(); }
+        }
+        // (on foot, in the regular game: what she has pushed into a doorway in the story, or across the way to her bed, lets her by. Only there: in the story it stays where it is. left: where everything stands in the story · thin: what found no spot, she walks through it)
+        this.left = was.left; this.places = same(was.places); this.thin = new Set(was.thin); this.way = was.way;
+        const P = this.places;
         for (const it of this.items.values()) { const p = P[it.key], o = it.obj; o.position.set(p.x, it.how === "wall" || it.how === "hang" ? p.y : 0, p.z); o.rotation.set(0, p.ry * RAD, 0); if (it.how === "wall") o.rotateZ((p.tilt || 0) * RAD); if (it.how === "flat") o.position.y = 0.004 + 0.003 * (it.key === "carpet"); } return P;
     }
-    /** The regular game, where she walks about herself: what she has pushed into a doorway in the story (or across the way to her bed) lets her by. Only here: in the story it stays where it is. What finds no spot she walks through (thin). left: where everything stands in the story */
-    clear(L) { const to = letBy(this.plan, L, this.left = this.places, (places, thin) => this.cols(L, places, thin)); this.places = to.places; this.thin = to.thin; this.way = to.way; }
     /** For whoever walks about in there: boxes that lie along the walls (a thing that stands askew: a few small ones). */
     cols(list = this.items.values(), places = this.places, thin = this.thin) {
         const out = []; for (const it of list) { if (it.how !== "floor" || it.h < 0.2 || thin.has(it.key)) continue; const p = places[it.key]; if (!p) continue; const a = p.ry * RAD, c = Math.cos(a), s = Math.sin(a), sq = Math.abs(Math.sin(2 * a)) < 0.12, n = sq ? 1 : Math.max(1, Math.round(Math.max(it.hx, it.hz) / Math.min(it.hx, it.hz))), wide = it.hx >= it.hz;
