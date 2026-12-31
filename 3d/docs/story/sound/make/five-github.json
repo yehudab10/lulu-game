@@ -1,349 +1,201 @@
 {
-"machines": 2,
-"seeds": 6,
-"batch": 4,
-"jobs": [
-{
-"name": "onlythelamp.16on50i",
-"voice": "l5b",
-"text": "Only the lamp. By the door. One minute.",
-"line": "Only the lamp. By the door. One minute.",
-"who": "lulu",
-"said": "Only the lamp. By the door. One minute."
-},
-{
-"name": "onlythelamp.16on50i+1",
-"voice": "l5b",
-"text": "Only the lamp. By the door. One minute.",
-"line": "Only the lamp. By the door. One minute.",
-"who": "lulu",
-"said": "No, no. Only the lamp. By the door. One minute.",
-"part": [
-"No, no. ",
-"Only the lamp. By the door. One minute."
-]
-},
-{
-"name": "fineeye.17uhkme",
-"voice": "win",
-"text": "You have a very fine eye.",
-"line": "You have a very fine eye.",
-"who": "winston",
-"said": "You have a very fine eye."
-},
-{
-"name": "itpullsapart.1urba3m",
-"voice": "win",
-"text": "It pulls apart, you know.",
-"line": "It pulls apart, you know.",
-"who": "winston",
-"said": "It pulls apart, you know."
-},
-{
-"name": "madethesea.1pptr8p",
-"voice": "l5b",
-"text": "I know. I made the sea.",
-"line": "I know. I made the sea.",
-"who": "lulu",
-"said": "I know. I made the sea."
-},
-{
-"name": "madethesea.1pptr8p+1",
-"voice": "l5b",
-"text": "I know. I made the sea.",
-"line": "I know. I made the sea.",
-"who": "lulu",
-"said": "I know, I know. I know. I made the sea.",
-"part": [
-"I know, I know. ",
-"I know. I made the sea."
-]
-},
-{
-"name": "thatishers.1vb7k9y",
-"voice": "win",
-"text": "That's hers, you know.",
-"line": "That's hers, you know.",
-"who": "winston",
-"said": "That's hers, you know."
-},
-{
-"name": "thatishers.1vb7k9y+1",
-"voice": "win",
-"text": "That's hers, you know.",
-"line": "That's hers, you know.",
-"who": "winston",
-"said": "Hm. That's hers, you know.",
-"part": [
-"Hm. ",
-"That's hers, you know."
-]
-},
-{
-"name": "giveitback.1jt28cg",
-"voice": "l5b",
-"text": "I'll give it back.",
-"line": "I'll give it back.",
-"who": "lulu",
-"said": "I'll give it back."
-},
-{
-"name": "giveitback.1jt28cg+1",
-"voice": "l5b",
-"text": "I'll give it back.",
-"line": "I'll give it back.",
-"who": "lulu",
-"said": "Yes. I'll give it back.",
-"part": [
-"Yes. ",
-"I'll give it back."
-]
-},
-{
-"name": "ninehours.b297o3",
-"voice": "plaa",
-"text": "It has been seven o'clock for nine hours.",
-"line": "It has been seven o'clock for nine hours.",
-"who": "platz",
-"said": "It has been seven o'clock for nine hours."
-},
-{
-"name": "ninehours.b297o3+1",
-"voice": "plaa",
-"text": "It has been seven o'clock for nine hours.",
-"line": "It has been seven o'clock for nine hours.",
-"who": "platz",
-"said": "Good evening. It has been seven o'clock for nine hours.",
-"part": [
-"Good evening. ",
-"It has been seven o'clock for nine hours."
-]
-},
-{
-"name": "forwhat6.tqrkby",
-"voice": "plaa",
-"text": "What is it for?",
-"line": "What is it for?",
-"who": "platz",
-"said": "What is it for?"
-},
-{
-"name": "forwhat6.tqrkby+1",
-"voice": "plaa",
-"text": "What is it for?",
-"line": "What is it for?",
-"who": "platz",
-"said": "I see. What is it for?",
-"part": [
-"I see. ",
-"What is it for?"
-]
-},
-{
-"name": "lulu6.17kwz26",
-"voice": "plaa",
-"text": "Lulu?",
-"line": "Lulu?",
-"who": "platz",
-"said": "Lulu?"
-},
-{
-"name": "lulu6.17kwz26+1",
-"voice": "plaa",
-"text": "Lulu?",
-"line": "Lulu?",
-"who": "platz",
-"said": "Hello? Lulu?",
-"part": [
-"Hello? ",
-"Lulu?"
-]
-},
-{
-"name": "lulu6.17kwz26+2",
-"voice": "plaa",
-"text": "Lulu?",
-"line": "Lulu?",
-"who": "platz",
-"said": "Are you there? Lulu?",
-"part": [
-"Are you there? ",
-"Lulu?"
-]
-},
-{
-"name": "lulu6.17kwz26+3",
-"voice": "plaa",
-"text": "Lulu?",
-"line": "Lulu?",
-"who": "platz",
-"said": "Lulu? Are you still there?",
-"part": [
-"",
-"Lulu?"
-]
-},
-{
-"name": "inaminute.1a3vq8v",
-"voice": "l5b",
-"text": "In a minute.",
-"line": "In a minute.",
-"who": "lulu",
-"said": "In a minute."
-},
-{
-"name": "inaminute.1a3vq8v+1",
-"voice": "l5b",
-"text": "In a minute.",
-"line": "In a minute.",
-"who": "lulu",
-"said": "Yes. In a minute.",
-"part": [
-"Yes. ",
-"In a minute."
-]
-},
-{
-"name": "itslate6.1k9bu5o",
-"voice": "win",
-"text": "It's late.",
-"line": "It's late.",
-"who": "winston",
-"said": "It's late."
-},
-{
-"name": "itslate6.1k9bu5o+1",
-"voice": "win",
-"text": "It's late.",
-"line": "It's late.",
-"who": "winston",
-"said": "Well. It's late.",
-"part": [
-"Well. ",
-"It's late."
-]
-},
-{
-"name": "isntlate.lmpztg",
-"voice": "con",
-"text": "It ISN'T late. That's the trouble.",
-"line": "It ISN'T late. That's the trouble.",
-"who": "connie",
-"said": "It ISN'T late. That's the trouble."
-},
-{
-"name": "isntlate.lmpztg+1",
-"voice": "con",
-"text": "It ISN'T late. That's the trouble.",
-"line": "It ISN'T late. That's the trouble.",
-"who": "connie",
-"said": "It isn't late. That's the trouble."
-},
-{
-"name": "myturn.4lxp7f",
-"voice": "l5b",
-"text": "It's MY turn.",
-"line": "It's MY turn.",
-"who": "lulu",
-"said": "It's MY turn."
-},
-{
-"name": "myturn.4lxp7f+1",
-"voice": "l5b",
-"text": "It's MY turn.",
-"line": "It's MY turn.",
-"who": "lulu",
-"said": "No. It's MY turn.",
-"part": [
-"No. ",
-"It's MY turn."
-]
-},
-{
-"name": "myturn.4lxp7f+2",
-"voice": "l5b",
-"text": "It's MY turn.",
-"line": "It's MY turn.",
-"who": "lulu",
-"said": "It's my turn."
-},
-{
-"name": "dontcomeout.82134h",
-"voice": "peg",
-"text": "They don't come out, love. That's why we stopped.",
-"line": "They don't come out, love. That's why we stopped.",
-"who": "peg",
-"said": "They don't come out, love. That's why we stopped."
-},
-{
-"name": "didntsay6.qqxg5c",
-"voice": "l5b",
-"text": "You didn't SAY!",
-"line": "You didn't SAY!",
-"who": "lulu",
-"said": "You didn't SAY!"
-},
-{
-"name": "didntsay6.qqxg5c+1",
-"voice": "l5b",
-"text": "You didn't SAY!",
-"line": "You didn't SAY!",
-"who": "lulu",
-"said": "You didn't say!"
-},
-{
-"name": "didntsay6.qqxg5c+2",
-"voice": "l5b",
-"text": "You didn't SAY!",
-"line": "You didn't SAY!",
-"who": "lulu",
-"said": "What? You didn't SAY!",
-"part": [
-"What? ",
-"You didn't SAY!"
-]
-},
-{
-"name": "didntask.18pgfwn",
-"voice": "peg",
-"text": "You didn't ask, love.",
-"line": "You didn't ask, love.",
-"who": "peg",
-"said": "You didn't ask, love."
-},
-{
-"name": "didntask.18pgfwn+1",
-"voice": "peg",
-"text": "You didn't ask, love.",
-"line": "You didn't ask, love.",
-"who": "peg",
-"said": "Well. You didn't ask, love.",
-"part": [
-"Well. ",
-"You didn't ask, love."
-]
-},
-{
-"name": "enoughlove.fxayd9",
-"voice": "peg",
-"text": "That's enough for me, love.",
-"line": "That's enough for me, love.",
-"who": "peg",
-"said": "That's enough for me, love."
-},
-{
-"name": "enoughlove.fxayd9+1",
-"voice": "peg",
-"text": "That's enough for me, love.",
-"line": "That's enough for me, love.",
-"who": "peg",
-"said": "Mm. That's enough for me, love.",
-"part": [
-"Mm. ",
-"That's enough for me, love."
-]
-}
-],
-"castmachines": 0,
-"cast": []
+ "machines": 1,
+ "seeds": 6,
+ "batch": 4,
+ "jobs": [
+  {
+   "name": "leaveit6.1bq1k1w",
+   "voice": "n6",
+   "text": "LEAVE it! Lulu! Leave it like THAT!",
+   "line": "LEAVE it! Lulu! Leave it like THAT!",
+   "who": "man",
+   "said": "LEAVE it! Lulu! Leave it like THAT!"
+  },
+  {
+   "name": "leaveit6.1bq1k1w+1",
+   "voice": "n6",
+   "text": "LEAVE it! Lulu! Leave it like THAT!",
+   "line": "LEAVE it! Lulu! Leave it like THAT!",
+   "who": "man",
+   "said": "Leave it! Lulu! Leave it like that!"
+  },
+  {
+   "name": "goodnight6.wa6zg6",
+   "voice": "l5b",
+   "text": "Good night, Mrs. Adler.",
+   "line": "Good night, Mrs. Adler.",
+   "who": "lulu",
+   "said": "Good night, Mrs. Adler."
+  },
+  {
+   "name": "goodnight6.wa6zg6+1",
+   "voice": "l5b",
+   "text": "Good night, Mrs. Adler.",
+   "line": "Good night, Mrs. Adler.",
+   "who": "lulu",
+   "said": "Shh. Good night, Mrs. Adler.",
+   "part": [
+    "Shh. ",
+    "Good night, Mrs. Adler."
+   ]
+  },
+  {
+   "name": "goodnight6.wa6zg6+w",
+   "voice": "l5w",
+   "text": "Good night, Mrs. Adler.",
+   "line": "Good night, Mrs. Adler.",
+   "who": "lulu",
+   "said": "Good night, Mrs. Adler."
+  },
+  {
+   "name": "goodnight6.wa6zg6+w1",
+   "voice": "l5w",
+   "text": "Good night, Mrs. Adler.",
+   "line": "Good night, Mrs. Adler.",
+   "who": "lulu",
+   "said": "Shh. Good night, Mrs. Adler.",
+   "part": [
+    "Shh. ",
+    "Good night, Mrs. Adler."
+   ]
+  },
+  {
+   "name": "gnncon.trial",
+   "voice": "con",
+   "text": "Good night! Good night!",
+   "line": "Good night! Good night!",
+   "who": "con",
+   "said": "Good night! Good night!"
+  },
+  {
+   "name": "gnngus.trial",
+   "voice": "gus",
+   "text": "Good night! Good night!",
+   "line": "Good night! Good night!",
+   "who": "gus",
+   "said": "Good night! Good night!"
+  },
+  {
+   "name": "gnnwom.trial",
+   "voice": "wom",
+   "text": "Good night! Good night!",
+   "line": "Good night! Good night!",
+   "who": "wom",
+   "said": "Good night! Good night!"
+  },
+  {
+   "name": "gnnguy.trial",
+   "voice": "guy",
+   "text": "Good night! Good night!",
+   "line": "Good night! Good night!",
+   "who": "guy",
+   "said": "Good night! Good night!"
+  },
+  {
+   "name": "gnnnurb.trial",
+   "voice": "nurb",
+   "text": "Good night! Good night!",
+   "line": "Good night! Good night!",
+   "who": "nurb",
+   "said": "Good night! Good night!"
+  },
+  {
+   "name": "gnnw5.trial",
+   "voice": "w5",
+   "text": "Good night! Good night!",
+   "line": "Good night! Good night!",
+   "who": "w5",
+   "said": "Good night! Good night!"
+  },
+  {
+   "name": "gnnkam.trial",
+   "voice": "kam",
+   "text": "Good night! Good night!",
+   "line": "Good night! Good night!",
+   "who": "kam",
+   "said": "Good night! Good night!"
+  },
+  {
+   "name": "gnnguyb.trial",
+   "voice": "guyb",
+   "text": "Good night! Good night!",
+   "line": "Good night! Good night!",
+   "who": "guyb",
+   "said": "Good night! Good night!"
+  },
+  {
+   "name": "gnna5.trial",
+   "voice": "a5",
+   "text": "Good night! Good night!",
+   "line": "Good night! Good night!",
+   "who": "a5",
+   "said": "Good night! Good night!"
+  },
+  {
+   "name": "gnnt5.trial",
+   "voice": "t5",
+   "text": "Good night! Good night!",
+   "line": "Good night! Good night!",
+   "who": "t5",
+   "said": "Good night! Good night!"
+  },
+  {
+   "name": "cinh5.trial",
+   "voice": "h5",
+   "text": "Come in!",
+   "line": "Come in!",
+   "who": "h5",
+   "said": "Come in!"
+  },
+  {
+   "name": "cint5.trial",
+   "voice": "t5",
+   "text": "Come in!",
+   "line": "Come in!",
+   "who": "t5",
+   "said": "Come in!"
+  },
+  {
+   "name": "cins5.trial",
+   "voice": "s5",
+   "text": "Come in!",
+   "line": "Come in!",
+   "who": "s5",
+   "said": "Come in!"
+  },
+  {
+   "name": "cinguyb.trial",
+   "voice": "guyb",
+   "text": "Come in!",
+   "line": "Come in!",
+   "who": "guyb",
+   "said": "Come in!"
+  },
+  {
+   "name": "helt5.trial",
+   "voice": "t5",
+   "text": "Hello? ... Hello?",
+   "line": "Hello? ... Hello?",
+   "who": "t5",
+   "said": "Hello? ... Hello?"
+  },
+  {
+   "name": "helh5.trial",
+   "voice": "h5",
+   "text": "Hello? ... Hello?",
+   "line": "Hello? ... Hello?",
+   "who": "h5",
+   "said": "Hello? ... Hello?"
+  },
+  {
+   "name": "helguyb.trial",
+   "voice": "guyb",
+   "text": "Hello? ... Hello?",
+   "line": "Hello? ... Hello?",
+   "who": "guyb",
+   "said": "Hello? ... Hello?"
+  }
+ ],
+ "castmachines": 0,
+ "cast": []
 }
