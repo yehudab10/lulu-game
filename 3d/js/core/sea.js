@@ -10,7 +10,7 @@ import * as THREE from "three";
 import { ctx } from "./ctx.js";
 
 const LOOP = 512, TAU = Math.PI * 2, N = 128;
-/** The sheet begins so far up the sand · where the edge stands on the average · how far it runs up and down from there · its beat (turns in LOOP) */
+/** The sheet begins so far up the sand (on LOW a little later) · where the edge stands on the average · how far it runs up and down from there · its beat (turns in LOOP) */
 export const WET = 6, RUN = { mid: -0.95, by: 1.75, turns: 40 };
 /** Where the edge is: x along the beach, t seconds, k how much of the way (the same words in the shader). */
 const beat = (x, t) => TAU * RUN.turns / LOOP * t + 1.7 * Math.sin(x * 0.023) + 0.8 * Math.sin(x * 0.061 + 2);
@@ -57,6 +57,8 @@ uniform float fogNear,fogFar;
 #define SEC(k) (uT*(k)/${LOOP.toFixed(1)})
 void main(){
 float x=vP.x,z=vP.y,D=length(vD);vec3 V=vD/D;float mid=exp(-D*.0042),mid2=mid*mid,near=mid2*mid2*mid;
+highp vec2 gx=dFdx(vP),gy=dFdy(vP);
+// (how coarse the lace is read, worked out here: it is read inside an if, where a phone does not know it by itself)
 vec4 A=texture2D(uN,vP*vec2(.0117,.0193)+vec2(SEC(3.),SEC(9.))),B=texture2D(uN,vP*vec2(.049,.083)+vec2(SEC(-11.),SEC(26.)));
 vec2 n=(A.xy-.5)*.42+(B.xy-.5)*(.10+.42*mid);
 #ifdef FINE
@@ -69,51 +71,64 @@ vec3 lit=uAmb+uKey;
 #ifdef USE_SHADOWMAP
 if(D<90.)lit=uAmb+uKey*getShadowMask();
 #endif
+// ── the edge that comes and goes: d is how far this dot is behind it (d < 0: sand) ──
+float s=0.,ph=0.,rag=0.,d=9.;
+if(z<10.){ph=TAU_*${(RUN.turns / LOOP).toFixed(6)}*uT+1.7*sin(x*.023)+.8*sin(x*.061+2.);s=sin(ph);rag=(B.x-.5)*1.15+(A.y-.5)*1.2;d=z-(${RUN.mid.toFixed(3)}-${RUN.by.toFixed(3)}*uRun*s+rag);}
+// ── the sky in it, and the path of the sun (or the moon): broad and soft, hardly any of it straight down ── (on LOW wet sand makes do with a plain sky)
+float mirror=.1,f=1.,to2=0.,path=0.;vec3 sky=uMid*.8,glow=uGlow*.3;
+#ifndef FINE
+if(d>=-.06)
+#endif
+{
+float up=clamp(-V.y+n.y*.34,0.,1.);f=(1.-up)*(1.-up);mirror=.03+.50*f*f*(1.-.35*f);
+float e=clamp(up*1.15+.10+n.x*.55,0.,1.);sky=mix(mix(uBot,uMid,smoothstep(.0,.20,e)),uTop,smoothstep(.16,.78,e));
+vec2 H=V.xz*inversesqrt(dot(V.xz,V.xz)+1e-8);float to=max(0.,dot(H,uSunH));to2=to*to;
+glow=uGlow*(.18+.82*to2*(.45+.55*to));sky+=glow*(1.-e)*(1.-e)*.9;
+float wide=.085+.10*mid2*mid+n.x*.10,q=-V.y-uSun.y;path=exp(-(1.-to2)/(wide*wide)-q*q*(q>0.?7.:2.2))*step(.0001,to)*(.08+.92*smoothstep(.12,.66,f));
+}
+float a=1.,foam=0.;vec3 col;
+if(d<-.06){
+// ── sand: dark where the water was, with the sky in it, and for a moment a thread of foam where it turned ──
+float top=${RUN.mid.toFixed(3)}-${RUN.by.toFixed(3)}*uRun+rag*.8,wet=smoothstep(top-1.3,top+.5,z)*(.70+.30*smoothstep(-1.,.6,s));
+#ifdef FINE
+foam=(1.-smoothstep(.02,.13,abs(z-top-.10)))*smoothstep(.20,.42,C.z)*smoothstep(-.9,.9,s*.6-cos(ph))*.5*uRun;
+#endif
+a=max(.30*smoothstep(-BACK+.3,-2.4,z),wet*.60)*smoothstep(-BACK,-BACK+.6,z);col=mix(vec3(.12,.075,.040)*lit,sky,clamp(wet*(.14+mirror*1.1),0.,.8))+uGlit*path*wet*.5;
+}else{
 // ── its own color: light at the sand, deep outside, large soft patches in it ──
 float zz=max(z,0.),e1=exp(-zz*.012),e2=e1*e1,patchy=A.x*.6+A.w*.4;vec3 body=mix(uDeep,uShal,e2);body=mix(body,uFar,smoothstep(70.,480.,z));
 body=mix(body,uShal,.30*smoothstep(.50,.78,patchy)*e1);body*=(.80+.40*patchy+(n.y)*.9*mid)*lit;
-// ── the sky in it ──
-float up=clamp(-V.y+n.y*.34,0.,1.),f=1.-up;f*=f;float F=.03+.50*f*f*(1.-.35*f);
-float e=clamp(up*1.15+.10+n.x*.55,0.,1.);vec3 sky=mix(mix(uBot,uMid,smoothstep(.0,.20,e)),uTop,smoothstep(.16,.78,e));
-vec2 H=V.xz*inversesqrt(dot(V.xz,V.xz)+1e-8);float to=max(0.,dot(H,uSunH)),to2=to*to;
-vec3 glow=uGlow*(.18+.82*to2*(.45+.55*to));sky+=glow*(1.-e)*(1.-e)*.9;
-vec3 col=mix(body,sky,F);
-// ── the path of the sun (or the moon): broad and soft, and on it the light breaks into flecks ──
-float wide=.085+.10*mid2*mid+n.x*.10,q=-V.y-uSun.y,path=exp(-(1.-to2)/(wide*wide)-q*q*(q>0.?7.:2.2))*step(.0001,to),lee=to2*to2*to2;
-float chop=B.x*.62+C.y*.42,fleck=mix(.42,smoothstep(.53,.64,chop),.25+.75*mid),gem=smoothstep(.60,.84,A.y*.34+B.w*.36+C.x*.34)*mid;
-col+=body*(smoothstep(.40,.66,A.y*.62+B.x*.38)-.35)*.34*e2*e2;
-col+=uGlit*(path*(.10+.95*fleck)+lee*(.03+gem*.55)*(.35+.65*uWay));col+=lit*sky*gem*.32;
-// ── by the sand: rollers, the edge that comes and goes, foam, wet sand ──
-float a=1.,foam=0.;
+body=mix(body,vec3(dot(body,vec3(.25,.6,.15)))*vec3(.92,1.,1.03),uRain*.42);
+col=mix(body,sky,mirror)+body*(smoothstep(.40,.66,A.y*.62+B.x*.38)-.35)*.34*e2*e2;
+float fleck=mix(.42,smoothstep(.53,.64,B.x*.62+C.y*.42),.25+.75*mid),gem=smoothstep(.60,.84,A.y*.34+B.w*.36+C.x*.34)*mid;
+col+=uGlit*(path*(.10+.95*fleck)+to2*to2*to2*(.03+gem*.55)*(.35+.65*uWay));col+=lit*sky*gem*.32;
+// ── by the sand ──
 if(z<56.&&D<420.){
-float far=1.-smoothstep(120.,420.,D),lace=texture2D(uN,vP*vec2(.31,.37)+vec2(n.x*.16+SEC(9.),SEC(38.)+n.y*.16)).z*.64+B.z*.36;
+float far=1.-smoothstep(120.,420.,D),lace=textureLod(uN,vP*vec2(.31,.37)+vec2(n.x*.16+SEC(9.),SEC(38.)+n.y*.16),.5*log2(max(dot(gx,gx),dot(gy,gy))+1e-9)+5.2).z*.64+B.z*.36;
 // rollers: each a bright front toward the sand with thinning foam behind it, lighter water in its face, never the whole beach at once
-if(z>1.){
-float sw=z*.071+SEC(43.)+(A.x-.5)*1.5+.35*sin(x*.017),id=floor(sw),k=sw-id;id=mod(id,43.);float has=smoothstep(-.1,.9,sin(x*.021+id*2.4)+.7*sin(x*.053+id*5.1)),in_=smoothstep(1.2,5.,z)*(1.-smoothstep(20.,54.,z))*far;
-foam=has*in_*smoothstep(.0,.02,k)*(1.-smoothstep(.02,.30,k))*smoothstep(.30+1.1*k,.56+1.1*k,lace+.34*(1.-smoothstep(.0,.045,k)));
+if(z>ROLL){
+float sw=z*.071+SEC(43.)+(A.x-.5)*1.5+.35*sin(x*.017),id=floor(sw),k=sw-id;id=mod(id,43.);float has=smoothstep(-.1,.9,sin(x*.021+id*2.4)+.7*sin(x*.053+id*5.1)),in_=smoothstep(ROLL,ROLL+4.,z)*(1.-smoothstep(20.,54.,z))*far;
+foam=has*in_*smoothstep(.0,.02,k)*(1.-smoothstep(.02,.30,k))*smoothstep(.37+1.1*k,.64+1.1*k,lace+.34*(1.-smoothstep(.0,.045,k)));
 col=mix(col,(uShal*1.2+.04)*lit,smoothstep(.62,.93,k)*(1.-smoothstep(.93,1.,k))*in_*(.25+.75*has)*.5);
 }
-// the edge: a thin full lip, a net of foam behind it that opens as the water runs out · what it leaves: dark sand with the sky in it, and for a moment a thread of foam where it turned
-if(z<10.){
-float ph=TAU_*${(RUN.turns / LOOP).toFixed(6)}*uT+1.7*sin(x*.023)+.8*sin(x*.061+2.),s=sin(ph),rag=(B.x-.5)*1.15+(A.y-.5)*1.2,d=z-(${RUN.mid.toFixed(3)}-${RUN.by.toFixed(3)}*uRun*s+rag);
-float open=.32+.34*(1.-exp(-max(d,0.)*.75))-.05*s+(A.y-.5)*.42,lip=smoothstep(-.06,.03,d)*(1.-smoothstep(.06,.10+.42*lace,d)),net=smoothstep(.0,.1,d)*smoothstep(5.5,.6,d)*smoothstep(open,open+.30,lace);
+// the edge: a thin full lip, a net of foam behind it that opens as the water runs out; the sand shows through where it is thin
+if(z<NET){
+float open=.32+.34*(1.-exp(-max(d,0.)*.75))-.05*s+(A.y-.5)*.42,lip=smoothstep(-.06,.03,d)*(1.-smoothstep(.06,.10+.42*lace,d)),net=smoothstep(.0,.1,d)*smoothstep(NET-4.5,.6,d)*smoothstep(open,open+.30,lace);
 foam=max(foam,max(lip*.93,net*.74)*(.35+.65*far));
-a=smoothstep(-.06,.06,d)*mix(.36,1.,smoothstep(.1,5.,d));
-float top=${RUN.mid.toFixed(3)}-${RUN.by.toFixed(3)}*uRun+rag*.8,wet=smoothstep(top-1.3,top+.5,z)*(.70+.30*smoothstep(-1.,.6,s));
-foam=max(foam,(1.-smoothstep(.02,.13,abs(z-top-.10)))*smoothstep(.36,.52,lace)*smoothstep(-.9,.9,s*.6-cos(ph))*.5*uRun*step(d,.0));
-float wa=max(.30*smoothstep(-5.7,-2.4,z),wet*.60),sum=a+(1.-a)*wa;vec3 ws=mix(vec3(.12,.075,.040)*lit,sky,clamp(wet*(.14+F*1.1),0.,.8))+uGlit*path*wet*.5;col=mix(ws,col,a/max(sum,.001));a=sum;
+float w=smoothstep(-.06,.06,d)*mix(.36,1.,smoothstep(.1,5.,d));a=w+(1.-w)*.58*smoothstep(NET,NET-3.,z);col=mix(mix(vec3(.12,.075,.040)*lit,sky,.14+mirror*.6),col,w/a);
+}
 }
 }
 // ── round what stands in it: a little shade, a little foam ──
 float by=1e3;for(int i=0;i<BLOCKS;i++){vec2 b=max(uBlock[i].xz-vP,vP-uBlock[i].yw);b=max(b,0.);by=min(by,dot(b,b));}
-if(by<16.){by=sqrt(by);float w=step(.4,z);col*=1.-.34*w*exp(-by*.9);foam=max(foam,w*smoothstep(1.05,.15,by+(B.z-.5)*.8+(A.w-.5)*.9+.08*sin(SEC(${(TAU * 60).toFixed(4)})+x*.31+z*.23))*(.50-.34*uNight));}
+if(by<16.){by=sqrt(by);float w=step(.4,z);col*=1.-.34*w*exp(-by*.9);float ne=1.-by*.62+(A.w-.5)*.8+.08*sin(SEC(${(TAU * 60).toFixed(4)})+x*.31+z*.23);foam=max(foam,w*smoothstep(.0,.5,ne)*smoothstep(.62-.22*ne,.86-.22*ne,C.z)*(BY-.45*BY*uNight));}
 #ifdef RINGS
 if(uRain>.05&&D<30.){vec2 g=vP*1.3,i=floor(g),fr=fract(g)-.5;float h=fract(sin(dot(mod(i,97.),vec2(12.99,78.23)))*437.58),t=fract(SEC(floor(260.+180.*h))+h*7.);float r=length(fr-(vec2(h,fract(h*17.3))-.5)*.5),rr=(r-t*.40)*24.;col+=sky*exp(-rr*rr)*(1.-t)*uRain*.42*near*step(.0,z);}
 #endif
 #ifdef LAMPS
 // ── after dark: the lamps along the pier stand on their heads in it ──
 if(uNight>.05&&z>1.){vec3 R=reflect(V,normalize(vec3(n.x*.55,1.,n.y*.95)));float sd=R.x>0.?1.:-1.,lx=x<uLampA.x?uLampA.x:uLampA.y;float t=(lx-x)/(abs(R.x)>1e-3?R.x:1e-3);if(t>0.&&t<150.){float lz=z+R.z*t,ly=R.y*t-uLampB.y,c=(lz-uLampA.z)/uLampB.x;float dz=(fract(c+.5)-.5)*uLampB.x;
-col+=vec3(1.,.66,.30)*uNight*1.5*exp(-dz*dz*1.1-ly*ly*.32)*step(-.5,c)*step(lz,uLampA.w+1.)*(.35+F*1.3);}}
+col+=vec3(1.,.66,.30)*uNight*1.5*exp(-dz*dz*1.1-ly*ly*.32)*step(-.5,c)*step(lz,uLampA.w+1.)*(.35+mirror*1.3);}}
 #endif
 col=mix(col,vec3(.93,.975,1.)*lit*1.02+sky*.06,foam*.94);a=a+(1.-a)*foam*.94;
 // (exactly what the sky shows in that direction, also a little below the horizon, where one looks from high up: world.js › buildSky + features/atmos/sky.js. Straight to the screen the sky has no film curve
@@ -132,7 +147,7 @@ gl_FragColor.rgb*=gl_FragColor.a;
 
 export function makeSea({ x0 = -2000, x1 = 2000, shore = 0, y = 0, far = 1640, colors = ["#4FC0BE", "#1F78A8", "#1B5688"], blocks = [], lamps = null, low = false } = {}) {
     // near the sand narrow rows, wide ones outside (in pieces along the beach: one triangle kilometres long loses its depth where the lens cuts it)
-    const rows = [-WET, 0, 8, 30, 80, 170, 320, 520, 820, 1200, far], nx = 60, pos = [], idx = [];
+    const back = low ? 3.4 : WET, rows = [-back, 0, 8, 30, 80, 170, 320, 520, 820, 1200, far], nx = 60, pos = [], idx = [];
     for (const z of rows) for (let i = 0; i <= nx; i++) pos.push(x0 + (x1 - x0) * i / nx, y, shore + z);
     for (let r = 0; r < rows.length - 1; r++) for (let i = 0; i < nx; i++) { const a = r * (nx + 1) + i, b = a + nx + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeBoundingSphere();
@@ -143,7 +158,7 @@ export function makeSea({ x0 = -2000, x1 = 2000, shore = 0, y = 0, far = 1640, c
         uSun: v(new THREE.Vector3(0, 1, 0)), uSunH: v(new THREE.Vector2(0, 1)), uWay: v(1), uRun: v(1), uRain: v(0), uNight: v(0), uBlock: v(box), uSeen: v(new THREE.Vector2(700, 1500)),
         uLampA: v(new THREE.Vector4()), uLampB: v(new THREE.Vector2(26, 3.7)),
     });
-    const defines = { BLOCKS: box.length, TAU_: TAU.toFixed(6) }; if (!low) Object.assign(defines, { FINE: 1, RINGS: 1 });
+    const defines = { BLOCKS: box.length, BACK: back.toFixed(1), BY: low ? "0.30" : "0.72", ROLL: low ? "6.5" : "1.0", NET: low ? "7.0" : "10.0", TAU_: TAU.toFixed(6) }; if (!low) Object.assign(defines, { FINE: 1, RINGS: 1 });
     if (lamps && !low) { defines.LAMPS = 1; U.uLampA.value.set(lamps.x[0], lamps.x[1], lamps.z0 - shore, lamps.z1 - shore); U.uLampB.value.set(lamps.step, lamps.y); }
     const m = new THREE.ShaderMaterial({ name: "Sea", uniforms: U, defines, vertexShader: VERT, fragmentShader: FRAG, lights: true, fog: true, transparent: true, premultipliedAlpha: true, depthWrite: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     const mesh = new THREE.Mesh(g, m); mesh.name = "Sea"; mesh.receiveShadow = !low; mesh.renderOrder = -0.5; mesh.matrixAutoUpdate = false;
@@ -155,7 +170,7 @@ export function makeSea({ x0 = -2000, x1 = 2000, shore = 0, y = 0, far = 1640, c
             const L = ctx.lights, S = ctx.world && ctx.world.sky && ctx.world.sky.material.uniforms, at = ctx.atmos, sh = at && at.shell, up = Math.max(0.1, L.sunOffset.y / (L.sunOffset.length() || 1));
             U.uAmb.value.copy(L.hemi.color).multiplyScalar(L.hemi.intensity / Math.PI); U.uKey.value.copy(L.sun.color).multiplyScalar(L.sun.intensity * up / Math.PI);
             if (S) { U.uTop.value.copy(S.top.value); U.uMid.value.copy(S.mid.value); U.uBot.value.copy(S.bottom.value); }
-            const night = U.uNight.value = (at && at.night) || 0; U.uRain.value = at && at.weather === "rain" ? 1 : 0;
+            const night = U.uNight.value = (at && at.night) || 0; U.uRain.value += ((at && at.weather === "rain" ? 1 : 0) - U.uRain.value) * Math.min(1, dt * 0.7);
             if (sh) {      // (the sun as one sees it, and after dark the moon)
                 const day = sh.uSun.value, moon = sh.uMoon.value; if (day >= moon * 0.5) { U.uSun.value.copy(sh.uSunDir.value); U.uGlit.value.copy(sh.uSunCol.value).multiplyScalar(day * 1.25); } else { U.uSun.value.copy(sh.uMoonDir.value); U.uGlit.value.copy(col.setRGB(0.55, 0.64, 0.9)).multiplyScalar(moon * 0.62); }
                 U.uGlow.value.copy(sh.uGlowCol.value).multiplyScalar(sh.uGlow.value);
