@@ -25,7 +25,7 @@ import { sea, STOPS } from "./sea.js";
 import { hangs } from "./hairspoon.js";
 import { beachStays } from "./leafbeach.js";
 import { Ground, splits, HOUSE, WALL, LEAF, LAMP, FOOT } from "./ground.js";
-import { hillFolk, flakes } from "./hillfolk.js";
+import { hillFolk, flakes, needMan } from "./hillfolk.js";
 import { thirdLoop } from "./thirdloop.js";
 import { layout64, shots64, phoneBook, foilOver, LAMPS64, POSTS } from "./hillroom.js";
 import { brassBell } from "./brassbell.js";
@@ -33,7 +33,7 @@ import { BELL } from "./bowears.js";
 import { ears64 } from "./hillears.js";
 import "./turnlines.js";
 const ease = k => (k = cl(k), k * k * (3 - 2 * k)), hyp = Math.hypot, { sin, exp, abs, PI } = Math;
-export const need = () => Promise.all([needFullroom(), readyOutside()]);
+export const need = () => Promise.all([needFullroom(), readyOutside(), needMan()]);
 export const open = async (o = {}) => { await need(); return new Every(o); };
 /** THE BOOK: where it goes in (x, z on the board) and where it stays: under the row beside our house; how high the ground's over it, and how far around. And in the street: under the houses across the way */
 export const BOOK = { from: [0.24, 1.16], to: [0.34, -0.04], h: 0.095, r: 0.42 }, HILL = { up: { from: [0.6, -1], to: [-0.4, -18.0], h: 2.1, r: 7.6 }, wide: { from: [1.2, -1], to: [0.2, -18.0], h: 2.2, r: 8.2 } };
@@ -144,7 +144,7 @@ export class Every extends Scene {
         // the cloth up, and under with it
         this.carries = null; this.beat = "tuck"; this.shows("hill64"); this.Ph.at = "away"; Bk.open.visible = false; Bk.shut.visible = true; const z0 = 1.33, z1 = 0.96, x = BOOK.from[0]; const lies = k => { this.book = k; Bk.shut.position.set(x + 0.02 * k, TOP + 0.004, lerp(z0, z1, ease(k))); Bk.shut.rotation.set(0, 0.10 * (1 - k), 0); }; lies(0); this.cut("tuck"); await this.wait(0.35); await this.hand(() => _h.set(x, TOP + 0.08, z0), 4.5); if (this.gone) return; this.pushing = true; this.E.lifts(); await this.lasts(0.35, k => { this.edge = ease(k); }); void this.lasts(0.75, k => { lies(k); if (k >= 1) Bk.shut.visible = false; }); await this.wait(0.40); void this.lasts(0.6, k => { this.edge = 1 - ease(k); }); this.cut("all", 1.5); this.shake = 0.004; rumble(0.4, 0.3, 160); let n = 0; await this.lasts(1.75, k => { this.under = k; if (k * 14 > n) { n++; this.E.slides(k); } }); this.pushing = false; rumble(0.6, 0.4, 120);
         // and out there it arrives
-        this.beat = "view"; this.shows("view64"); this.cut(this.sees("view", W ? [0.6, 2.5, -4.6] : [0.2, 2.9, -4.4], W ? [-0.1, 2.75, -16.8] : [-0.3, 2.9, -16.8], W ? 50 : 58)); await this.wait(0.45); /* one moment it's the avenue as it has always been */ this.E.hill(); rumble(0.5, 0.5, 500); this.H.out(1); void this.wait(0.62).then(() => { this.H.rolls(); this.E.balls(); }); void this.wait(1.5).then(() => this.E.bark(0)); void this.wait(2.0).then(() => this.E.bark(1)); this.proud = 1; { let v = 0, l = this.t; const t0 = this.t; await this.when(() => { const dt = Math.min(0.05, this.t - l); l = this.t; v += ((1 - this.up_) * 14 - v * 4) * dt; this.up_ += v * dt; return this.t - t0 > 2.3; }); this.up_ = 1; } this.shake = 0; await this.wait(1.15); const f = this.H.street(2, new V3()); this.cut(this.sees("sill", [f.x + 0.5, f.y - 0.5, f.z + 5.2], [f.x + (W ? 0.2 : 0), f.y - (W ? 0.5 : 0.75), f.z], W ? 34 : 50)); await this.wait(0.3); this.H.says(2); await this.say("aview"); this.H.says(-1); await this.wait(0.35); if (this.gone) return; this.proud = 0; this.shows("hill64"); this.cut("all"); this.begins();
+        this.beat = "view"; this.shows("view64"); this.cut(this.sees("view", W ? [0.6, 2.5, -4.6] : [0.2, 2.9, -4.4], W ? [-0.1, 2.75, -16.8] : [-0.3, 2.9, -16.8], W ? 50 : 58)); await this.wait(0.45); /* one moment it's the avenue as it has always been */ this.E.hill(); rumble(0.5, 0.5, 500); this.H.out(1); void this.wait(0.62).then(() => { this.H.rolls(); this.E.balls(); }); void this.wait(1.5).then(() => this.E.bark(0)); void this.wait(2.0).then(() => this.E.bark(1)); this.proud = 1; { let v = 0, l = this.t; const t0 = this.t; await this.when(() => { const dt = Math.min(0.05, this.t - l); l = this.t; v += ((1 - this.up_) * 14 - v * 4) * dt; this.up_ += v * dt; return this.t - t0 > 2.3; }); this.up_ = 1; } this.shake = 0; await this.wait(1.15); const f = this.H.street(2, new V3()); this.cut(this.sees("sill", [f.x + 0.45, f.y - 0.35, f.z + 4.2], [f.x + (W ? 0.2 : 0.02), f.y - (W ? 0.25 : 0.40), f.z], W ? 30 : 42)); this.H.near(2); await this.wait(0.3); this.H.says(2); await this.say("aview"); this.H.says(-1); await this.wait(0.35); this.H.near(-1); if (this.gone) return; this.proud = 0; this.shows("hill64"); this.cut("all"); this.begins();
     }
     /** THEY'RE STANDING THREE DEEP. And then the first ones have to go */
     async ends() {

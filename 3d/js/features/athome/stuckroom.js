@@ -46,7 +46,8 @@ export function shots69(u, D, S) {
     const w = u.wide, [px, pz] = D.putAt, [lx, lz] = D.pullAt, [gx, gz] = D.pegAt, [fx, fz] = D.seat, x = D.phone[0], z = D.phone[2], [nx, ny, nz] = D.nailAt, [kx, , kz] = D.bigAt, s = D.slipAt, q = D.peg0, l = u.L.kitchen, km = (l[0] + l[1]) / 2;
     return {
         puts: { up: [px + 0.34, 1.50, pz + 2.30, px + 0.03, 1.21, pz, 45], wide: [px + 0.55, 1.48, pz + 2.30, px + 0.24, 1.21, pz, 40] },
-        /* (the third time one sees the foot: from the side, lower, past the table's end) */ foot: { up: [1.84, 1.02, 2.95, 1.72, 0.87, lz, 49], wide: [1.74, 1.05, 2.95, 1.52, 0.90, lz, 44] },
+        two: { up: [0.72, 1.70, 1.62, 1.52, 0.98, lz, 50], wide: [0.62, 1.60, 1.60, 1.42, 1.00, lz, 42] },
+        /* (the third time one sees the foot too: from the side, but from high up, or the table's edge hides what she's pulling at) */ foot: { up: [1.40, 1.86, 2.45, 1.68, 0.86, lz, 50], wide: [1.28, 1.80, 2.40, 1.56, 0.92, lz, 44] },
         pull: { up: [0.70, 1.64, 3.00, 1.56, 0.84, lz, 43], wide: [0.40, 1.52, 2.95, 1.32, 0.88, lz, 34] },
         say: { up: [0.02, 1.50, -1.10, lx - 0.05, 1.19, lz, 44], wide: [-0.05, 1.48, -1.15, lx - 0.20, 1.37, lz, 36] },
         peg: { up: [gx + 1.30, 1.48, gz + 1.90, gx + 0.04, 1.06, gz, 40], wide: [gx + 1.50, 1.45, gz + 1.95, gx + 0.22, 1.10, gz, 33] },

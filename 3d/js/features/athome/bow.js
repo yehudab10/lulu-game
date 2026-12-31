@@ -37,7 +37,7 @@ export const LENS = { tie: { up: [0.14, 1.90, 2.12, -0.105, 1.16, -0.06, 60], wi
 /** where the bus stop stands and where Bubbe's bench is, in the street's meters: the stop at the left edge, whole; the bench under the right loop */
 export const PLACES = { up: { stop: [-2.55, -8.0], bench: [1.55, -14.6] }, wide: { stop: [-3.3, -6.8], bench: [2.3, -14.6] } };
 /** THE SECONDS, from the jerk on: she's drawn to the window, slowly · nearer, to the people · "Good evening!" · a breath between the two · how long both only water · her snort, and how long till all twenty are at it · how long one sees their faces · back to the window: how long till the bow hears it, too, and till the bell · till it has run out · how long till the first ones are out of the door */
-export const AFTER = { near: 1.6, talk: 3.6, breath: 0.3, water: 0.5, roar: 0.65, faces: 0.95, sways: 0.2, bell: 0.6, out: 1.4, gone: 0.4 };
+export const AFTER = { near: 1.6, talk: 4.0, breath: 0.3, water: 1.0, roar: 0.65, faces: 0.95, sways: 0.2, bell: 0.6, out: 1.4, gone: 0.4 };
 const ARROWS = [[-1, 0, "left"], [1, 0, "right"], [0, -1, "up"], [0, 1, "down"]];
 /** (the spoon in her hair wobbles about this) */ const _z = new V3(0.25, 0, 1).normalize();
 export class Bow extends Scene {

@@ -25,8 +25,8 @@ import { V3, PI, cl, tau, soft } from "./walkin.js";
 SOUND.NEEDS.night610 = ["window-hum"];
 export const need = () => need68();
 export const open = async (o = {}) => { await need(); return new GoodNight(o); };
-/** seconds. alone: how long one sees her · lap, spoon: when her hands go there, when she straightens it · lies, rests: her cheek goes down, and lies · in: into the window · peeps, same, lower: how long one looks in there, when the small one straightens hers, when she bends lower · down, looks: one floor down, and till she says it · quiet: NO KNOCK · dims: the light goes · lifts: she lifts her head · still, blinks, again, black: the eye, from the moment one sees it */
-export const T610 = { alone: 6.0, waits: 5, lap: 1.4, spoon: 3.6, lies: 2.4, rests: 1.6, in: 1.3, peeps: 8.0, same: 1.8, lower: 5.4, down: 1.0, looks: 1.8, quiet: 4.6, dims: 1.4, lifts: 3.6, still: 1.6, blinks: 2.2, again: 5.4, black: 1.5 };
+/** seconds. alone: how long one sees her · lap, spoon: when her hands go there, when she straightens it · lies, rests: her cheek goes down, and lies · in: into the window · peeps, same, lower: how long one looks in there, when the small one straightens hers, when she bends lower · down, looks: one floor down, and till she says it · quiet: NO KNOCK · dims: the light goes · lifts: she lifts her head · still, blinks, again: the eye, from the moment one sees it · black: from its last blink on (it's open again for a good second before it goes dark) */
+export const T610 = { alone: 6.0, waits: 5, lap: 1.4, spoon: 3.6, lies: 2.4, rests: 1.6, in: 1.3, peeps: 8.0, same: 1.8, lower: 5.4, down: 1.0, looks: 1.8, quiet: 4.6, dims: 1.4, lifts: 3.6, still: 1.6, blinks: 3.6, again: 7.0, black: 2.1 };
 /** where her chair stands (from the table's edge), and where the red wall is that one looks in by · how far she's turned on it (so that one sees the spoon) · how large its two windows are, how high their middles */
 const SITS = 0.30, WALL = 0.46, TURNED = 0.42, HOLES = { up: { w: 0.66, h: 1.36, y: [1.60, -1.62] }, wide: { w: 1.56, h: 1.10, y: [1.50, -1.62] } };
 export class GoodNight extends MoreLeaf {
@@ -69,7 +69,7 @@ export class GoodNight extends MoreLeaf {
         this.beat = "gone"; L.pose("cheek", 0); this.cut("gone"); await wait(0.4); L.pose("lifts", 1.0); await wait(1.0); L.feel({ wide: 0.60, browL: 0.60, browR: 0.60, sad: 0.35, open: 0.14 }); this.sees = true; says("lifts"); await wait(T.lifts - 1.4);
         // nobody has seen it come: it's there
         this.beat = "eye"; this.only = true; this.asked = false; this.cut("eye"); says("eye"); const e0 = this.t, E = this.Eye; E.kind(0.95).brow(0.35).look(0.05, -0.12); await wait(T.still); E.look(-0.10, -0.30); await wait(T.blinks - T.still); this.blinks(); this.asked = false;
-        await this.when(() => this.asked || this.t - e0 > T.again, 9); if (!this.asked) this.blinks(); await wait(T.black - 0.45); this.beat = "black"; void fade(1, 0.30); await wait(0.45); says("black"); this.done = true; this.beat = "end"; if (this.o.end) this.o.end();
+        await this.wait(0.9); await this.when(() => this.asked || this.t - e0 > T.again, 9); if (!this.asked) this.blinks(); await wait(T.black - 0.45); this.beat = "black"; void fade(1, 0.30); await wait(0.45); says("black"); this.done = true; this.beat = "end"; if (this.o.end) this.o.end();
     }
     blinks() { this.Eye.blink(); this.said_.push("blink"); noise(0.05, 0.10, 420); tone(150, 0.10, "sine", 0.10, 96); }
     /** the hum of it, from its first moment till the light goes */

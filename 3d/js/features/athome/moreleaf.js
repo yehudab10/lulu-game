@@ -33,7 +33,7 @@ export const LENS68 = { table: { up: [0.10, 1.95, 2.60, -0.12, 0.86, -0.55, 60],
 /** the two moves: which way on the screen (x to the right, y down); everything else is 6.2's. waits: seconds nobody does anything before she does it */
 export const MOVES68 = { pull: { ...MOVES.pull, way: [0, 1], waits: 6 }, leaf: { ...MOVES.leaf, way: [-1, 0], waits: 4 } };
 /** seconds. every: from one bell to the next · opens: from the clack till the row begins to part, how long that takes · HERS: from the clack to her first step toward the window · there: how long that takes · look: how long one looks · after: how long one still sees the avenue once the bow lies in it */
-export const T68 = { every: 4, opens: 0.5, parts: 2.2, hers: 10, there: 2.4, plate: 4.5, look: 22.2, enough: 14, after: 1.4 };
+export const T68 = { every: 4, opens: 0.5, parts: 2.2, hers: 10, there: 2.4, plate: 4.5, look: 20.0, enough: 14, after: 1.4 };
 /** what the dot does, from the moment the lens is at the window: [from second, what]. In between she goes on walking, always as fast */
 export const PACE = 1.60, DOT = { stops: 9.4, arm: 9.9, number: 11.2, nods: 12.3, up: 13.5, goes: 15.2 };
 export class MoreLeaf extends Seven {
@@ -104,9 +104,11 @@ export class MoreLeaf extends Seven {
         this.beat = "goes"; this.said_.push("goes"); this.E8.feet(); this.feet.visible = false; this.cake.visible = false; this.E8.puts(); this.St.near(true); this.cut("win", T68.there); await this.wait(T68.there); this.beat = "street"; this.t1 = this.t; 
         await this.when(() => this.t - this.t1 >= T68.look); this.beat = "end"; this.done = true; this.said_.push("end"); if (this.o.end) this.o.end();
     }
+    /** SHE STANDS, and one goes in to her until one sees her face: the pot from one arm to the other, a number, up the street, and on she goes. (Then back to where one was: she's no nearer) */
+    nears() { const m = this.St.her && this.St.her.mesh; if (!m) return; m.updateWorldMatrix(true, false); const v = m.localToWorld(new V3(0, 1.26, 0.1)), P = this.SHOTS.dot[this.wide ? "wide" : "up"], a = [P[0], P[1], P[2], v.x, v.y, v.z]; this.SHOTS.her = { up: [...a, 3.4], wide: [...a, 2.7] }; this.cut("her"); this.said_.push("nears"); }
     outside8(dt) {
         const S = this.St, q = this.t0 == null ? -1 : this.t - this.t0 - T68.opens; if (q > 0 && S.k < 1) S.opens(q / T68.parts); const s = this.t1 == null ? -1 : this.t - this.t1, D = DOT, r = (a, b) => cl((s - a) / b); if (S.k >= 1) { const stands = s > D.stops && s < D.goes; S.walks(stands ? 0 : PACE, s >= 0); if (stands) { S.arm(s > D.arm ? -1 : 1); if (s < D.number) S.is("holds"); else if (s < D.nods) S.is("holds", "number", ease(r(D.number, 0.45))); else if (s < D.up) S.is("number", "nods", 0.8 * Math.sin(PI * r(D.nods, 0.8))); else if (s < D.goes - 0.5) S.is("number", "upstreet", ease(r(D.up, 0.6))); else S.is("upstreet", "holds", ease(r(D.goes - 0.5, 0.5))); } } S.update(dt);
-        if (s >= 0 && this.shot === "win") { this.cut("dot", 9); } if (this.birds) this.birds.visible = false; /* (from the table she's behind the sill or a few points wide) */ if (this.bubbe) this.bubbe.visible = this.beat === "goes" && this.st > 0.8 || this.beat === "street" && this.shot === "win" || this.beat === "street" && this.wide && this.st < 5;
+        if (s >= 0 && this.shot === "win") { this.cut("dot", 9); } if (this.shot === "dot" && s > D.stops + 0.35 && s < D.goes) this.nears(); else if (this.shot === "her" && s > D.goes + 1.3) this.cut("dot"); if (this.birds) this.birds.visible = false; /* (from the table she's behind the sill or a few points wide) */ if (this.bubbe) this.bubbe.visible = this.beat === "goes" && this.st > 0.8 || this.beat === "street" && this.shot === "win" || this.beat === "street" && this.wide && s < 5;
     }
     every(dt, use) {
         const T = this.Lf, m = this.move, x = input.moveX || 0, y = -(input.moveY || 0); this.since += dt; this.belled += dt; this.rests += dt; if (Math.hypot(x, y) < 0.2) this.let_ = true;
