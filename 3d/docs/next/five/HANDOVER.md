@@ -4,20 +4,26 @@
 
 **Start here:** this page → `BRIEF.md` (season 1) → `../home/BRIEF.md` and `../home/the-four.md` (season 2) → "Where every piece stands" below. The agents of the old session can't be woken from another account; everything they made is on the branches named here.
 
-## STATE 2026-12-31, 07:20 UTC (read this first; what's further down is older)
+## STATE 2026-12-31, 09:45 UTC (read this first; what's further down is older)
 
-**STORY MODE IS OPEN TO EVERYBODY on lulu.boats since 07:15 UTC (main c2dfcf84f, `SWITCH = true`)**: season 1 whole, season 2 chapter 1 (`OPEN` 7), the save code carries the story, the what's-new note. Not in the iPhone app. The measuring tests (fiveodd*, fiverep* except 11 and 17) are on `ci/five-opening`, not on main. Two devices don't update by themselves until real accounts (roadmap 122).
+**STORY MODE IS OPEN TO EVERYBODY on lulu.boats since 07:15 UTC** (`SWITCH = true`, `OPEN` 7: season 1 whole, season 2 chapter 1). Main is c80aa7c67. Landed since the opening: the parking spots of chapter 3, twice (f6d0f9475, 90da5befb), the front yards of chapter 2 (88d2bcd4f), files that don't come on a bad connection (c80aa7c67, `fivemin/loading.js`). Not in the iPhone app. Two devices don't update by themselves until real accounts (roadmap 122). GitHub's pages answer 503 for a file now and then, also in the regular game: that's real, not a test's fault.
 
 **Landing next, in this order:**
-1. `ci/five-lastspot` 9d80bbef0 (run 52922666201): chapter 3 "spot" could go round at the end of its way for good if the car drove by itself. By itself, ahead of everything. Only when the run is green AND fivelastspot was red with the old line (af4431def5480d6f5 says so).
-2. `ci/home-windows` 20b2fc69b (accepted; platform + core with it).
-3. Season 2 chapter 2, `ci/home-two` (merge main first; `OPEN` 8), together with gifts 4 `ci/five-gifts` fa3e98a11 (accepted, run 52911877246 green), `ci/five-late` (late scenes 2.1, 2.3, coat, 5.4, 5.8, 6.5; nightly set with `byname: true`: read the change in suiteplan.js and smoke3d.js) and the pause picture `ci/five-pause`.
-4. Chapter 3: pictures and play ACCEPTED (`ci/home-three` fba4b6f23); voices 27 of 33 on `ci/home-voices3`; then its stubborn round.
+1. **Season 2 chapter 2** and the rest of the polish: `ci/five-two` (worktree `land`), everything joined (home-two d7261db57, gifts 4, pause picture, late scenes bbfceb924, news note `story-guests`, `OPEN` 8). The 112-file round 52933680619 is through, each red explained and repaired; last check 52940035636 (dacdf36d2, 22 files). Green → land.sh, livefiles.sh, the live walk, tell the owner.
+2. **Chapter 3**: ci/home-voices3 bd990fae4 (whole, 33 voices, green). a3ffcb6af4303632c plays the stubborn hands on `ci/home-three-land` (with `ci/five-two` in it, `OPEN` 9).
+3. **Chapter 4**: all ten scenes joined on `ci/home-platz` (aa0cfde9503343e27), voices on `ci/home-voices4` bd5cf6cb0. Missing: the opening of 4.5 (backseat.js, 2c35a12a5 or newer, NOT 997207eef), "It is two fifty-eight. Shoes.", the whole round, the coordinator's own play-through. Lands when 5 is nearly there; 5 to 7 together.
 
-**Being built:** chapter 4: 4.1/4.2 accepted, `ch10.js` on `ci/home-platz`; 4.3/4.4 plan and pictures accepted, being built on `ci/home-platz2`, where 4.6 to 4.8 are finished; 4.5 the turning over and the pen accepted in gray on `ci/home-pen`, night, people and sound next. Voices for Platz and the nurse are being looked for (lines in `athome/platzlines.js`). Chapter 5: "the full room" on `ci/home-full` (gray room first); the board and the window that answers go to af4431def5480d6f5 after `ci/five-late` (table 3 m across, top at 0.745 m; window opening 2.4 m).
+**Being built:**
+- **5.1 to 5.7** `ci/home-five` (a9a46d216cf57e032): plan and gray pictures accepted. FIRST the move back from her room out to the table, in one movement: the whole season hangs on it. The house is 0.33 x 0.41 m outside, 1:76 and four rooms wide inside.
+- **5.8 to 5.11 and the full room** `ci/home-full` (a7e69e75a726a2c48): the twenty heads accepted; 5.8 next. In 5.10 she kneels on a chair to reach.
+- **The board and the window that answers** `ci/home-board` (af4431def5480d6f5): plan accepted (Ocean Parkway runs past the front), numbers in `athome/boardplan.js`; 12 draws each on LOW.
+- **7, the sliding street** `ci/home-slide` (aa0cfde9503343e27): the hill "dusk" and the dinner accepted; then the bathroom, roofs one remembers, things rolling past, the second of silence. Its changes to runner.js wait until chapter 2 is live.
+- **Voices** (a22eae59b797f3a30): chapter 5 next. 5.7 has no spoken line.
+- **Slow hands and ✋ at every sign in chapter 2** (ada20a006a8c4bdcd).
+
 **For everybody who builds something that's pressed:** `nobody-stuck.md` first.
-**Disk here:** about 4 GB free for everybody; remove finished worktrees (clean, pushed, nothing running) and old pictures.
-**Known red without us:** accountsfriends freezes on plain main (20 min).
+**Disk here:** about 11 GB free for everybody; remove finished worktrees (clean, pushed, nothing running) and old pictures. Never `voices`.
+**Known red without us:** accountsfriends freezes on plain main (20 min); fiveodd52 with the stick held on the controller (the street sweeper, 180 s, limit 165: slow, not stuck).
 
 ## What the owner said (their words)
 
