@@ -17,6 +17,7 @@ import { makeBall } from "./props.js";
 import { useAt } from "../useit/index.js";
 import { live, S, wearDefs, along } from "./index.js";
 import * as R from "./rules.js";
+import { G, look, settle, reach, path, clearRun, groundDebug } from "./ground.js";
 
 export const W = {
     comp: null, petId: "", wearKey: "", where: "", ball: null, fetch: null, near: false, menu: false,
@@ -92,6 +93,7 @@ export function seatY(c, base) { const head = ((c.animal.dim.hc && c.animal.dim.
 function hide() { if (W.comp) { W.comp.group.visible = false; W.comp.walkOn(null, false, 0); } W.near = false; }
 
 // ── on foot ──
+const OUT = { clamp: settle, reach, path, wait: null };
 function onFoot(dt, p) {
     const c = W.comp, her = herNow();
     const g = c.group;
@@ -112,12 +114,15 @@ function onFoot(dt, p) {
     }
     if (g.parent !== ctx.scene) { g.rotation.set(0, 0, 0); }
     park(ctx.scene, "foot");
+    const at = ctx.foot.petAt;                                                   // (she's at a ship's wheel, out at sea: it sits by her there)
+    if (at) { c.x = at.x; c.y = at.y; c.z = at.z; c.h = at.h; c.v = 0; c.fresh = true; c.state = "sit"; c.animal.set(c.animal.clips.sit ? "sit" : "idle"); c.animal.wag(0.3); c.animal.lookAt(null); c.finish(dt); c.walkOn(null, false, dt); W.near = false; return; }
+    look(her, dt); her.y = G.hy;
     if (W.mind && !W.fetch && !W.errand && !c.busy) W.mind(dt, her, c, p, null);
     if (W.fetch) fetchStep(dt, her, p);
-    else if (W.errand) { if (!W.errand.step(dt, her, c, null)) W.errand = null; c.finish(dt); }
-    else c.follow(her, dt, W.hold ? { wait: W.hold } : {});
+    else if (W.errand) { const high = W.errand.kind === "climb"; if (!W.errand.step(dt, her, c, null)) W.errand = null; c.finish(dt, high ? null : OUT); if (high) c.fresh = true; }
+    else { OUT.wait = W.hold; c.follow(her, dt, OUT); }
     { const L = ctx.foot.obj && ctx.foot.obj.userData.person; c.walkOn(L, !W.fetch && !W.hold && !c.busy && ctx.foot.phase === "walk", dt); }
-    W.near = Math.hypot(c.x - her.x, c.z - her.z) < 2.4;
+    W.near = Math.hypot(c.x - her.x, c.z - her.z) < 2.4 && Math.abs(c.y - her.y) < 1.2;
 }
 
 // ── ✋ : pet it · throw the ball · a trick · feed ──
@@ -161,7 +166,8 @@ function throwBall(p) {
     if (!W.ball) W.ball = makeBall(BALL_R);      // (cartoon-big: it has to read from the walking camera)
     ctx.scene.add(W.ball.group);
     const fx = Math.sin(her.h), fz = Math.cos(her.h);
-    W.fetch = { phase: "fly", t: 0, x0: her.x + fx * 0.4, z0: her.z + fz * 0.4, x1: her.x + fx * WORLD.fetchDist, z1: her.z + fz * WORLD.fetchDist, bx: her.x, bz: her.z, by: 1.2 };
+    const run = clearRun(fx, fz, WORLD.fetchDist), far = Math.max(0.6, run.d);      // (on a deck it lands on the deck)
+    W.fetch = { phase: "fly", t: 0, x0: her.x + fx * 0.4, z0: her.z + fz * 0.4, x1: her.x + fx * far, z1: her.z + fz * far, y0: G.hy, y1: run.y, bx: her.x, bz: her.z, by: 1.2 };
     if (ctx.foot.person && ctx.foot.person.act) { try { ctx.foot.person.act("toss"); } catch (e) { /* no such gesture */ } }
     if (ctx.foot.pose) ctx.foot.pose(13, { secs: 0.8 });
     emit("pets:show", { kind: "fetch", pet: p.id });
@@ -172,20 +178,20 @@ function fetchStep(dt, her, p) {
     F.t += dt;
     if (F.phase === "fly") {
         const k = Math.min(1, F.t / 1.15);
-        F.bx = F.x0 + (F.x1 - F.x0) * k; F.bz = F.z0 + (F.z1 - F.z0) * k; F.by = BALL_R + 1.2 * (1 - k) + Math.sin(k * Math.PI) * 1.0;      // (a low lob: a higher arc left the top of a sideways phone)
+        F.bx = F.x0 + (F.x1 - F.x0) * k; F.bz = F.z0 + (F.z1 - F.z0) * k; F.by = F.y0 + (F.y1 - F.y0) * k + BALL_R + 1.2 * (1 - k) + Math.sin(k * Math.PI) * 1.0;      // (a low lob: a higher arc left the top of a sideways phone)
         b.position.set(F.bx, F.by, F.bz); b.rotation.x += dt * 9;
         if (F.t > 0.25) { c.goto(F.x1, F.z1, 8.5, dt, 0.2); A.set("run"); A.rate = 2.2; A.lookAt(null); A.wag(0.6); }
         else { A.lookAt(_w.set(F.bx, F.by, F.bz)); A.set("idle"); }
-        if (k >= 1) { F.phase = "chase"; b.position.y = BALL_R; }
+        if (k >= 1) { F.phase = "chase"; b.position.y = F.y1 + BALL_R; }
     } else if (F.phase === "chase") {
         const d = c.goto(F.x1, F.z1, 8.5, dt, 0.2); A.set(c.v > 0.3 ? "run" : "sniff"); A.rate = 2.2;
         if (d < 0.3) { F.phase = "back"; const jaw = A.bone("jaw") || A.bone("head"); jaw.add(b); b.position.set(0, 0.0, 0.1); b.scale.setScalar(0.62 / A.scale); /* (in its mouth the ball is a mouthful, not a beach ball) */ voice(p.sp); }
     } else if (F.phase === "back") {
         const tx = her.x + Math.sin(her.h) * 1.2 + Math.cos(her.h) * 1.1, tz = her.z + Math.cos(her.h) * 1.2 - Math.sin(her.h) * 1.1, d = c.goto(tx, tz, 4.2, dt, 0.2);      // (a proud trot back, not a sprint: she gets to watch)
         A.move(c.v); A.wag(1);
-        if (d < 0.3 || F.t > 12) { F.phase = "drop"; F.t = 0; ctx.scene.add(b); b.scale.setScalar(1); b.position.set(c.x + Math.sin(c.h) * 0.5, BALL_R, c.z + Math.cos(c.h) * 0.5); c.state = "sit"; A.set("sit"); }
+        if (d < 0.3 || F.t > 12) { F.phase = "drop"; F.t = 0; ctx.scene.add(b); b.scale.setScalar(1); b.position.set(c.x + Math.sin(c.h) * 0.5, c.y + BALL_R, c.z + Math.cos(c.h) * 0.5); c.state = "sit"; A.set("sit"); }
     } else {
-        c.face(her.x, her.z, dt); A.lookAt(_w.set(her.x, 1.3, her.z)); A.wag(1);
+        c.face(her.x, her.z, dt); A.lookAt(_w.set(her.x, her.y + 1.3, her.z)); A.wag(1);
         if (F.t > 1.6) {
             W.ball.group.removeFromParent(); W.fetch = null;
             ctx.pets.played(p.id); c.setMood(moodOf(p)); heart(3);
@@ -194,7 +200,7 @@ function fetchStep(dt, her, p) {
             note("fetched");
         }
     }
-    A.update(dt); c.sync();
+    settle(c); A.update(dt); c.sync();
 }
 async function menu() {
     const p = activeRaw(), c = W.comp;
@@ -279,4 +285,4 @@ on("pets:mood", e => { if (W.comp && e && e.pet && e.pet.id === W.petId) { const
 on("run:start", () => { W.fetch = null; endErrand(); W.hold = null; if (W.ball) W.ball.group.removeFromParent(); if (W.comp) W.comp.placed = false; });
 on("title", () => drop());
 
-export const worldApi = { W, endErrand, menu, doPet, doTrick, doFeed, throwBall, herNow, STATE, moodOf, activeRaw, heart, voice, note, hide, park };
+export const worldApi = { W, endErrand, menu, doPet, doTrick, doFeed, throwBall, herNow, STATE, moodOf, activeRaw, heart, voice, note, hide, park, look, reach, path, settle, ground: groundDebug };

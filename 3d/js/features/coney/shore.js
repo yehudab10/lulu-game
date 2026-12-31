@@ -236,7 +236,15 @@ function water(p, dt) {
     if (in1 > 3.2) { const w = toWorld(p.x, SEA.z0 + 3.2); F.pos.z += (w.z - F.pos.z) * Math.min(1, dt * 9); if (F.vel) F.vel.z = Math.min(0, F.vel.z); if (ctx.time - (S.said.far || -99) > 14) { S.said.far = ctx.time; ctx.foot.say(F.lulu.obj, pick(SEA_SAY.far), 2.4); } }
 }
 addPiece("shore", root => { build(root); return { tick, dispose() { SEATS.length = 0; if (S.hz != null && ctx.horizon) ctx.horizon.on = S.hz; S.hz = null; S.lamps = null; Object.assign(S, { sea: null, foam: [], tex: [], M: null, B: null, hands: null, ship: null, sand: null, wood: null }); } }; });
+/** For other feet than hers (her pet's): on top of the boards, inside the pier's rails, and not out onto the sea. */
+function petGround(x, z) {
+    if (!here()) return undefined; const l = toLocal(x, z), a = l.x, b = l.z; if (b < WALK.z0 || b > PIER.z1 + 60) return undefined;
+    if (a > PIER.x0 - 0.45 && a < PIER.x1 + 0.45 && b > PIER.z0 + 2.6 && b < PIER.z1 + 0.45) return a > PIER.x0 + 0.45 && a < PIER.x1 - 0.45 && b < PIER.z1 - 0.45 ? 0.08 : null;
+    if (b > SEA.z0 + 1.2) return null;
+    return (b < WALK.z1 && a > WALK.x0 && a < WALK.x1) || (b < PIER.z1 && a > PIER.x0 && a < PIER.x1) ? 0.08 : undefined;
+}
 on("boot", () => {
+    if (ctx.foot && ctx.foot.addFloor) ctx.foot.addFloor(() => 0, { stand: petGround });
     if (ctx.atmos && ctx.atmos.addLamps) ctx.atmos.addLamps(() => (here() ? S.lamps : null));      // (pools of warm light under the strings + the pier's lamps)
     if (ctx.useit && ctx.useit.seats) ctx.useit.seats(() => (here() ? SEATS : []));
     const b = ctx.foot && ctx.foot.bounds; if (!b) return;
