@@ -18,6 +18,7 @@ import { NEED } from "./place.js";
 import * as talk from "../fivemin/talk.js";
 import * as W from "./walkin.js";
 import { hear } from "./voices.js";
+import * as thumbs from "../fivemin/thumbs.js";
 import { again } from "../fivemin/loading.js";
 
 // ── a picture that stands still ──
@@ -30,7 +31,7 @@ registerState("athome", {
     update(dt, P) { if (!N) return; N.update(dt, P); if (N.over && N.room_) { const was = N; N = was.room_; N.set.show(); hear(NR.rooms); was.free(); if (N.keep) N.keep(); if (was.chHands) was.chHands(); } if (N.over && N.then_) { const go = N.then_; N.then_ = null; go(); } },
 });
 /** Nothing is drawn: what was there last stays there */
-registerState("smHold", { hud: true, touch: false, pausable: false, world: false, driving: false, enter() { ctx.view = { hold: true }; }, exit() { ctx.view = null; } });
+registerState("smHold", { hud: true, touch: false, pausable: false, world: false, driving: false, enter() { ctx.view = { hold: true }; thumbs.stick("off"); thumbs.pedals(false); }, update() { thumbs.stick("off"); thumbs.pedals(false); }, exit() { ctx.view = null; } });          // (and nothing under the thumbs: there's nowhere to go in a picture that stands still)
 export const now = () => N || W.now();
 export function show(s, walk) { HUD.hideScreen(); if (walk) W.show(s); else { next = s; setState("athome"); } }
 

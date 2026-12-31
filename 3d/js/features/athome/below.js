@@ -99,7 +99,7 @@ export class Below extends Nine {
         }
         o.position.set(HER[0], 0, HER[1]); o.rotation.y = PI; p.pose("stand", 0); p.look(new V3(LAMPS.hers[0], LAMPS.hers[1], 0)); this.pic = "down"; this.k = 0; await this.wait(0.8); const back = Z.over(4.2, k => { this.k = soft(k); }); await this.wait(2.2);
         // ✋ the lamp: off, on. Nothing. Off, on
-        const lamp = () => new V3(LAMPS.hers[0], LAMPS.hers[1], 0.3); this.times = 0; for (let i = 0; i < 2; i++) { if (!await this.hand(lamp, i ? TIME.press * 0.7 : TIME.press)) break; this.times++; if (this.o.know) this.o.know("lampsaid", this.times); this.M.play("lamp-off", { vol: 0.16, hz: 2400 }); await Z.over(0.10, k => D.lamp(1 - k)); await this.wait(TIME.off); this.M.play("lamp-on", { vol: 0.16, hz: 2400 }); await Z.over(0.14, k => D.lamp(k)); await this.wait(1.5); }
+        const lamp = () => new V3(LAMPS.hers[0], LAMPS.hers[1], 0.3); this.times = 0; for (let i = 0; i < 2; i++) { if (!await this.hand(lamp, i ? TIME.press * 0.7 : TIME.press)) break; this.times++; this.M.play("lamp-off", { vol: 0.16, hz: 2400 }); await Z.over(0.10, k => D.lamp(1 - k)); await this.wait(TIME.off); this.M.play("lamp-on", { vol: 0.16, hz: 2400 }); await Z.over(0.14, k => D.lamp(k)); await this.wait(1.5); }
         await back; if (!this.times) await Z.over(2.6, k => D.lamp(1 + 0.45 * soft(k))); await this.wait(0.9); this.raised = true; p.pose("signal", 1.1); /* (and the lens comes a little nearer again, slowly) */ void Z.over(TIME.hand, k => { this.k = 1 - 0.42 * soft(k); }); await this.wait(TIME.hand); void v; this.ends();
     }
     ends() { this.done = true; if (this.o.then) { this.over = true; this.then_ = this.o.then; } }
