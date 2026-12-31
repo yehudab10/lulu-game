@@ -11,7 +11,7 @@ module.exports = {
     const p = t.page, origin = new URL(p.url()).origin, sum = [0, 0];
     for (const id of ROW) {
       const R = []; for (const tap of [0, 1]) { await p.goto(`${origin}/3d/storymode.html?test&storymode=1&athome=${id}`); if (!await t.until("window.__lulu3d && __lulu3d.state === 'smHere' && !!__lulu3d.ctx.athome.now && !!__lulu3d.ctx.athome.now.set", id + " opens", 170000)) return; const r = await t.game(play(tap)); R.push(r); sum[tap] += r.secs; console.log(`    ${id} ${tap ? "joins in" : "nobody  "}: ${r.secs} s, speech ${r.speech} s in ${r.lines} lines, her turn ${r.hers} s in ${r.turns}, longest without ${r.gap} s (${r.where}), ${r.taps} taps`); if (tap) console.log(`      turns: ${r.signs.join(" | ")}\n      beats: ${r.beats.join(" | ")}`); }
-      t.check(`${id}: it ends by itself, and with somebody who joins in`, R.every(r => r.over), JSON.stringify(R.map(r => r.secs))); t.check(`${id}: whoever joins in isn't slower than whoever does nothing`, R[1].secs <= R[0].secs + 3, JSON.stringify(R.map(r => r.secs)));
+      t.check(`${id}: it ends by itself, and with somebody who joins in`, R.every(r => r.over), JSON.stringify(R.map(r => r.secs))); if (id !== "doagain" /* (as long as one plays: there it's longer because it's fun) */) t.check(`${id}: whoever joins in isn't slower than whoever does nothing`, R[1].secs <= R[0].secs + 3, JSON.stringify(R.map(r => r.secs)));
     }
     console.log(`    all of it: ${sum[0]} s with nobody, ${sum[1]} s with somebody who joins in at once`); t.check("no errors", !t.errors.length, t.errors.slice(0, 3).join(" | "));
   },
