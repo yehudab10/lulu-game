@@ -21,7 +21,7 @@ export const LOOSE = [1, 0.38, 0];
 export const DARK = "#1d1512";
 const TILT = 0.062, DROP = 0.12, JERK = 0.5;
 export const ROOMS = {
-    up: { half: [-2.60, 2.45], win: -0.08, kitchen: [-2.4, -1.8], door: [1.38, 2.20], at: { door: 1.79, piano: -1.72 }, cam: [-0.05, 11.6, 18.6, -0.07, 0.55, 0.55, 27.5] },
+    up: { half: [-2.60, 2.45], win: -0.08, kitchen: [-2.4, -1.8], door: [1.38, 2.20], at: { door: 1.79, piano: -1.72 }, cam: [-0.05, 11.6, 18.6, -0.07, 0.55, 0.55, 31] },
     wide: { half: [-3.40, 3.40], win: 0, kitchen: [-2.9, -2.1], door: [1.95, 2.85], at: { door: 2.42, piano: -2.42 }, cam: [0, 8.0, 16.4, 0, 0.78, 0.55, 19.6] },
 };
 // ── what their hands have, whatever their feet do

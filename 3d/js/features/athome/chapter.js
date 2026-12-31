@@ -94,7 +94,7 @@ export const SCENES = {
     sea: walks(() => import("./seascene.js"), null, "sea62"), bow: walks(() => import("./bow.js"), null, "bow63"), rolls: walks(() => import("./forrolls.js")), line: walks(() => import("./line.js")),
     /* (dark: it ends in the dark; what comes next makes it light again) */ across: { dark: true, ears: "homepen", need: () => import("./pennight.js").then(M => M.need()), open: async o => (await import("./pennight.js")).open(o) },
     // (chapter 7. 7.2: rollroom.js, coldtable.js)
-    helps: { ears: "stophelping", need: async () => (await import("./stophelping.js")).need(), open: async o => HOT(await (await import("./stophelping.js")).open(o)) },
+    helps: { walk: true, ears: "stophelping", need: async () => (await import("./stophelping.js")).need(), open: async o => HOT(await (await import("./stophelping.js")).open(o)) },
     // (7.4: uphill, all four stretches)
     roofs: { ears: "hillrun", need: async () => (await import("./slide.js")).needSlide(), open: async o => HOT(new (await import("./slide.js")).Slide({ ...o, part: "roofs" })) }, supper: { ears: "hillsupper", need: async () => (await import("./supper.js")).needSupper(), open: async o => HOT(new (await import("./supper.js")).Supper(o)) },
     bath: { ears: "hillbath", need: async () => { await import("./bath.js"); await (await import("./supper.js")).needSupper("hillbath"); }, open: async o => HOT(new (await import("./bath.js")).Bath(o)) }, avenue: { ears: "hillrun", need: async () => (await import("./slide.js")).needSlide(), open: async o => HOT(new (await import("./slide.js")).Slide({ ...o, part: "avenue" })) },
