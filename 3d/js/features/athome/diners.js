@@ -10,6 +10,8 @@ const PI = Math.PI, sin = Math.sin, cos = Math.cos, abs = Math.abs, cl = (x, a =
 /** Their measures: the middle of the head, half as wide as the head, the top of the table */
 export const HEAD = [0, 1.30, 0.01], HR = 0.165, TOP = 0.745;
 
+/** seconds: so long he writes on his cuff, and then the pen goes away and one can read it */
+export const WROTE = 1.15;
 export const BENT = 0.47, GESTURES = ["", "comb", "baton", "phone", "toss", "listens", "hat", "dance", "violin", "egg", "calls", "cobbler", "noseR", "noseL", "sneeze", "yawn", "stare", "dessert", "still", "lift", "chats", "seeks", "waits", "moved", "cuff", "rope", "please"];
 export const bent = ({ R, L }) => { for (const [a, b, sd, n] of [[R, L, -1, "right"], [L, R, 1, "left"]]) { const l = Math.hypot(a[0] - sd * 0.165, a[1] - 1.01, a[2]), head = Math.hypot(a[0], a[1] - HEAD[1], a[2] - HEAD[2]); if (l > BENT + 1e-4) return `${n} arm ${l.toFixed(3)} long`; if (a[1] > 1.16 && b[1] <= 1.01 && head > 0.36) return `${n} hand alone in the air`; if (a[1] > 1.44 && b[1] < 1.30) return `${n} hand alone above the head`; } return ""; };
 // ───────────── what they do ─────────────
@@ -41,7 +43,7 @@ export function pose(does, t, ph, o = {}) {
         // the way in (dinnerway.js): hands folded · deeply moved · he writes it on his cuff · a rope in his left hand · and this way, please
         case "waits": to(R, -0.05, 0.80, 0.24); to(L, 0.05, 0.80, 0.25); P.h = [0.02 + 0.02 * sin(t * 1.3 + ph * 9), 0, 0.05 * sin(t * 0.6 + ph * 6)]; P.s = [0.02, 0.03 * sin(t * 0.8 + ph * 8), 0]; break;
         case "moved": { const k = soft(cl(t / 0.6)); to(R, lerp(-0.30, -0.035, k), lerp(0.80, 1.00, k), 0.21); to(L, lerp(0.30, 0.045, k), lerp(0.80, 0.96, k), 0.20); P.h = [-0.16 * k, 0, 0.20 * k + 0.03 * sin(t * 1.6)]; P.s = [-0.06 * k, 0.04 * sin(t * 1.6), 0]; P.e = 0.85 * k; P.g = o.talks ? 0.55 * abs(sin(t * 6.5)) : 0; break; }
-        case "cuff": { const w = sin(t * 9); to(L, 0.02, 0.98, 0.33); to(R, -0.09 + 0.022 * w, 1.05 + 0.010 * sin(t * 17), 0.34); P.h = [0.34, -0.05, 0.10]; P.s = [0.06, 0, 0]; break; }
+        case "cuff": { const w = sin(t * 9); to(L, 0.02, 0.98, 0.33); const k = soft(cl((t - WROTE) / 0.35)); to(R, lerp(-0.09 + 0.022 * w, -0.27, k), lerp(1.05 + 0.010 * sin(t * 17), 0.97, k), lerp(0.34, 0.25, k)); P.h = [0.34 - 0.10 * k, -0.05, 0.10 + 0.10 * k]; P.s = [0.06, 0, 0]; break; }
         case "rope": to(L, 0.30, 0.90, 0.30); to(R, -0.24, 0.86, 0.12); P.h = [-0.06, 0, 0]; P.s = [-0.03, 0, 0]; break;
         case "please": { const k = soft(cl(t / 0.5)); to(L, 0.30, 0.90, 0.30); to(R, lerp(-0.24, -0.40, k), lerp(0.86, 0.94, k), lerp(0.12, 0.30, k)); P.h = [0.12 * k, 0, 0.06 * k]; P.s = [0.30 * k, 0, 0]; P.g = o.talks ? 0.55 * abs(sin(t * 7.3)) : 0; break; }
         case "dance": { const w = t * 5.2, a = Math.max(0, sin(w)), b = Math.max(0, -sin(w)), g = 0.05 * sin(w * 0.25); to(R, -0.085 + g, 0.88 + 0.10 * a, 0.36, both, -1.2 + 0.7 * a, -0.4); to(L, 0.085 + g, 0.88 + 0.10 * b, 0.36, both, -1.2 + 0.7 * b, 0.4); P.h = [0.20, 0, 0.35 * sin(w * 0.5)]; P.s = [0.20, 0.52 * sin(w * 0.5), 0]; P.j = 0.14 * abs(cos(w * 0.5)); break; }
@@ -111,7 +113,7 @@ void dSeg(inout vec3 p,inout vec3 n,vec3 a,vec3 b){mat3 m=dFr(normalize(b-a));p=
 void dMove(inout vec3 p,inout vec3 n){
 int j=int(stuff.x+.5);bool gone=iD.w<-.82;
 #ifdef THING
-float c=stuff.y,far=1.+.55*smoothstep(1.4,5.,length(iM.xy));if(j==12){float f=floor(iF.z*.5)/8.;if(f<.06){p=vec3(0.,-50.,0.);return;}p=p*f*(.10+.58*far)+vec3(iM.x+.12*cos(iM.z),0.,iM.y);p.y+=iP.w+iM.w*(1.56+max(0.,iD.w));return;}if(j!=1)p*=far;else if(c>2.5){vec3 o=c<5.5?vec3(0.,1.30,.19):vec3(0.,1.47,0.);p=o+(p-o)*far;}else if(c>1.5){p.y*=1.35;}
+float c=stuff.y,far=1.+.55*smoothstep(1.4,5.,length(iM.xy));if(j==12){float f=floor(iF.z*.5)/8.;if(f<.06||fract(sin(dot(floor(iM.xy*4.+.5),vec2(12.99,78.23)))*43758.55)>.17){p=vec3(0.,-50.,0.);return;}p=p*f*(.14+.24*far)+vec3(iM.x+.12*cos(iM.z),0.,iM.y);p.y+=iP.w+iM.w*(1.56+max(0.,iD.w));return;}if(j!=1)p*=far;else if(c>2.5){vec3 o=c<5.5?vec3(0.,1.30,.19):vec3(0.,1.47,0.);p=o+(p-o)*far;}else if(c>1.5){p.y*=1.35;}
 if(j==1){if(c<2.5){float k=iF.w;k=c<1.5?(k<=1.?k:max(0.,1.-(k-1.)*3.)):max(0.,k-1.);if(k<.02)gone=true;vec3 o=vec3(0.,1.30,.01);p*=k;p=o+(c<1.5?vec3(0.,.120-.10*(1.-k),-.01):vec3(0.,-.03,0.))+p;}
  else{float f=c<5.5?step(1.5,mod(iF.y,4.)):step(3.5,iF.y);if(f<.5)gone=true;}dHead(p,n);}
 else if(j==11){if(abs(iA.w-7.)>.4)gone=true;p+=iE.xyz;}

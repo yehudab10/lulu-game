@@ -14,12 +14,12 @@ import * as talk from "../fivemin/talk.js";
 import { Scene, V3, PI, cl, lerp, soft, wrap, tau } from "./walkin.js";
 import { isWide } from "./still.js";
 import { pic } from "./front.js";
-import { Diners, pose, dressed } from "./diners.js";
+import { Diners, pose, dressed, WROTE } from "./diners.js";
 import { shell, chandelier, shines, Escalator, UP, LOOK, GLOW } from "./goldroom.js";
 import { tone, noise } from "./sound.js";
 export const need = async () => { await Promise.all([ensureModels(["lulu"]), PP.ready("lulu")]); };
 export const open = async (o = {}) => new Way(o);
-const sin = Math.sin, cos = Math.cos, abs = Math.abs, hash = (i, k = 0) => { const s = sin(i * 91.7 + k * 47.3) * 43758.5453; return s - Math.floor(s); }, step = (a, b, x) => soft((x - a) / (b - a));
+const _pen = new V3(), _up = new V3(), sin = Math.sin, cos = Math.cos, abs = Math.abs, hash = (i, k = 0) => { const s = sin(i * 91.7 + k * 47.3) * 43758.5453; return s - Math.floor(s); }, step = (a, b, x) => soft((x - a) / (b - a));
 
 /** The escalator's foot, how it's turned, which way it goes up; where Lulu stops, the one who asks, the one who's moved, the one who writes it down */
 export const FOOT = [0, -1.0], TURN = -0.62, DIR = [-sin(TURN), -cos(TURN)], SIDE = [DIR[1], -DIR[0]], STOP = [FOOT[0] - DIR[0] * 1.55, FOOT[1] - DIR[1] * 1.55], HOST = [FOOT[0] - DIR[0] * 0.60 - SIDE[0] * 1.02, FOOT[1] - DIR[1] * 0.60 - SIDE[1] * 1.02], LADY = [STOP[0] + SIDE[0] * 1.30 - DIR[0] * 0.10, STOP[1] + SIDE[1] * 1.30 - DIR[1] * 0.10], CUFF = [LADY[0] + SIDE[0] * 0.75 + DIR[0] * 0.55, LADY[1] + SIDE[1] * 0.75 + DIR[1] * 0.55];
@@ -100,7 +100,7 @@ export class Way extends Scene {
         }); this.jump = false; this.zip = (this.zip || 0) + dt * Math.min(z, 14) * 1.9; if (this.free && this.zip > 1) { this.zip = 0; noise(0.018, 0.055, 2400 + 1500 * cl((8 - L.z) / 9)); }
     }
     /** he writes it down: on his left cuff, with a pen */
-    writes() { const q = this.all.q[this.iCuff], on = q.does === "cuff"; this.cuffs.visible = this.pen.visible = on; if (!on) return; const k = this.all.S[this.iCuff].k, w = palm(q, "L", k, [0.07, 0.055, 0.045]), e = this.set.camera.position; this.cuffs.position.copy(w); this.cuffs.lookAt(e); this.cuffs.rotateZ(0.22); this.cuffs.scale.setScalar(k); const p = palm(q, "R", k, [0.03, 0.02, 0.05]), t = this.cuffs.localToWorld(new V3(0.02 + 0.05 * sin(q.t * 2.6), -0.035 + 0.008 * sin(q.t * 17), 0.012)); this.pen.position.copy(t); this.pen.quaternion.setFromUnitVectors(new V3(0, 1, 0), p.sub(t).normalize()); }
+    writes() { const q = this.all.q[this.iCuff], on = q.does === "cuff"; this.cuffs.visible = this.pen.visible = on; if (!on) return; const k = this.all.S[this.iCuff].k, w = palm(q, "L", k, [0.07, 0.055, 0.045]), e = this.set.camera.position; this.cuffs.position.copy(w); this.cuffs.lookAt(e); this.cuffs.rotateZ(0.22); this.cuffs.scale.setScalar(k); const p = palm(q, "R", k, [0.03, 0.02, 0.05]), t = this.cuffs.localToWorld(new V3(0.02 + 0.05 * sin(q.t * 2.6), -0.035 + 0.008 * sin(q.t * 17), 0.012)).lerp(_pen.copy(p).add(_up.set(0, 0.075, 0)), soft(cl((q.t - WROTE) / 0.35))); this.pen.position.copy(t); this.pen.quaternion.setFromUnitVectors(new V3(0, 1, 0), p.sub(t).normalize()); }
     aim() { return Math.atan2(STOP[0] - this.L.x, STOP[1] - this.L.z); }
     /** the talking stops: they turn round to her, the nearest first */
     hushes(dt) {
@@ -143,7 +143,7 @@ export class Way extends Scene {
         const top = new V3(FOOT[0] + DIR[0] * UP.run, UP.high + 0.5, FOOT[1] + DIR[1] * UP.run); this.pic("it"); L.f.look(top); await this.wait(0.9); H.talks = 1; C.act(this.iHost, "chats"); await this.say("whatdoyouthink"); H.talks = 0; C.act(this.iHost, "waits"); await this.wait(0.25);
         this.pic("she"); await this.wait(0.8); L.f.feel("calm"); await this.wait(0.2); await this.say("itgoesup"); await this.wait(1.25);
         this.sees = null; this.pic("lady"); C.act(this.iLady, "moved"); L.f.look(null); await this.wait(0.45); C.q[this.iLady].talks = 1; await this.say("itgoesuptoo"); C.q[this.iLady].talks = 0;
-        this.says_ = this.t; this.pic("high"); await this.wait(2.4); C.act(this.iCuff, "cuff"); C.q[this.iCuff].see = null; this.pic("cuff"); await this.wait(1.9); this.done = true; if (this.o.then) this.o.then(this);
+        this.says_ = this.t; this.pic("high"); await this.wait(2.4); C.act(this.iCuff, "cuff"); C.q[this.iCuff].see = null; this.pic("cuff"); await this.wait(WROTE + 1.5); this.done = true; if (this.o.then) this.o.then(this);
     }
     every(dt) {
         this.S2_ = this.S2_ || this.all.S.map(s => !!s.set); if (!this.in_) {
