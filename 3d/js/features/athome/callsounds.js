@@ -4,7 +4,8 @@ import { tone, noise } from "./sound.js";
 import * as X from "../fivemin/sound.js";
 // THE RECORDINGS, wherever there's one: [file, how loud, seconds, again after …]. They're season 1's and those of the other stories; without them (or before they're here) what's written below is heard instead.
 const J = "../../story/jerusalem/sound/", E = "../../story/egypt/sound/";
-export const REC = { rooster: [J + "cock", 0.75, 2.1], snore: [J + "snore", 1.0, 1.3], clap: [J + "clap", 0.7, 0.4, [0.13, 0.25, 0.40, 0.52, 0.66]], dog: [E + "dog-bark", 0.8, 0.6, [0.42]], baby: [E + "baby-wakes", 0.9, 1.4], wrench: [E + "metal-tap", 0.9, 0.4, [0.24, 0.48]], drip: ["drip", 1.0, 0.6, [0.42, 0.84]], knock: ["knock", 0.8, 1.0], creak: ["creak", 0.8, 1.3], kettle: ["kettle", 0.7, 1.1], cups: ["cup", 0.9, 1.2], whistle: ["whistle", 0.6, 0.9] };
+// (measured, not heard: every one of them comes to about −27 LUFS, or its loudest moment stays under −8 dB; that's why the soft ones have such numbers)
+export const REC = { rooster: [J + "cock", 3.2, 2.1], snore: [J + "snore", 1.0, 1.3], clap: [J + "clap", 1.8, 0.4, [0.13, 0.25, 0.40, 0.52, 0.66]], dog: [E + "dog-bark", 1.6, 0.6, [0.42]], baby: [E + "baby-wakes", 2.4, 1.4], wrench: [E + "metal-tap", 4.0, 0.4, [0.24, 0.48]], drip: ["drip", 4.5, 0.6, [0.42, 0.84]], knock: ["knock", 0.5, 1.0], creak: ["creak", 0.9, 1.3], kettle: ["kettle", 2.3, 1.1], cups: ["cup", 2.0, 1.2], whistle: ["whistle", 0.95, 0.9] };
 Object.assign(X.TAKES, { [J + "snore"]: 6, [E + "baby-wakes"]: 3, [E + "metal-tap"]: 4 }); X.NEEDS.homeboard = [...Object.values(REC).map(r => r[0]), "ring-car", "ring-night", "his-laugh", "laugh", "room-full", "paper"];
 let M = null;
 /** The scene's own ear: tick(dt, k) once a frame (k: 1 the town is talking) · rings(n), laughs(n): on the benches */
