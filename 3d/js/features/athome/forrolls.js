@@ -22,7 +22,7 @@ const both = (up, wide, more) => ({ up, wide: wide || up, ...more });
 export const SHOTS65 = {
     low: both([12.5, 0.30, 3.05, 9.3, 1.02, 2.62, 60], [12.4, 0.32, 3.10, 9.2, 0.98, 2.94, 42], { to: both([12.35, 0.38, 3.05, 9.3, 1.16, 2.62, 60], [12.3, 0.40, 3.10, 9.2, 1.08, 2.94, 42]), sec: 4 }),
     miss: both([0.42, 1.50, 4.35, 0.16, 1.16, 0.9, 47], [0.70, 1.46, 4.05, 0.62, 1.16, 0.9, 36]),
-    pink: both([-1.62, 1.52, 2.60, 0.62, 1.06, 0.85, 56], [-1.62, 1.44, 2.35, 0.70, 1.12, 1.02, 36]),
+    /* (from the front rather: from the side her face and his lay one on top of the other as she turned) */ pink: both([-0.95, 1.50, 3.30, 0.09, 1.07, 1.0, 59], [-1.00, 1.46, 3.05, 0.36, 1.21, 1.05, 41]),
     home: both([6.6, 1.05, 7.55, 1.5, 1.08, 6.75, 50], [6.8, 1.02, 7.75, 1.5, 0.98, 6.45, 36]),
 };
 /** where her cheeks are, from the bone of her head */
@@ -47,8 +47,7 @@ export class Rolls extends Scene {
     }
     /** up to the front, past everybody */
     async front() {
-        const L = this.L; if (this.at) await L.go([FRONT], 1.4, PI); else await L.go([...(L.z > 3.4 ? [[1.4, Math.max(L.z, 6)]] : [[Math.min(L.x, 8), 2.2]]), [1.5, 2.15], FRONT], 1.75, PI);
-        this.cut("miss"); const M = this.A.line[0]; await this.wait(0.5); await this.say("theresaline"); L.turn = 1.05; L.f.look(new V3(M.x, 1.5, M.z)); await this.wait(0.25); L.f.feel({ smile: 0.75, browL: 0.5, browR: 0.5, squint: 0.2 }); await this.say("madethesea"); await this.wait(0.35); M.p.feel({ smile: 0.55, sad: 0.35, browL: 0.35, browR: 0.35, head: [0.03, 0, 0.10] }); await this.say("nicesea");
+        const L = this.L; /* (not close past his shoulder: along outside of them all, and in only at the door; and there one sees her from the front already) */ const near = L.go([...(this.at ? L.x > 0.15 && L.z < 3.4 ? [[Math.min(L.x, 1.3), 2.45]] : [] : L.z > 3.4 ? [[1.4, Math.max(L.z, 6)]] : [[Math.min(L.x, 8), 2.4]]), [-0.12, 2.42], FRONT], this.at ? 1.5 : 1.75, PI); await this.when(() => L.x < 0.3 && L.z < 2.0, 14); this.cut("miss"); await near; const M = this.A.line[0]; await this.wait(0.5); await this.say("theresaline"); L.turn = 1.05; L.f.look(new V3(M.x, 1.5, M.z)); await this.wait(0.25); L.f.feel({ smile: 0.75, browL: 0.5, browR: 0.5, squint: 0.2 }); await this.say("madethesea"); await this.wait(0.35); M.p.feel({ smile: 0.55, sad: 0.35, browL: 0.35, browR: 0.35, head: [0.03, 0, 0.10] }); await this.say("nicesea");
         // he's quite right. (And there they stand, all eight of them, and nobody minds)
         this.cut("pink"); L.f.feel({ wide: 0.45, press: 0.35, browL: 0.6, browR: 0.6, still: 1 }); await this.wait(0.7); this.pinkTo = 1; await this.wait(0.7); L.turn = -0.9; L.f.look(new V3(-1.4, 0.5, 2.4)); L.f.feel({ press: 0.75, sad: 0.45, heavy: 0.3, browL: 0.45, browR: 0.45, head: [0.10, 0, 0] }); await this.wait(1.25);
     }

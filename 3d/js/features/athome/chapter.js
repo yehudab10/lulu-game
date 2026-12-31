@@ -95,7 +95,9 @@ export const SCENES = {
     // (chapter 6, fivemin/ch12.js: whoever brings a scene writes its line here, under the name ch12.js has for it)
     onlylamp: walks(() => import("./onlylamp.js"), null, "homelast"), lamproom: walks(() => import("./lamproom.js"), null, "lamp61"),
     seven: walks(() => import("./seven.js"), null, "seven66"),
+    forwhat: walks(() => import("./forwhat.js"), null, "forwhat67"),
     moreleaf: walks(() => import("./moreleaf.js"), null, "leaf68"),
+    stuck: walks(() => import("./stuck.js"), null, "stuck69"),
     /* (6.10: it ends in the black) */ goodnight: { ...walks(() => import("./goodnight.js"), null, "night610"), dark: true },
     // (chapter 7. 7.1: whosthat.js, bigeye.js)
     whosthat: walks(() => import("./whosthat.js"), null, "who71"),
