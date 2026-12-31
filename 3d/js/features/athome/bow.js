@@ -9,7 +9,6 @@ import { needEmpty, fullroom, TOP } from "./fullroom.js";
 import { bigBoard } from "./board.js";
 import { windowView } from "./answers.js";
 import * as PLAN from "./boardplan.js";
-import { Bag } from "../fivemin/guests.js";
 import { Scene, V3, cl, lerp, tau } from "./walkin.js";
 import { isWide } from "./still.js";
 import { Indoors } from "./indoors.js";
@@ -22,8 +21,6 @@ export const need = () => Promise.all([needEmpty(), needUpstairs("lulu")]);
 export const open = async (o = {}) => { await need(); return new Bow(o); };
 /** where the lens is: the table below, the window above it (upright) or beside it (sideways) */
 export const LENS = { up: [0, 1.90, 2.12, -0.05, 1.16, -0.06, 60], wide: [0.24, 1.46, 1.66, 0.14, 1.0, 0.42, 60] };
-/** what of the promenade goes up with the Parkway: those things are on the ribbon then */
-const GOES = ([x, z]) => z > 0.485 && z < 0.68 && Math.abs(x) < 0.66;
 const ARROWS = [[-1, 0, "left"], [1, 0, "right"], [0, -1, "up"], [0, 1, "down"]];
 export class Bow extends Scene {
     constructor(o) {
@@ -31,10 +28,7 @@ export class Bow extends Scene {
         const h = this.hand_ = new Hand({ size: 1.02, sleeve: 1.3, thin: 0.8 }); h.grip = { g: 0.34, ix: 0.40, th: 0.62 }; s.add(h.g); this.at = new V3(0.62, TOP + 0.16, 1.32); this.SHOTS = { tie: { up: LENS.up, wide: LENS.wide } }; this.use(s, null); this.cut("tie"); this.finger(); this.spot = () => this.next(); this.step_ = 0;
     }
     builds(wide) {
-        this.u = fullroom({ wide, people: false }); this.room.add(this.u.obj); this.u.lights(this.room); this.u.scene("empty"); this.u.dummies(false); const keep = [PLAN.TREES, PLAN.BENCHES, PLAN.LAMPS].map(l => [l, [...l]]); for (const [l, all] of keep) l.splice(0, l.length, ...all.filter(q => !GOES(q)));          // (till the board has its own way of leaving them out: the list is put back at once)
-        this.B = bigBoard({ wide, low: this.low, light: true }); for (const [l, all] of keep) l.splice(0, l.length, ...all); this.V = windowView({ wide, low: this.low }); this.B.flag(PLAN.RIBBON.x[0] + 0.02, true); this.u.board.add(this.B.obj);          /* (5.9 left the bus stop somewhere on its track; the bow needs the middle) */
-        { const b = new Bag(), z = PLAN.ACROSS.parkway; b.box(2.16, 0.002, z[1] - z[0] + 0.012, "#c4ab80", 0, 0.0125, (z[0] + z[1]) / 2); for (let i = 0; i < 9; i++) b.cyl(0.020 + (i % 3) * 0.006, 0.020 + (i % 3) * 0.006, 0.001, "#e2d3a8", -0.92 + i * 0.23, 0.0140, 0.345 + (i * 5 % 4) * 0.026, 0, 0, 0, 14); const m = b.done("Bare"); this.room.own(m.geometry); m.castShadow = false; this.u.board.add(m); }          /* (a stand-in, till the board can do without its Parkway itself: bare cardboard, old glue) */
-        this.u.view.add(this.V.obj); this.u.update(1 / 30);
+        this.u = fullroom({ wide, people: false }); this.room.add(this.u.obj); this.u.lights(this.room); this.u.scene("empty"); this.u.dummies(false); this.B = bigBoard({ wide, low: this.low, light: true, loose: true }); this.B.flag(PLAN.RIBBON.x[0] + 0.02, true); this.V = windowView({ wide, low: this.low, loose: true }); this.u.board.add(this.B.obj); this.u.view.add(this.V.obj); this.u.update(1 / 30);          // (5.9 left the bus stop somewhere on its track; the bow needs the middle)
     }
     // ── what one hears and feels
     happens(n, a) {
@@ -58,7 +52,7 @@ export class Bow extends Scene {
         if (this.again) { this.again = false; Object.assign(T, { C: 0, M: 0, T: 0, tied: false, taut: false, pulled: 0, tries: 0, idle: 0, crooked: 0 }); noise(0.25, 0.12, 900); tone(520, 0.2, "triangle", 0.06, 300); }
         // (nobody's touched it for a while: the end one could take lifts a little, as if there were a draft)
         if (!T.hold && !T.tied && T.idle > 1.4) { const k = Math.sin((T.idle - 1.4) * 7) * Math.min(1, T.idle - 1.4), i = this.node(); for (let j = -6; j <= 6; j++) { const p = T.P[i + j]; if (p) p.vy += k * 0.9 * dt * 12 * (1 - Math.abs(j) / 7) * 0.12; } }
-        T.update(dt); this.K.update(T.P, dt, T.c * T.m, T.t); this.B.parts.cars.visible = false; this.B.update(dt); this.V.update(dt); this.u.update(dt); if (this.jolt > 0.01) { this.jolt *= Math.exp(-dt * 7); this.shake = 0.004 * this.jolt; } this.spot = T.hold || T.own || T.tied || T.idle < 0.9 ? null : () => this.next(); this.poses(dt);
+        T.update(dt); this.K.update(T.P, dt, T.c * T.m, T.t); this.B.update(dt); this.V.update(dt); this.u.update(dt); if (this.jolt > 0.01) { this.jolt *= Math.exp(-dt * 7); this.shake = 0.004 * this.jolt; } this.spot = T.hold || T.own || T.tied || T.idle < 0.9 ? null : () => this.next(); this.poses(dt);
     }
     /** her hand: where the ribbon's being held, by whomever; otherwise it waits at the edge of the table */
     poses(dt) {
