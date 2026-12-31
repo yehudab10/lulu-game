@@ -69,7 +69,7 @@ export class Rolls extends Scene {
         this.E.honk(); R.put(R.x, 0.025); rumble(0.4, 0.3, 90); await this.wait(0.12); this.hop = 0; L.stop(); L.f.feel({ wide: 1, browL: 1, browR: 1, oo: 0.7 }); this.E.splash(); for (let i = 0; i < 3; i++) this.A.ring(L.x + 0.1 * i, L.z, 1.3); await this.wait(0.42); L.f.look(new V3(R.x + 0.3, 1.1, MID)); L.turn = PI / 2 + 0.75; await this.wait(0.75); L.f.feel({ press: 0.6, wide: 0.3, browL: 0.5, browR: 0.5 }); if (!this.roll) this.pinkTo = 1.3; L.f.look(null); void L.go([[5.4, MID + 0.10]], 1.75); await this.wait(T65.after - 0.75);
     }
     every(dt, use) {
-        const L = this.L, A = this.A; if (use && this.free && (this.finger || !hammering() && this.t - (this.t0 || 0) > 0.6)) this.walks = true;          // (right on the sign: always. Anywhere, and all the time: that's no answer)
+        const L = this.L, A = this.A; if (use && this.free && (this.onSign || !hammering() && this.t - (this.t0 || 0) > 0.6)) this.walks = true;          // (right on the sign: always. Anywhere, and all the time: that's no answer)
         // everybody looks after her as she walks past
         A.eyes(_a.set(L.x, 1.45, L.z)); if (this.steps) A.moves(this.steps = Math.min(1, this.steps + dt)); A.update(dt, talk.speaking() === "lineman" ? 0 : -1);
         if (this.rolls) { const r = this.rolls, d = r.to - r.x; if (d > 0.02) { r.x += Math.min(r.v, Math.max(0.1, d * 1.7)) * dt; A.red.put(r.x); } const n = Math.floor(r.x * 1.2); if (n !== r.n) { r.n = n; for (const z of [-0.75, 0.75]) A.ring(r.x + 1.3, MID - 0.1 + z, 1.6); } }
