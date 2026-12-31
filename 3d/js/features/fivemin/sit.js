@@ -3,6 +3,7 @@
 //   soon (C) → three (F from its third minute) or back to the link that was running · cake (D) → minutes · party (E) → ring · five (F, whole) → withher
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
+import { hammering } from "./lap.js";
 import { input } from "../../input.js";
 import { ensureModels, models } from "../../models.js";
 import * as A from "../../audio.js";
@@ -80,16 +81,17 @@ function each(dt) {
 }
 
 // ── staying ──
-/** After a few seconds a stick is there, faint: whoever moves it gets up, and so does whoever taps anywhere. */
+/** After a few seconds a stick is there, faint: whoever moves it gets up, and so does whoever taps anywhere.(Not whoever has been tapping all along, and so was sat down in the first place: she got up again at once, over and over.) */
 const STICK = 4; let label = null;
 function stick(on) {
     thumbs.pedals(false); thumbs.stick("on"); if (on === (label != null)) return; const l = document.querySelector("#stickZone span"), tc = document.getElementById("touch"); input.stick2d = on; if (tc) tc.style.opacity = on ? "0.5" : "0"; if (on) { label = l ? l.textContent : ""; if (l) l.textContent = ""; } else { if (l) l.textContent = label; label = null; }
 }
-const moves = () => { const n = N(), S = n && n.si; return !!S && S.t - S.sat > 0.5 && (S.up || Math.hypot(input.moveX || 0, input.moveY || 0) > 0.3 || Math.abs(input.steer || 0) > 0.3 || input.throttle > 0.3 || input.brake > 0.3 || !!(input.pressed.confirm || input.pressed.interact || input.pressed.jump)); };
+const moves = () => { const n = N(), S = n && n.si; if (!S) return false; const on = Math.hypot(input.moveX || 0, input.moveY || 0) > 0.3 || Math.abs(input.steer || 0) > 0.3 || input.throttle > 0.3 || input.brake > 0.3; if (!on) S.rest = true;          // (whoever was holding on already when she sat down hasn't got up yet)
+    return S.t - S.sat > 0.5 && (S.up || on && S.rest || !!(input.pressed.confirm || input.pressed.interact || input.pressed.jump)); };
 /** Down on the free edge; from second `t` of the five minutes on. */
 function down(t) {
     const n = N(); if (n.first) { const f = n.first; n.first = null; f(); } const S = own(n); Object.assign(n.shots, SHOT); n.each = each; S.t = Math.max(t, facts().sat || 0); facts().sat = S.t; S.on = true; S.up = false; S.leaves = S.leaves || leaves(); S.bird = S.bird || pigeon(); const L = n.L; n.edge = true; ASK.drop();
-    if (n.name !== "sirow") B.shot("sirow", 1.6); L.go = null; if (!S.moved) B.stand(L, AT.edge, [AT.edge[0] + 1, AT.edge[1]]); L.pose("sit", 0.6); if (S.t > 6) slide(true); L.look(null); n.M.look(null); n.her.look(null); n.M.feel("calm"); n.her.feel("calm"); if (!S.tap) { S.tap = e => { if (S.on && !ctx.paused && !(e.target && e.target.closest && e.target.closest("button"))) S.up = S.t - S.sat > 0.5; }; addEventListener("pointerdown", S.tap); } S.sat = S.t; if (n.malka) { n.malka.look(null); n.malka.pose("write", 0.5); if (S.t > 62) SEE.slip(); }
+    if (n.name !== "sirow") B.shot("sirow", 1.6); L.go = null; if (!S.moved) B.stand(L, AT.edge, [AT.edge[0] + 1, AT.edge[1]]); L.pose("sit", 0.6); if (S.t > 6) slide(true); L.look(null); n.M.look(null); n.her.look(null); n.M.feel("calm"); n.her.feel("calm"); if (!S.tap) { S.tap = e => { if (S.on && !ctx.paused && !(e.target && e.target.closest && e.target.closest("button"))) S.up = S.t - S.sat > 0.5 && !hammering(); }; addEventListener("pointerdown", S.tap); } S.sat = S.t; S.rest = false; if (n.malka) { n.malka.look(null); n.malka.pose("write", 0.5); if (S.t > 62) SEE.slip(); }
 }
 /** "Move over." They do, and then there are three of them on it. */
 const slide = on => { const n = N(); n.si.moved = on; n.si.slide = on ? { her: SI.over.her, M: SI.over.M, L: SI.over.L } : { ...SI.back }; if (on) cue("bench.sit", () => { }); };

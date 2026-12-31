@@ -249,6 +249,7 @@ function frameInput(dt) {
     ctx.frames++;
     updateInput(dt);
     const P = input.pressed;
+    runHooks("input", dt, P);           // (what the hands do, before anybody sees it: features/fivemin/lap.js)
     if ((P.confirm || P.start || P.honk) && !A.audio.ready) A.unlockAudio();
     if (P.music) { save3d.music = A.toggleMusic(); H.toast(save3d.music ? "🎵 Music on" : "🔇 Music off", "", { key: "music", last: true }); }
     skipInput(dt);                      // the ⏭ pill (hold ○/B, Backspace, or click it)

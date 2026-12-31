@@ -7,6 +7,7 @@
 // FINGER / MOUSE  on a thing: it comes up and wobbles · push "swap": a push left / right, and the next one takes its place · push "slide": it goes along the floor with the finger, to the nearest place
 //                 on the floor: somebody goes there · a push beside the things: the picture leans, and then the next half of the apartment comes along
 // CONTROLLER, KEYS  stick / arrows: from thing to thing · L1 R1 / Q R: the next one · A / Enter: pick up; then the stick pushes it; A: down · X / C: somebody goes there · right stick: lean
+import { works } from "../fivemin/lap.js";
 import * as THREE from "three";
 import { input, rumble } from "../../input.js";
 import { tone, noise } from "./sound.js";
@@ -123,7 +124,7 @@ export class Still {
         this.leanTo = this.drag ? this.leanTo : Math.abs(input.lookX) > 0.05 ? clamp(input.lookX, -1, 1) * STILL.lean : 0; const n = this.nav, X = Math.abs(input.moveX) > 0.55 ? Math.sign(input.moveX) : 0, Y = Math.abs(input.moveY) > 0.55 ? Math.sign(input.moveY) : 0; let gx = 0, gy = 0; if (X !== n.x || Y !== n.y) { if (X && X !== n.x) gx = X; else if (Y && Y !== n.y) gy = Y; n.x = X; n.y = Y; n.t = 0.45; } else if (X || Y) { n.t -= dt; if (n.t <= 0) { n.t = 0.28; if (X) gx = X; else gy = Y; } }
         if (this.then && this.k >= 1) { const d = this.then; this.then = 0; const S = this.things.filter(T => !T.off && !T.person && Math.abs(this.screen(T).x) < 0.95).sort((a, b) => d * (a.p.x - b.p.x)); if (S[0]) { this.sel = S[0]; this.lift(S[0], 0.6); } }
         const s = this.sel; if (s) s.rest = FEEL.settle; if (P.confirm || P.interact) { if (this.held) { if (s && s.pull) this.stop_(s); this.held = null; if (s) s.high = 0.6; } else if (s) { this.held = s; s.high = 1; s.wob = 0.075; this.snd("up", s); if (s.pull) this.start(s, s.p); } else this.hop(0, 0); }
-        if (this.held && this.held.pull) { if (this.pulled !== this.held) { this.held = null; return; } this.at_.x += input.moveX * dt * 7 * this.unit * 0.17; this.at_.z += input.moveY * dt * 7 * this.unit * 0.17; if (P.back) { this.stop_(this.held); this.held = null; } return; }
+        if (this.held && this.held.pull) { works(this.at_.x + this.at_.z, 0.1); if (this.pulled !== this.held) { this.held = null; return; } this.at_.x += input.moveX * dt * 7 * this.unit * 0.17; this.at_.z += input.moveY * dt * 7 * this.unit * 0.17; if (P.back) { this.stop_(this.held); this.held = null; } return; }
         if (s && (P.tabNext || P.tabPrev)) { this.swap(s, P.tabNext ? 1 : -1); this.again = 0.45; }
         if (this.again > 0 && (this.again -= dt) <= 0 && this.sel) this.lift(this.sel, this.held ? 1 : 0.6);
         if ((P.roll || P.camera) && s && this.on.floor) this.on.floor(s.p.x, s.p.z + 0.9);
