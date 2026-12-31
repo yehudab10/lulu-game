@@ -86,7 +86,7 @@ class Drive {
     /** a small car: the lens is nearer and lower than behind her own. And three times it's in front of the windshield, for a second */
     look(cam) {
         const c = ctx.car, v = this.v; if (this.film > 0 || !this.on) { const o = this.G.car.obj, [a, b, f] = (this.on ? PD.glass : PD.first)[cam.aspect < 0.8 ? 0 : 1]; v.set(...a); o.localToWorld(v); const q = this.q.set(...b); o.localToWorld(q); cam.position.copy(v); cam.up.set(0, 1, 0); cam.lookAt(q); if (!this.fov) this.fov = cam.fov; if (cam.fov !== f) { cam.fov = f; cam.updateProjectionMatrix(); } cam.updateMatrixWorld(); return; }
-        if (this.fov) { cam.fov = this.fov; this.fov = 0; cam.updateProjectionMatrix(); } v.set(c.pos.x, c.pos.y + 0.9, c.pos.z); cam.position.lerp(v, PD.near); cam.updateMatrixWorld();
+        if (this.fov) { cam.fov = this.fov; this.fov = 0; cam.updateProjectionMatrix(); } if (ctx.cam.name === "Lulu's eyes") return;          /* (in the car already: graywheel.js › EYES) */ v.set(c.pos.x, c.pos.y + 0.9, c.pos.z); cam.position.lerp(v, PD.near); cam.updateMatrixWorld();
     }
     dispose() { this.G.free(); this.M.stop(); free("platzdrive"); for (const f of [this.L, this.p]) { f.obj.removeFromParent(); if (f.own) f.own.dispose(); } if (this.fov) { ctx.camera.fov = this.fov; ctx.camera.updateProjectionMatrix(); } if (ctx.foot) ctx.foot.stay = false; this.town.coinMesh.visible = true; ctx.car.showDriver(true); HUD.prompt(""); }
 }
