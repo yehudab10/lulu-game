@@ -30,7 +30,7 @@ const ONLY = process.env.PERFROUTE_SCENES ? process.env.PERFROUTE_SCENES.split("
 const SHOTS = process.env.PERFROUTE_SHOTS || "";
 const OUT = process.env.PERFROUTE_OUT || path.join(ROOT, "smoke-shots", `perfroute-${TIER}-x${CPU}.json`);
 const VIEW = (([w, h]) => ({ width: w, height: h }))((process.env.PERFROUTE_SIZE || (LEGS[0] === "ipad" ? "1180x820" : "844x390")).split("x").map(Number));
-const MEM = !!process.env.PERFROUTE_MEM;      // (what is held in memory after each scene; counting it makes every frame dearer: not in the run that times)
+const MEM = !!process.env.PERFROUTE_MEM, BARE = process.env.PERFROUTE_MEM === "bare";      // (what is held in memory after each scene; counting it makes every frame dearer: not in the run that times · bare: the heap alone, nothing of ours in the page)
 const ROUNDS = +(process.env.PERFROUTE_ROUNDS || 1), PR = +(process.env.PERFROUTE_PR || 0);      // (PR: draw at this pixel ratio; the script's time goes into painting pixels in software otherwise)
 const MIME = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg",
   ".mp3": "audio/mpeg", ".glb": "model/gltf-binary", ".json": "application/json", ".webp": "image/webp", ".woff2": "font/woff2" };
@@ -168,7 +168,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const allFrames = [], busy = {};       // (busy: which functions an ordinary frame goes into, a scene)
   for (const leg of LEGS) {
     const context = await browser.newContext(leg === "ipad" ? { viewport: VIEW, hasTouch: true, isMobile: true } : { viewport: VIEW });
-    if (leg === "ipad") { if (MEM) { await context.addInitScript(require("./smooth/textures.js").HOOK); await context.addInitScript(KEPT); } }
+    if (leg === "ipad") { if (MEM && !BARE) { await context.addInitScript(require("./smooth/textures.js").HOOK); await context.addInitScript(KEPT); } }
     await context.addInitScript(PROBE, { s2: SAVE2D, s3: SAVE3D });
     await context.route(/fonts\.(googleapis|gstatic)\.com|workers\.dev/, r => r.abort());
     const page = await context.newPage();
@@ -202,7 +202,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
       await L(`(window.__pr.on = false)`);
       if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: path.join(SHOTS, `${leg}-${name}.png`) }).catch(() => { }); }
       const info = await g(`(() => { const r = L3.renderer; return { textures: r.info.memory.textures, geometries: r.info.memory.geometries, programs: (r.info.programs || []).length, state: L3.state }; })()`).catch(() => ({}));
-      if (MEM && leg === "ipad") { await cdp.send("HeapProfiler.collectGarbage"); await frames(2); await cdp.send("HeapProfiler.collectGarbage"); info.held = await L(`window.__held.sum()`); if (process.env.PERFROUTE_HEAP && name.match(process.env.PERFROUTE_HEAP)) await heapTo(cdp, path.join(path.dirname(OUT), name + ".heapsnapshot")); }
+      if (MEM && leg === "ipad") { await cdp.send("HeapProfiler.collectGarbage"); await frames(2); await cdp.send("HeapProfiler.collectGarbage"); info.held = BARE ? { heap: +((await cdp.send("Runtime.getHeapUsage")).usedSize / 1048576).toFixed(1), buffers: +(((await cdp.send("Runtime.getHeapUsage")).backingStorageSize || 0) / 1048576).toFixed(1), geo: info.geometries, tex: info.textures } : await L(`window.__held.sum()`); if (process.env.PERFROUTE_HEAP && name.match(process.env.PERFROUTE_HEAP)) await heapTo(cdp, path.join(path.dirname(OUT), name + ".heapsnapshot")); }
       info.warm = await L(`import("./js/core/warm.js").then(m => m.warmStats ? m.warmStats() : null).catch(() => null)`).catch(() => null);
       R.scenes[k] = Object.assign({ wallS: Math.round((Date.now() - s0) / 1000) }, info);
       console.log(`  ${k}: ${R.scenes[k].wallS} s · ${JSON.stringify(info)}`);
