@@ -4,7 +4,7 @@
 const { WAY, FACTS, BY } = require("./stubborn.js"), { PAGE, LAPJS } = require("./slow.js"), J = JSON.stringify;
 /** Everything that goes to the loudspeaker goes by here, too. */
 const EAR = () => { const was = AudioNode.prototype.connect; window.__taps = []; AudioNode.prototype.connect = function (to, ...a) { if (to instanceof AudioDestinationNode && !this.__tap && !(this instanceof AnalyserNode)) { const n = this.context.createAnalyser(); n.fftSize = 8192; this.__tap = n; was.call(this, n); window.__taps.push(n); } return was.call(this, to, ...a); };
-  window.__ear = () => { let m = 0; for (const n of window.__taps) { const b = new Float32Array(n.fftSize); n.getFloatTimeDomainData(b); let s = 0; for (const v of b) s += v * v; m = Math.max(m, Math.sqrt(s / b.length)); } return m; }; };
+  window.__ear = () => { let m = 0; for (const n of window.__taps) { if (n.context.state !== "running") continue; /* (it stands still: the last it heard lies there, and nobody hears it) */ const b = new Float32Array(n.fftSize); n.getFloatTimeDomainData(b); let s = 0; for (const v of b) s += v * v; m = Math.max(m, Math.sqrt(s / b.length)); } return m; }; };
 module.exports = (name, ch, { from = "", to = "" } = {}) => ({
   name, save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: { width: 390, height: 844 },
   async run(t) {
