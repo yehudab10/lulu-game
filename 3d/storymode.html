@@ -84,7 +84,7 @@
     <script type="module" onerror="window.__lulu3dLoadFailed()">
         import { open } from "./js/features/fivemin/switch.js";
         // 📦 from the pack (scripts/pack.js wrote the "./play/" lines above), file by file in a test or with ?src=1, as in index.html
-        const im = JSON.parse(document.querySelector('script[type="importmap"]').textContent).imports, q = location.search, athome = /[?&]athome=(?:1|home|hook|lamp|paper|lobby|empty|couch|cupboard|sign|bell|seats|glasses|lunch|board|cards|eight|lift|mail|napkin|thursday|dinnerway|dinner|screws|terrace|nomops|way|pen|nine|small|fullroom|backseat|bow|sea|seven|line|rolls|roofs|supper|bath|avenue)\b/.test(q), files = athome || /[?&](test|src|open=(?:9|1\d))\b/.test(q) && !/[?&]pack=1\b/.test(q);      // (athome: the trial pages, features/athome; open: the chapters nobody can get to yet. Neither is in the pack, so the page plays from the source)
+        const im = JSON.parse(document.querySelector('script[type="importmap"]').textContent).imports, q = location.search, athome = /[?&]athome=(?:1|home|hook|lamp|paper|lobby|empty|couch|cupboard|sign|bell|seats|glasses|lunch|board|cards|eight|lift|mail|napkin|thursday|dinnerway|dinner|screws|terrace|nomops|way|pen|nine|small|fullroom|backseat|bow|sea|seven|line|rolls|edge|roofs|supper|bath|avenue)\b/.test(q), files = athome || /[?&](test|src|open=(?:9|1\d))\b/.test(q) && !/[?&]pack=1\b/.test(q);      // (athome: the trial pages, features/athome; open: the chapters nobody can get to yet. Neither is in the pack, so the page plays from the source)
         if (!open()) location.replace("./");
         else {
             if (im["./play/app.js"] && !files) {
