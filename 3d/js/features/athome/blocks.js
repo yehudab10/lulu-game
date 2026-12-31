@@ -9,7 +9,7 @@ export function shape(parts) {
 }
 /** One kind of block. Its roof is at y = 0 and it hangs down from there: so it may be any height. x across, z along (−z: ahead), W × D its roof. seed: which windows are lit */
 export function block({ W, D, H = 9, wall, trim = "#8D8780", bumps = [], seed = 0, awning = "#B5574C", car = "#8FA0AE" }) {
-    const w2 = W / 2, d2 = D / 2, L = [[0, -H, 0, W, H - 0.24, D, wall], [0, -0.24, 0, W + 0.3, 0.24, D + 0.3, "#C6BFB4"], [0, -0.42, d2 + 0.1, W + 0.2, 0.18, 0.1, trim]]; const lit = i => (i * 7 + seed * 5) % 11 < 6;
+    const w2 = W / 2, d2 = D / 2, L = [[0, -H, 0, W, H - 0.24, D, wall], [0, -0.24, 0, W + 0.3, 0.24, D + 0.3, "#C6BFB4"], [0, -0.42, d2 + 0.1, W + 0.2, 0.18, 0.1, trim], /* (its edge, cold) */ [0, -0.075, d2 + 0.165, W + 0.34, 0.085, 0.05, "#A9C6F2", 3.4], ...[-1, 1].map(s => [s * (w2 + 0.165), -0.06, 0, 0.04, 0.065, D + 0.3, "#A9C6F2", 3.4])]; const lit = i => (i * 7 + seed * 5) % 11 < 6;
     let i = 0; for (let y = -2.2; y > -H + 1; y -= 2.7) { for (let x = -w2 + 1; x < w2 - 0.4; x += 1.5, i++) L.push([x, y, d2 + 0.02, 0.85, 1.25, 0.06, lit(i) ? "#FFD27A" : "#5B6472", lit(i) ? 1.7 : 1]); for (let z = -d2 + 1.2; z < d2 - 0.6; z += 2.1, i++) for (const s of [-1, 1]) L.push([s * (w2 + 0.02), y, z, 0.06, 1.25, 0.95, lit(i + (s > 0 ? 3 : 0)) ? "#FFD27A" : "#5B6472", lit(i + (s > 0 ? 3 : 0)) ? 1.7 : 1]); }
     for (let k = 0; k < 5; k++) L.push([-w2 + (k + 0.5) * W / 5, -2.62, d2 + 0.85, W / 5, 0.12, 1.75, k % 2 ? "#EFE6D6" : awning, 1, 0.12]);          // (the awning at its front, that catches whoever didn't get there)
     for (const b of bumps) L.push([b.x, 0, -b.w, b.r * 2, b.h, b.r * 2, "#9A6F5E"], [b.x, b.h, -b.w, b.r * 2 + 0.16, 0.12, b.r * 2 + 0.16, "#7F5B4E"]);
