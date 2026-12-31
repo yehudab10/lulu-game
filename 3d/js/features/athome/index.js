@@ -10,7 +10,7 @@ import { NEED } from "./place.js";
 import * as C from "./chapter.js";
 /** Chapter 2, 2.1 to 2.3: one evening, one picture. seats: it begins with everybody there, sitting wrong */
 const EVENING = { bell: {}, seats: { from: "seats" }, glasses: { from: "glasses" } }, evening = async o => (await import("./evening.js")).open(o);
-const Q = new URLSearchParams(location.search), n0 = Q.get("athome"), which = ["home", "way", "fullroom", "backseat"].includes(n0) || C.SCENES[n0] || EVENING[n0] ? n0 : +n0 || 1;
+const Q = new URLSearchParams(location.search), n0 = Q.get("athome"), which = ["home", "way", "fullroom", "backseat", "bow"].includes(n0) || C.SCENES[n0] || EVENING[n0] ? n0 : +n0 || 1;
 /** What this page's address says about a scene */
 /** (chapter 3 comes after chapter 1: she has fished herself something) */ const HAS = () => ({ got: (Q.get("got") || "velvet,goodlamp,brass,carpet,clock,myroom").split(","), day: undefined });
 const SAID = { dinnerway: () => ({ from: Q.get("from") || "" }), dinner: () => ({ seed: +Q.get("seed") || 0, cross: +Q.get("cross") || 0 }), eight: HAS, mail: HAS, napkin: HAS, cards: () => ({ from: Q.get("from") || "" }), board: () => ({ seed: +Q.get("seed") || 0 }), lamp: () => ({ mirel: Q.get("lamp") ? Q.get("lamp") === "mirel" : undefined }), hook: () => ({ steer: Q.get("steer") === "stick" ? "stick" : "point", truck: Q.has("truck") ? +Q.get("truck") || 0 : 15, from: Q.get("from") || "", ...(Q.get("next") === "0" ? { next: null } : {}) }) };
@@ -19,6 +19,7 @@ export async function open(n = which, o = {}) {
     C.stop(); if (!C.now()) while (ctx.state !== "title") await new Promise(r => setTimeout(r, 60));      // (the page is still on its way)
     if (n === "way") { const M = await import("./way.js"); await M.need(); return M.enter(o); }          /* (3.4: a place in the town, not a room: fivemin/stage.js) */
     if (n === "backseat") return C.show(await (await import("./backtry.js")).open({ wakes: Q.get("wakes"), ...o }), true);          /* (4.5, its first six seconds) */
+    if (n === "bow") return C.show(await (await import("./bow.js")).open({ quick: Q.get("quick") === "1", ...o }), true);          /* (6.3, the hand alone, in gray) */
     if (n === "fullroom") return C.show(await (await import("./full.js")).open({ pic: Q.get("pic") || "", ...o }), true);          /* (chapter 5, in gray) */
     if (n === "home") { await Promise.all([ensureModels([...NEED, "fiveLulu"]), F.luluReady()]); const all = Q.get("all") ? (await import("./settle.js")).ALL : ["myroom"], s = await C.hers({ got: all, day: +Q.get("day") || 0, ...(Q.get("night") === "1" ? { then: () => row("sign") } : {}), ...o }); return C.show(s); }
     if (EVENING[n]) { if (C.now()) setState("title"); return C.show(await evening({ end: () => again(n), ...EVENING[n], ...o })); } if (C.SCENES[n]) return void row(n, o); await Promise.all([ensureModels([...NEED, "fiveLulu"]), F.luluReady()]);

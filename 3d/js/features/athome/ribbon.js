@@ -1,9 +1,10 @@
 // features/athome/ribbon.js — A BOW, TIED WITH ONE FINGER (season 2, chapter 6: 6.3; docs/next/home/yourturn.md). Only the arithmetic, no picture and no input: ribbonlook.js draws it, bow.js puts a finger on it.
+// FIRST IT LIES IN ITS STREET: the first touch, wherever it is, has it off the table (u 0 … 1: the glue lets go from the finger outward, and both ends swing round to her). The same finger simply goes on.
 // A BOW IS ONE LINE. Lay a ribbon down as a U. Cross its two ends, and pull its middle down over the crossing: two ears. It doesn't matter which of the two comes first, both ways lead to the same bow, and nothing is ever cut or swapped on the way. So all of it is three numbers:
 //     c crossed 0 … 1 · m the middle pulled down over it 0 … 1 (that's the loops) · t pulled tight 0 … 1 (a little: large and floppy, a lot: small and smart)
 //     const T = new Tie({ on })       T.grab(x, z) · T.drag(x, z) · T.drop() · T.tap(x, z) · T.flick("left" | "right" | "up" | "down" | "press") (stick and button) · T.update(dt)
 //         T.P: the line, N nodes { x, y, z, w: how wide, e: how far it stands on its edge 0 … 1 }, in the board's meters · T.tied · T.state → [c, m, t] (the window has the same line, half a second later)
-//     on(what, how): "take" · "cross" · "loop" · "taut" (pulled before there's anything to pull tight: it hums, and it's remembered) · "tight" · "self" (she does it herself)
+//     on(what, how): "off" · "pop" (one drop of glue) · "take" · "cross" · "loop" · "taut" (pulled before there's anything to pull tight: it hums, and it's remembered) · "tight" · "self" (she does it herself)
 // ANY ORDER, ANY HAND. An end taken across, the middle taken down, a ring drawn with one end, a tap: it's always a step nearer. Whoever does nothing, only holds or only pulls the wrong way: she ties it while telephoning (WAIT).
 export const N = 73, HALF_N = 36;
 /** where it's tied (x, z on the board; the Parkway's middle is z 0.385) · how wide it is */
@@ -18,7 +19,10 @@ const LINES = {
     hump: [[0, 0.03], [0.07, -0.14], [0.20, -0.27], [0.36, -0.25], [0.45, -0.10], [0.46, 0.07], [0.43, 0.21], [0.38, 0.33]],
     bow: [[0, 0.015], [0.15, -0.11], [0.33, -0.19], [0.47, -0.10], [0.36, 0.035], [0.02, 0.02], [-0.16, 0.15], [-0.32, 0.31]],
     smart: [[0, 0.01], [0.12, -0.10], [0.25, -0.165], [0.345, -0.085], [0.25, 0.03], [0.015, 0.015], [-0.20, 0.15], [-0.42, 0.33]],
-}, EDGE = { open: [0, 0, 0.35, 0.65, 0.35, 0.1, 0.1, 0.45], over: [0.55, 0.6, 0.75, 0.75, 0.35, 0.05, 0.1, 0.45], hump: [0.75, 0.55, 0.75, 0.75, 0.5, 0.2, 0.1, 0.45], bow: [0.1, 0.55, 0.8, 0.9, 0.7, 0.15, 0.2, 0.45], smart: [0.05, 0.6, 0.85, 0.95, 0.75, 0.1, 0.15, 0.4] };
+}, EDGE = { open: [0, 0, 0.35, 0.65, 0.35, 0.1, 0.06, 0.10], over: [0.55, 0.6, 0.75, 0.75, 0.35, 0.05, 0.08, 0.10], hump: [0.75, 0.55, 0.75, 0.75, 0.5, 0.2, 0.08, 0.10], bow: [0.1, 0.55, 0.8, 0.9, 0.7, 0.15, 0.18, 0.14], smart: [0.05, 0.6, 0.85, 0.95, 0.75, 0.1, 0.15, 0.12] };
+for (const [k, f] of [["over", 0.95], ["bow", 0.88], ["smart", 0.88]]) LINES[k] = LINES[k].map(p => p.map(v => v * f));          // (it's about as long tied as it was lying there: nobody sees it grow)
+/** in its street: straight, as long as the board's wide there */
+const LIES = { half: 1.09, z: 0.385, y: 0.006 };
 const spline = (Q, j, u, i) => { const a = Q[Math.max(0, j - 1)][i], b = Q[j][i], c = Q[Math.min(7, j + 1)][i], d = Q[Math.min(7, j + 2)][i], v = u * u; return 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * v + (3 * b - a - 3 * c + d) * v * u); };
 /** the line for three numbers, evenly spaced along itself → out[N] { x, y, z, w, e, s } */
 export function line(c, m, t, out = Array.from({ length: N }, () => ({}))) {
@@ -28,17 +32,20 @@ export function line(c, m, t, out = Array.from({ length: N }, () => ({}))) {
     const M = 140, F = line.F || (line.F = Array.from({ length: M + 1 }, () => [0, 0, 0, 0])); let l = 0; for (let k = 0; k <= M; k++) { const a = k / M * 7, j = Math.min(6, Math.floor(a)), u = a - j, f = F[k], x = spline(Q, j, u, 0), z = spline(Q, j, u, 1); if (k) l += Math.hypot(x - F[k - 1][0], z - F[k - 1][1]); f[0] = x; f[1] = z; f[2] = cl(spline(Q, j, u, 2)); f[3] = l; }
     let k = 0; const bow = c * m; for (let i = 0; i <= HALF_N; i++) { const s = i / HALF_N * l; while (k < M - 1 && F[k + 1][3] < s) k++; const a = F[k], b = F[k + 1], u = cl((s - a[3]) / ((b[3] - a[3]) || 1)), x = mix(a[0], b[0], u), z = mix(a[1], b[1], u), e = mix(a[2], b[2], u), r = Math.hypot(x, z), near = Math.exp(-((r / 0.085) ** 2)), pinch = 1 - near * bow * (0.45 + 0.35 * t), q = i / HALF_N, w = WIDE * mix(1, 0.74, cl(c + m + 0.4 * t)) * pinch;
         // what lies over what: the middle band on top, the right end under the left one; the tips turn up a little
-        const over = 0.012 + near * (q < 0.08 ? 0.055 * m : 0), tip = 0.05 * ease((q - 0.86) / 0.14), ear = 0.05 * bow * (0.4 + 0.6 * t) * ease((r - 0.08) / 0.25) * (q < 0.72 ? 1 : 0) + 0.025 * cl(m + c) * ease((r - 0.1) / 0.3) * (q < 0.7 ? 1 : 0);
+        const over = 0.012 + near * (q < 0.08 ? 0.055 * m : 0), tip = 0.022 * ease((q - 0.78) / 0.22), ear = 0.05 * bow * (0.4 + 0.6 * t) * ease((r - 0.08) / 0.25) * (q < 0.72 ? 1 : 0) + 0.025 * cl(m + c) * ease((r - 0.1) / 0.3) * (q < 0.7 ? 1 : 0);
         for (const g of i ? [1, -1] : [1]) { const o = out[HALF_N + g * i]; o.x = AT.x + g * x; o.z = AT.z + z; o.e = e; o.w = w; o.y = over + tip + ear + (g > 0 ? 0 : near * c * 0.016 * (q > 0.3 ? 1 : 0)) + w / 2 * Math.sin(e * Math.PI / 2) * 0.96; o.s = g * q; } }
     return out;
 }
 export class Tie {
-    constructor({ on = () => {} } = {}) { Object.assign(this, { on, c: 0, m: 0, t: 0, vc: 0, vm: 0, vt: 0, C: 0, M: 0, T: 0, hold: null, idle: 0, tries: 0, taut: false, pulled: 0, tied: false, own: null, time: 0, crooked: 0 }); this.G = line(0, 0, 0); this.P = this.G.map(g => ({ ...g, vx: 0, vy: 0, vz: 0 })); }
+    constructor({ on = () => {} } = {}) { Object.assign(this, { on, c: 0, m: 0, t: 0, u: 0, U: 0, i0: HALF_N, pops: 0, vc: 0, vm: 0, vt: 0, C: 0, M: 0, T: 0, hold: null, idle: 0, tries: 0, taut: false, pulled: 0, tied: false, own: null, then: null, time: 0, crooked: 0 }); this.G = this.lies(line(0, 0, 0)); this.P = this.G.map(g => ({ ...g, vx: 0, vy: 0, vz: 0 })); }
+    /** still in its street, or how much of it is */
+    lies(G) { if (this.u >= 1) return G; const far = Math.max(this.i0, N - 1 - this.i0); let n = 0; G.forEach((g, i) => { const k = ease(this.u * 1.7 - 0.7 * Math.abs(i - this.i0) / far); if (k > 0.05) n++; const x = (i / (N - 1) * 2 - 1) * LIES.half; g.x = mix(x, g.x, k); g.z = mix(LIES.z, g.z, k); g.y = mix(LIES.y, g.y, k) + 0.10 * Math.sin(Math.PI * k); g.w = mix(WIDE, g.w, k); g.e = g.e * k; }); const p = Math.floor(n / 7); while (this.pops < p) this.on("pop", this.pops++); return G; }
+    off(i = HALF_N) { if (this.U) return false; this.U = 1; this.i0 = i; this.on("off"); return true; }
     get state() { return [this.c, this.m, this.t]; }
     /** which node is nearest to there; the two ends and the middle are the easiest to get hold of */
     near(x, z) { let b = 0, d = 1e9; this.P.forEach((p, i) => { const s = Math.abs(p.s), q = Math.hypot(p.x - x, p.z - z) - (s > 0.86 ? 0.05 : 0) - (this.m < 1 && s < 0.12 ? 0.04 : 0); if (q < d) { d = q; b = i; } }); return b; }
     /** an end, or what's between the ends */
-    grab(x, z) { this.idle = 0; if (this.own) return false; const i = this.near(x, z), p = this.P[i], end = Math.abs(p.s) > 0.62; this.hold = { i, end, g: Math.sign(p.s) || 1, dx: p.x - x, dz: p.z - z, x: p.x, z: p.z, x0: p.x, z0: p.z, c0: this.C, m0: this.M, t0: this.T, got: 0, v: 0, still: 0, far: 0 }; this.on("take", i); return true; }
+    grab(x, z) { this.idle = 0; if (this.own) return false; const i = this.near(x, z), p = this.P[i], took = !this.U, end = Math.abs(p.s) > 0.62; this.off(i); this.hold = { i, end, g: Math.sign(p.s) || 1, dx: p.x - x, dz: p.z - z, x: p.x, z: p.z, x0: p.x, z0: p.z, c0: this.C, m0: this.M, t0: this.T, got: 0, v: 0, still: 0, far: 0, took }; this.on("take", i); return true; }
     drag(x, z) { const h = this.hold; if (!h) return; this.idle = 0; h.nx = x + h.dx; h.nz = z + h.dz; h.dx *= 0.94; h.dz *= 0.94; }
     /** what a hand that has got from there to here has made of it */
     reads(h) {
@@ -50,26 +57,28 @@ export class Tie {
         h.far = Math.max(h.far, Math.hypot(dx, dz)); if (this.C + this.M + this.T > before + 1e-3) { h.still = 0; h.got += this.C + this.M + this.T - before; }
     }
     drop() {
-        const h = this.hold; if (!h) return; this.hold = null; this.idle = 0; const was = this.tries; if (h.far < 0.03) return this.tap(h.x0, h.z0);
+        const h = this.hold; if (!h) return; this.hold = null; this.idle = 0; const was = this.tries; if (h.far < 0.03) return this.later(() => this.tap(h.x0, h.z0), h.took);
         // (a third of the way is all of the way; and nobody has to be exact: the second time in a row that nothing came of it, she helps)
         if (this.C > h.c0) this.C = this.C > 0.32 ? 1 : 0; if (this.M > h.m0) this.M = this.M > 0.32 ? 1 : 0; if (h.taut > 0.5) { this.pulled = Math.max(this.pulled, this.speed(h)); this.taut = true; this.on("taut", this.pulled); }
         if (this.T > h.t0) this.T = this.T > 0.08 ? Math.max(this.T, this.speed(h)) : h.t0; this.tries = this.C > h.c0 || this.M > h.m0 || this.T > h.t0 ? 0 : was + 1; if (this.tries > 1) { this.tries = 0; this.next(true); }
     }
+    /** while it's still coming off the table, one more thing is remembered. (A tap or the button that took it off was that, and nothing else; a stick that says where to has said it) */
+    later(f, first) { if (this.u >= 1) return f(); if (!first) this.then = f; }
     /** gently: large and floppy · quickly: small and smart */
     speed(h) { return mix(0.22, 1, cl((h.v - 0.25) / 1.3)); }
     tap(x, z) { this.idle = 0; if (this.own) return; const end = Math.abs(this.P[this.near(x, z)].s) > 0.62; if (end && this.C < 1) this.C = 1; else if (!end && this.M < 1) this.M = 1; else return this.next(false); this.on("tap"); }
     /** the stick, one flick: left, right: the ends go over (and when they are, pull) · down, up: the middle · the button: whatever comes next */
-    flick(d) { this.idle = 0; if (this.own || this.hold) return; const side = d === "left" || d === "right"; if (d !== "press" && (side ? this.C < 1 : this.M < 1)) { if (side) this.C = 1; else this.M = 1; this.on("tap"); } else this.next(false); }
+    flick(d) { this.idle = 0; if (this.own || this.hold) return; if (this.u < 1) { const first = this.off(); return this.later(() => this.flick(d), first && d === "press"); } const side = d === "left" || d === "right"; if (d !== "press" && (side ? this.C < 1 : this.M < 1)) { if (side) this.C = 1; else this.M = 1; this.on("tap"); } else this.next(false); }
     /** the next step by itself. hers: it's Lulu who does it, not the player */
-    next(hers) { if (this.C < 1) this.C = 1; else if (this.M < 1) this.M = 1; else this.T = Math.min(1, this.T + (this.T < 0.2 ? 0.5 : 0.25)); if (hers) { this.on("self"); this.own = { t: 0 }; this.crooked = Math.min(1, this.crooked + 0.34); } else this.on("tap"); }
+    next(hers) { if (this.U < 1) this.off(); else if (this.C < 1) this.C = 1; else if (this.M < 1) this.M = 1; else this.T = Math.min(1, this.T + (this.T < 0.2 ? 0.5 : 0.25)); if (hers) { this.on("self"); this.own = { t: 0 }; this.crooked = Math.min(1, this.crooked + 0.34); } else this.on("tap"); }
     update(dt) {
-        dt = Math.min(dt, 0.05); this.time += dt; const h = this.hold;
+        dt = Math.min(dt, 0.05); this.time += dt; const h = this.hold; if (this.U) this.u = Math.min(1, this.u + dt / 0.6); if (this.then && this.u >= 1) { const f = this.then; this.then = null; f(); }
         if (h) { if (h.nx !== undefined) { const v = Math.hypot(h.nx - h.x, h.nz - h.z) / dt; h.v = Math.max(h.v * Math.exp(-dt * 3), Math.min(v, 4)); h.x = h.nx; h.z = h.nz; } h.still += dt; this.reads(h); if (h.still > WAIT.held && !this.tied) { this.hold = null; this.tries = 0; this.next(true); } }
         else if (!this.tied) { this.idle += dt; if (this.idle > WAIT.idle) { this.next(true); this.idle = WAIT.idle - WAIT.next - WAIT.step; } }
         if (this.own && (this.own.t += dt) > WAIT.step) this.own = null; if (this.C >= 1 && this.M >= 1 && this.taut && this.T < this.pulled && !this.hold) this.T = this.pulled;          // (pulled before it was a bow: now that it's one, it goes tight by itself)
         const s0 = [this.c, this.m], H = this.hold, go = (k, v, to, w, z, d) => { this[v] += (w * w * (to - this[k]) - 2 * z * w * this[v]) * d; this[k] += this[v] * d; }; for (let i = 0; i < 2; i++) { const d = dt / 2; go("c", "vc", this.C, H ? 26 : 11, H ? 1 : 0.62, d); go("m", "vm", this.M, H ? 26 : 11, H ? 1 : 0.58, d); go("t", "vt", Math.max(this.T, H && H.taut || 0), H ? 24 : 16, 0.5, d); }
         const [c, m, t] = this.state; if (s0[0] < 0.5 && c >= 0.5) this.on("cross"); if (s0[1] < 0.6 && m >= 0.6) this.on("loop"); if (!this.tied && c > 0.85 && m > 0.85 && this.T > 0.15 && t > this.T * 0.7 && !H) { this.tied = true; this.on("tight", this.T); }
-        line(cl(c, -0.08, 1.08), cl(m, -0.08, 1.08), cl(t, -0.1, 1.15), this.G); this.moves(dt, H);
+        line(cl(c, -0.08, 1.08), cl(m, -0.08, 1.08), cl(t, -0.1, 1.15), this.G); this.lies(this.G); this.moves(dt, H);
     }
     /** the ribbon itself: every bit of it wants to be where the line is, is light, drags its neighbors along, and one bit is between two fingers */
     moves(dt, h) {
