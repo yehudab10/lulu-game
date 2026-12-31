@@ -90,6 +90,7 @@ export const SCENES = {
     /* (5.8 to 5.11, the full room, in one piece and out into the dark. o.pic: "putback" | "past" | "every": from there on) */ full: { ...walks(() => import("./full.js"), null, "foundyours"), dark: true, open: async o => (await import("./full.js")).open({ pic: "all", on: "1", ...o }) },
     // (chapter 6, fivemin/ch12.js: whoever brings a scene writes its line here, under the name ch12.js has for it)
     seven: walks(() => import("./seven.js"), null, "seven66"),
+    moreleaf: walks(() => import("./moreleaf.js"), null, "leaf68"),
     sea: walks(() => import("./seascene.js"), null, "sea62"), bow: walks(() => import("./bow.js"), null, "bow63"), doagain: walks(() => import("./doagain.js")), rolls: walks(() => import("./forrolls.js")), line: walks(() => import("./line.js")),
     /* (dark: it ends in the dark; what comes next makes it light again) */ across: { dark: true, ears: "homepen", need: () => import("./pennight.js").then(M => M.need()), open: async o => (await import("./pennight.js")).open(o) },
     sign: walks(() => import("./sign.js"), () => Promise.all([PP.ready("lulu", "signman"), ensureModels(["lulu"])])),
