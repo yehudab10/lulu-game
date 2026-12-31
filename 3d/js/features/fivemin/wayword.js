@@ -4,6 +4,7 @@
 //     home   a Homeward, or () => one (a scene may change where it goes)          who    "mirel" | "lulu" (alone: she says it to herself) | "accordion"; or () => one
 //     first  seconds until the car goes by itself for somebody who has never touched the wheel here (as it always was in that scene)
 //     stop   true: she's told where to stop, too                                  quiet  () => true: not now
+//     firstly { left: id }: the first time that's to be said, in a line of the scene's own
 //   in controls(ctl, dt):   if (W.tick(ctl, dt)) return home.drive(ctl, dt);      true: nobody's hands on it any more, it goes by itself
 //                           W.assist(ctl, dt);                                    the gas is hers, the wheel at rest. Never steered: it keeps to the whole way, corners and all. Has steered: it keeps her lane, and the corners are hers
 //   W.point  { right, x, z } | null: where a hand may show it (world metres)      W.touched   W.log   W.say(kind): one word by hand ("left", "right", "straight", "missed", "wrong", "round", "stop")
@@ -18,17 +19,18 @@ import { SAYS } from "./waylines.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), { sqrt, abs, sin, cos, hypot } = Math;
 /** lead: so many seconds before the wheel turns it's said, least: later than that is too late (s) · near, most: but between so many metres · gap: the same corner again (s), soon: another word after one (s), again: the same words again (s) · stale: a word that hasn't begun by then isn't said (s)
  *  hints: so long nobody's hand on anything, net: and then the car goes by itself (s; for whoever has steered in this scene) · lost: so long no nearer than ever: from then on the resting wheel takes the corners again (s) · away: so long going the wrong way (s) · corner: how fast a corner she's been told about may come (m/s) */
-export const WW = { lead: 3.7, least: 0.9, near: 15, most: 46, gap: 8, soon: 1.6, again: 34, stale: 1.3, hints: [6, 13], net: 20, lost: 45, away: 2.4, corner: 5.8, slow: 2.4, end: 9 };
+export const WW = { lead: 3.7, least: 0.9, near: 15, most: 46, gap: 8, soon: 1.6, again: 34, stale: 1.3, hints: [6, 13], net: 20, lost: 45, away: 2.4, corner: 5.8, slow: 2.4, end: 7.5 };
 const key = n => `${Math.round(n.x)}:${Math.round(n.z)}:${n.right}`;
 const kindOr = { go: "straight", tol: "left", tor: "right" };
 const _c = {};
-/** The street she's in and how it lies ahead of her: { st, along, d: to the right of its middle as she looks, dir, left: metres to its end } or null (in the middle of a corner, on somebody's lawn) */
-export function under(p, turned = 0.72) {
-    let best = null, bs = 9; for (const st of PL.STREETS) { streetCoords(st, p.x, p.z, _c); const f = p.fx * st.ux + p.fz * st.uz, dir = f < 0 ? -1 : 1, d = _c.d * dir; if (abs(f) < turned || _c.along < st.a0 - 6 || _c.along > st.a1 + 6) continue; const w = abs(_c.d) / (st.boulevard ? 2.6 : 1) + (1 - abs(f)) * 12; if (w < bs) { bs = w; best = { st, along: _c.along, d, dir, f: abs(f), left: dir > 0 ? st.a1 - _c.along : _c.along - st.a0 }; } }
+/** The street she's in and how it lies ahead of her: { st, along, d: to the right of its middle as she looks, dir, left: metres to its end } or null (on somebody's lawn) */
+export function under(p, turned = 0.6) {
+    let best = null, bs = 15; for (const st of PL.STREETS) { streetCoords(st, p.x, p.z, _c); const f = p.fx * st.ux + p.fz * st.uz, dir = f < 0 ? -1 : 1, d = _c.d * dir; if (abs(f) < turned || _c.along < st.a0 - 6 || _c.along > st.a1 + 6) continue; const w = abs(_c.d) / (st.boulevard ? 2.6 : 1) + (1 - abs(f)) * 12; if (w < bs) { bs = w; best = { st, along: _c.along, d, dir, f: abs(f), left: dir > 0 ? st.a1 - _c.along : _c.along - st.a0 }; } }
     return best;
 }
 export class Wayword {
-    constructor({ home, who = "mirel", first = 24, stop = false, quiet = null }) {
+    constructor({ home, who = "mirel", first = 24, stop = false, quiet = null, firstly = {} }) {
+        this.firstly = { ...firstly };
         this.home_ = typeof home === "function" ? home : () => home; this.who_ = typeof who === "function" ? who : () => who; this.first = first; this.stop = stop; this.quiet = quiet || (() => false);
         this.t = 0; this.idle = 0; this.touched = false; this.net = false; this.log = []; this.used = {}; this.last = -99; this.lastId = ""; this.turned = false; this.turns = 0; this.at = null; this.point = null; this.cur = null; this.rest = this.k = 0; this.awayT = 0; this.hinted = 0; this.leg = 0; this.head = new Headway(); this.led = false; this.force = 0; this.toldAt = {};
     }
@@ -42,13 +44,13 @@ export class Wayword {
     say(kind, o = {}) {
         const who = this.who_(), all = SAYS[who] || SAYS.lulu, list = all[kind] || all[kindOr[kind]]; if (!list || talk.speaking() || this.cur || this.quiet()) return false;
         const may = list.map(q => (Array.isArray(q) ? q : [q, null])).filter(([id, ok]) => id !== this.lastId && (!ok || ok(this)) && !(this.t - this.used[id] < WW.again)); if (!may.length) return false;
-        const id = may.reduce((a, b) => ((this.used[b[0]] ?? -1) < (this.used[a[0]] ?? -1) ? b : a))[0]; this.cur = { id, kind, t: 0, o, n: talk.log.length }; void talk.aside(id); return true;
+        const own = this.firstly[kind], id = own || may.reduce((a, b) => ((this.used[b[0]] ?? -1) < (this.used[a[0]] ?? -1) ? b : a))[0]; delete this.firstly[kind]; this.cur = { id, kind, t: 0, o, n: talk.log.length }; void talk.aside(id); return true;
     }
     /** What she's been told begins, or it's too late for it. */
     spoken(dt, v) {
         const c = this.cur; if (!c) return; c.t += dt; if (talk.log.length < c.n) c.n = 0;
         if (talk.log.indexOf(c.id, c.n) >= 0) { this.cur = null; this.used[c.id] = this.t; this.lastId = c.id; this.last = this.t; const n = c.o.node; this.log.push({ id: c.id, kind: c.kind, t: this.t, right: n && n.turn ? n.right : null, far: n ? n.s - this.s : null, v, x: this.p.x, z: this.p.z, fx: this.p.fx, fz: this.p.fz, node: n ? [n.x, n.z] : null, a: n && n.a, b: n && n.b, touched: this.touched }); if (n) { this.toldAt[key(n)] = this.t; if (n.turn) this.point = { right: n.right, x: wx(n.x + n.b[0] * 9, n.z + n.b[1] * 9), z: wz(n.x + n.b[0] * 9, n.z + n.b[1] * 9), t: this.t }; } if (c.kind === "straight") this.leg = 1; }
-        else if (c.t > WW.stale || c.o.node && c.o.node.turn && c.o.node.s - this.s < 0.5) { talk.drop(c.id); this.cur = null; }
+        else if (c.t > WW.stale || c.o.node && c.o.node.s - this.s < 0.5) { talk.drop(c.id); this.cur = null; }
     }
     /** Mirel beside her points, as long as it counts: only from where she sits with nothing else to do. */
     shows(m) { if (!m || !m.cur) return; const to = this.point ? (this.point.right ? "wayR" : "wayL") : ""; if (to) { if (m.cur.name === "sit") { m.pose(to, 0.28); this.arm = to; } } else if (this.arm) { if (m.cur.name === this.arm) m.pose("sit", 0.4); this.arm = ""; } }
@@ -84,7 +86,7 @@ export class Wayword {
     /** The gas is hers and nobody holds the wheel. */
     assist(ctl, dt) {
         const h = this.home_(); if (!this.touched || this.led) { h.steer(ctl, dt); return; }
-        const c = ctx.car, p = this.p; if (!p) return; if (abs(ctl.steer) > 0.1) { this.rest = this.k = 0; this.lane = null; return; } this.rest += dt; if (this.rest < HW.rest || ctl.hold || c.vF < -0.3 || c.speed < 0.3 && ctl.throttle < 0.05) { this.k = 0; return; } const r = under(p); if (!r) { this.k = 0; this.slower(ctl, 5); return; }
+        const c = ctx.car, p = this.p; if (!p) return; if (abs(ctl.steer) > 0.1) { this.rest = this.k = 0; this.lane = null; return; } this.rest += dt; if (this.rest < HW.rest || ctl.hold || c.vF < -0.3 || c.speed < 0.3 && ctl.throttle < 0.05) { this.k = 0; return; } const r = under(p); if (!r) { this.k = 0; h.steer(ctl, dt); this.slower(ctl, 6); return; }          // (off every street: back to one)
         if (!this.lane || this.lane.st !== r.st || this.lane.dir !== r.dir) { const two = r.st.lanes > 1, b = !!r.st.boulevard; this.lane = { st: r.st, dir: r.dir, want: b && r.d > 11 ? 16.5 : two && r.d > 3.6 ? 5.2 : LANE }; }
         this.k = Math.min(1, this.k + dt / HW.soft); const { st, dir } = r, a = Math.asin(cl(-st.uz * dir * p.fx + st.ux * dir * p.fz, -1, 1)); ctl.steer = cl((cl((this.lane.want - r.d) * 0.16, -0.5, 0.5) - a) * 2.4, -1, 1) * this.k; ctl.fine = false; ctl.analog = true; ctl.pull = 0; ctl.boost = false;
         // (a corner she's been told about comes no faster than it can be taken; and where the street ends the car stops, not in somebody's garden)

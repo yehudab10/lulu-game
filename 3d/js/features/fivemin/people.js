@@ -81,8 +81,8 @@ const MIREL = {
         knock: { ...BACK, ...FEET, L: ON_ARM, R: { h: [-0.19, 1.06, 0.255], e: [-1, -0.9, 0], f: [0.10, 0.85, 0.40], p: [0.25, -0.35, 0.85], g: 0.85, th: 0.6 }, head: [-0.12, 0, 0] },
         sit: { ...SEAT, ...ON_BAG },
         // which way: her whole arm, high enough to be seen over the seat from behind (wayword.js); her head goes along
-        wayR: { ...SEAT, ...ON_BAG, spine: [0.02, -0.10, -0.06], head: [-0.04, -0.55, 0], R: { h: [-0.480, 1.130, 0.180], e: [-0.4, -1, -0.3], f: [-0.92, 0.10, 0.36], p: [0, -1, 0], g: 0.92, ix: 0, th: 0.6 } },
-        wayL: { ...SEAT, ...ON_BAG, spine: [0.02, 0.10, 0.06], head: [-0.04, 0.55, 0], L: { h: [0.420, 1.240, 0.240], e: [0.4, -1, -0.3], f: [0.92, 0.10, 0.36], p: [0, -1, 0], g: 0.92, ix: 0, th: 0.6 } },
+        wayR: { ...SEAT, ...ON_BAG, spine: [0.04, -0.12, 0.15], chest: [0, -0.10, 0.10], head: [-0.04, -0.85, 0], R: { h: [-0.560, 1.290, 0.200], e: [-0.4, -1, -0.3], f: [-0.92, 0.10, 0.36], p: [0, -1, 0], g: 0.92, ix: 0, th: 0.6 } },
+        wayL: { ...SEAT, ...ON_BAG, spine: [0.04, 0.12, -0.15], chest: [0, 0.10, -0.10], head: [-0.04, 0.85, 0], L: { h: [0.480, 1.390, 0.270], e: [0.4, -1, -0.3], f: [0.92, 0.10, 0.36], p: [0, -1, 0], g: 0.92, ix: 0, th: 0.6 } },
         lookSit: { ...SEAT, ...ON_BAG, head: [0.02, -0.62, 0.05] },
         // the windshield from the inside, with her sleeve
         wipe: { ...SEAT, ...ON_BAG, spine: [0.14, 0, 0], chest: [0.16, 0.10, 0], R: { h: [-0.06, 0.84, 0.36], e: [-1, -0.6, -0.1], f: [0.1, 0.8, 0.5], p: [0, -0.4, 0.95], g: 0.7 }, live(S, t) { const a = t * 6.5; S.R.h[0] += 0.075 * cos(a); S.R.h[1] += 0.045 * sin(a); S.chest[1] += 0.05 * cos(a); } },

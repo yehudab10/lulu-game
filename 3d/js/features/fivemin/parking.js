@@ -16,13 +16,14 @@ import * as FOLK from "./people.js";
 import { cue, promptAt } from "./night.js";
 import { ears, fetchHome } from "./ears.js";
 import { Homeward, turnBack } from "./homeward.js";
+import { Wayword } from "./wayword.js";
 import * as thumbs from "./thumbs.js";
 import { hideTagged } from "../town/kit.js";
 import { nearCarsMesh, setShapeAt, nearCarObject, dropCarObject, SHAPES } from "../town/carshape.js";
 import { street, streetPoint, toLocal, wx, wz, wH, lH } from "../town/plan.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), tau = (dt, r) => 1 - Math.exp(-dt * r), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 /** The town's own metres. The street she comes along, the lane between the rows, the kerb she parks at; g: the middle of the spot, gap: how long it is; the bench, and the small red thing. Speeds in m/s. */
-export const PK = { start: -34, lane: -233.5, kerb: -236.8, row: -235.9, house: -231.15, g: 102, gap: 10, car: 101.7, bench: [-240.4, 102.6], red: [-238.1, 104.9], ground: 0.05, loop: 100, right: -88, honk: -146, top: 9.5, calm: 8.5, slow: 5.2, idle: 9, reach: 13, sees: 46, tired: 4 };
+export const PK = { start: -34, lane: -233.5, kerb: -236.8, row: -235.9, house: -231.15, g: 102, gap: 10, car: 101.7, bench: [-240.4, 102.6], red: [-238.1, 104.9], ground: 0.05, loop: 100, talk: -70, takes: -200, waits: -219, honk: -146, top: 9.5, calm: 8.5, slow: 5.2, idle: 9, reach: 13, sees: 46, tired: 4 };
 const CROSS = [-55, 45, 145, 245], CAP = 64, HERO = 6, PAINT = ["#dfe3e6", "#2b2f36", "#8d949c", "#3e5f86", "#c9ccc8", "#54705a", "#b7a27a", "#6d7f92", "#efe9dc", "#4a4650", "#7c8f8a", "#1f2a3a"], KINDS = ["sedan", "suv", "sedan", "minivan", "wagon", "sedan", "suv", "minivan", "wagon", "sedan"];
 let T = null;
 const D = () => ctx.town.debug, hash = i => { const q = Math.sin(i * 91.7 + 4.1) * 43758.5453; return q - Math.floor(q); };
@@ -79,7 +80,7 @@ const LSS = t => t > 0.25 && t < 1.05 || t > 1.25 && t < 1.42 || t > 1.62 && t <
 export function make(W, o = {}) {
     const Q = ctx.atmos.debug, wx_ = o.weather || ["clear", 1]; Q.time(o.sky || "noon"); Q.weather(...wx_); Q.settle(); W.night = !!o.night; const home = ctx.town.home, pl = ctx.town.placement("midwood", home.exitS); ctx.town.warp({ town: "midwood", exitS: home.exitS, at: { x: pl.x, z: pl.z, h: 0 }, speed: 0, quiet: true });
     const town = D().S.T; D().place(...(o.at || ["Avenue M", PK.start, -1.75, PK.calm, -1])); if (ctx.cam) ctx.cam.snap(); if (ctx.traffic) { ctx.traffic.config.enabled = false; ctx.traffic.clear(); } town.coinMesh.visible = false; for (const c of town.coins) c.taken = true;
-    T = { W, town, t: 0, cars: rows(), at_: 0, passes: 0, idle: 0, self: false, lulu: P.driver(), toot: null, ans: null, dent: dented(), ears: ears("parkway"), near: false, park: null, still: null, low: null, radio: 0, home: new Homeward("Avenue M", -150, n => Math.abs(n.z + 55) < 9 && n.x < -14), cam: new THREE.Vector3(), look: new THREE.Vector3(), k: 0 };
+    T = { W, town, t: 0, cars: rows(), at_: 0, passes: 0, self: false, lulu: P.driver(), toot: null, ans: null, dent: dented(), ears: ears("parkway"), near: false, park: null, still: null, low: null, radio: 0, home: new Homeward("Avenue M", -150, n => Math.abs(n.z + 55) < 9 && n.x < -14), cam: new THREE.Vector3(), look: new THREE.Vector3(), k: 0 }; T.ww = new Wayword({ home: new Homeward("Ocean Pkwy", 60, n => Math.abs(n.z + 55) < 9), first: PK.idle, firstly: { left: "makealeft" }, quiet: () => onRow(at()) || T.park });
     T.solid = solid(town); drawRows(town); solids(true); T.gone = cleared(town, o.clear); ctx.atmos.headlights(o.night ? 1 : 0); T.road = paved(); T.spot = spotted(); town.root.add(T.spot.g, T.dent); quiet(); if (ctx.foot) ctx.foot.stay = true; if (o.parked) settle(); if (o.guest) T.guest = o.guest; slip();
     return { T, tick, controls, dispose };
 }
@@ -175,8 +176,10 @@ function controls(ctl, dt) {
         const a = pose(k.t, _a); k.t += dt; const b = pose(k.t, _b), d = Math.max(dt, 1e-3); k.u = b.u || 0; c.pos.x = wx(b.x, b.z) - (c.vx = (wx(b.x, b.z) - wx(a.x, a.z)) / d) * dt; c.pos.z = wz(b.x, b.z) - (c.vz = (wz(b.x, b.z) - wz(a.x, a.z)) / d) * dt; c.h = wH(b.h + (k.s > 0 ? 0 : Math.PI));
         k.steer = lerp(k.steer, b.v < 0 && b.u > 0 && b.u < 1 ? (b.u < 0.5 ? 0.95 : -0.95) * Math.sin(Math.PI * cl(b.u * 2 % 1, 0.02, 0.98)) : 0, tau(dt, 9)); Object.assign(ctl, { throttle: 0, brake: 0, hold: false, steer: k.steer, fine: false, analog: true, pull: 0, handbrake: false }); return;
     }
-    const hands = ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1; if (hands) { T.idle = 0; if (T.self) { T.self = false; T.home.off(); } } else if ((T.idle += dt) > PK.idle) T.self = true;
-    const bend = p.x < -219 && p.z > -64, row = onRow(p), g = gz(), here = row && p.z > g - 24 && p.z < g + PK.reach, top = here ? PK.slow : bend && !row ? 6 : row ? PK.calm : PK.top;
+    const was = T.self; T.self = T.ww.tick(ctl, dt); T.ww.shows(T.W.mirel); if (was && !T.self) T.home.off();
+    // (whoever has steered here takes the last corner with the wheel, too: to the left, anywhere near it, will do. Until then the car stops before it, and Mirel says it)
+    const hers = T.ww.touched && !T.ww.led && !T.self && !T.takes && !onRow(p) && p.z > -64 && p.z < -46; if (hers && p.x < PK.takes && ctl.steer < -0.2) T.takes = true;
+    const bend = (p.x < -219 || T.takes && p.x < PK.takes) && p.z > -64 && !(hers && !T.takes), row = onRow(p), g = gz(), here = row && p.z > g - 24 && p.z < g + PK.reach, top = here ? PK.slow : bend && !row ? 6 : row ? PK.calm : PK.top;
     if (T.passes >= PK.tired && T.near && p.z > g - 2) return void begin();          // (past it again and again: at some point nobody's looking for another one any more)
     if (T.self) { if (!bend && (Math.abs(p.z + 55) > 5 || Math.cos(p.h + Math.PI / 2) < 0.2)) return T.home.drive(ctl, dt, 7); follow(ctl, p, Math.min(top, 7.6)); if (T.near && p.z > g - 2) begin(); return; }      // (nobody's hands: it drives there, and it parks)
     // round the corner and between the two rows the street does most of it: she gives the gas, and leans a little
@@ -184,6 +187,7 @@ function controls(ctl, dt) {
     // (on the avenue: the wheel at rest follows it too. Off it: the way back there)
     else if (Math.abs(p.z + 55) > 5 || Math.cos(p.h + Math.PI / 2) < 0.2) T.home.steer(ctl, dt);
     else { T.rest = Math.abs(ctl.steer) > 0.1 ? 0 : (T.rest || 0) + dt; if (T.rest > 0.3 && c.vF > 0.2) { follow(ctl, p, null); ctl.steer *= cl((T.rest - 0.3) / 0.7); } }
+    if (hers && !T.takes && p.x < PK.takes + 14) { const v = Math.sqrt(4.8 * Math.max(0, p.x - PK.waits)); if (c.vF > v) { ctl.throttle = 0; ctl.brake = Math.max(ctl.brake, cl((c.vF - v) * 0.3 + (v < 0.7 ? 1 : 0))); if (v < 0.7 && c.speed < 0.6) ctl.hold = true; } }
     if (c.speed > top) { ctl.throttle = 0; if (c.speed > top + 1) ctl.brake = Math.max(ctl.brake, 0.4); }
     // off the avenue there's nothing today: she turns round
     if (!bend && !row) turnBack(T.home, ctl, dt, (dx, dz) => p.x > -14 ? dx > 0.05 : p.z > -34 ? dz > 0.05 : p.z < -76 ? dz < -0.05 : false);
@@ -213,8 +217,8 @@ export function dispose() {
     if (!T) return; const t = T; if (t.slip) t.slip.removeFromParent(); if (t.guest && t.guest.dispose) t.guest.dispose(); solids(false); T = null; horn(0); ctx.atmos.headlights(1); t.road(); for (const pc of t.gone) { pc.gone = false; hideTagged(pc.tag, false); for (const c of pc.cols) c.off = false; } if (ctx.foot) ctx.foot.stay = false; t.ears.stop(); t.lulu.free(); const tc = document.getElementById("touch"); if (tc) tc.style.opacity = ""; H.prompt("");
     near.removeFromParent(); hero.removeFromParent(); t.shade.removeFromParent(); t.shade.geometry.dispose(); t.shade.material.dispose(); t.shade.dispose(); t.spot.free(); dropCarObject(t.dent.userData.car); t.dent.removeFromParent(); t.town.coinMesh.visible = true;
 }
-export const COND = { pkright: () => !!T && (at().x < PK.right || onRow(at())), pkhonk: () => !!T && at().x < PK.honk, pkanswered: () => !!T && !!T.ans && (T.ans.done || T.ans.t > 2), pksees: () => !!T && onRow(at()) && at().z > gz() - PK.sees, pknot: () => !!T && !T.park, pkparked: () => !!T && T.still > 1.9, pkend: () => !!T && T.low > 6.4 };
+export const COND = { pktalk: () => !!T && (at().x < PK.talk || onRow(at())), pkrow: () => !!T && onRow(at()), pkhonk: () => !!T && at().x < PK.honk, pkanswered: () => !!T && !!T.ans && (T.ans.done || T.ans.t > 2), pksees: () => !!T && onRow(at()) && at().z > gz() - PK.sees, pknot: () => !!T && !T.park, pkparked: () => !!T && T.still > 1.9, pkend: () => !!T && T.low > 6.4 };
 export const ACT = { pktoot: () => { if (T && !T.toot) send(); }, pklow: () => { if (T && T.low == null) T.low = 0; } };
 export const BEAT = { id: "parking", cut: true, from: { place: "parkway", mirel: "car" }, steps: [
-    1.0, "sheknows", ["until", "pkright"], "makealeft", 0.4, "goingback", 0.3, "herlunch", ["until", "pkhonk"], ["go", "pktoot"], ["until", "pkanswered", [[9, ["do", "pktoot"]]]], 0.6, "sitdown", ["until", "pksees"], ["if", "pknot", ["canpark"]], ["until", "pkparked"], "neverspot", 0.7, ["do", "pklow"], ["until", "pkend"]] };
+    1.0, "sheknows", ["until", "pktalk"], "goingback", 0.3, "herlunch", ["until", "pkhonk"], ["go", "pktoot"], ["until", "pkanswered", [[9, ["do", "pktoot"]]]], ["until", "pkrow"], 0.6, "sitdown", ["until", "pksees"], ["if", "pknot", ["canpark"]], ["until", "pkparked"], "neverspot", 0.7, ["do", "pklow"], ["until", "pkend"]] };
 export const now = () => T;

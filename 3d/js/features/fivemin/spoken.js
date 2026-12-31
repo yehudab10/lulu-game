@@ -16,12 +16,12 @@ export const spoken = () => Object.entries(SAY).flatMap(([id, l]) => (l[2] === "
 /** What people say in a scene without its being one of its steps (the scene's own file says it). scripts/tests3d/fivevoice.js: nobody is forgotten */
 export const ALSO = {
     nice: ["pressgas", "longway", "swimming", "notroad"], dish: ["catchit"], window: ["imawhere", "imabulb", "imarest", "frgo", "frwhat", "frweather", "cat", "dog", "whatdog", "lookwell"], street: ["frgo", "frwhat", "frweather", "cat", "dog", "whatdog", "lookwell"],
-    garage: ["haveit", "haveit2"], road: ["tree"], ride: ["tree", "drovebylight"], alone: ["tree", "backlight"], climb: ["hello", "inthere"], bulb: ["push", "thenleft"], round: ["around"],
+    garage: ["haveit", "haveit2"], road: ["tree", "wrongway"], ride: ["tree", "drovebylight", "wwnohurry"], alone: ["tree", "backlight", "lwotherway"], climb: ["hello", "inthere"], bulb: ["push", "thenleft"], round: ["around"],
     // chapter 2
-    townout: wayLines("mirel", "lulu"), puddle: ["onlywater"], puddledry: ["lonely", "newcar", "weheard", "goright", "goleft"], second: ["goaround"], parking: ["passedagain"],
+    townout: wayLines("mirel", "lulu"), puddle: ["onlywater"], puddledry: ["lonely", "newcar", "weheard", "goright", "goleft"], second: ["goaround"], parking: [...wayLines("mirel"), "passedagain"],
     // chapter 3 (the bench, the drive, the wedding: tests3d/five/third.js › ASIDE is the same list, read off a game)
-    spot: ["spotspot", "youleaving", "leftonce", "achair", "brotherinlaw", "whencoming", "sunday", "hascar", "mydriveway", "justlooking"], gold: ["withcar"], sheets: ["notsheets", "withcar"], chase: ["takingit", "honkathim", "withcar"],
-    minutes: ["holdingcake", "slowslow", "staystay", "comeonbus"], ring: ["whoseside", "thedriver", "nobodydances", "imwatching", "badknee", "allrightone", "leftbench", "moreofthis", "everybodyout"], hundred: ["makealeft"], still: ["taketake"], coat: ["tookherhome"],
+    spot: [...wayLines("mirel", "lulu"), "spotspot", "youleaving", "leftonce", "achair", "brotherinlaw", "whencoming", "sunday", "hascar", "mydriveway", "justlooking"], gold: ["withcar"], sheets: ["notsheets", "withcar"], chase: ["takingit", "honkathim", "withcar"],
+    minutes: [...wayLines("mirel", "accordion"), "holdingcake", "slowslow", "staystay", "comeonbus"], ring: ["whoseside", "thedriver", "nobodydances", "imwatching", "badknee", "allrightone", "leftbench", "moreofthis", "everybodyout"], hundred: ["makealeft"], still: ["taketake"], coat: ["tookherhome"],
     // chapter 4
     strings: ["haha", "okaystop"], windows: ["anybodyin", "tapefive", "backinfive", "comeon", "imbackhere"], sheresting: ["sheseating"], earring: ["doingit"], couch: ["closewindow"],
     closet: ["holdit", "draft", "tantefraidy", "youpulled", "inwindows", "atape", "soundedme", "soundslike", "retired", "holdthis", "whatsitfor", "stays37", "ifletgo", "then38", "sugar", "ourroad", "itstops", "busturned", "abagel", "anoval", "whybend", "thetrucks", "thebusdid", "getout", "lighton", "sixtyyears", "whosethese", "tookanumber", "nonames", "and38", "bunim38", "haveaseat", "andtheclock", "atfive", "herwriting", "myglasses", "stringback", "luluno", "inmycar", "howlook", "comesee", "ofcoursecome", "justsaid", "draftagain"],
