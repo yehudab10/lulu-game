@@ -34,7 +34,7 @@ function layout(u) {
     for (const [n, a, d] of ORDER[w ? "wide" : "tall"]) { const [x, z] = G(a, R + d); come[n] = { xz: [x, z], ry: Math.atan2(lens.at[0] - x, lens.at[2] - z), how: n === "peg" ? cake : HOLDS[n] || "plate", ...(HOLDS[n] || n === "peg" ? {} : { plate: "L" }), mood: n === "connie" || n === "curls" || n === "tree1" ? laughs : beams }; }
     come.stoveman = L.supper.people.stoveman; u.adds("come", { cam: lens, lulu: null, people: come, lay: "empty" });
     // she, seen across the board, squeezed in
-    const at = [-0.92, 1.64], from = w ? { at: [0.62, 1.38, -0.42], to: [-0.95, 1.10, 1.60], fov: 38 } : { at: [0.80, 1.42, -0.72], to: [-0.82, 1.06, 1.62], fov: 55 }, ry = Math.atan2(from.at[0] - at[0], from.at[2] - at[1]), N = (x, z, how, more = {}) => ({ xz: [x, z], ry: more.ry ?? Math.atan2(at[0] * 0.6 - x, at[1] * 0.4 - z), how, ...more });
+    const at = [-0.92, 1.64], from = w ? { at: [0.70, 1.42, -0.20], to: [-0.95, 1.10, 1.60], fov: 38 } : { at: [0.80, 1.42, -0.72], to: [-0.82, 1.06, 1.62], fov: 55 }, ry = Math.atan2(from.at[0] - at[0], from.at[2] - at[1]), N = (x, z, how, more = {}) => ({ xz: [x, z], ry: more.ry ?? Math.atan2(at[0] * 0.6 - x, at[1] * 0.4 - z), how, ...more });
     const D = { w: null };
     u.adds("hers", { cam: from, lay: L.supper, lulu: { xz: at, ry: ry - 0.12, sits: S0, how: HERS, mood: moved, look: from.at }, people: {
         arm: N(-1.36, 1.46, k => ({ L: UNDER(k, 1, 0.15, 0.93, 0.26), R: REST(k, -1, 0.03, 0.72, 0.17) }), { h: S0, ry: 1.75, mood: beams, live: (S, q, p) => { const l = u.who.lulu; if (!l) return; const W = l.p.B; if (D.has === "lulu") { const r = REST(q.obj.scale.y, 1), k = 1 - ease(D.give); for (const m of ["h", "e", "f", "p"]) S.L[m] = S.L[m].map((x, i) => lerp(x, r[m][i], k)); } if (D.give > 0) palm(S, q, "L", D.cupAt, ease(D.give)); if (D.pat > 0) { W.foreL.getWorldPosition(D.v); D.v.y += 0.05 + 0.030 * Math.abs(Math.sin(D.t * 6.0)); D.v.x -= 0.03; palm(S, q, "L", D.v, ease(D.pat)); } } }),
@@ -43,7 +43,7 @@ function layout(u) {
     // Gus, from her eyes
     const [gx, gz] = G(w ? 62 : 50, R + 0.17); const back = L.supper.people;
     u.adds("gus", { cam: w ? { at: [-0.80, 1.40, 1.75], to: [0.52, 1.10, -0.55], fov: 38 } : { at: [-0.86, 1.42, 1.95], to: [0.42, 1.03, -0.65], fov: 56 }, lay: L.supper, lulu: null, people: { ...Object.fromEntries(["robe", "mother", "win1", "win2", "neighbor", "tree1", "pot", "wants", "kid0", "kid1"].map(n => [n, back[n]])),
-        gus: { xz: [gx, gz], ry: Math.atan2(L.house[0] - gx, L.house[1] + 0.35 - gz), how: bends, mood: puzzled }, connie: { at: [w ? 22 : 20, 0.22], how: "dish", mood: laughs }, curls: { at: [w ? 82 : 36, 0.24], how: "plate", plate: "L", fork: "R", h: S0, mood: laughs }, winston: { at: [w ? -14 : -12, 0.22], how: "leaf", h: S0 } } });
+        gus: { xz: [gx, gz], ry: Math.atan2(L.house[0] - gx, L.house[1] + 0.35 - gz), how: bends, mood: puzzled, sees: [L.house[0] + 0.165, TOP + 0.253, L.house[1] + 0.02] }, connie: { at: [w ? 22 : 20, 0.22], how: "dish", mood: laughs }, curls: { at: [w ? 82 : 36, 0.24], how: "plate", plate: "L", fork: "R", h: S0, mood: laughs }, winston: { at: [w ? -14 : -12, 0.22], how: "leaf", h: S0 } } });
     delete u.L.gus.people.wants; if (!w) delete u.L.gus.people.robe;
     u.adds("beam", { cam: w ? { at: [0.12, 1.45, 2.55], to: [0.16, 1.10, -0.6], fov: 42 } : { at: [0.20, 1.52, 2.45], to: [-0.13, 1.12, -1.0], fov: 56 }, lay: L.supper, lulu: null, people: back });
     return { eye, D };
