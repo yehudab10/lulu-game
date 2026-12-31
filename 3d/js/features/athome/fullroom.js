@@ -19,7 +19,7 @@ export const R = 1.5, GREEN = 1.16, BACK = -2.75, WIN = 2.4, SILL = 0.46, TOPS =
 /** where one stands round the table: degrees from the window clockwise, meters from the middle */
 export const G = (a, r) => [sin(a * D) * r, -cos(a * D) * r];
 
-const CAST = { ...CAST_, six: () => PP.six(), robe: () => PP.bathrobe(), wants: () => PP.guest(11, { a: "#d8823a", hair: "#cfc8be", skin: "#f3dccb" }).wear({ pearls: false }), arm: () => PP.guest(4, { a: "#3f6f5f", d: "#d9604a", hair: "#8a7d72", skin: "#f3dccb" }).wear({ pearls: false }) };
+const CAST = { ...CAST_, six: () => PP.six(), robe: () => PP.bathrobe(), wants: () => PP.guest(11, { a: "#5f8f5a", hair: "#cfc8be", skin: "#f3dccb" }).wear({ pearls: false }), arm: () => PP.guest(4, { a: "#3f6f5f", d: "#8f4f78", hair: "#8a7d72", skin: "#f3dccb" }).wear({ pearls: false }) };
 const SLIP = { ...SLIPPERS, wants: "#7a6fb8", arm: "#e07a9a", peg: "#8cc0b0", winston: "#5f8f6a", connie: "#f29ab0", gus: "#5a86c0", six: "#d8a03a", robe: "#c23f2c" };
 const glad = { smile: 0.8, squint: 0.15, browL: 0.5, browR: 0.5 }, laughs = { laugh: 0.8, smile: 0.6, squint: 0.4, browL: 0.6, browR: 0.6 }, agog = { open: 0.35, wide: 0.5, browL: 0.9, browR: 0.9 };
 
