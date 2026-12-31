@@ -5,6 +5,7 @@ module.exports = {
   name: "coneyfirst", fast: false, viewport: { width: 597, height: 417 },
   save2d: { totalCoins: 500 }, save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
+    const ERR = []; t.page.on("console", m => { if (m.type() === "error") ERR.push(m.text()); });
     const p = t.page, g = t.game, origin = new URL(p.url()).origin; await p.addInitScript(HOOK); await p.goto(origin + "/3d/index.html?test&shaderlog=0&enable=all&pets=1&worldkit=1");
     if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && __lulu3d.frames > 10`, "the title", 120000)) return;
     await p.evaluate(async () => { window.__ah = await import("/3d/js/core/ahead.js"); window.__fp.tag = () => __lulu3d.state + (__lulu3d.ctx.coney && __lulu3d.ctx.coney.in() ? " coney" : ""); window.__fp.on = true; }); await p.evaluate(WHO);
@@ -15,6 +16,8 @@ module.exports = {
     if (!await t.until(`__lulu3d.ctx.coney.debug.CAR.rt && __lulu3d.ctx.coney.debug.CAR.rt.data.riders && __lulu3d.state === "interior"`, "she's in the train car", 60000)) return;
     // (the ride's half a minute; a slow machine draws fewer frames in it than an iPad does: so what matters is how many FRAMES it took)
     const f0 = await t.L("__lulu3d.frames"); if (!await t.until(`__lulu3d.ctx.coney.debug.CAR.rt.data.ready && window.__ah.aheadLeft() === 0`, "all of it has gone over", 300000)) return; const took = await t.L("__lulu3d.frames") - f0;
+    const why = () => g(`(() => { const C = ctx.coney.debug.C, Q = ctx.coney.debug.Q, F = ctx.town.far(); try { return JSON.stringify({ ahead: C.ahead, root: !!C.root, left: C.steps && C.steps.length, in: ctx.coney.in(), on: ctx.coney.on, to: Q.to, far: F && F.id + F.ready, paused: ctx.paused, state: ctx.state, town: ctx.town.id }); } catch (e) { return String(e.stack); } })()`);
+    for (let i = 0; i < 4; i++) { console.log("    why " + await why()); await t.frames(1); } console.log("    errors " + ERR.slice(-4).join("\n      ").slice(0, 1500));
     const up = await g(`(() => { const C = ctx.coney.debug.C, n = [...C.built.values()].filter(e => e.ready).length; return { ahead: C.ahead, left: C.steps ? C.steps.length : 0, parts: C.parts.length, ready: n, of: C.defs.length, far: ctx.town.far(), to: ctx.coney.debug.Q.to, seen: !!ctx.coney.root() }; })()`);
     t.check("the whole place stands beside its ground, and nobody is told yet", up.ahead && !up.left && up.ready === up.of && up.of > 5 && !up.seen, JSON.stringify(up));
     const at = await p.evaluate(() => { window.__press = __lulu3d.frames; const d = __lulu3d.ctx.coney.debug.CAR.rt.data; d.t = Math.max(d.t, 30); return window.__fp.frames.length; });
