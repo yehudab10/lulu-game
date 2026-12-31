@@ -7,7 +7,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#0d1424">
-    <meta name="robots" content="noindex">
+    <meta name="description" content="Story Mode in Lulu's Road Trip. One player, any phone or computer, nothing to install.">
+    <!-- (what a link to it looks like in a message: never what the story is about, nor what it's called) -->
+    <meta property="og:site_name" content="Lulu's Road Trip">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Lulu's Road Trip: Story Mode">
+    <meta property="og:description" content="One player, any phone or computer, nothing to install.">
+    <meta property="og:url" content="https://lulu.boats/3d/storymode.html">
+    <meta property="og:image" content="https://lulu.boats/3d/assets/fivemin/link.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <title>Story Mode</title>
     <link rel="icon" href="../icon-192.png" type="image/png">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
@@ -53,19 +63,33 @@
     </div>
     <div id="screen" class="screen hidden"><div class="card" id="screenCard"></div></div>
     <div id="loading" class="screen sm"><div class="in"><div class="ln"><div id="loadFill"></div></div><div id="loadText">One moment…</div></div></div>
-    <script type="module">
+    <!-- WHAT ISN'T GOING TO WORK SAYS SO, with a way back (js/main.js asks for these two by name): a browser without 3D or too old for modules, a file that never came. Plain old script on purpose. -->
+    <script>
+    (function () {
+        var home = "./" + (/[?&]storymode=/.test(location.search) ? "?storymode=1" : "");
+        function card(msg, again) {
+            var box = document.getElementById("loading"), t = document.getElementById("loadText"), b; if (!box || !t || box.getAttribute("data-stuck")) return; box.setAttribute("data-stuck", "1"); box.className = "screen sm"; document.querySelector("#loading .ln").style.display = "none";
+            t.style.opacity = 1; t.innerHTML = '<p style="font-size:17px;margin:0 0 18px">' + msg + '</p><div class="menu">' + (again ? '<button class="btn" id="smAgain">Try again</button>' : '') + '<a class="btn ' + (again ? 'ghost" style="color:#f3ead6' : '') + '" id="smHome" href="' + home + '">Back to the game</a></div>';
+            b = document.getElementById("smAgain"); if (b) b.onclick = function () { location.reload(); }; (b || document.getElementById("smHome")).focus();
+        }
+        window.__lulu3dFallback = function (why) { if (why === "webgl") card("This browser can't show 3D right now.", true); else if (why === "old") card("This browser is too old for Story Mode.", false); else card("It didn't finish loading.", true); };
+        // (a file that never came: one quiet reload, then a line that says so)
+        window.__lulu3dLoadFailed = function () { var n = 0; try { n = +sessionStorage.getItem("smAgain") || 0; sessionStorage.setItem("smAgain", n ? 0 : 1); } catch (e) { n = 9; } if (n < 1) location.reload(); else window.__lulu3dFallback("load"); };
+        var S = window.HTMLScriptElement && HTMLScriptElement.supports;
+        if (!("noModule" in document.createElement("script")) || !S || !HTMLScriptElement.supports("importmap")) window.__lulu3dFallback("old");
+    })();
+    </script>
+    <script type="module" onerror="window.__lulu3dLoadFailed()">
         import { open } from "./js/features/fivemin/switch.js";
         // 📦 from the pack (scripts/pack.js wrote the "./play/" lines above), file by file in a test or with ?src=1, as in index.html
         const im = JSON.parse(document.querySelector('script[type="importmap"]').textContent).imports, q = location.search, athome = /[?&]athome=(?:1|home|hook|lamp|paper|lobby|empty|couch|cupboard|sign)\b/.test(q), files = athome || /[?&](test|src|open=[89])\b/.test(q) && !/[?&]pack=1\b/.test(q);      // (athome: the trial pages, features/athome; open: the chapters nobody can get to yet. Neither is in the pack, so the page plays from the source)
-        // (a file that never came: one quiet reload, then a line that says so)
-        window.__lulu3dLoadFailed = () => { let n = 0; try { n = +sessionStorage.getItem("smAgain") || 0; sessionStorage.setItem("smAgain", n + 1); } catch (e) { n = 9; } if (n < 1) return location.reload(); const t = document.getElementById("loadText"); t.innerHTML = '<button class="btn">Try again</button>'; t.style.opacity = 1; t.firstChild.onclick = () => location.reload(); };
         if (!open()) location.replace("./");
         else {
             if (im["./play/app.js"] && !files) {
                 window.__lulu3dPack = true; const all = [...new Set(Object.entries(im).filter(([k]) => k.startsWith("./play/story/")).map(e => e[1]))], fill = document.getElementById("loadFill"); let done = 0;
                 for (const u of all) { const l = document.createElement("link"); l.rel = "modulepreload"; l.href = u; l.onload = l.onerror = () => { fill.style.width = Math.max(parseFloat(fill.style.width) || 0, 3 + 57 * ++done / all.length) + "%"; }; document.head.append(l); }
             }
-            import("./js/main.js");
+            import("./js/main.js").catch(() => window.__lulu3dLoadFailed());
             if (athome) { const go = () => document.body.classList.contains("storymode") ? import("./js/features/athome/index.js") : setTimeout(go, 100); go(); }
         }
     </script>
