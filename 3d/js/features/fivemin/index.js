@@ -4,6 +4,7 @@ import * as H from "../../hud.js";
 import { icon } from "../../core/icons.js";
 import { pause } from "../../core/screens.js";
 import { saveSoon } from "../../core/save.js";
+import { gamePage } from "../../core/far.js";
 import { S, facts, begin, again, aside, back, borrow, mark, season, seasonOf, turnTo, FIRST } from "./state.js";
 import { Run } from "./run.js";
 import * as stage from "./stage.js";
@@ -50,7 +51,7 @@ async function further() {
     if (S.ch || !(S.after || S.done.length)) return false; const [n, id] = S.after || [Math.max(...S.done), null]; let b = null; if (id) { const c = await chapter(n), i = c.beats.findIndex(q => q.id === id), last = c.upto ? c.beats.findIndex(q => q.id === c.upto) : c.beats.length - 1; b = i < 0 || i >= last ? null : c.beats[i + 1]; }
     if (S.ch || !b && (n >= OPEN || seasonOf(n + 1) !== seasonOf(n))) return false; S.ch = b ? n : n + 1; S.beat = b ? b.id : ""; S.after = null; saveSoon(); return true;
 }
-const door = () => { location.href = new URLSearchParams(location.search).has("storymode") ? "./?storymode=1" : "./"; };
+const door = () => { location.href = gamePage(new URLSearchParams(location.search).has("storymode") ? "?storymode=1" : ""); };
 
 // ── the title: three buttons on a dark road ──
 const T0 = ctx.states.title;
