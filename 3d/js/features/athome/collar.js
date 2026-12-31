@@ -1,5 +1,6 @@
 // features/athome/collar.js — THE LAST YARDS (season 2, chapter 7; docs/next/home/cold.md 7.4): they're the steepest. She slips: on the spot, on her knees, on her stomach; a hedge comes past, she grabs it, the hedge slides, too. ✋ Her hand. And stops: something's got her by the collar.
 //     const c = new Collar(slide, { mesh, gray, R, low })     c.begin()     c.shows(near, back): Ima herself (or, far away, slideshape.js › sketch())     c.starts(); then every frame: c.update(dt, tap), c.cam(camera, dt, wide), until c.over
+// OPEN: on a very weak phone (a sixth of the speed) single frames take about 200 ms here while she slips, every 0.4 s or so. Looked at: neither Ima's pot nor a hand is made at that moment, no shader, and it isn't the scraping sound. Cause unknown.
 // IMA WALKS. She doesn't hurry and she doesn't look at the ground; everything goes round her. She takes the next step, and the next.
 // IF NOTHING: Lulu puts her hand out by herself, a moment later. Nobody can slide away from here.
 import "./coldlines.js";
