@@ -341,7 +341,10 @@
   "twice": {
    "try": [
     "Twice!",
-    "Twice..."
+    "Twice...",
+    "Twice.",
+    "I asked her. [Twice.]",
+    "You heard me. [Twice.] And that's enough."
    ]
   },
   "abus": {
@@ -428,7 +431,9 @@
   },
   "isthatfive": {
    "try": [
-    "Is THAT five?"
+    "Is THAT five?",
+    "Is that five?",
+    "I'm counting. [Is that five?]"
    ]
   },
   "sayseven": {
@@ -495,7 +500,8 @@
   "luluno": {
    "try": [
     "LULU!!",
-    "Lulu!!"
+    "Lulu!!",
+    "Lulu! [LULU!] Don't touch that!"
    ]
   },
   "holdit": {
@@ -624,7 +630,12 @@
    "pick": "~2"
   },
   "isthatit": {
-   "pick": "~3"
+   "pick": "~3",
+   "try": [
+    "Is that it?",
+    "A light. [Is that it?]",
+    "[Is that it?] It's small."
+   ]
   },
   "inline": {
    "file": "inline.flac",
@@ -896,7 +907,8 @@
    "try": [
     "You're late.",
     "Look at the clock. [You're late.]",
-    "It's ten to four. [You're late.]"
+    "It's ten to four. [You're late.]",
+    "Well. [You're late.] Sit."
    ],
    "pick": "hh4hze+1~5"
   },
@@ -938,7 +950,8 @@
    "try": [
     "Would you like to go for a walk?",
     "Would you like... to go for a walk?",
-    "I wanted to ask you something. [Would you like to go for a walk?]"
+    "I wanted to ask you something. [Would you like to go for a walk?]",
+    "Mirel? [Would you like to go for a walk?]"
    ],
    "pick": "+1~7"
   },
@@ -1296,7 +1309,11 @@
    "pick": "+3~9"
   },
   "annoyed": {
-   "pick": "1r8xl1u~8"
+   "pick": "1r8xl1u~8",
+   "try": [
+    "Everybody's fine. Everybody's annoyed. If you're out there, follow the car ahead.",
+    "Everybody's fine. ... Everybody's annoyed. ... If you're out there, follow the car ahead."
+   ]
   },
   "everynightup": {
    "pick": "1evwfq9~2"
