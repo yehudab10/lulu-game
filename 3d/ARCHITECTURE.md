@@ -6333,6 +6333,10 @@ contract for the two sibling features: `3d/docs/next/ci-pets.md`.
   `choose` of pet / throw the ball / a trick / feed. Lines people say (`notices`): a kid asks, a neighbour makes room,
   street dogs (`crowd.js › dogPos`) are greeted, the parrot repeats — each rare, all through `ctx.foot.say` (the calm gate).
   Measured on foot with a dog: +2 draws (the mesh + its blob).
+- **The ground under it** (`ground.js`, outdoors, `opts.clamp / reach / path` of `follow`): the height of `ctx.foot.standAt(x, z, y)`, so every raised
+  floor she can walk on (`ctx.foot.addFloor`) carries her pet too. It goes only where there is ground (it slides along a rail), keeps to spots beside her
+  where one can stand, and where there is no straight way to her (a stair, a pool, another deck) it walks in her own footprints; lost for 0.8 s → beside
+  her. A script that carries her says where the pet sits: `ctx.foot.script({ pet: () → { x, y, z, h } })` (the yacht's wheel). Test `yachtpet`.
 - **Rooms** (`rooms.js`, `interior:enter` / `interior:exit`): ids in `data.js › COMES` → the pet is added to the room's
   set and follows (`rt.collide` keeps it out of furniture); every other room → it sits where she went in (letter `d`)
   and greets her when she comes out; a room she didn't WALK into (`rt.opts.from !== "foot"`) → no pet. Her home
@@ -7683,6 +7687,8 @@ Midwood at rush hour, MEDIUM: the blocks 68 → ~35k triangles, their shadows 25
 - **A room mode** (`rt.runMode({ … })`) that is left with `P.back` says `up: true` (GET UP) or `up: "WALK OFF"` (the button's words): the engine shows that button to a finger. Test `waysout` reads the source and is red for a mode that forgets. A street scene (`ctx.foot.script`) that reads `P.back` adds its own `addTouchButton({ action: "back" })`.
 - **LEAVE** comes back when a ✋ has kept the room busy for a second with nobody talking (`engine.js › canLeave`): a shift, a class. A room's ✋ stands under the right thumb, where the street's is; LEAVE has its own place beside it.
 - `ctx.foot.addFloor((x, z) => metres)`: raised ground she walks up onto (the red steps: `timessq/steps.js › heightAt`). `ctx.foot.addLid((x, z) => metres)`: a low ceiling outdoors the lens stays under (the farm's hayloft). 0 = nothing there. Both are world coordinates, asked every frame: keep them to a few sums.
+  Other feet than hers (her pet's) ask `ctx.foot.standAt(x, z, y)` → height, null = nobody can stand there. A plain floor needs nothing for it; one with an edge, or decks over each other, says
+  `addFloor(fn, { stand: (x, z, y) → height · null · undefined = not mine, top })` (`top`: it lies over the others' ground; the yacht's decks). A seat that carries a player may give `pet: { x, y, z, h }` in its `useit.spot`: her pet sits there on everybody's screen.
 
 ## Small pieces far off (`features/town/detail.js`, `ci/polish-away`)
 A block of a town, and every code-built place (`jerusalem/geo.js › Parts.build`), is one merged mesh, so a rail's bars 150 m away cost as much as at her feet,
