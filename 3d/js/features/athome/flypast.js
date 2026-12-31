@@ -22,7 +22,7 @@ export const CHIMNEY = [0.030, 0.128, -0.018];
 const _v = new V(), _w = new V();
 /** THE SECONDS. long: nobody has touched it, and Lulu does it · seen: it has been in the window for so long, and we go near · near: the small man in his kitchen, at least · idle: her hand rests so long, and she sets it down; most: or after so long, whatever she does · hang: all of them out of the window (one second longer than feels right) */
 export const SECS10 = { long: 9, seen: 1.1, near: 4.6, idle: 7, most: 32, hang: 8.0 };
-/** how far it goes on the board, from where it stood (outside: 9 times as far, answers.js), and how high; mid: where it's in the middle of the window · PARK: where she sets it down */
+/** how far it goes on the board, from where it stood (outside: 9 times as far, answers.js), and how high; mid: where it's in the middle of the window · PARK: where she sets it down (and always to the right of the bus stop and its bench) */
 const GO = { x0: -0.15, x1: 0.47, y0: 0.06, y1: 0.31, mid: 0.211, high: 0.205 }, PARK = { x0: -0.22, x1: 0.46, z: 0.78 };
 /** one hand (or both) on the sleeve of whoever's beside them */
 const clings = (l, r, s = 0, D = {}) => (k, p) => ({ live(S) { const c = ease(D.cling ?? 1); if (c < 1) for (const [g, on] of [["L", l], ["R", r]]) if (on) { const o = HOW.hangs(k, p)[g].h; S[g].h = S[g].h.map((x, i) => lerp(o[i], x, c)); } }, spine: [0.02, 0, 0.03 * s], chest: [0.02, 0, 0.02 * s], head: [-0.05, 0, 0.05 * s], L: l ? hand(k, 1, [0.31, 0.93, 0.13], [1, -0.7, -0.6], [0.75, 0.15, 0.55], [-0.2, -0.3, 0.9], { g: 0.75, th: 0.7 }) : HOW.hangs(k, p).L, R: r ? hand(k, -1, [0.31, 0.93, 0.13], [1, -0.7, -0.6], [0.75, 0.15, 0.55], [-0.2, -0.3, 0.9], { g: 0.75, th: 0.7 }) : HOW.hangs(k, p).R });
@@ -64,7 +64,7 @@ export const ABOUT10 = { sun: ["winston"], carry: [], eats10: [], down10: [], ga
 export function flypast(S, state = null) {
     const D = state || { pos: { x: 0, y: 0, z: 0 }, to: { x: 0, y: 0 }, idle: 0, hand: 0, cling: 0, row: 0 }, u = S.u, X = u.L.win, tip = new V(), at = new V(); layout10(S, D); const H = new Hand({ size: 0.86, sleeve: 1.2, thin: 0.72 }); u.obj.add(H.g); H.g.visible = false;
     // THE LIGHT IN OUR WINDOW: from the street lamp, always a little; the house comes between, and it's gone; and then the house's own, warm and near, goes over the wall and the faces from one side to the other
-    const L = new THREE.PointLight("#ffd9a0", 1.0, 5.5, 1.3); L.position.set(X, 1.45, BACK + 0.35); u.obj.add(L); const cold = new THREE.Color("#c9b9d8"), warm = new THREE.Color("#ffc56e");
+    const L = new THREE.PointLight("#ffd9a0", 1.0, 8, 1.2); L.position.set(X, 1.45, BACK + 0.35); u.obj.add(L); const cold = new THREE.Color("#c9b9d8"), warm = new THREE.Color("#ffb450");
     const clamp = q => ({ x: cl(q.x, GO.x0, GO.x1), y: cl(q.y, GO.y0, GO.y1) }), per = () => 2 * Math.tan(S.set.camera.fov * PI / 360) * 1.15 / innerHeight, seen = () => { P.spot(at); at.y += D.home.y + 0.06; at.project(S.set.camera); return [(at.x + 1) / 2 * innerWidth, (1 - at.y) / 2 * innerHeight]; };
     const P = { D, H, light: L, tip,
         /** where it is in the board's own measure */
@@ -81,8 +81,8 @@ export function flypast(S, state = null) {
             if (D.takes && !D.set) S.A.carries(P.spot({}));
             const h = D.hand; H.g.visible = on && h > 0.01; if (H.g.visible) { P.spot(at); tip.set(at.x + CHIMNEY[0], at.y + CHIMNEY[1] + D.home.y, at.z + CHIMNEY[2]); const o = 1 - ease(h); tip.x += 0.34 * o; tip.y += 0.34 * o; tip.z += 0.55 * o; holds(H, tip, dt); }
             // what goes over the room
-            let near = 0, dark = 0, lx = 0; if (S.A.V.flying) { S.A.V.at("shop", at); lx = at.x; const d = Math.abs(lx); near = 1 - ease((d - 0.95) / 0.95); dark = 1 - ease((d - 1.5) / 1.0); } D.near = near; L.color.copy(cold).lerp(warm, near); L.intensity = 1.1 * (1 - dark) + 7.5 * near; L.position.x = X + (near > 0 ? 0.75 * lx : 0); L.position.y = 1.45 + 0.2 * near;
-            if (n === "carry") u.lamp(1 - 0.18 * dark * (1 - near));
+            let near = 0, dark = 0, lx = 0; if (S.A.V.flying) { S.A.V.at("shop", at); lx = at.x; const d = Math.abs(lx); near = 1 - ease((d - 0.65) / 0.85); dark = 1; } D.near = near; dark = D.dark = (D.dark || 0) + (dark - (D.dark || 0)) * (1 - Math.exp(-dt * 7)); L.color.copy(cold).lerp(warm, Math.min(1, near * 3)); L.intensity = 1.1 * (1 - dark) + 15 * near; L.position.x = X + (near > 0 ? 0.75 * lx : 0); L.position.y = 1.45 + 0.2 * near;
+            u.lamp(1 - 0.62 * dark * (1 - near) - 0.45 * near);
         },
         dispose() { L.removeFromParent(); L.dispose(); H.free(); } };
     return P;
@@ -108,7 +108,7 @@ export async function goespast(S, { hears = () => {} } = {}) {
     D.eats = Math.max(D.pos.y, 0.10); D.slow = true; await S.wait(0.35); { const v = new V(); S.A.V.at("shop", v); D.eaty = [v.x, v.y]; level(u(), D.eaty); } show("eats10"); { const t1 = S.t; await S.wait(0.7); S.A.disturbed(); void S.wait(0.55).then(() => hears("opens")); await S.when(() => D.eating, 2.5); await say("imeating5"); await S.when(() => S.t - t1 > SECS10.near); }
     D.to = { x: D.pos.x, y: D.pos.y }; D.slow = false; D.idle = 0; if (D.f) D.f = null; show("carry"); u().gaze(win(), 0); all(M.awed); D.free = true; { const t2 = S.t, q = S.asks = { where: chimney, hit: false }; await S.when(() => q.hit || D.idle > SECS10.idle || S.t - t2 > SECS10.most); S.set10 = q.hit; if (S.asks === q) S.asks = null; } D.free = D.mine = false; D.f = null;
     // set down, where there's light. A thump, large, and every window on the avenue hums
-    { const x = cl(D.home.x + D.pos.x, PARK.x0, PARK.x1) - D.home.x, z = PARK.z - D.home.z; D.at = D.home.x + x; aims(u(), D.at); show("down10"); u().gaze(D.home.clone(), 0); D.pos.x = x; await over(0.85, k => { const e = ease(k); D.pos.y = 0.24 * (1 - e * e); D.pos.z = lerp(z - 0.20, z, ease(k * 1.4)); }); D.set = true; hears("set"); S.A.puts(S.P10.spot({})); await S.wait(0.25); await over(0.45, k => { D.hand = 1 - k; }); await S.when(() => D.thump !== undefined, 2); await S.wait(1.0); }
+    { const x = cl(D.home.x + D.pos.x, Math.max(PARK.x0, S.x0 + 0.37), PARK.x1) - D.home.x, z = PARK.z - D.home.z; D.at = D.home.x + x; aims(u(), D.at); show("down10"); u().gaze(D.home.clone(), 0); D.pos.x = x; await over(0.85, k => { const e = ease(k); D.pos.y = 0.24 * (1 - e * e); D.pos.z = lerp(z - 0.20, z, ease(k * 1.4)); }); D.set = true; hears("set"); S.A.puts(S.P10.spot({})); await S.wait(0.25); await over(0.45, k => { D.hand = 1 - k; }); await S.when(() => D.thump !== undefined, 2); await S.wait(1.0); }
     // the gap; the houses look at each other; and the whole block moves up
     show("gap"); await S.wait(0.8); if (S.B.looks) { await over(0.35, k => { S.B.looks(ease(k)); }); await S.wait(0.75); await over(0.25, k => { S.B.looks(1 - ease(k)); }); } else await S.wait(0.4); { let n = 0; await over(2.3, k => { D.row = k; S.B.row(k); while (n < 4 && k >= (n + 0.75) / 4) hears("tick" + n++); }); } await S.wait(0.7);
     // all of them out of the window
