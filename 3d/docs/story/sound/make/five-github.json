@@ -1,369 +1,250 @@
 {
-"machines": 5,
+"machines": 3,
 "seeds": 6,
 "batch": 4,
 "jobs": [
 {
-"name": "toomuchlasagna.dx2os0",
-"voice": "grn",
-"text": "I made lasagna for forty. It was Thursday they're coming.",
-"line": "I made lasagna for forty. It was Thursday they're coming.",
-"who": "gran",
-"said": "I made lasagna for forty. It was Thursday they're coming."
-},
-{
-"name": "toomuchlasagna.dx2os0+1",
-"voice": "grn",
-"text": "I made lasagna for forty. It was Thursday they're coming.",
-"line": "I made lasagna for forty. It was Thursday they're coming.",
-"who": "gran",
-"said": "I made lasagna for forty! It was Thursday they're coming!"
-},
-{
-"name": "toomuchlasagna.dx2os0+2",
-"voice": "grn",
-"text": "I made lasagna for forty. It was Thursday they're coming.",
-"line": "I made lasagna for forty. It was Thursday they're coming.",
-"who": "gran",
-"said": "Darling, listen. I made lasagna for forty. It was Thursday they're coming.",
-"part": [
-"Darling, listen. ",
-"I made lasagna for forty. It was Thursday they're coming."
-]
-},
-{
-"name": "permitshungry.1iwtajh",
-"voice": "clk",
-"text": "This is Permits. Did anybody order lunch?",
-"line": "This is Permits. Did anybody order lunch?",
-"who": "clerk",
-"said": "This is Permits. Did anybody order lunch?"
-},
-{
-"name": "permitshungry.1iwtajh+1",
-"voice": "clk",
-"text": "This is Permits. Did anybody order lunch?",
-"line": "This is Permits. Did anybody order lunch?",
-"who": "clerk",
-"said": "Hi. This is Permits. Did anybody order lunch?",
-"part": [
-"Hi. ",
-"This is Permits. Did anybody order lunch?"
-]
-},
-{
-"name": "permitshungry.1iwtajh+2",
-"voice": "clk",
-"text": "This is Permits. Did anybody order lunch?",
-"line": "This is Permits. Did anybody order lunch?",
-"who": "clerk",
-"said": "Hello? This is Permits. Did anybody order lunch? Anybody?",
-"part": [
-"Hello? ",
-"This is Permits. Did anybody order lunch?"
-]
-},
-{
-"name": "dontbelate.zjooje+3",
-"voice": "feia",
-"text": "Don't be late. Don't be EARLY. I didn't say anything.",
-"line": "Don't be late. Don't be EARLY. I didn't say anything.",
-"who": "fein",
-"said": "Don't be late. Don't be early! I didn't say anything."
-},
-{
-"name": "itsallforyou.ztezsw+3",
-"voice": "adl",
-"text": "It's all for YOU!",
-"line": "It's all for YOU!",
-"who": "adler",
-"said": "Lulu, it's the mail! It's all for you!",
-"part": [
-"Lulu, it's the mail! ",
-"It's all for you!"
-]
-},
-{
-"name": "itgoesup.1jnkmwj+3",
-"voice": "l5b",
-"text": "It goes up.",
-"line": "It goes up.",
-"who": "lulu",
-"said": "What it does? It goes up.",
-"part": [
-"What it does? ",
-"It goes up."
-]
-},
-{
-"name": "itgoesup.1jnkmwj+4",
-"voice": "l5b",
-"text": "It goes up.",
-"line": "It goes up.",
-"who": "lulu",
-"said": "It goes up. And then it stops.",
-"part": [
-"",
-"It goes up."
-]
-},
-{
-"name": "pz0plaa.trial",
+"name": "pr0plaa.trial",
 "voice": "plaa",
-"text": "You have four minutes. Please don't lean on that.",
-"line": "You have four minutes. Please don't lean on that.",
+"text": "What is it for?",
+"line": "What is it for?",
 "who": "platz",
-"said": "You have four minutes. Please don't lean on that."
+"said": "What is it for?"
 },
 {
-"name": "pz1plaa.trial",
+"name": "pr1plaa.trial",
 "voice": "plaa",
-"text": "The third floor has new curtains.",
-"line": "The third floor has new curtains.",
+"text": "Stand here, please. Look like a car.",
+"line": "Stand here, please. Look like a car.",
 "who": "platz",
-"said": "The third floor has new curtains."
+"said": "Stand here, please. Look like a car."
 },
 {
-"name": "pz2plaa.trial",
+"name": "pr2plaa.trial",
 "voice": "plaa",
-"text": "One avenue. Gently, please.",
-"line": "One avenue. Gently, please.",
+"text": "I was double-parked.",
+"line": "I was double-parked.",
 "who": "platz",
-"said": "One avenue. Gently, please."
+"said": "I was double-parked."
 },
 {
-"name": "pz3plaa.trial",
-"voice": "plaa",
-"text": "It is three fifty-eight.",
-"line": "It is three fifty-eight.",
-"who": "platz",
-"said": "It is three fifty-eight."
-},
-{
-"name": "pz0plab.trial",
+"name": "pr0plab.trial",
 "voice": "plab",
-"text": "You have four minutes. Please don't lean on that.",
-"line": "You have four minutes. Please don't lean on that.",
+"text": "What is it for?",
+"line": "What is it for?",
 "who": "platz",
-"said": "You have four minutes. Please don't lean on that."
+"said": "What is it for?"
 },
 {
-"name": "pz1plab.trial",
+"name": "pr1plab.trial",
 "voice": "plab",
-"text": "The third floor has new curtains.",
-"line": "The third floor has new curtains.",
+"text": "Stand here, please. Look like a car.",
+"line": "Stand here, please. Look like a car.",
 "who": "platz",
-"said": "The third floor has new curtains."
+"said": "Stand here, please. Look like a car."
 },
 {
-"name": "pz2plab.trial",
+"name": "pr2plab.trial",
 "voice": "plab",
-"text": "One avenue. Gently, please.",
-"line": "One avenue. Gently, please.",
+"text": "I was double-parked.",
+"line": "I was double-parked.",
 "who": "platz",
-"said": "One avenue. Gently, please."
+"said": "I was double-parked."
 },
 {
-"name": "pz3plab.trial",
-"voice": "plab",
-"text": "It is three fifty-eight.",
-"line": "It is three fifty-eight.",
-"who": "platz",
-"said": "It is three fifty-eight."
-},
-{
-"name": "pz0plaf.trial",
+"name": "pr0plaf.trial",
 "voice": "plaf",
-"text": "You have four minutes. Please don't lean on that.",
-"line": "You have four minutes. Please don't lean on that.",
+"text": "What is it for?",
+"line": "What is it for?",
 "who": "platz",
-"said": "You have four minutes. Please don't lean on that."
+"said": "What is it for?"
 },
 {
-"name": "pz1plaf.trial",
+"name": "pr1plaf.trial",
 "voice": "plaf",
-"text": "The third floor has new curtains.",
-"line": "The third floor has new curtains.",
+"text": "Stand here, please. Look like a car.",
+"line": "Stand here, please. Look like a car.",
 "who": "platz",
-"said": "The third floor has new curtains."
+"said": "Stand here, please. Look like a car."
 },
 {
-"name": "pz2plaf.trial",
+"name": "pr2plaf.trial",
 "voice": "plaf",
-"text": "One avenue. Gently, please.",
-"line": "One avenue. Gently, please.",
+"text": "I was double-parked.",
+"line": "I was double-parked.",
 "who": "platz",
-"said": "One avenue. Gently, please."
+"said": "I was double-parked."
 },
 {
-"name": "pz3plaf.trial",
-"voice": "plaf",
-"text": "It is three fifty-eight.",
-"line": "It is three fifty-eight.",
-"who": "platz",
-"said": "It is three fifty-eight."
-},
-{
-"name": "pz0plag.trial",
+"name": "pr0plag.trial",
 "voice": "plag",
-"text": "You have four minutes. Please don't lean on that.",
-"line": "You have four minutes. Please don't lean on that.",
+"text": "What is it for?",
+"line": "What is it for?",
 "who": "platz",
-"said": "You have four minutes. Please don't lean on that."
+"said": "What is it for?"
 },
 {
-"name": "pz1plag.trial",
+"name": "pr1plag.trial",
 "voice": "plag",
-"text": "The third floor has new curtains.",
-"line": "The third floor has new curtains.",
+"text": "Stand here, please. Look like a car.",
+"line": "Stand here, please. Look like a car.",
 "who": "platz",
-"said": "The third floor has new curtains."
+"said": "Stand here, please. Look like a car."
 },
 {
-"name": "pz2plag.trial",
+"name": "pr2plag.trial",
 "voice": "plag",
-"text": "One avenue. Gently, please.",
-"line": "One avenue. Gently, please.",
+"text": "I was double-parked.",
+"line": "I was double-parked.",
 "who": "platz",
-"said": "One avenue. Gently, please."
+"said": "I was double-parked."
 },
 {
-"name": "pz3plag.trial",
-"voice": "plag",
-"text": "It is three fifty-eight.",
-"line": "It is three fifty-eight.",
-"who": "platz",
-"said": "It is three fifty-eight."
-},
-{
-"name": "pz0plah.trial",
+"name": "pr0plah.trial",
 "voice": "plah",
-"text": "You have four minutes. Please don't lean on that.",
-"line": "You have four minutes. Please don't lean on that.",
+"text": "What is it for?",
+"line": "What is it for?",
 "who": "platz",
-"said": "You have four minutes. Please don't lean on that."
+"said": "What is it for?"
 },
 {
-"name": "pz1plah.trial",
+"name": "pr1plah.trial",
 "voice": "plah",
-"text": "The third floor has new curtains.",
-"line": "The third floor has new curtains.",
+"text": "Stand here, please. Look like a car.",
+"line": "Stand here, please. Look like a car.",
 "who": "platz",
-"said": "The third floor has new curtains."
+"said": "Stand here, please. Look like a car."
 },
 {
-"name": "pz2plah.trial",
+"name": "pr2plah.trial",
 "voice": "plah",
-"text": "One avenue. Gently, please.",
-"line": "One avenue. Gently, please.",
+"text": "I was double-parked.",
+"line": "I was double-parked.",
 "who": "platz",
-"said": "One avenue. Gently, please."
+"said": "I was double-parked."
 },
 {
-"name": "pz3plah.trial",
-"voice": "plah",
-"text": "It is three fifty-eight.",
-"line": "It is three fifty-eight.",
-"who": "platz",
-"said": "It is three fifty-eight."
-},
-{
-"name": "pz0plai.trial",
+"name": "pr0plai.trial",
 "voice": "plai",
-"text": "You have four minutes. Please don't lean on that.",
-"line": "You have four minutes. Please don't lean on that.",
+"text": "What is it for?",
+"line": "What is it for?",
 "who": "platz",
-"said": "You have four minutes. Please don't lean on that."
+"said": "What is it for?"
 },
 {
-"name": "pz1plai.trial",
+"name": "pr1plai.trial",
 "voice": "plai",
-"text": "The third floor has new curtains.",
-"line": "The third floor has new curtains.",
+"text": "Stand here, please. Look like a car.",
+"line": "Stand here, please. Look like a car.",
 "who": "platz",
-"said": "The third floor has new curtains."
+"said": "Stand here, please. Look like a car."
 },
 {
-"name": "pz2plai.trial",
+"name": "pr2plai.trial",
 "voice": "plai",
-"text": "One avenue. Gently, please.",
-"line": "One avenue. Gently, please.",
+"text": "I was double-parked.",
+"line": "I was double-parked.",
 "who": "platz",
-"said": "One avenue. Gently, please."
-},
-{
-"name": "pz3plai.trial",
-"voice": "plai",
-"text": "It is three fifty-eight.",
-"line": "It is three fifty-eight.",
-"who": "platz",
-"said": "It is three fifty-eight."
-},
-{
-"name": "nz0wom.trial",
-"voice": "wom",
-"text": "Every evening there's a spot! I'm so lucky!",
-"line": "Every evening there's a spot! I'm so lucky!",
-"who": "woman",
-"said": "Every evening there's a spot! I'm so lucky!"
-},
-{
-"name": "nz1wom.trial",
-"voice": "wom",
-"text": "Good night. Sleep well.",
-"line": "Good night. Sleep well.",
-"who": "woman",
-"said": "Good night. Sleep well."
-},
-{
-"name": "nz0nura.trial",
-"voice": "nura",
-"text": "Every evening there's a spot! I'm so lucky!",
-"line": "Every evening there's a spot! I'm so lucky!",
-"who": "woman",
-"said": "Every evening there's a spot! I'm so lucky!"
-},
-{
-"name": "nz1nura.trial",
-"voice": "nura",
-"text": "Good night. Sleep well.",
-"line": "Good night. Sleep well.",
-"who": "woman",
-"said": "Good night. Sleep well."
-},
-{
-"name": "nz0nurb.trial",
-"voice": "nurb",
-"text": "Every evening there's a spot! I'm so lucky!",
-"line": "Every evening there's a spot! I'm so lucky!",
-"who": "woman",
-"said": "Every evening there's a spot! I'm so lucky!"
-},
-{
-"name": "nz1nurb.trial",
-"voice": "nurb",
-"text": "Good night. Sleep well.",
-"line": "Good night. Sleep well.",
-"who": "woman",
-"said": "Good night. Sleep well."
-},
-{
-"name": "nz0nurc.trial",
-"voice": "nurc",
-"text": "Every evening there's a spot! I'm so lucky!",
-"line": "Every evening there's a spot! I'm so lucky!",
-"who": "woman",
-"said": "Every evening there's a spot! I'm so lucky!"
-},
-{
-"name": "nz1nurc.trial",
-"voice": "nurc",
-"text": "Good night. Sleep well.",
-"line": "Good night. Sleep well.",
-"who": "woman",
-"said": "Good night. Sleep well."
+"said": "I was double-parked."
 }
 ],
-"castmachines": 0,
-"cast": []
+"castmachines": 3,
+"cast": [
+[
+"platzi",
+1
+],
+[
+"platzj",
+1
+],
+[
+"platzk",
+1
+],
+[
+"platzl",
+1
+],
+[
+"platzi",
+2
+],
+[
+"platzj",
+2
+],
+[
+"platzk",
+2
+],
+[
+"platzl",
+2
+],
+[
+"platzi",
+3
+],
+[
+"platzj",
+3
+],
+[
+"platzk",
+3
+],
+[
+"platzl",
+3
+],
+[
+"platzi",
+4
+],
+[
+"platzj",
+4
+],
+[
+"platzk",
+4
+],
+[
+"platzl",
+4
+],
+[
+"platzi",
+5
+],
+[
+"platzj",
+5
+],
+[
+"platzk",
+5
+],
+[
+"platzl",
+5
+],
+[
+"platzi",
+6
+],
+[
+"platzj",
+6
+],
+[
+"platzk",
+6
+],
+[
+"platzl",
+6
+]
+]
 }
