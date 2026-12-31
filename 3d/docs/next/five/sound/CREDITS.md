@@ -451,3 +451,5 @@ Computed: the alarms' beep (`tow-beep`), and a short low body under some of the 
 | [830203](https://freesound.org/people/Filmscore/sounds/830203/) | Leather Car Seat Handling | Filmscore | `tow-seat` | 2026-12-30 |
 | [873905](https://freesound.org/people/cb9382/sounds/873905/) | Scrubbing Mic with Brush | cb9382 | `tow-wash` | 2026-12-30 |
 | [877037](https://freesound.org/people/joerhino71/sounds/877037/) | Glass Taps | joerhino71 | `tow-glass` | 2026-12-30 |
+
+The sounds of 7.4 are made by `3d/docs/story/sound/make/slide-sounds.py`, computed or out of files listed above, nothing from anywhere else: `slide-off` (`creak-1`), `roof-creak-1…3` (`creak-1…2`), `awning-catch`, `awning-throw` (`sheet`, `spoon-2`), `supper-slide-1…3` (`chair-out`, `chair-under`, `creak-2`, `spoon-1…4`), `supper-bump` (`cup`), `fork-clink-1…4` (`spoon-1…4`), `tub-bump` (`splash-2`), `cart-past` (`cart-land-1`). Computed throughout: `slide-street`, `roof-tock-brick`, `-wood`, `-tin`, `tub-slide-1…2`, `carp-plop`, `fringe-swing-1…2`, `pot-bounce-1…3`, `look-back`.
