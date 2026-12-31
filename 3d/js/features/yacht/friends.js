@@ -27,10 +27,13 @@ function send() {
     if (!party()) { FR.sent = ""; return; } let v = null; if (live() && mine() && !S.towed) { const K = SL.on && SL.phase !== "dock" && SL.K; v = [S.own, S.name]; if (K) v.push(Math.round(K.x * 10) / 10, Math.round(K.z * 10) / 10, Math.round(K.a * 1000) / 1000, Math.round(K.v * 10) / 10, K.gate); }
     const k = JSON.stringify(v); if (k !== FR.sent) { FR.sent = k; try { ctx.party.setX("ya", v); } catch (e) { /* not connected */ } }
 }
+/** Where her pet sits while she's on seat id: beside the wheel, at her feet by the couch. */
+SL.petBy = id => { const s = spot(id); return s && s.pet; };
+// (reach: the seats sail off with the ship. Past 40 m from the pier they stopped counting: the captain and her pet hung in the air over the berth)
 /** Seats for whoever comes along (1310 …) and for the one at the wheel (1319), wherever the ship is. */
 const PLACES = [[28.75, 1.2], [28.75, 2.3], [28.75, 3.3], [29.9, -3.4], [31.0, -3.4]], _v = new THREE.Vector3(), _q = new THREE.Quaternion();
 function spot(id) {
-    const i = id - 1310; if (!B.ship || i < 0 || i > 9) return null; const w = i === 9, q = w ? [HELM.u - 1.05, 0] : PLACES[i]; if (!q) return null; B.ship.updateWorldMatrix(true, false); _v.set(q[0], Y.fly + (w ? 0.35 : 0.1), q[1]); B.ship.localToWorld(_v); B.ship.getWorldQuaternion(_q); const a = B.ship.rotation.y + Math.PI / 2; return { x: _v.x, y: _v.y, z: _v.z, h: a, abs: true };
+    const i = id - 1310; if (!B.ship || i < 0 || i > 9) return null; const w = i === 9, q = w ? [HELM.u - 1.05, 0] : PLACES[i]; if (!q) return null; B.ship.updateWorldMatrix(true, false); _v.set(q[0], Y.fly + (w ? 0.35 : 0.1), q[1]); B.ship.localToWorld(_v); B.ship.getWorldQuaternion(_q); const a = B.ship.rotation.y + Math.PI / 2; const r = { x: _v.x, y: _v.y, z: _v.z, h: a, abs: true, reach: 900 }; _v.set(q[0] + (w ? -0.35 : 1.15), Y.fly, q[1] + (w ? 1.15 : 0)); B.ship.localToWorld(_v); r.pet = { x: _v.x, y: _v.y, z: _v.z, h: a }; return r;
 }
 on("boot", () => { if (ctx.useit && ctx.useit.spot) ctx.useit.spot(spot); });
 on("yacht:cast", () => { if (ctx.foot.pose) ctx.foot.pose(11, { prop: 1319 }); });
@@ -39,7 +42,7 @@ function along(uid, s) {
     const F = ctx.foot.debug.F, me = F && F.lulu; if (!me || F.phase !== "walk") return; const taken = new Set(friends().map(u => { const p = ctx.party.peer(u); return p && p.x && Array.isArray(p.x.f) ? p.x.f[3] : -1; })); let i = 0; while (i < PLACES.length - 1 && taken.has(1310 + i)) i++; FR.seat = 1310 + i; FR.on = true; let yaw = 0, pitch = 0, c = null, l = null;
     const f = new THREE.Vector3(), k = new THREE.Vector3(); document.body.classList.add("yacht-sail"); ctx.foot.pose(11, { prop: FR.seat });
     const end = () => { if (!FR.on) return; FR.on = false; document.body.classList.remove("yacht-sail"); ctx.foot.pose(0); if (B.root && B.ship) put(30.4, 0.6, HELM.y, Math.PI / 2); };
-    const ok = ctx.foot.script({ noPickups: true, footY: HELM.y, abort: () => { FR.on = false; document.body.classList.remove("yacht-sail"); },
+    const ok = ctx.foot.script({ noPickups: true, footY: HELM.y, pet: () => SL.petBy(FR.seat), abort: () => { FR.on = false; document.body.classList.remove("yacht-sail"); },
         update(dt) { if (!FR.K || !B.ship) { end(); return false; } const p = spot(FR.seat); me.obj.position.set(p.x, p.y, p.z); me.obj.rotation.set(0, p.h, 0); me.update(dt, { sit: true, wave: !!input.interactHeld }); return true; },
         camera(dt) { const cam = ctx.camera, K = FR.K, tall = cam.aspect < 1; if (!K) return false; yaw += (input.lookDX || 0) - (input.lookX || 0) * dt * 1.7; pitch = Math.max(-0.5, Math.min(0.7, pitch + (input.lookDY || 0) - (input.lookY || 0) * dt)); const L = SHIPS[K.tier].L, a = K.a + yaw, p = SEA.at(K, L * 0.34), q = SEA.at(K, L * 0.8), d = L * (tall ? 0.62 : 0.5) + 24; f.set(ORIGIN.x + p.x - Math.cos(a) * d, (L * 0.17 + 13) * (1 + pitch), ORIGIN.z + p.z - Math.sin(a) * d); k.set(ORIGIN.x + q.x, 2, ORIGIN.z + q.z); if (!c) { c = f.clone(); l = k.clone(); } else { c.lerp(f, Math.min(1, dt * 2.4)); l.lerp(k, Math.min(1, dt * 3.4)); } cam.position.copy(c); cam.up.set(0, 1, 0); cam.lookAt(l); const v = tall ? 72 : 56; cam.fov += (v - cam.fov) * Math.min(1, dt * 4); cam.updateProjectionMatrix(); ctx.cam.snap(); return true; } });
     if (!ok) { FR.on = false; document.body.classList.remove("yacht-sail"); }

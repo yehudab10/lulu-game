@@ -47,6 +47,13 @@ function lane(W) {
     const e = side(V[n], D[n - 1]); line(e); const ie = P.length - 1; line([e[0] + D[n - 1][0] * 12, e[1] + D[n - 1][1] * 12]); const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
     const rail = new Rail(P), k = rail.len / (L[L.length - 1] || 1); return { rail, turns: turns.map(q => [L[q[0]] * k, L[q[1]] * k, q[2], q[3]]), end: L[ie] * k };
 }
+/** Where the scene ends and the town goes on: she's turned round there, and the car is never dead. past(dx, dz): a step that way, in the town's metres, leads farther out. The gas brings her back along the way home, the brake backs up as it always does; only backing out farther is held.
+ *  (The gas and the reverse were both held there. Whoever pressed something stood in the middle of the road for good, and could honk.) True: the hands for this frame are set. */
+export function turnBack(home, ctl, dt, past) {
+    const c = ctx.car, p = toLocal(c.pos.x, c.pos.z, {}), n = toLocal(c.pos.x + Math.sin(c.h), c.pos.z + Math.cos(c.h), {}), dx = n.x - p.x, dz = n.z - p.z;
+    if (past(dx, dz)) { if (ctl.brake > 0.05) { ctl.throttle = 0; return true; } if (ctl.throttle > 0.05) { home.drive(ctl, dt, 6); return true; } ctl.brake = 1; ctl.hold = true; return true; }
+    if (past(-dx, -dz) && ctl.brake > 0.05 && c.vF < 0.1) { ctl.brake = 1; ctl.hold = true; return true; } return false;
+}
 const _t = {};
 /** How fast the corner is taken, how hard the car slows for it, how far off its line it looks for a new one, how long her hands are off the wheel before it's the car's again (s). */
 export const HW = { turn: 5.2, slow: 2.6, lost: 5.5, rest: 0.3, soft: 0.7 };

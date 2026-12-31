@@ -30,6 +30,7 @@ export function setupParked(T) {
         // 🔧 ci/repairs: its key + where it belongs; shoved last visit and nobody's come yet → still where it ended up
         pc.rkey = `pk:${town}:${i}`;
         if (pc.hx == null) { pc.hx = pc.x; pc.hz = pc.z; pc.hrot = pc.rot; }
+        if (pc.kept) { pc.kept = pc.gone = false; pc.x = pc.hx; pc.z = pc.hz; pc.rot = pc.hrot; for (const c of pc.cols) c.off = false; syncCols(pc); hideTagged(pc.tag, false); }          // (keepClear: asked afresh every visit)
         // (taken last visit and nobody's parked there yet → the spot's still empty)
         if (repairsOn() && ctx.repairs.broken("pg:" + pc.rkey)) { pc.gone = true; for (const c of pc.cols) c.off = true; hideTagged(pc.tag, true); return; }
         const r = repairsOn() && ctx.repairs.get(pc.rkey);
@@ -90,6 +91,10 @@ export function clearParked() {
     PK.live.clear(); PK.T = null;
 }
 
+/** A piece of the kerb somebody has for herself (features/apartments › spot.js): what the town has parked within `r` m of local (x, z) isn't there as long as it's asked for in this visit. → how many went just now */
+export function keepClear(x, z, r) {
+    let n = 0; if (PK.T) for (const pc of PK.T.pcars) { if (pc.gone || pc.fp || Math.hypot(pc.x - x, pc.z - z) > r) continue; if (pc.live) { dropCarObject(pc.live.obj); PK.live.delete(pc); pc.live = null; } pc.gone = pc.kept = true; for (const c of pc.cols) c.off = true; hideTagged(pc.tag, true); n++; } return n;
+}
 /** Lift a parked car out of the merge: a real model in its place. */
 function lift(pc) {
     if (pc.live) return pc.live;

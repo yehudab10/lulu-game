@@ -15,6 +15,8 @@ const path = require("path");
 const ROOT = path.resolve(__dirname, "..", "..");
 const DATE = "2026-12-05";
 
+/** (a shader is a string too, full of "a*b*c": nobody says it. Its own words, none of which is ever in a line) */
+const SHADER = /\bvec[234]\b|\bgl_|#include\b|smoothstep\(|\buniform (?:float|vec|mat|sampler)/;
 const BY = {};          // feature → its lines (filled by sourceLines)
 /** Every string literal in 3d/js with a *direction* in it (the lines the game can say). */
 function sourceLines() {
@@ -24,7 +26,7 @@ function sourceLines() {
     if (f.isDirectory()) { if (f.name !== "vendor" && f.name !== "fivemin") walk(p); continue; }      // (fivemin: Story Mode has a page and a talk box of its own; its shaders are full of "a*b*c")
     if (!/\.js$/.test(f.name) || p.includes(path.join("core", "showit.js"))) continue;
     const s = fs.readFileSync(p, "utf8");
-    for (const m of s.matchAll(/(["`'])((?:(?!\1)[^\\\n]|\\.)*?\*[A-Za-z][^*\n]{1,120}?\*(?:(?!\1)[^\\\n]|\\.)*)\1/g)) { out.add(m[2]); const ft = path.relative(path.join(ROOT, "3d", "js", "features"), p).split(path.sep)[0]; (BY[ft] || (BY[ft] = [])).push(m[2]); }
+    for (const m of s.matchAll(/(["`'])((?:(?!\1)[^\\\n]|\\.)*?\*[A-Za-z][^*\n]{1,120}?\*(?:(?!\1)[^\\\n]|\\.)*)\1/g)) { if (SHADER.test(m[2])) continue; out.add(m[2]); const ft = path.relative(path.join(ROOT, "3d", "js", "features"), p).split(path.sep)[0]; (BY[ft] || (BY[ft] = [])).push(m[2]); }
   } };
   walk(path.join(ROOT, "3d", "js", "features"));
   return [...out];

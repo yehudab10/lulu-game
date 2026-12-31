@@ -84,6 +84,12 @@ export const MAYOR_LINES = {
     ribbonCut: (name) => `*SNIP* — "Made possible by our friend ${name}!" Three people clap. One of them is the mayor.`,
     welcome: (name) => `ribbon cut today by ${name}`,
 };
+/** Somebody down the hall: ONE favor a real week, out of the same week as the Mayor's (FAVOURS.mayorPerWeek), and nothing but this one: an unpaid ticket the Mayor could lose, too. She has a ruler. She wants nothing for it. */
+export const NEIGHBOR = {
+    name: "Platz", tag: "down the hall · she has a ruler", ask: "🎫 Could you look at my ticket?", sub: "one a week, hers or the Mayor's",
+    done: "I measured the sign. It hangs four inches too low. The ticket doesn't count.", none: "You don't have one. Keep it that way.", big: "That one's with the court. I do signs.", used: "One a week. You've had it.",
+    get rest() { return restWord("Not on Shabbos. The sign's not going anywhere."); },
+};
 export const CAPTAIN = {
     name: "Captain Ostrow",
     warn: [

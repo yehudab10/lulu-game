@@ -1,7 +1,7 @@
 // 🎙️ VOICE CHAT WHEN THINGS GO WRONG (features/voice, ci/voice): four pages on the LOCAL relay.
 //   somebody without a microphone listens · the browser says no: she listens · a road that doesn't
 //   exist: the helper server is asked, then one calm line, and it heals by itself
-const { startRelay, guestPage, hostPage, setWallCap, sleep } = require("../lib/party3d.js");
+const { startRelay, guestPage, hostPage, setWallCap, sleep, loudest } = require("../lib/party3d.js");
 const PORT = 30000 + (process.pid % 20000), Q = `&enable=party,foot,town,openworld,friends&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}`, VP = { width: 480, height: 300 }, LOW = { settings: { quality: "low" } };
 const save = n => ({ totalCoins: 50, ownedSkins: ["pink"], selectedSkin: "pink", mpName: n });
 const D = `ctx.voice.debug()`, st = u => `(${D}.peers.find(p => p.uid === "${u}") || {}).st`;
@@ -9,7 +9,7 @@ const D = `ctx.voice.debug()`, st = u => `(${D}.peers.find(p => p.uid === "${u}"
 const WALLED = () => { const R = window.RTCPeerConnection; window.RTCPeerConnection = function (c) { return new R(window.__free ? c : { ...c, iceTransportPolicy: "relay" }); }; };
 const refuse = name => `navigator.mediaDevices.getUserMedia = async () => { window.__asked = (window.__asked || 0) + 1; throw new DOMException("x", "${name}"); };`;
 /** "She is heard": waits for real sound (the same loudness as ever), up to 12 s: a machine with twelve pages on it plays in bits. */
-const hears = (P, u) => P.L(`new Promise(r => { let m = 0; const end = Date.now() + 12000, t = setInterval(() => { const q = __lulu3d.ctx.voice.debug().peers.find(p => p.uid === "${u}"); m = Math.max(m, q ? q.lvl : 0); if (m > 0.012 || Date.now() > end) { clearInterval(t); r(m); } }, 60); })`);
+const hears = (P, u) => loudest(P, u, 12000, 0.012);
 module.exports = {
   name: "voice3", fast: "real", viewport: VP, query: Q, save2d: save("Kugel Kid"), save3d: LOW,
   async run(t) {

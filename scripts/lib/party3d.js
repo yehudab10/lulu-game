@@ -136,4 +136,9 @@ function hostPage(t) {
     },
   };
 }
-module.exports = { waitOn, framesOn, clockSettled, sleep, startRelay, guestPage, hostPage, setWallCap };
+/** How loud friend `uid` (none = the only one) is on page P, the loudest moment of `ms` (stop: enough once it's above that). Listened to here, every 20 ms: the pretended microphone
+ *  beeps for 60 ms every half second, and the game's own gauge looks at 43 ms every 100 ms, so it can fall beside the beep each time (measured: two starts in ten never hear it).
+ *  A voice doesn't come by the clock, a beep does. */
+const loudest = (P, uid, ms, stop = 1e9) => P.L(`new Promise(r => { let m = 0; const buf = new Float32Array(2048), end = Date.now() + ${ms}, t = setInterval(() => { const C = __lulu3d.ctx.voice._c(), Q = C && ${uid ? `C.V.peers.get(${JSON.stringify(uid)})` : `[...C.V.peers.values()][0]`};
+  if (Q && Q.an) { Q.an.getFloatTimeDomainData(buf); let s = 0; for (const x of buf) s += x * x; m = Math.max(m, Math.sqrt(s / buf.length)); } if (m > ${stop} || Date.now() > end) { clearInterval(t); r(m); } }, 20); })`);
+module.exports = { loudest, waitOn, framesOn, clockSettled, sleep, startRelay, guestPage, hostPage, setWallCap };

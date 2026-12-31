@@ -2,7 +2,7 @@
 //   every beat that's there once, in its order; no line twice; no black hole in between; at its end nothing of it is left
 //   who: nobody · same: the ✋ over and over, all the way · held: the stick straight on, all the way
 //   back: at every beat the page is closed: "Go on" → right there again
-const { SEE } = require("./homewhole.js"), J = JSON.stringify, X = "__lulu3d.ctx.five", LONG = { hmfour: 80, hmgray: 95, hmcarspot: 75, hmdouble: 50 };
+const { SEE } = require("./homewhole.js"), J = JSON.stringify, X = "__lulu3d.ctx.five", LONG = { hmfour: 80, hmgray: 95, hmcarspot: 82, hmdouble: 50 };
 module.exports = (name, who, { back = false } = {}) => ({
     name, save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: { width: 390, height: 844 },
     async run(t) {

@@ -30,17 +30,31 @@ const NAME = /^[a-z0-9]{2,12}$/, WORD = /^[a-z0-9_]{1,24}$/, dict = (o, ok) => O
 const thingsOf = t => (t && typeof t === "object" && FLAT.test(t.id) && WHO.test(t.who) && Number.isInteger(t.n) && t.n > 0 ? { n: t.n, id: t.id, who: t.who, got: (Array.isArray(t.got) ? [...new Set(t.got)] : []).filter(k => typeof k === "string" && NAME.test(k)).slice(0, 40), at: dict(t.at, v => Array.isArray(v) && v.length >= 3 && v.length <= 5 && v.every(x => Number.isFinite(x) && Math.abs(x) < 2000)), moved: t.moved === true, decor: dict(t.decor, v => typeof v === "string" && WORD.test(v)), when: +t.when || 0 } : null);
 /** How season one ended for her, the first time: { how: "lulu" | "them" (state.js › facts().went), at } or null. */
 const endOf = e => (e && typeof e === "object" && (e.how === "lulu" || e.how === "them") ? { how: e.how, at: +e.at || 0 } : null);
-/** The ledger as it is on disk right now: { coins: { beat: [numbers] }, bought: [ids], home, things, ended }, only what data.js knows. (Whoever writes it begins with this: a new part has to be read here, or the next coin takes it out.) */
+/** FOUR THINGS THAT ARE HERS OVER THERE, TOO, for good: a place to park, a lamp, somebody to ask, one step up. Each once per saved game, none of them worth a coin or to be had for one (golden rule 5: test `homegifts`
+ *  plays it a thousand times over). What each is: features/apartments/spot.js · apartments/stuff.js › MORE · power/index.js › neighbor · power/rules.js › titled. In a save: storyBooked.gifts = { id: when, sign: the words on the spot's sign }. */
+export const GIFTS = ["spot", "lamp", "favor", "rung"];
+const giftsOf = g => GIFTS.filter(id => Array.isArray(g) && g.includes(id)), signOf = s => (typeof s === "string" ? s.replace(/[^\p{L}\p{N} .,!?'’:\n-]/gu, "").trim().split("\n").slice(0, 3).map(x => x.trim().slice(0, 24)).join("\n") : "");
+/** The ledger as it is on disk right now: { coins: { beat: [numbers] }, bought: [ids], home, things, ended, gifts, sign }, only what data.js knows. (Whoever writes it begins with this: a new part has to be read here, or the next coin takes it out.) */
 export const ledger = () => clean(disk(LEDGER));
 function clean(o) {
     const c = {}, src = (o && o.coins) || {};
-    for (const id of Object.keys(COINS)) { const l = nums(id, src[id]); if (l.length) c[id] = l; } const h = flatOf(o && o.home), t = thingsOf(o && o.things), e = endOf(o && o.ended); return Object.assign({ v: 1, coins: c, bought: (o && Array.isArray(o.bought) ? [...new Set(o.bought)] : []).filter(id => id in SHOP) }, h && { home: h }, t && { things: t }, e && { ended: e });
+    for (const id of Object.keys(COINS)) { const l = nums(id, src[id]); if (l.length) c[id] = l; } const h = flatOf(o && o.home), t = thingsOf(o && o.things), e = endOf(o && o.ended), g = giftsOf(o && o.gifts), w = g.length ? signOf(o.sign) : ""; return Object.assign({ v: 1, coins: c, bought: (o && Array.isArray(o.bought) ? [...new Set(o.bought)] : []).filter(id => id in SHOP) }, h && { home: h }, t && { things: t }, e && { ended: e }, g.length && { gifts: g }, w && { sign: w });
 }
 export const write = l => { try { const s = JSON.stringify(l); localStorage.setItem(LEDGER, s); return localStorage.getItem(LEDGER) === s; } catch (e) { return false; } };
 /** She picked up coin `i` of a beat. "new": written down · "old": it had been already · false: it couldn't be written, so the coin stays where it is. */
 export function pick(id, i) { if (!nums(id, [i]).length) return false; const l = ledger(), a = l.coins[id] || (l.coins[id] = []); if (a.includes(i)) return "old"; a.push(i); return write(l) ? "new" : false; }
 /** Season one is over: written down once. The first ending stays, however often she plays it again. (how: unknown counts as "lulu") */
 export function finish(how) { const l = ledger(); if (l.ended) return false; l.ended = { how: how === "them" ? "them" : "lulu", at: Date.now() }; return write(l); }
+const had = (save, id) => { const b = save && save.storyBooked, g = b && b.gifts; return plain(g) && Object.hasOwn(g, id) && !!g[id]; };
+/** All four are hers from now on: one line, at the very end. → the ids that weren't hers before ([]: she has them all already, nothing was written) · false: it couldn't be written down. As often as one likes.
+ *  sign: the words on the spot's sign, up to three lines of 24 letters (they stand with whoever calls this, not here). */
+export function give({ sign = "" } = {}) {
+    const l = ledger(), was = l.gifts || [], save = disk(HERS), fresh = GIFTS.filter(id => !was.includes(id) && !had(save, id)); if (!fresh.length) return [];
+    l.gifts = GIFTS.filter(id => was.includes(id) || fresh.includes(id)); const w = l.sign || signOf(sign); if (w) l.sign = w; return write(l) ? fresh : false;
+}
+/** (the regular game) Is that one hers? From her save, so it goes wherever the save goes. */
+export const gift = id => !window.__luluSave && GIFTS.includes(id) && had(shared.peek(), id);
+export const giftSign = () => (gift("spot") ? signOf(shared.peek().storyBooked.gifts.sign) : "");
 /** What a saved game hasn't got yet out of a ledger: { coins, cost, new: { beat: [numbers] }, bought: [ids] }. */
 export function due(l, save) {
     const b = (save && save.storyBooked) || {}, out = { coins: 0, cost: 0, new: {}, bought: [] };
@@ -124,9 +138,15 @@ function bringThings() {
 /** How it ended, once she has finished it: for whatever the regular game has for her then (ctx.storyDoor.ended(), from her save, as often as one likes). It lies beside the coins, so it goes along with a save code. */
 const ended = () => { const b = shared.peek().storyBooked; return endOf(b && b.ended); };
 function bringEnd() { const e = ledger().ended; if (!e || ended() || !ownSave()) return; shared.update(s => { (s.storyBooked || (s.storyBooked = {})).ended = e; }); emit("story:ended", { ...e }); }
+/** The four, each once: into her save with the moment it was. → the ids that went in */
+export function bringGifts() {
+    const l = ledger(), due = (l.gifts || []).filter(id => !had(shared.peek(), id)); if (!due.length || !ownSave()) return [];
+    shared.update(s => { const b = s.storyBooked || (s.storyBooked = {}); if (!plain(b.gifts)) b.gifts = {}; for (const id of due) b.gifts[id] = Date.now(); if (l.sign && !b.gifts.sign) b.gifts.sign = l.sign; }); flushShared(); emit("story:gifts", { ids: due }); return due;
+}
 /** What she picked up over there goes into her wallet: once per coin, only in the tab that owns the save, in one write together with the list of what's in already. */
 export function bring() {
     try { bringEnd(); } catch (e) { console.error("[story] ended", e); }
+    try { bringGifts(); } catch (e) { console.error("[story] gifts", e); }
     try { const h = bringHome(); if (h) h.then(bringThings).catch(e => console.error("[story] things", e)); else bringThings(); } catch (e) { console.error("[story] home", e); }
     try { const l = ledger(), d = due(l, shared.peek()); if ((!d.coins && !d.bought.length) || !ownSave()) return 0; let r = null; shared.update(s => { r = book(l, s); }); return r ? r.coins : 0; } catch (e) { console.error("[story] purse", e); return 0; }
 }
@@ -142,5 +162,5 @@ async function go() {
 if (open() && !window.__luluSave) {      // (the story's own page reads this file, too: there it is only the numbers)
     TILE_FIRST.unshift("storymode"); addMenuItem("title", { id: "storymode", order: 7, group: "play", label: "🌙 Story Mode", sub: () => says, action: go });
     on("boot", bring); document.addEventListener("visibilitychange", () => { if (!document.hidden) bring(); }); window.addEventListener("pageshow", e => { if (e.persisted) { going = false; tell(""); bring(); } });
-    ctx.storyDoor = { bring, bringHome, bringThings, ended };
+    ctx.storyDoor = { bring, bringHome, bringThings, bringGifts, ended };
 }
