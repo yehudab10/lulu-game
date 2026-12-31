@@ -10,7 +10,7 @@ import { NEED } from "./place.js";
 import * as C from "./chapter.js";
 /** Chapter 2, 2.1 to 2.3: one evening, one picture. seats: it begins with everybody there, sitting wrong */
 const EVENING = { bell: {}, seats: { from: "seats" }, glasses: { from: "glasses" } }, evening = async o => (await import("./evening.js")).open(o);
-const Q = new URLSearchParams(location.search), n0 = Q.get("athome"), which = ["home", "way", "pen", "fullroom", "backseat", "bow", "sea", "seven", "moreleaf"].includes(n0) || C.SCENES[n0] || EVENING[n0] ? n0 : +n0 || 1;
+const Q = new URLSearchParams(location.search), n0 = Q.get("athome"), which = ["home", "way", "pen", "fullroom", "backseat", "bow", "sea", "seven", "moreleaf", "goodnight"].includes(n0) || C.SCENES[n0] || EVENING[n0] ? n0 : +n0 || 1;
 /** What this page's address says about a scene */
 /** (chapter 3 comes after chapter 1: she has fished herself something) */ const HAS = () => ({ got: (Q.get("got") || "velvet,goodlamp,brass,carpet,clock,myroom").split(","), day: undefined });
 const SAID = { stuck: () => ({ from: Q.get("from") || "" }), forwhat: () => ({ from: Q.get("from") || "" }), doagain: () => ({ quick: Q.get("quick") === "1" }), line: () => ({ from: Q.get("from") || "", toy: Q.get("toy") === "1" }), rolls: () => ({ from: Q.get("from") || "" }), dinnerway: () => ({ from: Q.get("from") || "" }), dinner: () => ({ seed: +Q.get("seed") || 0, cross: +Q.get("cross") || 0 }), eight: HAS, mail: HAS, napkin: HAS, small: HAS, yoursfirst: () => ({ ...HAS(), from: Q.get("from") || "", tilt: Q.has("tilt") ? +Q.get("tilt") : undefined }), cards: () => ({ from: Q.get("from") || "" }), board: () => ({ seed: +Q.get("seed") || 0 }), lamp: () => ({ mirel: Q.get("lamp") ? Q.get("lamp") === "mirel" : undefined }), hook: () => ({ steer: Q.get("steer") === "stick" ? "stick" : "point", truck: Q.has("truck") ? +Q.get("truck") || 0 : 15, from: Q.get("from") || "", ...(Q.get("next") === "0" ? { next: null } : {}) }) };
@@ -21,6 +21,7 @@ export async function open(n = which, o = {}) {
     if (n === "backseat") return C.show(await (await import("./backtry.js")).open({ wakes: Q.get("wakes"), ...o }), true);          /* (4.5, its first six seconds) */
     if (n === "sea") return C.show(await (await import("./seascene.js")).open({ quick: Q.get("quick") === "1", ...o }), true);          /* (6.2, by itself) */
     if (n === "seven") return C.show(await (await import("./seven.js")).open({ roofs: Q.get("roofs") === "1", ...o }), true);          /* (6.6, the lamp on its cord alone, in gray) */
+    if (n === "goodnight") return C.show(await (await import("./goodnight.js")).open({ ...o }), true);          /* (6.10, by itself) */
     if (n === "moreleaf") return C.show(await (await import("./moreleaf.js")).open({ at: Q.get("at") || "", ...o }), true);          /* (6.8, by itself) */
     if (n === "bow") return C.show(await (await import("./bow.js")).open({ quick: Q.get("quick") === "1", ...o }), true);          /* (6.3, the hand alone, in gray) */
     if (n === "fullroom") return C.show(await (await import("./full.js")).open({ pic: Q.get("pic") || "", lamp: Q.get("lamp") || "", on: Q.get("on") || "", ...o }), true);          /* (chapter 5, in gray) */

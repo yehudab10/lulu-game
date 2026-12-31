@@ -30,7 +30,8 @@ export class Stuck extends MoreLeaf {
         this.beat = "puts"; this.shows("puts69"); this.cut("puts"); this.go(() => this.order());
     }
     dims(k) { this.dark = k; this.pane.material.opacity = 0.92 * k; const c = this.room.three && this.room.three[1]; if (c) c.intensity = 5.2 * (1 - k); }
-    shows(n) { this.u.scene(n); this.u.gaze(null, 0); this.u.says(null); }
+    /** (what lies about has been drawn together with the room since 6.8: glue.js) */
+    shows(n) { this.u.scene(n); const q = this.u.obj.getObjectByName("Laid"); if (q) q.visible = false; this.u.gaze(null, 0); this.u.says(null); }
     over_(s, f) { return new Promise(res => { this.runs.push({ t: 0, s, f, res }); }); }
     turns_(dt) { for (const r of [...this.runs]) { r.t += dt; r.f(cl(r.t / r.s)); if (r.t >= r.s) { this.runs.splice(this.runs.indexOf(r), 1); r.res(); } } }
     async says_(id, who) { this.said_.push(id); this.u.says(who); await this.say(id); this.u.says(null); }
