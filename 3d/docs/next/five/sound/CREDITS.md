@@ -4,6 +4,8 @@ Everything in `3d/assets/fivemin/sound/` is either computed in `five.py` or made
 
 Wholly computed: `beep`, `truck-beep`, `bus-answers`, `ring-car`, `ring-night`, `window` (Mirel's tune), `radio` (the tune is ours too), and the ringing of the big glass in most of the bulb's sounds; `horn-far` is the game's own horn, computed again and put far away; `horn-van` is the minivan behind her; `light-pass` is computed too, and so are `horn-here`, `horn-park`, `horn-dent`, `kerb`, the six of `answer`, `ball-wall`, `bike-bell` and `tram-bell`.
 
+`murmur-twenty` (2026-12-31) has no outside recording in it, either: twenty of the season's own invented voices, cut into syllables and shuffled. No word can be made out.
+
 | no. | what | by | in | seen |
 |---|---|---|---|---|
 | [26349](https://freesound.org/people/Streety/sounds/26349/) | partypopper.flac | Streety | `popper` | 2026-12-29 |
