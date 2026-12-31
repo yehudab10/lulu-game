@@ -15,7 +15,7 @@
 
 **Being built:**
 - **5.1, 5.2** `ci/home-cake` (ada20a006a8c4bdcd). **5.4 to 5.6** `ci/home-five` (a9a46d216cf57e032): 5.3 finished, 5.7 whole, 5.4's picture accepted.
-- **Chapter 5 joined** on `ci/home-full` (a7e69e75a726a2c48), `ch11.js`: plays from 5.3 to its end untouched, 541 s, test `homedown`; what's missing leaves itself out.
+- **Chapter 5 joined** on `ci/home-full` (a7e69e75a726a2c48), `ch11.js`: plays from 5.3 to its end untouched, 541 s, test `homedown`; what's missing leaves itself out. The coordinator played it from 5.3 to the end on 5f3283725: no errors; asked for a ✋ in 5.3 (nobody can tell there's something to do) and for 5.11 to stop offering the pot after four or five tries. Ima's pot is the gray steel one everywhere (chapters 1, 3, 5.11, 7.4, 7.6), with the yellow towel.
 - **6.6, 6.8, 6.10** `ci/home-seven` (af4431def5480d6f5): 6.6's lamp, roofs and postcard accepted; to come: a fire escape under her feet, the windowsill, "it lasts".
 - **Chapter 6**: trunk `ci/home-turn` (a0511fc612d02016e, who also joins it as `ch12.js`): 6.3 accepted; 6.2, 6.4 being built. `ci/home-line` (a3ffcb6af4303632c): 6.5, then 6.7, 6.9, 6.1. ORDER of the shared room files (fullroom, board, answers, boardplan, outfolk, turnlines): `ci/home-full` -> `ci/home-turn` -> `ci/home-line`, `ci/home-seven`, `ci/home-edge`.
 - **Chapter 7** (aa0cfde9503343e27): 7.4 on `ci/home-slide`, plays in one piece, three notes given; 7.3 on `ci/home-edge`, then 7.5. HANDED OUT: 7.1 af4431def5480d6f5 after 6.10 (the same eye); 7.2, 7.7 a7e69e75a726a2c48. 7.6 a22eae59b797f3a30 (after the sounds of chapter 7). PLANNED: 7.8 A ada20a006a8c4bdcd, 7.8 B and 7.9 a9a46d216cf57e032, 7.8 C a0511fc612d02016e.
