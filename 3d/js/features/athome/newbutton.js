@@ -20,7 +20,7 @@ import { Scene, V3, PI, cl, lerp, soft, tau, wrap, show, now } from "./walkin.js
 import "./towlines.js";
 NEEDS.homebutton = ["lobby-air", "motor", "ding", "shutter-pull", "bulb-click", "creak", "lamp-joint", "cushion", "sleeve", "slippers", "room-full", "chair-out", "chair-sits", "pat", "dish-give", "shoulder", "tow-clack", "wool-brush", "towel", "glass", "spoon", "dish-tug", "soup-given", "foil", "crumb", "strap", "step-lulu"];
 /** Seconds: before she (or somebody else) does it without the player: the kugel, the knife; before Peg puts something on her plate meanwhile */
-export const T = { kugel: 8, knife: 12, more: 5, falls: 2.5 };
+export const T = { kugel: 8, knife: 12, more: 5, long: 20, still: 0.008, falls: 2.5 };          // (long: so many seconds under a finger that never keeps still, then it cuts where it is; still: metres on the pan, less than that is a finger that rests)
 /** Whom a picture's about, if it isn't Lulu */
 const ABOUT = { mother: ["mother"], connie: ["connie"], winston: ["winston"], peg: ["peg"], gus: ["gus"], doyle: ["doyle", "connie"], calendar: ["doyle"], four: [] };
 const WHOSE = { neighbor: "mother" }, Q = () => new URLSearchParams(location.search);
@@ -31,7 +31,7 @@ class NewButton extends Scene {
     constructor(o) {
         super(o); this.from = o.from ?? (o.then ? "" : Q().get("from") || ""); const s = this.room = makeSet({ light: "indoor", shadows: gfx.T.shadows, sky: "#1c1512" }), own = this.own = x => { s.own(x); return x; }; s.keyLevel = 0; Object.assign(s.sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 0.5, far: 9 }); s.sun.shadow.camera.updateProjectionMatrix();
         this.M = mouth(); this.hum = 0; this.full = 0; this.lines = []; this.did = []; this.min = 99; this._v = new V3();
-        this.lower = { peg: [1.3, 1], gus: [1.2, 1.4], connie: [0, 1.7] };
+        this.lower = { peg: [1.3, 1], gus: [1.2, 1.4], connie: [0, 2.1] };
         const R = this.ride = new Ride(this, own, { small: o.small || 1 }); s.add(R.obj);
         this.L = { x: 0.02, z: 4.10, h: PI, v: 0, way: null }; this.moves_(); this.use(s, null); this.go(() => this.plays());
     }
@@ -92,7 +92,7 @@ class NewButton extends Scene {
         const N = this.at3, x = input.moveX || 0, y = -(input.moveY || 0), l = Math.hypot(x, y); if (l > 0.2 && !this.drag) { const c = this.set.camera, e = c.matrixWorld.elements, K = this.u.K.obj, wx = e[0] * x - e[8] * y, wz = e[2] * x - e[10] * y, a = K.rotation.y, C = Math.cos(a), S = Math.sin(a), v = 0.20 * dt; this.aims(N[0] + (wx * C - wz * S) * v, N[1] + (wx * S + wz * C) * v); this.idle = 0; this.touched = true; } this.u.knife(...N);
     }
     fingers() {
-        const el = document.getElementById("scene"); let id = null; const down = e => { if (id != null || this.cuts == null || !(e.target === el || e.target.closest && e.target.closest(".prompt"))) return; const [x, z] = this.onPan(e.clientX, e.clientY); if (Math.hypot(x, z) > 0.30) return; id = e.pointerId; this.drag = true; this.touched = true; this.idle = 0; const r = Math.hypot(x, z), k = r > 0.118 ? 0.118 / r : 1; this.at3[0] = x * k; this.at3[1] = z * k; }, move = e => { if (e.pointerId !== id) return; this.idle = 0; this.aims(...this.onPan(e.clientX, e.clientY), true); }, up = e => { if (e.pointerId !== id) return; id = null; this.drag = false; if (e.type === "pointerup" && this.asks) this.asks.hit = true; };
+        const el = document.getElementById("scene"); let id = null, rest = [0, 0]; const down = e => { if (id != null || this.cuts == null || !(e.target === el || e.target.closest && e.target.closest(".prompt"))) return; const [x, z] = this.onPan(e.clientX, e.clientY); if (Math.hypot(x, z) > 0.30) return; id = e.pointerId; this.drag = true; this.touched = true; this.idle = 0; const r = Math.hypot(x, z), k = r > 0.118 ? 0.118 / r : 1; this.at3[0] = x * k; this.at3[1] = z * k; rest = [...this.at3]; }, move = e => { if (e.pointerId !== id) return; this.aims(...this.onPan(e.clientX, e.clientY), true); const N = this.at3; if (Math.hypot(N[0] - rest[0], N[1] - rest[1]) > T.still) { rest = [...N]; this.idle = 0; } }, up = e => { if (e.pointerId !== id) return; id = null; this.drag = false; if (e.type === "pointerup" && this.asks) this.asks.hit = true; };
         const taps = e => this.ride.tap(e);
         const E = [["pointerdown", down], ["pointermove", move], ["pointerup", up], ["pointercancel", up], ["pointerdown", taps]]; for (const [n, f] of E) window.addEventListener(n, f); return () => { for (const [n, f] of E) window.removeEventListener(n, f); };
     }
@@ -125,7 +125,7 @@ class NewButton extends Scene {
     async cutting() {
         const l = this.who("lulu"); this.cut("hands"); this.start("foil"); await this.done("foil"); this.at3 = [0.012, 0.018, 0.35]; this.cuts = 0; this.u.cutting = true; await this.wait(0.35); void this.say("yourturn2"); this.thumb = "off"; /* (the finger is on the pan: a stick under it would take the cut away) */ l.feel({ smile: 0.34, browL: 0.55, browR: 0.55, head: [0, 0, 0.03] }); let more = false; const at = () => { const K = this.u.K.obj; return this._v.set(K.position.x, K.position.y + 0.02, K.position.z - 0.19); };
         while (this.cuts < 4) {
-            this.idle = 0; const t = this.t; let ok = false; for (;;) { ok = await this.hand(at, 0.5); if (ok || !this.drag && this.idle > (this.waits ?? T.knife)) break; if (this.idle > T.more && !more) { more = true; this.start("ladle"); } } if (!ok) break; void t; this.did.push(["cut", [...this.at3]]); this.u.knife(...this.at3); this.u.start("cut"); this.cuts++; await this.when(() => this.u.is("cut") === 2, 2);
+            this.idle = 0; const t = this.t; let ok = false; for (;;) { ok = await this.hand(at, 0.5) || this.t - t > T.long; if (ok || this.idle > (this.waits ?? T.knife)) break; /* (a finger that only lies there is nobody: Lulu does without) */ if (this.idle > T.more && !more) { more = true; this.start("ladle"); } } if (!ok) break; this.did.push(["cut", [...this.at3]]); this.u.knife(...this.at3); this.u.start("cut"); this.cuts++; await this.when(() => this.u.is("cut") === 2, 2);
             const [, , a] = this.at3; if (this.cuts < 4) this.at3 = [[-0.035, 0.022], [0.030, -0.036], [-0.018, -0.030]][this.cuts - 1].concat(a + 1.05); this.u.knife(...this.at3);
         }
         this.cuts = null; l.feel({ wide: 0.4, browL: 0.6, browR: 0.6, smile: 0.3 }); this.thumb = "off"; this.u.cutting = false; await this.wait(0.5); this.u.mine = this.mine(); this.start("round"); await this.wait(4.6); this.cut("four"); await this.wait(4.4); this.cut(this.u.biggest ? "gus" : "her"); await this.done("round");

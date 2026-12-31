@@ -1,7 +1,7 @@
 // Story Mode: PEOPLE WHO DON'T PLAY THE WAY ONE SHOULD (every scene of season 1, and season 2's first two chapters). `(name, who, chapter, { dev, wide, from, to })`: one of them plays one chapter from its first scene (or from … to), one scene after the other.
 //   who   "nobody": no hand on anything · "hand": presses the ✋ a moment after it's there and answers what she's asked (the two we measure the others by)
 //         "same": the first button there is, over and over, nothing else · "middle": hammers the middle of the screen · "held": one finger down all the time, the stick in one direction, also into a wall
-//         "rests": one finger lies on the middle of the screen, and stays there
+//         "rests": one finger lies on the middle of the screen, and stays there; and in the second chapter's kitchen on the pan (newbutton.js)
 //         "left" / "right": as "held", that way (touch only)
 //         "wrong": drives and walks the wrong way, and stays there · "away": plays as "hand" does, but in the middle of a line pauses, turns the phone, looks at something else and comes back
 //   dev   "touch" · "pad" · "keys"
@@ -34,11 +34,10 @@ const BY = {
   7: { hmlamp: 25, hmpaper: 26, hmlobby: 50, hmlift: 46, hmempty: 65, hmcouch: 39, hmcupboard: 28, hmwall: 40, hmhook: 129, hmrooms: 192, hmsign: 34 },
   8: { hmbell: 29, hmseats: 70, hmglasses: 25, hmtow: 136, hmforty: 50, hmbutton: 115, hmcar: 41 },
 };
-/** NOT A TARGET. Seconds more than LATE for four scenes that were looked at and left as they are: they end, but late, and are to be looked at again after the opening. In brackets: somebody who does it right. */
+/** NOT A TARGET. Seconds more than LATE for three scenes that were looked at and left as they are: they end, but late, and are to be looked at again after the opening. In brackets: somebody who does it right. */
 const LONG = {
   townout: 60,          // the brake held: 264 to 265 s here, and not yet through after 286 on GitHub, before the brake stopped counting as news (166). After whatsoup the car drives by itself, at 7.6 m/s, for 85 s without a line: why its way is so long hasn't been looked into
   bigwater: 30,         // the stick held 241 s, the wrong way 217 s (155; nobody at all 172): the ring's clocks run for whoever does something, only twice as long (bigwater.js, 2 x WAIT)
-  hmseats: 30,          // the controller's one button, over and over: 134 s (70), 82 of them without a line: it picks somebody up and puts them down again, so she counts as busy, and it goes on when the evening does (evening.js, EVE.secs)
   hold: 180,            // whoever goes on doing anything: still there after 359 s (239). On purpose: letting go is doing nothing, and it ends by itself after HOLD.five = 300 s alone in it
 };
 /** Said as often as it happens, on purpose. */
@@ -60,13 +59,13 @@ const PAGE = `(async (who, dev) => { const D = "/3d/js/features/fivemin/", [{ ct
   const hands = () => [...document.querySelectorAll('#touch button[id^="tx_"]')].filter(b => b.textContent.includes("✋") && vis(b)), answers = () => (ASK.ready() ? [...document.querySelectorAll("#smAsk button")].filter(vis) : []), driving = () => /^(playing)$/.test(ctx.state) && vis(document.getElementById("tGas")) || dev !== "touch" && ctx.state === "playing" && !input.foot;
   /** The first button there is: an answer, a ✋, the gas. */
   const first = () => answers()[0] || hands()[0] || [document.getElementById("tGas")].filter(vis)[0] || null;
-  let n = 0, spot = null, beat = "", since = 0, seen = 0;
+  let n = 0, spot = null, beat = "", since = 0, seen = 0; let WK = null; if (who === "rests") import("/3d/js/features/athome/walkin.js").then(m => { WK = m; });
   const PLAY = {
     nobody() { }, 
     hand() { const b = answers()[0] || hands()[0] || (dev !== "touch" && document.querySelector("#hud .prompt") && vis(document.querySelector("#hud .prompt")) ? 1 : null); seen = b ? seen + 1 : 0; if (dev === "pad") return btn(0, b && seen > 15 && seen % 24 < 3 ? 1 : 0); if (dev === "keys") return key("KeyE", !!(b && seen > 15 && seen % 24 < 3)); if (b && b !== 1 && seen > 15 && seen % 24 === 0) put(...mid(b), 7); else if (down[7] && seen % 24 > 2 || !b) lift(7); },
     same() { if (dev === "pad") return btn(0, n % 14 < 4 ? 1 : 0); if (dev === "keys") return key("KeyE", n % 14 < 4); if (!spot) { const b = first(); if (b) { spot = mid(b); W.spot = b.id || b.textContent.trim(); } } if (!spot) return; if (n % 14 === 0) put(...spot, 7); else if (n % 14 === 4) lift(7); },
     middle() { const x = innerWidth / 2 + (n * 7 % 23) - 11, y = innerHeight / 2 + (n * 5 % 19) - 9; if (n % 8 === 0) put(x, y, 7); else if (n % 8 === 3) lift(7); },
-    rests() { if (!down[7]) put(innerWidth / 2, innerHeight / 2, 7); else if (n % 30 === 0) move(innerWidth / 2 + (n % 60 ? 1 : 0), innerHeight / 2, 7); },
+    rests() { const h = WK && WK.now(), k = h && h.u && h.u.K && h.cuts != null ? h : null; if (k && since !== -1) { lift(7); since = -1; const v = k.u.K.obj.position.clone(); v.y += 0.075; v.project(cam()); put((v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight, 7); } else if (!down[7]) put(innerWidth / 2, innerHeight / 2, 7); else if (n % 30 === 0) move(innerWidth / 2 + (n % 60 ? 1 : 0), innerHeight / 2, 7); },
     held() { if (dev === "pad") return stick(-1, 0); if (dev === "keys") return key("ArrowRight", true); const z = document.getElementById("stickZone"), b = document.getElementById("stickBase"), r = z.getBoundingClientRect(), there = vis(z) || getComputedStyle(z).pointerEvents !== "none" && z.checkVisibility(), c = b.getBoundingClientRect(), x = c.width ? c.left + c.width / 2 : innerWidth * 0.2, y = c.width ? c.top + c.height / 2 : innerHeight * 0.8; void r;
       if (down[5] && there && !down[5].el.closest("#stickZone") && ++since > 45) { lift(5); since = 0; } if (!down[5]) { since = 0; put(x, y, 5); } if (who === "left" || who === "right") move(x + (who === "left" ? -58 : 58), y + 4, 5); else move(x + 6, y - 58, 5); },
     left() { PLAY.held(); }, right() { PLAY.held(); },

@@ -1,6 +1,6 @@
 // NO WORDS OVER A FACE, on the small phones (measured, not looked at): put around a test that plays a stretch of the story, as reach.js is: module.exports = require("./five/small.js")(require("./five/stubborn.js")("name", "hand", 8));
 // Whenever another line is up (or a card, a question, a hand on a thing), the window becomes each of SIZES for two frames, and every text there is held against every head there is (guard.js > drawn): over a face that looks this way is more than SOME of its width and height.
-// A head behind another one or a wall counts, too: so a picture is saved of whatever is red (small-<n>-<size>.png), and one looks. Said once for each line; `gone`: a text or a hand that sticks out of the window.
+// A head behind another one or a wall counts, too: so a picture is saved of whatever is red (small-<n>-<size>.png), and one looks. (FIVE_SHOTS=1: of all of them.) Said once for each line; `gone`: a text or a hand that sticks out of the window.
 const SIZES = [[320, 640], [360, 740], [667, 375]], SOME = 0.3;
 const PAGE = `(async () => { if (window.__small) return; const Q = window.__small = { seen: {}, want: "", n: 0 }, L3 = window.__lulu3d, ctx = L3.ctx, D = "/3d/js/features/fivemin/", [{ hook }, G, T] = await Promise.all([import("/3d/js/core/ctx.js"), import(D + "guard.js"), import(D + "talk.js")]), V = ctx.camera.position.constructor, a = new V(), b = new V(), c = new V();
   const vis = e => { let o = 1; for (let q = e; q && q.nodeType === 1; q = q.parentElement) { const s = getComputedStyle(q); if (s.display === "none" || s.visibility === "hidden") return false; o *= +s.opacity; } return o > 0.4; };
@@ -14,7 +14,7 @@ const PAGE = `(async () => { if (window.__small) return; const Q = window.__smal
 module.exports = base => ({ ...base, async run(t0) {
   const t = { ...t0 }, page = t0.page; let n = 0, heads = 0, seen = {};
   const look = async () => {
-    const was = page.viewportSize(), k = await t0.L("(__small.busy = true, __small.want)"), all = []; n++; for (const [w, h] of SIZES) { await page.setViewportSize({ width: w, height: h }); await t0.frames(3); const r = await page.evaluate("__small.measure()"); heads += r.heads; if (r.bad.length) { all.push(`${w} × ${h}: ${r.bad.join(" · ")}`); await t0.shot(`small-${n}-${w}`); } }
+    const was = page.viewportSize(), k = await t0.L("(__small.busy = true, __small.want)"), all = []; n++; for (const [w, h] of SIZES) { await page.setViewportSize({ width: w, height: h }); await t0.frames(3); const r = await page.evaluate("__small.measure()"); heads += r.heads; if (r.bad.length) { all.push(`${w} × ${h}: ${r.bad.join(" · ")}`); } if (r.bad.length || process.env.FIVE_SHOTS) await t0.shot(`small-${n}-${w}`); }
     await page.setViewportSize(was); await t0.frames(2); seen = await t0.L("(__small.want = '', __small.busy = false, __small.seen)"); if (all.length) { console.log(`    SMALL ${n} ${k}: ${all.join(" ‖ ")}`); t0.check(`${k.slice(0, 90)}: nothing over a face, nothing outside`, false, all.join(" ‖ ").slice(0, 600)); }
   };
   t.until = async (code, label, timeout) => { for (;;) {
