@@ -1,13 +1,15 @@
 // features/athome/clearatable.js — 7.7, "CLEAR A TABLE" (chapter 7; docs/next/home/cold.md). GRAY so far. storymode.html?storymode=1&athome=clear  (&at=7: the hand's there already)
 // The round room, everything quiet, only Lulu. On the wall the telephone Connie dialed on in 5.9, at the table a chair, pulled out a little. Over the hall's door a brass dial: L, 2 … 12, 14 (the house has no 13), and at each floor more people with more chairs get into one elevator.
-// THE HANDS   the stick walks her · ✋ only right next to something, and at everything the same: the telephone (picks up, dials L, hangs up), the chair (a hand on its back, sits down, gets up), two houses that stand crooked, the notebook on its string. Going away or pressing again undoes it, until the hand has passed 12.
-// NOTHING POINTS AT ANYTHING. No line, no light, no hint; the telephone and the chair are equally far from where she stands at the beginning (start()), and the one ✋ is as large as the other.
+// THE HANDS   the stick walks her · the ✋ of what's right next to her, and at everything the same: the telephone (picks up, dials L, hangs up), the chair (a hand on its back, sits down, gets up), two houses that stand crooked, the notebook on its string. Going away or pressing again undoes it, until the hand has passed 12.
+// THE TWO SIGNS  on the telephone and on the chair there's a ✋ from the first second, both at once, one as large as the other, and nobody says which: a finger on one walks her there and does all of it; a finger on the other undoes that and goes there. (Without a finger: pressed from afar she looks at the one, then at the other)
+// NOTHING ELSE POINTS AT ANYTHING. No line, no light, no hint; the telephone and the chair are equally far from where she stands at the beginning (start()), and the one ✋ is as large as the other.
 // ONE PICTURE, and the lens stands still: her, the telephone, the chair and the dial are always in it.
 // Over (o.end): "told" she's dialed · "kept" she sits · "nothing" neither, when the door opens. Whoever touches nothing: "nothing", after about 45 seconds.
 import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
 import { gfx } from "../../core/quality.js";
-import { input, rumble } from "../../input.js";
+import { input, rumble, glyph } from "../../input.js";
+import { ctx } from "../../core/ctx.js";
 import { Bag, lathe } from "../fivemin/guests.js";
 import { hand, TOP, GLASS } from "../fivemin/upstairs.js";
 import * as NB from "../fivemin/neighbors.js";
@@ -23,15 +25,15 @@ import { ears77 } from "./rollears.js";
 export const need = () => Promise.all([needEmpty(), NB.luluReady()]);
 export const open = async (o = {}) => { await need(); return new Clear(o); };
 export const FLOORS = ["L", 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14];
-/** seconds. quiet: before the hand moves for the first time · floor: from one to the next; done: the same, once she's dialed or sat down (nobody wants to wait for something she's already answered) · note: so long the notebook, at most · opens: the door, at the end · near: this close to where one stands for it, and there's the ✋, meters */
-export const T77 = { quiet: 2.4, floor: 3.35, done: 2.0, note: 5, opens: 1.5, near: 0.62 };
+/** seconds. quiet: before the hand moves for the first time · floor: from one to the next; done: the same, once she's dialed or sat down (nobody wants to wait for something she's already answered) · note: so long the notebook, at most · opens: the door, at the end · near: this close to where one stands for it, and there's the ✋, meters · signs: from then on the two are there */
+export const T77 = { signs: 0.8, quiet: 2.4, floor: 3.35, done: 2.0, note: 5, opens: 1.5, near: 0.62 };
 /** the two ways out of here, as far from the table as they are from her: where one stands for them */
 export function places(L, wide) { const phone = [L.kitchen[1] + (wide ? 0.34 : 0.165), 1.44, BACK + 0.05], chair = [1.96, -0.58], ry = Math.atan2(-chair[0], -chair[1]), s = Math.sin(ry), c = Math.cos(ry); return { phone, chair, ry, tells: [phone[0] + 0.48, BACK + 0.52], rests: [chair[0] - s * 0.50, chair[1] - c * 0.50], seat: [chair[0] + s * 0.20, chair[1] + c * 0.20], beside: [chair[0] - c * 0.50, chair[1] + s * 0.50] }; }
 /** where she stands at the beginning: before the window, and to the one and to the other it's the same number of steps, straight ahead, and nothing in between */
 export function start(P, z = BACK + 0.62) { const [ax, az] = P.tells, [bx, bz] = P.rests; return [(bx * bx - ax * ax + (bz - z) ** 2 - (az - z) ** 2) / (2 * (bx - ax)), z]; }
 /** out of the table: the round one, longer to the left (the beach) and to the front (the last leaf) */
 export function round(x, z, r = 0.24) { const cx = cl(x, -LEAF, 0), cz = cl(z, 0, LAST), dx = x - cx, dz = z - cz, d = Math.hypot(dx, dz), m = WOOD + r; return d >= m ? [x, z] : d < 1e-4 ? [cx, cz - m] : [cx + dx / d * m, cz + dz / d * m]; }
-const BIG = [1.10, 1.35], turn = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k, HOUSES = [[-0.72, -1.28, 0.55, "#e3a487"], [0.06, -1.36, -0.62, "#b7ccb0"]], DIAL = i => PI * (1 - (i + 0.5) / FLOORS.length);
+const _s = new V3(), BIG = [1.10, 1.35], turn = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k, HOUSES = [[-0.72, -1.28, 0.55, "#e3a487"], [0.06, -1.36, -0.62, "#b7ccb0"]], DIAL = i => PI * (1 - (i + 0.5) / FLOORS.length);
 export class Clear extends Scene {
     constructor(o) {
         super(o); const s = this.room = makeSet({ light: "indoor", shadows: false, sky: "#1d1512" }), wide = this.wide = isWide(), low = this.low = !gfx.T.shadows, mine = this.mine = [], own = q => { mine.push(q); return q; };
@@ -73,10 +75,10 @@ export class Clear extends Scene {
     // ── what she can do. on: where one stands for it · ✋: where the hand is
     get locked() { return this.floor >= FLOORS.length - 1; }
     spots() { const P = this.P, H = this.houses; return [{ id: "phone", at: P.tells, hand: [P.phone[0], P.phone[1] - 0.02, P.phone[2] + 0.10] }, { id: "chair", at: P.rests, hand: [P.chair[0] - Math.sin(P.ry) * 0.18, 0.92, P.chair[1] - Math.cos(P.ry) * 0.18] }, ...H.map((h, i) => ({ id: "house" + i, h, at: round(h.x * 1.4, h.z * 1.4, 0.30), hand: [h.x, TOP + 0.14, h.z], off: h.k > 0 })), { id: "note", at: [0.70, FRONTS + 0.36], hand: [0.70, 0.62, FRONTS + 0.06] }]; }
-    offer() { if (this.has) return this.spots()[this.has === "rests" || this.has === "kept" ? 1 : 0]; let best = null, d = T77.near; for (const q of this.spots()) { if (q.off) continue; const e = Math.hypot(this.L.x - q.at[0], this.L.z - q.at[1]); if (e < d) { d = e; best = q; } } return best; }
+    offer() { if (this.has && this.done_ && input.device === "touch") return null;          /* (a finger that taps every sign there is mustn't undo it) */ if (this.has) return this.spots()[this.has === "rests" || this.has === "kept" ? 1 : 0]; let best = null, d = T77.near; for (const q of this.spots()) { if (q.off) continue; const e = Math.hypot(this.L.x - q.at[0], this.L.z - q.at[1]); if (e < d) { d = e; best = q; } } return best; }
     /** pressed. One thing at a time; whatever she's doing goes to its end first (under a second) */
-    async does(q) {
-        if (this.busy || this.locked) return; this.busy = true; const L = this.L, P = this.P, E = this.E; try {
+    async does(q, sure = false) {
+        if (this.busy || this.locked && !sure) return; this.busy = true; const L = this.L, P = this.P, E = this.E; try {
             if (q.id === "phone") { if (!this.has) { this.free = false; await L.go([[...P.tells]], 1.2, -1.10); L.pose("lifts7", 0.3); await this.wait(0.22); this.has = "lifted"; E.lifts(); await this.wait(0.35); }
                 else if (this.has === "lifted") { L.pose("dials7", 0.25); await this.wait(0.25); E.turns(); await this.Z.over(1.15, k => { this.D.dials = k; }); this.D.dials = 0; L.pose("lifts7", 0.35); this.has = "told"; } else await this.undo(); }
             else if (q.id === "chair") { if (!this.has) { this.free = false; await L.go([[...P.rests]], 1.2, P.ry); const h = q.hand; L.hand = { x: h[0], y: h[1] - 0.02, z: h[2], w: 0 }; await this.Z.over(0.3, k => { L.hand.w = soft(k); }); E.wood(); this.has = "rests"; }
@@ -85,6 +87,18 @@ export class Clear extends Scene {
             else if (q.id === "note") { this.free = false; E.paper(); this.cut("note"); this.shut = false; this.reads = true; const from = this.t; await this.when(() => this.shut || this.t - from > T77.note || this.locked, 20); this.reads = false; this.cut("room"); this.free = true; }
         } finally { this.busy = false; }
     }
+    get done_() { return this.has === "told" || this.has === "kept"; }
+    /** a finger on one of the two signs: she goes there and does it, all of it. What she had in her hand at the other one is as if it had never been */
+    async goes(id) {
+        if (this.busy || this.locked || this.going) return; const mine = id === "phone" ? ["lifted", "told"] : ["rests", "kept"]; if (this.has === mine[1]) return; this.going = id; try { const q = this.spots().find(q => q.id === id); if (this.has && !mine.includes(this.has)) { this.busy = true; await this.undo(); this.busy = false; } if (!this.has) await this.does(q, true); if (this.has === mine[0]) await this.does(q, true); } finally { this.going = null; }
+    }
+    /** the two of them, on the picture: { el, id } */
+    signs() {
+        if (typeof document === "undefined" || !document.body) return; const on = this.t > T77.signs && !this.busy && !this.going && !this.locked && !this.reads && !ctx.paused, near = this.offer(); if (!this.signs_) { if (!on) return; this.signs_ = ["phone", "chair"].map(id => { const el = document.createElement("button"); el.className = "ah-sign"; el.dataset.id = id; el.setAttribute("aria-label", id === "phone" ? "The telephone" : "The chair"); el.tabIndex = -1; el.style.cssText = "position:fixed;left:0;top:0;width:52px;height:46px;margin:-23px 0 0 -26px;padding:0;border:0;border-radius:23px;background:rgba(20,14,22,.62);color:#fff;font:600 17px Fredoka,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;z-index:12;touch-action:none;cursor:pointer;transition:opacity .25s;opacity:0;pointer-events:none"; el.addEventListener("pointerdown", e => { e.stopPropagation(); e.preventDefault(); if (!ctx.paused) void this.goes(id); }); document.body.append(el); return { el, id }; }); }
+        const g = glyph("interact"), S = this.spots(), cam = this.set.camera; for (const q of this.signs_) { const { el, id } = q, sp = S.find(s => s.id === id), show = on && !(near && near.id === id) && !(this.done_ && id === (this.has === "told" ? "phone" : "chair")); if (q.g !== g) el.innerHTML = q.g = g; const v = _s.set(...sp.hand).project(cam), x = cl((v.x + 1) / 2 * innerWidth, 30, innerWidth - 30), y = cl((1 - v.y) / 2 * innerHeight, 30, innerHeight - 30); el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; if (q.show !== show) { q.show = show; el.style.opacity = show ? 1 : 0; el.style.pointerEvents = show ? "auto" : "none"; } }
+    }
+    /** pressed, and there's nothing next to her: she looks at the one, and at the other */
+    async glances() { if (this.looking) return; this.looking = true; const f = this.L.f; for (const q of this.spots().slice(0, 2)) { f.look(new V3(...q.hand)); await this.wait(0.7); } f.look(null); this.looking = false; }
     async lets() { const h = this.L.hand; if (!h) return; await this.Z.over(0.22, k => { h.w = 1 - soft(k); }); this.L.hand = null; }
     /** hangs up; takes her hand off the chair; gets up. As if nothing had been */
     async undo() {
@@ -96,15 +110,15 @@ export class Clear extends Scene {
     // ── the elevator comes up
     async script() {
         const at = this.o.floor || 0; if (at) { this.floor = FLOORS.indexOf(at); this.angle = this.needle.rotation.z = DIAL(this.floor); this.next = T77.floor; } await this.when(() => this.floor >= FLOORS.length - 1, 1e6); /* past 12: whatever she has in her hand now, counts */
-        this.free = false; await this.when(() => !this.busy, 4); await this.wait(1.1); this.E.opens(); await this.Z.over(T77.opens, k => { for (const w of this.wings) w.position.x = w.userData.s * (0.155 + 0.29 * soft(k)); }); await this.wait(0.5); this.over_ = true; const ending = this.has === "told" ? "told" : this.has === "kept" ? "kept" : "nothing"; if (this.o.end) this.o.end(ending);
+        this.free = false; await this.when(() => !this.busy && !this.going, 6); if (this.signs_) this.signs_.forEach(q => q.el.remove()); this.signs_ = null; await this.wait(1.1); this.E.opens(); await this.Z.over(T77.opens, k => { for (const w of this.wings) w.position.x = w.userData.s * (0.155 + 0.29 * soft(k)); }); await this.wait(0.5); this.over_ = true; const ending = this.has === "told" ? "told" : this.has === "kept" ? "kept" : "nothing"; if (this.o.end) this.o.end(ending);
     }
     every(dt, use) {
         const moves = Math.hypot(input.moveX || 0, input.moveY || 0) > 0.3; this.next -= dt * (this.has === "told" || this.has === "kept" ? T77.floor / T77.done : 1); this.ding += dt; if (this.next <= 0 && this.floor < FLOORS.length - 1) { this.floor++; this.next = T77.floor; this.ding = 0; this.doll.nudge(0.25 + 0.75 * this.floor / (FLOORS.length - 1)); this.E.floor(this.floor / (FLOORS.length - 1)); rumble(0.05, 0.08, 40); }
         { const to = this.floor < 0 ? DIAL(0) + 0.16 : DIAL(this.floor); this.angle += (to - this.angle) * tau(dt, 16); this.needle.rotation.z = this.angle + 0.05 * Math.exp(-this.ding * 7) * Math.sin(this.ding * 38); }
-        this.since += dt; if (this.reads && (use || moves)) { if (this.since > 0.5) this.shut = true; } else if (!this.locked && !this.busy) { if (moves && this.has) void this.leaves(); else if (use) { const q = this.offer(); if (q) { this.since = 0; void this.does(q); } } }
-        const q = !this.busy && !this.locked && !this.reads && this.offer(); this.spot = q ? new V3(...q.hand) : null; for (const h of this.houses) h.g.rotation.set(0, turn(h.a, 0.0, h.k), 0.10 * (1 - h.k)); this.B.update(dt); this.doll.update(dt); this.C.update(); this.u.update(dt); this.E.tick(dt);
+        this.since += dt; if (this.reads && (use || moves)) { if (this.since > 0.5) this.shut = true; } else if (!this.locked && !this.busy && !this.going) { if (moves && this.has) void this.leaves(); else if (use) { const q = this.offer(); if (q) { this.since = 0; void this.does(q); } else if (!this.has) void this.glances(); } }
+        this.signs(); const q = !this.busy && !this.going && !this.locked && !this.reads && this.offer(); this.spot = q ? new V3(...q.hand) : null; for (const h of this.houses) h.g.rotation.set(0, turn(h.a, 0.0, h.k), 0.10 * (1 - h.k)); this.B.update(dt); this.doll.update(dt); this.C.update(); this.u.update(dt); this.E.tick(dt);
     }
     /** the receiver: on its hook, or at her ear */
     late() { this.foot.position.set(this.L.x, 0.010, this.L.z); const r = this.horn, up = this.has === "lifted" || this.has === "told"; if (!up) { r.position.set(...this.lying); r.rotation.set(0, 0, PI / 2 - (this.before === "told" ? 0.20 : 0)); return; } const b = this.L.f.B.head; b.getWorldPosition(r.position); b.getWorldQuaternion(r.quaternion); const k = this.L.f.obj.scale.y; r.position.add(new V3(0.235, 0.075, 0.055).multiplyScalar(k).applyQuaternion(r.quaternion)); r.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.45, -PI / 2, 0))); }
-    away() { this.E.stop(); this.C.dispose(); this.B.dispose(); this.doll.dispose(); this.u.dispose(); this.mine.forEach(q => q.dispose()); this.room.dispose(); }
+    away() { if (this.signs_) this.signs_.forEach(q => q.el.remove()); this.E.stop(); this.C.dispose(); this.B.dispose(); this.doll.dispose(); this.u.dispose(); this.mine.forEach(q => q.dispose()); this.room.dispose(); }
 }

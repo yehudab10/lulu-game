@@ -18,7 +18,7 @@ const SKY = [[0, "#141C38", "#26305A", "#51486E"], [0.22, "#4A5684", "#C08E8E", 
 const between = (L, k) => { let i = 0; while (i < L.length - 2 && L[i + 1][0] < k) i++; return [L[i], L[i + 1], cl((k - L[i][0]) / (L[i + 1][0] - L[i][0]))]; };
 
 export class Ending {
-    constructor(S) { this.S = S; this.t = 0; }
+    constructor(S) { this.S = S; this.t = 0; this.hand = null; this.pz = -3.6; }
     sets() {
         const S = this.S, own = S.R.own; S.sits(); S.L.pose("sit" + S.pose_, 0); this.street(); this.light(1);
         const g = this.sprig = new THREE.Group(), a = thing("plant"), b = thing("belt"); g.add(a, b); g.scale.setScalar(0.62); S.set.add(g); const at = this.shelf(); g.position.set(...at); g.rotation.y = 0.2;
@@ -67,8 +67,21 @@ export class Ending {
         this.clock(3.9); await S.wait(0.6); this.clock(4); this.tock(); await S.wait(T.clock - 0.6); this.zoom(0.62); await this.off(T.off); await this.days(T.day); await S.wait(0.5);
         this.clock(4.9); await S.wait(0.6); this.clock(5); this.tock(); await S.wait(T.clock - 0.6); this.zoom(0.62); await this.off(T.off * 0.6); await this.days(T.day * 0.8); await S.wait(0.4);
         this.clock(5.9); await S.wait(0.6); this.clock(6); this.tock(); await S.wait(T.last - 0.6); this.zoom(0.62); await S.wait(0.7); this.lit(0); noise(0.04, 0.05, 700); await S.wait(T.out); this.out = true;
-        S.bell(0.8); await S.wait(0.5); void F;
+        // and behind us the bell
+        S.bell(0.9); this.stands(); const home = this.home(), back = T.back; await S.Z.over(0.9, k => this.zoom(0.62 * (1 - k))); if (S.calm) this.lens(home.p, home.to, home.fov); else { const a = this.at, q0 = S.set.camera.quaternion.clone(), e0 = new THREE.Euler().setFromQuaternion(q0, "YXZ"), c = new THREE.PerspectiveCamera(); c.position.copy(home.p); c.lookAt(home.to); const e1 = new THREE.Euler().setFromQuaternion(c.quaternion, "YXZ"), e = new THREE.Euler(0, 0, 0, "YXZ"), y1 = e1.y + (e1.y < e0.y ? 2 * PI : 0), y = y1 - e0.y > 4.5 ? y1 - 2 * PI : y1; let k = 0; S.eye(m => { const q = soft(k); m.position.lerpVectors(a, home.p, q); m.quaternion.setFromEuler(e.set(lerp(e0.x, e1.x, q), lerp(e0.y, y, q), 0)); m.fov = lerp(this.f1, home.fov, q); }); await S.Z.over(back, u => { k = u; }); }
+        F.g.visible = this.sky.visible = false; const knob = () => new V3(S.doorX + 0.39, 1.10, -2.66); S.L.look(knob()); await S.hand(knob, T.door);
+        // she opens. Somebody small, with a pot
+        this.hand = 0; await S.Z.over(0.4, k => { this.hand = soft(k); }); noise(0.06, 0.12, 900); tone(196, 0.07, "triangle", 0.10, 150); const p = this.P; this.pz = -3.62; this.here = true; p.look(S.L.B.head); await S.Z.over(T.opens, k => { S.opens(soft(k)); this.hand = 1 - soft(cl(k * 2.5 - 0.6)); }); this.hand = null; S.L.look(p.B.head); S.life.mood = "smile"; await S.wait(0.9); p.feel("content"); S.seen_(); const from = this.pz, to = -2.05; await S.Z.over((to - from) / 0.75, k => { this.pz = lerp(from, to, k); this.walk = k < 1 ? 0.75 : 0; }); this.walk = 0; await S.wait(1.2);
     }
-    every(dt) { this.t += dt; const F = this.F; if (F.g.visible) F.update(dt); if (this.ticks && (this.tk = (this.tk || 0) - dt) < 0) { this.tk = 0.42; tone(this.tq = this.tq === 900 ? 760 : 900, 0.02, "square", 0.012); } }
-    away() { this.F.dispose(); this.P.free && this.P.free(); }
+    /** She's up and by the door before the lens has come round */
+    stands() { const S = this.S, H = S.life, X = S.doorX; S.sat_ = null; S.pose_ = ""; Object.assign(H, { on_: null, next: null, path: [], phase: "still", sat: 0, leaving: false, lying: false, flat_: false, wait: 1e9 }); let b = [X + 0.84, -1.95], d = 1e9; for (let u = 0.72; u <= 1.25; u += 0.08) for (let z = -2.3; z <= -1.4; z += 0.1) { if (H.full(X + u, z, {})) continue; const e = Math.abs(u - 0.84) + Math.abs(z + 1.95); if (e < d) { d = e; b = [X + u, z]; } } H.p.x = b[0]; H.p.z = b[1]; H.h = Math.atan2(X - b[0], -2.75 - b[1]); S.L.pose("stand", 0); S.L.look(null); }
+    /** from over by the window, back at her door: she on the right, the lamp wherever it is */
+    home() { const S = this.S, X = S.doorX + 0.30, tall = S.things.filter(q => q.body && q.box.max.y > 0.95), w = S.wide; let b = null, d = 1e9; for (let u = -1.4; u <= 1.41; u += 0.2) for (let z = 0.7; z <= 2.3; z += 0.2) { const x = X + u; if (Math.abs(x - S.win.x) > 2.7) continue; let c = Math.abs(u + 0.4) * 0.6 + Math.abs(z - 1.7); for (let k = 0; k <= 0.9; k += 0.1) if (tall.some(q => Math.hypot(q.p.x - lerp(x, X, k), q.p.z - lerp(z, -2.5, k)) < 0.35 + Math.max(q.box.max.x, q.box.max.z) * 0.6)) c += 1; if (c < d) { d = c; b = [x, z]; } } return { p: new V3(b[0], 1.62, b[1]), to: new V3(X, 1.02, -2.5), fov: w ? 36 : 50 }; }
+    /** Platz, the pot between her hands; Lulu's hand on the door */
+    folk(dt) {
+        const S = this.S, p = this.P, L = S.L; p.obj.visible = this.pot.visible = !!this.here; if (this.here) { p.obj.position.set(S.doorX - 0.02, 0.004, this.pz); p.obj.rotation.y = 0; p.obj.updateMatrixWorld(true); const v = p.obj.localToWorld(new V3(0, 0.70, 0.30)); this.pot.position.copy(v); this.pot.rotation.y = 0; for (const [k, g] of [["hand", 1], ["hand2", -1]]) { const h = p.obj.localToWorld(new V3(0.160 * g, 0.80, 0.29)); p[k] = { x: h.x, y: h.y, z: h.z, w: 1, left: g > 0, g: 0.4 }; } p.update(dt, { walk: this.walk || 0 }); }
+        if (this.hand > 0) { const a = 1.75 * S.ajar_, x = S.doorX - 0.48 + 0.87 * Math.cos(a), z = -2.72 + 0.87 * Math.sin(a); L.hand = { x, y: 1.0, z: z + 0.10, w: this.hand, left: false }; L.reachOut(); }
+    }
+    every(dt) { this.t += dt; this.folk(dt); const F = this.F; if (F.g.visible) F.update(dt); if (this.ticks && (this.tk = (this.tk || 0) - dt) < 0) { this.tk = 0.42; tone(this.tq = this.tq === 900 ? 760 : 900, 0.02, "square", 0.012); } }
+    away() { this.F.dispose(); this.P.obj.removeFromParent(); if (this.P.own) this.P.own.dispose(); }
 }
