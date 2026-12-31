@@ -5,9 +5,10 @@ const J = JSON.stringify, X = "__lulu3d.ctx.five", WAYS = { told: "hctold", kept
 module.exports = {
     name: "homecold", save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: { width: 390, height: 844 },
     async run(t) {
-        const p = t.page, origin = new URL(p.url()).origin, g = c => t.game(c), said = []; p.on("console", m => { if (/two things are called/.test(m.text())) said.push(m.text()); });
+        const p = t.page, origin = new URL(p.url()).origin, g = c => t.game(c), T0 = Date.now(), said = []; p.on("console", m => { if (/two things are called/.test(m.text())) said.push(m.text()); });
         /** the story's first page; the empty scenes are in before the chapter is fetched. says: what the stand-in for 7.7 ends with */
         const page = async says => {
+            console.log("    " + Math.round((Date.now() - T0) / 1000) + " s: the page, " + says);
             await p.goto(origin + "/3d/storymode.html?test&storymode=1&open=13"); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && ${X}`, "the story's page", 170000)) return false;
             await p.evaluate(async says => {
                 const C = await import("/3d/js/features/athome/chapter.js"); window.__ran = []; window.__stood = [];
@@ -23,7 +24,7 @@ module.exports = {
         // the soup, really, and then through the stand-ins to the end
         const run = async (says, beat) => { await g(`(ctx.five.begin(13), ctx.five.play("${beat}"), 0)`); };
         await run("kept", "hcsoup"); if (!await t.until("__lulu3d.ctx.five.S.beat === 'hcsoup' && !!(__lulu3d.ctx.stage || 1) && __ran.length === 0 && __lulu3d.state === 'playing'", "7.6, out in the town", 240000)) return;
-        if (!await t.until("__ran.some(q => q[0] === 'cleartable')", "over, and up into the room", 400000)) return; if (!await t.until(`${X}.S.done.includes(13)`, "and to the end", 120000)) return;
+        /* (7.6 has a test of its own, in its own time: here it runs as fast as it can) */ const soup = await p.evaluate(async () => { const C = __lulu3d.ctx.coldsoup, t0 = Date.now(); let i = 0; for (; Date.now() - t0 < 200000 && !window.__ran.length; i++) { const n = C && C.now; if (n && n.tick) n.tick(1 / 30); if (i % 6 === 0) await new Promise(r => setTimeout(r, 0)); else await null; } return [i, window.__ran.length, __lulu3d.ctx.five.S.beat]; }); console.log("    the soup " + J(soup)); if (!await t.until("__ran.some(q => q[0] === 'cleartable')", "over, and up into the room", 200000)) return; if (!await t.until(`${X}.S.done.includes(13)`, "and to the end", 120000)) return;
         const L = await t.L("__beats.filter(b => /^hc/.test(b))"), ran = await t.L("__ran"); t.check("the way she went, and only that one", J(L.filter(b => b !== "hcdark")) === J(["hcsoup", "hctable", "hckept", "hclast"]), J(L)); if (await t.L("__stood.includes('lastpicture')")) t.check("the last picture knows which", J(ran[ran.length - 1]) === J(["lastpicture", "kept"]), J(ran));
         // each of them: the page is closed in the middle of it; "Go on" → the same one
         for (const e of ["told", "kept", "nothing"]) {
