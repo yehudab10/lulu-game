@@ -29,8 +29,8 @@ export function things(root, own, mat, Z, { low = false } = {}) {
     const KIND = {
         /** a café: three tables in the parking lane; they shut their umbrellas and hop up onto the sidewalk, one behind the other */
         cafe(N) {
-            const sets = many(LOOK.table(), 3 * N), tops = [many(LOOK.shade(), 3 * N), many(LOOK.shade("#3F8F7F", "#F2C14E"), 3 * N)];
-            return (J, x, side) => slot(J, "cafe", x, side, 3, (k, t, j) => { for (let i = 0; i < 3; i++) { const q = k[i], n = j * 3 + i, u = ease(q * 2.2), w = ease((q - 0.35) / 0.65), h = sin(PI * w), X = x + (i - 1) * 1.72, z = Z + side * lerp(4.62, 7.35, w), y = UP * w + 0.38 * h, r = 0.22 * (i - 1) + side * 0.5 * h; put(sets, n, X, y, z, r, 0, 1 - 0.10 * h, 1 + 0.12 * h, 1 - 0.10 * h, 0.16 * h); tops.forEach((m, a) => put(m, n, X, y + lerp(1.76, 1.10, u), z, r + 0.4 * i, 0, a === j % 2 ? lerp(1, 0.17, u) : 0, lerp(1, 2.5, u), a === j % 2 ? lerp(1, 0.17, u) : 0, 0.16 * h)); } dirty(sets, ...tops); }, { first: 0.22, go: 0.30 });
+            const sets = many(LOOK.table(), 3 * N), tops = low ? [many(LOOK.shade(), 3 * N)] : [many(LOOK.shade(), 3 * N), many(LOOK.shade("#3F8F7F", "#F2C14E"), 3 * N)];
+            return (J, x, side) => slot(J, "cafe", x, side, 3, (k, t, j) => { for (let i = 0; i < 3; i++) { const q = k[i], n = j * 3 + i, u = ease(q * 2.2), w = ease((q - 0.35) / 0.65), h = sin(PI * w), X = x + (i - 1) * 1.72, z = Z + side * lerp(4.62, 7.35, w), y = UP * w + 0.38 * h, r = 0.22 * (i - 1) + side * 0.5 * h; put(sets, n, X, y, z, r, 0, 1 - 0.10 * h, 1 + 0.12 * h, 1 - 0.10 * h, 0.16 * h); tops.forEach((m, a) => put(m, n, X, y + lerp(1.76, 1.10, u), z, r + 0.4 * i, 0, a === j % tops.length ? lerp(1, 0.17, u) : 0, lerp(1, 2.5, u), a === j % tops.length ? lerp(1, 0.17, u) : 0, 0.16 * h)); } dirty(sets, ...tops); }, { first: 0.22, go: 0.30 });
         },
         /** a hot-dog stand: it rolls up over the curb, turns round once, and stands there */
         stand(N) {
