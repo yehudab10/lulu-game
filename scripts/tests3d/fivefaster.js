@@ -20,7 +20,7 @@ module.exports = {
     const press = async (what, label) => { if (!await t.until(`[...document.querySelectorAll("#screenCard button")].some(b => b.checkVisibility() && b.textContent.trim() === ${JSON.stringify(label)})`, `${what}: the first page has "${label}"`, 60000)) return false; await p.evaluate(l => [...document.querySelectorAll("#screenCard button")].find(b => b.textContent.trim() === l).click(), label); return true; };
     const into = async (kind, id, want, f, reload) => {
       const what = `${id}, ${kind}${f.went ? ", " + f.went : Object.keys(f).length ? "" : ", nothing written down"}`, [label, S] = KINDS[kind];
-      await p.evaluate(async s => { const { setState } = await import("/3d/js/core/ctx.js"), { saveNow } = await import("/3d/js/core/save.js"), five = __lulu3d.ctx.five; five.stop(); Object.assign(five.S, JSON.parse(s)); saveNow(); setState("play"); setState("title"); }, JSON.stringify(S(id, f)));
+      await p.evaluate(async s => { const { setState } = await import("/3d/js/core/ctx.js"), { saveNow } = await import("/3d/js/core/save.js"), five = __lulu3d.ctx.five; five.stop(); Object.assign(five.S, JSON.parse(s)); saveNow(); setState("title"); }, JSON.stringify(S(id, f)));
       if (reload && !await page(what + ": the page again")) return false; const n = await t.L("__see.log.length");
       if (!await press(what, label) || !await t.until(`__see.log.length > ${n} && ${end}.first && __lulu3d.ctx.five.S.ch === 6`, what + ": it goes on", 240000)) return false;
       const q = JSON.parse(await t.L(`JSON.stringify({ id: ${end}.id, first: ${end}.first, beat: ${X}.S.beat, facts: ${X}.facts() })`)), lost = Object.keys(f).filter(k => JSON.stringify(f[k]) !== JSON.stringify(q.facts[k]));
