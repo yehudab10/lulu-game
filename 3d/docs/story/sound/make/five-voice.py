@@ -60,7 +60,7 @@ def where(l):
     if b=='h3.8': return 'door'
     # chapter 4
     if b=='h4.1': return 'room'
-    if l['key']=='doubleparked': return 'car'
+    if l['key']=='doubleparked' or b=='h4.3' and l['key']!='standhere' or b=='h4.4': return 'car'
     if b=='h4.5': return 'street'      # (Ocean Parkway at three in the morning, wet, nobody speaks)
     if b[0]=='h': return 'out'
     if b=='nice': return 'speaker far' if p=='zaidy' else 'speaker' if p=='bubbe' else 'car'

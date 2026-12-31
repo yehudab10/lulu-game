@@ -220,14 +220,14 @@
   },
   "catchagain": {
    "try": [
-    "Lululeh! Catch! Slower, it's\u2014",
-    "LULULEH! CATCH! Slower, it's\u2014"
+    "Lululeh! Catch! Slower, it's—",
+    "LULULEH! CATCH! Slower, it's—"
    ]
   },
   "thismirel": {
    "try": [
-    "Bubbe, this is Mearil, she\u2014",
-    "Bubby, this is Mihrel, she\u2014"
+    "Bubbe, this is Mearil, she—",
+    "Bubby, this is Mihrel, she—"
    ]
   },
   "bubbeshouse": {
@@ -379,9 +379,9 @@
   },
   "mireldash": {
    "try": [
-    "Mearil\u2014",
-    "Mihrel\u2014",
-    "[Meerel\u2014] wait!",
+    "Mearil—",
+    "Mihrel—",
+    "[Meerel—] wait!",
     "Meerel..."
    ],
    "pick": "6i~3"
@@ -814,7 +814,7 @@
   },
   "illbesix": {
    "try": [
-    "And I'll be\u2014",
+    "And I'll be—",
     "And I'll be..."
    ]
   },
@@ -1284,7 +1284,7 @@
   },
   "youpushit": {
    "try": [
-    "It doesn't stick. You push, and then\u2014",
+    "It doesn't stick. You push, and then—",
     "It doesn't stick. You push, and then...",
     "[It doesn't stick. You push, and then] you turn it to the left."
    ],
@@ -2433,6 +2433,105 @@
     "The circle was not necessary.",
     "It was good. [The circle was not necessary.]",
     "Good. [The circle was not necessary.]"
+   ]
+  },
+  "whatfor3": {
+   "try": [
+    "I still don't know what it's for.",
+    "Hm. [I still don't know what it's for.]",
+    "I looked again. [I still don't know what it's for.]"
+   ]
+  },
+  "goodmorning4": {
+   "try": [
+    "Good morning.",
+    "It's light. [Good morning.]",
+    "[Good morning.] It's five o'clock."
+   ]
+  },
+  "wheresleep": {
+   "try": [
+    "Where does she sleep, love?",
+    "Oh, dear. [Where does she sleep, love?]",
+    "Look at that car. [Where does she sleep, love?]"
+   ]
+  },
+  "takeherapiece": {
+   "try": [
+    "Take her a piece.",
+    "Here you are, love. [Take her a piece.]",
+    "[Take her a piece.] There's plenty."
+   ]
+  },
+  "itsegg": {
+   "try": [
+    "It is egg. On Tuesday it was also egg.",
+    "Please. [It is egg. On Tuesday it was also egg.]",
+    "It is egg... On Tuesday it was also egg."
+   ]
+  },
+  "itsgood": {
+   "try": [
+    "It's good.",
+    "Mm. [It's good.]",
+    "[It's good.] It's really good."
+   ]
+  },
+  "slowerhere": {
+   "try": [
+    "Slower here, please. There's a hydrant.",
+    "Next street. [Slower here, please. There's a hydrant.]",
+    "Slower here, please... There's a hydrant."
+   ]
+  },
+  "newcurtains": {
+   "try": [
+    "The third floor has new curtains.",
+    "Ah. [The third floor has new curtains.]",
+    "[The third floor has new curtains.] They're blue."
+   ]
+  },
+  "thatone": {
+   "try": [
+    "That one. With the lamp.",
+    "Up there. [That one. With the lamp.]",
+    "That one... With the lamp."
+   ]
+  },
+  "thatsme": {
+   "try": [
+    "That's ME!",
+    "That's me!",
+    "Wait. The lamp? [That's ME!]"
+   ]
+  },
+  "couchalot": {
+   "try": [
+    "You move the couch a lot.",
+    "Hm. [You move the couch a lot.]",
+    "[You move the couch a lot.] I can see it from here."
+   ]
+  },
+  "leavelighton": {
+   "try": [
+    "You leave it on when you go out.",
+    "The lamp. [You leave it on when you go out.]",
+    "[You leave it on when you go out.] I can see it from here."
+   ]
+  },
+  "arefourover": {
+   "try": [
+    "Are my four minutes over?",
+    "Um. [Are my four minutes over?]",
+    "So... [Are my four minutes over?]"
+   ]
+  },
+  "notover": {
+   "try": [
+    "No.",
+    "Four minutes? [No.]",
+    "[No.] Not yet.",
+    "Is it over? [No.] It isn't."
    ]
   }
  }
