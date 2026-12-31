@@ -19,6 +19,10 @@
 
 ## What's live
 
+**OWNER, 2026-12-31: "as soon as season 1 is done with those polishes, push story mode to the main site."** So the switch goes on after: 4.3 end, 4.4 end, 4.8 (branch `ci/five-last`), the unsure voice lines again (`ci/voices-one`), title button checked and a what's-new note, one run through the whole season. The coordinator sets `SWITCH = true` in `features/fivemin/switch.js`. The regular-game gifts of bigwater.md 7 and 8 may follow later. Not in the iPhone app.
+
+**Season 2, chapter 1** is live since 2026-12-31 (8b35f3eac, `OPEN` 7, hidden like the rest).
+
 **All of season 1**, "Back in Five Minutes", chapters 1 to 6 (chapter 6 since 2026-12-30, d8f678e08; its beginning and its end played live upright, no errors): https://lulu.boats/3d/storymode.html?storymode=1 (hidden; no button on the title yet). Two scenes by themselves: `&try=write`, `&try=run`. The owner was given the links and asked how they feel; no answer yet. Nobody has LISTENED to the voices of chapter 6, only measured them; the lines that are unsure stand in `takes/chapter6` notes on ci/five-voices (weakest: `yesworth`, `whohasbunim`).
 
 ## How it hangs together
@@ -94,7 +98,7 @@ Found on the way, worth knowing:
 ### Small things, for later
 - Chapters 3 and 5: the word STEER stands under the stick while Lulu's on foot (text in `features/foot/index.js`).
 - Chapter 4: ends of 4.3 and 4.4, rest of 4.8; "I found a shopping list".
-- Before the switch goes on: title button, what's-new note, a run on a real iPhone, what carries over from season 1 (bigwater.md, 7 and 8).
+- After the switch: what carries over from season 1 (bigwater.md, 7 and 8); a run on a real iPhone (only the owner can).
 - Nobody has listened to the voices and sounds of chapters 3 to 6 by ear, and nothing has run on a real phone.
 
 Pictures: `pictures/` here (the figures of chapter 6 and season 2, my run through 6.7, the rough ending). Tools: `tools/`; paths in them point at the old container.
