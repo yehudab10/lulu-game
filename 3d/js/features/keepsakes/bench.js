@@ -81,7 +81,7 @@ function say(id, { sure = false, from = 0, to = 99, lulu = [] } = {}) {
     D.talk = { id, l, lulu, i: 0, t: secs(l[0]), gap: 0 }; D.m.says = true; D.quiet = 0; if (D.ride) D.ride.said[id] = 1; (D.log || (D.log = [])).push(id); return true;
 }
 /** A line over somebody, on foot or at the wheel. → does one see it? */
-function over(text, at, y, sure) { if (ctx.foot && ctx.foot.active) { const b = ctx.foot.say(at, text, secs(text), { y, own: sure }); return !!b && !b.el.classList.contains("calm-off"); } const b = bubble(text, at, { t: secs(text), y }), no = b.el.classList.contains("calm-off"); if (no && sure) b.el.classList.remove("calm-off"); return !no || sure; }
+function over(text, at, y, sure) { if (ctx.foot && ctx.foot.active) { const b = ctx.foot.say(at, text, secs(text), { y, own: sure }); return !!b && !b.el.classList.contains("calm-off"); } const b = D.bub = bubble(text, at, { t: secs(text), y }), no = b.el.classList.contains("calm-off"); if (no && sure) b.el.classList.remove("calm-off"); return !no || sure; }
 const secs = s => 1.3 + s.length * 0.045;
 function speak(dt) {
     const q = D.talk; if (!q) { D.m.says = false; return; } q.t -= dt; const hers = !q.lulu.includes(q.i); D.m.says = hers && q.t > 0.5 && !q.gap; if (q.t > 0) return; if (++q.i >= q.l.length) { D.talk = null; D.m.says = false; return; }
@@ -120,7 +120,7 @@ onHello(() => {
 
 // ── from one place to the other ──
 on("foot:start", e => {
-    if (D.st === "door" || D.st === "up" || D.st === "hail") { if (D.door) swing(0); D.st = "back"; D.way = []; return; } if (D.st !== "car") return; unseat(); if (!e || !/^(parked|droveOff)$/.test(e.reason)) { sit(); return; }
+    if (D.st === "door" || D.st === "up" || D.st === "hail") { if (D.door) swing(0); D.st = "back"; D.way = []; return; } if (D.st !== "car") return; if (D.bub) { D.bub.t = D.bub.dur + 1; D.bub = null; } unseat(); if (!e || !/^(parked|droveOff)$/.test(e.reason)) { sit(); return; }
     const c = ctx.foot.parkedCar || carAt(); doorOf(c, _v); stand(_v, c.h - Math.PI / 2); D.m.pose("stand", 0); D.st = "with"; D.t = 0; D.way = []; if (D.spot && dist(_v, D.spot) < 26) { D.st = "back"; return; } if (!D.ride.said.out) { D.m.look(ctx.foot.obj); say("out", { sure: true, lulu: [1] }); }
 });
 on("foot:getin", () => { if (D.st === "with") D.st = "in"; });
