@@ -7,7 +7,7 @@
 // saved, and the next scene begins by itself, so that one bad scene doesn't hide the ones behind it.
 // One line of the output per scene: ROW | chapter | scene | who | dev | seconds | over | still: the longest nothing moved in the picture (when) | dull: the longest without a line, another picture or another hand (when) | gone: the longest without Lulu (or her car) in the picture (when) | twice: lines | wrong: errors | where it was
 // FIVE_WHO="<who> <chapter> <dev> [wide]" somebody else, FIVE_FROM / FIVE_TO=<beat id> another stretch, FIVE_CAP=<seconds> another limit for every scene; FIVE_PROBE=<code> is asked where somebody is stuck.
-const J = JSON.stringify, LATE = 45, MORE = 60, NEW = 400;
+const J = JSON.stringify, LATE = 60, MORE = 60, NEW = 400;
 /** The scenes, in the order in which somebody comes through who never does anything. */
 const WAY = {
   1: ["nice", "dish", "night", "window", "street", "garage", "road", "hitch", "ride", "foot", "climb", "bulb", "round", "outside"],
@@ -22,7 +22,7 @@ const WAY = {
 const FACTS = { 1: {}, 2: {}, 3: {}, 4: { came: "late", crossed: "honked", cake: "four" }, 5: { came: "late", crossed: "honked", cake: "four", ticket: 1, missed: 3 }, 6: { came: "with", cake: "six", ticket: 1, earring: "bubbe", missed: 3, crossed: "honked", crate: 1, waited: "again" }, 7: {} };
 /** Seconds a scene takes somebody who does it right. */
 const BY = {
-  1: { nice: 378, dish: 84, night: 49, window: 52, street: 35, garage: 137, road: 112, hitch: 18, ride: 235, climb: 72 },
+  1: { nice: 378, dish: 84, night: 49, window: 52, street: 35, garage: 137, road: 112, hitch: 18, ride: 235, foot: 18, climb: 72, bulb: 43, round: 54, outside: 47 },
   2: { townout: 166, ima: 70, puddle: 61, puddleold: 55, puddledry: 105, doors: 24, fraidy: 33, leibish2: 35, glasses: 28, second: 62, parking: 72 },
   3: { bench: 40, answer: 16, five: 321, spot: 62, gold: 23, sheets: 10, chase: 5, getz: 61, minutes: 121, ring: 88, hundred: 118, chain: 130 },
   4: { uptown: 42, steps: 67, strings: 36, windows: 115, closet: 234, bunim: 109, resting: 49, sheresting: 69, earring: 274, couch: 72 },
