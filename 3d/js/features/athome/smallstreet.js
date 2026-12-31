@@ -10,6 +10,7 @@ import { smallhouse, K } from "./smallhouse.js";
 import { fullroom, needEmpty, TOP } from "./fullroom.js";
 import { bigBoard, Y } from "./board.js";
 import { HOUSE } from "./boardplan.js";
+import { ctx } from "../../core/ctx.js";
 import { gfx } from "../../core/quality.js";
 import { pic } from "./front.js";
 import * as F from "../fivemin/neighbors.js";
@@ -21,7 +22,7 @@ const TABLE = { top: TOP + Y, house: [HOUSE.up, HOUSE.wide], her: [[-0.49, 1.45,
  * Only Lulu grows: she holds the couch the whole way, and she's as large as her hand has to be in the picture (large · from: at the start). Nobody sees it, because at first she's so near that all one sees of her is an arm; the rest of her comes in from the side.
  * lean, turn: how far she leans over at the start, and how far she stands behind the lens (the arm comes in over our shoulder, and the rest of her, a blue curtain over half the picture, stays out of it until she's smaller) · f, p: where her fingers point, where her palm looks, at the start · grip: where on the couch they hold it · hold: how it hangs there · tiny: how much too large the couch is at the end
  */
-export const BACK = { secs: 6.4, tiny: 2.3, grip: [0.0, 0.985, -0.33], look: [
+export const BACK = { secs: 6.4, tiny: 3.5, grip: [0.0, 0.985, -0.33], look: [
     { from: [1.13, 1.84, 2.76], to: [-0.30, 0.98, 0.76], fov: 61, lean: 0.75, turn: 0.35, size: 10.5, at: [0.05, 0.52, 0.10], f: [0.50, -0.80, -0.34], p: [-0.10, -0.42, 0.90] },
     { from: [0.92, 1.70, 2.16], to: [-0.28, 0.96, 0.46], fov: 41, lean: 0.88, turn: 0.85, size: 11, at: [0, 0.38, 0.0], f: [0.62, -0.74, -0.26], p: [-0.05, -0.36, 0.93] }] };
 /** her hand at the end, as she stands there: where the fingers point, where the palm looks */
@@ -78,15 +79,21 @@ export class SmallStreet extends Stays {
         const u = k, n = s.h0.v.clone().normalize().lerp(s.h1.v.clone().normalize(), soft(u)).normalize(), near = 1 - 0.70 * soft(k / 0.03) * (1 - soft((k - 0.52) / 0.36)), size = lg(s.s0, K, u) * near, q = c.quaternion.clone().multiply(s.h0.q.clone().slerp(s.h1.q, soft(u))), r = lg(s.h0.v.length(), s.h1.v.length(), u) * near, P = n.multiplyScalar(r).applyQuaternion(c.quaternion).add(c.position);
         this.u_ = soft(u); G.position.set(0, 0, 0); G.quaternion.identity(); G.scale.setScalar(1); G.updateMatrixWorld(true); L.look(v.set(-0.1, 1.0, 0.7)); L.update(this.dt_ || 1 / 30, {}); G.updateMatrixWorld(true); const at = this.hold.at.getWorldPosition(new V3()); G.scale.setScalar(size); G.quaternion.copy(q); G.position.copy(P).sub(at.multiplyScalar(size).applyQuaternion(q));
         // and what she holds
-        const z = lg(1, BACK.tiny, soft((k - 0.35) / 0.65)) * near, t = q.clone().multiply(s.t0.clone().slerp(s.t1, soft(u))); T.g.scale.setScalar(z); T.g.quaternion.copy(t); if (!this.lit) { this.lit = true; for (const g of [G, T.g]) g.traverse(o => { o.castShadow = false; }); } T.g.position.copy(P).sub(v.set(...BACK.grip).multiplyScalar(z).applyQuaternion(t));
+        const z = lg(1, BACK.tiny, soft((k - 0.35) / 0.65)) * near, t = q.clone().multiply(s.t0.clone().slerp(s.t1, soft(u))); T.g.scale.setScalar(z); T.g.quaternion.copy(t); if (!this.lit) { this.lit = true; this.cast = []; for (const g of [G, T.g]) g.traverse(o => { if (o.castShadow) { this.cast.push(o); o.castShadow = false; } }); } T.g.position.copy(P).sub(v.set(...BACK.grip).multiplyScalar(z).applyQuaternion(t));
         { const g = this.glow_, w = soft((k - 0.28) / 0.5), f = (1 - near) / 0.7; v.set(1.1, 0.9, 0.2).multiplyScalar(size * 0.16).applyQuaternion(c.quaternion).add(c.position); g.position.copy(v).lerp(this.shine, w); g.intensity = lg(0.02 + 6.0 * f, 320, w); g.distance = lg(4 * r, 2.8 * K, w); /* (one light: at first it goes along with the lens, so that what she holds stays as bright as it was in the room; then it's the table's own) */ } this.far_ = true;
         // her blouse stays her blouse in that yellow light; her room's the brightest in the house
         const b = this.blue || (this.blue = this.top()), e = 1 - 0.75 * soft((k - 0.2) / 0.6), m = L.clothMesh && L.clothMesh.material; if (m && m.emissive) { m.emissive.copy(b).multiplyScalar(0.26 * e); } this.hold.mat.emissive.copy(this.hold.mat.color).multiplyScalar(0.07 + 0.08 * e); this.warm.intensity = 55 * soft((k - 0.2) / 0.6); this.halo.material.opacity = 0.32 * soft((k - 0.3) / 0.5);
     }
+    /** Once, in the first moments, while one still only sees her room and nothing moves in it: the beginning and the end are drawn and not shown, so that everything's there when it starts (else the first step of the move back stood still for a second) */
+    first() {
+        this.first_ = true; const T = this.T_, c = this.set.camera, g = T.g, was = [c.position.clone(), c.quaternion.clone(), c.fov, c.near, g.position.clone(), g.quaternion.clone(), g.scale.clone()]; this.G.visible = true; this.seams();
+        for (const k of [1, 0]) { this.back(k); ctx.drawPicture(this.set.scene, c); }
+        c.position.copy(was[0]); c.quaternion.copy(was[1]); c.fov = was[2]; c.near = was[3]; c.updateProjectionMatrix(); c.updateMatrixWorld(); g.position.copy(was[4]); g.quaternion.copy(was[5]); g.scale.copy(was[6]); for (const o of this.cast) o.castShadow = true; this.lit = false; this.s = null; this.warm.intensity = this.glow_.intensity = this.halo.material.opacity = 0; this.G.visible = false; ctx.drawPicture(this.set.scene, c);
+    }
     /** the color of what she has on, as it is on her sleeve */
     top() { const c = new THREE.Color("#2E8FD6"), m = this.her.clothMesh, g = m && m.geometry, C = g && g.attributes.color, J = g && g.attributes.skinIndex; if (!C || !J || !m.skeleton) return c; const on = m.skeleton.bones.map(b => /^(ForeArmR|HangR|UpArmR|foreR)$/.test(b.name)); let n = 0, r = 0, u = 0, b = 0; for (let i = 0; i < J.count; i++) if (on[J.getX(i)]) { r += C.getX(i); u += C.getY(i); b += C.getZ(i); n++; } if (!n) return c; this.top_ = [r / n, u / n, b / n].map(x => +x.toFixed(3)); return c.setRGB(r / n, u / n, b / n); }
     every(dt) {
-        const T = this.T_; this.dt_ = dt; const g = this.peg.g; if (this.k_ < 0) { this.G.visible = false; const d = new V3(0.0, 0.47, 0.16).applyAxisAngle(new V3(0, 1, 0), T.ry); g.position.set(T.p.x + d.x, this.y0 + d.y - 0.045 * 8.2, T.p.z + d.z); g.rotation.set(-0.12, T.ry, 0, "YXZ"); return; }
+        const T = this.T_; this.dt_ = dt; const g = this.peg.g; if (!this.first_ && this.her.dressed) this.first(); if (this.k_ < 0) { this.G.visible = false; const d = new V3(0.0, 0.47, 0.16).applyAxisAngle(new V3(0, 1, 0), T.ry); g.position.set(T.p.x + d.x, this.y0 + d.y - 0.045 * 8.2, T.p.z + d.z); g.rotation.set(-0.12, T.ry, 0, "YXZ"); return; }
         this.G.visible = true; const wide = innerWidth >= innerHeight; if (!this.s || wide !== this.wide_ || this.set.camera.aspect !== this.asp_) { this.wide_ = wide; this.asp_ = this.set.camera.aspect; if (this.U.wide !== wide) this.room5(); this.lies(); this.middle(this.at0 ?? this.life.p.x); shot(this.set.camera, this.mid, 0, wide); this.set.camera.near = 0.1; this.seams(); } g.position.set(T.p.x - 0.35, 0.02 - 0.040 * 8.2, T.p.z + 1.05); g.rotation.set(-0.10, 0.30, 0, "YXZ"); if (!this.fixed) this.k_ = Math.min(1, this.k_ + dt / BACK.secs); this.back(this.fixed ? this.k_ : soft(this.k_)); this.B.update(dt);
     }
     away() { this.gone5(); this.hold && this.hold.free(); this.her && this.her.free && this.her.free(); }
