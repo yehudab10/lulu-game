@@ -189,10 +189,11 @@ export function tripAt(T, t, o) {
 const TYPES = [["woman", 5], ["man", 4], ["bochur", 2], ["stroller", 1.6], ["kid", 1]];
 const pickW = (L, r) => { let w = r * L.reduce((s, x) => s + x[1], 0); for (const [k, x] of L) if ((w -= x) <= 0) return k; return L[0][0]; };
 /** Put the avenue's people in the crowd. add(look, type, R) → a ped (crowd.js) · rng(key) → its own dice · scale 0–1 → how many. */
-export function spawnAvenue({ add, rng, scale = 1, town = "" }) {
-    const rows = rowsOf(); let made = 0;
+export function spawnAvenue({ add, rng, scale = 1, town = "", rows = rowsOf(), only = -1 }) {          // (only: that one row, for a crowd that comes up a row a frame)
+    let made = 0;
     const put = (p, row, av, id) => { if (!p) return; Object.assign(p, { blk: row, av, avOn: null, ox: 0, oz: 0, id: 300000 + id, vis: false }); p.show = () => p.vis; made++; };
     rows.forEach((row, ri) => {
+        if (only >= 0 && ri !== only) return;
         const base = ri * 128; let k = 0;
         const D = row.doors, food = D.find(d => d.food && d.f.st && d.f.st.state === "open");
         const ends = [{ a: -4, corner: true }, { a: row.len + 4, corner: true }], P = D.concat(ends), n = Math.min(70, Math.max(6, Math.round(row.len / AV.every)));

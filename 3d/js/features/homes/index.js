@@ -192,7 +192,7 @@ on("town:enter", e => {
     const id = HS.town, visit = (HS.visit = (HS.visit || 0) + 1);
     ensureModels(CROWD_MODELS).then(() => {
         if (!ctx.town || !ctx.town.active || ctx.town.id !== id || HS.visit !== visit) return;
-        startCrowd(null, ctx.town.def, crowdHomes(), { drives: ctx.town.drives || [] });
+        startCrowd(null, ctx.town.def, crowdHomes(), { drives: ctx.town.drives || [], later: !!(e && e.later) });
         crowdActor();
     }).catch(e => console.warn("[homes] crowd models", e));
 });

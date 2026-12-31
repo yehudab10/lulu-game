@@ -23,6 +23,7 @@ import * as A from "../../audio.js";
 import * as H from "../../hud.js";
 import { ONEGAME } from "../onegame/switches.js";
 import { LANE } from "../town/plan.js";
+import { LAP, STEP } from "../../world.js";
 import { home, luluSpots, placeParked, peopleTick, nearHome, homeEdge, enterHomeTown } from "./home.js";
 
 const HS = store("worldHome", { starts: 0, drives: 0, wayHint: 0 });
@@ -91,6 +92,8 @@ hook("runStart", (G, opts) => {
     G.introStart = () => startAtHome(opts);
 }, -100);
 
+// (the middle of the road, 8000 points: a landmark at its far end asked for all of them in one frame on her way out of the door. A few at a time, while the title stands there)
+hook("prerender", () => { const H = ctx.state === "title" && ctx.world && ctx.world.highway, n = H && H.x ? H.x.length * STEP : LAP; if (n < LAP) H.ensure(Math.min(LAP + 8, n + 400)); });
 hook("startRoad", (G, opts) => !(wantsDeparture(G, opts) && home.site === "town" && !(ctx.region && ctx.region.abroad)));
 
 /** ctx.home.startAt, when a day may start there: { town, door: {x, z}, face, label, car?: {x, z, h}, exitS } | null. */
