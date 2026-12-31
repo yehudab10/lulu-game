@@ -42,7 +42,7 @@ def driver_():
 def lunch():
     """half a sandwich, 6 by 11 by 5 cm: bread, egg, lettuce. The cut side (+x) shows what's in it"""
     m = Mesh(); L = lambda y0, y1, x0, x1, z, col, e=.25: pil(m, ((x0 + x1) / 2, (y0 + y1) / 2, 0), ((x1 - x0) / 2, (y1 - y0) / 2, z), col, n=(16, 6), e=e)
-    for h in (0, .034): L(h, h + .018, -.064, 0, .058, "#b9763c"); box(m, (-.0310, h + .009, 0), (.0315, .0076, .0545), "#f6e4bd", ao=.5)
+    for h in (0, .034): L(h, h + .018, -.064, 0, .058, "#c39a68"); box(m, (-.0310, h + .009, 0), (.0315, .0076, .0545), "#f6e4bd", ao=.5)
     L(.0165, .0285, -.061, .0004, .055, "#ffd94e", .4); [pil(m, (-.004, .0225, z), (.0055, .0048, .012), "#fffaf0", n=(8, 6), e=.8, ao=.3) for z in (-.030, .002, .033)]
     P = [[(x, .0310 + .0022 * math.sin(z * 170 + x * 90) - (.004 if abs(z) > .055 or x < -.062 else 0), z) for z in np.linspace(-.063, .063, 15)] for x in (-.069, -.050, -.02, .003)]; V, T = grid(P, False); T = up_(V, T); add(m, V, T, "#7fbf57"); add(m, V - [0, .0016, 0], T[:, ::-1], "#6aa948"); return m.done()
 def signs():

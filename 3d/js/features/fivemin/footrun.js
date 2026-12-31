@@ -6,8 +6,8 @@
 // WHOEVER DOES NOTHING gets there, too: after R.alone seconds without a hand she finds the way herself and jumps as far as it takes. Before that she only hops: over what's near (R.near) always far enough, over a wide gap not (after two misses in a row, yes).
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 /** Meters and seconds. speed: over what's under her · hop: by herself, at every edge · jump: with the button · side: how fast she goes sideways · early, late: a press this much before landing or after an edge still counts · pull: this much too low and she still gets up
- *  aims: her own jump always comes down on something, wherever along the top the press came (spot) · near: a gap she gets over by herself, however high it is on the other side (0: none) · floor: lower than this she never comes (unless something to run on is down there) · sit: how long she sits on what caught her · alone: seconds without a hand */
-export const R = { speed: 6.4, g: 17, hop: 4.7, jump: 8.3, most: 9.4, side: 6, early: 0.18, late: 0.13, pull: 0.6, floor: 2.0, sit: 0.42, alone: 6, near: 0, aims: false };
+ *  beat: seconds between two steps · aims: her own jump always comes down on something, wherever along the top the press came (spot) · near: a gap she gets over by herself, however high it is on the other side (0: none) · floor: lower than this she never comes (unless something to run on is down there) · sit: how long she sits on what caught her · alone: seconds without a hand */
+export const R = { speed: 6.4, g: 17, hop: 4.7, jump: 8.3, most: 9.4, side: 6, early: 0.18, late: 0.13, pull: 0.6, floor: 2.0, sit: 0.42, alone: 6, near: 0, aims: false, beat: 0.155 };
 export const topY = (T, w) => typeof T.y === "function" ? T.y(clamp((w - T.w + T.hl) / (2 * T.hl)), T) : T.y;
 export class Runner {
     constructor({ tops, on = {}, rules = {} }) { this.R = { ...R, ...rules }; this.tops = tops; this.say = (n, ...a) => { this.count[n] = (this.count[n] || 0) + 1; if (on[n]) on[n](...a); }; this.count = {}; this.x = this.y = this.w = 0; this.vx = this.vy = 0; this.vw = 0; this.on = null; this.aim = null; this.idle = 0; this.press = 9; this.off = 9; this.sitting = 0; this.trip = 0; this.stride = 0; this.bad = 0; this.own = false; this.speed = this.R.speed; this.slow = 1; }
@@ -48,7 +48,7 @@ export class Runner {
         if (T && T.rail) this.aim = clamp(this.aim, T.x - T.hw + 0.4, T.x + T.hw - 0.4); if (T) this.aim += (T.vx || 0) * dt;
         const want = this.flying ? this.fly : clamp((this.aim - this.x) * 9, -K.side, K.side); this.vx += (want - this.vx) * (1 - Math.exp(-dt * (T ? 16 : 9))); this.x += (this.vx + (T ? T.vx || 0 : 0)) * dt;
         if (T) {
-            this.vw = this.speed * this.slow + (T.vw || 0); this.w += this.vw * dt; const h = topY(T, this.w); this.vy = 0; this.y = h; this.stride += this.speed * this.slow * dt; if (this.stride > this.R.speed * 0.155 * 1) { this.stride = 0; this.say("step", T); }
+            this.vw = this.speed * this.slow + (T.vw || 0); this.w += this.vw * dt; const h = topY(T, this.w); this.vy = 0; this.y = h; this.stride += this.speed * this.slow * dt; if (this.stride > this.R.speed * this.R.beat) { this.stride = 0; this.say("step", T); }
             for (const b of T.bumps || []) if (Math.abs(T.x + b.x - this.x) < b.r + 0.2 && T.w + b.w - b.r - 0.35 < this.w && T.w + b.w > this.w) { this.slow = 0.55; this.leap(Math.sqrt(2 * K.g * (b.h + 0.45)), false); this.say("bump", b); return; }
             if (this.press < K.early) return this.leap(this.hard, true); const over = this.w > T.w + T.hl - 0.12, side = Math.abs(this.x - T.x) > T.hw + 0.05; if (over || side) { const S = this.under(this.x, this.w + 0.1, this.y + 0.35, 0); if (S && S !== T && topY(S, this.w) > this.y - 0.5) { this.on = S; this.say("land", S, 0, false); } else this.edge(); }
             return;
