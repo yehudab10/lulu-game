@@ -20,6 +20,7 @@ import { Crowd } from "./ringfolk.js";
 import { Thread } from "./ringway.js";
 import * as MUSIC from "./ringmusic.js";
 import { A as TUNE, notes, hz, BEAT } from "./tune.js";
+import { Headway } from "./headway.js";
 const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r), rnd = i => { const q = Math.sin(i * 57.3 + 1.7) * 43758.5453; return q - Math.floor(q); };
 /** v: metres a second, by itself · gap: from one to the next · reach: how near a hand has to be · hold: seconds until the knee gives in · alone: seconds until the bride comes · ring: at how many hands it closes · alone in the ring, in the middle, growing: seconds · most: how many at the end · beat: how far off it a ✋ may be */
 export const GO = { v: 3.2, top: 4.2, turn: 3.2, gap: 0.78, reach: 1.75, hold: 1.5, alone: 8, ring: 12, round: 9.5, middle: 13, most: 34, beat: 0.13, late: 34 };
@@ -32,7 +33,7 @@ const withher = () => ["with", "back"].includes(facts().came), on = (a, k = 1) =
 
 export function enter(id) {
     HUD.prompt(""); const still = /still/.test(id || ""), S = room({ tiers: facts().cake === "four" ? 4 : 6, squashed: !withher() }), sc = S.set.scene, low = ctx.gfx && ctx.gfx.tier === "low", L = FOLK.lulu(), all = [], put = (f, x, z, h, y = 0) => { f.obj.position.set(x, y, z); f.obj.rotation.set(0, h, 0); sc.add(f.obj); all.push(f); return f; };
-    N = { S, L, still, low, white: !facts().again, t: 0, ht: 0, phase: still ? "last" : "in", p: { x: -10.0, z: 2.9 }, h: PI / 2 + 0.2, v: 0, w: 0, idle: 0, th: new Thread(60), order: [], links: [], five: 0, combo: 0, comboT: 9, near: null, held: 0, pulse: -9, snap: true, cam: new V3(), look: new V3(), done: new Set(), log: [], band: MUSIC.get(), dusk: facts().again ? 0.78 : 0, all, spin: 0, A: 0, W: 0, Rr: 2.4, log0: talk.log.length, C: { x: 0, z: 0.2 }, pre: 0 };
+    N = { S, L, still, low, white: !facts().again, t: 0, ht: 0, phase: still ? "last" : "in", goes: new Headway(), p: { x: -10.0, z: 2.9 }, h: PI / 2 + 0.2, v: 0, w: 0, idle: 0, th: new Thread(60), order: [], links: [], five: 0, combo: 0, comboT: 9, near: null, held: 0, pulse: -9, snap: true, cam: new V3(), look: new V3(), done: new Set(), log: [], band: MUSIC.get(), dusk: facts().again ? 0.78 : 0, all, spin: 0, A: 0, W: 0, Rr: 2.4, log0: talk.log.length, C: { x: 0, z: 0.2 }, pre: 0 };
     put(L, N.p.x, N.p.z, N.h); L.feel("smile"); L.confetti(still); const who = (name, f, a, o = {}) => { const [x, z] = on(a), [sx, sz] = on(a, 1.10); return { name, folk: f, a, x: sx, z: sz, h: a + PI, ex: x, ez: z, ox: 0, oz: 0, w: 0, in: false, ...o }; };
     N.knee = who("knee", FOLK.knee(), KNEE); N.women = [N.knee]; const some = low ? 9 : 14; for (let i = 0; i < some; i++) { const f = i === 4 ? FOLK.cousin() : i === 9 ? FOLK.cook() : FOLK.guest(i % 12, COL[i % 12][1] ? { a: COL[i % 12][0], d: COL[i % 12][1] } : { a: COL[i % 12][0] }); if (i > 5) f.every = 2; N.women.push(who("w" + i, f, SPOTS[i], { lap: i % 3 === 1 ? 1 : 0, n: i })); }
     for (const d of N.women) { put(d.folk, d.x, d.z, d.h); d.folk.feel("calm" in (d.folk.def.moods || {}) ? "calm" : "smile"); d.sat = d !== N.knee && !still; d.folk.pose(d.sat ? "sit" : "stand", 0); }
@@ -98,8 +99,8 @@ const PH = {
         if (atDoor(dt, st, 0.35)) return;
         const M = N.M, md = M ? Math.hypot(p.x - M.obj.position.x, p.z - M.obj.position.z) : 9; if (M && md < 1.9) { N.near = { folk: M, x: M.obj.position.x, z: M.obj.position.z }; once("watching", () => { talk.say("imwatching"); news("watching"); }); } else N.near = d < 2.3 ? K : null;
         if (d < 2.0) { N.held += dt; once("knee", () => { N.kn = true; talk.say("badknee"); K.folk.pose("nono", 0.25); news("knee"); }); if (N.kn && said("badknee") && talk.idle()) { N.wait = (N.wait || 0) + dt * (use ? 6 : 1); if (N.wait > GO.hold * 0.6) once("one", () => { talk.say("allrightone"); K.folk.pose("allright", 0.3); }); } if (said("allrightone") && !K.in) { join(K); phase("chain"); } } else { N.held = 0; N.wait = Math.max(0, (N.wait || 0) - dt); }
-        // nobody does anything: the bride does
-        if (!N.bridal && N.ht > GO.alone && N.idle > 4 && !N.kn) { N.bridal = true; news("bride"); } if (N.bridal && !N.bride.in) { const b = N.bride, dx = p.x + 0.7 - b.x, dz = p.z - b.z, q = Math.hypot(dx, dz); if (q > 0.5) { b.x += dx / q * Math.min(q, 3.4 * dt); b.z += dz / q * Math.min(q, 3.4 * dt); b.h = Math.atan2(dx, dz); b.v = 3.4; } else join(b, true); }
+        // nobody does anything, or nothing that gets her anywhere: the bride does
+        N.goes.tick(dt, d); if (!N.bridal && N.ht > GO.alone && (N.idle > 4 || N.goes.gone) && !N.kn) { N.bridal = true; news("bride"); } if (N.bridal && !N.bride.in) { const b = N.bride, dx = p.x + 0.7 - b.x, dz = p.z - b.z, q = Math.hypot(dx, dz); if (q > 0.5) { b.x += dx / q * Math.min(q, 3.4 * dt); b.z += dz / q * Math.min(q, 3.4 * dt); b.h = Math.atan2(dx, dz); b.v = 3.4; } else join(b, true); }
     },
     /** She has let go, and they've closed the ring without her. To the door, or in again: near them, or when nobody steers, she's back in it. */
     loose(dt, st) {

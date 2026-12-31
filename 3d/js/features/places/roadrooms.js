@@ -22,7 +22,7 @@ models.roadside_roomkit = models.roadside_roomkit || roomKit();
 const W = 10, D = 7.2, WALL = 3.0;
 
 /** The rooms, as data: walls / floor, furniture boxes [colour, x0, x1, y0, y1, z0, z1], a board, the people, the hotspots. */
-const ROOMS = {
+export const ROOMS = {
     roadsideTrooper: {
         name: "Trooper Post 7", short: "the trooper post", emoji: "🚔", title: "🚔 TROOPER POST 7 — STATE POLICE", tagline: "Sunflower seeds · patience · paperwork",
         wall: "#cfc6ae", trim: "#455a64", floor: ["#9e9e9e", "#b0b0b0"], sky: "#dcd6c4", music: "../story-relax.mp3",

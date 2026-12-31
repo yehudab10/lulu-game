@@ -88,6 +88,9 @@ export const NEWCUTS = [
     // ── nobody's: the wrap on the hook by the door of a holy place (wrap.js). Never sold, never in a closet
     { id: "lent_wrap", n: 33, slot: "outer", cut: "shawl", shape: "coat", like: "lk_coat", shop: "lent", prize: true, price: 0, color: "#A9B7CC", brand: "By the door", name: "The wrap by the door", icon: "🧣",
       line: "For whoever wants it. It goes back on the hook." },
+    // ── hers, never sold (features/keepsakes). No jokes about this one
+    { id: "st_coat", n: 37, slot: "outer", cut: "mustard", shape: "coat", like: "lk_coat", shop: "prize", prize: true, price: 0, color: "#D79A22", brand: "From home", name: "The mustard coat", icon: "🧥",
+      line: "It was on the seat, with the belt on." },
 ];
 /** 👗 WHOLE LOOKS, a shop's: tried on and bought together (shop.js › the whole outfit; what she owns already costs nothing again) */
 export const LOOKS = {

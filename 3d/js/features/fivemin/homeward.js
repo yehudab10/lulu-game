@@ -16,8 +16,8 @@ export function route(x, z, fx, fz, name, along) {
     }
     return way ? [me, ...way.map(n => ({ x: n.x, z: n.z })), goal] : [me, goal];
 }
-/** The same, for a car that is driving: it never turns round in the street (only where there's no other way at all), rather round the block, and not at a crossing it's already in. ok(node): where it may go; room: how far it needs before a corner. */
-export function way(x, z, fx, fz, name, along, ok = null, room = 9) {
+/** The same, for a car that is driving: it never turns round in the street (only where there's no other way at all), rather round the block, and not at a crossing it's already in. ok(node): where it may go; room: how far it needs before a corner; law: not even the last street the wrong way up a one-way one. */
+export function way(x, z, fx, fz, name, along, ok = null, room = 9, law = false) {
     const to = street(name), goal = streetPoint(to, along, 0, {}); let st = null, best = 1e9; const c = {};
     for (const q of PL.STREETS) { streetCoords(q, x, z, c); const off = Math.max(0, q.a0 - c.along, c.along - q.a1) + Math.abs(c.d) + Math.abs(fx * q.uz - fz * q.ux) * 9; if (off < best) { best = off; st = q; } }
     const at = streetCoords(st, x, z, {}).along, me = streetPoint(st, at, 0, {}); let dir = fx * st.ux + fz * st.uz < 0 ? -1 : 1; if (st === to && (along - at) * dir > -1) return [me, goal];
@@ -26,7 +26,7 @@ export function way(x, z, fx, fz, name, along, ok = null, room = 9) {
     while (open.length) {
         let b = 0; for (let i = 1; i < open.length; i++) if (open[i].l < open[b].l) b = i; const o = open.splice(b, 1)[0]; if (o.end) { end = o.prev; break; } const k = key(o.n, o.q, o.d); if (done.has(k)) continue; done.add(k);
         for (const m of movesFrom(o.n)) {
-            const same = m.street === o.q, l = o.l + (same ? (m.dir === o.d ? 0 : 600) : 8 + (o.prev ? 0 : (d0 < room ? 90 + (room - d0) * 9 : 0))); if (m.street === to.id) { const a = nodeAlong(to, o.n), far = (along - a) * m.dir; if (far >= 0 && (!m.node || far <= Math.abs(nodeAlong(to, m.node) - a) + 0.1)) { open.push({ end: true, prev: o, l: l + far }); continue; } }
+            const same = m.street === o.q, l = o.l + (same ? (m.dir === o.d ? 0 : 600) : 8 + (o.prev ? 0 : (d0 < room ? 90 + (room - d0) * 9 : 0))); if (m.street === to.id) { const a = nodeAlong(to, o.n), far = (along - a) * m.dir; if (far >= 0 && (!m.node || far <= Math.abs(nodeAlong(to, m.node) - a) + 0.1)) { open.push({ end: true, prev: o, l: l + far + (law && blocked(m.street, m.dir, o.n) ? 900 : 0) }); continue; } }
             if (!m.node || ok && !ok(m.node)) continue; open.push({ n: m.node, q: m.street, d: m.dir, l: l + m.len + (blocked(m.street, m.dir, o.n) ? 900 : 0), prev: o });
         }
     }
@@ -52,14 +52,14 @@ const _t = {};
 export const HW = { turn: 5.2, slow: 2.6, lost: 5.5, rest: 0.3, soft: 0.7 };
 export class Homeward {
     /** ok(node): crossings it may use (left out: all of them) */
-    constructor(name, along, ok = null) { this.name = name; this.along = along; this.ok = ok; this.line = null; this.way = null; this.s = 0; this.wait = 0; this.rest = 0; this.k = 0; this.off(); }
+    constructor(name, along, ok = null, law = false) { this.law = law; this.name = name; this.along = along; this.ok = ok; this.line = null; this.way = null; this.s = 0; this.wait = 0; this.rest = 0; this.k = 0; this.off(); }
     /** Her hands are on it. The way stays what it was. */
     off() { this.stuck = 0; this.back = 0; this.there = false; }
     /** Where the car is and where along the line; a new line if she has left the old one, or is past the end of it. */
     find(dt, on) {
         const c = ctx.car, p = toLocal(c.pos.x, c.pos.z, {}), n = toLocal(c.pos.x + Math.sin(c.h), c.pos.z + Math.cos(c.h), {}); p.fx = n.x - p.x; p.fz = n.z - p.z; p.h = Math.atan2(p.fx, p.fz); this.wait -= dt; let far = 1e9;
         if (this.line) { const R = this.line.rail; let at = this.s; for (const q of R.P) if (q.s > this.s - 5 && q.s < this.s + 24) { const d = (q.x - p.x) ** 2 + (q.z - p.z) ** 2; if (d < far) { far = d; at = q.s; } } far = Math.sqrt(far); this.s = at; R.at(at, _t); p.turned = Math.cos(_t.h - p.h) < 0.2; }
-        if (!this.line || (far > HW.lost || p.turned && !this.back || on && this.s > this.line.end - 1) && this.wait <= 0) { this.wait = 0.8; const past = on && this.line && this.s > this.line.end - 1, W = way(p.x + (past ? p.fx * 3 : 0), p.z + (past ? p.fz * 3 : 0), p.fx, p.fz, this.name, this.along, this.ok, TURN.left + 3 + Math.max(0, c.speed ** 2 - HW.turn ** 2) / (2 * HW.slow)); this.way = W; this.line = lane(W); this.s = 0; if (this.line) this.s = this.line.rail.near(p.x, p.z).s; }
+        if (!this.line || (far > HW.lost || p.turned && !this.back || on && this.s > this.line.end - 1) && this.wait <= 0) { this.wait = 0.8; const past = on && this.line && this.s > this.line.end - 1, W = way(p.x + (past ? p.fx * 3 : 0), p.z + (past ? p.fz * 3 : 0), p.fx, p.fz, this.name, this.along, this.ok, TURN.left + 3 + Math.max(0, c.speed ** 2 - HW.turn ** 2) / (2 * HW.slow), this.law); this.way = W; this.line = lane(W); this.s = 0; if (this.line) this.s = this.line.rail.near(p.x, p.z).s; }
         return this.line ? p : null;
     }
     /** The next corner of the way she's on: { x, z, right, far: metres to where the wheel turns }, or null. */
