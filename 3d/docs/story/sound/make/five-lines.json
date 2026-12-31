@@ -2943,14 +2943,16 @@
    "try": [
     "Call first, love. So they know.",
     "Call first, love... So they know."
-   ]
+   ],
+   "pick": "18e2xzk~5"
   },
   "comingup": {
    "try": [
     "Coney Island? You're coming up. Hold on to your towels.",
     "Hello? [Coney Island? You're coming up. Hold on to your towels.]",
     "Coney Island? You're coming up! Hold on to your towels!"
-   ]
+   ],
+   "pick": "168df8y~5"
   },
   "isthisthebeach": {
    "try": [
@@ -2958,7 +2960,8 @@
     "Excuse me! [Is this still the beach?]",
     "Hello up there! [Is this still the beach?] I paid for the beach."
    ],
-   "as": "driveway"
+   "as": "driveway",
+   "pick": "9dghe2+1~5"
   },
   "nowetfeet": {
    "try": [
@@ -2972,7 +2975,8 @@
     "That'll be the mother.",
     "Oh. [That'll be the mother.]",
     "That will be the mother."
-   ]
+   ],
+   "pick": "tfhae~4"
   },
   "oneminute6": {
    "try": [
@@ -2980,14 +2984,16 @@
     "One minute!",
     "Ima, please! [One MINUTE!]",
     "I'm coming, I'm coming! [One MINUTE!]"
-   ]
+   ],
+   "pick": "13qlc5s+2~5"
   },
   "yourstreet": {
    "try": [
     "It's Lulu. Your street's going up. Hold your coffee.",
     "Hello? [It's Lulu. Your street's going up. Hold your coffee.]",
     "It's Lulu. Your street is going up. Hold your coffee!"
-   ]
+   ],
+   "pick": "kw9ku5~2"
   },
   "goodevening6": {
    "try": [
@@ -2996,7 +3002,8 @@
     "Good evening! You are upside down!"
    ],
    "as": "cook",
-   "lu": -20.5
+   "lu": -20.5,
+   "pick": "jmnw4t~5"
   },
   "youare6": {
    "try": [
@@ -3006,14 +3013,16 @@
     "Me? [YOU'RE upside down!]"
    ],
    "as": "clerk",
-   "lu": -20.5
+   "lu": -20.5,
+   "pick": "1cd4gol+3~3"
   },
   "enoughforme": {
    "try": [
     "That's enough for me. Good night, everybody!",
     "That's enough for me. Good night, everybody.",
     "Shh, shh. [That's enough for me. Good night, everybody.]"
-   ]
+   ],
+   "pick": "qt529y+1~1"
   },
   "aview": {
    "try": [
@@ -3021,30 +3030,35 @@
     "Look! [We have a VIEW!]",
     "Come to the window! [We have a VIEW!]"
    ],
-   "as": "sheets"
+   "as": "sheets",
+   "pick": "1rvko2q+1~6"
   },
   "doagain": {
    "try": [
     "Do the HOUSES again!",
     "Again! [Do the HOUSES again!]",
     "Do the houses again! Do the houses!"
-   ]
+   ],
+   "pick": "gkt8o7+1~5"
   },
   "onlythelamp": {
    "try": [
     "Only the lamp. By the door. One minute.",
     "No, no. [Only the lamp. By the door. One minute.]"
-   ]
+   ],
+   "pick": "16on50i~6"
   },
   "fineeye": {
    "try": [
     "You have a very fine eye."
-   ]
+   ],
+   "pick": "17uhkme~6"
   },
   "itpullsapart": {
    "try": [
     "It pulls apart, you know."
-   ]
+   ],
+   "pick": "1urba3m~6"
   },
   "theresaline": {
    "try": [
@@ -3057,7 +3071,8 @@
    "try": [
     "I know. I made the sea.",
     "I know, I know. [I know. I made the sea.]"
-   ]
+   ],
+   "pick": "1pptr8p~4"
   },
   "nicesea": {
    "try": [
@@ -3069,13 +3084,15 @@
    "try": [
     "That's hers, you know.",
     "Hm. [That's hers, you know.]"
-   ]
+   ],
+   "pick": "1vb7k9y~1"
   },
   "giveitback": {
    "try": [
     "I'll give it back.",
     "Yes. [I'll give it back.]"
-   ]
+   ],
+   "pick": "1jt28cg+1~6"
   },
   "leaveit6": {
    "try": [
@@ -3090,13 +3107,15 @@
    "try": [
     "It has been seven o'clock for nine hours.",
     "Good evening. [It has been seven o'clock for nine hours.]"
-   ]
+   ],
+   "pick": "b297o3~1"
   },
   "forwhat6": {
    "try": [
     "What is it for?",
     "I see. [What is it for?]"
-   ]
+   ],
+   "pick": "tqrkby~5"
   },
   "lulu6": {
    "try": [
@@ -3114,56 +3133,66 @@
    "try": [
     "In a minute.",
     "Yes. [In a minute.]"
-   ]
+   ],
+   "pick": "1a3vq8v+1~6"
   },
   "itslate6": {
    "try": [
     "It's late.",
     "Well. [It's late.]"
-   ]
+   ],
+   "pick": "1k9bu5o~6"
   },
   "isntlate": {
    "try": [
     "It ISN'T late. That's the trouble.",
     "It isn't late. That's the trouble."
-   ]
+   ],
+   "pick": "lmpztg+1~4"
   },
   "myturn": {
    "try": [
     "It's MY turn.",
     "No. [It's MY turn.]",
     "It's my turn."
-   ]
+   ],
+   "pick": "4lxp7f+1~5"
   },
   "dontcomeout": {
    "try": [
     "They don't come out, love. That's why we stopped."
-   ]
+   ],
+   "pick": "82134h~1"
   },
   "didntsay6": {
    "try": [
     "You didn't SAY!",
     "You didn't say!",
     "What? [You didn't SAY!]"
-   ]
+   ],
+   "pick": "qqxg5c+1~6"
   },
   "didntask": {
    "try": [
     "You didn't ask, love.",
     "Well. [You didn't ask, love.]"
-   ]
+   ],
+   "pick": "18pgfwn+1~4"
   },
   "enoughlove": {
    "try": [
     "That's enough for me, love.",
     "Mm. [That's enough for me, love.]"
-   ]
+   ],
+   "pick": "fxayd9~3"
   },
   "goodnight6": {
    "try": [
     "Good night, Mrs. Adler.",
     "Shh. [Good night, Mrs. Adler.]"
-   ]
+   ],
+   "pick": "wa6zg6+w1~6",
+   "lu": -23.0
   },
   "gotcake": {
    "try": [

@@ -370,6 +370,13 @@
 "seed": 6,
 "where": "street"
 },
+"aview": {
+"mark": "1rvko2q",
+"said": "We have a view!",
+"secs": 1.05,
+"seed": 6,
+"where": "street"
+},
 "awalk": {
 "mark": "18jvrpb",
 "said": "I asked her to go for a walk. She said, \"Maybe. Ask me Thursday.\"",
@@ -622,6 +629,13 @@
 "seed": 2,
 "where": "room"
 },
+"callfirst": {
+"mark": "18e2xzk",
+"said": "Call first, love. So they know.",
+"secs": 2.5,
+"seed": 5,
+"where": "room"
+},
 "cameback": {
 "mark": "1rkji8e",
 "said": "You came back?",
@@ -846,6 +860,13 @@
 "seed": 2,
 "where": "out"
 },
+"comingup": {
+"mark": "168df8y",
+"said": "Coney Island? You're coming up. Hold on to your towels.",
+"secs": 3.57,
+"seed": 5,
+"where": "room"
+},
 "confetti": {
 "mark": "chkmbt",
 "said": "You have confetti. Here. And here.",
@@ -944,12 +965,26 @@
 "seed": 8,
 "where": "out"
 },
+"didntask": {
+"mark": "18pgfwn",
+"said": "You didn't ask, love.",
+"secs": 1.47,
+"seed": 4,
+"where": "room"
+},
 "didntcall": {
 "mark": "1f7ttiw",
 "said": "They didn't call my number.",
 "secs": 1.51,
 "seed": 4,
 "where": "hall"
+},
+"didntsay6": {
+"mark": "qqxg5c",
+"said": "You didn't say!",
+"secs": 0.99,
+"seed": 6,
+"where": "room"
 },
 "didntsee": {
 "mark": "1sbkbic",
@@ -1007,6 +1042,13 @@
 "seed": 10,
 "where": "out"
 },
+"doagain": {
+"mark": "gkt8o7",
+"said": "Do the houses again!",
+"secs": 1.4,
+"seed": 5,
+"where": "room"
+},
 "doesntsqueak": {
 "mark": "1pnyra2",
 "said": "It doesn't squeak.",
@@ -1048,6 +1090,13 @@
 "secs": 3.96,
 "seed": 3,
 "where": "lobby"
+},
+"dontcomeout": {
+"mark": "82134h",
+"said": "They don't come out, love. That's why we stopped.",
+"secs": 3.27,
+"seed": 1,
+"where": "room"
 },
 "dontforgive": {
 "mark": "1v52143",
@@ -1245,6 +1294,20 @@
 "seed": 5,
 "where": "out"
 },
+"enoughforme": {
+"mark": "qt529y",
+"said": "That's enough for me. Good night, everybody!",
+"secs": 2.18,
+"seed": 1,
+"where": "room"
+},
+"enoughlove": {
+"mark": "fxayd9",
+"said": "That's enough for me, love.",
+"secs": 1.59,
+"seed": 3,
+"where": "room"
+},
 "envelopes": {
 "mark": "1roqkch",
 "said": "They left envelopes by my door. With money in them.",
@@ -1371,6 +1434,13 @@
 "seed": 6,
 "where": "out"
 },
+"fineeye": {
+"mark": "17uhkme",
+"said": "You have a very fine eye.",
+"secs": 1.52,
+"seed": 6,
+"where": "room"
+},
 "fineform": {
 "mark": "1pecobb",
 "said": "Very fine form.",
@@ -1454,6 +1524,13 @@
 "secs": 1.05,
 "seed": 1,
 "where": "out"
+},
+"forwhat6": {
+"mark": "tqrkby",
+"said": "What is it for?",
+"secs": 0.82,
+"seed": 5,
+"where": "phone"
 },
 "foundlist": {
 "mark": "102t7cf",
@@ -1693,6 +1770,13 @@
 "seed": 6,
 "where": "lamp"
 },
+"giveitback": {
+"mark": "1jt28cg",
+"said": "I'll give it back.",
+"secs": 0.74,
+"seed": 6,
+"where": "room"
+},
 "giveithere": {
 "mark": "n2a2w5",
 "said": "Give it here. I'll hold it.",
@@ -1784,6 +1868,13 @@
 "seed": 4,
 "where": "out"
 },
+"goodevening6": {
+"mark": "jmnw4t",
+"said": "Good evening! You're upside down!",
+"secs": 1.92,
+"seed": 5,
+"where": "street"
+},
 "goodhere": {
 "mark": "owtask",
 "said": "Here is good.",
@@ -1797,6 +1888,13 @@
 "secs": 0.58,
 "seed": 2,
 "where": "out"
+},
+"goodnight6": {
+"mark": "wa6zg6",
+"said": "Good night, Mrs. Adler.",
+"secs": 1.37,
+"seed": 6,
+"where": "room"
 },
 "goodseat": {
 "mark": "14os4pm",
@@ -2554,6 +2652,13 @@
 "seed": 6,
 "where": "hall"
 },
+"inaminute": {
+"mark": "1a3vq8v",
+"said": "In a minute.",
+"secs": 1.11,
+"seed": 6,
+"where": "room"
+},
 "inapril": {
 "mark": "t94xy",
 "said": "I started in April.",
@@ -2694,6 +2799,13 @@
 "seed": 5,
 "where": "out"
 },
+"isntlate": {
+"mark": "lmpztg",
+"said": "It isn'T late. That's the trouble.",
+"secs": 2.2,
+"seed": 4,
+"where": "room"
+},
 "istandback": {
 "mark": "1bnbfbw",
 "said": "I stand on the back. You lean.",
@@ -2757,6 +2869,13 @@
 "seed": 7,
 "where": "out"
 },
+"isthisthebeach": {
+"mark": "9dghe2",
+"said": "Is this still the beach?",
+"secs": 1.12,
+"seed": 5,
+"where": "street"
+},
 "itcameup": {
 "mark": "dm7gnr",
 "said": "And it never came up?",
@@ -2805,6 +2924,13 @@
 "secs": 1.25,
 "seed": 4,
 "where": "out"
+},
+"itpullsapart": {
+"mark": "1urba3m",
+"said": "It pulls apart, you know.",
+"secs": 1.35,
+"seed": 6,
+"where": "room"
 },
 "itsaid38": {
 "mark": "1kpd3y",
@@ -2868,6 +2994,13 @@
 "secs": 0.69,
 "seed": 6,
 "where": "car"
+},
+"itslate6": {
+"mark": "1k9bu5o",
+"said": "It's late.",
+"secs": 0.64,
+"seed": 6,
+"where": "room"
 },
 "itslulu": {
 "mark": "125a6fp",
@@ -3450,6 +3583,13 @@
 "seed": 4,
 "where": "out"
 },
+"madethesea": {
+"mark": "1pptr8p",
+"said": "I know. I made the sea.",
+"secs": 1.88,
+"seed": 4,
+"where": "street"
+},
 "makealeft": {
 "mark": "1eyhsbd",
 "said": "Make a left.",
@@ -3863,6 +4003,13 @@
 "seed": 5,
 "where": "out"
 },
+"myturn": {
+"mark": "4lxp7f",
+"said": "It's my turn.",
+"secs": 0.89,
+"seed": 5,
+"where": "room"
+},
 "needsit": {
 "mark": "izfrjh",
 "said": "It needs something.",
@@ -3988,6 +4135,13 @@
 "secs": 1.54,
 "seed": 3,
 "where": "out"
+},
+"ninehours": {
+"mark": "b297o3",
+"said": "It has been seven o'clock for nine hours.",
+"secs": 2.04,
+"seed": 1,
+"where": "phone"
 },
 "ninesharp": {
 "mark": "aesxvt",
@@ -4402,6 +4556,13 @@
 "seed": 7,
 "where": "out"
 },
+"oneminute6": {
+"mark": "13qlc5s",
+"said": "One minute!",
+"secs": 0.78,
+"seed": 5,
+"where": "room"
+},
 "onemore": {
 "mark": "n7197f",
 "said": "There's one more. She was my best friend.",
@@ -4422,6 +4583,13 @@
 "secs": 1.71,
 "seed": 8,
 "where": "out"
+},
+"onlythelamp": {
+"mark": "16on50i",
+"said": "Only the lamp. By the door. One minute.",
+"secs": 2.85,
+"seed": 6,
+"where": "room"
 },
 "onlytuesday": {
 "mark": "eosfwr",
@@ -5408,6 +5576,20 @@
 "said": "Thank you.",
 "secs": 0.67,
 "seed": 3,
+"where": "room"
+},
+"thatishers": {
+"mark": "1vb7k9y",
+"said": "That's hers, you know.",
+"secs": 1.06,
+"seed": 1,
+"where": "room"
+},
+"thatllbe": {
+"mark": "tfhae",
+"said": "That'll be the mother.",
+"secs": 1.2,
+"seed": 4,
 "where": "room"
 },
 "thatone": {
@@ -6957,6 +7139,13 @@
 "seed": 8,
 "where": "out"
 },
+"youare6": {
+"mark": "1cd4gol",
+"said": "You're upside down!",
+"secs": 1.31,
+"seed": 3,
+"where": "street"
+},
 "youcame": {
 "mark": "vfa55g",
 "said": "You came.",
@@ -7207,6 +7396,13 @@
 "said": "Yours is downstairs. I took it off the list.",
 "secs": 2.85,
 "seed": 5,
+"where": "room"
+},
+"yourstreet": {
+"mark": "kw9ku5",
+"said": "It's Lulu. Your street's going up. Hold your coffee.",
+"secs": 3.62,
+"seed": 2,
 "where": "room"
 },
 "yourtrucks": {
