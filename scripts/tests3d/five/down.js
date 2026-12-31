@@ -3,7 +3,7 @@
 //   who: nobody · same: the ✋ over and over, all the way
 //   back: at every beat the page is closed: "Go on" → right there again
 // (a scene that isn't there yet is left out by the chapter itself, and so here, too)
-const { SEE } = require("./homewhole.js"), J = JSON.stringify, X = "__lulu3d.ctx.five", ROW = ["hmcake", "hmyoursfirst", "hmnine", "hmbelow", "hmshoes", "hmlastbutton", "hmsmall", "hmyours", "hmback", "hmpast", "hmevery"], LONG = { hmcake: 80, hmyoursfirst: 70, hmnine: 260, hmbelow: 80, hmshoes: 100, hmlastbutton: 70, hmsmall: 155, hmyours: 110, hmback: 165, hmpast: 130, hmevery: 145 };
+const { SEE } = require("./homewhole.js"), J = JSON.stringify, X = "__lulu3d.ctx.five", ROW = ["hmcake", "hmyoursfirst", "hmnine", "hmbelow", "hmshoes", "hmlastbutton", "hmsmall", "hmyours", "hmback", "hmpast", "hmevery"], LONG = { hmcake: 80, hmyoursfirst: 70, hmnine: 260, hmbelow: 80, hmshoes: 100, hmlastbutton: 70, hmsmall: 215, hmyours: 110, hmback: 165, hmpast: 130, hmevery: 145 };
 const FULL = ["thereyouare5", "foundyours", "foundyours2", "bytheboiler", "youliked", "youmovedme", "onaspoon", "andplatz", "alwayslookingup", "andyoudid", "putitback", "yourself5", "whyisshewalking", "flagsyours", "havenotpicked", "itneverdid", "lookatthat", "again5", "nosunthere", "imeating5", "alittleleft", "whoseisthat", "themother", "cantyoumove", "wevetried"];
 module.exports = (name, who, { back = false } = {}) => ({
     name, save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: { width: 390, height: 844 },

@@ -582,7 +582,7 @@ export function showPauseMenu() {
 
 addMenuItem("pause", { id: "resume", order: 0, group: "main", label: "▶ Resume", action: resume });
 // (only where the chase / far / Lulu's-eyes cams apply: a driving state that doesn't run its own camera — not on foot, a set, a cutscene)
-addMenuItem("pause", { id: "camera", order: 10, group: "tools", label: () => `🎥 Camera: ${cam.name}`, visible: () => { const d = ctx.states[ctx.state]; return !!(d && d.driving && !d.camera && !ctx.view); }, action: b => { cam.cycle(); b.innerHTML = `🎥 Camera: ${cam.name}`; } });
+addMenuItem("pause", { id: "camera", order: 10, group: "tools", label: () => `🎥 Camera: ${cam.name}`, visible: () => { const d = ctx.states[ctx.state]; return !!(d && d.driving && !d.camera && !ctx.view && !(ctx.theirs && ctx.theirs())); }, action: b => { cam.cycle(); b.innerHTML = `🎥 Camera: ${cam.name}`; } });
 addMenuItem("pause", { id: "skip", order: 5, group: "main", label: "⏭ Skip this scene", visible: () => canSkip(true), action: () => { resume(); skipNow(); } });
 addMenuItem("pause", { id: "settings", order: 35, group: "tools", label: "⚙️ Settings", action: () => showSettings(showPauseMenu) });
 // (not mid-cutscene: restarting during the arrest cinematic walked her out of the booking)

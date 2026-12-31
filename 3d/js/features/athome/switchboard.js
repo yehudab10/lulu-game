@@ -43,7 +43,7 @@ export class Switchboard extends Scene {
     /** Mrs. Fein over the upper edge of the board: held upright she sits above it, sideways she looks in over the corner. The lines go over her hair, never over her eyes and her sandwich */
     sits() {
         const W = innerWidth, H = innerHeight, k = W + "x" + H; if (this.finale === "after" || k === this.sat) return; this.sat = k; const [s, top] = this.fits(), w = isWide(), cy = (top - H / 2) / s, face = w ? 104 : Math.min(176, Math.max(100, (top - 88) * 0.80)), m = face / 0.36, z = -0.95, pm = s * D / (D - z), X = w ? Math.min(80, W * 0.10) : W * 0.5, Y = w ? top - face * 0.72 : 22 + face * 0.5, h = HEAD, F = this.F_.obj;
-        F.scale.setScalar(this.F_.k * m / pm); F.position.set((X - W / 2) / pm, cy + (H / 2 - Y) / pm - h * m / pm, z); F.rotation.y = w ? 0.42 : 0; this.joint = [(X - W / 2) / s, w ? 0.012 : 0.02]; this.fx0 = F.position.x; this.fk = s / pm; const g = this.H.g; g.position.set(0, F.position.y + 0.42, -1.6); this.lines_(w ? "" : `@media (max-aspect-ratio:1/1){#smTalk#smTalk{top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;right:72px;max-width:none;font-size:clamp(15px,4.7vw,19px);padding:6px 12px 8px}}`);
+        F.scale.setScalar(this.F_.k * m / pm); F.position.set((X - W / 2) / pm, cy + (H / 2 - Y) / pm - h * m / pm, z); F.rotation.y = w ? 0.42 : 0; this.joint = [(X - W / 2) / s, w ? 0.012 : 0.02]; this.fx0 = F.position.x; this.fk = s / pm; const g = this.H.g; g.position.set(0, F.position.y + 0.42, -1.6); this.lines_(w ? `@media (min-aspect-ratio:1/1) and (max-height:500px){#smTalk#smTalk{left:${Math.round(X + face * 0.82)}px;right:76px;max-width:none}}` /* (beside her, not over her) */ : `@media (max-aspect-ratio:1/1){#smTalk#smTalk{top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;right:72px;max-width:none;font-size:clamp(15px,4.7vw,19px);padding:6px 12px 8px}}`);
     }
     lines_(css) { let e = document.getElementById("smFein"); if (!css) { if (e) e.remove(); return; } if (!e) { e = document.createElement("style"); e.id = "smFein"; document.head.appendChild(e); } e.textContent = css; }
     /** her elbow: it comes down over the upper edge, sleeve and all, and she's put a napkin under it */
@@ -57,7 +57,7 @@ export class Switchboard extends Scene {
     /** down onto the lamp and up again. Sideways she's only got the corner to look in at: she leans over to where her elbow is wanted */
     elbows(dt) {
         const A = this.arm_, w = isWide(), S = this.S_; if (!A) return; A.t += dt; const [x, y] = S.at(A.i), k = A.t < 0.22 ? soft(A.t / 0.22) : 1 - soft((A.t - 0.42) / 0.4), J = this.joint;
-        const lean = w ? Math.max(0, x + (x > 0 ? -0.24 : 0.24) - J[0]) * k : 0; this.F_.obj.position.x = this.fx0 + lean * this.fk;
+        /* (on a phone the line lies beside her: as long as there is one, she stays where she is and reaches farther) */ this.lk = (this.lk ?? 1) + ((talk.speaking() && innerHeight <= 500 ? 0 : 1) - (this.lk ?? 1)) * Math.min(1, dt * 12); const lean = w ? Math.max(0, x + (x > 0 ? -0.24 : 0.24) - J[0]) * k * this.lk : 0; this.F_.obj.position.x = this.fx0 + lean * this.fk;
         const ex = w ? J[0] + lean + (x > J[0] + lean ? 0.115 : -0.115) : J[0] + (x < J[0] ? -0.19 : 0.19), ey = J[1], X = lerp(ex, x, k), Y = lerp(ey, y - 0.015, k), dx = ex - X, dy = ey - Y; this.arm.visible = k > 0; this.arm.position.set(X, Y, 0.11); this.bars.scale.set(Math.max(0.10, Math.hypot(dx, dy)), 1, 1); this.bars.rotation.z = Math.atan2(dy, dx); this.fore.rotation.set(0, -0.25, PI / 2 + (dx < 0 ? -1 : 1) * (Math.abs(x) > S.w / 2 - 0.13 ? 0.06 : 0.42)); this.fore.position.z = 0.03; this.nap.visible = k > 0.4; if (A.t > 0.85) { this.arm_ = null; this.arm.visible = false; this.F_.obj.position.x = this.fx0; }
     }
 
@@ -86,11 +86,13 @@ export class Switchboard extends Scene {
     }
     end() { this.done = true; if (this.o.then) this.o.then(this); }
     speaks(id) { talk.hush(); this.say(id); }
+    /** who's calling: in words the first time, and once more to whoever comes back to them later. Somebody who plugs the same one in and out hears only what one hears there */
+    asks_(id) { const H = this.heard_ || (this.heard_ = {}), t = H[id]; if (t != null && (this.last_ === id || this.t - t < 45)) return; H[id] = this.t; this.last_ = id; this.speaks(id); }
     /** What calls.js says has happened, to be seen and heard */
     hears() {
         for (const e of this.B.happened.splice(0)) {
             const K = this.look, h = e.i != null ? this.B.holes[e.i] : null; if (e.is === "calls") { K[e.i].pop = 1; K[e.i].on = this.t; SND.buzz(e.i); }
-            else if (e.is === "hears") { if (!e.second) { SND.plug(); this.out_(e.i); } K[e.i].pop = 1.7; rumble(0.2, 0.15, 40); if (WHO[e.who].line) this.speaks(WHO[e.who].line); SND.sounds(e.who, 1, 1); }
+            else if (e.is === "hears") { if (!e.second) { SND.plug(); this.out_(e.i); } K[e.i].pop = 1.7; rumble(0.2, 0.15, 40); if (WHO[e.who].line) this.asks_(WHO[e.who].line); SND.sounds(e.who, 1, 1); }
             else if (e.is === "nobody") { SND.plug(); this.out_(e.i); K[e.i].pop = 1; if (e.i === OFFICE.parking) this.waves(e.i, "hush"); else SND.sounds("nobody", 1, 1); }
             else if (e.is === "out") { SND.pop(); this.cord = this.cord.filter(c => !(c.open && c.a === e.i)); }
             else if (e.is === "pluck") { const c = this.cord.find(q => q.gold && (q.a === e.i || q.b === e.i)); if (c) c.twang = 1; tone(392 + e.i % 5 * 49, 0.35, "triangle", 0.09, 380 + e.i % 5 * 49); }
