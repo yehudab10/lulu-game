@@ -20,7 +20,8 @@ export function penears() {
     return {
         M,
         /** S: go 0 … 1 how much is moving near the lens, pan, high 0 … 1, van: { near 0 … 1, pan } */
-        update(dt, S) { t += dt; M.tick(); wet += ((S.go || 0) - wet) * (1 - Math.exp(-dt * 5)); M.to("wet-street", 0.30 * (1 - 0.5 * (S.high || 0)), { tc: 0.8, wide: 1, hz: 1800 }); const v = S.van ? S.van.near : 0; M.to("tires-wet", Math.max(0.42 * wet, 0.6 * v), { tc: 0.12, rate: 0.62 + 0.25 * Math.max(wet, v), hz: 700 + 1500 * Math.max(wet, v), pan: v > wet ? S.van.pan : S.pan || 0 }); if (t > dripAt) { dripAt = t + rnd(3, 8); M.play("drip", { vol: rnd(0.10, 0.22), hz: 3000, pan: rnd(-0.8, 0.8) }); } },
+        update(dt, S) { t += dt; M.tick(); wet += ((S.go || 0) - wet) * (1 - Math.exp(-dt * 5)); M.to("wet-street", S.inside ? 0.12 : 0.30 * (1 - 0.5 * (S.high || 0)), { tc: S.inside ? 0.8 : 0.5, wide: 1, hz: S.inside ? 420 : 1800 }); const v = S.van ? S.van.near : 0; M.to("tires-wet", Math.max(0.42 * wet, 0.6 * v), { tc: 0.12, rate: 0.62 + 0.25 * Math.max(wet, v), hz: 700 + 1500 * Math.max(wet, v), pan: v > wet ? S.van.pan : S.pan || 0 }); if (t > dripAt) { dripAt = t + rnd(3, 8); M.play("drip", { vol: rnd(0.10, 0.22), hz: 3000, pan: rnd(-0.8, 0.8) }); } },
+        /** on the back seat: a finger, a blanket */ bed(n) { if (n === "poke") M.play("sleeve", { vol: 0.22, rate: 1.35, hz: 2600 }); else if (n === "stirs") M.play("sleeve", { vol: 0.30, rate: 0.75, hz: 1600 }); else if (n === "up") M.play("sleeve", { vol: 0.42, rate: 0.62, hz: 1800 }); },
         sleeve() { M.play("sleeve", { vol: 0.5 }); },
         /** all the lights */ lights() { for (let i = 0; i < 9; i++) M.play("bulb-click", { vol: 0.10 * (1 - i / 11), rate: 0.8 + 0.03 * i, hz: 2600 - 200 * i, late: i * 0.13, pan: i % 2 ? 0.4 : -0.4 }); },
         /** the j-th street from hers turns over: left and right of her, from the spine outward */
