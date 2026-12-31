@@ -10,7 +10,20 @@ const PAGES = new Set();
 function track(page) { PAGES.add(page); page.on("close", () => PAGES.delete(page)); }
 
 const pause = ms => new Promise(r => setTimeout(r, ms));
-const ev = (page, code, fb) => page.evaluate(code).catch(() => fb);
+/** Asks the page; a page that says nothing for a minute counts as "not yet", so the wait's own limit still holds (accountsfriends stood still for a quarter of an hour in here, and nobody knew at what). */
+const ev = (page, code, fb) => { let tm = 0; return Promise.race([page.evaluate(code).catch(() => fb), new Promise(r => { tm = setTimeout(() => { silent(page, code).finally(() => r(fb)); }, 60000); })]).finally(() => clearTimeout(tm)); };
+/** Where does a page stand that says nothing? Its code's place if it's going round in circles (only for pages \`watch\` was called on: a page that is busy can't be asked to begin listening). */
+const WATCHED = new WeakMap();
+async function watch(page, label) { try { const cdp = await page.context().newCDPSession(page); await cdp.send("Debugger.enable"); await cdp.send("Debugger.setSkipAllPauses", { skip: false }); WATCHED.set(page, { cdp, label }); } catch (e) { /* no matter: only for the log */ } }
+async function silent(page, what) { if (!page) return;
+  const W = WATCHED.get(page) || {}; let at = "nobody listens in on this page";
+  if (W.cdp) at = await new Promise(r => {
+    const tm = setTimeout(() => r("no code of its own is running (the browser holds it)"), 8000);
+    W.cdp.once("Debugger.paused", e => { clearTimeout(tm); r(e.callFrames.slice(0, 9).map(f => `${f.functionName || "(…)"} ${String(f.url).replace(/^.*\/3d\//, "")}:${f.location.lineNumber + 1}:${f.location.columnNumber + 1}`).join(" ← ")); W.cdp.send("Debugger.resume").catch(() => { }); });
+    W.cdp.send("Debugger.pause").catch(() => { });
+  });
+  console.log(`  · ${W.label ? W.label + ": " : ""}the page has said nothing for a while, asked ${String(what).slice(0, 160)} · it is at: ${at}`);
+}
 
 /** → true (hit), false (gave up: frame budget / wall cap), null (no fast clock on this page: poll instead). */
 async function gateWait(page, spec, maxFrames = 0, wallCap = Date.now() + 30 * 60000) {
@@ -39,4 +52,4 @@ const framesGate = (page, n) => gateWait(page, `{ frames: ${Math.max(1, n | 0)} 
 /** Wait for `code` (scope: L3 + ctx like party3d's waitOn; false = page globals like smoke3d's t.until). */
 const untilGate = (page, code, maxFrames, wallCap, scope = true) => gateWait(page, `{ code: ${JSON.stringify(code)}, scope: ${!!scope} }`, maxFrames, wallCap);
 
-module.exports = { track, gateWait, framesGate, untilGate, PAGES };
+module.exports = { track, gateWait, framesGate, untilGate, PAGES, watch, silent };

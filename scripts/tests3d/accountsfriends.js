@@ -16,11 +16,13 @@ const HTTP = `http://127.0.0.1:${PORT}`;
 const Q = `&enable=multiplayer,party,openworld,foot,atmos,phone,friends&mpurl=${encodeURIComponent(URL)}`;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const POPS = `[...document.querySelectorAll(".toast, #banner:not(.hidden), #frChip, #owChip")].filter(e => e.offsetParent !== null).map(e => e.textContent).join(" | ")`;
-const okName = require("../lib/okname.js");
+const okName = require("../lib/okname.js"), FW = require("../lib/fastwait.js");
 
 async function phone(t, label, store, skewMs = 0) {
   const browser = t.page.context().browser();
-  const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
+  // (now and then one of the eight pages never answers: the file stood still for twenty minutes and nobody knew at what. So each step has an end, and it says which page, at what, and where its code is)
+  const ends = async (p, what, ms = 90000) => { let tm = 0; try { return await Promise.race([p, new Promise((_, no) => { tm = setTimeout(() => FW.silent(page, what).finally(() => no(new Error(`${label}: no answer in ${ms / 1000} s to ${what.slice(0, 260)}`))), ms); })]); } finally { clearTimeout(tm); } };
+  let page = null; page = await ends(browser.newPage({ viewport: { width: 640, height: 360 } }), "a new page"); await ends(FW.watch(page, label), "listening in");
   const errors = [];
   page.on("pageerror", e => errors.push(String(e && e.stack || e)));
   page.on("console", m => { const x = m.text(); if (m.type() === "error" && !/fonts\.g|ERR_|Failed to load resource|net::/.test(x)) errors.push(x); });
@@ -32,9 +34,8 @@ async function phone(t, label, store, skewMs = 0) {
     sessionStorage.setItem("__seeded", "1");
   }, { store: store || { luluSaveV2: JSON.stringify({ totalCoins: 0, ownedSkins: ["pink"], selectedSkin: "pink", mpName: "Latke Legend" }) } });
   const base = t.page.url().split("/3d/")[0];
-  await page.goto(`${base}/3d/?test${Q}&shabbosDate=2026-11-16T15:00&seasonDate=2026-11-16T12:00`);
-  // (now and then one of the eight pages never answers: the file stood still for twenty minutes and nobody knew at what. So it says which page, and what it was asked)
-  const ask = async code => { let tm = 0; try { return await Promise.race([page.evaluate(code), new Promise((_, no) => { tm = setTimeout(() => no(new Error(`${label}: no answer in 90 s to ${code.slice(0, 260)}`)), 90000); })]); } finally { clearTimeout(tm); } };
+  await ends(page.goto(`${base}/3d/?test${Q}&shabbosDate=2026-11-16T15:00&seasonDate=2026-11-16T12:00`), "the game's address");
+  const ask = code => ends(page.evaluate(code), code);
   const P = {
     label, page, errors,
     L: ask,
@@ -46,7 +47,7 @@ async function phone(t, label, store, skewMs = 0) {
       return false;
     },
     storage: () => ask(`import("./js/core/save.js").then(m => { m.saveNow(); return { luluSaveV2: localStorage.getItem("luluSaveV2"), lulu3dSave: localStorage.getItem("lulu3dSave") }; })`),
-    async close() { const s = await P.storage(); await page.close(); return s; },
+    async close() { const s = await P.storage(); await ends(page.close(), "closing"); return s; },
   };
   await P.until(`window.__lulu3d && __lulu3d.state === "title"`, "boots to the title");
   await P.until(`ctx.accounts.on`, "account up");
@@ -199,7 +200,7 @@ module.exports = {
     } catch (e) {
       t.check("accountsfriends threw", false, String(e && e.stack || e).slice(0, 500));
     } finally {
-      for (const g of pages) { t.check(`${g.label}: no page errors`, g.errors.length === 0, g.errors.slice(0, 3).join(" | ").slice(0, 600)); try { await g.page.close(); } catch (e) { } }
+      for (const g of pages) { t.check(`${g.label}: no page errors`, g.errors.length === 0, g.errors.slice(0, 3).join(" | ").slice(0, 600)); try { await Promise.race([g.page.close(), new Promise(r => setTimeout(r, 20000))]); } catch (e) { } }
       relay.kill();
     }
   },
