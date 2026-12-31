@@ -31,6 +31,8 @@ const ORDER = ["low", "medium", "high"];
 const coarse = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
 // (an iPad calls itself a Mac, and with a trackpad its first pointer is a fine one: no Mac has a touch screen)
 const pad = typeof navigator !== "undefined" && navigator.maxTouchPoints > 1 && /iPad|Macintosh/.test(navigator.userAgent || "");
+// (a big screen near her eyes: a tablet of any make)
+const tablet = pad || (coarse && !/iPhone|iPod|Mobile/.test((typeof navigator !== "undefined" && navigator.userAgent) || ""));
 const phone = coarse && Math.min(screen.width || 9999, screen.height || 9999) <= 900;
 
 export const gfx = {
@@ -93,15 +95,15 @@ export function resolveTier(renderer, platform) {
     // (the caps are main's old ones — MEDIUM ≤ 1.5 on a phone too: AUTO must never start a phone at more pixels than before)
     const cap = tier === "low" ? 1 : gfx.T.pr;
     gfx.prCap = Math.min(dpr, cap);
-    if (!started) { started = true; gfx.pixelRatio = gfx.prCap; A.play = gfx.setting === "auto" ? startAt(tier) : 0; }
-    else if (fresh || gfx.setting !== "auto" || gfx.pixelRatio > gfx.prCap || gfx.pixelRatio < gfx.T.prMin) { gfx.pixelRatio = gfx.prCap; if (fresh) A.play = 0; }
+    if (!started) { started = true; gfx.pixelRatio = gfx.prCap; A.play = gfx.setting === "auto" ? startAt(tier) : 0; A.sharp = A.play && held.sharp || 0; A.chip = !!A.sharp; }
+    else if (fresh || gfx.setting !== "auto" || gfx.pixelRatio > gfx.prCap || gfx.pixelRatio < gfx.T.prMin) { gfx.pixelRatio = gfx.prCap; if (fresh) A.play = A.sharp = 0; }
     fresh = false;
     return gfx;
 }
 
 // ── AUTO: hold 60 fps (resolution first, then the tier) ──────────────────
 const HOLD = typeof location !== "undefined" && new URLSearchParams(location.search).get("onedraw") === "ab";      // (a comparison is running: the same pixels both ways)
-const A = { t: 0, n: 0, sum: 0, near30: 0, slow: 0, fast: 0, low: 0, ceiling: 9, ceilT: 0, wait: 60, fps: 60, cool: 0, climbed: 0, play: 0, begun: false, title: false, sys: false, free: 0, fails: 0, chip: false, tr: null };
+const A = { t: 0, n: 0, sum: 0, near30: 0, slow: 0, fast: 0, low: 0, ceiling: 9, ceilT: 0, wait: 60, fps: 60, cool: 0, climbed: 0, play: 0, begun: false, title: false, sys: false, free: 0, fails: 0, chip: false, tr: null, sharp: 0, dim: 0, again: 0, agains: 0 };
 
 // ── what this device held the last time (this browser only: her save goes from device to device) ──
 const HELD_KEY = "lulu3dPicture", HELD_DAYS = 14, LEVEL_DAYS = 2;       // (a level lower is tried again after two days: a hot afternoon isn't for ever)
@@ -114,7 +116,7 @@ function readHeld() {
 let heldT = 0;
 function writeHeld() {
     clearTimeout(heldT); const pr = A.play;
-    heldT = setTimeout(() => { if (ctx.TEST && !window.__heldTest) return; try { localStorage.setItem(HELD_KEY, JSON.stringify({ pr, shape: shape(), on: gfx.tier, tier: gfx.demoted, low: held && held.low, at: Date.now() })); } catch (e) { /* no room: it learns again */ } }, 1500);
+    heldT = setTimeout(() => { if (ctx.TEST && !window.__heldTest) return; try { localStorage.setItem(HELD_KEY, JSON.stringify({ pr, sharp: A.sharp, shape: shape(), on: gfx.tier, tier: gfx.demoted, low: held && held.low, at: Date.now() })); } catch (e) { /* no room: it learns again */ } }, 1500);
 }
 /** The first resolution of a session's play: what it held here the last time (0: nothing known, the level's own). */
 const startAt = tier => (held && held.pr && held.on === tier && held.shape === shape() ? Math.max(gfx.T.prMin, Math.min(gfx.prCap, held.pr)) : 0);
@@ -144,31 +146,41 @@ export function adaptFrame(intervalMs, workMs) {
     const avg = A.t / A.n, work = A.sum / A.n, near30 = A.near30 / A.n;
     A.fps = 1000 / avg;
     A.t = 0; A.n = 0; A.sum = 0; A.near30 = 0;
-    const step = 0.1, floor = gfx.T.prMin, cap = Math.min(gfx.prCap, A.ceiling), at30 = near30 > 0.85;
+    // (on a tablet's big screen under a dot a point is mushy, and a steady 30 with a sharp picture is no bad game: from there it looks for 60 no further
+    // down than SHARP. Who is uneven, or under 30, goes as far down as ever)
+    const soft = tablet ? Math.max(gfx.T.prMin, Math.min(SHARP, gfx.prCap)) : gfx.T.prMin, floor = A.sharp && avg < 36 ? Math.max(gfx.T.prMin, Math.min(soft, gfx.pixelRatio)) : gfx.T.prMin;
+    const step = 0.1, cap = Math.min(gfx.prCap, A.ceiling), at30 = near30 > 0.85;
     const size = pr => { gfx.pixelRatio = pr; A.t = 0; A.slow = 0; A.fast = 0; return "res"; };
     // (a display held at 30 never shows a picture sooner than 33 ms: three seconds of sooner ones and nothing holds it any more. One more try is
     // allowed then, and no third in a session)
     if (!A.sys || avg > 31.5) A.free = 0; else if (++A.free >= 3) A.sys = false;
+    if (A.again > 0 && --A.again <= 0) { A.sys = false; A.fails = 0; }
+    // the sharp picture at 30, as it was; a chip that did run quicker with less gets another chance in a few minutes, four a session at the most
+    const back = pr => { A.sys = true; A.fails++; A.tr = null; A.dim = 0; gfx.capped30 = true; A.cool = 1; A.play = pr; if (A.sharp && A.agains < 4) A.again = 120 * 2 ** A.agains++; A.sharp = 0; writeHeld(); return Math.abs(pr - gfx.pixelRatio) > 0.01 ? size(pr) : null; };
     const pace = A.sys ? 2 : 1;                // (held at 30: 30 is what it has to keep)
-    gfx.capped30 = at30 && work < 9 && (A.sys || A.fails > 1 || gfx.pixelRatio <= floor * 1.1);
+    gfx.capped30 = at30 && work < 9 && (A.sys || A.fails > 1 || (!A.sharp && gfx.pixelRatio <= floor * 1.1));
     if (A.cool > 0) return null;
     if (A.tr) {
-        if (at30) {
+        if (at30 || (tablet && avg >= 25 && avg < 36)) {          // (a tablet: "quicker" is 40 a second and more, or the sharp picture was worth more)
             if (++A.tr.n < 2) return null;
-            const deep = Math.max(floor, A.tr.from * TRY);
+            const deep = Math.max(soft, A.tr.from * TRY);
             if (gfx.pixelRatio > deep + 0.01) { A.tr.n = 0; A.cool = 1; return size(deep); }        // (a small step first where the chip is known to be the slow one)
-            A.sys = true; A.fails++; gfx.capped30 = true; A.cool = 1; A.play = A.tr.from; A.tr = null; writeHeld(); return size(A.play);
+            if (A.sharp) { A.tr = null; A.slow = 0; return null; }          // (it did run quicker before: a heavy corner? below)
+            return back(A.tr.from);
         }
-        if (avg < 31.5) { A.chip = true; A.ceiling = A.tr.from - step; A.ceilT = A.wait; A.play = gfx.pixelRatio; writeHeld(); }
+        if (avg < 31.5) { A.chip = true; if (tablet) A.sharp = Math.max(A.sharp, A.tr.from); A.ceiling = A.tr.from - step; A.ceilT = A.wait; A.play = gfx.pixelRatio; writeHeld(); }
         A.tr = null;
     }
     if (gfx.capped30) return null;
     if (at30 && work < 9) {
         if (++A.slow < 2) return null;
+        // (nothing left to try on a tablet. A heavy corner passes: eight seconds of it, then the sharp picture is back)
+        if (tablet && gfx.pixelRatio <= soft + 0.01) return A.sharp && ++A.dim < 4 ? (A.slow = 0, null) : back(Math.max(A.sharp, gfx.pixelRatio));
         const up = A.climbed > 0; if (up) { A.climbed = 0; A.wait = Math.min(960, A.wait * 2); }          // (one step too far up: the one before held)
         A.tr = { from: gfx.pixelRatio, n: 0 }; A.cool = 1;
-        return size(Math.max(floor, A.chip ? gfx.pixelRatio - (up ? step : 2 * step) : gfx.pixelRatio * TRY));
+        return size(Math.max(soft, A.chip ? gfx.pixelRatio - (up ? step : 2 * step) : gfx.pixelRatio * TRY));
     }
+    if (avg < 25) A.dim = 0;
     if (avg > 19 * pace) { A.slow++; A.fast = 0; } else if (avg < 17.6 * pace) { A.fast++; A.slow = 0; } else { A.slow = 0; A.fast = 0; }
     if (A.slow >= 2) {
         A.slow = 0;
@@ -180,6 +192,7 @@ export function adaptFrame(intervalMs, workMs) {
             A.play = gfx.pixelRatio; A.cool = 1.5; writeHeld();
             return "res";
         }
+        if (floor > gfx.T.prMin) return null;          // (40 to 60 a second at SHARP: that is what it holds)
         // at the floor and still slow → one tier down (this session, and the next ones for two days)
         if (avg > 22 * pace && ++A.low >= 3 && gfx.tier !== "low") {
             A.low = 0;
@@ -198,5 +211,6 @@ export function adaptFrame(intervalMs, workMs) {
     }
     return null;
 }
+const SHARP = 1;           // (dots a point; an iPhone's MEDIUM goes down to 0.7, on glass a third the size)
 const TRY = 0.68;          // (under half the pixels: whatever took 17…33 ms for its pixels is under 17 with these)
-export function adaptReset() { Object.assign(A, { t: 0, n: 0, sum: 0, near30: 0, slow: 0, fast: 0, low: 0, cool: 1, sys: false, free: 0, fails: 0, chip: false, tr: null, wait: 60, climbed: 0, ceiling: 9, play: 0, title: false, begun: true }); }
+export function adaptReset() { Object.assign(A, { t: 0, n: 0, sum: 0, near30: 0, slow: 0, fast: 0, low: 0, cool: 1, sys: false, free: 0, fails: 0, chip: false, tr: null, wait: 60, climbed: 0, ceiling: 9, play: 0, title: false, begun: true, sharp: 0, dim: 0, again: 0, agains: 0 }); }

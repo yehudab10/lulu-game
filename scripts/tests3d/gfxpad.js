@@ -17,13 +17,19 @@ module.exports = {
     const sim = body => t.L(`(async () => { ${SIM} const out = await (async () => { ${body} })(); c.state = was; Q.adaptReset(); G.pixelRatio = G.prCap; return out; })()`);
     const free = await sim(`return play(5, 120);`); t.check("an iPad that manages 60 keeps its full picture", free.n === 0 && free.under === 0 && free.pr === 1.5, JSON.stringify(free));
     const slow = await sim(`return [10, 14].map(per => { again(); return play(per, 120); });`);
-    t.check("a chip that misses every second picture isn't taken for a display held at 30: the resolution comes down until it runs at 60", slow.every(r => r.under < 16 && r.pr < 1.5 && r.pr >= 0.8 && !r.capped && !r.tier), JSON.stringify(slow));
+    t.check("a chip that misses every second picture isn't taken for a display held at 30: the resolution comes down until it runs at 60", slow.every(r => r.under < 16 && r.pr < 1.5 && r.pr >= 1 && !r.capped && !r.tier), JSON.stringify(slow));
     const low = await sim(`return [3, 6, 9].map(per => { again(); return play(per, 600, { held: true }); });`);
     t.check("Low Power Mode (a display held at 30): one try, the full picture back within five seconds, and never again", low.every(r => r.pr === 1.5 && r.capped && !r.tier && r.n === 2 && r.at[1][0] - r.at[0][0] <= 5), JSON.stringify(low));
     const later = await sim(`const a = play(10, 60), b = play(10, 60, { held: true }), n = play(10, 300, { held: true }).n; return { a, b, n };`);
-    t.check("Low Power Mode switched on while she plays: the picture stays as good as it was, and no level is lost", later.b.pr >= later.a.pr - 0.01 && !later.b.tier && later.b.n <= 4 && later.n === 0, JSON.stringify(later));
+    t.check("Low Power Mode switched on while she plays: the picture is as good as it was or better, no level is lost, and one more try in five minutes at the most", later.b.pr >= later.a.pr - 0.01 && !later.b.tier && later.b.n <= 4 && later.n <= 3, JSON.stringify(later));
     const over = await sim(`const a = play(3, 30, { held: true }); play(3, 10); const b = play(14, 60); return { a, b, tries: (() => { let n = 0; for (let i = 0; i < 6; i++) { play(3, 20); n += play(3, 20, { held: true }).n; } return n; })() };`);
-    t.check("Low Power Mode is over (a light moment ran quicker than 30): a slow chip gets its smaller picture again; switched on and off all day, two tries at the most", over.a.pr === 1.5 && over.b.pr < 1.2 && !over.b.tier && over.tries <= 6, JSON.stringify(over));
+    t.check("Low Power Mode is over (a light moment ran quicker than 30): a slow chip gets its smaller picture again; switched on and off all day, a few tries at the most", over.a.pr === 1.5 && over.b.pr < 1.2 && !over.b.tier && over.tries <= 8, JSON.stringify(over));
+    // quality first on the big screen (owner: "without ruining the quality"): a steady 30 looks for more down to ONE dot a point, no further; not there, and the sharp 30 is back
+    const soft = await sim(`return [18, 20, 25].map(per => { again(); const a = play(per, 60), b = play(per, 60); return { pr: b.pr, before: a.at[0][1], low: Math.min(...a.at.concat(b.at).map(x => x[1])), later: b.n, capped: b.capped, tier: a.tier || b.tier }; });`);
+    t.check("an iPad that can't do better at one dot a point keeps the sharp picture at 30: never softer than that, and no going up and down", soft.every(r => r.low >= 1 && r.pr >= 1.1 && r.later === 0 && r.capped && !r.tier), JSON.stringify(soft));
+    const heavy = await sim(`play(12, 60); const a = G.pixelRatio, b = play(22, 5), c2 = play(12, 30); again(); play(12, 60); const long = play(20, 40), after = play(12, 200), end = play(12, 20); return { a, b, c: c2, long, after, end };`);
+    t.check("a heavy corner for five seconds doesn't change what it holds", heavy.a >= 1 && heavy.b.pr >= 1 && heavy.b.pr <= 1.2 && heavy.c.under < 6, JSON.stringify([heavy.a, heavy.b, heavy.c]));
+    t.check("a heavy place for long: the sharp 30; and out of it again she's back at 60 within a few minutes", heavy.long.pr >= 1 && !heavy.long.tier && heavy.end.under === 0 && heavy.end.pr >= 1, JSON.stringify([heavy.long, heavy.after, heavy.end]));
     // each climb that fails waits twice as long before the next one
     const climb = await sim(`const a = play(11, 60), b = play(11, 540); return { a, b };`); t.check("it doesn't try the higher resolution over and over", climb.b.n <= 8, JSON.stringify(climb));
     // the title at full sharpness, play at what it held — in one change, as the picture changes anyway
