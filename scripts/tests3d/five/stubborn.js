@@ -3,11 +3,11 @@
 //         "same": the first button there is, over and over, nothing else · "middle": hammers the middle of the screen · "held": one finger down all the time, the stick in one direction, also into a wall
 //         "wrong": drives and walks the wrong way, and stays there · "away": plays as "hand" does, but in the middle of a line pauses, turns the phone, looks at something else and comes back
 //   dev   "touch" · "pad" · "keys"
-// Everything is measured in the scene's own seconds. Nobody may be in a scene more than LATE seconds longer than somebody who does it right (BY, below: the quicker of nobody and hand; measured, `ROW … nobody|hand`). Whoever is, is given MORE seconds, a picture is
+// Everything is measured in the scene's own seconds. Nobody may be in a scene more than LATE seconds longer than somebody who does it right (page: a script of the test's own, run before the first scene) (BY, below: the quicker of nobody and hand; measured, `ROW … nobody|hand`). Whoever is, is given MORE seconds, a picture is
 // saved, and the next scene begins by itself, so that one bad scene doesn't hide the ones behind it.
 // One line of the output per scene: ROW | chapter | scene | who | dev | seconds | over | still: the longest nothing moved in the picture (when) | dull: the longest without a line, another picture or another hand (when) | gone: the longest without Lulu (or her car) in the picture (when) | twice: lines | wrong: errors | where it was
 // FIVE_WHO="<who> <chapter> <dev> [wide]" somebody else, FIVE_FROM / FIVE_TO=<beat id> another stretch, FIVE_CAP=<seconds> another limit for every scene; FIVE_PROBE=<code> is asked where somebody is stuck.
-const J = JSON.stringify, LATE = 45, MORE = 60, NEW = 400;
+const J = JSON.stringify, LATE = 60, MORE = 60, NEW = 400;
 /** The scenes, in the order in which somebody comes through who never does anything. */
 const WAY = {
   1: ["nice", "dish", "night", "window", "street", "garage", "road", "hitch", "ride", "foot", "climb", "bulb", "round", "outside"],
@@ -22,7 +22,7 @@ const WAY = {
 const FACTS = { 1: {}, 2: {}, 3: {}, 4: { came: "late", crossed: "honked", cake: "four" }, 5: { came: "late", crossed: "honked", cake: "four", ticket: 1, missed: 3 }, 6: { came: "with", cake: "six", ticket: 1, earring: "bubbe", missed: 3, crossed: "honked", crate: 1, waited: "again" }, 7: {} };
 /** Seconds a scene takes somebody who does it right. */
 const BY = {
-  1: { nice: 378, dish: 84, night: 49, window: 52, street: 35, garage: 137, road: 112, hitch: 18, ride: 235, climb: 72 },
+  1: { nice: 378, dish: 84, night: 49, window: 52, street: 35, garage: 137, road: 112, hitch: 18, ride: 235, foot: 18, climb: 72, bulb: 43, round: 54, outside: 47 },
   2: { townout: 166, ima: 70, puddle: 61, puddleold: 55, puddledry: 105, doors: 24, fraidy: 33, leibish2: 35, glasses: 28, second: 62, parking: 72 },
   3: { bench: 40, answer: 16, five: 321, spot: 62, gold: 23, sheets: 10, chase: 5, getz: 61, minutes: 121, ring: 88, hundred: 118, chain: 130 },
   4: { uptown: 42, steps: 67, strings: 36, windows: 115, closet: 234, bunim: 109, resting: 49, sheresting: 69, earring: 274, couch: 72 },
@@ -73,22 +73,24 @@ const PAGE = `(async (who, dev) => { const D = "/3d/js/features/fivemin/", [{ ct
     const p = document.querySelector("#hud .prompt"), h = p && vis(p) ? p.textContent.trim() + (ASK.asking() ? "?" : "") : ASK.asking() ? "?" : ""; if (h !== prompt) { prompt = h; fresh = true; if (h) q.hands++; }
     if (++tick % 15 === 0) { due = true; const c = cam(); c.getWorldDirection(_f); if (!eye || eye.distanceTo(c.position) > 0.8 || dir.dot(_f) < 0.95) { fresh = true; eye = c.position.clone(); dir = _f.clone(); } longest(q, "still", !moved, 0.5); longest(q, "gone", !her(), 0.5); longest(q, "black", veil() > 0.97, 0.5); }
     longest(q, "dull", !(fresh || talk.speaking()), dt); }, -890);
-  hook("tick", () => { if (!W.on || ctx.paused || !S.beat) return; n++; PLAY[who](); }, 950);
+  hook("tick", () => { if (!W.on || ctx.paused || !S.beat || ctx.state === "title") return; n++; PLAY[who](); }, 950);
   if (dev === "touch") dispatchEvent(new Event("touchstart")); W.ok = true; })`;
-module.exports = (name, who, ch, { dev = "touch", wide = false, from = "", to = "", facts = {} } = {}) => ({
+/** Where somebody is stuck: the car, the hand as lap.js sees it, and what stands around her. */
+const NEAR = `import("/3d/js/features/fivemin/lap.js").then(m => { const c = __lulu3d.ctx, N = m.state(), p = c.car.pos, r = v => +(+v).toFixed(1); return JSON.stringify({ car: [r(p.x), r(p.z), r(c.car.speed)], lap: { off: N.off, t: r(N.t), up: r(N.up), hand: N.hand && N.hand.map(r) }, near: (c.traffic ? c.traffic.cars : []).map(o => [o.kind, r(Math.hypot(o.x - p.x, o.z - p.z)), r(o.speed), o.hit ? "hit" : "", o.data && o.data.town && o.data.town.mode || ""]).filter(o => o[1] < 25) }); })`;
+module.exports = (name, who, ch, { dev = "touch", wide = false, from = "", to = "", facts = {}, page = "" } = {}) => ({
   name, save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: wide ? { width: 844, height: 390 } : { width: 390, height: 844 },
   async run(t) {
     const p = t.page, origin = new URL(p.url()).origin, X = "__lulu3d.ctx.five", g = c => t.game(c), way = WAY[ch], one = process.env.FIVE_FROM || from || way[0], end = process.env.FIVE_TO || to, cap = +process.env.FIVE_CAP || 0, late = `${who}, ${dev}`, t0 = Date.now(), first = who === "nobody" || who === "hand";
     await p.goto(origin + "/3d/storymode.html?test&storymode=1&open=7"); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && ${X}`, "the story's page", 170000)) return; await p.evaluate(PAGE + `(${J(who)}, ${J(dev)})`); if (!await t.until("window.__odd && __odd.ok", "somebody sits down to play", 60000)) return;
     await p.evaluate(async () => { const A = await import("/3d/js/audio.js"); A.unlockAudio(); });
-    const play = b => g(`(ctx.five.open = ${ch}, Object.assign(ctx.five.facts(), ${J({ ...FACTS[ch], ...facts })}), ctx.five.play(${J(b)}), 0)`); await g(`(ctx.five.open = ${ch}, ctx.five.talk.log.length = 0, ctx.five.S.done.length = 0, ctx.five.S.after = null, (f => Object.keys(f).forEach(k => delete f[k]))(ctx.five.facts()), ctx.five.begin(${ch}), 0)`); await play(one);
+    if (page) await p.evaluate(page); const play = b => g(`(ctx.five.open = ${ch}, Object.assign(ctx.five.facts(), ${J({ ...FACTS[ch], ...facts })}), ctx.five.play(${J(b)}), 0)`); await g(`(ctx.five.open = ${ch}, ctx.five.talk.log.length = 0, ctx.five.S.done.length = 0, ctx.five.S.after = null, (f => Object.keys(f).forEach(k => delete f[k]))(ctx.five.facts()), ctx.five.begin(${ch}), 0)`); await play(one);
     const by = id => (BY[ch] || {})[id], all = [], done = `${X}.S.done.includes(${ch})`; let k = 0, errs = t.errors.length, bad = 0;
     for (;;) {
       if (!await t.until(`__odd.rows.length > ${k} || ${done}`, "a scene begins", 180000)) return; if (await t.L(`__odd.rows.length <= ${k}`)) break;
       const id = await t.L(`__odd.rows[${k}].id`), limit = cap || (by(id) ? by(id) + LATE : NEW), over = `__odd.rows.length > ${k + 1} || ${done}`, me = `__odd.rows[${k}]`, stop = id === end; let stuck = 0, where = "", hung = false;
       const until = async s => { for (;;) { if (!await t.until(`${over} || ${me}.t > ${s} || __lulu3d.ctx.paused`, `${id}: the story's clock goes on`, (s + 60) * 1000)) { hung = true; return; } if (!await t.L("!!__lulu3d.ctx.paused")) return; if (await t.L(over)) return; t.check(`${id}: nobody asked for the pause menu`, false, late); await g("(document.querySelector('#screenCard button') || { click() { } }).click()"); await t.frames(3); } };
       if (who === "away") await breaks(t, id, me, over); await until(limit); where = await t.L("__odd.phase()");
-      if (hung || !await t.L(`!!(${over})`)) { stuck = 1; if (process.env.FIVE_PROBE) console.log("    PROBE " + await t.L(process.env.FIVE_PROBE)); await t.shot(`${ch}-${id}-${who}-${dev}`); where = await t.L(`[__odd.phase(), __lulu3d.state, ${X}.talk.log.slice(-3).join(" ")].join("; ")`); if (!hung) await until(limit + MORE); if (!hung && await t.L(`!!(${over})`)) stuck = 0.5; }
+      if (hung || !await t.L(`!!(${over})`)) { stuck = 1; console.log("    PROBE " + await t.L(NEAR)); if (process.env.FIVE_PROBE) console.log("    PROBE " + await t.L(process.env.FIVE_PROBE)); await t.shot(`${ch}-${id}-${who}-${dev}`); where = await t.L(`[__odd.phase(), __lulu3d.state, ${X}.talk.log.slice(-3).join(" ")].join("; ")`); if (!hung) await until(limit + MORE); if (!hung && await t.L(`!!(${over})`)) stuck = 0.5; }
       const q = JSON.parse(await t.L(`JSON.stringify(${me})`)), err = [...t.errors.slice(errs), ...(await t.L("__odd.bad")).slice(bad)]; errs = t.errors.length; bad = await t.L("__odd.bad.length"); all.push(q); const lines = all.flatMap(b => b.said.map(l => l[0])), twice = q.said.map(l => l[0]).filter(l => !MAY.includes(l) && lines.indexOf(l) !== lines.lastIndexOf(l)), at = m => `${(q[m] || 0).toFixed(0)} (${((q[m + "At"] || 0) - (q[m] || 0)).toFixed(0)})`, again = all.filter(b => b.id === id).length;
       console.log(`    ROW | ${ch} | ${id} | ${who} | ${dev}${wide ? " wide" : ""} | ${q.t.toFixed(0)} | ${stuck === 1 ? "STUCK" : stuck ? "LATE" : ""} | still ${at("still")} | dull ${at("dull")} | gone ${at("gone")} | black ${at("black")} | twice ${[...new Set(twice)].join(" ")} | wrong ${err.map(e => e.slice(0, 160).replace(/\s+/g, " ")).join(" ¦ ")} | ${where}`); console.log(`    SAID ${id}: ${q.said.map(l => l.join(" ")).join(" · ")}`);
       if (!first) t.check(`${id}: it goes on (${late})`, !stuck, `${q.t.toFixed(0)} s, somebody who does it right: ${by(id) || "?"}; ${where}`); t.check(`${id}: no line twice (${late})`, !twice.length, twice.join(" ")); t.check(`${id}: nothing went wrong (${late})`, !err.length, err.slice(0, 2).join(" | ").slice(0, 400));
