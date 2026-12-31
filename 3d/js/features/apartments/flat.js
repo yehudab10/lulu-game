@@ -37,7 +37,7 @@ export function fill(R, V, { decor = {}, got = [], at = {}, moved = false, bare 
     T.came = got.length ? T.bring(got, ok).then(async () => { if (ok()) { T.settle(at, true); await T.soon; if (!ok()) return; T.settle(at); if (V.onStuff) V.onStuff(); if (got.includes("myroom")) await potOn(R, V, ok); } }).catch(e => console.error("[apartments] her things", e)) : null; T.settle(at, true); if (!T.came) T.came = T.soon ? T.soon.then(() => { if (ok()) { T.settle(at); if (V.onStuff) V.onStuff(); } }) : Promise.resolve(); return T;
 }
 /** She has eaten her first supper here: the pot on the stove is Ima's, not the one that came with the kitchen */
-async function potOn(R, V, ok) { const P = await import("./pieces.js"), S = V.stove; if (!ok() || !S || !S.o) return; S.o.traverse(o => { if (o.isMesh && o.material.name === "PotRed") o.visible = false; }); const p = P.imaPot(x => { R.own(x); return x; }); p.position.set(S.x, 0.93, S.z); R.add(p); }
+async function potOn(R, V, ok) { const P = await import("./pieces.js"), S = V.stove; if (!ok() || !S || !S.o) return; const own = x => { R.own(x); return x; }, p = P.imaPot(own); P.noPot(S.o, own); p.position.set(S.x, 0.93, S.z); R.add(p); }
 /** The whole flat with what she chose for it: decor = { slot: option } as the save has it; got, at, moved: herFlat() has them. */
 export function buildFlat(R, { id, decor = {}, hour = 12, got, at, moved } = {}) { const V = shell(R, { id, hour }); fill(R, V, { decor, got, at, moved }); return V; }
 /** Her flat in a save (`save3d.f`, every feature's part of it): the one she was given, else the first she bought → { id, apt, decor, gift } | null. */

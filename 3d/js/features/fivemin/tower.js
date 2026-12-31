@@ -5,7 +5,7 @@
 //   "round"  the light goes where she pushes it: over the sea, over Midwood, down to one small woman by a car
 //   "ground" and then she stands down there, too, and the light goes round by itself
 // Nobody can fail. A slip costs a second or two.
-import { works as onward } from "./lap.js";
+import { works as onward, given } from "./lap.js";
 import * as THREE from "three";
 import { ctx, registerState, setState } from "../../core/ctx.js";
 import { input, glyph, rumble, addTouchButton } from "../../input.js";
@@ -207,7 +207,7 @@ function seat() { T.hands = "wrestle"; T.fresh.position.set(0, 0.62, 0); T.fresh
 function wrestle(dt, Pr) {
     const s = T.st, B = BULB, g = T.fresh, x = input.moveX || 0, y = input.moveY || 0, much = v => clamp((v - B.from) / (0.36 - B.from), 0, 1), dx = input.lookDX || 0, dy = Math.abs(input.lookDY || 0), tap = !!(Pr.interact || Pr.confirm); s.t += dt; s.callT -= dt; s.sq -= dt;
     let lean = input.interactHeld ? 1 : much(Math.abs(y)), left = much(-x), right = much(x), flick = 0; const side = left > 0 ? -1 : right > 0 ? 1 : 0; if (side !== s.edge) { s.edge = side; if (side < 0) flick = B.flick; }
-    const busy = lean > 0 || side || tap || Math.abs(dx) + dy > 0.004; s.none = busy ? 0 : s.none + dt; const sure = s.t > B.sure && busy || s.none > B.alone; if (sure) { lean = 1; left = Math.max(left, right, tap ? 1 : 0.6); right = 0; if (tap) flick = 0.2; }
+    const busy = lean > 0 || side || tap || Math.abs(dx) + dy > 0.004; s.none = busy ? 0 : s.none + dt; const sure = s.t > B.sure && (busy || given()) || s.none > B.alone; if (sure) { lean = 1; left = Math.max(left, right, tap ? 1 : 0.6); right = 0; if (tap) flick = 0.2; }
     // (the hand button has no left. Pressing on a bulb that's down already is a try, too; and once she has been told, it means left)
     if (tap && s.depth >= 1 && !side && !sure) { if (s.told && s.t > s.told) flick = B.told; else s.tries += 0.5; } if (s.told && s.t > s.told && s.depth >= 1 && input.interactHeld && !tap) left = Math.max(left, B.hold);
     // down
@@ -271,7 +271,8 @@ export const down = {
     /** Both of them into the car. */
     aboard: async () => { T.mood = "go"; T.ht = 0; await new Promise(res => { T.after = res; }); await fade(1, 0.4); if (!T) return; T.S.far = false; T.S.seat(true); P.foot(T.lulu.obj, false); F.atWheel(T.lulu, T.S.car); T.mood = "car"; T.snap = true; T.fill.position.set(DIM.car[0] + 2.2, 2.4, DIM.car[1] + 3); T.fill.intensity = 11; T.S.sound.door(false); await fade(0, 0.5); },
 };
-const far2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), stepTo = (o, x, z, v, stop, dt) => { const dx = x - o.position.x, dz = z - o.position.z, d = Math.hypot(dx, dz); if (d <= stop) return 0; const s = Math.min(d - stop, v * dt); o.position.x += dx / d * s; o.position.z += dz / d * s; turnTo(o, Math.atan2(dx, dz), dt * 7); return v; };
+// (stop + a hair: exactly there is a matter of rounding, and from every second place she was on her way for good, and never undid the strap)
+const far2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), stepTo = (o, x, z, v, stop, dt) => { const dx = x - o.position.x, dz = z - o.position.z, d = Math.hypot(dx, dz); if (d <= stop + 1e-4) return 0; const s = Math.min(d - stop, v * dt); o.position.x += dx / d * s; o.position.z += dz / d * s; turnTo(o, Math.atan2(dx, dz), dt * 7); return v; };
 /** She goes round somebody who stands in her way, on the side one sees (at: where the lens is). */
 function past(m, o, at, dt) {
     const x = m.position.x - o.position.x, z = m.position.z - o.position.z, d = Math.hypot(x, z) || 1, R = 0.95; if (d > 1.7) return; const q = at || [m.position.x, m.position.z], side = (q[0] - o.position.x) * -z + (q[1] - o.position.z) * x > 0 ? 1 : -1, k = Math.min(1, (1.7 - d) / 0.5), f = (Math.sin(m.rotation.y) * -x + Math.cos(m.rotation.y) * -z) / d;
