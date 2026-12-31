@@ -1,5 +1,6 @@
 // features/athome/leftstart.js — 7.5, BEFORE THE ROWS (season 2, chapter 7; docs/next/home/cold.md): "It needs weight. Up here." The pen comes out of Lulu's pocket, and Platz doesn't take it. The whole house comes out in slippers, hands on shoulders, and then lets go: they all do something for a living. And for the first time Lulu rings somebody up beforehand.
 //     const B = new Before(S, { own, low })     S: the scene (left.js); everybody stands on its town, S.O.g (x across, z uphill)     await B.runs(): until the pen's down · B.update(dt) · B.skip(): as it is afterwards · B.free()
+import { hangs } from "./hairspoon.js";
 import * as THREE from "three";
 import * as PP from "../fivemin/people.js";
 import * as talk from "../fivemin/talk.js";
@@ -31,7 +32,7 @@ export class Before {
     constructor(S, { own, low }) {
         this.S = S; this.t = 0; const G = this.G = S.O.g, all = this.all = [], add = (f, on = false) => { f.obj.traverse(q => { if (q.isMesh) { q.frustumCulled = false; q.castShadow = q.receiveShadow = false; } }); f.obj.visible = on; G.add(f.obj); const p = { f, x: 0, z: 0, h: 0, v: 0, way: [], v0: B75.v, size: f.obj.scale.x }; all.push(p); return p; };
         // the three
-        this.ima = add(S.ima, true); this.platz = add(S.platz, true); const L = PP.lulu({}); this.L = L; this.lulu = add(L, true); for (const p of [this.ima, this.platz, this.lulu]) p.size = p.f.obj.scale.x / (p === this.lulu ? 1 : S.big || 1);
+        this.ima = add(S.ima, true); this.platz = add(S.platz, true); const L = PP.lulu({}); this.L = L; this.lulu = add(L, true); hangs(L, own); for (const p of [this.ima, this.platz, this.lulu]) p.size = p.f.obj.scale.x / (p === this.lulu ? 1 : S.big || 1);
         { const S0 = S.ima.def.poses.stand, ARM = { h: [0.205, 0.985, 0.225], e: [1, -0.6, -0.5], f: [-0.93, -0.05, 0.36], p: [-0.25, 0.30, -0.92], g: 0.30, th: 0.2 }; S.ima.def.poses.potarm = { ...S0, L: ARM }; S.ima.pose("potarm", 0); S.ima.feel("calm"); const p = this.pot = pot(own); p.scale.setScalar(1.15 / S.ima.obj.scale.y * this.ima.size); p.traverse(q => { if (q.isMesh) q.frustumCulled = false; }); p.scale.setScalar(1.15); p.position.set(0.17, 0.88, 0.25); S.ima.obj.add(p); }
         { const D = S.platz.def.poses, U = D.sides || D.stand; D.pats = { ...U, stiff: true, live(s, t) { const n = Math.floor(t / 0.42), q = t % 0.42 / 0.42, tap = 0.035 * Math.abs(Math.sin(q * PI)), P = [[-0.085, 1.035, 0.150], [-0.150, 0.800, 0.130], [0.030, 1.000, 0.155], [-0.130, 0.790, 0.120]][Math.min(3, n)]; s.head = [0.22, n % 2 ? -0.14 : 0.06, 0]; s.R = { h: [P[0], P[1], P[2] + 0.055 + tap], e: [-1, -0.5, -0.3], f: [0.62, 0.30, -0.10], p: [0.05, 0, -1], g: 0.15 }; s.L = { h: [0.150, n > 1 ? 0.800 : 0.76, 0.185 + (n > 1 ? tap : 0)], e: [1, -0.5, -0.3], f: [-0.45, -0.60, -0.05], p: [-0.05, 0, -1], g: 0.18 }; } }; S.platz.shoes(false); }
         L.def.poses.nods7 = { ...L.def.poses.stand, live(s, t) { s.head = [0.05 + 0.20 * Math.max(0, Math.sin(t * 5.4)) * (t < 1.75 ? 1 : 0), 0.05, 0]; } };
@@ -43,7 +44,9 @@ export class Before {
         this.rec = mesh([["c", 0, -0.075, 0, 0.0145, 0.15, "#23262A"], ["c", 0, 0.070, 0.012, 0.030, 0.028, "#23262A"], ["c", 0, -0.095, 0.012, 0.030, 0.028, "#23262A"]]); this.rec.visible = false; G.add(this.rec); this.cord = new THREE.Mesh(own(new THREE.BufferGeometry()), new THREE.MeshStandardMaterial({ color: "#23262A" })); own(this.cord.material); this.cord.visible = false; this.cord.frustumCulled = false; G.add(this.cord);
         // the house itself: six one knows, and whoever else lives there
         this.who = {}; for (const [k, f] of [["peg", CAST_.peg()], ["winston", CAST_.winston()], ["connie", CAST_.connie()], ["gus", CAST_.gus()], ["robe", PP.bathrobe()], ["big", CAST_.stoveman()]]) this.who[k] = add(f);
-        this.C = crowd({ n: low ? 7 : 11, area: [-1, 1, -1, 1], seed: 5, shadow: false }); this.C.area = [-60, 60, -160, 60]; this.C.obj.traverse(q => { if (q.isMesh) q.frustumCulled = false; }); G.add(this.C.obj); this.C.obj.visible = false; this.C.all && 0; for (const p of this.C.people) p.still = true;
+        this.C = crowd({ n: low ? 7 : 11, area: [-1, 1, -1, 1], seed: 5, shadow: false }); this.C.area = [-60, 60, -160, 60]; this.C.obj.traverse(q => { if (q.isMesh) q.frustumCulled = false; }); G.add(this.C.obj); this.C.obj.visible = false; for (const p of this.C.people) p.still = true;
+        // (no child anywhere in the sliding street: whoever the crowd makes small is grown up here)
+        for (const m of this.C.groups) m.userData.L.forEach((p, i) => { if (p.kid || p.s < 0.9) { p.kid = false; p.s = 0.94 + 0.03 * (i % 4); p.head = 1; m.userData.D.setZ(i, 1); } });
         this.puts("top");
     }
     /** who's where: "top": the three, up at Ima's · "house" · "phone" · "behind" */

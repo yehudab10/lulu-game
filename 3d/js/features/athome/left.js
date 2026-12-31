@@ -24,7 +24,7 @@ import "./coldlines.js";
 export const need = () => Promise.all([PP.ready("ima", "lulu", "six"), readyPlatz(), needBefore()]);
 export const open = async (o = {}) => { await need(); return warm(new Left(o)); };
 /** upright | lying down: where the lens is (y, z), where it looks (y, z), field of view · last: the same, for the very last picture, when it's level: higher and farther back; to: how long it takes to get there · people: so much larger than life (they're a long way down) · ima, platz: where they stand · pen: how far from the lens the pen's tip is */
-export const T75 = { lens: [[14.5, 14.5, -6.2, -34, 62], [12.0, 14.5, -6.0, -34, 54]], last: [[27, 25, -4.6, -30, 66], [23, 24, -5.2, -30, 56]], to: 3.0, people: 1.92, ima: [0, 0.6], platz: [2.7, 0.0], pen: 1.25, rests: 5.0 };
+export const T75 = { lens: [[14.5, 14.5, -6.2, -34, 62], [12.0, 14.5, -6.0, -34, 54]], last: [[27, 25, -4.6, -30, 66], [23, 24, -1.2, -30, 62]], to: 3.0, people: 1.92, ima: [0, 0.6], platz: [2.7, 0.0], pen: 1.25, rests: 5.0 };
 export class Left extends Scene {
     constructor(o) {
         super(o); const s = this.room = makeSet({ light: "night", shadows: false, sky: HILL7.sky }), own = x => { s.own(x); return x; }; this.low = !gfx.T.shadows; this.L = { v: 0, x: 0, y: 0, z: 0, h: 0, way: [] }; this.calm = !!calmly(); s.scene.fog = new THREE.Fog(HILL7.haze, ...HILL7.fog); s.camera.far = 500; s.camera.updateProjectionMatrix(); s.hemi.color.set("#C9D0E8"); s.hemi.groundColor.set("#A08C80"); s.hemi.intensity = 1.5; s.sun.color.set("#FFC796"); s.sun.intensity = 1.6; s.sun.position.set(-20, 40, -30);
