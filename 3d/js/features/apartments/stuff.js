@@ -79,7 +79,7 @@ export function arrange(P, items, at = {}) {
 /** ON FOOT. In the story she pushes things wherever she likes, also into a doorway; in the regular game she has to get by. One goes from the front door to every place that counts, through things where there's no other way
  * (that costs), and what stood in the way steps aside, as little as it takes.      cols: [{ key, x0, x1, z0, z1 }], what's in the way of somebody on foot · to: { name: [[x, z, how near: 0.5], …] }, one of them is enough · hard: Set, what found no other spot: rather through anything else
  *     → { at(x, z, r): does she get there now, as near as r?, lost: [names], keys: Set, what stands in the way, lane: [[x, z] …], what has to stay free } */
-const C = 0.1, R = 0.299, FAR = 4;
+const C = 0.1, R = 0.299;
 export function walk(P, cols, to, hard = null) {
     const nx = Math.round((P.X1 - P.X0) / C), nz = Math.round(P.z * 2 / C), N = (nx + 1) * (nz + 1), X = i => P.X0 + i * C, Z = j => -P.z + j * C, id = (i, j) => j * (nx + 1) + i, no = new Uint8Array(N), by = new Int32Array(N), names = [...new Set(cols.map(c => c.key))];
     const near = (b, f) => { for (let i = Math.max(0, Math.floor((b.x0 - R - P.X0) / C)); i <= nx && X(i) <= b.x1 + R; i++) for (let j = Math.max(0, Math.floor((b.z0 - R + P.z) / C)); j <= nz && Z(j) <= b.z1 + R; j++) if (Math.hypot(X(i) - Math.min(b.x1, Math.max(b.x0, X(i))), Z(j) - Math.min(b.z1, Math.max(b.z0, Z(j)))) < R) f(id(i, j)); };
@@ -101,9 +101,9 @@ export function placesToGo(P, items, places) {
 }
 /** Where one stands at a thing: before it, beside it, behind it; what's inside the rooms of it. */
 export function sides(P, T, p, far = 0.4, beside = false) { const a = p.ry * RAD, t = T.how === "wall" ? 0.9 : T.hz + far, w = [[0, t], [T.hx + far, 0], [-T.hx - far, 0], [0, -t]]; if (beside) w.push(w.shift()); return w.map(([u, v]) => [p.x + u * Math.cos(a) + v * Math.sin(a), p.z - u * Math.sin(a) + v * Math.cos(a)]).filter(([x, z]) => Math.abs(z) < P.z - 0.45 && x > P.X0 + 0.4 && x < P.X1 - 0.4); }
-/** Those in `keys` go to the nearest spot where they stand in nobody's way: not in the lane, not in anything else. → { key: { x, z, ry, y } }, or null for one that finds none within FAR */
-export function aside(P, items, places, keys, lane, loose = false) {
-    const box = c => ({ c, x0: Math.min(...c.map(p => p[0])), x1: Math.max(...c.map(p => p[0])), z0: Math.min(...c.map(p => p[1])), z1: Math.max(...c.map(p => p[1])) }), quad = (T, p) => box(corners(p.x, p.z, p.ry * RAD, T.hx, T.hz)), out = {}, H = R + 0.03;
+/** Those in `keys` go to the nearest spot where they stand in nobody's way: not in the lane, not in anything else. → { key: { x, z, ry, y } }, or null for one that finds none within FAR meters. more: room beside the lane (what stands askew is wider for whoever walks into it than it looks: cols) */
+export function aside(P, items, places, keys, lane, loose = false, FAR = 4, more = 0) {
+    const box = c => ({ c, x0: Math.min(...c.map(p => p[0])), x1: Math.max(...c.map(p => p[0])), z0: Math.min(...c.map(p => p[1])), z1: Math.max(...c.map(p => p[1])) }), quad = (T, p) => box(corners(p.x, p.z, p.ry * RAD, T.hx, T.hz)), out = {}, H = R + 0.03 + more;
     const taken = [...P.walls, ...P.fixed].map(b => box(flatBox(b))), way = lane.filter((p, i) => i % 2 === 0 || i === lane.length - 1).map(([x, z]) => box([[x + H, z + H], [x + H, z - H], [x - H, z - H], [x - H, z + H]])), hits = (b, l, k) => l.some(t => b.x0 < t.x1 - k && b.x1 > t.x0 + k && b.z0 < t.z1 - k && b.z1 > t.z0 + k && overlap(b.c, t.c) > k);
     const doors = P.zones.map(b => box(flatBox(b))), L = items.filter(T => T.how === "floor"); const now = new Map(L.map(T => [T, quad(T, places[T.key])]));
     for (const T of L.filter(T => keys.has(T.key)).sort((a, b) => b.hx * b.hz - a.hx * a.hz)) {
@@ -111,6 +111,21 @@ export function aside(P, items, places, keys, lane, loose = false) {
         out[T.key] = best; if (best) now.set(T, quad(T, best));
     }
     return out;
+}
+/** Every place she wants to get to is open, with as little moved as possible: first what stands in the way steps aside; then whatever could have stayed goes back; what found no spot at all she walks through (thin).
+ *  cols(places, thin): the boxes one bumps into → { places, thin, way: walk()'s answer } */
+export function letBy(P, items, was, cols) {
+    const places = Object.assign({}, was), thin = new Set(), hard = new Set(), moved = new Set(), to = () => placesToGo(P, items, places), look = () => walk(P, cols(places, thin), to(), hard); let W = look();
+    for (let n = 0; W.lost.length && n < 16; n++, W = look()) {
+        if (n > 8) { for (const k of W.keys) thin.add(k); continue; } const go = aside(P, items, places, W.keys, W.lane, n > 2, n > 2 ? 9 : 4, n * 0.05); for (const k of W.keys) if (go[k]) { places[k] = go[k]; moved.add(k); } else hard.add(k);
+    }
+    if (W.lost.length) return { places, thin, way: W }; const by = k => items.find(T => T.key === k), quad = (k, p) => { const T = by(k); return corners(p.x, p.z, p.ry * RAD, T.hx, T.hz); };
+    for (const k of [...thin]) {
+        thin.delete(k); let w = look(); const now = places[k]; for (const loose of [false, true]) if (w.lost.length) { const go = aside(P, items, places, new Set([k]), w.lane, loose, 9, 0.2)[k]; if (!go) continue; places[k] = go; w = look(); if (w.lost.length) places[k] = now; else moved.add(k); }
+        if (w.lost.length) thin.add(k); else W = w;
+    }
+    for (const k of [...moved]) if (!thin.has(k)) { const now = places[k]; places[k] = was[k]; const c = quad(k, was[k]), w = [...moved].some(o => o !== k && overlap(c, quad(o, places[o])) > 0.02) ? null : look(); if (w && !w.lost.length) { W = w; moved.delete(k); } else places[k] = now; }
+    return { places, thin, way: W };
 }
 /** As it goes into a save: whole centimeters, whole degrees. */
 export const packed = (T, p) => (T.how === "wall" ? [Math.round(p.x * 100), Math.round(p.z * 100), Math.round(p.ry), Math.round(p.y * 100), Math.round((p.tilt || 0) * 10) / 10] : [Math.round(p.x * 100), Math.round(p.z * 100), ((Math.round(p.ry) % 360) + 360) % 360]);

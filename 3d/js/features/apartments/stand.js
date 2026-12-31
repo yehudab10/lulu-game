@@ -6,7 +6,7 @@ import * as THREE from "three";
 import { kit, movingBoxes } from "../realestate/rooms.js";
 import { slotById, optOf } from "../decor/data.js";
 import { buildOption, couchCover, disposeObj, animate, Kit } from "../decor/props.js";
-import { STUFF, ORDER, BARE, CHOSEN, arrange, walk, aside, placesToGo, sides } from "./stuff.js";
+import { STUFF, ORDER, BARE, CHOSEN, arrange, letBy, sides } from "./stuff.js";
 const RAD = Math.PI / 180, V = THREE.Vector3;
 /** On its own feet at 0, 0, 0 (on a wall: its back there, its middle at 0; hanging: its middle at 0). → a group with its box */
 function stand(o, how) { const g = new THREE.Group(); g.add(o); o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new V()), at = how === "wall" ? new V(c.x, c.y, b.min.z) : how === "hang" ? c.clone() : new V(c.x, Math.min(b.min.y, 0.02), c.z); o.position.sub(at); b.translate(at.clone().negate()); g.userData.box = b; g.userData.was = at; return g; }
@@ -50,15 +50,10 @@ export class Stuff {
         for (const it of this.items.values()) { const p = P[it.key], o = it.obj; o.position.set(p.x, it.how === "wall" || it.how === "hang" ? p.y : 0, p.z); o.rotation.set(0, p.ry * RAD, 0); if (it.how === "wall") o.rotateZ((p.tilt || 0) * RAD); if (it.how === "flat") o.position.y = 0.004 + 0.003 * (it.key === "carpet"); } return P;
     }
     /** The regular game, where she walks about herself: what she has pushed into a doorway in the story (or across the way to her bed) lets her by. Only here: in the story it stays where it is. What finds no spot she walks through (thin). left: where everything stands in the story */
-    clear(L) {
-        this.left = Object.assign({}, this.places); this.thin.clear(); const hard = new Set(); for (let n = 0; n < 14; n++) {
-            const W = this.way = walk(this.plan, this.cols(L), placesToGo(this.plan, L, this.places), hard); if (!W.lost.length) return; if (n > 6) { for (const k of W.keys) this.thin.add(k); continue; }
-            const to = aside(this.plan, L, this.places, W.keys, W.lane, n > 2); for (const k of W.keys) if (to[k]) this.places[k] = to[k]; else hard.add(k);
-        }
-    }
+    clear(L) { const to = letBy(this.plan, L, this.left = this.places, (places, thin) => this.cols(L, places, thin)); this.places = to.places; this.thin = to.thin; this.way = to.way; }
     /** For whoever walks about in there: boxes that lie along the walls (a thing that stands askew: a few small ones). */
-    cols(list = this.items.values()) {
-        const out = []; for (const it of list) { if (it.how !== "floor" || it.h < 0.2 || this.thin.has(it.key)) continue; const p = this.places[it.key]; if (!p) continue; const a = p.ry * RAD, c = Math.cos(a), s = Math.sin(a), sq = Math.abs(Math.sin(2 * a)) < 0.12, n = sq ? 1 : Math.max(1, Math.round(Math.max(it.hx, it.hz) / Math.min(it.hx, it.hz))), wide = it.hx >= it.hz;
+    cols(list = this.items.values(), places = this.places, thin = this.thin) {
+        const out = []; for (const it of list) { if (it.how !== "floor" || it.h < 0.2 || thin.has(it.key)) continue; const p = places[it.key]; if (!p) continue; const a = p.ry * RAD, c = Math.cos(a), s = Math.sin(a), sq = Math.abs(Math.sin(2 * a)) < 0.12, n = sq ? 1 : Math.max(1, Math.round(Math.max(it.hx, it.hz) / Math.min(it.hx, it.hz))), wide = it.hx >= it.hz;
             for (let i = 0; i < n; i++) { const k = ((i + 0.5) / n * 2 - 1), u = wide ? k * it.hx : 0, v = wide ? 0 : k * it.hz, hx = (wide ? it.hx / n : it.hx), hz = (wide ? it.hz : it.hz / n), f = sq ? 1 : 0.86, x = p.x + u * c + v * s, z = p.z - u * s + v * c, w = (Math.abs(c) * hx + Math.abs(s) * hz) * f, d = (Math.abs(s) * hx + Math.abs(c) * hz) * f; out.push({ id: "stuff:" + it.key + (n > 1 ? i : ""), key: it.key, stuff: true, x0: x - w, x1: x + w, z0: z - d, z1: z + d, on: true }); } } return out;
     }
     /** What she sleeps in, where its foot end is and which way it's turned (its head: away from there). null: nowhere */
