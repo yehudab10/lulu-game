@@ -8287,7 +8287,7 @@ and `copy-web.js` keeps all of it out of the iPhone app.
 - **Hands:** one stick, one ✋. Everything one can tap is measured on three phones, both ways round (`scripts/tests3d/five/reach.js`). Whoever does nothing gets through as well.
 - **The save** is its own (`window.__luluSave`): the wallet, cars and everything else of the regular game are read at most, never written.
 - **The door** (`door.js`, in the regular game): the title's second button. `go()` fetches the page and `switch.js` past the browser's cache first (no line: she's told on the button; an old copy of either is replaced), then leaves. On every start, and when she comes
-  back to a tab, `bring()` books the ledger (`luluStoryLedger`) into her save: each number once. `storymode.html` carries its own card for what can't work (no 3D, an old browser, a file that never came), with a way back.
+  back to a tab, `bring()` books the ledger (`luluStoryLedger`) into her save: each number once. `ctx.storyDoor.ended()` → `{ how, at }` once she has finished season one (else null), `story:ended` when it arrives. `storymode.html` carries its own card for what can't work (no 3D, an old browser, a file that never came), with a way back.
 - **The switch** is `switch.js › SWITCH`; `?storymode=0` shuts it for one page, in tests too. A test of the title counts Story Mode as its one small tile.
 - `?try=<name>` opens one toy by itself (`try.js`, only with `?storymode=1`), `&src=1` plays the source instead of the pack.
 
