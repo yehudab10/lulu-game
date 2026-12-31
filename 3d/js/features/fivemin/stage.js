@@ -1,5 +1,6 @@
 // features/fivemin/stage.js — WHAT A CHAPTER CAN ASK OF THE WORLD: set a beat up from nothing (setup), questions (COND), deeds (ACT). The words and the order are in ch1.js.
 import * as THREE from "three";
+import { input } from "../../input.js";
 import { ctx, hook, on, setState } from "../../core/ctx.js";
 import { startRun } from "../../core/driving.js";
 import * as A from "../../audio.js";
@@ -12,6 +13,8 @@ import * as P from "./props.js";
 import * as CARD from "./card.js";
 import * as NIGHT from "./nightdrive.js";
 import "./guard.js";
+import "./lap.js";
+import { Jam } from "./headway.js";
 import "./spray.js";
 import { letGo } from "./acting.js";
 import { tower, enterTower, down } from "./tower.js";
@@ -110,8 +113,9 @@ hook("tick", dt => {
 function belt() {
     if (!W.run || !facts() || S.beat !== "ride") { W.belt = null; return false; } const b = W.belt; if (!b) return true; if (b.ok) return false; return talk.log.indexOf("drivenow", b.n) < 0 || !!talk.speaking();
 }
+const JAM = new Jam();
 hook("controls", (ctl, dt) => {
-    if (!W.on) return; if (W.day) return W.day.controls(ctl, dt); if (W.place) W.place.controls(ctl, dt); if (W.hold) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; }
+    if (!W.on) return; const hands = Math.abs(input.steer) > 0.1 || input.throttle > 0.05 || input.brake > 0.05; if (W.day) { const r = W.day.controls(ctl, dt); JAM.tick(ctl, dt, ctx.car, hands, ctx.traffic); return r; } if (W.place) { W.place.controls(ctl, dt); JAM.tick(ctl, dt, ctx.car, hands, ctx.traffic); } if (W.hold) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; }
     if (W.stop) { if (ctx.car.s > AT.tree - 22 && Math.cos(ctx.car.h - hAt(ctx.car.s)) > 0) { ctl.throttle = 0; ctl.brake = Math.max(ctl.brake, 1); ctl.hold = true; } }      // (a tree is a tree: she can turn round)
     if (W.road) NIGHT.controls(ctl, dt, { her: W.mode === "walk" || W.mode === "wait" ? W.ms : null, light: AT.light, wait: belt() });
     if (W.road) ctl.steer = Math.max(-1, Math.min(1, ctl.steer + W.road.push * GUST.steer));
@@ -170,7 +174,7 @@ export const COND = {
     met: () => { const m = W.mirel; if (!m) return true; const d = far(ctx.car.pos, m.obj.position); if (ctx.car.s - W.ms < ALONE.late) talk.drop("fiveisaid"); if (W.mode === "walk" && d < 60 && W.t - W.honk < 0.5) { W.mode = "wait"; facts().honked = 1; } if (d < 24 && ctx.car.speed < 1.6) { if (W.mode === "walk") W.mode = "wait"; return true; } if (ctx.car.s < W.ms - 70) { facts().mirel = "passed"; return true; } return false; },
     passed: () => facts().mirel === "passed", with: () => facts().mirel === "car", honked: () => !!facts().honked,
     near: () => { const m = W.mirel; return !!m && (W.mode === "path" || W.mode === "car" || far(ctx.car.pos, m.obj.position) < 30); },
-    incar: () => ctx.state === "playing", half: () => ctx.car.s < 16750 || ctx.car.s > AT.tree - 80, board: () => ctx.car.s < AT.board + 75, atlight: () => { const near = Math.abs(ctx.car.s - AT.light) < 48; W.stood = near && ctx.car.speed < 1.2 ? (W.stood || 0) + 1 / 60 : 0; return W.stood > 0.4; },
+    incar: () => ctx.state === "playing", half: () => ctx.car.s < 16750 || ctx.car.s > AT.tree - 80, board: () => ctx.car.s < AT.board + 75, atlight: () => { const near = Math.abs(ctx.car.s - AT.light) < 48; W.stood = near ? Math.max(0, (W.stood || 0) + (ctx.car.speed < 1.2 ? 1 : -1) / 60) : 0; /* (a foot that taps on the gas doesn't begin it again each time) */ return W.stood > 0.4; },
     up: () => !!facts().up, hooked: () => down.hooked, bulbin: () => !!facts().bulb, lit: () => W.lit, outside: () => down.on, seen: () => down.seen(),
     curve: () => ctx.car.s < 17000 && Math.abs(ctx.car.latAcc || 0) > 2.4 || ctx.car.s < 16500, wrong: () => ctx.car.s > AT.start + 60,
     close: () => down.near(), away: () => ctx.car.s < AT.light - 160,

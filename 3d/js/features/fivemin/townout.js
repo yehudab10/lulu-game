@@ -18,8 +18,8 @@ import { Homeward } from "./homeward.js";
 import { blocksSight } from "../town/cops.js";
 import * as e8 from "./eighth.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k);
-/** Where she comes in (street, metres along it, lane), how long each part is at least and at most (s), how far the light reaches (m). */
-export const OUT = { street: "E 15th St", along: -122, d: 0, speed: 8, top: 10.5, beam: 34, first: 2.6, idle: 24, words: 9, patience: 9, houses: [8, 28, 50], shops: [5, 24, 30], full: 4.2, roll: 12, still: 5, box: [-318, -262, 218, 292] };
+/** Where she comes in (street, metres along it, lane), how long each part is at least and at most (s), how far the light reaches (m). close: so long near her mother's window and still not stopped (she has been past it, or only ever taps the gas): the car stops there */
+export const OUT = { street: "E 15th St", along: -122, d: 0, speed: 8, top: 10.5, beam: 34, first: 2.6, idle: 24, words: 9, patience: 9, houses: [8, 28, 50], shops: [5, 24, 30], full: 4.2, roll: 12, still: 5, close: 9, box: [-318, -262, 218, 292] };
 let T = null;
 export const need = () => ctx.town.load("midwood");
 const D = () => ctx.town.debug, map = () => D().S.T;
@@ -113,7 +113,7 @@ function tick(dt) {
     T.glow.position.set(ctx.camera.position.x, 60, ctx.camera.position.z); T.glow.material.uniforms.k.value = 0.5 * (T.phase === "dark" ? 0 : T.phase === "roll" ? 1 - ease(cl(T.pt / OUT.roll)) : 1);
     { const u = T.glow.material.uniforms.to.value, gx = T.face.x - c.pos.x, gz = T.face.z - c.pos.z, g = Math.hypot(gx, gz) || 1; if (T.L.sky > 0.3 && COND.sees()) T.found = true; T.way = lerp(T.way || 0, T.phase === "dark" && !T.found ? T.L.sky : 0, 1 - Math.exp(-dt * 0.8)); u.set(gx / g, 0, gz / g, 0.62 * T.way); }      // (one side of the sky is a little warmer, over the roofs, until she has seen where from)
     // her mother's window: her light finds it, it nearly goes, and it stays
-    const w = T.face, wx = w.x - c.pos.x, wz = w.z - c.pos.z, r = T.near = Math.hypot(wx, wz), ahead = (wx * Math.sin(c.h) + wz * Math.cos(c.h)) / (r || 1); if (T.phase === "dark" && T.on && r < 36 && ahead > 0.3) T.touch = (T.touch || 0) + dt; const q = T.touch || 0, dip = q > 0 && q < 2.6 ? 1 - 0.9 * Math.sin(Math.min(1, q / 2.6) * Math.PI) * (0.82 + 0.18 * Math.sin(q * 31)) : 1; T.L.set(dip); T.dip = dip;      // (…and the lights off: it was never in danger)
+    const w = T.face, wx = w.x - c.pos.x, wz = w.z - c.pos.z, r = T.near = Math.hypot(wx, wz), ahead = (wx * Math.sin(c.h) + wz * Math.cos(c.h)) / (r || 1); if (T.phase === "dark" && T.oneS && r < 27) T.close = (T.close || 0) + dt; if (T.phase === "dark" && T.on && r < 36 && ahead > 0.3) T.touch = (T.touch || 0) + dt; const q = T.touch || 0, dip = q > 0 && q < 2.6 ? 1 - 0.9 * Math.sin(Math.min(1, q / 2.6) * Math.PI) * (0.82 + 0.18 * Math.sin(q * 31)) : 1; T.L.set(dip); T.dip = dip;      // (…and the lights off: it was never in danger)
     const cam = ctx.camera.position, d = Math.hypot(w.x - cam.x, w.z - cam.z); T.L.air.quaternion.copy(ctx.camera.quaternion); T.L.air.scale.setScalar(44 + d * 0.3); T.L.air.material.opacity = (0.3 + 0.2 * cl((d - 60) / 60)) * T.L.sky * dip * cl((d - 18) / 60);
     // how to switch the lights is shown by itself, once, when she has seen what they do
     if (!out) { const ask = T.phase === "houses" && !T.flips && T.pt > 7 || !T.on && T.phase === "dark" && T.offT > 9; H.prompt(!ctx.paused && ask && input.device !== "touch" ? glyph("camera") : ""); if (T.knob) T.knob.classList.toggle("ask", ask); }
@@ -162,7 +162,7 @@ export const COND = {
     /** The first houses have gone out, and she has looked back at them (or it's too late for that: whoever plays with the switch, or has it all behind her, hears nothing about it). While they talk the town waits with coming back on. */
     wentout: () => !!T && (T.flips > 0 || !["houses", "shops"].includes(T.phase) || T.t > OUT.words && T.on && T.off.some(q => q > 0)),
     sawthem: () => { const y = !!T && !T.flips && T.on && COND.beforefull(); if (y) T.words = T.t; return y; }, beforefull: () => !!T && (T.phase === "houses" || T.phase === "shops"),
-    ...e8.COND, alldark: () => !!T && T.phase === "dark" && T.pt > 3.4, sees: () => !!T && T.phase === "dark" && !e8.now() && T.L.sky > 0.3 && (T.near < 25 || T.near < 60 && inView() && facing() > 0.26 && !blocksSight(ctx.car.pos.x, ctx.car.pos.z, T.face.x + T.spot.nx * 3, T.face.z + T.spot.nz * 3)), outhome: () => !!T && T.phase === "dark" && T.near < 27 && ctx.car.speed < 1.2, played: () => !!T && T.phase === "houses" && T.t > 45 && T.flips > 4, playsordark: () => COND.played() || COND.alldark(),
+    ...e8.COND, alldark: () => !!T && T.phase === "dark" && T.pt > 3.4, sees: () => !!T && T.phase === "dark" && !e8.now() && T.L.sky > 0.3 && (T.near < 25 || T.near < 60 && inView() && facing() > 0.26 && !blocksSight(ctx.car.pos.x, ctx.car.pos.z, T.face.x + T.spot.nx * 3, T.face.z + T.spot.nz * 3)), outhome: () => !!T && T.phase === "dark" && T.near < 27 && (ctx.car.speed < 1.2 || T.close > OUT.close), played: () => !!T && T.phase === "houses" && T.t > 45 && T.flips > 4, playsordark: () => COND.played() || COND.alldark(),
 };
 /** How squarely one looks at the pane itself, not only at its light on the street (1: right in front of it). */
 const facing = () => { const dx = ctx.car.pos.x - T.face.x, dz = ctx.car.pos.z - T.face.z; return (dx * T.spot.nx + dz * T.spot.nz) / (Math.hypot(dx, dz) || 1); };

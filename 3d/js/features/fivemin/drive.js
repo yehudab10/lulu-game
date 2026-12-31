@@ -20,6 +20,7 @@ import * as TUNE from "./tune.js";
 import { Rows } from "./drrows.js";
 import { Rail, carOn, hands, inTheWay } from "./drrail.js";
 import { Walker } from "./drwalk.js";
+import { Headway, HEAD } from "./headway.js";
 import { Homeward, route } from "./homeward.js";
 import { lot } from "./lot.js";
 import { cue, promptAt } from "./night.js";
@@ -150,7 +151,7 @@ const PHASE = {
         if (N.hold) return; if (N.walk.x > -213 && !N.by) once("there", () => stands());
         const w = N.walk, d = doorAt(), near = Math.hypot(w.x - d[0], w.z - d[1]) < 1.9; N.ask = near && w.moved > 1.2 ? [d[0], 0.9, d[1]] : null; if (N.ask && (pressed() || N.want && w.v > 0)) return inside(); if (w.v || w.still < 0.1) N.idle = 0; else N.idle += dt;
         if (w.hop < 0 && Math.abs(w.x + 210.3) < 0.75 && Math.abs(w.z - 15.35) < 1.8 && Math.abs(Math.sin(w.h)) > 0.4 && w.v > 1) w.hop = 0;
-        if (N.first && me.x < -212 && N.idle > 20 || N.first && N.idle > 26) once("by", () => by()); if (w.x > -183 && w.x < -158 && w.z > -46 && w.z < 42 && !N.by && (!talk.speaking() || w.x > -172.5)) once("hole", () => { stands(); shows(); });
+        if (N.first && me.x < -212 && N.idle > 20 || N.first && (N.idle > 26 || N.walked.tick(dt, Math.hypot(w.x - DR.hole[0], w.z - DR.hole[1])) > HEAD.patience)) once("by", () => by()); if (w.x > -183 && w.x < -158 && w.z > -46 && w.z < 42 && !N.by && (!talk.speaking() || w.x > -172.5)) once("hole", () => { stands(); shows(); });
         if (N.truck.leaving) lost(dt, me); { const d = Math.hypot(w.x - DR.stop[0], w.z - DR.stop[1]); if (N.truck.off && (d < 5.5 || d < 13 && w.v < 0.5)) N.caught = true; }          // (past him is past him)
     },
     out(dt, p) { if (N.rs >= N.rail_.len - 0.02) { N.rail_ = null; go("after"); } },
@@ -165,8 +166,9 @@ const PHASE = {
 };
 /** Nobody comes: the man with the four hundred guests goes and looks for a car himself. */
 function lost(dt, me) {
-    N.lostT = (N.lostT || 0) + dt; const q = N.asks; if (q) { const o = q.g.obj.position, d = Math.hypot(o.x - me.x, o.z - me.z), y = d < 7.5 && q.said; q.still = me.v < 0.5 && d < 9 ? q.still + dt : 0; if (!N.ask || N.ask === q.ask) N.ask = q.ask = y ? [o.x, 1.35, o.z] : null; if (q.said && (q.still > 0.5 || y && N.ask === q.ask && pressed())) { q.ask = N.ask = null; N.asks = null; return void rideWith(q); } if (d > 17 && q.there) { N.asks = null; if (N.ask === q.ask) N.ask = null; free(q.g); if (N.fetch === q.g) N.fetch = null; if (q.old) q.old.obj.visible = true; N.getz = q.old; N.lostT = 45; } return; }          // (she runs on: then he lets her)
-    const home = N.walk && me.x < -226 && me.z > 38 && me.z < 135; if (!N.caught && !N.took && (N.idle > 14 || N.lostT > 95 && !home && (N.walk || me.v < 4))) fetches(me);          // (not on the way up to the bench)
+    N.lostT = (N.lostT || 0) + dt; const q = N.asks; if (q) { const o = q.g.obj.position, d = Math.hypot(o.x - me.x, o.z - me.z), y = d < 7.5 && q.said; q.still = me.v < 0.5 && d < 9 ? q.still + dt : 0; if (!N.ask || N.ask === q.ask) N.ask = q.ask = y ? [o.x, 1.35, o.z] : null; if (q.said && (q.still > 0.5 || N.lets || y && N.ask === q.ask && pressed())) { q.ask = N.ask = null; N.asks = null; return void rideWith(q); } if (d > 17 && q.there) { N.asks = null; if (N.ask === q.ask) N.ask = null; free(q.g); if (N.fetch === q.g) N.fetch = null; if (q.old) q.old.obj.visible = true; N.getz = q.old; N.lets = (N.lets || 0) + 1; N.lostT = 75; if (N.strays) N.strays.lost = HEAD.patience - 10; } return; }          // (she runs on: then he lets her; the next time he doesn't)
+    const w = N.walk && (N.strays = N.strays || new Headway()), astray = !!w && w.tick(dt, Math.hypot(me.x - DR.stop[0], me.z - DR.stop[1])) > HEAD.patience;          // (she runs, and not after the truck)
+    const home = N.walk && me.x < -226 && me.z > 38 && me.z < 135; if (!N.caught && !N.took && (N.idle > 14 || (N.lostT > 95 || astray) && !home && (N.walk || me.v < 4))) fetches(me);          // (not on the way up to the bench)
 }
 
 // ── back to her ──
@@ -222,7 +224,7 @@ function park(p) {
 // ── 3.3: gold ──
 const doorAt = () => { const p = K.at({}), l = [Math.cos(p.h), -Math.sin(p.h)]; return [p.x + l[0] * 1.55 - Math.sin(p.h) * 0.1, p.z + l[1] * 1.55 - Math.cos(p.h) * 0.1]; };
 function cardoor(open) { const D = ctx.carDoors, o = ctx.car.obj; if (!(D && D.has(o, 1) && D.swing(o, 1, open ? 1 : 0, open ? 0.35 : 0.3))) A.sfxCarDoor(open ? "open" : "shut"); }
-function feet(x, z, h) { const L = N.L; if (L.seat) L.leave(); L.steer = 0; L.hand = null; ctx.car.showDriver(false); ctx.car.driver.userData.taken = true; root().add(L.obj); P.foot(L.obj); L.pose("stand", 0); L.look(null); if (N.walk) N.walk.dispose(); N.walk = new Walker(L, N.T.town, [x, z, h], { skip: inGar, more: (x_, z_, fn) => { N.rows.near_(x_, z_, fn); const p = K.at({}); for (const k of [1.4, 0, -1.4]) fn(p.x + Math.sin(p.h) * k, p.z + Math.cos(p.h) * k, 0.9); if (N.truck.g.visible) { const t = N.truck.g; for (const k of [1.8, 0, -1.8]) fn(t.position.x + Math.sin(t.rotation.y) * k, t.position.z + Math.cos(t.rotation.y) * k, 1.1); } } }); go("foot"); }
+function feet(x, z, h) { const L = N.L; if (L.seat) L.leave(); L.steer = 0; L.hand = null; ctx.car.showDriver(false); ctx.car.driver.userData.taken = true; root().add(L.obj); P.foot(L.obj); L.pose("stand", 0); L.look(null); if (N.walk) N.walk.dispose(); N.walked = new Headway(); N.walk = new Walker(L, N.T.town, [x, z, h], { skip: inGar, more: (x_, z_, fn) => { N.rows.near_(x_, z_, fn); const p = K.at({}); for (const k of [1.4, 0, -1.4]) fn(p.x + Math.sin(p.h) * k, p.z + Math.cos(p.h) * k, 0.9); if (N.truck.g.visible) { const t = N.truck.g; for (const k of [1.8, 0, -1.8]) fn(t.position.x + Math.sin(t.rotation.y) * k, t.position.z + Math.cos(t.rotation.y) * k, 1.1); } } }); go("foot"); }
 function out() { const d = doorAt(), p = K.at({}); cardoor(true); after(0.9, () => cardoor(false)); feet(d[0], d[1], p.h); const w = N.walk; w.cy = p.h; if (N.spot && N.spot.main) { N.phase = "walks"; w.way = { pts: [[d[0] - 2.4, d[1] - 0.2], [-227.0, 38.9]], v: 2.0, then: () => { if (N && N.phase === "walks") { N.phase = "foot"; w.h = w.cy = Math.PI; } } }; } }
 const row2 = (from = 0) => N.coins.put(ROW2.slice(from).map(([x, z], i) => ({ x, z, n: 8 + from + i, wait: i * 0.05 })), 0.55);
 /** Getz's truck, for the ears: how far away, on which side of the picture (−1…1), how fast. */
@@ -300,7 +302,7 @@ function stopped() { const t = N.truck; truckOn([[-166.75, 190], DR.stop]); t.s 
 /** He comes and asks. She stands still, or gives him her hand: then they go. She runs on: then not. */
 function fetches(me) {
     const g = who("getz"), w = N.walk, h = w ? w.cy : K.at({}).h, mine = !!w && me.x < -219 && me.z > 28 && me.z < 44, sx = Math.sin(h), cz = Math.cos(h), at_ = (f, r) => [me.x + sx * f - cz * r, me.z + cz * f + sx * r], [x, z] = mine ? [-218.6, 15.6] : w ? at_(21, 3) : at_(26, 6.2); N.fetch = g; const old = N.getz; if (old) old.obj.visible = false; N.getz = g; const q = N.asks = { g, old, said: false, there: false, still: 0, ask: null };
-    stand(g, x, z, h + Math.PI); goes(g, mine ? [[-224.8, 15.6], [-226.2, 19], [me.x + 0.9, me.z - 3]] : w ? [at_(3.2, 1.0)] : [at_(11, 4.6)], 4.8).then(() => { q.there = true; pose(g, "waveon", "stand"); }); if (mine) { N.walk.own = 0; N.look_ = Math.PI - 0.15; after(4, () => { N.look_ = null; }); } after(mine ? 3.0 : me.v > 1 ? 0.8 : 2.4, () => { if (N.asks === q) say_("withcar").then(() => { q.said = true; }); });
+    stand(g, x, z, h + Math.PI); goes(g, mine ? [[-224.8, 15.6], [-226.2, 19], [me.x + 0.9, me.z - 3]] : w ? [at_(3.2, 1.0)] : [at_(11, 4.6)], 4.8).then(() => { q.there = true; pose(g, "waveon", "stand"); }); if (mine) { N.walk.own = 0; N.look_ = Math.PI - 0.15; after(4, () => { N.look_ = null; }); } after(mine ? 3.0 : me.v > 1 ? 0.8 : 2.4, () => { if (N.asks !== q) return; if (N.lets) q.said = true; else say_("withcar").then(() => { q.said = true; }); });          // (the second time he has said it already)
 }
 async function rideWith(q) { N.took = true; await fade(1, 0.6); if (!N) return; free(q.g); N.getz = q.old; if (q.old) q.old.obj.visible = true; N.jump = true; N.caught = true; }
 const say_ = id => new Promise(r => { talk.say(id).then(r); });
@@ -339,7 +341,7 @@ const AXLES = 6.4;
 /** Across both lanes, just past the bench. It doesn't know where it wants to go. */
 function busOn() { const g = models.foot_bus.clone(true), [x, z, h] = DR.bus; root().add(g); g.position.set(x, 0, z); g.rotation.y = h; P.lit(g, true); const town = N.T.town, S = town.smBus = town.smBus || [-3.9, -1.3, 1.3, 3.9].map(k => town.addCollider({ x: wx(x + Math.sin(h) * k, z + Math.cos(h) * k), z: wz(x + Math.sin(h) * k, z + Math.cos(h) * k), r: 1.45, kind: "car", off: true })); for (const q of S) q.off = false; N.bus = { g, S, t: 0, s: 0, v: 0, near: 0 }; }
 function bus(dt, p) {
-    const b = N.bus; if (!b) return; const o = b.g; if (!b.away) { const d = p.z - o.position.z; if (Math.abs(p.x + 247) < 8 && d > 0 && d < 27) { b.near += dt; if (b.near > 0.7 && (ctx.car.speed < 5 || d < 19)) once("comeon", () => says("comeonbus")); if (b.near > 11) moves(); } return; }
+    const b = N.bus; if (!b) return; const o = b.g; if (!b.away) { const d = p.z - o.position.z; if (Math.abs(p.x + 247) < 8 && d > 0 && d < 27 || Math.hypot(p.x - o.position.x, d) < 11) { b.near += dt; if (b.near > 0.7 && (ctx.car.speed < 5 || d < 19)) once("comeon", () => says("comeonbus")); if (b.near > 11) moves(); } return; }          // (or right beside him, from wherever she comes)
     b.t += dt; if (b.t < 0.7) return; for (const q of b.S) q.off = true; b.v = Math.min(12.5, b.v + (b.s < 16 ? 1.3 : 2.4) * dt); b.s += b.v * dt; const q = b.rail.at(b.s, _n), r = b.rear, dx = q.x - r[0], dz = q.z - r[1], l = Math.hypot(dx, dz); r[0] = q.x - dx / l * AXLES; r[1] = q.z - dz / l * AXLES; o.position.set((q.x + r[0]) / 2, 0, (q.z + r[1]) / 2); o.rotation.y = Math.atan2(dx, dz); if (b.s >= b.rail.len - 0.1) { o.removeFromParent(); N.bus = null; }
 }
 function moves() { const b = N.bus; if (!b || b.away) return; const [x, z, h] = DR.bus; b.away = true; const k = AXLES / 2, f = [x + Math.sin(h) * k, z + Math.cos(h) * k]; b.rear = [x - Math.sin(h) * k, z - Math.cos(h) * k]; b.rail = new Rail([f, [f[0] + 0.7, f[1] - 1.6], [f[0] + 0.7, f[1] - 5], [-245.1, z - 13], [-246.4, z - 27], [-246.4, 0], [-246.4, -120], [-246.4, -190]]); cue("drive.bus", () => { }); }
