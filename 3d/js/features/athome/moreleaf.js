@@ -28,7 +28,7 @@ const PI = Math.PI, ease = k => (k = cl(k), k * k * (3 - 2 * k));
 export const need = () => Promise.all([need6(), needFullroom(), readyOutside()]);
 export const open = async (o = {}) => { await need(); return new MoreLeaf(o); };
 export const W68 = 0.42;
-export const LENS68 = { table: { up: [0.10, 1.95, 2.60, -0.12, 0.86, -0.55, 60], wide: [0.24, 1.50, 2.95, 0.05, 0.90, -1.0, 46] }, kitchen: { up: [-2.30, 1.56, -0.20, -2.50, 1.10, -3.4, 40], wide: [-2.05, 1.52, -0.35, -2.50, 1.24, -3.4, 30] }, hers: { up: [0.36, 2.18, 3.55, -0.02, 0.92, -0.30, 58], wide: [0.24, 1.55, 3.05, 0.02, 0.86, -1.0, 48] }, leans: { up: [1.45, 1.75, 4.35, 0.82, 0.50, 0.85, 56], wide: [1.60, 1.40, 3.90, 0.90, 0.52, 0.9, 34] } };
+export const LENS68 = { table: { up: [0.10, 1.95, 2.60, -0.12, 0.86, -0.55, 60], wide: [0.24, 1.50, 2.95, 0.05, 0.90, -1.0, 46] }, kitchen: { up: [-2.30, 1.56, -0.20, -2.50, 1.10, -3.4, 40], wide: [-2.05, 1.52, -0.35, -2.50, 1.24, -3.4, 30] }, hers: { up: [0.18, 2.18, 3.55, -0.08, 0.92, -0.30, 58], wide: [0.24, 1.55, 3.05, 0.02, 0.86, -1.0, 48] }, leans: { up: [1.45, 1.75, 4.35, 0.82, 0.50, 0.85, 56], wide: [1.60, 1.40, 3.90, 0.90, 0.52, 0.9, 34] } };
 /** the two moves: which way on the screen (x to the right, y down); everything else is 6.2's. waits: seconds nobody does anything before she does it */
 export const MOVES68 = { pull: { ...MOVES.pull, way: [0, 1], waits: 6 }, leaf: { ...MOVES.leaf, way: [-1, 0], waits: 4 } };
 /** seconds. every: from one bell to the next · opens: from the clack till the row begins to part, how long that takes · HERS: from the clack to her first step toward the window · there: how long that takes · look: how long one looks */
