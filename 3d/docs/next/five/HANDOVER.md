@@ -6,12 +6,11 @@
 
 ## STATE 2026-12-31, 14:03 UTC (read this first; what's further down is older)
 
-**STORY MODE IS OPEN TO EVERYBODY on lulu.boats since 07:15 UTC** (`SWITCH = true`, `OPEN` 10: season 1 whole, season 2 chapters 1 to 4). Main is 5ad1648b9; chapter 4 was played on the live site from the end of chapter 3 to its own end, no errors. Landed since the opening: front yards, bad connections, season 2 chapter 2, slow hands at the table, "I'm stuck" hidden while the story holds the picture, silence behind the pause menu and out of sight (4018f3430), chapter 3 (37c1d76dc), names shared between chapters (ec1fa9eb7). Not in the iPhone app. Two devices don't update by themselves until real accounts (roadmap 122).
+**STORY MODE IS OPEN TO EVERYBODY on lulu.boats since 07:15 UTC** (`SWITCH = true`, `OPEN` 10: season 1 whole, season 2 chapters 1 to 4). Main is f47c3553f; chapter 4 was played on the live site from the end of chapter 3 to its own end, no errors. Landed since the opening: front yards, bad connections, season 2 chapter 2, slow hands at the table, "I'm stuck" hidden while the story holds the picture, silence behind the pause menu and out of sight (4018f3430), chapter 3 (37c1d76dc), names shared between chapters (ec1fa9eb7). Not in the iPhone app. Two devices don't update by themselves until real accounts (roadmap 122).
 
 **LEARNED TODAY:** chapters loaded on the same page share ACT, COND, PLACES and SETS (`stage.js › extend`). ch8 and ch9 both had `hmout`; whoever came from chapter 2 never saw the drive of chapter 3, and no test noticed, because all of them open a chapter by itself. `fivenames` loads every open chapter on one page. After each landing play FROM THE CHAPTER BEFORE on the live site (`/home/user/w/scratch/goon4.cjs`), not only the new one by itself.
 
 **Landing next, in this order:**
-1. Small: 463a82617 on `ci/story-next` ("Lulu's eyes" in the gray car), goes with the next landing.
 2. **Chapter 5** as soon as it's joined, then 6 and 7 together (or at most a day apart; never 6 without 7).
 
 **Being built:**
@@ -19,8 +18,8 @@
 - **Chapter 5 joined** on `ci/home-full` (a7e69e75a726a2c48), `ch11.js`: plays from 5.3 to its end untouched, 541 s, test `homedown`; what's missing leaves itself out.
 - **6.6, 6.8, 6.10** `ci/home-seven` (af4431def5480d6f5): 6.6's lamp, roofs and postcard accepted; to come: a fire escape under her feet, the windowsill, "it lasts".
 - **Chapter 6**: trunk `ci/home-turn` (a0511fc612d02016e, who also joins it as `ch12.js`): 6.3 accepted; 6.2, 6.4 being built. `ci/home-line` (a3ffcb6af4303632c): 6.5, then 6.7, 6.9, 6.1. ORDER of the shared room files (fullroom, board, answers, boardplan, outfolk, turnlines): `ci/home-full` -> `ci/home-turn` -> `ci/home-line`, `ci/home-seven`, `ci/home-edge`.
-- **Chapter 7** (aa0cfde9503343e27): 7.4 on `ci/home-slide`, plays in one piece, three notes given; 7.3 on `ci/home-edge`, then 7.5. HANDED OUT: 7.1 af4431def5480d6f5 after 6.10 (the same eye); 7.2, 7.7 a7e69e75a726a2c48. PLANNED: 7.6 and 7.8 A ada20a006a8c4bdcd, 7.8 B and 7.9 a9a46d216cf57e032, 7.8 C a0511fc612d02016e.
-- **Voices** (a22eae59b797f3a30): chapter 5 done, chapter 6 being recorded, then chapter 7 as the page stands (no new speakers).
+- **Chapter 7** (aa0cfde9503343e27): 7.4 on `ci/home-slide`, plays in one piece, three notes given; 7.3 on `ci/home-edge`, then 7.5. HANDED OUT: 7.1 af4431def5480d6f5 after 6.10 (the same eye); 7.2, 7.7 a7e69e75a726a2c48. 7.6 a22eae59b797f3a30 (after the sounds of chapter 7). PLANNED: 7.8 A ada20a006a8c4bdcd, 7.8 B and 7.9 a9a46d216cf57e032, 7.8 C a0511fc612d02016e.
+- **Voices** (a22eae59b797f3a30): ALL of season 2 recorded. Chapter 5 `ci/home-voices5`, `5b`; chapter 6 `ci/home-voices6` 176556661; chapter 7 `ci/home-voices7` 5dc75fb7f (`athome/coldlines.js`, all three endings). Sounds of chapter 7 being made.
 - **The gray trials** (athome two/three/four/around/runner/blocks/town.js) stay off main; the slide's files are slide.js and slideshape.js.
 
 **For everybody who builds something that's pressed:** `nobody-stuck.md` first.
