@@ -1,8 +1,9 @@
-// Story Mode: PEOPLE WHO DON'T PLAY THE WAY ONE SHOULD (every scene of season 1, and season 2's first two chapters). `(name, who, chapter, { dev, wide, from, to })`: one of them plays one chapter from its first scene (or from … to), one scene after the other.
+// Story Mode: PEOPLE WHO DON'T PLAY THE WAY ONE SHOULD (every scene of season 1, and season 2's first three chapters). `(name, who, chapter, { dev, wide, from, to })`: one of them plays one chapter from its first scene (or from … to), one scene after the other.
 //   who   "nobody": no hand on anything · "hand": presses the ✋ a moment after it's there and answers what she's asked (the two we measure the others by)
 //         "same": the first button there is, over and over, nothing else · "middle": hammers the middle of the screen · "held": one finger down all the time, the stick in one direction, also into a wall
 //         "rests": one finger lies on the middle of the screen, and stays there; and in the second chapter's kitchen on the pan (newbutton.js)
 //         "left" / "right": as "held", that way (touch only)
+//         "strokes": one finger stays down in the middle and never keeps still · "sky": taps the upper part of the picture, where there's nothing (touch only)
 //         "wrong": drives and walks the wrong way, and stays there · "away": plays as "hand" does, but in the middle of a line pauses, turns the phone, looks at something else and comes back
 //   dev   "touch" · "pad" · "keys"
 // Everything is measured in the scene's own seconds. Nobody may be in a scene more than LATE seconds longer than somebody who does it right (page: a script of the test's own, run before the first scene) (BY, below: the quicker of nobody and hand; measured, `ROW … nobody|hand`). Whoever is, is given MORE seconds, a picture is
@@ -22,9 +23,10 @@ const WAY = {
   6: ["everybody", "behindthem", "lastrise", "promise", "bigwater", "bagel", "movie", "ramp", "soup", "turnoff", "whohas", "whodrive", "thirtynine", "avenuek", "comein"],
   7: ["hmlamp", "hmpaper", "hmlobby", "hmlift", "hmempty", "hmcouch", "hmcupboard", "hmwall", "hmhook", "hmrooms", "hmsign"],
   8: ["hmbell", "hmseats", "hmglasses", "hmtow", "hmforty", "hmbutton", "hmcar"],
+  9: ["hmlunch", "hmboard", "hmeight", "hmsecond", "hmcards", "hmcorner", "hmway", "hmmail", "hmgold", "hmdinner", "hmnapkin", "hmthursday"],
 };
 /** What's written down by the time she's there. */
-const FACTS = { 1: {}, 2: {}, 3: {}, 4: { came: "late", crossed: "honked", cake: "four" }, 5: { came: "late", crossed: "honked", cake: "four", ticket: 1, missed: 3 }, 6: { came: "with", cake: "six", ticket: 1, earring: "bubbe", missed: 3, crossed: "honked", crate: 1, waited: "again" }, 7: {}, 8: {} };
+const FACTS = { 1: {}, 2: {}, 3: {}, 4: { came: "late", crossed: "honked", cake: "four" }, 5: { came: "late", crossed: "honked", cake: "four", ticket: 1, missed: 3 }, 6: { came: "with", cake: "six", ticket: 1, earring: "bubbe", missed: 3, crossed: "honked", crate: 1, waited: "again" }, 7: {}, 8: {}, 9: {} };
 /** Seconds a scene takes somebody who does it right. */
 const BY = {
   1: { nice: 378, dish: 84, night: 49, window: 52, street: 35, garage: 137, road: 112, hitch: 18, alone: 205, ride: 235, foot: 18, climb: 72, bulb: 43, round: 54, outside: 95 },
@@ -61,6 +63,8 @@ const PAGE = `(async (who, dev) => { const D = "/3d/js/features/fivemin/", [{ ct
     hand() { const b = answers()[0] || hands()[0] || (dev !== "touch" && document.querySelector("#hud .prompt") && vis(document.querySelector("#hud .prompt")) ? 1 : null); seen = b ? seen + 1 : 0; if (dev === "pad") return btn(0, b && seen > 15 && seen % 24 < 3 ? 1 : 0); if (dev === "keys") return key("KeyE", !!(b && seen > 15 && seen % 24 < 3)); if (b && b !== 1 && seen > 15 && seen % 24 === 0) put(...mid(b), 7); else if (down[7] && seen % 24 > 2 || !b) lift(7); },
     same() { if (dev === "pad") return btn(0, n % 14 < 4 ? 1 : 0); if (dev === "keys") return key("KeyE", n % 14 < 4); if (!spot) { const b = first(); if (b) { spot = mid(b); W.spot = b.id || b.textContent.trim(); } } if (!spot) return; if (n % 14 === 0) put(...spot, 7); else if (n % 14 === 4) lift(7); },
     middle() { const x = innerWidth / 2 + (n * 7 % 23) - 11, y = innerHeight / 2 + (n * 5 % 19) - 9; if (n % 8 === 0) put(x, y, 7); else if (n % 8 === 3) lift(7); },
+    strokes() { const x = innerWidth / 2 + 46 * Math.sin(n / 9), y = innerHeight / 2 + 30 * Math.cos(n / 13); if (!down[7] || down[7].el && !down[7].el.isConnected) { lift(7); put(x, y, 7); } else move(x, y, 7); },
+    sky() { const x = innerWidth * (0.3 + 0.4 * ((n >> 5) % 5) / 4), y = innerHeight * 0.16; if (n % 16 === 0) put(x, y, 7); else if (n % 16 === 4) lift(7); },
     rests() { const h = WK && WK.now(), k = h && h.u && h.u.K && h.cuts != null ? h : null; if (k && since !== -1) { lift(7); since = -1; const v = k.u.K.obj.position.clone(); v.y += 0.075; v.project(cam()); put((v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight, 7); } else if (!down[7]) put(innerWidth / 2, innerHeight / 2, 7); else if (n % 30 === 0) move(innerWidth / 2 + (n % 60 ? 1 : 0), innerHeight / 2, 7); },
     held() { if (dev === "pad") return stick(-1, 0); if (dev === "keys") return key("ArrowRight", true); const z = document.getElementById("stickZone"), b = document.getElementById("stickBase"), r = z.getBoundingClientRect(), there = vis(z) || getComputedStyle(z).pointerEvents !== "none" && z.checkVisibility(), c = b.getBoundingClientRect(), x = c.width ? c.left + c.width / 2 : innerWidth * 0.2, y = c.width ? c.top + c.height / 2 : innerHeight * 0.8; void r;
       if (down[5] && there && !down[5].el.closest("#stickZone") && ++since > 45) { lift(5); since = 0; } if (!down[5]) { since = 0; put(x, y, 5); } if (who === "left" || who === "right") move(x + (who === "left" ? -58 : 58), y + 4, 5); else move(x + 6, y - 58, 5); },
