@@ -234,3 +234,4 @@ function baby(w, own) {
     for (const u of [-1, 1]) b.add(new THREE.TorusGeometry(0.0165, 0.0036, 5, 10, 2.6), "#5a3626", H[0] + u * 0.034, H[1] + 0.004, H[2] + 0.0845, 0, u * 0.36, 3.40).ball(0.016, 0.018, 0.010, skin, H[0] + u * 0.091, H[1] - 0.008, H[2] + 0.004, 6); b.ball(0.0095, 0.0085, 0.0095, "#eeb79c", H[0], H[1] - 0.014, H[2] + 0.090, 7).ball(0.011, 0.007, 0.007, "#cf7466", H[0], H[1] - 0.038, H[2] + 0.080, 7); b.ball(0.026, 0.050, 0.027, suit, -0.070, 0.045, 0.050, 8).ball(0.019, 0.018, 0.020, skin, -0.066, 0.092, 0.072, 7);
     const m = b.done("Baby"); own.push(m.geometry); const c = p.at0.chest; p.B.chest.add(m); m.position.set(0.120 - c.x, 1.150 - c.y, 0.145 - c.z); m.rotation.set(-0.04, 0.95, 0.16); m.scale.setScalar(1.18);
 }
+export { dressed, SLIPPERS, hand, REST, SPOON, UNDER, SIDE, soup, noodles, spoonG, forkG, potG, PLATE, GLASS, baby, foil };          // (for the card room, athome/cardroom.js: the same people and dishes in another room)

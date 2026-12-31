@@ -1,0 +1,6 @@
+<!DOCTYPE html><meta charset="UTF-8"><title>Gray boxes</title>
+<!-- Story Mode's own page with one more script in it. /scripts/homerun/?storymode=1&test&gray=roofs | curb | pen | street. Nothing in 3d/ knows about it. -->
+<script type="module">
+    const q = new URLSearchParams(location.search); if (q.get("storymode") !== "1" || !q.has("test") || !q.has("gray")) { q.set("storymode", "1"); q.set("test", ""); if (!q.has("gray")) q.set("gray", "roofs"); location.search = q; } else {
+        const root = new URL("../../", location.href), t = await (await fetch(new URL("3d/storymode.html", root))).text(); document.open(); document.write(t.replace("<head>", `<head><base href="${root}3d/">`).replace("</body>", `<script type="module">window.__gray = "${root}scripts/homerun/index.js"; const go = () => document.body.classList.contains("storymode") ? import(window.__gray) : setTimeout(go, 100); go();<\/script></body>`)); document.close(); }
+</script>
