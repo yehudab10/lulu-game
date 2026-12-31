@@ -18,13 +18,13 @@ class Driver {
 export class Folks {
     constructor(S, fleet, { low = false } = {}) {
         this.S = S; this.t = 0; const L = this.L = FOLK.lulu(), P = this.P = platz(); S.add(L.obj, P.obj); if (L.soaked) L.soaked(false); this.D = platzDoes(P); for (const p of [L, P]) p.obj.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = false; });
-        // (the first is the man in curlers: he waits on Avenue K the whole time, nearest to her)
+        // (the first is the man in curlers: he waits on Avenue K the whole time, in the second row, where one sees his face)
         this.man = new Driver(S, fleet, curlers()); this.some = [0, 4, 5, 2].slice(0, low ? 3 : 4).map(i => new Driver(S, fleet, neighbor(i))); this.ima = new Driver(S, fleet, cap(FOLK.ima())); this.all = [this.man, ...this.some, this.ima]; this.pen = null; this.a = new V(); this.b = new V();
     }
-    /** she has it: it lies in her right hand and points where the pen points. aim: [aside, up], the way she stands */
+    /** she has it: it lies in her right hand and points where the pen points. aim: [aside, up], the way she stands. from, k: where it's held out to her, and how much she still reaches for it there */
     takes() { if (!this.pen) this.pen = this.D.gives(this.S) || null; }
-    points(aim, w) {
-        const L = this.L, y = L.obj.rotation.y - aim[0], c = Math.cos(aim[1]), d = this.b.set(Math.sin(y) * c, Math.sin(aim[1]), Math.cos(y) * c), s = L.obj.position; L.hand = w > 0.01 ? { x: s.x - Math.cos(L.obj.rotation.y) * 0.13 + d.x * 0.40, y: 1.06 + d.y * 0.36, z: s.z + Math.sin(L.obj.rotation.y) * 0.13 + d.z * 0.40, w, left: false, g: 0.62 } : null;
+    points(aim, w, from, k = 0) {
+        const L = this.L, y = L.obj.rotation.y - aim[0], c = Math.cos(aim[1]), d = this.b.set(Math.sin(y) * c, Math.sin(aim[1]), Math.cos(y) * c), s = L.obj.position; to = [s.x - Math.cos(L.obj.rotation.y) * 0.13 + d.x * 0.40, 1.06 + d.y * 0.36, s.z + Math.sin(L.obj.rotation.y) * 0.13 + d.z * 0.40], [x, y1, z] = k > 0 ? to.map((v, i) => near(v, from[i], k)) : to; L.hand = w > 0.01 ? { x, y: y1, z, w, left: false, g: 0.62 } : null;
         if (this.pen && w > 0.3) { L.obj.updateWorldMatrix(true, true); L.socket("propR").getWorldPosition(this.a); this.pen.position.copy(this.a).addScaledVector(d, 0.045); this.pen.quaternion.setFromUnitVectors(this.b.clone().set(0, 1, 0), d.negate()); this.tip = this.a.clone().addScaledVector(d, -0.10); }
     }
     update(dt, eye, { walk = 0, steers = () => 0 } = {}) { this.t += dt; this.L.update(dt, { walk }); this.D.update(dt, { walk }); for (const d of this.all) d.update(dt, eye, steers(d.slot)); }
