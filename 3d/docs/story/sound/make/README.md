@@ -106,7 +106,7 @@ One recording a line of `3d/js/features/fivemin/lines.js`, in `3d/assets/fivemin
 
 ## Season 1, gone over once more (2026-12-31)
 
-- 71 of the weakest lines with about 1100 new takes, 4 replaced: `anhour`, `hessleeping`, `sorryow`, `around`. **The rule** (`tools/rule.py`): the old recording is an outlier among the same person's lines of about its length, the new one isn't, and words, sentence ends, pitch and length are all right. If in doubt the old one stays.
+- 71 of the weakest lines with about 1200 new takes, 4 replaced: `anhour`, `hessleeping`, `sorryow`, `around`. **The rule** (`tools/rule.py`): the old recording is an outlier among the same person's lines of about its length, the new one isn't, and words, sentence ends, pitch and length are all right. If in doubt the old one stays.
 - **Measure likeness against the person's other finished lines of about the same length**, not against the voice sample: `tools/scan1.py` makes the prints, `tools/suspects.py` lists who's nearest to somebody else, `tools/versus.py` compares new takes with the old recording.
 - **Shouts:** the machine speaks them rather than shouts them. `tools/effort.py` tells (energy at 1 to 5 kHz): "Then LEFT!" and "PUSH!" stayed the old ones for that.
 - `b5q`, `m5q`, `f5q`, `p5q` in `takes-five/say/` are second references for Bubbe, Mirel, Fraidy and Bunim, made of finished lines; for quiet lines often better than the first (`tools/ref1.py`).
