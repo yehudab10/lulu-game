@@ -32,8 +32,8 @@ export const CS = { at: [-230.05, 201], time: 0.62, bright: { hemi: 1.75, sun: 1
 /** The lens: at their eyes' level, from Platz's side. Sideways it never moves. Upright the picture's too narrow for both of them and the street: road: along the curb, the way the pots come · count: from in front, when Platz counts what's lying there */
 const WIDE = [[2.95, 1.02, 2.45], [-0.72, 0.70, 0.12], 32], SHOT = {
     three: { t: [[2.30, 0.92, 1.66], [0.02, 1.00, 0.12], 50], w: WIDE },
-    road: { t: [[4.25, 1.22, 0.86], [-2.0, 0.78, 0.42], 51], w: WIDE },
-    count: { t: [[-0.30, 2.30, 3.50], [-0.05, 0.46, 0.42], 50], w: WIDE },
+    road: { t: [[4.25, 1.22, 0.86], [-2.0, 0.78, 0.54], 51], w: WIDE },
+    count: { t: [[-0.46, 2.75, 4.65], [-0.26, 0.16, 0.45], 48], w: WIDE },
 };
 /** on the curb: low, the knees high */
 const SITS = {
@@ -56,7 +56,7 @@ function spoon(own) { const k = new Kit(), m = { m: "shiny" }; k.cyl(0.0065, 0.0
 function towel(own) { const k = new Kit(), c = "#e6cf8c", d = "#d9bf78"; k.cyl(0.146, 0.146, 0.034, c, 0, 0.158, 0, {}, 28); k.ball(0.144, c, 0, 0.176, 0, { sy: 0.32 }, 20); for (const g of [-1, 1]) k.box(0.085, 0.012, 0.034, d, g * 0.045, 0.232, 0.014 * g, { ry: g * 0.5, rz: g * 0.4 }); k.ball(0.026, c, 0, 0.226, 0, { sy: 0.85 }, 12); for (let i = 0; i < 14; i++) { const a = i / 14 * PI * 2; k.ball(0.021, i % 2 ? "#dcc47e" : c, Math.cos(a) * 0.143, 0.140, Math.sin(a) * 0.143, { sy: 0.9, sx: 0.7, sz: 0.7 }, 8); } const o = k.build("PotTowel", { shadow: true }); o.traverse(q => { if (q.geometry) own(q.geometry); }); return o; }
 /** a checked cloth over her knees, which are up */
 const ROAD = 0.046;          // (the asphalt lies so much higher than these meters' 0)
-const lap = f => spread(f, undefined, undefined, undefined, null, 0.27);
+const lap = (f, w, d) => spread(f, undefined, w, d, null, 0.27);
 class ColdSoup {
     constructor(W, o) {
         this.o = o; this.trash = []; const own = this.own = x => (this.trash.push(x), x), eve = this.eve = new Evening(W, { time: CS.time, bright: CS.bright }), root = this.root = new THREE.Group(), at = this.at = new THREE.Group(); root.name = "smColdSoup"; eve.town.root.add(root); root.add(at); at.position.set(CS.at[0], 0.03, CS.at[1]); at.rotation.y = -PI / 2; at.updateWorldMatrix(true, false); eve.car({ x: CS.at[0] - 4, z: CS.at[1] - 25, h: 0 });
@@ -141,9 +141,9 @@ class ColdSoup {
     /** the towel off, and a cloth for each of them */
     async lays() {
         const { Z, M, p, I } = this, n = this; this.sees("ima", "pot"); await Promise.all([this.hand("ima", "L", o => o.set(0.055, n.py + 0.255, 0.35), 7), this.hand("ima", "R", o => o.set(-0.055, n.py + 0.255, 0.35), 7)]); M.play("sleeve", { vol: 0.35 }); await Z.over(0.55, k => { n.shut.scale.set(1 + 0.05 * k, 1, 1 + 0.05 * k); }); M.play("sheet", { vol: 0.25, rate: 1.5 }); await Z.over(0.45, k => { n.shut.position.set(-0.05 * k, 0.16 * k, 0.05 * k); n.shut.rotation.z = 0.5 * k; }); this.opened(); I.wear({ towel: true }); this.hand("ima", "L", null, 5); this.hand("ima", "R", null, 5); this.sees("platz", [CS.x.platz, 0.2, 1.1]);
-        this.cloth = {}; const roll = (who, f) => { const c = this.cloth[who] = lap(f), r = rolls(c); r(0); M.play("sleeve", { vol: 0.25, rate: 1.2 }); return Z.over(0.85, r); }; await Z.wait(0.2); this.hand("platz", "L", o => o.set(CS.x.platz + 0.09, 0.50, 0.44), 6); await roll("platz", p); this.hand("platz", "L", null, 5); this.sees("platz", [-0.1, 0.2, 1.1]); void this.Z.over(0.4, k => { this.py = 0.475 + 0.07 * k; }); await this.hand("platz", "R", o => o.set(0.12, 0.50, 0.42), 6); const mine = roll("ima", I); this.cloth.ima.position.y += 0.042; await mine; this.hand("platz", "R", null, 5); await Z.over(0.35, k => { this.py = 0.545 - 0.055 * k; }); this.sees("platz", null); this.sees("ima", null);
+        this.cloth = {}; const roll = (who, f) => { const c = this.cloth[who] = who === "ima" ? lap(f, 0.48, 0.38) : lap(f), r = rolls(c); r(0); M.play("sleeve", { vol: 0.25, rate: 1.2 }); return Z.over(0.85, r); }; await Z.wait(0.2); this.hand("platz", "L", o => o.set(CS.x.platz + 0.09, 0.50, 0.44), 6); await roll("platz", p); this.hand("platz", "L", null, 5); this.sees("platz", [-0.1, 0.2, 1.1]); void this.Z.over(0.4, k => { this.py = 0.475 + 0.07 * k; }); await this.hand("platz", "R", o => o.set(0.12, 0.50, 0.42), 6); const mine = roll("ima", I); this.cloth.ima.position.y += 0.085; await mine; this.hand("platz", "R", null, 5); await Z.over(0.35, k => { this.py = 0.545 - 0.055 * k; }); this.sees("platz", null); this.sees("ima", null);
     }
-    cloths() { this.cloth = { platz: lap(this.p), ima: lap(this.I) }; this.cloth.ima.position.y += 0.042; this.py = 0.49; }
+    cloths() { this.cloth = { platz: lap(this.p), ima: lap(this.I, 0.48, 0.38) }; this.cloth.ima.position.y += 0.085; this.py = 0.49; }
     opened() { this.shut.visible = false; this.lid.visible = false; this.full.visible = true; }
     /** One pot, no spoon. She takes it out of Lulu's hair, and doesn't look */
     async combs() {
