@@ -55,7 +55,7 @@ export class Down {
     get cam() {
         const w = isWide(), q = 0.10 * this.t; if (this.pic === "lift") return w ? { at: [0.52, 1.78, -7.5], to: [0.02, 1.62, -4.0], fov: 38 } : { at: [0.34, 1.76, -7.5], to: [0.02, 1.52, -4.0], fov: 50 };
         if (this.pic === "lobby") return w ? { at: [1.55, 1.52, -1.7 + q], to: [0.15, 1.26, 4.4], fov: 42 } : { at: [0.85, 1.55, -2.3 + q], to: [0.05, 1.22, 4.4], fov: 50 };
-        return w ? { at: [-0.90, 0.64, 1.13], to: [6.0, 0.46, 4.30], fov: 56 } : { at: [-1.42, 0.74, 1.00], to: [5.0, -0.02, 3.42], fov: 56 };
+        return w ? { at: [-0.90, 0.64, 1.13], to: [6.0, 0.10, 4.30], fov: 57 } : { at: [-1.42, 0.74, 1.00], to: [5.0, -0.02, 3.42], fov: 56 };
     }
     update(dt) {
         this.t += dt; const c = this.cam, C = this.set.camera; C.position.set(...c.at); if (this.rides) C.position.y += 0.0025 * Math.sin(this.t * 31); C.lookAt(...c.to); if (Math.abs(C.fov - c.fov) > 1e-3) { C.fov = c.fov; C.updateProjectionMatrix(); } C.updateMatrixWorld();
