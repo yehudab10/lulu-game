@@ -10,7 +10,7 @@ const PI = Math.PI, sin = Math.sin, cos = Math.cos, abs = Math.abs, cl = (x, a =
 /** Their measures: the middle of the head, half as wide as the head, the top of the table */
 export const HEAD = [0, 1.30, 0.01], HR = 0.165, TOP = 0.745;
 
-export const BENT = 0.47, GESTURES = ["", "comb", "baton", "phone", "toss", "listens", "hat", "dance", "violin", "egg", "calls", "cobbler", "noseR", "noseL", "sneeze", "yawn", "stare", "dessert", "still", "lift", "chats", "seeks"];
+export const BENT = 0.47, GESTURES = ["", "comb", "baton", "phone", "toss", "listens", "hat", "dance", "violin", "egg", "calls", "cobbler", "noseR", "noseL", "sneeze", "yawn", "stare", "dessert", "still", "lift", "chats", "seeks", "waits", "moved", "cuff", "rope", "please"];
 export const bent = ({ R, L }) => { for (const [a, b, sd, n] of [[R, L, -1, "right"], [L, R, 1, "left"]]) { const l = Math.hypot(a[0] - sd * 0.165, a[1] - 1.01, a[2]), head = Math.hypot(a[0], a[1] - HEAD[1], a[2] - HEAD[2]); if (l > BENT + 1e-4) return `${n} arm ${l.toFixed(3)} long`; if (a[1] > 1.16 && b[1] <= 1.01 && head > 0.36) return `${n} hand alone in the air`; if (a[1] > 1.44 && b[1] < 1.30) return `${n} hand alone above the head`; } return ""; };
 // ───────────── what they do ─────────────
 /** What's in a hand */
@@ -38,6 +38,12 @@ export function pose(does, t, ph, o = {}) {
         // the end: two of them talk to each other · one looks for his shoe
         case "chats": { const a = o.talks, w = sin(t * 5.3 + ph * 9); to(R, -0.17 - (a ? 0.07 * w : 0), a ? 0.93 + 0.06 * w : 0.80, a ? 0.27 : 0.21); to(L, 0.17 + (a ? 0.05 * w : 0), a ? 0.90 - 0.05 * w : 0.80, a ? 0.25 : 0.21); P.h = [a ? 0.03 + 0.05 * w : 0.05 + 0.12 * Math.max(0, sin(t * 3.1 + ph * 7)), 0, 0.10 * sin(t * 0.8 + ph * 6)]; P.g = a ? 0.6 * abs(sin(t * 7.9 + ph * 5)) : 0; P.s = [0.03, 0.05 * sin(t * 0.7 + ph * 8), 0]; break; }
         case "seeks": { const w = sin(t * 1.7); to(R, -0.20 + 0.06 * w, 0.88, 0.36); to(L, 0.20 + 0.06 * w, 0.92, 0.30); P.h = [0.10, 0.55 * w, 0]; P.s = [1.05, 0.10 * w, 0.30 * w]; break; }
+        // the way in (dinnerway.js): hands folded · deeply moved · he writes it on his cuff · a rope in his left hand · and this way, please
+        case "waits": to(R, -0.05, 0.80, 0.24); to(L, 0.05, 0.80, 0.25); P.h = [0.02 + 0.02 * sin(t * 1.3 + ph * 9), 0, 0.05 * sin(t * 0.6 + ph * 6)]; P.s = [0.02, 0.03 * sin(t * 0.8 + ph * 8), 0]; break;
+        case "moved": { const k = soft(cl(t / 0.6)); to(R, lerp(-0.30, -0.035, k), lerp(0.80, 1.00, k), 0.21); to(L, lerp(0.30, 0.045, k), lerp(0.80, 0.96, k), 0.20); P.h = [-0.16 * k, 0, 0.20 * k + 0.03 * sin(t * 1.6)]; P.s = [-0.06 * k, 0.04 * sin(t * 1.6), 0]; P.e = 0.85 * k; P.g = o.talks ? 0.55 * abs(sin(t * 6.5)) : 0; break; }
+        case "cuff": { const w = sin(t * 9); to(L, 0.02, 0.98, 0.33); to(R, -0.09 + 0.022 * w, 1.05 + 0.010 * sin(t * 17), 0.34); P.h = [0.34, -0.05, 0.10]; P.s = [0.06, 0, 0]; break; }
+        case "rope": to(L, 0.30, 0.90, 0.30); to(R, -0.24, 0.86, 0.12); P.h = [-0.06, 0, 0]; P.s = [-0.03, 0, 0]; break;
+        case "please": { const k = soft(cl(t / 0.5)); to(L, 0.30, 0.90, 0.30); to(R, lerp(-0.24, -0.40, k), lerp(0.86, 0.94, k), lerp(0.12, 0.30, k)); P.h = [0.12 * k, 0, 0.06 * k]; P.s = [0.30 * k, 0, 0]; P.g = o.talks ? 0.55 * abs(sin(t * 7.3)) : 0; break; }
         case "dance": { const w = t * 5.2, a = Math.max(0, sin(w)), b = Math.max(0, -sin(w)), g = 0.05 * sin(w * 0.25); to(R, -0.085 + g, 0.88 + 0.10 * a, 0.36, both, -1.2 + 0.7 * a, -0.4); to(L, 0.085 + g, 0.88 + 0.10 * b, 0.36, both, -1.2 + 0.7 * b, 0.4); P.h = [0.20, 0, 0.35 * sin(w * 0.5)]; P.s = [0.20, 0.52 * sin(w * 0.5), 0]; P.j = 0.14 * abs(cos(w * 0.5)); break; }
         case "violin": { const w = sin(t * 3.1); to(L, 0.225, 1.125, 0.26, shoe, 0.12, 1.0); to(R, -0.04 - 0.11 * w, 1.13 + 0.05 * w, 0.30, fork, 0.25, 1.35); P.h = [0.10, 0.18, 0.50]; P.s = [-0.05, -0.32 - 0.24 * w, 0.20 * w]; P.j = 0.12; P.e = 0.85; break; }
         case "egg": { const w = sin(t * 2.2); to(R, -0.06 + 0.02 * w, 0.98 + 0.015 * sin(t * 3.7), 0.33, egg, 0.05, 0.1); to(L, 0.38, 0.92 + 0.05 * w, 0.05); P.h = [0.16, 0.08, 0.10 * w]; P.g = 0.25; P.s = [-0.12, 0.30 * w, 0]; P.j = 0.38; break; }          // half up from the chair, on tiptoe: it mustn't fall
@@ -94,12 +100,12 @@ export const maskShape = () => { const p = [], n = 6, top = [], low = []; for (l
 export const PINK = "#e5667f", SILVER = "#eef3f5", CRUST = "#d8954a", RED = "#c8303f";
 
 const GL = `
-attribute vec2 stuff;attribute vec4 iM,iA,iB,iC,iD,iE,iF,iP;
+uniform float neck;attribute vec2 stuff;attribute vec4 iM,iA,iB,iC,iD,iE,iF,iP;
 vec3 dCol(float c){vec3 v=vec3(floor(c/65536.),mod(floor(c/256.),256.),mod(c,256.))/255.;return v*v*(v*.3+.7);}
 vec3 dDir(vec2 a){return vec3(cos(a.x)*sin(a.y),sin(a.x),cos(a.x)*cos(a.y));}
 mat3 dFr(vec3 y){vec3 x=normalize(cross(y,abs(y.z)>.92?vec3(0.,1.,0.):vec3(0.,0.,1.)));return mat3(x,y,cross(x,y));}
 void dR(inout vec2 p,float a){float c=cos(a),s=sin(a);p=vec2(p.x*c-p.y*s,p.x*s+p.y*c);}
-void dHead(inout vec3 p,inout vec3 n){vec3 o=vec3(0.,1.12,0.);p-=o;dR(p.xy,iC.z);dR(n.xy,iC.z);vec2 q=p.yz,m=n.yz;dR(q,iC.x);dR(m,iC.x);p.yz=q;n.yz=m;q=p.zx;m=n.zx;dR(q,iC.y);dR(m,iC.y);p.zx=q;n.zx=m;p+=o;}
+void dHead(inout vec3 p,inout vec3 n){vec3 o=vec3(0.,1.12,0.);p-=o;dR(p.xy,iC.z);dR(n.xy,iC.z);vec2 q=p.yz,m=n.yz;dR(q,iC.x);dR(m,iC.x);p.yz=q;n.yz=m;q=p.zx;m=n.zx;dR(q,iC.y);dR(m,iC.y);p.zx=q;n.zx=m;p+=o;p.y+=neck;}
 void dArm(float sd,vec3 H,out vec3 S,out vec3 E,out vec3 W){S=vec3(sd*.165,1.01,0.);vec3 d=H-S;float l=clamp(length(d),.06,.47);d=normalize(d);W=S+d*l;vec3 o=normalize(vec3(sd*.9,-1.,-.45));o=normalize(o-d*dot(o,d));E=S+d*l*.5+o*sqrt(max(0.,.0845-l*l*.25));}
 void dSeg(inout vec3 p,inout vec3 n,vec3 a,vec3 b){mat3 m=dFr(normalize(b-a));p=mix(a,b,p.y)+m*vec3(p.x,0.,p.z);n=m*n;}
 void dMove(inout vec3 p,inout vec3 n){
@@ -116,12 +122,12 @@ if(j==1||j==9||j==10){vec3 o=vec3(0.,1.228,.14);if(j==9){p-=o;p.y*=.30+2.2*iC.w;
 else if(j>=2&&j<=7){vec3 S,E,W;bool r=j<5;dArm(r?-1.:1.,r?iA.xyz:iB.xyz,S,E,W);int k=r?j:j-3;if(k==2)dSeg(p,n,S,E);else if(k==3)dSeg(p,n,E,W);else p+=W;}
 #endif
 if(j==8){float v=p.y/.5,s=smoothstep(.12,.42,iD.w),fy=smoothstep(.50,.75,iD.w)*.46;vec3 a=vec3(p.x,v>.5?.46+(p.z*.55):v*.92,v>.5?(1.-v)*.76+.0:.38+p.z*.55),b=vec3(p.x,mix(fy,.52+iD.w,v),p.z);a.y-=min(0.,iD.w)*-1.;p=mix(a,b,s);p.z+=iF.x;}
-else{float a=iD.z;vec2 q=p.zx,m=n.zx;dR(q,a);dR(m,a);p.zx=q;n.zx=m;vec3 o=vec3(0.,.52,0.);p-=o;q=p.yz;m=n.yz;dR(q,iD.x);dR(m,iD.x);p.yz=q;n.yz=m;dR(p.xy,iD.y);dR(n.xy,iD.y);p+=o;p.y+=iD.w;p.z+=iF.x;}
+else{if(j==0&&p.y>1.15)p.y+=neck;float a=iD.z;vec2 q=p.zx,m=n.zx;dR(q,a);dR(m,a);p.zx=q;n.zx=m;vec3 o=vec3(0.,.52,0.);p-=o;q=p.yz;m=n.yz;dR(q,iD.x);dR(m,iD.x);p.yz=q;n.yz=m;dR(p.xy,iD.y);dR(n.xy,iD.y);p+=o;p.y+=iD.w;p.z+=iF.x;}
 p*=iM.w;vec2 q=p.zx,m=n.zx;dR(q,iM.z);dR(m,iM.z);p.zx=q;n.zx=m;p.xz+=iM.xy;p.y+=iP.w;if(gone)p=vec3(0.,-50.,0.);}
 `;
-function material(thing) {
+function material(thing, neck) {
     const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: thing ? THREE.DoubleSide : THREE.FrontSide }); m.name = thing ? "DinnerThings" : "Diners"; if (thing) m.defines = { THING: 1 };
-    m.onBeforeCompile = s => { s.vertexShader = GL + s.vertexShader.replace("#include <color_vertex>", thing ? "vColor=color;if(stuff.x>3.5?abs(stuff.y-4.)<.1&&stuff.x<7.5:stuff.y>5.5){float h=fract(iP.x*.00137+iP.y*.0021+iP.z*.0033);vColor=.10+.62*pow(.5+.5*cos(6.2832*(h+vec3(0.,.33,.67))),vec3(1.4));}{float f=floor(iF.z*.5)/8.;vColor=mix(vColor,vec3(1.9),stuff.x>11.5?1.:stuff.x>.5&&stuff.x<1.5&&(stuff.y<4.5||stuff.y>5.5)?0.:f*.85);}/* (everybody has taken off a shoe of their own) */" : "{float k=stuff.y;vColor=k<.5?color:k<1.5?dCol(iP.x):k<2.5?dCol(iP.y):k<3.5?dCol(iP.z):vec3(.85,.62,.22);}").replace("#include <beginnormal_vertex>", "vec3 objectNormal=normal;vec3 dP=position;dMove(dP,objectNormal);").replace("#include <begin_vertex>", "vec3 transformed=dP;"); };
+    m.onBeforeCompile = s => { s.uniforms.neck = neck; s.vertexShader = GL + s.vertexShader.replace("#include <color_vertex>", thing ? "vColor=color;if(stuff.x>3.5?abs(stuff.y-4.)<.1&&stuff.x<7.5:stuff.y>5.5){float h=fract(iP.x*.00137+iP.y*.0021+iP.z*.0033);vColor=.10+.62*pow(.5+.5*cos(6.2832*(h+vec3(0.,.33,.67))),vec3(1.4));}{float f=floor(iF.z*.5)/8.;vColor=mix(vColor,vec3(1.9),stuff.x>11.5?1.:stuff.x>.5&&stuff.x<1.5&&(stuff.y<4.5||stuff.y>5.5)?0.:f*.85);}/* (everybody has taken off a shoe of their own) */" : "{float k=stuff.y;vColor=k<.5?color:k<1.5?dCol(iP.x):k<2.5?dCol(iP.y):k<3.5?dCol(iP.z):vec3(.85,.62,.22);}").replace("#include <beginnormal_vertex>", "vec3 objectNormal=normal;vec3 dP=position;dMove(dP,objectNormal);").replace("#include <begin_vertex>", "vec3 transformed=dP;"); };
     m.customProgramCacheKey = () => "diners" + !!thing; return m;
 }
 const HAIR = ["#2a1c18", "#4a3022", "#7a4a26", "#b07a3c", "#8f8a86", "#d8d3ca", "#1d1718", "#93401f"], SKIN = ["#f6d0ae", "#eebf96", "#dba67c", "#c18a60", "#96603f", "#f3c7a2"], GOWN = ["#2e7f8f", "#8d2f57", "#e0a23a", "#4b7a4e", "#c4512f", "#6a4f9c", "#33579b", "#d77f8e", "#f0d9b0"], SUIT = ["#262a3a", "#2f2530", "#3a2f2a", "#24333a", "#4a2a34"];
@@ -131,7 +137,7 @@ const hash = (i, k = 0) => { const s = sin(i * 127.1 + k * 311.7) * 43758.5453; 
 export const dressed = i => Math.floor(hash(i, 3) * 4);
 export class Diners {
     constructor({ seats, low = false, own = x => x }) {
-        this.seats = seats; const n = this.n = seats.length, g = this.group = new THREE.Group(), mat = own(material(false)), things = own(material(true)); g.name = "Diners";
+        this.seats = seats; const n = this.n = seats.length, g = this.group = new THREE.Group(), neck = this.neck = { value: 0 }, mat = own(material(false, neck)), things = own(material(true, neck)); /* (neck: how much longer, in meters. The doorman) */ g.name = "Diners";
         // everybody belongs to one of eight lists: how they're dressed, and whether they sit close by
         const lists = Array.from({ length: 8 }, () => []); seats.forEach((s, i) => { s.look = s.look ?? dressed(i); lists[s.look + (s.near && !low || s.near === 2 ? 0 : 4)].push(i); }); this.at = new Array(n); this.parts = [];
         const mesh = (geo, m, L, src) => { const G = own(new THREE.InstancedBufferGeometry()); for (const k in geo.attributes) G.setAttribute(k, geo.attributes[k]); G.instanceCount = L; const A = src || Object.fromEntries(KEYS.map(k => [k, new THREE.InstancedBufferAttribute(new Float32Array(L * 4), 4).setUsage(k === "iM" || k === "iP" ? THREE.StaticDrawUsage : THREE.DynamicDrawUsage)])); for (const k of KEYS) G.setAttribute(k, A[k]); const M = new THREE.Mesh(G, m); M.frustumCulled = false; g.add(M); return { A, M }; };
@@ -144,7 +150,7 @@ export class Diners {
         { const g = new THREE.BufferGeometry(), p = [], e = 0.045; for (const [w, h] of [[0.30, e], [e, 0.40]]) for (const q of [[[-w, 0], [0, -h], [w, 0]], [[-w, 0], [w, 0], [0, h]]]) for (const [x, y] of q) p.push(x, y * 0.86, -y * 0.5); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); lay("gleam", [part(g, 12, 0, "#ffffff")]); }          // a star of four points over whoever it has just got to
         lay("phones", inHand(B, J(roll), CRUST)); lay("dance", [4, 7].map(j => part(B.clone().translate(0, 0.17, 0), j, both, CRUST))); lay("egg", [part(B.clone().rotateX(PI / 2).translate(0, 0.128, -0.055), 4, egg, CRUST)]); lay("air", [part(B.clone(), 11, air, CRUST)]); lay("hat", [part(hatShape(1.26).translate(0, 1.545, 0.0), 1, 6, RED)]); lay("shoeR", inHand(H, [[4, shoe]], RED)); lay("shoeL", inHand(H, [[7, shoe]], RED)); for (const q of [F, S, B, H]) q.dispose(); seats.forEach((s, i) => this.copies(i, true));
     }
-    fixed(i) { const s = this.seats[i], [p, q] = this.at[i], k = 0.95 + 0.10 * hash(i, 9); s.k = s.k || k; p.A.iM.setXYZW(q, s.x, s.z, s.ry, s.k); p.A.iP.setXYZW(q, num(s.look > 1 ? GOWN[Math.floor(hash(i, 5) * GOWN.length)] : SUIT[Math.floor(hash(i, 5) * SUIT.length)]), num(HAIR[Math.floor(hash(i, 6) * HAIR.length)]), num(SKIN[Math.floor(hash(i, 7) * SKIN.length)]), s.y || 0); }
+    fixed(i) { const s = this.seats[i], [p, q] = this.at[i], c = s.wears || {}, k = 0.95 + 0.10 * hash(i, 9); s.k = s.k || k; p.A.iM.setXYZW(q, s.x, s.z, s.ry, s.k); p.A.iP.setXYZW(q, num(c.a ? c.a : s.look > 1 ? GOWN[Math.floor(hash(i, 5) * GOWN.length)] : SUIT[Math.floor(hash(i, 5) * SUIT.length)]), num(c.hair ? c.hair : HAIR[Math.floor(hash(i, 6) * HAIR.length)]), num(c.skin ? c.skin : SKIN[Math.floor(hash(i, 7) * SKIN.length)]), s.y || 0); }
     /** somebody stands somewhere else now (done() takes it along) */
     place(i, x, z, ry) { const s = this.seats[i], [p, q] = this.at[i]; p.A.iM.setXYZW(q, x, z, ry, s.k); this.all.iM.setXYZW(i, x, z, ry, s.k); this.went = true; }
     /** P: what pose() gives, and { raise, fwd, nap: 0 … 1 on the head … 2 before the face, nose } */

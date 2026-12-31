@@ -12,7 +12,7 @@ const HAND = { comb: 1, baton: 1, phone: 1, toss: 1, held: 1, listens: 1, hat: 1
 export const PAIRS = { "fork+roll": "dance", "fork+shoe": "violin", "roll+spoon": "egg", "roll+shoe": "calls", "shoe+spoon": "cobbler" };
 const pair = (a, b) => [a, b].sort().join("+");
 /** THE NUMBERS, in seconds. cross: how long it takes to the far wall. That's the joke. */
-export const N = { cross: 2.0, lady: 0.95, gent: 1.75, rest: 2.5, first: 3.0, late: 1.1, alone: 1.9, heads: 3.4, empty: 6, by: 9, bait: 58, baited: 8, waves: 3, knows: 20, stale: 20, long: 150, all: 172 };
+export const N = { cross: 2.0, lady: 0.95, gent: 1.75, rest: 2.5, first: 3.0, late: 1.1, alone: 1.9, heads: 3.4, empty: 6, by: 9, bait: 58, baited: 8, waves: 3, knows: 20, stale: 18, long: 136, all: 150 };
 const REST = { nap: 0, nose: false, does: "", at: "sit" }, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), HZ = 60, LONG = 1024;
 /** What she does by herself when nobody does anything */
 const SELF = ["nose", "nose", "napkin", "spoon", "chair", "chair", "roll", "roll", "shoe", "fork"];
@@ -20,7 +20,7 @@ const SELF = ["nose", "nose", "napkin", "spoon", "chair", "chair", "roll", "roll
 export class Copy {
     constructor({ seed = 7, cross = N.cross } = {}) {
         let s = seed * 48271 % 2147483647 || 1; this.rnd = () => (s = s * 16807 % 2147483647) / 2147483647; this.cross = cross; this.t = 0; this.now = REST; this.log = [{ t: -99, look: REST, how: "wave" }]; this.happened = []; this.hands = []; this.idle = 0; this.phase = "play"; this.pt = 0; this.tried = new Set(); this.self = 0; this.n = 0; this.beats = []; this.pace = 0.5; this.gusts = []; this.X = new Float32Array(LONG); this.Y = new Float32Array(LONG); this.wrote = 0;
-        this.x = this.y = this.vx = this.vy = 0; this.pull = null; this.stuck = null; this.unders = 0; this.gone = ""; this.copied = ""; this.one = 0; this.done = false; this.sways = 0; this.met = false; this.waves = []; this.fresh = 0; this.kinds = 0;
+        this.x = this.y = this.vx = this.vy = 0; this.pull = null; this.stuck = null; this.unders = 0; this.gone = ""; this.copied = ""; this.one = 0; this.done = false; this.sways = 0; this.met = false; this.waves = []; this.auto = true; this.byHer = false; this.fresh = 0; this.kinds = 0;
     }
     says(is, o = {}) { this.happened.push({ is, t: this.t, ...o }); }
     phase_(p) { this.phase = p; this.pt = 0; this.says("phase", { phase: p }); }
@@ -55,7 +55,7 @@ export class Copy {
     // ── the hand ──
     get plays() { return this.phase === "play" || this.phase === "bait"; }
     tap(id) {
-        const P = this.phase; this.idle = 0; this.touched = true; if (P === "gent") { if (this.pt > 0.8) this.looksAt(); else this.asks = true; return; } if (P === "empty") { if (this.pt > N.empty) this.comesUp(); else this.says("bump"); return; } if (P === "down") return this.says("bump"); if (!this.plays) return; if (this.now.at === "under") return this.surfaces();
+        const P = this.phase; this.idle = 0; this.touched = true; this.auto = false; if (P === "gent") { if (this.pt > 0.8) this.looksAt(); else this.asks = true; return; } if (P === "empty") { if (this.pt > N.empty) this.comesUp(); else this.says("bump"); return; } if (P === "down") return this.says("bump"); if (!this.plays) return; if (this.now.at === "under") return this.surfaces();
         if (THINGS.includes(id)) return this.thing(id); if (id === "cloth") return this.under(); if (id === "chair") return this.climbs(); if (this.now.does === "baton") return this.strike(); if (id === "lulu") this.nose();
     }
     climbs() { this.tried.add("chair"); this.sways = 0; this.look({ at: this.now.at === "chair" ? "sit" : "chair", does: this.does() }); }
@@ -63,7 +63,7 @@ export class Copy {
     strike(self = false) { if (!self) { const d = this.t - (this.struck || -9); if (d < 1.4) this.pace = cl(this.pace * 0.4 + d * 0.6, 0.13, 1.1); this.struck = this.t; this.byHand = (this.byHand || 0) + 1; } this.beatAt = this.t + this.pace; this.nb = (this.nb || 0) + 1; this.beats.push([this.t, this.nb]); if (this.beats.length > 80) this.beats.shift(); this.says("beat", { n: this.nb, self }); }
     /** the finger pulls her: x, y (up is +) from where it came down, 1: a hand's breadth */
     drag(x, y) {
-        this.idle = 0; this.touched = true; this.sways = 0; if (!this.pull) this.pull = { x: 0, y: 0 }; if (this.stuck) { if (y * this.stuck > 0.45) y = 0; else this.stuck = 0; } this.pull.x = cl(x, -1, 1); this.pull.y = cl(y, -1, 1); if (this.phase === "empty") { if (y > 0.8) this.tap("cloth"); return; } if (!this.plays) return; if (this.now.at === "under") { if (y > 0.5) { this.surfaces(); this.stuck = 1; } return; }
+        this.idle = 0; this.touched = true; this.auto = false; this.sways = 0; if (!this.pull) this.pull = { x: 0, y: 0 }; if (this.stuck) { if (y * this.stuck > 0.45) y = 0; else this.stuck = 0; } this.pull.x = cl(x, -1, 1); this.pull.y = cl(y, -1, 1); if (this.phase === "empty") { if (y > 0.8) this.tap("cloth"); return; } if (!this.plays) return; if (this.now.at === "under") { if (y > 0.5) { this.surfaces(); this.stuck = 1; } return; }
         if (y > 0.92 && this.now.at === "sit") { this.climbs(); this.stuck = 1; } else if (y < -0.92) { if (this.now.at === "chair") this.climbs(); else this.under(); this.stuck = -1; }          // (one pull, one step: the next one only after she's been let go)
     }
     let() { this.pull = null; this.stuck = 0; }
@@ -93,7 +93,7 @@ export class Copy {
         else if (P === "alone") { if (this.pt > N.alone) this.phase_("heads"); } else if (P === "heads") { if (this.pt > N.heads + N.late + 0.5) this.phase_("gent"); }
         else if (P === "gent") { if (this.pt > 6.5 || this.asks && this.pt > 0.8) this.looksAt(); } else if (P === "stare") { if (this.pt > this.cross + 1.3) this.phase_("gives"); } else if (P === "gives") { if (this.pt > 5.2) { this.met = true; this.idle = 0; this.phase_("play"); this.look({ does: "dessert", at: "sit" }, "wave", 3.4); } }
         else if (P === "yawn") { if (this.pt > 3.0 && !this.up2) { this.up2 = true; this.one = 0; this.look({ does: "", nap: 0, at: "rise" }); this.phase_("leaves"); } } else if (P === "leaves" && this.pt > 6.5 && !this.done) { this.done = true; this.says("done"); }
-        if (this.tried.size !== this.kinds) { this.kinds = this.tried.size; this.fresh = t; } const w = this.now; this.copied = w.does || (w.nose ? "nose" : w.nap ? "napkin" : this.copied);
+        if (this.tried.size !== this.kinds) { this.kinds = this.tried.size; this.fresh = t; } const w = this.now; if (this.plays && !(this.auto && this.byHer) && !["yawn", "dessert", "stare", "lift", "still"].includes(w.does)) { const c = w.does || (w.nose ? "nose" : w.nap ? "napkin" : ""); if (c) { this.copied = c; if (this.touched && !this.auto) this.byHer = true; } }          // (what stays written down: the last thing they did after her, and rather one the player chose than one she did by herself)
     }
-    bySelf() { const id = SELF[this.self++ % SELF.length]; this.idle = 0; this.sways = 0; if (id === "nose") return this.nose(); if (id === "chair") { this.climbs(); if (this.now.at === "chair") this.sways = this.t; return; } this.thing(id); }
+    bySelf() { this.auto = true; const id = SELF[this.self++ % SELF.length]; this.idle = 0; this.sways = 0; if (id === "nose") return this.nose(); if (id === "chair") { this.climbs(); if (this.now.at === "chair") this.sways = this.t; return; } this.thing(id); }
 }

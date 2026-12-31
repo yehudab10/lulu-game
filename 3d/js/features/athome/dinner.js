@@ -7,6 +7,7 @@ import { makeSet } from "../../core/sets.js";
 import { gfx } from "../../core/quality.js";
 import { input, rumble } from "../../input.js";
 import * as NB from "../fivemin/neighbors.js";
+import * as K from "../fivemin/know.js";
 import * as PP from "../fivemin/people.js";
 import * as FOUR from "../fivemin/four.js";
 import { ensureModels } from "../../models.js";
@@ -29,7 +30,7 @@ const SHOT = { up: { near: [0, 4.5, 4.2, 0, 0.6, -0.9, 48], her: [0, 3.75, 3.62,
 
 export class Dinner extends Scene {
     constructor(o) {
-        super(o); const s = this.room = makeSet({ light: "indoor", shadows: false, sky: "#3a2622" }), own = this.own = x => { s.own(x); return x; }; s.keyLevel = 0; s.hemi.color.set("#FFEFD2"); s.hemi.groundColor.set("#8a5a48"); s.hemi.intensity = 2.1; s.sun.color.set("#FFE3B0"); s.sun.intensity = 1.5; s.sun.position.set(-3, 9, 7); s.sun.target.position.set(0, 0, -3); s.sun.target.updateMatrixWorld(); s.camera.near = 0.2; s.camera.far = 60;
+        super(o); const s = this.room = makeSet({ light: "indoor", shadows: false, sky: "#2a0a18" }), own = this.own = x => { s.own(x); return x; }; s.keyLevel = 0; s.hemi.color.set("#FFEFD2"); s.hemi.groundColor.set("#8a5a48"); s.hemi.intensity = 2.1; s.sun.color.set("#FFE3B0"); s.sun.intensity = 1.5; s.sun.position.set(-3, 9, 7); s.sun.target.position.set(0, 0, -3); s.sun.target.updateMatrixWorld(); s.camera.near = 0.2; s.camera.far = 60;
         const low = this.low = gfx.tier === "low", L = this.lay = layout(isWide()); this.C = new Copy({ seed: o.seed || 7, cross: o.cross || N.cross }); this.set_ = new Room(s, L, { low, own }); this.lost(s, L); this.D = new Diners({ seats: L.seats, low, own }); s.add(this.D.group);
         this.now_ = L.seats.map(() => ({ R: [-0.2, 0.8, 0.36, 0, [0, 0]], L: [0.2, 0.8, 0.34, 0, [0, 0]], h: [0, 0, 0], s: [0, 0, 0], g: 0, e: 0, a: null, raise: 0, fwd: 0, nA: 0, nB: 0 })); this.me = { d: 0, r: 0, j: 0 }; this.tp_ = L.tables.map((_, i) => { const S = L.seats.filter(q => q.t === i); return { d: S.reduce((a, q) => a + q.d, 0) / (S.length || 1), r: 0, j: 0.5 }; });
         const l = this.L = this.person("lulu", NB.lulu(), s); l.f.glasses(false); { const up = l.f.update; l.f.update = (dt, q) => up(dt, { ...q, sit: l.still === "sit" }); } l.put(0, -0.02, 0); l.pose("sit", 0); l.f.bend = S => this.hands(S); this.hers(); this.eaters(s); this.rise = 0; this.sel = 0; this.beat_ = []; this.shots(); this.use(s, null); this.finger(); this.cut("dinner"); this.go(() => this.plays());
@@ -62,7 +63,7 @@ export class Dinner extends Scene {
 
     // ── what happens ──
     async plays() { await this.when(() => this.C.done, 1e6); this.end(); }
-    end() { this.done = true; if (this.o.then) this.o.then(this); }
+    end() { this.done = true; K.know("copied", this.C.copied); if (this.o.then) this.o.then(this); }
     hears() {
         const C = this.C; for (const e of C.happened.splice(0)) {
             if (e.is === "look") { SND.does(e.look, e.was, e.how, C.cross); rumble(0.2, 0.15, 50); const l = this.L; if (e.look.at !== e.was.at) this.goes(e.look.at, e.was.at); if (e.look.nap && !e.was.nap) this.tubaAt = C.t + (e.how === "first" ? N.rest + N.first + 0.9 : C.cross + 0.5); if (!e.look.nap) this.tubaAt = 0; l.f.feel({ sneeze: "surprised", yawn: "tired", violin: "smile", dance: "smile", stare: "calm", dessert: "smile" }[e.look.does] || (e.look.nap || e.look.does || e.look.at === "chair" ? "smile" : "calm")); }

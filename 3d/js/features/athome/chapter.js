@@ -76,11 +76,13 @@ export const SCENES = {
         open: async o => { let done; const after = new Promise(r => { done = r; }), s = await (await import("./hook.js")).open({ ...await flat(), next: got => settles(got, { then: done, ...o.room }), ...o }); s.chRoom = after; return s; } },
     rooms: { need: () => Promise.all([import("./settle.js"), still()]), open: hers },
     // (chapter 3, by itself: nothing leads to it yet)
-    dinner: walks(() => import("./dinner.js")),
+    dinnerway: walks(() => import("./dinnerway.js")), dinner: walks(() => import("./dinner.js")),
     sign: walks(() => import("./sign.js"), () => Promise.all([PP.ready("lulu", "signman"), ensureModels(["lulu"])])),
 };
 /** The numbers key.md gives them: what's said in each (voices.js). The elevator is in 1.3, the hook's second half is 1.8, the wall and the evening have nobody's first line in them */
-const NR = { lamp: "1.1", paper: "1.2", lobby: "1.3", empty: "1.4", couch: "1.5", cupboard: "1.6", hook: "1.7", rooms: "1.10", sign: "1.12" };
+const NR = { lamp: "1.1", paper: "1.2", lobby: "1.3", empty: "1.4", couch: "1.5", cupboard: "1.6", hook: "1.7", rooms: "1.10", sign: "1.12", dinnerway: "3.6", dinner: "3.6" };
 /** As they come */
 export const ORDER = ["lamp", "paper", "lobby", "empty", "couch", "cupboard", "hook", "rooms", "sign"];
+/** Which row a scene stands in: chapter 1, or the evening of 3.6 (the way in, and dinner) */
+export const rowOf = id => [ORDER, ["dinnerway", "dinner"]].find(r => r.includes(id)) || [id];
 ctx.athome = { play, which, get now() { return now(); } };
