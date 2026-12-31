@@ -28,7 +28,7 @@ X.NEEDS.kept = ["lamp-hum", "chair-sits", "creak", "sleeve", "dial-jumps", "floo
 export const need = () => Promise.all([needFullroom(), readyCrowd(), PP.ready("lulu"), import("./everyevening.js")]);
 export const open = async (o = {}) => { await need(); return new Kept(o, (await import("./everyevening.js")).Duster); };
 /** seconds. asks: the ✋, then it goes by itself · sits … : how long one looks */
-export const T8 = { sits: 3.0, asks: 4, goes: 1.5, dial: 1.6, below: 2.6, walk: 1.75, stays: 1.6, breath: 2.6, drawer: 1.1 };
+export const T8 = { sits: 3.0, asks: 4, goes: 1.5, dial: 1.6, below: 2.6, walk: 2.1, stays: 1.6, breath: 2.6, drawer: 1.1 };
 const V = (...q) => new V3(...q).normalize(), SEAT = 0.46, { sin, cos } = Math;
 class Kept extends Scene {
     constructor(o, Duster) {
@@ -60,7 +60,7 @@ class Kept extends Scene {
         this.SHOTS = { chair: { up: [-2.55, 2.55, 2.75, 0.62, 0.80, -0.55, 58], wide: [-3.00, 2.00, 2.20, 0.42, 0.88, -0.62, 42] },
             cake: look(from(0.040, 1.75, 1.75), at(0.028, 0.02, 1.00), 58, 38), terrace: { up: [hx + 0.10, 1.50, 0.92, hx + 0.01, 1.09, -0.10, 40], wide: [hx + 0.16, 1.46, 0.86, hx + 0.02, 1.09, -0.10, 32] }, dial: { up: [1.05, 1.62, -0.55, (u.L.door[0] + u.L.door[1]) / 2, 1.88, BACK, 62], wide: [1.10, 1.60, -0.60, (u.L.door[0] + u.L.door[1]) / 2, 1.86, BACK, 40] },
             house: { up: [-1.75, 2.10, 1.65, 1.25, 0.98, -1.15, 60], wide: [-2.35, 1.90, 1.55, 0.92, 1.02, -1.05, 46] }, hat: look(at(0.03, -1.30, 1.42), at(0.045, 0.50, 1.36), 56, 36), peg: look(from(0.0, 1.45, 1.55), at(0.030, 0.35, 1.02), 60, 38),
-            two: look(from(NEXT / 2, 1.85, 1.80), mid, 60, 38), key: { up: [-0.05, 2.00, 0.72, -0.57, 1.00, -2.5, 50], wide: [-0.10, 1.96, 1.62, -0.55, 1.05, -2.6, 34] }, gus: look(from(0.02, 1.30, 1.50), at(0.028, 0.45, 1.16), 58, 38), drawer: look(at(NEXT + 0.016, 0.62, 1.70), at(NEXT + 0.016, 0.02, 0.70), 60, 40),
+            two: look(from(NEXT / 2, 1.85, 1.80), mid, 60, 38), key: { up: [-0.05, 2.00, 0.72, -0.57, 1.00, -2.5, 50], wide: [-0.10, 1.96, 1.62, -0.55, 1.05, -2.6, 34] }, gus: look(from(0.02, 1.30, 1.50), at(0.028, 0.45, 1.16), 58, 38), drawer: look(at(NEXT + 0.009, 0.62, 1.74), at(NEXT + 0.009, 0.04, 0.70), 64, 42),
             lights: { up: [-0.44, 2.08, 1.12, -0.42, 0.84, -2.5, 60], wide: [-0.30, 1.92, 1.50, 0.20, 1.15, -2.6, 40] }, lights2: { up: [-0.44, 2.00, 0.72, -0.42, 0.86, -2.5, 62], wide: [-0.10, 1.96, 1.62, 0.30, 1.12, -2.6, 42] } };
         this.dim(1); this.use(s, null); this.E = ears(); const pic = o.pic || ""; if (pic || o.from === "lights") { K.chairs.forEach(c => { c.off = true; }); K.cake.visible = false; K.piece.visible = true; this.dim(0); L.pose("does", 0); this.cut(pic === "chair" ? "chair" : "lights"); const n = +(o.n ?? (pic === "lights" ? 4 : 0)); Object.keys(SPOTS).forEach((id, i) => T.lit(id, i < n ? 1 : 0)); if (pic) return; } else this.cut("chair"); this.go(() => this.runs());
     }
@@ -89,9 +89,9 @@ class Kept extends Scene {
         }
         // ── 3. Up the back stairs: only quickly for their chairs
         if (!fr || fr === "house") {
-            K.cake.visible = false; this.cut("house"); L.pose("rests", 0.4); this.c_.obj.visible = true; E.comes(); const all = this.c_.people.map(async (p, i) => { await this.wait([0.1, 0.9, 1.8, 4.4, 6.6][i]); await this.fetches([1, 2, 3, 4, 6][i], w => this.strolls_(p, w, T8.walk + 0.12 * (i % 3)), { get x() { return p.x; }, get z() { return p.z; }, get h() { return p.yaw; } }); p.y = -9; });
+            K.cake.visible = false; this.cut("house"); L.pose("rests", 0.4); this.c_.obj.visible = true; E.comes(); const all = this.c_.people.map(async (p, i) => { await this.wait([0, 0.8, 2.0, 3.9, 5.6][i]); await this.fetches([4, 3, 1, 2, 6][i], w => this.strolls_(p, w, T8.walk + 0.15 * (i % 3)), { get x() { return p.x; }, get z() { return p.z; }, get h() { return p.yaw; } }); p.y = -9; });
             const W = this.winston, e = edge(this.f0 + 0.052, 1.05), w0 = this.way(this.f0 + 0.052); W.put(...w0[0], 0); this.K.hat.visible = this.hatOn = true; const come = this.wait(4.0).then(() => W.go(w0, 1.7, Math.atan2(L.x - e.x, L.z - e.z))); await come; this.sees(L, W); await this.wait(0.2);
-            this.cut("hat"); W.pose("lifts8", 0.45); this.lifts = 0; await Z.over(0.5, k => { this.lifts = soft(k); }); await this.wait(1.1); await Z.over(0.4, k => { this.lifts = 1 - soft(k); }); W.pose("stand", 0.4); const off = this.fetches(5, w => W.go(w, 1.7), W, this.f0 + 0.052); L.pose("does", 0.8); L.f.look(null); await this.wait(1.0);
+            this.cut("hat"); W.pose("lifts8", 0.45); this.lifts = 0; await this.wait(0.3); await Z.over(0.5, k => { this.lifts = soft(k); }); await this.wait(1.1); await Z.over(0.4, k => { this.lifts = 1 - soft(k); }); W.pose("stand", 0.4); const off = this.fetches(5, w => W.go(w, 1.7), W, this.f0 + 0.052); L.pose("does", 0.8); L.f.look(null); await this.wait(1.0);
             const P = this.peg, q = edge(this.f0 + 0.056, 0.42); const ps = edge(this.f0 + 0.125, 0.95); P.put(ps.x, ps.z, ps.ry); this.carries = true; K.piece.visible = true; P.pose("plate8", 0); void P.go([[q.x, q.z]], 1.3, q.ry); this.cut("peg"); const home = K.piece.position.clone(); await this.wait(1.5); P.pose("puts8", 0.5); await this.wait(0.45); this.carries = false; const from = K.piece.position.clone(); await Z.over(0.35, k => { K.piece.position.lerpVectors(from, home, soft(k)); }); E.plate(); P.pose("stand", 0.5); this.sees(L, P); await this.wait(1.0);
             this.cut("house"); L.f.look(null); L.pose("does", 0.8); await Promise.race([Promise.all([...all, off, this.fetches(7, w => P.go(w, 1.6), P, this.f0 + 0.060)]), this.wait(6.5)]);
         }
@@ -119,7 +119,7 @@ class Kept extends Scene {
         const s = this.room, q = this.lit0; s.hemi.intensity = q[0] * q[2][0]; s.sun.intensity = q[1] * q[2][1];
     }
     late() {
-        const K = this.K, W = this.winston, P = this.peg; if (this.hatOn) { const b = W.f.B.head; b.getWorldPosition(_v); b.getWorldQuaternion(_q); const k = W.f.obj.scale.y; _w.set(0, 0.265, 0.01).multiplyScalar(k).applyQuaternion(_q).add(_v); K.hat.quaternion.copy(_q); K.hat.visible = W.f.obj.visible; if (this.lifts) { W.f.B.handR.getWorldPosition(_u); _u.y += 0.05; _w.lerp(_u, this.lifts); _w.y += 0.03 * sin(this.lifts * PI); } K.hat.position.copy(_w); }
+        const K = this.K, W = this.winston, P = this.peg; if (this.hatOn) { const b = W.f.B.head; b.getWorldPosition(_v); b.getWorldQuaternion(_q); const k = W.f.obj.scale.y; _w.set(0, 0.265, 0.01).multiplyScalar(k).applyQuaternion(_q).add(_v); K.hat.quaternion.copy(_q); K.hat.visible = W.f.obj.visible; if (this.lifts) { W.f.B.handR.getWorldPosition(_u); _u.y += 0.05; const q = 0.20 * sin(this.lifts * PI); _w.lerp(_u, this.lifts); _w.y += q; _w.x -= cos(W.h) * q; _w.z += sin(W.h) * q; } K.hat.position.copy(_w); }
         if (this.carries) { const a = P.f.B.handL.getWorldPosition(_v), b = P.f.B.handR.getWorldPosition(_w); K.piece.position.copy(a).add(b).multiplyScalar(0.5); K.piece.position.y += 0.045; K.piece.position.x += sin(P.h) * 0.05; K.piece.position.z += cos(P.h) * 0.05; }
         if (this.mother.nod) this.mother.f.B.head.rotation.x += 0.22 * this.mother.nod;
         const o = this.dusts; if (o && this.duster.g.visible) { const b = o === this.L ? o.f.B.handL : o.f.B.handR; b.getWorldPosition(_u); this.duster.holds(b, _w.set(_u.x + 0.10 * sin(o.h) + (o === this.L ? 0.16 * cos(o.h) : 0), _u.y + 0.30, _u.z + 0.10 * cos(o.h) - (o === this.L ? 0.16 * sin(o.h) : 0))); }
