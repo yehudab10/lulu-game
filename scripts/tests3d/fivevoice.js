@@ -10,7 +10,7 @@ const UNSAID = ["crooked"];
 // (chapter 4's windows play these two as sounds, by the hundred: sound.js)
 const WINDOWS = ["tapefive", "imbackhere"];
 // ── season 2 (features/athome/lines.js, voices.js, assets/athome/voice): the same rules, chapter by chapter; scenes that stand, but whose lines aren't recorded yet, are in YET2 ──
-const HOME = path.join(ROOT, "3d/js/features/athome"), DIR2 = path.join(ROOT, "3d/assets/athome/voice"), YET2 = ["2.1", "2.2", "2.3", "2.4", "2.5", "2.6", "2.7"],
+const HOME = path.join(ROOT, "3d/js/features/athome"), DIR2 = path.join(ROOT, "3d/assets/athome/voice"), YET2 = [],
     // (the big event of chapter 2 has its lines in a file of its own, without headings: towlines.js)
     TOW = { thekugel: "2.3", itssigned: "2.4", cantakekugel: "2.4", notonorder: "2.4", theresaspot: "2.5", wellwalk: "2.5", isitfar: "2.5", andthepot: "2.5", ...Object.fromEntries("haventeaten wasmyparty nobodyeats takemine onthevan fineform yourturn2 yourtrucks minelove yoursisdown whosigns nobodysees".split(" ").map(k => [k, "2.6"])), thatsher: "2.7" };
 const scenes2 = () => { const f = path.join(HOME, "lines.js"), o = {}; if (!fs.existsSync(f)) return o; let sec = ""; for (const l of fs.readFileSync(f, "utf8").split("\n")) { const h = l.match(/^    \/\/ (\d\.\d+)/); if (h) sec = h[1]; if (/^    [a-z0-9]+: \[/.test(l)) for (const m of l.matchAll(/([a-z0-9]+): \["[a-z]+", /g)) (o[sec] ||= []).push(m[1]); } const w = path.join(HOME, "towlines.js"); if (fs.existsSync(w)) for (const m of fs.readFileSync(w, "utf8").split("Object.assign(SAY")[1].matchAll(/([a-z0-9]+): \["[a-z]+", /g)) (o[TOW[m[1]] || "towlines"] ||= []).push(m[1]); return o; };
