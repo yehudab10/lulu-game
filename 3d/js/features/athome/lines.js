@@ -1,6 +1,6 @@
 // features/athome/lines.js — WHAT'S SAID IN SEASON 2, CHAPTER 1 (docs/next/home/key.md) AND THE FIRST HALF OF CHAPTER 3 (up.md). id: [who, words]. talk.js reads them out of the story's own list, where they go as soon as this file is loaded. Words change here and nowhere else.
 import { SAY, WHO } from "../fivemin/lines.js";
-Object.assign(WHO, { kaminer: ["KAMINER", "#d8b46a"], adler: ["MRS. ADLER", "#b9a6d8"], marisol: ["MARISOL", "#ffb45e"], robe: WHO.bathrobe, six: ["MAN FROM SIX", "#a9c6b0"], street: ["SIDEWALK", "#e8d5b5"], signman: ["MAN ON THE LADDER", "#c9ccd2"], fein: ["MRS. FEIN", "#7fd0c4"], caller: ["CALLER", "#ffd98a"], peg: ["PEG", "#f4a7b9"], gus: ["GUS", "#a9c08a"], connie: ["CONNIE", "#ffb0a0"], winston: ["WINSTON", "#9fc4e8"], platz: ["PLATZ", "#d9c39a"], thedoor: ["THE DOOR", "#d9c39a"] });
+Object.assign(WHO, { kaminer: ["KAMINER", "#d8b46a"], adler: ["MRS. ADLER", "#b9a6d8"], marisol: ["MARISOL", "#ffb45e"], robe: WHO.bathrobe, six: ["MAN FROM SIX", "#a9c6b0"], street: ["SIDEWALK", "#e8d5b5"], signman: ["MAN ON THE LADDER", "#c9ccd2"], fein: ["MRS. FEIN", "#7fd0c4"], caller: ["CALLER", "#ffd98a"], peg: ["PEG", "#f4a7b9"], gus: ["GUS", "#a9c08a"], connie: ["CONNIE", "#ffb0a0"], winston: ["WINSTON", "#9fc4e8"], platz: ["PLATZ", "#d9c39a"], thedoor: ["THE DOOR", "#d9c39a"], doorman: ["DOORMAN", "#e0a0a0"], host: ["HOST", "#f0d08c"], moved: ["A LADY", "#c9a6e0"] });
 Object.assign(SAY, {
     // 1.3 the lobby and the elevator
     gotthepaper: ["kaminer", "You got the paper. It's real. One coin."], leavecoin: ["kaminer", "When you leave, you get one coin. That way nobody moves in for the money."], youoweme: ["kaminer", "You owe me a coin."], whichisit: ["lulu", "Which one is it?"], onthekey: ["kaminer", "It's on the key."],
@@ -44,6 +44,8 @@ Object.assign(SAY, {
     gusislosing: ["peg", "There you are, love. Gus is losing."], gusearly: ["gus", "It's early."], whatdoido: ["lulu", "What do I do?"], movesomething: ["connie", "You move something!"], yourturn3: ["winston", "It's your turn."], ifthebus: ["lulu", "If the bus stopped here, my mother could come."], didiwin: ["lulu", "Did I win?"], onlytuesday: ["winston", "It's only Tuesday."], justthecorner: ["gus", "That's just the corner. The rest is upstairs."],
     // 3.5 mail
     itsallforyou: ["adler", "It's all for YOU!"],
+    // 3.6 the way in
+    thursdaythisway: ["doorman", "Thursday at four? This way, please."], whatdoyouthink: ["host", "Everybody's dying to know. What do you think of it?"], itgoesup: ["lulu", "It goes up."], itgoesuptoo: ["moved", "It goes up."],
     // 3.8 Thursday, 3:58
     threefiftyeight: ["thedoor", "It is three fifty-eight."],
     // 4.3 the sandwich
