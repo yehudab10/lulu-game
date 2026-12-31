@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { Bag } from "../fivemin/guests.js";
 import { SEAMS, ACROSS } from "./boardplan.js";
+import { tableLeaf } from "./leaf.js";
 export const LEAF = 0.42, REACH = 0.60, LANE = (ACROSS.parkway[0] + ACROSS.parkway[1]) / 2;
 const { sin, cos, PI, exp, abs, max, min } = Math, cl = (x, a = 0, b = 1) => min(b, max(a, x)), ease = k => (k = cl(k), k * k * (3 - 2 * k)), G0 = 0.012, SEA = 0.165, HUE = ["#e0523f", "#f0b93e", "#4f9fc0", "#f6efdc", "#7fae62", "#d88aa8"];
 export function leafBeach(T, { low = false } = {}) {
@@ -29,3 +30,5 @@ export function leafBeach(T, { low = false } = {}) {
         }, dispose() { mine.forEach(q => q.dispose()); g.clear(); } };
     T.front = z => push > 0.002 ? S.front(z) : SEAMS.x; S.update(0); return S;
 }
+/** FROM 6.2 ON the leaf's simply in there, with its beach (6.3, 6.4 and whoever comes after): u is a fullroom({ apart: true }), B's in it, and nothing's been done to B's materials yet. The oilcloth lies on the leaf again: the Parkway's needed for other things. → S.update(dt) after B.update(dt) · S.dispose() before B.dispose() */
+export function beachStays(u, B, { low = false } = {}) { u.obj.updateMatrixWorld(true); const T = tableLeaf(u, B, { cut: "x", w: LEAF }).open(1).lies(1).shuts(1), S = leafBeach(T, { low }); S.push(0); return { T, S, update(dt) { T.update(); S.update(dt); }, dispose() { S.dispose(); T.dispose(); } }; }
