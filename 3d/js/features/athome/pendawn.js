@@ -11,11 +11,11 @@ export const DAWN = { from: -10.8, cup: -6.4, watch: -3.0 };
 /** the lenses, in the turning over's own meters (x across the Parkway, z along it, minus: ahead), upright and lying down: [where, where to, how wide, how far it drifts] */
 const SHOT = {
     out: [[[-11.5, 1.6, 6.2], [-10.0, 1.05, -8], 52, [0.25, 0, -0.5]], [[-11.3, 1.55, 6.6], [-9.0, 1.2, -8], 40, [0.3, 0, -0.5]]],
-    cup: [[[3.45, 1.75, -9.8], [4.90, 1.18, -14], 44, [0, 0, -0.25]], [[3.3, 1.7, -10.1], [4.95, 1.20, -14], 32, [0, 0, -0.25]]],
+    /* (over the cup one sees the two of them, waiting in the road) */ cup: [[[5.62, 1.6, -16.95], [5.0, 1.2, -14], 58, [0, 0, 0.2]], [[5.6, 1.5, -16.55], [4.98, 1.17, -14], 34, [0, 0, 0.2]]],
     watch: [[[0.15, 1.4, -4.4], [0, 1.04, 0], 44, [-0.12, 0, 0.15]], [[0.3, 1.4, -3.9], [-0.05, 1.08, 0], 34, [-0.12, 0, 0.15]]],
 };
 /** the two cars of the cup: beside each other, one looks this way, the other one that way, the drivers' windows a hand apart */
-const CUP = { x: 4.98, z: -14, off: 0.99 };
+const CUP = { x: 4.98, z: -14, off: 0.96 };
 export class Dawns {
     /** fleet: the cars · cup: [two of its slots, for as long as the cup takes] · folk: penfolk.js */
     constructor(S, { fleet, folk, cup, low }) {
@@ -31,7 +31,7 @@ export class Dawns {
         const D = DAWN, [a, b] = this.near, W = this.W;
         for (let i = 0; i < this.n; i++) { const w = this.at[i], far = Math.hypot(w.x1 - w.x0, w.z1 - w.z0), s = (t - w.t0) * w.v; if (s < 0 || s > far) { W.hide(i); continue; } const k = s / far, [x, z] = out(near(w.x0, w.x1, k), near(w.z0, w.z1, k)), [xa, za] = out(w.x0, w.z0), [xb, zb] = out(w.x1, w.z1); W.put(i, x, z, Math.atan2(xb - xa, zb - za), s); } W.done();
         if (t < D.cup) { /* the cat comes toward us, the thermos crosses over to the cars; they know each other */ const u = t - D.from; this.to(a, 0, [-11.0, -1.6], [-10.4, 6.0], (u * SHUFFLE) / 7.6, true); this.to(b, 1, [-13.1, -3.4], [-7.6, -4.6], ((u + 1.8) * SHUFFLE) / 5.6, true); if (u > 1.5) this.once("nod", () => { a.does("nod"); }); if (u > 2.0) this.once("nod2", () => { b.does("nod"); }); if (u > 3.0) this.once("yawn", () => a.does("yawn")); } else for (const f of this.near) f.obj.visible = false;
-        const [p, q] = this.slots, on = t > D.cup && t < D.watch, [g, h] = this.K.some; if (on) { for (const [slot, s] of [[p, 1], [q, -1]]) { const [x, z] = out(CUP.x + s * CUP.off, CUP.z); this.F.put(slot, this.M.compose(this.p.set(x, 0, z), this.q.setFromEuler(this.e.set(0, (s > 0 ? 0 : Math.PI) - Math.PI / 2, 0)), this.one)); } this.once("cars", () => { this.F.shape(p, "sedan"); this.F.shape(q, "sedan"); this.seat = [g.slot, h.slot]; g.into(p, "sedan"); h.into(q, "sedan"); g.f.cup("L"); }); if (t > D.cup + 0.35) this.once("cup", () => { g.f.does("gives", 1); h.f.does("gets", 1); }); } else if (t >= D.watch) this.once("back", () => { if (this.seat) { g.into(this.seat[0], this.F.kinds[this.seat[0]]); h.into(this.seat[1], this.F.kinds[this.seat[1]]); } });
+        const [p, q] = this.slots, on = t > D.cup && t < D.watch, [g, h] = this.K.some; if (on) { for (const [slot, s] of [[p, 1], [q, -1]]) { const [x, z] = out(CUP.x + s * CUP.off, CUP.z); this.F.put(slot, this.M.compose(this.p.set(x, 0, z), this.q.setFromEuler(this.e.set(0, (s > 0 ? 0 : Math.PI) - Math.PI / 2, 0)), this.one)); } this.once("cars", () => { this.F.shape(p, "sedan"); this.F.shape(q, "sedan"); this.seat = [g.slot, h.slot]; g.into(p, "sedan"); h.into(q, "sedan"); g.f.cup("L"); for (const d of [g, h]) d.in.position.y -= 0.05; /* (they sit up for it) */ }); if (t > D.cup + 0.35) this.once("cup", () => { g.f.does("gives", 1, 0.70, { up: 0.12 }); h.f.does("gets", 1, 0.70, { up: 0.12 }); }); } else if (t >= D.watch) this.once("back", () => { if (this.seat) { g.into(this.seat[0], this.F.kinds[this.seat[0]]); h.into(this.seat[1], this.F.kinds[this.seat[1]]); } });
         for (const [i, f] of this.near.entries()) if (f.obj.visible) f.update(dt, { walk: this.walk[i] });
     }
     /** when they've all gone in: nobody on the sidewalk any more */

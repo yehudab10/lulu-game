@@ -14,18 +14,19 @@ export const needBackseat = () => Promise.all([readyCar(), readyPlatz("plant"), 
 /** seconds, from wakes() on */
 export const AT = { poke: 0.6, each: 0.62, stirs: 1.30, one: 2.25, both: 3.05, up: 3.35, secs: 5.0 };
 const CAMS = { up: [0.10, 1.31, 0.14, -0.10, 0.86, -0.75, 68], wide: [0.07, 1.34, 0.10, 0.03, 0.90, -0.75, 45] };
-/** Platz: in the street, by the rear window */
+/** Platz: in the street, by the rear window. Till the finger comes she's a step back, out of the picture (half a face at its edge is nobody's) */
 const STANDS = [0.81, -0.03, -0.57];
 /** her pose, in metres of the bench (0 = the middle of its top) */
 const LIES = {
-    lie: true, stiff: true, sit: true, hips: [0.42, 0.13 / K - 0.8, 0], fL: [0.44, -0.02, 0.36, 0.3, 0], fR: [0.30, -0.12, 0.40, 0.3, 0], knee: [0.3, 0.5, 1], bag: [0, -3, 0], turn: [-0.12, 0.15, 1.02], spine: [0.08, 0, 0.10], chest: [0.08, 0, 0.06], neck: [0.05, 0, 0.04], head: [0.08, 0.10, 0],
+    lie: true, stiff: true, sit: true, hips: [0.42, 0.13 / K - 0.8, 0], fL: [0.44, -0.02, 0.36, 0.3, 0], fR: [0.30, -0.12, 0.40, 0.3, 0], knee: [0.3, 0.5, 1], bag: [0, -3, 0], turn: [-0.45, 0.15, 1.02], spine: [0.08, 0, 0.10], chest: [0.08, -0.60, 0.16], neck: [0.05, 0.60, -0.04],          /* (the shoulder forward, the face up: otherwise it stands up behind her hair like a cut-off tube) */
+     head: [0.08, 0.10, 0],
     L: { h: [0.045, 0.215, 0.29], e: [1, 0.1, 0.45], f: [0.80, -0.45, 0.25], p: [0.25, -0.1, -0.95], g: 0.30 }, R: { h: [-0.005, 0.10, 0.27], e: [-1, -0.6, 0.1], f: [0.8, 0.1, 0.5], p: [0, 0.6, -0.8], g: 0.35 },
     // (one breath in 4.6 seconds · up: 0 … 1 her head comes up, the rest of her thinks about it · in: how far the shoulder gives, metres)
     live(S, t, l) { const w = l.bs_, u = w.up, a = w.air; S.chest[0] -= 0.022 * a; S.head[0] += 0.016 * a; S.L.h[1] += 0.005 * a; S.turn[2] -= 0.10 * u; S.spine[2] -= 0.06 * u; S.chest[2] -= 0.12 * u; S.neck[2] -= 0.16 * u; S.head[2] -= 0.34 * u - 0.05 * w.stir; S.head[0] -= 0.14 * u; S.head[1] += 0.16 * u; const d = w.in * 5; S.chest[1] -= d * 0.35; S.chest[2] += d * 0.55; S.head[2] += d * 0.30; S.L.h[0] -= w.in * 0.3; },
 };
 const MOOD = {
-    out: { blink: 1, open: 0.10, sad: 0.10, still: 1 }, stirs: { blink: 1, press: 0.55, browL: 0.10, browR: 0.10, mad: 0.30, still: 1 },
-    one: { wink: 1, heavy: 0.80, sad: 0.35, press: 0.25, browL: 0.55, still: 1, eyes: [0.10, 0.10] }, both: { heavy: 0.62, sad: 0.42, open: 0.10, browL: 0.30, browR: 0.20, blinks: 1, eyes: [0.24, 0.12] }, knows: { heavy: 0.24, sad: 0.35, open: 0.06, browL: 0.55, browR: 0.45, eyes: [0.30, 0.20] },
+    out: { blink: 1.10, open: 0.10, sad: 0.10, still: 1 }, stirs: { blink: 1.10, press: 0.55, browL: 0.10, browR: 0.10, mad: 0.30, still: 1 },
+    one: { wink: 1.10, heavy: 0.80, sad: 0.35, press: 0.25, browL: 0.55, still: 1, eyes: [0.10, 0.10] }, both: { heavy: 0.62, sad: 0.42, open: 0.10, browL: 0.30, browR: 0.20, blinks: 1, eyes: [0.24, 0.12] }, knows: { heavy: 0.24, sad: 0.35, open: 0.06, browL: 0.55, browR: 0.45, eyes: [0.30, 0.20] },
 };
 /** one eye by itself (her right one stays shut): the blink's own shape, only on that side. In a copy of her face */
 function winks(l) {
@@ -76,7 +77,7 @@ export async function wakesUp(car, o = {}) {
         wakes() { if (w < 0) { w = 0; H.does("pokes", { at: hit, n: 3, by: 0.030, look: l.B.head }); } return W; },
         update(dt) {
             dt = min(dt, 0.1); t += dt; const u = t % 4.6, br = u < 1.7 ? ease(u / 1.7) : u < 3.9 ? 1 - ease((u - 1.7) / 2.2) : 0; if (w >= 0) { w += dt; if (w >= AT.stirs) once(1, () => { l.feel(MOOD.stirs); say("stirs"); }); if (w >= AT.one) once(2, () => { l.feel(MOOD.one); say("one"); }); if (w >= AT.both) once(3, () => { l.feel(MOOD.both); say("both"); }); if (w >= AT.up) once(4, () => say("up")); if (w >= AT.up + 0.75) once(5, () => l.feel(MOOD.knows)); if (w >= AT.secs) W.done = true; }
-            S.air = br * 2 - 1; S.stir = w < 0 ? 0 : ease((w - AT.stirs) / 0.4) * (1 - ease((w - AT.one) / 0.5)); S.up = w < 0 ? 0 : ease((w - AT.up) / 0.95); S.in = H.push || 0; l.update(dt, { sit: true }); over.morphTargetInfluences[0] = S.up; over.position.y = 0.003 * S.air;
+            p.obj.position.x = STANDS[0] + 0.45 * (1 - ease(w / 0.50)); S.air = br * 2 - 1; S.stir = w < 0 ? 0 : ease((w - AT.stirs) / 0.4) * (1 - ease((w - AT.one) / 0.5)); S.up = w < 0 ? 0 : ease((w - AT.up) / 0.95); S.in = H.push || 0; l.update(dt, { sit: true }); over.morphTargetInfluences[0] = S.up; over.position.y = 0.003 * S.air;
             const q = l.world(); sh.set(0.030, -0.045, 0.030).applyQuaternion(q.chest.q).add(q.armL.p); hit.position.copy(sh); H.update(dt, {}); return W; },
         free() { H.stop(); hit.removeFromParent(); over.removeFromParent(); over.geometry.dispose(); unwink(); delete D.backseat; l.bs_ = null; for (const f of back) f();
             if (o.lulu) { l.still_ = at.still; l.obj.position.copy(at.p); l.obj.rotation.copy(at.r); l.obj.scale.setScalar(at.scale); if (l.B.hair) l.B.hair.scale.setScalar(at.hair); if (at.from) at.from.add(l.obj); else l.obj.removeFromParent(); l.wear(at.on); l.feel("calm"); l.pose(D[at.pose] ? at.pose : l.def.still, 0); } else { l.free(); l.obj.removeFromParent(); }
