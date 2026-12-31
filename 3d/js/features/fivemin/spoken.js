@@ -45,6 +45,9 @@ export const ALSO = {
     hmcouch: ["inparts", "howlongparts", "inapril", "comehere"], hmcupboard: ["notthatone", "pianos"],
     hmwall: ["isthatallowed", "bulknight", "imeating", "nicebreeze", "nicetoit", "dripping", "takeittake", "moreleft", "herleft", "isthisforme", "isthisforme2", "mysandwich"], hmhook: ["nicebreeze", "nicetoit", "dripping", "takeittake", "moreleft", "herleft", "isthisforme", "isthisforme2", "mysandwich"],
     hmrooms: ["canhearyou", "nightadler"], hmsign: ["iliveupthere", "congrats"],
+    // season 2, chapter 2 (the evening is one scene with three places to come back to)
+    hmbell: ["saytheyknow", "smallsign", "wheresmypot"], hmseats: ["adraft", "goodhere", "cantsee", "roomforleg", "notstaying", "isanybody", "sheisnteating", "fromhouse", "fromcouch", "nowobble", "needsit", "needsnothing", "verygood", "delicious", "notbetter", "softpart", "thankyou", "saidno", "saidnotoo", "littlemore", "yousitthere"], hmglasses: ["notme"],
+    hmtow: ["thekugel", "itssigned", "cantakekugel", "notonorder"], hmforty: ["theresaspot", "wellwalk", "isitfar", "andthepot"],
 };
 const walk = (s, out) => { if (typeof s === "string") { if (SAY[s]) out.add(s); } else if (Array.isArray(s)) { if (["do", "go", "beat"].includes(s[0])) return out; const from = ["until", "if", "while"].includes(s[0]) ? 2 : 0; for (let i = from; i < s.length; i++) walk(s[i], out); } return out; };
 /** The lines of a beat, by their ids */

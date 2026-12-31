@@ -1,5 +1,5 @@
 // features/athome/cards.js — 3.3 THE CARD ROOM (season 2, chapter 3, docs/next/home/up.md), in gray: storymode.html?storymode=1&athome=cards · &from=peg | table
-// A Tuesday, a warm loud room, a dozen people with plates. On the table a corner of a street, wood and ribbon and buttons (corner.js). She makes herself a peg (two dots), and then it's her turn: THREE SMALL PIECES SLIDE.
+// A Tuesday, a warm loud room, a dozen people with plates. On the table a corner of a street, wood and ribbon and buttons (littlestreet.js). She makes herself a peg (two dots), and then it's her turn: THREE SMALL PIECES SLIDE.
 // THE HANDS   point at something: Lulu's hand is there, and it comes along: the bus stop, a tick at every notch · the clock shop's awning, down, and it snaps shut · the eight buttons, pushed from one end, click click click. What isn't meant to be moved comes up a hand's breadth, wobbles, and goes back:
 //             the same move as at the big table in chapter 5 (board.md). Finger, or stick and one button. Nothing's held down, nothing's wrong, nothing's far enough from anything to count as winning.
 // WHAT STAYS  this.facts: herpeg, busat, shopat, rowat (o.know(name, value) is told each as soon as it's settled). Whoever does nothing: Connie takes Lulu's hand and pushes with it.
@@ -14,7 +14,7 @@ import { Bag } from "../fivemin/guests.js";
 import { Scene, V3, PI, cl, lerp, soft, tau } from "./walkin.js";
 import { isWide } from "./still.js";
 import { Indoors } from "./indoors.js";
-import { Corner, Peg, HEAD, NOTCH, ROW, BTN, Z } from "./corner.js";
+import { Corner, Peg, HEAD, NOTCH, ROW, BTN, Z } from "./littlestreet.js";
 import { Hand } from "./hand.js";
 import { tone, noise } from "./sound.js";
 export const need = () => needCardroom();

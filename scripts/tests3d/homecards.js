@@ -1,4 +1,4 @@
-// THE CARD ROOM, in gray (3d/js/features/athome/cards.js, corner.js; storymode.html?storymode=1&athome=cards): two dots on her own peg, then three small pieces slide: the bus stop, the clock shop's awning, eight buttons.
+// THE CARD ROOM, in gray (3d/js/features/athome/cards.js, littlestreet.js; storymode.html?storymode=1&athome=cards): two dots on her own peg, then three small pieces slide: the bus stop, the clock shop's awning, eight buttons.
 //   on the page: two dots where the finger is · a house comes up a hand's breadth and goes back · the flag slides with ticks and stays where one leaves it · the awning snaps · the buttons close up, each once · what stays is written down, and it's where it lies
 //   stick and one button · nobody at all: it gets to the end by itself, with the same three things moved · a dozen people at least, no coin moves, turned sideways in the middle everything's still where one can point at it
 module.exports = {

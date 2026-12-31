@@ -12,8 +12,8 @@ import { tower } from "./tower.js";
 import { CH1 } from "./ch1.js";
 import { wanted, start } from "./try.js";
 borrow();
-const CH = { 1: CH1 }, LATER = { 2: () => import("./ch2.js"), 3: () => import("./ch3.js"), 4: () => import("./ch4.js"), 5: () => import("./ch5.js"), 6: () => import("./ch6.js"), 7: () => import("./ch7.js") };      // (a chapter comes when she gets there)
-let OPEN = 6;      // (the last chapter there is. Whoever wants to look further: &open=7)
+const CH = { 1: CH1 }, LATER = { 2: () => import("./ch2.js"), 3: () => import("./ch3.js"), 4: () => import("./ch4.js"), 5: () => import("./ch5.js"), 6: () => import("./ch6.js"), 7: () => import("./ch7.js"), 8: () => import("./ch8.js") };      // (a chapter comes when she gets there)
+let OPEN = 6;      // (the last chapter there is. Whoever wants to look further: &open=7, &open=8)
 { const n = +new URLSearchParams(location.search).get("open"); if (LATER[n]) OPEN = n; }
 const JOINS = new Set([3]);      // (3.1 is 2.6's last picture)
 const chapter = async n => { if (!CH[n]) { const m = await LATER[n](); stage.extend(m); CH[n] = m["CH" + n]; } return CH[n]; };
