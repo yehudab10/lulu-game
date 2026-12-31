@@ -29,7 +29,7 @@ function send() {
 }
 /** Where her pet sits while she's on seat id: beside the wheel, at her feet by the couch. */
 SL.petBy = id => { const s = spot(id); return s && s.pet; };
-/** (reach: they sail off with the ship — past 40 m from the pier the seat stopped counting, and the captain and her pet hung in the air over the berth) */
+// (reach: the seats sail off with the ship. Past 40 m from the pier they stopped counting: the captain and her pet hung in the air over the berth)
 /** Seats for whoever comes along (1310 …) and for the one at the wheel (1319), wherever the ship is. */
 const PLACES = [[28.75, 1.2], [28.75, 2.3], [28.75, 3.3], [29.9, -3.4], [31.0, -3.4]], _v = new THREE.Vector3(), _q = new THREE.Quaternion();
 function spot(id) {
