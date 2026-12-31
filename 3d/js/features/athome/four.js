@@ -19,6 +19,7 @@ import { shape, block, hillPicture, paving } from "./blocks.js";
 import { Hill } from "./hill.js";
 import { isWide } from "./still.js";
 import { tone, noise } from "./sound.js";
+import { opens, shuts, heard, street, readySounds } from "./slidesound.js";
 const V = THREE.Vector3, RAD = Math.PI / 180, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = clamp(k); return k * k * (3 - 2 * k); };
 /** Meters, seconds, degrees. slide: how fast the town comes toward her · drift: by how much the two lines differ · bow: after how many seconds of running the ribbon comes, if she never misses · back: how long one looks back, how long the turn takes · street: from the end of the ribbon to the post
  *  far: so far away the post is until the look back · tilt: off level at most; up: of it, always; sway: of it, slowly from side to side; steer: when one steers · hang: how askew things hang, to the side and toward us
@@ -43,12 +44,12 @@ const carShape = c => shape([[0, 0.32, 0, 1.75, 0.6, 4.3, c], [0, 0.92, 0.1, 1.5
 /** Its sounds. Every roof has a note; whoever jumps in time plays the tune. */
 const TUNE = [0, 4, 7, 9, 7, 4, 2, 5, 9, 11, 9, 5, 4, 7, 12, 11, 9, 7, 5, 2, 0], hz = n => 196 * 2 ** (n / 12);
 const SND = {
-    step: k => { tone([150, 190, 126][k] || 120, 0.05, "triangle", 0.07, [110, 140, 90][k] || 80); noise(0.03, 0.05, [700, 1100, 480][k] || 1800); }, land: (k, v) => { const a = clamp(v / 8, 0.35, 1); tone([104, 132, 84][k], 0.18, "sine", 0.30 * a, 52); noise(0.08, 0.16 * a, 420); },
+    step: k => { tone([150, 190, 126][k] || 120, 0.05, "triangle", 0.07, [110, 140, 90][k] || 80); noise(0.03, 0.05, [700, 1100, 480][k] || 1800); }, land: (k, v) => { const a = clamp(v / 8, 0.35, 1); heard(["roof-tock-brick", "roof-tock-wood", "roof-tock-tin"][k], { vol: a, rate: 0.94 + 0.12 * Math.random() }, () => { tone([104, 132, 84][k], 0.18, "sine", 0.30 * a, 52); noise(0.08, 0.16 * a, 420); }); },
     note: (n, own) => { tone(hz(n), 0.42, "triangle", own ? 0.15 : 0.05); if (own) tone(hz(n) * 2, 0.30, "sine", 0.06); }, jump: () => { tone(300, 0.14, "triangle", 0.08, 620); noise(0.09, 0.05, 1500); }, hop: () => noise(0.05, 0.035, 1200),
-    soft: () => { tone(210, 0.30, "sine", 0.22, 78); noise(0.16, 0.12, 300); }, up: () => { tone(110, 0.32, "sine", 0.22, 420); tone(220, 0.20, "triangle", 0.06, 700, 0.05); }, bump: () => { tone(420, 0.07, "square", 0.05, 240); noise(0.05, 0.12, 900); },
-    rumble: (q, w = 1) => { tone(38 + q * 5, 0.9, "sine", 0.05 + 0.13 * w, 33); noise(0.8, 0.02 + 0.055 * w, 110); }, tug: () => { tone(74, 0.24, "sine", 0.34, 36); noise(0.12, 0.16, 260); tone(1900, 0.05, "triangle", 0.03, 1500, 0.06); tone(2300, 0.05, "triangle", 0.02, 1800, 0.12); }, creak: (w = 1) => tone(92 - 14 * w, 0.5 + 0.3 * w, "triangle", 0.02 + 0.05 * w, 132 - 10 * w), turn: () => { noise(0.6, 0.12, 500); tone(55, 2.6, "sine", 0.26, 41, 0.2); tone(82.5, 2.4, "sine", 0.10, 62, 0.25); }, off: () => { tone(58, 1.6, "sine", 0.34, 34); noise(1.1, 0.12, 170); tone(116, 0.7, "sine", 0.10, 70); }, there: () => { tone(hz(0), 0.9, "triangle", 0.16); tone(hz(7), 0.9, "triangle", 0.10, 0, 0.09); tone(hz(12), 1.1, "triangle", 0.10, 0, 0.18); },
+    soft: () => heard("awning-catch", { vol: 0.9 }, () => { tone(210, 0.30, "sine", 0.22, 78); noise(0.16, 0.12, 300); }), up: () => heard("awning-throw", { vol: 0.9 }, () => { tone(110, 0.32, "sine", 0.22, 420); tone(220, 0.20, "triangle", 0.06, 700, 0.05); }), bump: () => { tone(420, 0.07, "square", 0.05, 240); noise(0.05, 0.12, 900); },
+    rumble: (q, w = 1) => { tone(38 + q * 5, 0.9, "sine", 0.05 + 0.13 * w, 33); noise(0.8, 0.02 + 0.055 * w, 110); }, tug: () => { tone(74, 0.24, "sine", 0.34, 36); noise(0.12, 0.16, 260); tone(1900, 0.05, "triangle", 0.03, 1500, 0.06); tone(2300, 0.05, "triangle", 0.02, 1800, 0.12); }, creak: (w = 1) => heard("roof-creak", { vol: 0.30 + 0.45 * w, pan: Math.random() * 1.2 - 0.6 }, () => tone(92 - 14 * w, 0.5 + 0.3 * w, "triangle", 0.02 + 0.05 * w, 132 - 10 * w)), turn: () => heard("look-back", {}, () => { noise(0.6, 0.12, 500); tone(55, 2.6, "sine", 0.26, 41, 0.2); tone(82.5, 2.4, "sine", 0.10, 62, 0.25); }), off: () => heard("slide-off", {}, () => { tone(58, 1.6, "sine", 0.34, 34); noise(1.1, 0.12, 170); tone(116, 0.7, "sine", 0.10, 70); }), there: () => { tone(hz(0), 0.9, "triangle", 0.16); tone(hz(7), 0.9, "triangle", 0.10, 0, 0.09); tone(hz(12), 1.1, "triangle", 0.10, 0, 0.18); },
 };
-export const needFour = () => PP.ready("lulu", "passer");
+export const needFour = () => Promise.all([PP.ready("lulu", "passer"), readySounds("hillrun")]);
 /** how long the ribbon is */
 const BOW = 66;
 export const calmly = () => { const q = new URLSearchParams(location.search).get("calm"); if (q !== null) return q !== "0"; try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
@@ -75,7 +76,7 @@ export class Four {
         this.behind(R, low, gray, flat); this.fx = new Particles(set); if (!this.cars) this.roofs_ = new Roofs({ many, gray, set, low, fx: this.fx, man: dressed(PP.passer(1), { a: "#8A9A6A", d: "#5A4E44", hair: "#D8D2C8" }, { fedora: false }) });
         // she
         const L = this.L = F.lulu(); set.add(L.obj); L.def = { ...L.def, step: { ...(L.def.step || { stride: 0.62, lift: 0.05, bob: 0.012, sway: 0.02, roll: 0.03 }), stride: 1.08, lift: 0.085, bob: 0.022 } }; const P0 = L.def.poses; P0.athomeAir = { ...P0.stand, stiff: true, live: S => { const k = this.airK || 0, q = this.foot || 1, up = clamp(k), dn = clamp(-k); S.turn = [0.10 + 0.10 * dn, 0, 0]; S.spine = [0.05, 0, 0]; S.head = [-0.10 - 0.12 * up, 0, 0]; const a = [0.075, 0.30 + 0.10 * up, 0.34, 0, -0.25], b = [-0.075, 0.26 - 0.14 * dn, -0.30 + 0.34 * dn, 0, 0.7 - 0.5 * dn]; S.fL = q > 0 ? a : [-b[0], ...b.slice(1)]; S.fR = q > 0 ? b : [-a[0], ...a.slice(1)]; for (const [s, g] of [["L", 1], ["R", -1]]) S[s] = { h: [g * (0.46 + 0.05 * dn), 1.16 + 0.24 * dn + 0.06 * up, 0.10 * g * q], e: [g, -0.6, -0.4], g: 0.12 }; } };
-        this.best = 0; this.keys(); this.begin(); this.update(0.001, null);
+        this.best = 0; if (!this.cars) opens("hillrun"); this.keys(); this.begin(); this.update(0.001, null);
     }
     /** the ribbon of road: up, a crest, down to the street. k = 0 … 1 */
     static rise(k) { return 7 + 3.6 * ease(k / 0.24) - 10.6 * ease((k - 0.68) / 0.31); }
@@ -136,13 +137,13 @@ export class Four {
     update(dt, P) {
         dt = Math.min(dt, 0.05); this.t += dt; this.time += dt; const r = this.run, I = this.in, jump = I.jump || !!(P && input.device !== "touch" && (P.confirm || P.interact || P.jump || P.up)), nudge = I.nudge, steer = Math.abs(input.moveX) > 0.12 ? input.moveX : 0; I.jump = false; I.nudge = 0;
         // (the first step: everything holds its breath, and so does she. Whoever presses now has pressed)
-        if (this.hush > 0) { this.hush -= dt; this.time -= dt; if (jump) this.early = true; if (this.hush <= 0) { SND.off(); rumble(0.5, 0.2, 260); if (this.early) this.in.jump = true; } this.steering = 0; this.person(dt, true); this.draw(0); this.lens(dt); return; }
+        if (this.hush > 0) { this.hush -= dt; this.time -= dt; if (jump) this.early = true; if (this.hush <= 0) { SND.off(); rumble(0.5, 0.2, 260); if (this.early) this.in.jump = true; } this.steering = 0; if (!this.cars) street(0, this.hush > 0 ? 0 : 1); this.person(dt, true); this.draw(0); this.lens(dt); return; }
         { const [a, b, w0] = T4.worse; this.worse = this.cars ? 1 : w0 + (1 - w0) * ease((this.time - a) / (b - a)); }
         this.slide(dt); if (this.state === "run") { r.update(dt, { steer, nudge, jump }); const d = this.postW === null ? 1e3 : this.postW - r.w; r.speed = r.R.speed; if (this.ground && r.on === this.ground && d < 9) r.speed = lerp(this.mean + 1.6, r.R.speed, clamp((d - 2) / 7)); if (this.ground && d < 16 && r.aim !== null) { const m = 0.64 + Math.max(0, d - 2) * 0.32; r.aim = clamp(r.aim, -m, m); } if (d < T4.end && r.on) this.arrive(); } else { this.held += dt; r.w += (this.postW - T4.end - r.w) * (1 - Math.exp(-dt * 8)); r.x += (0.64 * this.side - r.x) * (1 - Math.exp(-dt * 4)); r.y = r.on ? topY(r.on, r.w) : r.y; if (this.held > 1.2 && jump) this.begin(); }
-        this.steering = steer + clamp(r.vx / r.R.side, -1, 1) * 0.7; this.person(dt); this.draw(dt); this.lens(dt); this.fx.update(dt); this.beat(dt);
+        this.steering = steer + clamp(r.vx / r.R.side, -1, 1) * 0.7; this.person(dt); this.draw(dt); this.lens(dt); this.fx.update(dt); this.beat(dt); if (!this.cars) street(this.worse || 0, this.look > 0 ? 0.33 : this.state === "there" ? 0.6 : 1);
     }
     arrive() { this.state = "there"; this.held = 0; this.side = this.run.x > 0 ? 1 : -1; this.secs = this.time; SND.there(); rumble(0.4, 0.4, 200); this.L.pose("stand", 0.15); }
-    beat(dt) { if (this.cars || this.tug) return; const a = Math.floor(this.time / 0.75), b = Math.floor((this.time - dt) / 0.75); if (a !== b) { SND.rumble(a % 3, this.worse); if (a % (this.worse > 0.7 ? 4 : 7) === 3) SND.creak(this.worse); } }
+    beat(dt) { if (this.cars || this.tug) return; const a = Math.floor(this.time / 0.75), b = Math.floor((this.time - dt) / 0.75); if (a !== b) { heard("slide-street", { vol: 0 }, () => SND.rumble(a % 3, this.worse)); if (a % (this.worse > 0.7 ? 4 : 7) === 3) SND.creak(this.worse); } }
     person(dt, still = false) {
         const r = this.run, o = this.L.obj; o.position.set(r.x, r.y, -r.w); const going = this.state === "run"; let a = Math.PI - clamp(r.vx / 9, -0.6, 0.6); if (!going) a = Math.PI + 0.25 * this.side; o.rotation.y += Math.atan2(Math.sin(a - o.rotation.y), Math.cos(a - o.rotation.y)) * (1 - Math.exp(-dt * 12)); this.airK = clamp(r.vy / 6, -1, 1); this.L.update(dt, { walk: still || r.sitting || r.air ? 0 : going ? r.speed * r.slow : this.mean, mood: r.sitting || still ? "gasp" : !going ? "laugh" : "calm" });
         const T = r.under(r.x, r.w, r.y + 0.1); this.spot.visible = !!T || r.sitting > 0; const y = T ? topY(T, r.w) : r.y; this.spot.position.set(r.x, y + 0.03, -r.w); this.spot.scale.setScalar(1 / (1 + (r.y - y) * 0.35));
@@ -175,5 +176,5 @@ export class Four {
     /** (evening; looking back it's lighter: there hangs the lamp) */
     light(b) { if (this.lit === b) return; this.lit = b; const { hemi: h, sun: s } = this.set; h.color.set(b ? "#C9D0E8" : "#7C82B8"); h.groundColor.set(b ? "#A08C80" : "#4A3A44"); h.intensity = b ? 1.5 : 1.15; s.color.set(b ? "#FFC796" : "#FFB878"); s.intensity = b ? 2.3 : 2.5; }
     get stats() { const r = this.run; return { state: this.state, secs: this.secs, miss: this.miss, count: r.count, d: this.postW === null ? null : this.postW - r.w, tilt: this.off, min: this.min, boxes: this.n }; }
-    free() { this.unkey(); HUD.prompt(""); this.L.free(); if (this.roofs_) this.roofs_.free(); this.set.dispose(); }
+    free() { this.unkey(); shuts(); HUD.prompt(""); this.L.free(); if (this.roofs_) this.roofs_.free(); this.set.dispose(); }
 }

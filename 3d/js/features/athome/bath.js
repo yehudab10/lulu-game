@@ -5,16 +5,18 @@ import * as THREE from "three";
 import * as PP from "../fivemin/people.js";
 import { dressed, hand } from "../fivemin/upstairs.js";
 import { shape } from "./blocks.js";
+import { heard } from "./slidesound.js";
 import { Supper } from "./supper.js";
 import { tone, noise } from "./sound.js";
+import { has } from "../fivemin/sound.js";
 const PI = Math.PI, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = clamp(k); return k * k * (3 - 2 * k); };
-export const BATH = {
+export const BATH = { ears: "hillbath",
     from: 20, out: -20.5, speed: [8.4, 6.2, 1.3, 4.6], pass: [2.6, 5.8], cross: [1.6, 1.35], tips: 0.75, lean: 3.4, wall: 1.75, room: [3.0, 3.5, -4.5, -14.6], top: 0.70, near: 0.92, lens: [[4.4, 2.45, 64], [3.8, 1.85, 50]], lamps: [-7.2, -11.6], win: [-10.6],
     look: { wall: "#A9C0BC", dado: "#4F8088", trim: "#ECE9DE", out: "#77685C", tiles: ["#E2E4DC", "#3E4C54"], tile: 0.9 },
     loose: [["o", 0, 0.02, 0, 0.105, "#F2C230"], ["o", 0, 0.13, -0.05, 0.070, "#F2C230"], [0, 0.10, -0.13, 0.05, 0.03, 0.06, "#E07A2E"], [0, 0.03, 0.11, 0.06, 0.05, 0.06, "#E8B425"]],
 };
 const WET = { slosh: k => { noise(0.9, 0.10 + 0.03 * k, 900); tone(130, 0.8, "sine", 0.12, 74); for (let i = 0; i < 4; i++) tone(300 + (i * 97) % 200, 0.12, "sine", 0.03, 170, i * 0.13); }, plop: () => { tone(280, 0.14, "sine", 0.12, 560); noise(0.10, 0.06, 1500); }, wall: () => { tone(74, 0.40, "sine", 0.40, 38); noise(0.45, 0.20, 1100); tone(620, 0.5, "sine", 0.03, 590); }, sits: () => { tone(170, 0.10, "sine", 0.18, 90); noise(0.05, 0.06, 600); } };
-BATH.thud = () => WET.wall();
+BATH.thud = () => heard("tub-bump", {}, WET.wall); BATH.slide = k => heard("tub-slide", { take: 1 + k });
 export class Bath extends Supper {
     constructor(o = {}) { super({ ...o, K: BATH }); }
     walls(W, w, h) {
@@ -48,10 +50,10 @@ export class Bath extends Supper {
     her(dt, t, A, o) {
         super.her(dt, t, A, o); if (this.mode !== "ride") this.sat = 0; if (this.sat) {          // (sideways on the rim, the way it's going; her head is turned to whoever lives there)
             const q = this.L.obj; this.y = 0; this.x = this.tx - this.goes * 0.36 * ease(this.k / 0.3); const turn = this.goes > 0 ? PI / 2 : -PI / 2; this.fishy += (this.goes * 0.55 - this.fishy) * (1 - Math.exp(-dt * 7)); q.rotation.set(0, lerp(PI, turn, ease(this.k / 0.25)), 0); q.position.set(this.x, 0, this.tz + 0.98); q.updateMatrixWorld(true); }
-        for (const [i, a] of this.K.pass.entries()) if (t > a - this.K.cross[i] / 2) this.once("wet" + i, () => WET.slosh(i));
+        for (const [i, a] of this.K.pass.entries()) if (t > a - this.K.cross[i] / 2) this.once("wet" + i, () => { if (!has("tub-slide-1")) WET.slosh(i); });
     }
     folk(dt, A) {
-        const f = k => 1 - Math.exp(-dt * k), t = this.time; this.look = Math.max(0, this.look - dt); const met = this.mode === "ride" && this.look > 0.05, up = this.lk = (this.lk || 0) + ((met ? 1 : 0) - (this.lk || 0)) * f(met ? 9 : 4); if (met && up > 0.4) this.once("plop" + this.tn, WET.plop);
+        const f = k => 1 - Math.exp(-dt * k), t = this.time; this.look = Math.max(0, this.look - dt); const met = this.mode === "ride" && this.look > 0.05, up = this.lk = (this.lk || 0) + ((met ? 1 : 0) - (this.lk || 0)) * f(met ? 9 : 4); if (met && up > 0.4) this.once("plop" + this.tn, () => heard("carp-plop", {}, WET.plop));
         const slop = clamp((this.tx - (this.wx ?? this.tx)) / Math.max(dt, 1e-3) * 0.045, -0.20, 0.20); this.wx = this.tx; this.sl = (this.sl || 0) + (slop - (this.sl || 0)) * f(6); this.water.position.y = this.K.top - 0.13 + 0.015 * Math.sin(t * 4) + 0.04 * this.up; this.water.rotation.z = this.sl + 0.03 * Math.sin(t * 5);
         // (it goes round and round; when somebody comes, it puts its head out and looks)
         const a = t * 1.5, g = this.carp, cx = 0.17 * Math.sin(a), cz = -0.05 + 0.42 * Math.cos(a), h = Math.atan2(0.17 * Math.cos(a), -0.42 * Math.sin(a)); g.position.set(lerp(cx, 0.27 * (this.goes || 1), up), this.K.top - 0.10 + 0.02 * Math.sin(t * 3) + 0.62 * up, lerp(cz, 0.66, up)); g.rotation.set(lerp(0, -0.95, up), lerp(Math.atan2(Math.sin(h), Math.cos(h)), -(this.goes || 1) * 0.95 + 0.10 * Math.sin(t * 2), up), 0.12 * Math.sin(t * 9) * (1 - up * 0.6), "YXZ");

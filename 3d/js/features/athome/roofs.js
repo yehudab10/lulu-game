@@ -8,6 +8,7 @@ import { shape } from "./blocks.js";
 import { topY } from "./runner.js";
 import { hand } from "../fivemin/upstairs.js";
 import { tone, noise } from "./sound.js";
+import { heard } from "./slidesound.js";
 const V = THREE.Vector3, PI = Math.PI, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = k => { k = clamp(k); return k * k * (3 - 2 * k); };
 /** On the row she's on, one after the other; beside her, what one sees from far away. KEEP: meters it takes at the outer edge */
 const WHAT = ["pool", "man", "wash", "coop", "boards", "tank"], ASIDE = ["tank", "wash", "coop"], KEEP = { coop: 1.5, tank: 1.7, man: 1.05 };
@@ -16,7 +17,7 @@ export const LOOSE = [[13, "pot"], [19, "shoe"], [24, "cart"], [28, "pot"], [31,
 const SND = {
     sheet: () => noise(0.16, 0.06, 1700), splash: () => { noise(0.35, 0.13, 1300); tone(420, 0.16, "sine", 0.06, 210); tone(610, 0.12, "sine", 0.04, 300, 0.07); }, birds: () => { for (let i = 0; i < 9; i++) noise(0.045, 0.05, 900 + (i % 3) * 260, i * 0.07); }, feet: () => tone(190, 0.09, "triangle", 0.05, 250),
     boing: () => { for (let i = 0; i < 6; i++) tone(150 - i * 5, 0.07, "triangle", 0.11 * (1 - i / 7), 118 - i * 4, i * 0.075); }, glug: () => { for (let i = 0; i < 3; i++) tone(120 + i * 26, 0.13, "sine", 0.11, 84, i * 0.16); },
-    pot: k => { tone(760 + k * 90, 0.20, "triangle", 0.045); tone(1210 + k * 70, 0.12, "sine", 0.03); noise(0.03, 0.05, 1900); }, shoe: () => { tone(130, 0.06, "sine", 0.12, 80); noise(0.03, 0.05, 500); }, cart: () => { for (let i = 0; i < 4; i++) tone(1500 + (i * 370) % 900, 0.05, "square", 0.012, 0, i * 0.035); noise(0.10, 0.08, 2400); },
+    pot: k => heard("pot-bounce", { vol: 0.8 }, () => { tone(760 + k * 90, 0.20, "triangle", 0.045); tone(1210 + k * 70, 0.12, "sine", 0.03); noise(0.03, 0.05, 1900); }), shoe: () => { tone(130, 0.06, "sine", 0.12, 80); noise(0.03, 0.05, 500); }, cart: () => heard("cart-past", { vol: 0.8 }, () => { for (let i = 0; i < 4; i++) tone(1500 + (i * 370) % 900, 0.05, "square", 0.012, 0, i * 0.035); noise(0.10, 0.08, 2400); }),
 };
 const wood = ["#B98552", "#A87545", "#C8935E"];
 const SHAPES = {

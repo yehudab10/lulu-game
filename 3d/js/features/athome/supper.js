@@ -18,20 +18,21 @@ import { Hill } from "./hill.js";
 import { calmly } from "./four.js";
 import { isWide } from "./still.js";
 import { tone, noise } from "./sound.js";
-SAY.goodevening7 ||= ["man", "Good evening."];          // (the page's own word; it moves into the chapter's list with the real scene)
+import { opens, shuts, heard, street, readySounds } from "./slidesound.js";
+for (const k of ["", "b", "c"]) SAY["goodevening7" + k] ||= ["man", "Good evening."];          // (the page's own word; it moves into the chapter's list with the real scene)
 const V = THREE.Vector3, RAD = Math.PI / 180, PI = Math.PI, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = clamp(k); return k * k * (3 - 2 * k); };
 /** Meters, seconds. speed: outside (the house comes, too), in the hall, on the wax, out at the back · pass: when the table meets her, counted from the kitchen's door; cross: how long it takes from wall to wall; tips: so long before that the room tips · lean: degrees · wall: how far out the table stands
  *  room: half its width, its height, where the kitchen begins and ends · near: the middle of the table is that far ahead of her: so she goes under its near end, and nobody sits between her and the lens · lens: behind her, above her, field of view, upright / lying down */
-export const T5 = { from: 24, out: -24.5, speed: [8.4, 6.2, 1.3, 4.6], pass: [2.0, 5.6, 9.0], cross: [1.5, 1.25, 1.05], tips: 0.75, lean: 3.4, wall: 2.3, room: [3.8, 3.7, -5, -19], top: 0.95, near: 1.35, lens: [[4.7, 2.5, 64], [4.9, 2.1, 46]], lamps: [-7.6, -11.8, -16], win: [-9.9, -13], look: { wall: "#CDBB9C", dado: "#7F9A8C", trim: "#EFE6D3", out: "#A8705A", tiles: ["#D9CBB0", "#8E5B4C"], tile: 1.5 } };
+export const T5 = { ears: "hillsupper", from: 24, out: -24.5, speed: [8.4, 6.2, 1.3, 4.6], pass: [2.0, 5.6, 9.0], cross: [1.5, 1.25, 1.05], tips: 0.75, lean: 3.4, wall: 2.3, room: [3.8, 3.7, -5, -19], top: 0.95, near: 1.35, lens: [[4.7, 2.5, 64], [4.9, 2.1, 46]], lamps: [-7.6, -11.8, -16], win: [-9.9, -13], look: { wall: "#CDBB9C", dado: "#7F9A8C", trim: "#EFE6D3", out: "#A8705A", tiles: ["#D9CBB0", "#8E5B4C"], tile: 1.5 } };
 const SEAT = 0.63, SEATS = [[-1, -0.95], [-1, 0], [-1, 0.95], [1, -0.95], [1, 0], [1, 0.95]];
 /** Six at table, and nobody one has met: three of them can say it, a different one each time */
 const FAMILY = [
     () => PP.guest(8, { a: "#8C5A6A", d: "#E8D6B8", hair: "#C9C2B8" }).wear({ pearls: false }), () => dressed(PP.passer(5), { a: "#6F7F56", d: "#4C4650", hair: "#6B4526" }, { fedora: false, beard: false }), () => PP.guest(1, { a: "#C08A3E", hair: "#3A2A22" }).wear({ pearls: false }),
     () => dressed(PP.passer(1), { a: "#7A5E86", d: "#4A4A56", hair: "#D8D2C8" }, { fedora: false }), () => PP.guest(11, { a: "#4F8A84", hair: "#8A5A34" }).wear({ pearls: false }), () => dressed(PP.passer(5), { a: "#5C7892", d: "#55483C", hair: "#2A2320" }, { fedora: false, beard: false }),
 ], MEN = [5, 3, 1];
-export const needSupper = () => PP.ready("lulu", "guest", "passer");
+export const needSupper = () => Promise.all([PP.ready("lulu", "guest", "passer"), readySounds("hillsupper")]);
 export const SND = {
-    slide: (k, s) => { noise(1.0, 0.10 + k * 0.03, 240); tone(70 + k * 8, 1.0, "sine", 0.16, 48); void s; }, thud: k => { tone(66, 0.30, "sine", 0.42, 34); noise(0.10, 0.22, 300); for (let i = 0; i < 5; i++) tone(1500 + ((i * 7 + k * 3) % 5) * 330, 0.05, "triangle", 0.035, 0, 0.03 + i * 0.045); }, fork: () => { tone(2500, 0.035, "triangle", 0.035); tone(3100, 0.03, "triangle", 0.02, 0, 0.05); },
+    slide: (k, s) => heard("supper-slide", { take: 1 + k, vol: 0.9, pan: -0.3 * s }, () => { noise(1.0, 0.10 + k * 0.03, 240); tone(70 + k * 8, 1.0, "sine", 0.16, 48); }), thud: k => heard("supper-bump", {}, () => { tone(66, 0.30, "sine", 0.42, 34); noise(0.10, 0.22, 300); for (let i = 0; i < 5; i++) tone(1500 + ((i * 7 + k * 3) % 5) * 330, 0.05, "triangle", 0.035, 0, 0.03 + i * 0.045); }), fork: () => heard("fork-clink", {}, () => { tone(2500, 0.035, "triangle", 0.035); tone(3100, 0.03, "triangle", 0.02, 0, 0.05); }), lamp: () => heard("fringe-swing", {}),
     jump: () => { tone(300, 0.14, "triangle", 0.08, 620); noise(0.09, 0.05, 1500); }, land: () => { tone(120, 0.14, "sine", 0.26, 60); noise(0.06, 0.12, 700); for (let i = 0; i < 3; i++) tone(1900 + i * 420, 0.04, "triangle", 0.03, 0, i * 0.03); }, belly: () => { noise(0.7, 0.09, 900); tone(240, 0.6, "sine", 0.05, 120); }, step: () => { tone(150, 0.05, "triangle", 0.05, 100); noise(0.03, 0.035, 1600); }, tip: () => tone(88, 0.55, "triangle", 0.06, 128), out: () => { tone(196, 0.9, "triangle", 0.14); tone(294, 0.9, "triangle", 0.09, 0, 0.09); },
 };
 export class Supper {
@@ -62,7 +63,7 @@ export class Supper {
         this.post = mesh(shape([[0, 0, 0, 0.55, 1.35, 0.42, "#B4483E", 1.25], ["o", 0, 1.56, 0, 0.22, "#F5DEC2", 1.3], [0, 0, 0, 0.8, 0.12, 0.6, "#5C4A42"]]));
         // she
         const Q = this.L = F.lulu(); set.add(Q.obj); Q.def = { ...Q.def, step: { ...(Q.def.step || { stride: 0.62, lift: 0.05, bob: 0.012, sway: 0.02, roll: 0.03 }), stride: 1.0, lift: 0.08, bob: 0.02 } }; const P0 = Q.def.poses; P0.athomeFlat = { ...P0.stand, stiff: true, live: S => { S.turn = [0, 0, 0]; S.spine = [0, 0, 0]; S.head = [-0.75, 0, 0]; S.fL = [0.08, 0.06, -0.06, 0, 0.5]; S.fR = [-0.08, 0.02, -0.02, 0, 0.5]; for (const [s, g] of [["L", 1], ["R", -1]]) S[s] = { h: [g * 0.20, 1.72, 0.10], e: [g, -0.2, -0.2], g: 0.1 }; } }; P0.athomeSurf = { ...P0.stand, stiff: true, live: S => { S.turn = [0.05, 0, 0]; S.spine = [0.16, 0, 0]; S.head = [-0.1, 0, 0]; S.fL = [0.17, 0.10, 0.12, 0.2, 0]; S.fR = [-0.17, 0.10, -0.12, -0.2, 0]; for (const [s, g] of [["L", 1], ["R", -1]]) S[s] = { h: [g * 0.55, 1.10 + 0.10 * Math.sin((this.time || 0) * 9 + g), 0.08], e: [g, -0.4, -0.3], g: 0.12 }; } };
-        this.M = new THREE.Matrix4(); this.keys(); this.begin(); this.update(0.001, null);
+        this.M = new THREE.Matrix4(); opens(this.K.ears); this.keys(); this.begin(); this.update(0.001, null);
     }
     /** What's on the walls and stays there: shelves with cups, a clock */
     walls(W, w) { for (const [s, z] of [[-1, -8.4], [1, -11.4], [-1, -14.6], [1, -16.8]]) { W.push([s * (w - 0.18), 2.0, z, 0.34, 0.06, 1.5, "#8A5C3A"]); for (let i = 0; i < 4; i++) W.push([s * (w - 0.18), 2.06, z - 0.55 + i * 0.36, 0.17, 0.17 + (i % 2) * 0.07, 0.17, ["#D4644C", "#E8DFC8", "#5F8C86", "#D9A441"][i]]); } W.push([w - 0.06, 2.45, -7.4, 0.08, 0.5, 0.5, "#F4EDDD"], [w - 0.11, 2.68, -7.4, 0.03, 0.03, 0.2, "#33271E"]); }
@@ -91,11 +92,12 @@ export class Supper {
     /** … and along the room: it's where she'll be when it comes */
     along(i) { return this.K.room[2] - this.K.pass[clamp(i, 0, this.K.pass.length - 1)] * this.K.speed[2] - this.K.near; }
     update(dt, P) {
+        street(0.35, this.z < this.K.room[2] + 5 && this.z > this.K.room[3] ? 0.30 : 0.80);          // (in there one hears it through the walls)
         dt = Math.min(dt, 0.05); this.time += dt; const I = this.in, jump = I.jump || !!(P && input.device !== "touch" && (P.confirm || P.interact || P.jump || P.up)), nudge = I.nudge, steer = Math.abs(input.moveX) > 0.12 ? input.moveX : 0; I.jump = false; I.nudge = 0;
         const [w, , z0, z1] = this.K.room, t = this.tk, S = this.K.speed, was = this.tx || 0; if (this.state === "run") { const v = this.z > 1.5 ? S[0] : this.z > z0 ? S[1] : t < this.K.pass[this.K.pass.length - 1] + 0.9 ? S[2] : S[3]; this.v = (this.v || v) + (v - (this.v || v)) * (1 - Math.exp(-dt * 7)); if (this.z < z0 && this.z > z1) { /* (on the wax the clock is the room's, not her feet's) */ } this.z -= v * dt; }
         // the table, whatever else there is, the tipping
-        const A = this.at(t), next = this.K.pass.findIndex((p, i) => t < p + this.K.cross[i] / 2), s = next < 0 ? 0 : next % 2 ? 1 : -1, tip = next < 0 ? 0 : ease((t - (this.K.pass[next] - this.K.cross[next] / 2 - this.K.tips)) / this.K.tips); const lean = next < 0 ? 0 : -s * tip; this.roll += (lean - this.roll) * (1 - Math.exp(-dt * 3.2)); if (tip > 0.05 && next >= 0) this.once("tip" + next, () => SND.tip()); this.tx = A.x; this.tn = A.n;
-        const goal = this.along(next < 0 ? this.K.pass.length - 1 : next); if (this.tz === undefined || t < 0) this.tz = goal; this.tz += clamp(goal - this.tz, -3.2 * dt, 3.2 * dt); if (A.on) this.once("go" + A.n, () => { SND.slide(A.n, s); rumble(0.25, 0.1, 500); });
+        const A = this.at(t), next = this.K.pass.findIndex((p, i) => t < p + this.K.cross[i] / 2), s = next < 0 ? 0 : next % 2 ? 1 : -1, tip = next < 0 ? 0 : ease((t - (this.K.pass[next] - this.K.cross[next] / 2 - this.K.tips)) / this.K.tips); const lean = next < 0 ? 0 : -s * tip; this.roll += (lean - this.roll) * (1 - Math.exp(-dt * 3.2)); if (tip > 0.05 && next >= 0) this.once("tip" + next, () => { SND.tip(); SND.lamp(); }); this.tx = A.x; this.tn = A.n;
+        const goal = this.along(next < 0 ? this.K.pass.length - 1 : next); if (this.tz === undefined || t < 0) this.tz = goal; this.tz += clamp(goal - this.tz, -3.2 * dt, 3.2 * dt); if (A.on) this.once("go" + A.n, () => { (this.K.slide || SND.slide)(A.n, s); rumble(0.25, 0.1, 500); });
         if (A.n >= 0 && !A.on) this.once("wall" + A.n, () => { (this.K.thud || SND.thud)(A.n); rumble(0.7, 0.4, 160); this.up = 1; this.swv += (A.n % 2 ? 1 : -1) * 3.2; if (this.mode === "ride") this.off(); });
         this.up = Math.max(0, this.up - dt * 2.3); const D = this.dishes; D.position.y = this.K.top + 0.16 * Math.abs(Math.sin(this.up * PI * 1.5)) * this.up; D.rotation.y = 0.05 * Math.sin(this.up * 9) * this.up; this.T.position.set(this.tx, 0, this.tz); this.T.rotation.z = -(this.tx - was) / Math.max(dt, 1e-3) * 0.010;
         this.swv += (-this.sway * 22 - this.swv * 1.6 + this.roll * 5) * dt; this.sway += this.swv * dt; this.lamps.forEach((o, i) => { o.rotation.z = -this.sway * 0.55 - this.roll * 0.10; o.rotation.x = -0.09 + 0.03 * Math.sin(this.time * 1.3 + i); });
@@ -134,7 +136,7 @@ export class Supper {
         this.six.forEach((p, i) => { p.look(this.lk > 0.5 ? at : null); p.update(dt, { talk: says && i === this.host }); const q = p.world().propR, k = p.obj.scale.y; this.forks.setMatrixAt(i, M.compose(new V().copy(q.p).multiplyScalar(k), q.q, one).premultiply(new THREE.Matrix4().makeRotationY(p.obj.rotation.y).setPosition(p.obj.position))); }); this.forks.instanceMatrix.needsUpdate = true; void A;
     }
     /** Once at a table, and somebody else than the last time */
-    greets(d) { if (this.said) return; this.said = true; this.host = MEN[(this.greeted = (this.greeted || 0) + 1) % MEN.length]; void talk.say("goodevening7", d); }
+    greets(d) { if (this.said) return; this.said = true; const i = (this.greeted = (this.greeted || 0) + 1) % MEN.length; this.host = MEN[i]; void talk.say("goodevening7" + ["", "b", "c"][i], d); }          // (each of them has a voice of his own)
     rolls(dt) { const M = this.M, Q = new THREE.Quaternion(), E = new THREE.Euler(), p = new V(), one = new V(1, 1, 1), w = this.K.room[0] - 0.15; this.fruits.forEach((q, i) => { q.v += -this.roll * (7.5 + (i % 4) * 1.6) * dt; q.v *= Math.exp(-dt * 0.35); q.x += q.v * dt; if (Math.abs(q.x) > w) { if (Math.abs(q.v) > 1.2) tone(260 + i * 14, 0.05, "sine", 0.03, 150); q.x = clamp(q.x, -w, w); q.v *= -0.32; } q.r -= q.v * dt / 0.095; if (this.K.loose) Q.setFromEuler(E.set(0, i * 2.1 + q.r * 0.25, clamp(q.v * 0.12, -0.3, 0.3))); else Q.setFromEuler(E.set(0, 0, q.r)); this.fruit.setMatrixAt(i, M.compose(p.set(q.x, 0.095, q.z0), Q, one)); }); this.fruit.instanceMatrix.needsUpdate = true; }
     outside(dt) { this.rolls(dt); this.u += 2.2 * dt; this.town.offset.x = this.u * 0.06 % 1; this.pave.offset.y = (this.u / 6) % 1; }
     /** Behind her. It tips before the table goes, and that way: one sees why. Down with her when she's on her stomach, up when she stands on the table */
@@ -145,5 +147,5 @@ export class Supper {
         { const q = this.L.B.head.getWorldPosition(a); this.min = Math.min(this.min, q.distanceTo(C.position) - 0.24); for (const p of this.six || [this.man]) this.min = Math.min(this.min, p.B.head.getWorldPosition(a).distanceTo(C.position) - 0.2); }
     }
     get stats() { return { state: this.state, secs: this.secs, log: this.log.join(" "), min: this.min }; }
-    free() { this.unkey(); talk.hush(); HUD.prompt(""); this.L.free(); for (const p of this.six || [this.man]) p.obj.removeFromParent(); this.set.dispose(); }
+    free() { this.unkey(); shuts(); talk.hush(); HUD.prompt(""); this.L.free(); for (const p of this.six || [this.man]) p.obj.removeFromParent(); this.set.dispose(); }
 }
