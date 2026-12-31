@@ -15,7 +15,7 @@ import * as F from "./neighbors.js";
 import * as FOLK from "./people.js";
 import { cue, promptAt } from "./night.js";
 import { ears, fetchHome } from "./ears.js";
-import { Homeward } from "./homeward.js";
+import { Homeward, turnBack } from "./homeward.js";
 import * as thumbs from "./thumbs.js";
 import { hideTagged } from "../town/kit.js";
 import { nearCarsMesh, setShapeAt, nearCarObject, dropCarObject, SHAPES } from "../town/carshape.js";
@@ -79,7 +79,7 @@ const LSS = t => t > 0.25 && t < 1.05 || t > 1.25 && t < 1.42 || t > 1.62 && t <
 export function make(W, o = {}) {
     const Q = ctx.atmos.debug, wx_ = o.weather || ["clear", 1]; Q.time(o.sky || "noon"); Q.weather(...wx_); Q.settle(); W.night = !!o.night; const home = ctx.town.home, pl = ctx.town.placement("midwood", home.exitS); ctx.town.warp({ town: "midwood", exitS: home.exitS, at: { x: pl.x, z: pl.z, h: 0 }, speed: 0, quiet: true });
     const town = D().S.T; D().place(...(o.at || ["Avenue M", PK.start, -1.75, PK.calm, -1])); if (ctx.cam) ctx.cam.snap(); if (ctx.traffic) { ctx.traffic.config.enabled = false; ctx.traffic.clear(); } town.coinMesh.visible = false; for (const c of town.coins) c.taken = true;
-    T = { W, town, t: 0, cars: rows(), at_: 0, passes: 0, idle: 0, self: false, lulu: P.driver(), toot: null, ans: null, dent: dented(), ears: ears("parkway"), near: false, park: null, still: null, low: null, radio: 0, home: new Homeward("Avenue M", -150), cam: new THREE.Vector3(), look: new THREE.Vector3(), k: 0 };
+    T = { W, town, t: 0, cars: rows(), at_: 0, passes: 0, idle: 0, self: false, lulu: P.driver(), toot: null, ans: null, dent: dented(), ears: ears("parkway"), near: false, park: null, still: null, low: null, radio: 0, home: new Homeward("Avenue M", -150, n => Math.abs(n.z + 55) < 9 && n.x < -14), cam: new THREE.Vector3(), look: new THREE.Vector3(), k: 0 };
     T.solid = solid(town); drawRows(town); solids(true); T.gone = cleared(town, o.clear); ctx.atmos.headlights(o.night ? 1 : 0); T.road = paved(); T.spot = spotted(); town.root.add(T.spot.g, T.dent); quiet(); if (ctx.foot) ctx.foot.stay = true; if (o.parked) settle(); if (o.guest) T.guest = o.guest; slip();
     return { T, tick, controls, dispose };
 }
@@ -185,8 +185,8 @@ function controls(ctl, dt) {
     else if (Math.abs(p.z + 55) > 5 || Math.cos(p.h + Math.PI / 2) < 0.2) T.home.steer(ctl, dt);
     else { T.rest = Math.abs(ctl.steer) > 0.1 ? 0 : (T.rest || 0) + dt; if (T.rest > 0.3 && c.vF > 0.2) { follow(ctl, p, null); ctl.steer *= cl((T.rest - 0.3) / 0.7); } }
     if (c.speed > top) { ctl.throttle = 0; if (c.speed > top + 1) ctl.brake = Math.max(ctl.brake, 0.4); }
-    // off the avenue there's nothing today: she's held back softly, and turns round
-    const n = toLocal(c.pos.x + Math.sin(c.h) * Math.sign(c.vF || 1), c.pos.z + Math.cos(c.h) * Math.sign(c.vF || 1), _n), out = !bend && !row && (p.x > -14 ? n.x > p.x : p.z > -34 ? n.z > p.z : p.z < -76 ? n.z < p.z : false); if (out) { ctl.throttle = 0; ctl.brake = Math.max(ctl.brake, 1); ctl.hold = true; }
+    // off the avenue there's nothing today: she turns round
+    if (!bend && !row) turnBack(T.home, ctl, dt, (dx, dz) => p.x > -14 ? dx > 0.05 : p.z > -34 ? dz > 0.05 : p.z < -76 ? dz < -0.05 : false);
 }
 addTouchButton({ id: "smPark", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(T && T.near) });
 

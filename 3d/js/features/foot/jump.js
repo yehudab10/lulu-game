@@ -115,6 +115,19 @@ const floorAt = (x, z) => { let h = 0; for (const f of FLOORS) h = Math.max(h, f
 /** …and low ceilings outdoors (the farm's hayloft): fn(x, z) → how high it hangs there, 0 = the sky. The lens stays under it while she does. ctx.foot.addLid. */
 export const LIDS = [];
 const lidAt = (x, z) => { let h = 0; for (const f of LIDS) { const q = f(x, z) || 0; if (q && (!h || q < h)) h = q; } return h; };
+/** Where somebody ELSE's feet (her pet's) can stand at (x, z), coming from height y: the ground's height there, null = not there (the sea beside a deck,
+ *  a pool, a step too high). A floor with decks over each other or an edge answers for itself: addFloor(fn, { stand(x, z, y) → height · null · undefined = not mine, top: it lies over the others' ground: its word goes }). */
+export function standAt(x, z, y = 0) {
+    let h = 0, no = false;
+    for (const f of FLOORS) {
+        const q = f.stand ? f.stand(x, z, y) : f(x, z) || 0;
+        if (q === undefined) continue;
+        if (f.top) return q;
+        if (q === null || q > y + FLOOR_UP) { no = true; continue; }
+        if (q > h) h = q;
+    }
+    return no ? null : h;
+}
 const FLOOR_UP = 0.7;          // m a frame may lift (or drop) her on it: a slow phone's long frame climbs the same steps
 
 /**

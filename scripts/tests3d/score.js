@@ -113,7 +113,19 @@ module.exports = {
     await g(`(window.__mode = ctx.G.mode, ctx.G.mode = "dina", true)`);
     t.check("Dina's mode: no voice", await g(`ctx.hustle.voice.say("cop.pullover")`) === false);
     await g(`(ctx.G.mode = window.__mode, ctx.hustle.voice.debugReset(), ctx.hustle.radio.tune("talk"), true)`);
-    void VO;
+    // only the line that's said is unpacked (the whole file was 29 MB for the rest of the game): is each piece, sample for sample, what the whole file has there?
+    await g(`(ctx.hustle.voice.debugReset(), ctx.hustle.radio.tune("simcha"), true)`);
+    await t.L(`(async () => { const { voice } = await ${VO}; for (let i = 0; i < 200 && !voice.debugKept(); i++) await fetch("assets/voice/lines.mp3", { method: "HEAD" }); return true; })()`);
+    const cut = await t.L(`(async () => { const { voice } = await ${VO}, { CUES } = await ${CU}, { sharedAudio } = await import("./js/audio.js"), sr = sharedAudio().sampleRate;
+      const W = await new OfflineAudioContext(1, 1, sr).decodeAudioData(await (await fetch("assets/voice/lines.mp3")).arrayBuffer()), w = W.getChannelData(0); let worst = 0, id = "", mb = 0, short = 0;
+      for (const k in CUES) { const from = Math.max(0, CUES[k][0] - 0.02), len = CUES[k][1] + 0.06, p = await voice.debugPiece(from, from + len), d = p.buf.getChannelData(0), n = Math.floor(len * sr), o = Math.round(p.off * sr), q = Math.round(from * sr);
+        if (o + n > d.length) short++; mb = Math.max(mb, d.length * 4 / 1048576); let best = 9; for (let sh = -3; sh <= 3; sh++) { let e = 0, a = 0; for (let i = 8; i < n; i++) { const x = w[q + i] || 0, y = d[o + sh + i] || 0; e += (x - y) * (x - y); a += x * x; } best = Math.min(best, e / a); } if (best > worst) { worst = best; id = k; } }
+      return { lines: Object.keys(CUES).length, worst: +worst.toFixed(5), id, short, mostMB: +mb.toFixed(2), wholeMB: +(w.length * 4 / 1048576).toFixed(1), keptMB: +(voice.debugKept() / 1048576).toFixed(2) }; })()`);
+    t.check("a spoken line is unpacked by itself: every one is what the whole file has there, and little is kept", cut.short === 0 && cut.worst < 0.02 && cut.mostMB < 1.5 && cut.keptMB < 1.6, JSON.stringify(cut));
+    await g(`(ctx.hustle.voice.debugReset(), ctx.hustle.voice.say("gps.home", { cut: true }) || ctx.hustle.voice.say("cop.stop", { cut: true }), true)`);
+    let on = 0; for (let i = 0; i < 40 && !on; i++) { on = await g(`ctx.hustle.voice.debugOn()`); if (!on) await new Promise(r => setTimeout(r, 25)); }
+    t.check("…and it sounds", on > 0.5 && on < 7, String(on));
+    await g(`(ctx.hustle.voice.debugReset(), ctx.hustle.radio.tune("talk"), true)`);
 
     // ── 🕎 on Chanukah SIMCHA starts on its Chanukah song ────────────────────
     const plain = await g(`ctx.hustle.radio.playlist("simcha")`);

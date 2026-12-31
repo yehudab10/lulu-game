@@ -1281,7 +1281,7 @@ The owner's rule: the game should feel like ONE continuous place — nothing pop
   front door); a town loads from 900 m. **A warmed building is a soft cut in and out**: `ready()` → `enterInterior`
   builds the room in the same frame behind `dissolve` (`Room.loadNow`, `room.soft`), foot skips its black wash, and
   leaving melts back the same way. Not ready yet → the old emoji-on-black loading fade.
-- **Music:** `setMusic` crossfades (0.7 s) and every track resumes where it left off.
+- **Music:** `setMusic` — one song at a time: the old one goes down, then the new one comes up; every track resumes where it left off.
 - **No build hitches:** a road chunk that enters the 640 m window is built a STEP at a time (`Chunk.build` is a
   generator: the road + scenery, the bake, then one `chunk:build` listener per step; `World.update` gives it ~3 ms a
   frame — one step a frame in a `?test` run), so the worst frame is one step, not a whole chunk plus every feature's set
@@ -1332,7 +1332,11 @@ every door of `ctx.foot.spots()` in every world, in and out → at that door, sa
 
 ## Audio (`js/audio.js`)
 `sfxCoin sfxCloseCall sfxBoost sfxCrash sfxBump sfxHorn(on) sfxSiren sfxFanfare sfxSelect sfxMove`,
-`setMusic(url)` (a 0.7 s crossfade where the browser can set an element's volume — an iPhone can't, and there a set READS BACK for one task before it is 1 again, so audio.js never reads `el.volume`, counts its own levels, and stops every track that isn't the current one: test `music`; one kept `<audio>` per track; `musicSrc()` = what's playing; the 📻 radio uses it to tell the game's pick from its own) — reuse the 2D tracks: `../lulu.mp3 ../luludriving.mp3 ../dina.mp3 ../avigail.mp3
+`setMusic(url)` (it only says what is WANTED; `sync` / `change` / `begin` in audio.js alone start and stop songs, and only ONE ever sounds: the
+old song goes down 0.2 s, then what is wanted by then comes up; `{ cut: true }` = at once, for a game on the beat; an iPhone won't let a page set a
+song's volume (an iPad does): a clean cut there, and audio.js never reads `el.volume` back. A song that starts though it isn't wanted — a late
+`play()`, iOS starting it again after a call — is stopped on its own "play" event; nothing sounds under `holdAll`, with the page hidden or with
+music off, whatever is asked for meanwhile; the 📻 is asked right before a song starts, `onSong`: tests `music`, `musicdoors`, ear `scripts/lib/ear.js`; one kept `<audio>` per track; `musicSrc()` = what's playing; the 📻 radio uses it to tell the game's pick from its own) — reuse the 2D tracks: `../lulu.mp3 ../luludriving.mp3 ../dina.mp3 ../avigail.mp3
 ../parking.mp3 ../salon.mp3 ../wedding.mp3 ../prison.mp3 ../court.mp3 ../walking.mp3 ../er1.mp3 ../er2.mp3
 ../story-relax.mp3 ../story-electric.mp3 ../story-beach.mp3`, plus the one song that is 3D-only, `../dont-wanna-be-frum.mp3`
 (“I Don't Wanna Be Frum” — Dovid Dov: the radio's 🎤 DOVID DOV FM station, `features/hustle/data.js`; a new root mp3 must also go in
@@ -1421,7 +1425,8 @@ session lands on any of the station's songs. Test `score`.
 
 **Music muffle:** `A.setMusicMuffle(0..1)` routes the music `<audio>` through a MediaElementSource → lowpass
 (only once a muffle is first asked for; cheap to call every frame); `A.musicMuffleInfo()`. Feel muffles it
-while Lulu is on foot. **Rain** (atmos `sfx.rainLoop(level, "car" | "foot")`): a drum on the car vs. the open-air hiss.
+while Lulu is on foot. Never on Apple's browsers (`plainMusic`): there the song goes through a small buffer between two clocks and
+crackles whenever one of them stops; on foot it is a little quieter instead. **Rain** (atmos `sfx.rainLoop(level, "car" | "foot")`): a drum on the car vs. the open-air hiss.
 
 ## Testing
 **Determinism rule:** gate every RANDOM or surprise thing you add (spawned events, cameos,
@@ -6333,6 +6338,10 @@ contract for the two sibling features: `3d/docs/next/ci-pets.md`.
   `choose` of pet / throw the ball / a trick / feed. Lines people say (`notices`): a kid asks, a neighbour makes room,
   street dogs (`crowd.js › dogPos`) are greeted, the parrot repeats — each rare, all through `ctx.foot.say` (the calm gate).
   Measured on foot with a dog: +2 draws (the mesh + its blob).
+- **The ground under it** (`ground.js`, outdoors, `opts.clamp / reach / path` of `follow`): the height of `ctx.foot.standAt(x, z, y)`, so every raised
+  floor she can walk on (`ctx.foot.addFloor`) carries her pet too. It goes only where there is ground (it slides along a rail), keeps to spots beside her
+  where one can stand, and where there is no straight way to her (a stair, a pool, another deck) it walks in her own footprints; lost for 0.8 s → beside
+  her. A script that carries her says where the pet sits: `ctx.foot.script({ pet: () → { x, y, z, h } })` (the yacht's wheel). Test `yachtpet`.
 - **Rooms** (`rooms.js`, `interior:enter` / `interior:exit`): ids in `data.js › COMES` → the pet is added to the room's
   set and follows (`rt.collide` keeps it out of furniture); every other room → it sits where she went in (letter `d`)
   and greets her when she comes out; a room she didn't WALK into (`rt.opts.from !== "foot"`) → no pet. Her home
@@ -7457,7 +7466,13 @@ Hand-over: `3d/docs/next/ci-coney.md`. Switch `data.js › SWITCH` (ON since 202
   `prebuild("midwood", exitS, 4)`; the train waits for it. `leaveCar()` runs right before `foot.end`, while Midwood still
   stands (features/cars writes the place in the town's frame). The far end fails → the other end (never stuck).
 - **Materials** are made per visit (`kit.js › mats()`), boards painted into one atlas, bulbs = one MeshBasicMaterial whose
-  colour follows the night. The sea's emissive follows the fog's colour (gold at sunset). `ctx.horizon` is off while she's there.
+  colour follows the night. `ctx.horizon` is off while she's there.
+- **The sea** is `core/sea.js › makeSea` (one sheet, one ShaderMaterial, one 128 × 128 picture made on the spot; its header has the
+  options): color by depth, rollers, the edge that runs up the sand, foam, the wet sand and the sun's / moon's path are all in the one
+  fragment shader. It copies its light from `ctx.lights`, the sky's uniforms and `ctx.atmos.shell` each frame (no allocation) and ends in the
+  sky's own horizon color after the film curve, so there is no line on any tier. Time goes round after 512 s: every speed is a whole
+  number of turns in that. ⚙️ Calm / reduced motion: half the pace, less than half the run. The water stands at y 0.06, as before. Any other
+  beach whose sea lies toward +z can have it: `makeSea({ shore, colors, blocks, low })`, `update(dt, calm)`, `dispose()`. Test `coneysea`.
 - **Party parity / golden rule 11:** the crowd, gulls, ship, clock and shells run on the world clock / the date; friends on
   one departure share the car (`SHARED.coneyQ` = the train's departure number) on different seats; benches are `useit` seats
   (ids 3900+). The food in her hand is seen by everyone near (`ctx.houseitems.addHeld` + `lend`, the `hi` field). Hers alone: the gull's dive, her shells / castle / hat / painting.
@@ -7683,6 +7698,8 @@ Midwood at rush hour, MEDIUM: the blocks 68 → ~35k triangles, their shadows 25
 - **A room mode** (`rt.runMode({ … })`) that is left with `P.back` says `up: true` (GET UP) or `up: "WALK OFF"` (the button's words): the engine shows that button to a finger. Test `waysout` reads the source and is red for a mode that forgets. A street scene (`ctx.foot.script`) that reads `P.back` adds its own `addTouchButton({ action: "back" })`.
 - **LEAVE** comes back when a ✋ has kept the room busy for a second with nobody talking (`engine.js › canLeave`): a shift, a class. A room's ✋ stands under the right thumb, where the street's is; LEAVE has its own place beside it.
 - `ctx.foot.addFloor((x, z) => metres)`: raised ground she walks up onto (the red steps: `timessq/steps.js › heightAt`). `ctx.foot.addLid((x, z) => metres)`: a low ceiling outdoors the lens stays under (the farm's hayloft). 0 = nothing there. Both are world coordinates, asked every frame: keep them to a few sums.
+  Other feet than hers (her pet's) ask `ctx.foot.standAt(x, z, y)` → height, null = nobody can stand there. A plain floor needs nothing for it; one with an edge, or decks over each other, says
+  `addFloor(fn, { stand: (x, z, y) → height · null · undefined = not mine, top })` (`top`: it lies over the others' ground; the yacht's decks). A seat that carries a player may give `pet: { x, y, z, h }` in its `useit.spot`: her pet sits there on everybody's screen.
 
 ## Small pieces far off (`features/town/detail.js`, `ci/polish-away`)
 A block of a town, and every code-built place (`jerusalem/geo.js › Parts.build`), is one merged mesh, so a rail's bars 150 m away cost as much as at her feet,
