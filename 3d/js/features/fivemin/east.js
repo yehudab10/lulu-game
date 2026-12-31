@@ -26,12 +26,13 @@ import { Eye, Clock, wrap, tau, handsOn } from "./trailkit.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, _v = new THREE.Vector3();
 /** The set's metres (dish.js). lane: where the cart goes · doors: where the first of the eight is, and how far to the next; wide, front: a house, and where it stands (x) · secs: so long each picture · goes: how fast they walk
  *  stops: the cart, before her house · step: where the ninth lies, and how high; there: she stands at it · door: she stands at that · porch, high: from here on she's up on it · up: how long her hand stays there; rings: so long after the cart rang (s) */
-export const EA = { lane: -1.15, doors: [84, 4.2], wide: 4.2, front: -5.7, secs: [1.6, 1.15, 1.05, 0.95, 0.9, 0.85, 0.8, 1.1], goes: 1.3, turn: 1.8, stops: 51.6, step: [-3.72, 0.40, 53.02], there: [-3.55, 52.38], door: [-9.52, 52.82], porch: -6.55, high: 0.36, up: 5.5, rings: 1.3 };
+export const EA = { lane: -1.15, doors: [84, 4.2], wide: 4.2, front: -5.7, secs: [2.0, 1.15, 1.05, 0.95, 0.9, 0.85, 0.8, 1.1], goes: 1.3, turn: 1.8, stops: 51.6, step: [-3.72, 0.40, 53.02], there: [-3.55, 52.38], door: [-9.52, 52.82], porch: -6.55, high: 0.36, up: 5.5, rings: 1.3 };
 let N = null; export const now = () => N;
 export const need = () => { fetchHome(); return Promise.all([D.need(), FOLK.ready("lulu", "mirel"), X.load("write"), X.load("push"), cartReady()]); };
 /** EIGHT FRONT DOORS, one next to the other: brick, a stoop, a door of its own colour, and beside it what lives there: a scooter, a plant, boots, a broom, milk. One shape. */
 const HOUSES = [["#7d4a3a", "#2f5f86"], ["#a08a6c", "#7a2f2c"], ["#6b5148", "#2f6b4a"], ["#8c6a52", "#c08a2e"], ["#74584c", "#3a3f66"], ["#9a7f66", "#6a3a5a"], ["#7a4f40", "#e0d8c4"], ["#8f755c", "#2b6f78"]];
-function fronts() {
+function fronts(sc) {
+    { const m = new THREE.Matrix4(), a = EA.doors[0] - 9, b = EA.doors[0] + 8 * EA.doors[1] + 6; sc.traverse(I => { if (I.isInstancedMesh) for (let i = 0; i < I.count; i++) { I.getMatrixAt(i, m); const x = m.elements[12], z = m.elements[14]; if (x < -4.5 && x > -22 && z > a && z < b) { I.setMatrixAt(i, m.makeScale(0, 0, 0)); I.instanceMatrix.needsUpdate = true; } } }); }          // (what stands there by day: the row takes its place)
     const L = [], B = (w, h, d, x, y, z, c) => L.push([new THREE.BoxGeometry(w, h, d).translate(x, y, z), c]), C = (r, h, x, y, z, c, q = r) => L.push([new THREE.CylinderGeometry(r, q, h, 12).translate(x, y, z), c]), S = (r, x, y, z, c) => L.push([new THREE.IcosahedronGeometry(r, 1).translate(x, y, z), c]), X0 = EA.front;
     HOUSES.forEach(([wall, door], i) => {
         const z = EA.doors[0] + i * EA.doors[1], f = i % 3 === 1 ? 1.15 : -1.15, up = 0.12 + 0.17 * (2 + i % 2), W = EA.wide; B(0.5, 4.6, W - 0.04, X0 - 0.25, 2.4, z, wall); for (let k = 0; k < 6; k++) B(0.02, 0.03, W - 0.1, X0 + 0.005, 0.6 + k * 0.7, z, "#5c4a40"); B(0.34, 0.24, W, X0 - 0.05, 4.62, z, "#c9bda6"); B(0.12, 0.42, W - 0.04, X0 + 0.02, 0.33, z, "#5a5048");
@@ -44,9 +45,9 @@ function fronts() {
 }
 export function enter() {
     HUD.prompt(""); const S = D.makePlace({ again: true, home: true, night: true, lamp: 0, blind: 1 }), sc = S.set.scene, L = FOLK.lulu(), M = FOLK.mirel(), cart = makeCart({ turn: EA.turn }), root = new THREE.Group(); sc.add(root); S.update(0, 0, 50); S.snd.stop(); S.set.scene.traverse(o => { if (o.name === "StillUp") o.visible = false; }); S.set.hemi.intensity = 1.9; S.set.sun.intensity = 0.75; S.car.visible = false; teach(L, M);
-    const gold = new Gold(40, (u, v, o) => o.set(u, Math.hypot(u - EA.step[0], v - EA.step[2]) < 0.3 ? EA.step[1] : 0.012, v)); gold.U.uSize.value = 0.42; root.add(gold.obj, cart.obj, L.obj, M.obj); M.wear({ coat: true, bag: true }); const glow = new THREE.PointLight("#ffb54a", 5, 5.5, 1.6), moon = new THREE.PointLight("#9db8ff", 0, 6, 1.4), row = fronts(), lamp = new THREE.PointLight("#ffd9a0", 9, 9, 1.2); glow.position.set(0, 1.35, 0.1); cart.obj.add(glow); moon.position.set(-10.9, 2.2, 50.6); root.add(row, lamp); sc.add(moon); cart.level(1);
+    const gold = new Gold(40, (u, v, o) => o.set(u, Math.hypot(u - EA.step[0], v - EA.step[2]) < 0.3 ? EA.step[1] : 0.012, v)); gold.U.uSize.value = 0.42; root.add(gold.obj, cart.obj, L.obj, M.obj); M.wear({ coat: true, bag: true }); const glow = new THREE.PointLight("#ffb54a", 5, 5.5, 1.6), moon = new THREE.PointLight("#9db8ff", 0, 6, 1.4), row = fronts(sc), lamp = new THREE.PointLight("#ffd9a0", 9, 9, 1.2); glow.position.set(0, 1.35, 0.1); cart.obj.add(glow); moon.position.set(-10.9, 2.2, 50.6); root.add(row, lamp); sc.add(moon); cart.level(1);
     const one = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.025, 16), new THREE.MeshStandardMaterial({ color: "#ffc93d", emissive: "#a86a00", emissiveIntensity: 0.8, roughness: 0.35, metalness: 0.4 })); one.visible = false; root.add(one);
-    N = { S, L, M, cart, gold, root, moon, row, lamp, one, V: X.mouth(), shoes: slippers(L), clock: new Clock(), t: 0, phase: "doors", at: 0, z: EA.doors[0] - 1.1, v: EA.goes, deeds: 0, sq: 0, mx: -2.6, mz: EA.doors[0] - 0.6, mh: 0 }; cart.on = (w, k) => { if (w === "squeak" && N) N.V.play("pulley", { take: 1 + N.sq++ % 3, rate: 1.8, vol: 0.14, hz: 5200 }); }; L.pose("walk", 0); M.pose("walk", 0);
+    N = { S, L, M, cart, gold, root, moon, glow, row, lamp, one, V: X.mouth(), shoes: slippers(L), clock: new Clock(), t: 0, phase: "doors", at: 0, z: EA.doors[0] - 1.1, v: EA.goes, deeds: 0, sq: 0, mx: -2.6, mz: EA.doors[0] - 0.6, mh: 0 }; cart.on = (w, k) => { if (w === "squeak" && N) N.V.play("pulley", { take: 1 + N.sq++ % 3, rate: 1.8, vol: 0.14, hz: 5200 }); }; L.pose("walk", 0); M.pose("walk", 0);
     N.eye = new Eye(SHOTS, () => ({ x: 0, z: N.phase === "doors" ? EA.doors[0] + N.at * EA.doors[1] : 0, h: 0 }), (x, z) => [x, z]); door(0); stands(); film(true); A.setMusic(null); setState("smEast");
 }
 registerState("smEast", {
@@ -66,7 +67,7 @@ export const SHOTS = {
     both: { t: [[2.0, 1.58, 53.3], [-1.70, 0.93, 51.22], 60], w: [[1.5, 1.42, 53.3], [-1.75, 1.10, 51.2], 39] },
     ninth: { t: [[-0.10, 1.62, 53.55], [-1.95, 0.90, 51.75], 44], w: [[0.05, 1.50, 53.6], [-1.80, 1.00, 51.75], 36] },
     step: { t: [[-2.55, 1.50, 55.00], [-3.50, 0.80, 52.45], 50], w: [[-2.45, 1.40, 54.75], [-3.36, 0.86, 52.45], 40] },
-    walk: { t: [[4.4, 2.5, 43.2], [-2.5, 1.15, 50.2], 66], w: [[1.6, 2.0, 45.6], [-4.9, 1.15, 51.9], 44] },
+    walk: { t: [[1.9, 2.2, 43.4], [-3.4, 1.25, 50.6], 64], w: [[1.6, 2.0, 45.6], [-4.9, 1.15, 51.9], 44] },
     hand: { t: [[-11.55, 1.52, 51.95], [-9.62, 1.22, 52.95], 46], w: [[-11.70, 1.45, 52.00], [-9.75, 1.28, 52.95], 36], to: { t: [[-11.25, 1.50, 52.12], [-9.62, 1.25, 52.95], 44], w: [[-11.45, 1.44, 52.12], [-9.75, 1.30, 52.95], 34] }, sec: 9 },
     her: { t: [[-2.52, 1.46, 49.80], [-2.38, 1.03, 52.0], 39], w: [[-2.62, 1.42, 49.95], [-2.12, 1.10, 52.0], 34] },
     lulu: { t: [[-0.55, 1.66, 53.75], [-1.16, 1.10, 50.65], 38], w: [[-0.45, 1.58, 53.6], [-1.32, 1.23, 50.65], 33] },
@@ -93,7 +94,7 @@ export const COND = {};
 export const ACT = {
     eashot: (n, sec = 0) => { if (N) shot(n, sec); },
     /** Eight doors, a coin before each. */
-    eadoors: async () => { const n = N; for (let i = 0; i < 8; i++) { if (i) door(i); await N.clock.wait(EA.secs[i]); if (N !== n) return; } N.phase = "hold"; N.v = 0; N.z = EA.stops; N.lamp.intensity = 0; N.L.pose("stand", 0); put(-2.1, 51.35, [-1.2, 51.6]); N.M.look(null); pose("stand", 0); },
+    eadoors: async () => { const n = N; for (let i = 0; i < 8; i++) { if (i) door(i); await N.clock.wait(EA.secs[i]); if (N !== n) return; } N.phase = "hold"; N.v = 0; N.z = EA.stops; N.lamp.intensity = 0; N.glow.intensity = 2.6; N.L.pose("stand", 0); put(-2.1, 51.35, [-1.2, 51.6]); N.M.look(null); pose("stand", 0); },
     /** Out of the cart, over her sleeve; and down on the step. */
     eaninth: async () => {
         const n = N, w = s => N.clock.wait(s); shot("ninth"); void goes([[-1.98, 51.75]], [-1.2, 51.6]); await w(0.35); if (N !== n) return; pose("point", 0.25); N.reach = { x: -1.32, y: 0.98, z: 51.72 }; await w(0.45); if (N !== n) return; N.held = held(); coin(HIGH(8), 0.5); N.cart.jolt(0.12, 0); N.reach = null; pose("polish", 0.3); await w(1.7); if (N !== n) return;
