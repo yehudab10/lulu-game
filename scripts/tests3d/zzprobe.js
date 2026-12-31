@@ -1,0 +1,26 @@
+// (a trial, not for main) pictures: what covers the sky near home; the glow; a sheet of arms
+const base = require("./zzbase.js"), { DRIVES } = require("./five/way.js");
+module.exports = { name: "zzprobe", byname: true, save2d: { totalCoins: 777 }, save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: { width: 390, height: 844 }, async run(t) {
+  const p = t.page, X = "__lulu3d.ctx.five", origin = new URL(p.url()).origin;
+  const go = async (S, tag) => { await p.goto(origin + "/3d/storymode.html?test&storymode=1&src=1"); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && ${X}`, "page", 170000)) return 0;
+    await p.evaluate(async () => { const D = "/3d/js/features/fivemin/"; window.M = Object.fromEntries(await Promise.all(["townout", "eighth", "drive", "parking", "talk", "lines"].map(async n => [n, await import(D + n + ".js")]))); });
+    await t.game(`(ctx.five.open = ${S.ch}, ctx.five.begin(${S.ch}), Object.assign(ctx.five.facts(), ${JSON.stringify(S.facts)}), ctx.five.play("${S.beat}"), 0)`); return t.until(`(() => { try { return ${X}.S.beat === "${S.beat}" && __lulu3d.state === "playing" && !!(${S.ready}); } catch (e) { return false; } })()`, tag, 170000); };
+  const sky = async tag => { if (!await go(DRIVES.home, tag)) return;
+    for (const [st, u, d, dir] of [["E 15th St", 80, 1.75, 1], ["E 15th St", 200, 1.75, 1], ["Avenue J", 30, 1.75, 1], ["Avenue J", 55, 1.75, 1], ["Avenue K", 60, 1.75, 1], ["Ocean Pkwy", 200, 1.75, -1], ["Avenue K", -160, 1.75, 1]]) { await t.game(`(ctx.town.debug.place(${JSON.stringify(st)}, ${u}, ${d}, 0, ${dir}), 1)`).catch(e => console.log("place", st, e.message)); await t.until("M.townout.now().L.sky > 0.9", "sky", 20000); await t.frames(30); const n = (tag + "-" + st + u).replace(/\W+/g, ""); await t.shot(n);
+      console.log(`    SKY ${n} ` + await t.game(`(async () => { const THREE = await import("/3d/vendor/three.module.js").catch(() => null); const C = ctx.camera, out = [], R = ctx.renderer || __lulu3d.renderer; const T = M.townout.now(); out.push("near " + T.near.toFixed(0) + " way " + T.way.toFixed(2) + " found " + T.found + " cam " + C.position.toArray().map(v => v.toFixed(0)) + " far " + C.far);
+        const v = C.position.clone(), big = []; ctx.scene.traverseVisible(o => { if (!o.isMesh || !o.geometry) return; if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); const b = o.geometry.boundingSphere, m = o.matrixWorld.elements, s = Math.hypot(m[0], m[1], m[2]); const w = v.clone().copy(b.center).applyMatrix4(o.matrixWorld); if (b.radius * s > 60 && w.distanceTo(C.position) < b.radius * s) big.push((o.name || o.material.name || o.geometry.type) + ":" + (b.radius * s).toFixed(0) + "@" + w.toArray().map(q => q.toFixed(0)) + (o.material.transparent ? "t" : "") + " ro" + o.renderOrder); }); out.push(big.slice(0, 40).join(" | ")); return out.join(" || "); })()`).catch(e => "ERR " + e.message)); } };
+  await sky("new");
+  // the arms: she stands still at the first corner of 3.2, and one pose after the other
+  if (await go(DRIVES.spot, "arms")) { const P = [
+    ["L1", { spine: [0.02, 0.10, 0.06], head: [-0.04, 0.55, 0], L: { h: [0.42, 1.13, 0.18], e: [0.4, -1, -0.3], f: [0.92, 0.10, 0.36], p: [0, -1, 0], g: 0.92, ix: 0, th: 0.6 } }],
+    ["L2", { spine: [0.02, 0.10, 0.10], head: [-0.04, 0.7, 0], L: { h: [0.55, 1.02, 0.05], e: [0.2, -1, -0.3], f: [1, 0.05, 0.1], p: [0, -1, 0], g: 0.92, ix: 0, th: 0.6 } }],
+    ["L3", { spine: [0.02, 0.10, 0.16], head: [-0.04, 0.7, 0.1], L: { h: [0.52, 1.25, -0.02], e: [0.6, -0.6, -0.5], f: [0.9, 0.4, 0.0], p: [0, -1, 0], g: 0.92, ix: 0, th: 0.6 } }],
+    ["L4", { spine: [0.02, 0.0, 0.22], chest: [0.05, 0, 0.12], head: [-0.04, 0.8, 0.1], L: { h: [0.45, 1.45, 0.0], e: [1, -0.2, -0.4], f: [0.6, 0.8, 0.0], p: [0, -1, 0], g: 0.92, ix: 0, th: 0.6 } }],
+    ["L5", { spine: [0.02, 0.10, -0.30], chest: [0.05, 0.1, -0.15], head: [-0.04, 0.9, 0], L: { h: [0.70, 1.00, 0.10], e: [0.2, -1, -0.3], f: [1, 0.05, 0.1], p: [0, -1, 0], g: 0.92, ix: 0, th: 0.6 } }],
+    ["L6", { spine: [0.02, 0.10, 0.12], head: [-0.04, 1.0, 0], R: { h: [-0.30, 1.50, 0.0], e: [-1, -0.2, -0.4], f: [0.9, 0.3, 0.0], p: [0, -1, 0], g: 0.92, ix: 0, th: 0.6 } }],
+    ["R1", { spine: [0.02, -0.10, -0.06], head: [-0.04, -0.7, 0], R: { h: [-0.62, 1.05, 0.05], e: [-0.2, -1, -0.3], f: [-1, 0.05, 0.1], p: [0, -1, 0], g: 0.92, ix: 0, th: 0.6 } }],
+    ["R2", { spine: [0.02, -0.10, 0.14], chest: [0.05, 0, 0.1], head: [-0.04, -0.8, 0], R: { h: [-0.70, 1.10, 0.0], e: [-0.2, -1, -0.3], f: [-1, 0.1, 0.0], p: [0, -1, 0], g: 0.92, ix: 0, th: 0.6 } }],
+    ["R3", { spine: [0.02, -0.10, -0.12], head: [-0.04, -0.8, 0], R: { h: [-0.55, 1.35, 0.0], e: [-0.6, -0.6, -0.5], f: [-0.9, 0.4, 0.0], p: [0, -1, 0], g: 0.92, ix: 0, th: 0.6 } }]];
+    for (const [n, o] of P) { console.log("    ARM " + n + " " + await t.game(`(() => { const m = ctx.five.stage.world.mirel, q = m.def.poses, S = q.sit; q["zz${n}"] = Object.assign({}, S, ${JSON.stringify(o)}); ctx.car.vx = ctx.car.vz = 0; M.drive.now().ww.shows = () => 0; m.pose("zz${n}", 0); return m.cur && m.cur.name; })()`).catch(e => "ERR " + e.message)); await t.frames(20); await t.shot("arm-" + n); } }
+  await p.route(/\/3d\/js\/features\/fivemin\/[a-z0-9]+\.js/, base.old); await sky("old");
+} };

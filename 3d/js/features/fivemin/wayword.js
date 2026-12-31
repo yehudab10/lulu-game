@@ -18,10 +18,10 @@ import { HW } from "./homeward.js";
 import { SAYS } from "./waylines.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), { sqrt, abs, sin, cos, hypot } = Math;
 /** lead: so many seconds before the wheel turns it's said, least: later than that is too late (s) · near, most: but between so many metres · gap: the same corner again (s), soon: another word after one (s), again: the same words again (s) · stale: a word that hasn't begun by then isn't said (s)
- *  hints: so long nobody's hand on anything, net: and then the car goes by itself (s; for whoever has steered in this scene) · lost: so long no nearer than ever: from then on the resting wheel takes the corners again (s) · away: so long going the wrong way (s) · corner: how fast a corner she's been told about may come (m/s) */
-export const WW = { lead: 3.7, least: 0.9, near: 15, most: 46, gap: 8, soon: 1.6, again: 34, stale: 1.3, hints: [6, 13], net: 20, lost: 45, away: 2.4, corner: 5.8, slow: 2.4, end: 7.5 };
+ *  hints: so long nobody's hand on anything, net: and then the car goes by itself (s; for whoever has steered in this scene) · lost: so long no nearer than ever: from then on the resting wheel takes the corners again (s) · away: so long going the wrong way (s) · stands: so long at a standstill with a hand on something (s) · corner: how fast a corner she's been told about may come (m/s) */
+export const WW = { lead: 3.7, least: 0.9, near: 15, most: 46, gap: 8, soon: 1.6, again: 34, stale: 1.3, hints: [6, 13], net: 20, lost: 45, away: 2.4, stands: 2.5, corner: 5.8, slow: 2.4, end: 7.5 };
 const key = n => `${Math.round(n.x)}:${Math.round(n.z)}:${n.right}`;
-const kindOr = { go: "straight", tol: "left", tor: "right" };
+const NEED = /^(left|right|tol|tor|round)$/, kindOr = { go: "straight", tol: "left", tor: "right" };
 const _c = {};
 /** The street she's in and how it lies ahead of her: { st, along, d: to the right of its middle as she looks, dir, left: metres to its end } or null (on somebody's lawn) */
 export function under(p, turned = 0.6) {
@@ -43,14 +43,14 @@ export class Wayword {
     /** One word. → was it said? */
     say(kind, o = {}) {
         const who = this.who_(), all = SAYS[who] || SAYS.lulu, list = all[kind] || all[kindOr[kind]]; if (!list || talk.speaking() || this.cur || this.quiet()) return false;
-        const may = list.map(q => (Array.isArray(q) ? q : [q, null])).filter(([id, ok]) => id !== this.lastId && (!ok || ok(this)) && !(this.t - this.used[id] < WW.again)); if (!may.length) return false;
+        const all_ = list.map(q => (Array.isArray(q) ? q : [q, null])).filter(([id, ok]) => id !== this.lastId && (!ok || ok(this))), fresh = all_.filter(([id]) => !(this.t - this.used[id] < WW.again)), may = fresh.length || !NEED.test(kind) ? fresh : all_; if (!may.length) return false;          // (what she needs to know is said again rather than not at all, only never twice running)
         const own = this.firstly[kind], id = own || may.reduce((a, b) => ((this.used[b[0]] ?? -1) < (this.used[a[0]] ?? -1) ? b : a))[0]; delete this.firstly[kind]; this.cur = { id, kind, t: 0, o, n: talk.log.length }; void talk.aside(id); return true;
     }
     /** What she's been told begins, or it's too late for it. */
     spoken(dt, v) {
         const c = this.cur; if (!c) return; c.t += dt; if (talk.log.length < c.n) c.n = 0;
         if (talk.log.indexOf(c.id, c.n) >= 0) { this.cur = null; this.used[c.id] = this.t; this.lastId = c.id; this.last = this.t; const n = c.o.node; this.log.push({ id: c.id, kind: c.kind, t: this.t, right: n && n.turn ? n.right : null, far: n ? n.s - this.s : null, v, x: this.p.x, z: this.p.z, fx: this.p.fx, fz: this.p.fz, node: n ? [n.x, n.z] : null, a: n && n.a, b: n && n.b, touched: this.touched }); if (n) { this.toldAt[key(n)] = this.t; if (n.turn) this.point = { right: n.right, x: wx(n.x + n.b[0] * 9, n.z + n.b[1] * 9), z: wz(n.x + n.b[0] * 9, n.z + n.b[1] * 9), t: this.t }; } if (c.kind === "straight") this.leg = 1; }
-        else if (c.t > WW.stale || c.o.node && c.o.node.s - this.s < 0.5) { talk.drop(c.id); this.cur = null; }
+        else if (c.t > WW.stale || c.o.node && c.o.node.s - this.s < (this.stands > 0 ? -4 : 0.5)) { talk.drop(c.id); this.cur = null; }
     }
     /** Mirel beside her points, as long as it counts: only from where she sits with nothing else to do. */
     shows(m) { if (!m || !m.cur) return; const to = this.point ? (this.point.right ? "wayR" : "wayL") : ""; if (to) { if (m.cur.name === "sit") { m.pose(to, 0.28); this.arm = to; } } else if (this.arm) { if (m.cur.name === this.arm) m.pose("sit", 0.4); this.arm = ""; } }
@@ -61,9 +61,9 @@ export class Wayword {
         const g = this.see(dt); if (!g) return this.net; const { p, ahead } = g; this.p = p; this.s = g.s; this.spoken(dt, v);
         if (given() || this.idle > (this.touched ? Math.max(WW.net, this.first) : this.first)) this.net = true;
         if (this.head.tick(dt, g.left) > WW.lost && !this.led) this.led = true;
-        const next = ahead[0], far = next ? next.s - g.s : 1e9, lead = cl(v * WW.lead, WW.near, WW.most), since = this.t - this.last, turn = () => !!next && next.turn && v > 1.2 && far < lead && far > Math.max(2.5, v * WW.least) && since > WW.soon && !(this.t - this.toldAt[key(next)] < WW.gap * 3) && this.say(next.right ? "right" : "left", { node: next });
+        const next = ahead[0], far = next ? next.s - g.s : 1e9, lead = cl(v * WW.lead, WW.near, WW.most), since = this.t - this.last, turn = () => !!next && next.turn && (this.stands > WW.stands ? far < 30 && far > -3 && !(this.t - this.toldAt[key(next)] < WW.gap) : v > 1.2 && far < lead && far > Math.max(2.5, v * WW.least) && !(this.t - this.toldAt[key(next)] < WW.gap * 3)) && since > WW.soon && this.say(next.right ? "right" : "left", { node: next });
         if (this.net) { this.at = this.owes = null; this.awayT = 0; if (!this.cur && !talk.speaking()) turn(); return true; }          // (she says it to a car that knows, too: so one sees that her word and the road are the same)
-        this.crossing(p, next, v);
+        this.stands = v < 0.8 && hands ? (this.stands || 0) + dt : 0; this.crossing(p, next, v);          // (she stands there with her foot on the gas: which way, once more)
         if (this.cur || talk.speaking()) return false;
         // going the other way: no crossing helps before she has turned round
         this.awayT = g.away && v > 1.5 ? this.awayT + dt : 0; if (this.awayT > WW.away && since > WW.gap) { this.say("round"); return false; } if (g.away) return false;
