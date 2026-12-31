@@ -2,7 +2,7 @@
 // The morning after: the storm has left salt on all the panes. Two rags, six panes, a few strokes each, and in each something comes to light; it isn't a scene for listening, it's cleaning windows.
 // A finger rubs, the stick does, ✋ is one stroke across. Whoever stops: Mirel goes on wiping, and goes on talking. What she really means is said from outside, through the place that's clean.
 // Then her hand, and it's wet. Whoever doesn't take it: she takes Lulu's. The last pane looks toward Lakewood.
-import { works } from "./lap.js";
+import { works, hammering } from "./lap.js";
 import * as THREE from "three";
 import { ctx, registerState, setState } from "../../core/ctx.js";
 import { input, rumble, addTouchButton } from "../../input.js";
@@ -55,7 +55,7 @@ registerState("smThem", {
 });
 addTouchButton({ id: "thHand", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && (N.want || N.on)) });
 const free = e => !(e.target && e.target.closest && e.target.closest("button,.btn,#touch [id^=tx_]")) && !ctx.paused;
-const FINGER = [["pointerdown", e => { if (!N || !free(e)) return; N.tap = true; N.f = { on: true, id: e.pointerId, x: e.clientX, y: e.clientY, new: true }; }], ["pointermove", e => { const f = N && N.f; if (f && f.on && f.id === e.pointerId) { f.x = e.clientX; f.y = e.clientY; } }], ["pointerup", e => { if (N && N.f.id === e.pointerId) N.f.on = false; }], ["pointercancel", e => { if (N && N.f.id === e.pointerId) N.f.on = false; }]];
+const FINGER = [["pointerdown", e => { if (!N || !free(e) || hammering(true)) return; N.tap = true; N.f = { on: true, id: e.pointerId, x: e.clientX, y: e.clientY, new: true }; }], ["pointermove", e => { const f = N && N.f; if (f && f.on && f.id === e.pointerId) { f.x = e.clientX; f.y = e.clientY; } }], ["pointerup", e => { if (N && N.f.id === e.pointerId) N.f.on = false; }], ["pointercancel", e => { if (N && N.f.id === e.pointerId) N.f.on = false; }]];
 
 /** A dish towel, checked all over, with a narrow hem: hers red, Mirel's yellow. */
 function towel(who, S) {
