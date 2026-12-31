@@ -21,7 +21,7 @@ const PI = Math.PI, ease = k => (k = cl(k), k * k * (3 - 2 * k));
 export const need = () => Promise.all([need6(), needFullroom(), ready4("peg", "winston", "connie", "gus"), readyOutside()]);
 export const open = async (o = {}) => { await need(); return new ForWhat({ ...o, crowd: CROWD }); };
 /** seconds until she does it by herself · every: from one ring to the next */
-export const WAITS = { phone: 12, hang: 7, cloud: 4 }, EVERY = 4, OFF = 2.6;
+export const WAITS = { phone: 10, hang: 6, cloud: 4 }, EVERY = 4, OFF = 2.6;
 export class ForWhat extends Seven {
     constructor(o) {
         super(o); const C = this.C, u = this.u, D = this.D7 = { t: 0, takes: 0, has: 0, clamps: 0, alone: true, at: null, held: new V3(), hat: 0, folds: { connie: 0, winston: 0 }, gone: {}, wakes: 0, dusts: 0, palm: 0, back: 0, nod: 0, turn: 0 }; C.p = C.raw = this.out = 1; C.turns = 2; C.tied = true; this.past.length = 0; this.since = 0;
