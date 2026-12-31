@@ -1,5 +1,5 @@
 // features/athome/settle.js — WHERE YOU LIKE (chapter 1): her own apartment in the still picture, and everything in it can be pushed about with one finger. Nobody says when she's done: the sun goes down by itself.
-//     const S = await open(o)        o: { id, got, at, moved, decor, owned, has } (fivemin/things.js › things()), day: seconds until dark, save(change): told every time something has been put down, on: { end() } }
+//     const S = await open(o)        o: { id, got, at, moved, decor, owned, has } (fivemin/things.js › things()), day: seconds until dark, save(change): told every time something has been put down, on: { end() }, couch(): the player has pushed a couch to another place }
 //     wakes: she comes from the hook (closes.js): it's dark, and the light comes in through the window
 //     S.update(dt, P)   S.free()     S.done: she has said good night (one can go on all the same)
 // What feels like what: push.js (weights, how a finger holds on), sounds: SAYS here, places: apartments/stuff.js. The camera stands still (still.js); upright, where the picture is as narrow as a couch, it goes along with her (follows).
@@ -65,8 +65,8 @@ export class Settle {
     }
     onFloor(T) {
         const F2 = T.on_floor, me = this; return { low: true,
-            start(p, hit) { if (T.id === "carpet" && T.piece.rolled > 0) return me.unroll(T); F2.take(T.body, hit ? hit.x : p.x, hit ? hit.z : p.z); const h = F2.held; T.vs += 0.9; me.creak(T); h.x = hit ? hit.x : p.x; h.z = hit ? hit.z : p.z; T.off_ = hit ? new V(hit.x - p.x, 0, hit.z - p.z) : null; },
-            move(p) { if (F2.held && F2.held.b === T.body) F2.pull(p.x + (T.off_ ? T.off_.x : 0), p.z + (T.off_ ? T.off_.z : 0)); }, end() { if (F2.held && F2.held.b === T.body) F2.let(); }, tap: D => me.tap(T, D) };
+            start(p, hit) { T.from_ = [T.body.x, T.body.z]; if (T.id === "carpet" && T.piece.rolled > 0) return me.unroll(T); F2.take(T.body, hit ? hit.x : p.x, hit ? hit.z : p.z); const h = F2.held; T.vs += 0.9; me.creak(T); h.x = hit ? hit.x : p.x; h.z = hit ? hit.z : p.z; T.off_ = hit ? new V(hit.x - p.x, 0, hit.z - p.z) : null; },
+            move(p) { if (F2.held && F2.held.b === T.body) F2.pull(p.x + (T.off_ ? T.off_.x : 0), p.z + (T.off_ ? T.off_.z : 0)); }, end() { if (F2.held && F2.held.b === T.body) F2.let(); if (T.kind === "couch" && me.o.couch && Math.hypot(T.body.x - T.from_[0], T.body.z - T.from_[1]) > 0.25) me.o.couch(); }, tap: D => me.tap(T, D) };
     }
     /** what hangs from the ceiling goes along with the finger and swings after it */
     onCord(T) { const me = this; let o = null; return { low: true, start(p) { o = new V(T.p.x - p.x, 0, T.p.z - p.z); T.held = true; noise(0.04, 0.05, 1500); }, move(p) { const i = me.flat.stops.reduce((b, c, j, l) => (Math.abs(c - p.x) < Math.abs(l[b] - p.x) ? j : b), 0), m = W / 2 - 0.45; T.aim.x = clamp(p.x + o.x, me.flat.stops[i] - m, me.flat.stops[i] + m); T.aim.z = clamp(p.z + o.z, -D / 2 + 0.4, D / 2 - 0.9); }, end() { T.held = false; me.dirty = 0.3; }, tap: () => me.tap(T) }; }
