@@ -14,7 +14,7 @@ const num = v => ({ value: v }), GLSL_BEAM = `uniform float uA,uOn;uniform vec2 
 `;
 
 // ── the gold ──
-const STAR = `float star(vec2 p){float a=atan(p.x,p.y),k=6.28318/5.;a=mod(a+k*.5,k)-k*.5;vec2 q=length(p)*vec2(cos(a),abs(sin(a)));vec2 A=vec2(1.,0.),B=.45*vec2(cos(k*.5),sin(k*.5)),e=B-A,w=q-A;return (e.x*w.y-e.y*w.x)/length(e);}
+export const STAR = `float star(vec2 p){float a=atan(p.x,p.y),k=6.28318/5.;a=mod(a+k*.5,k)-k*.5;vec2 q=length(p)*vec2(cos(a),abs(sin(a)));vec2 A=vec2(1.,0.),B=.45*vec2(cos(k*.5),sin(k*.5)),e=B-A,w=q-A;return (e.x*w.y-e.y*w.x)/length(e);}
 `;
 /** Up to `cap` coins that lie flat, all in one draw, with a little light under each. place(u, v, out): where in the world. */
 export class Gold {
