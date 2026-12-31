@@ -2119,7 +2119,8 @@
     "I made lasagna for forty. It was Thursday they're coming.",
     "I made lasagna for forty! It was Thursday they're coming!",
     "Darling, listen. [I made lasagna for forty. It was Thursday they're coming.]"
-   ]
+   ],
+   "pick": "+1~2"
   },
   "permitshungry": {
    "as": "clerk",
@@ -2127,7 +2128,8 @@
     "This is Permits. Did anybody order lunch?",
     "Hi. [This is Permits. Did anybody order lunch?]",
     "Hello? [This is Permits. Did anybody order lunch?] Anybody?"
-   ]
+   ],
+   "pick": "1iwtajh~4"
   },
   "itstopped": {
    "try": [
@@ -2153,7 +2155,7 @@
     "Listen to me. [Don't be late. Don't be early. I didn't say anything.]",
     "Don't be late. Don't be early! I didn't say anything."
    ],
-   "pick": "+2~4",
+   "pick": "+3~3",
    "lu": -20.0
   },
   "shehasthursday": {
@@ -2245,7 +2247,8 @@
     "It's all for YOU!",
     "Lulu! [It's all for you!]",
     "Lulu, it's the mail! [It's all for you!]"
-   ]
+   ],
+   "pick": "ztezsw~6"
   },
   "thursdaythisway": {
    "as": "guy",
@@ -2272,7 +2275,8 @@
     "[It goes up.] That's what it does.",
     "What it does? [It goes up.]",
     "[It goes up.] And then it stops."
-   ]
+   ],
+   "pick": "+3~4"
   },
   "itgoesuptoo": {
    "as": "aunt",
