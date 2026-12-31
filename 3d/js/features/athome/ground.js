@@ -5,7 +5,7 @@
 //     G.squeeze(x, k, tall): the houses with a `which` close up toward x · G.bloom[i], G.nod[i]: 0 … 1 …
 // It's all done where the points are drawn: nothing's rebuilt while a finger's waiting.
 import * as THREE from "three";
-const V3 = THREE.Vector3, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), MANY = 24;
+const V3 = THREE.Vector3, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), MANY = 40;
 export const HOUSE = 1, LEAF = 2, LAMP = 3, WALL = 4, FOOT = 5;
 const HEAD = `attribute vec4 aAsk; uniform mat4 gIn, gOut; uniform vec4 gHill, gSq; uniform vec3 gSun; uniform float gBloom[${MANY}], gNod[${MANY}]; uniform vec2 gEdge;
 float gUp(vec2 p) { float s = max(0.0, 1.0 - distance(p, gHill.xy) / gHill.w); s = s * s * (3.0 - 2.0 * s); return gHill.z * s + gEdge.x * smoothstep(gEdge.y, gEdge.y * 1.35, p.y); }`;

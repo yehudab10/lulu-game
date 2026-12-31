@@ -6,7 +6,7 @@ import { Bag } from "../fivemin/guests.js";
 import { bake } from "./answers.js";
 import { PLACE, PI, cl, mix, ease } from "./linesim.js";
 import { manOf, driverOf, lineOf } from "./linefolk.js";
-/** (until the real one comes: sea.js) */ const SEA_H = 0.12;
+import { sea as theSea } from "./sea.js";
 const V3 = THREE.Vector3, { sin, cos } = Math, F = -16.62;
 export function bakery(b, x) {
     b.box(4.8, 2.35, 0.25, "#e8b56a", x, 1.175, F).box(4.9, 0.10, 0.36, "#8a5a36", x, 2.38, F).box(3.4, 1.35, 0.06, "#8a5a36", x - 0.53, 1.12, F + 0.13).box(3.26, 1.21, 0.06, "#ffe2a0", x - 0.53, 1.12, F + 0.145).box(0.80, 1.86, 0.06, "#7a4a2c", x + 1.67, 0.95, F + 0.13).box(0.56, 0.86, 0.04, "#ffe2a0", x + 1.67, 1.30, F + 0.155);
@@ -19,7 +19,8 @@ export function corner(V, { low = false } = {}) {
     // ── what stands still: the road between its curbs, the bakery, his front door
     { const b = new Bag(), [z0, z1] = PLACE.road; b.box(46, 0.02, z1 - z0, "#77748c", 0, -0.035, (z0 + z1) / 2).box(46, 0.12, 0.12, "#e6dcd4", 0, -0.01, z0 - 0.06).box(46, 0.12, 0.12, "#e6dcd4", 0, -0.01, z1 + 0.06); for (let i = -10; i < 11; i++) b.box(0.9, 0.01, 0.07, "#cfc6b4", i * 2.0, -0.02, (z0 + z1) / 2); bakery(b, PLACE.bakery - 1.67);
         b.box(0.90, 2.0, 0.08, "#f0e2cc", PLACE.home, 1.0, F + 0.02).box(0.72, 1.80, 0.08, "#4a7a68", PLACE.home, 0.94, F + 0.05).ball(0.05, 0.05, 0.05, "#e8b53c", PLACE.home + 0.24, 0.90, F + 0.12, 7).box(1.2, 0.10, 0.7, "#e0d0c0", PLACE.home, 0.05, F + 0.35); done(b, "Corner"); }
-    const sea = new THREE.Mesh(own(new THREE.PlaneGeometry(46, 15).rotateX(-PI / 2)), own(new THREE.MeshBasicMaterial({ color: "#6fb6d8", transparent: true, opacity: 0.42, depthWrite: false }))); sea.position.set(0, SEA_H - 0.03, -9.2); sea.name = "SeaStandIn"; sea.renderOrder = 1; g.add(sea);
+    // (it's still there, since 6.2: the whole avenue's ankle-deep in it, up to the walls; its edge is far down the street, where one doesn't see it)
+    const W0 = theSea(V, { low, over: 2.6, front: 40 }), sea = W0.m;
     // ── cars: the row, and his, with a hole in the roof for his head
     const wheels = (b, r = 0.27) => { for (const x of [-0.78, 0.80]) for (const z of [-1, 1]) b.cyl(r, r, 0.20, "#38343f", x, r, z * 0.50, PI / 2, 0, 0, 12).cyl(r * 0.5, r * 0.5, 0.21, "#d8d2c4", x, r, z * 0.50, PI / 2, 0, 0, 10); return b; }, carG = () => wheels(new Bag().box(2.45, 0.46, 1.08, "#ffffff", 0, 0.52, 0).box(1.30, 0.46, 0.94, "#eef2f4", -0.10, 0.96, 0).box(1.34, 0.06, 0.98, "#ffffff", -0.10, 1.21, 0).box(1.10, 0.32, 0.96, "#5d6a86", -0.10, 0.98, 0).box(0.06, 0.12, 0.90, "#fff2c0", 1.23, 0.58, 0).box(0.06, 0.12, 0.90, "#c8413c", -1.23, 0.58, 0));
     const row = many(carG(), "Row", PLACE.slots.length); PLACE.slots.forEach((_, i) => row.setColorAt(i, new THREE.Color(["#7ab4c8", "#e8c45a", "#ffffff", "#9cbf86", "#d89ab0"][i])));
@@ -34,7 +35,7 @@ export function corner(V, { low = false } = {}) {
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), a = new V3(), one = new V3(1, 1, 1), e = new THREE.Euler(); let t = 0, was = 0, kept = null, fold = 0;
     const O = { g, sea, splash,
         see(C, dt) {
-            t += dt; const M = C.man, H = C.hyd, A = C.car, W = C.him, late = r => 1 - Math.exp(-dt * r);
+            t += dt; W0.update(dt); const M = C.man, H = C.hyd, A = C.car, W = C.him, late = r => 1 - Math.exp(-dt * r);
             { const m = man.mesh, bend = M.st === "bowl" ? ease(M.s / 0.35) * (1 - ease((M.s - 3.0) / 0.5)) : 0; m.visible = !M.inside && M.st !== "gone"; m.position.set(M.x, M.y, M.z); m.rotation.y = M.h + M.look * PI * 0.86; man.bag(!C.friends && !M.bowl); if (M.st === "brings" || M.st === "bowl" && M.s < 3.0) man.is("brings", "sets", bend); else if (M.st === "bowl") man.is("stand", "sets", bend); else if (M.v > 0.2) man.walks(M.ph / 3.4); else man.is("stand"); }
             bowl.visible = M.st === "brings" || M.st === "bowl" || !!C.friends; if (M.st === "brings") bowl.position.set(M.x + 0.36 * sin(M.h), 1.13, M.z + 0.36 * cos(M.h)); else if (bowl.visible) bowl.position.set(PLACE.home + 0.20, M.st === "bowl" ? mix(1.13, 0.09, ease(M.s / 0.35)) : 0.09, PLACE.walk - 0.05);
             hyd.position.set(H.x, H.y, H.z); hyd.rotation.set(0, 0, -H.tilt + (H.glad > 0 ? 0.20 * sin(t * 24) : 0)); hyd.scale.set(1 + 0.35 * H.sq, 1 - 0.55 * H.sq, 1 + 0.35 * H.sq); const lg = H.legs; barrel.position.y = 0.22 * lg + 0.05 * Math.abs(sin(H.ph)) * cl(Math.abs(H.v)); feet.forEach((f, i) => { f.visible = lg > 0.08; f.position.y = 0.26 * lg; f.rotation.set(0, H.h * PI / 2, 0); f.rotateX(sin(H.ph + i * PI) * 0.8 * cl(Math.abs(H.v))); f.scale.setScalar(Math.max(0.01, lg)); }); barrel.rotation.y = 0.45 * sin(H.ph) * cl(Math.abs(H.v) * 0.5);
@@ -48,6 +49,6 @@ export function corner(V, { low = false } = {}) {
             D.forEach((d, i) => { d.t += dt; d.v.y -= 9 * dt; d.p.addScaledVector(d.v, dt); drops.setMatrixAt(i, m4.compose(d.p, q.identity(), one.setScalar(d.t < 0.55 && d.p.y > 0 ? 1 - d.t : 0))); }); drops.instanceMatrix.needsUpdate = true;
         },
         at(id, o) { const p = id === "hydrant" ? a.copy(hyd.position).setY(hyd.position.y + 0.6) : id === "gap" ? a.set(PLACE.slots[2], 0.5, (PLACE.road[0] + PLACE.road[1]) / 2) : id === "man" ? a.copy(man.mesh.position).setY(1.2) : a.copy(car.position).setY(0.8); V.st.updateWorldMatrix(true, false); return V.obj.worldToLocal(o.copy(p).applyMatrix4(V.st.matrixWorld)); },
-        dispose() { g.removeFromParent(); mine.forEach(o => o.dispose()); mine.length = 0; } };
+        dispose() { W0.dispose(); g.removeFromParent(); mine.forEach(o => o.dispose()); mine.length = 0; } };
     return O;
 }

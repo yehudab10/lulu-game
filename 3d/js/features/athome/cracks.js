@@ -37,7 +37,7 @@ export class Cracks {
     get turn_() { const t = this.t; return 0.55 * (soft((t - 1.7) / 0.5) - soft((t - 2.5) / 0.4)) - 0.5 * (soft((t - 2.8) / 0.4) - soft((t - 3.6) / 0.4)); }
     get turnL_() { return 0; }
     update(dt) {
-        this.t += dt; const t = this.t, w = isWide(), c = this.set.camera, x = 2.6 - 0.80 * t; this.at(t); this.p.update(dt, { walk: 1.05 }); this.L.update(dt, { walk: 1.05 }); c.position.set(x, 1.62, mid + (w ? 0.15 : 0.05)); c.fov = w ? 42 : 60; c.updateProjectionMatrix(); c.lookAt(x - 6, 1.05, mid); c.updateMatrixWorld(); return t >= CRACK.secs;
+        this.t += dt; const t = this.t, w = isWide(), c = this.set.camera, x = w ? 2.6 - 0.80 * t : 3.9 - 0.55 * t; /* (upright one sees the doors from farther away) */ this.at(t); this.p.update(dt, { walk: 1.05 }); this.L.update(dt, { walk: 1.05 }); c.position.set(x, 1.62, mid + (w ? 0.15 : 0.05)); c.fov = w ? 42 : 60; c.updateProjectionMatrix(); c.lookAt(x - 6, 1.05, mid); c.updateMatrixWorld(); return t >= CRACK.secs;
     }
     back(set) { const [a, b, c, d] = this.was; set.add(this.p.obj); set.add(this.L.obj); this.p.obj.position.copy(a); this.p.obj.rotation.y = b; this.L.obj.position.copy(c); this.L.obj.rotation.y = d; }
     dispose() { this.set.dispose(); }
