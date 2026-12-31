@@ -1,7 +1,7 @@
 // 🎙️ VOICE CHAT IN A GROUP (features/voice, ci/voice). Two pages on the LOCAL relay with Chromium's beeping test microphone: a real browser-to-browser call.
 //   nothing before her tap (no microphone asked for, no connection) · both joined: each hears the other · muted: the track is ended and silence arrives · silence one
 //   friend · a line that blinks · a reload: in again, muted, without asking for the microphone · leaving: everything closed. (three pages, blocks, no microphone: voice2.js)
-const { startRelay, guestPage, hostPage, setWallCap, sleep } = require("../lib/party3d.js");
+const { startRelay, guestPage, hostPage, setWallCap, sleep, loudest } = require("../lib/party3d.js");
 const PORT = 30000 + (process.pid % 20000), Q = `&enable=party,foot,town,openworld,friends&mpurl=${encodeURIComponent(`ws://127.0.0.1:${PORT}`)}`, VP = { width: 480, height: 300 }, LOW = { settings: { quality: "low" } };
 const save = n => ({ totalCoins: 50, ownedSkins: ["pink"], selectedSkin: "pink", mpName: n });
 // (counts what the page asks the browser for, from here on)
@@ -10,7 +10,7 @@ const SPY = `(() => { if (window.__vs) return 1; const S = window.__vs = { gum: 
   window.RTCPeerConnection = function (...a) { S.pc++; const p = new R(...a); (S.pcs = S.pcs || []).push(p); return p; }; return 1; })()`;
 const D = `ctx.voice.debug()`, UP = `${D}.peers.length === 1 && ${D}.peers[0].st === "on"`;
 /** The loudest thing this page heard from its friend in `ms`. */
-const heard = (P, ms = 2600) => P.L(`new Promise(r => { let m = 0; const t = setInterval(() => { const q = __lulu3d.ctx.voice.debug().peers[0]; m = Math.max(m, q ? q.lvl : 0); }, 60); setTimeout(() => { clearInterval(t); r(m); }, ${ms}); })`);
+const heard = (P, ms = 2600) => loudest(P, null, ms);
 module.exports = {
   name: "voice", fast: "real", viewport: VP, query: Q, save2d: save("Kugel Kid"), save3d: LOW,
   async run(t) {
