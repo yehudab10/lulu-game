@@ -37,15 +37,16 @@ const POSES = {
     laughs: [k => ({ spine: [-0.08, 0, 0], chest: [-0.08, 0, 0], head: [-0.12, -0.10, 0.06], L: REST(k, 1), R: REST(k, -1, 0.16) }), laughs, 1],
     looks: [k => ({ head: [-0.06, 0, 0], L: REST(k, 1), R: REST(k, -1, 0.16) }), soft, 0],
     dish: [k => ({ head: [0.04, 0, 0], ...dish(k) }), glad, 0],
-    left: [k => ({ spine: [0.02, 0.16, 0], chest: [0.02, 0.34, 0], head: [-0.02, 0.30, 0.03], ...dish(k, 1.06) }), glad, 0],
-    right: [k => ({ spine: [0.02, -0.16, 0], chest: [0.02, -0.34, 0], head: [-0.02, -0.30, -0.03], ...dish(k, 1.06) }), glad, 0],
+    /* a plate over one's head, on its way to the next one: the elbows stay bent */ over: [k => ({ spine: [-0.03, 0, 0], head: [-0.16, 0, 0], L: hand(k, 1, [0.115, 1.465, 0.19], [1, -0.5, 0.2], [-0.15, 0.9, 0.35], [0, 0.6, 0.8], { g: 0.15 }), R: hand(k, -1, [0.115, 1.465, 0.19], [1, -0.5, 0.2], [-0.15, 0.9, 0.35], [0, 0.6, 0.8], { g: 0.15 }) }), glad, 0],
+    left: [k => ({ spine: [0.02, 0.12, 0], chest: [0.02, 0.22, 0], head: [-0.02, 0.42, 0.05], R: REST(k, -1), L: hand(k, 1, [0.27, 1.07, 0.27], [1, -0.7, -0.4], [0.35, 0.35, 0.85], [-0.6, 0.6, 0.2], { g: 0.7, ix: 0.5, th: 0.8 }) }), glad, 0],
+    right: [k => ({ spine: [0.02, -0.12, 0], chest: [0.02, -0.22, 0], head: [-0.02, -0.42, -0.05], L: REST(k, 1), R: hand(k, -1, [0.27, 1.07, 0.27], [1, -0.7, -0.4], [0.35, 0.35, 0.85], [-0.6, 0.6, 0.2], { g: 0.7, ix: 0.5, th: 0.8 }) }), glad, 1],
 };
 /** hers only: her cheek on her arms, on the tablecloth */
 const SLEEPS = [k => ({ hips: null, spine: [0.44, 0, 0], chest: [0.42, 0.06, 0], neck: [0.10, 0.18, 0], head: [0.16, 0.62, 0.42], L: hand(k, 1, [-0.05, TOP + 0.045 - KID, 0.32], [1, 0.1, 0.1], [-0.96, 0, 0.22], [0, -1, 0], { g: 0.25 }), R: hand(k, -1, [-0.04, TOP + 0.040 - KID, 0.40], [1, 0.1, 0.1], [-0.96, 0, 0.16], [0, -1, 0], { g: 0.25 }) }), { blink: 1, smile: 0.25, open: 0.10 }, 0];
-/** he stands, and waits: a plate in his left hand; his right hand flat on the cloth · he looks at it · he takes the salad */
+/** he stands, and waits: his right hand flat on the cloth · he looks at it · he takes the salad */
 const LINE = {
-    waits: [k => ({ L: SIDE(k, 1, 0.10, 0.96, 0.27), R: DOWN(k, -1), head: [-0.02, 0.05, 0.02] }), soft, 0], flat: [k => ({ spine: [0.10, 0, 0], chest: [0.06, 0, 0], head: [0.05, 0.05, 0], L: SIDE(k, 1, 0.10, 0.98, 0.27), R: hand(k, -1, [0.17, TOP + 0.045, 0.34], [1, -0.2, -0.5], [-0.20, -0.06, 0.95], [0, -1, 0], { g: 0.04 }) }), soft, 0],
-    palm: [k => ({ spine: [0.03, 0, 0], head: [0.26, -0.14, 0.03], L: SIDE(k, 1, 0.10, 0.96, 0.27), R: hand(k, -1, [0.10, 1.10, 0.27], [1, -0.8, -0.2], [-0.45, 0.80, 0.25], [0.1, 0.25, -0.95], { g: 0.06 }) }), { wide: 0.35, browL: 0.85, browR: 0.6, press: 0.2 }, 0], takes: [k => ({ spine: [0.03, 0, 0], head: [0.02, 0, 0], L: SIDE(k, 1, 0.15, 0.98, 0.29), R: SIDE(k, -1, 0.15, 0.98, 0.29) }), { smile: 0.65, squint: 0.2, browL: 0.5, browR: 0.5 }, 0],
+    waits: [k => ({ L: DOWN(k, 1), R: DOWN(k, -1), head: [-0.02, 0.05, 0.02] }), soft, 0], flat: [k => ({ spine: [0.10, 0, 0], chest: [0.06, 0, 0], head: [0.05, 0.05, 0], L: DOWN(k, 1), R: hand(k, -1, [0.215, TOP + 0.045, 0.43], [1, -0.2, -0.5], [-0.20, -0.06, 0.95], [0, -1, 0], { g: 0.04 }) }), soft, 0],
+    palm: [k => ({ spine: [0.03, 0, 0], head: [0.26, -0.14, 0.03], L: DOWN(k, 1), R: hand(k, -1, [0.10, 1.10, 0.27], [1, -0.8, -0.2], [-0.45, 0.80, 0.25], [0.1, 0.25, -0.95], { g: 0.06 }) }), { wide: 0.35, browL: 0.85, browR: 0.6, press: 0.2 }, 0], takes: [k => ({ spine: [0.03, 0, 0], head: [0.02, 0, 0], L: SIDE(k, 1, 0.15, 0.98, 0.29), R: SIDE(k, -1, 0.15, 0.98, 0.29) }), { smile: 0.65, squint: 0.2, browL: 0.5, browR: 0.5 }, 0],
 };
 /** in the door, behind Ima: standing, each with something in both hands */
 const COMES = [k => ({ ...stood, head: [-0.05, 0, 0.02], ...dish(k, 1.02) }), glad, 0, true], OWN = { dina: { sleeps: SLEEPS }, lineman: LINE, ...Object.fromEntries(["marisol", "fein", "gus", "connie", "winston", "peg", "husband"].map(n => [n, { comes: COMES }])) }, STANDS = new Set(["lineman"]);

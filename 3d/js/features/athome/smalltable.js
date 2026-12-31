@@ -15,6 +15,7 @@ import { V3, PI, cl, lerp, soft } from "./stays.js";
 import { tone, noise } from "./sound.js";
 import { K } from "./smallhouse.js";
 import { TOP, BACK as WALL } from "./fullroom.js";
+import { page, cover } from "./notebook.js";
 import { Y } from "./board.js";
 X.LOOPS["kitchen-far"] = 12; X.NEEDS.smalltable = ["kitchen-far", "window-hum"];
 const Q = new URLSearchParams(typeof location !== "undefined" ? location.search : ""), T0 = TOP + Y;
@@ -38,10 +39,6 @@ const S = { looks: 1.3, idle: 5.5, near: 3.0, street: 6.4, flag: 2.0, face: 3.0,
 export function needTable() { return Promise.all([X.load("smalltable"), readyPieces(["velvet"])]); }
 /** half eaten and still warm: on the table's edge, where nobody'd put a plate who hasn't run off to the kitchen that moment */
 const PLATES = [[1.06, 0.82], [0.40, 1.29], [-1.28, -0.36]];
-/** The notebook: every line in another hand */
-const NOTES = [["Paper for the empty apartment?", "Did it. On the pink car.", "italic 600 52px 'Segoe Script', 'Bradley Hand', 'Snell Roundhand', cursive", "#22407a", -0.012], ["My good lamp's down on the", "sidewalk, for whoever wants it.", "700 46px Georgia, 'Times New Roman', serif", "#5a2a1c", 0.010], ["SUNDAY: CARS OFF,", "FOR DUSTING.", "800 50px 'Trebuchet MS', Fredoka, sans-serif", "#1f5a35", -0.020], ["Somebody should be", "friends with Platz.", "500 70px 'Comic Sans MS', 'Marker Felt', Fredoka, cursive", "#3a2b57", 0.014]];
-const page = (x, w, h) => { x.fillStyle = "#fbf4dd"; x.fillRect(0, 0, w, h); x.fillStyle = "rgba(90,130,170,.30)"; for (let y = 120; y < h - 30; y += 66) x.fillRect(0, y, w, 2.5); x.fillStyle = "rgba(200,80,80,.35)"; x.fillRect(64, 0, 3, h); x.textAlign = "left"; x.textBaseline = "alphabetic"; NOTES.forEach(([a, b, f, c, t], i) => { x.save(); x.translate(86, 108 + i * 264); x.rotate(t); x.font = f; x.fillStyle = c; const m = Math.max(x.measureText(a).width, x.measureText(b).width), k = Math.min(1.12, (w - 150) / m); x.scale(k, Math.max(1, k)); x.fillText(a, 0, 0); x.fillText(b, i % 2 ? 26 : 8, i === 3 ? 80 : 66); x.restore(); }); };
-const cover = (x, w, h) => { x.fillStyle = "#3d6b5c"; x.fillRect(0, 0, w, h); x.fillStyle = "rgba(255,255,255,.05)"; for (let i = 0; i < 160; i++) x.fillRect((i * 137) % w, (i * 211) % h, 26, 3); x.fillStyle = "#f3ecd6"; x.fillRect(w * 0.20, h * 0.20, w * 0.60, h * 0.17); x.strokeStyle = "#b64a3c"; x.lineWidth = 6; x.strokeRect(w * 0.20 + 12, h * 0.20 + 12, w * 0.60 - 24, h * 0.17 - 24); /* (glue) */ for (const [a, b, q] of [[0.62, 0.66, 0.10], [0.70, 0.73, 0.055], [0.30, 0.86, 0.07], [0.80, 0.52, 0.035]]) { const g = x.createRadialGradient((a - q * 0.3) * w, (b - q * 0.3) * h, 0, a * w, b * h, q * w); g.addColorStop(0, "rgba(255,255,250,.95)"); g.addColorStop(0.75, "rgba(238,232,205,.85)"); g.addColorStop(1, "rgba(200,190,150,.55)"); x.fillStyle = g; x.beginPath(); x.ellipse(a * w, b * h, q * w, q * w * 0.8, 0.4, 0, 7); x.fill(); } };
 /** What stands about at the big table besides the board: the plates, the drawer (shut) and the notebook on its string. In the big room's own meters */
 export function about(N) {
     const own = N.R.own, g = new THREE.Group(), b = new Bag(); g.name = "About"; for (const [x, z] of PLATES) { lathe(b, [[0.001, 0.004], [0.070, 0.004], [0.108, 0.016], [0.112, 0.021], [0.072, 0.011], [0.001, 0.010]], "#f0eadc", x, TOP, z, 24); b.ball(0.034, 0.018, 0.026, "#c9824a", x - 0.026, TOP + 0.026, z + 0.010, 9).ball(0.020, 0.014, 0.018, "#6fae4c", x + 0.030, TOP + 0.022, z - 0.02, 8).box(0.004, 0.004, 0.15, "#d5dade", x + 0.055, TOP + 0.024, z + 0.03, 0.12, 0.5, 0); } const m = b.done("PlatesLeft"); own(m.geometry); g.add(m);
