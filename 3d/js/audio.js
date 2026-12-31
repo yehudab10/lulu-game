@@ -74,15 +74,16 @@ export function unlockAudio() {
         shareBus = ctx.createGain();               // the features' own little synths (sharedOut below): at the level they had by themselves
         shareBus.gain.value = 1 / 0.9;
         shareBus.connect(master);
-        const wake = ctx.resume.bind(ctx); ctx.resume = () => (held ? Promise.resolve() : wake());      // (a feature may wake it up, but never under an ad)
+        const up = ctx.resume.bind(ctx); ctx.resume = () => (held ? Promise.resolve() : up());      // (a feature may wake it up, but never under an ad)
         noiseBuf = makeNoise();
         buildEngine();
         buildWind();
         buildScreech();
         initSpatial(ctx, master);
+        if (held) rest();
     }
     // "suspended" (autoplay policy) or iOS's "interrupted" (a call, an ad, the app backgrounded)
-    if (ctx.state !== "running" && ctx.state !== "closed") ctx.resume().catch(() => {});
+    if (ctx.state !== "running") wake();
     probeVolume();
     sync();
 }
@@ -599,24 +600,28 @@ export function toggleMusic() { musicOn = !musicOn; sync(); return musicOn; }
  *  positional voices — is suspended); holdAll(false) picks it all up again. What the game asks for meanwhile (another
  *  song, a tap on the ad that also reaches the page) waits for that. (features/native/ads.js) */
 let held = null;
+// ASK, whatever ctx.state says: it only changes once the phone has done it. An iPad still says "running" right after suspend() (a short
+// hold let go of then never woke the sound again), and "suspended" while it wakes up (an ad right then didn't hold it). The phone does
+// what it is asked in order, so the last word counts. (An ad's own sound can also have made iOS "interrupt" it, before or after our hold.)
+const rest = () => { if (ctx && ctx.state !== "closed") ctx.suspend().catch(() => {}); };
+const wake = () => { if (ctx && ctx.state !== "closed") ctx.resume().catch(() => {}); };
 export function holdAll(on) {
     if (on) {
         if (held) return;
         held = {};
         hush();
-        if (ctx && ctx.state === "running") ctx.suspend().catch(() => {});
+        rest();
     } else {
         if (!held) return;
         held = null;
-        // (whatever it was before: an ad's own sound makes iOS "interrupt" the context, before or after our hold)
-        if (ctx && ctx.state !== "running" && ctx.state !== "closed") ctx.resume().catch(() => {});
+        wake();
         sync();
     }
 }
 /** Tests: is the sound held (by an ad)? */
 export function audioHeld() { return !!held; }
 // the page goes into the background: the song waits (Safari played it on under another app), and goes on when she's back
-if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (ctx) sync(); });
+if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => { if (!ctx) return; if (!document.hidden && ctx.state !== "running") wake(); sync(); });
 
 /** Music dips a little under a dialogue line (core/dialog.js) — only from the normal level (a pause / the phone's own
  *  deeper duck, a crossfade, a new track are left alone), and back up only if nothing else moved it meanwhile. */
