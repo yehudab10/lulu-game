@@ -54,7 +54,7 @@ export function purse() { const g = new THREE.Group(), b = new THREE.Mesh(new TH
 // ── the pictures ── from: [along the road, up, toward the sea], where to, how wide. Upright · sideways. Measured from where the two of them stand (N.F)
 export const SHOT = {
     end: { t: [[6.4, 2.05, 1.1], [-0.9, 0.98, -0.06], 40], w: [[5.4, 1.75, -1.6], [-0.6, 0.98, 0.6], 34] },
-    palm: { t: [[0.80, 1.33, -0.22], [0.30, 0.885, -0.105], 30], w: [[0.80, 1.33, -0.22], [0.29, 0.905, -0.105], 21] },
+    palm: { t: [[0.80, 1.33, -0.22], [0.30, 0.885, -0.105], 35], w: [[0.80, 1.33, -0.22], [0.29, 0.905, -0.105], 21] },
     /** over her shoulder: hers, one after another, and at the other end of them Mirel, and behind her everything else */
     yours: N => { const l = N.P.lulu, m = N.P.mirel, u = m.u - l.u, v = m.v - l.v, d = Math.hypot(u, v), q = (b, k, y, f) => [[-u / d * b - v / d * k, y, -v / d * b + u / d * k], [u * 0.72, 0.78, v * 0.72], f]; return { t: q(3.3, 1.5, 2.2, 43), w: q(2.9, 2.2, 1.75, 33) }; },
     give: { t: [[4.7, 1.75, 1.2], [-0.3, 0.60, 0.1], 42], w: [[4.4, 1.35, -2.0], [-0.5, 0.65, 0.35], 34] },
