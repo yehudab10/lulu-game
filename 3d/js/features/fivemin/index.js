@@ -43,7 +43,7 @@ async function over(n) {
     const mine = run, more = n < OPEN && seasonOf(n + 1) === seasonOf(n);      /* (a season ends on the first page, and the next one begins there) */ if (!S.done.includes(n)) S.done.push(n); if (n === LAST) finish(facts().went); if (more && JOINS.has(n + 1)) return joined(n + 1, mine); S.after = more ? null : [n, mine.beat.id]; if (!more) S.kept = null; S.beat = ""; S.ch = more ? n + 1 : 0; saveSoon(); let bad = null;
     await Promise.all([stage.rest(), more ? chapter(n + 1).catch(e => { bad = e; }) : 0]); if (run !== mine) return;      // (she went to the first page meanwhile)
     if (bad) return lost(bad);
-    if (more) return void play("", true); setState("title"); stage.fade(1, 0); lighten(ctx.renderer); stage.fade(0, 1.8);
+    if (more) return void play("", true); setState("title"); stage.fade(1, 0); lighten(ctx.renderer, 10); stage.fade(0, 1.8);
 }
 /** The next one begins on this one's last picture: nothing is cleared away, and its first beat takes over the place she's in (the beat's `enter`). Written down first, so that a reload comes back here and not to the last scene. */
 async function joined(n, mine) { let c; try { c = await chapter(n); } catch (e) { if (run === mine) { mark(n, ""); lost(e); } return; } if (run !== mine) return; mark(n, c.beats[0].id); mine.stop(); run = new Run(c, api); stage.world.run = run; run.play(c.beats[0].id, false); }

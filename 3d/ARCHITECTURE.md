@@ -583,6 +583,8 @@ The line carries one thing at a time: the scripts → what the title's picture s
   grass picture, so a stone town came out as a lawn; `pave` draws slabs in the tint's own colour. Tests `roomground`, `roomperf`.
 * **Her weight** (`lulu/person.js` › `carry()`, numbers `CARRY`): two springs on top of the walk cycle — the spine leans into a
   start / a run and tips back on a stop (the head stays level, the feet aren't touched), the `Hem` bone trails and swings. Test `lulucarry`.
+* **Shaders of a scene that's over (`core/kept.js › lighten`).** The keeper holds up to 160 shaders nobody uses, for the next visit; Story Mode never goes
+  back into a scene, so in the dark between two (`athome/chapter.js`, `fivemin/index.js`) it keeps only the 40 used last. Never in a picture.
 * **What stays on the graphics card (`core/kept.js`, ci/leak 2026-12-22).** three.js uploads a geometry / texture the first time it is
   drawn and only `dispose()` ever frees it: taking an object out of the scene frees nothing. So whatever you BUILD for a visit (a
   chunk, a stop, a town's boards) you also let go:
