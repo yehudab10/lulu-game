@@ -1,6 +1,6 @@
 // 7.8 B "THE CHAIR" (docs/next/home/cold.md), played by itself: once with somebody pressing all the time, once with nobody touching it at all, on a weak phone. Then its pictures at the small sizes and sideways.
 //   Both ways come to the same end by themselves, and see the same: every cut in the same order, all seven lights. The lines are the page's. The place beside her stays empty once the chair's gone, and its cup stays. And no picture's heavier than it may be.
-const TRI = 125000, DRAWS = 90, LINES = ["heresatable", "needsdusting", "isthisaman", "oneminute7"], SEEN = "chair cake terrace dial house hat peg house two key two gus drawer lights phone chair";
+const TRI = 125000, DRAWS = 90, LINES = ["heresatable", "needsdusting", "isthisaman", "oneminute7"], SEEN = "chair cake terrace dial house hat peg house two key two gus leave drawer lights phone chair";
 module.exports = {
   name: "homekept", hasTouch: true, save2d: { totalCoins: 777 }, save3d: { settings: { quality: "low" } }, viewport: { width: 390, height: 844 },
   async run(t) {
@@ -18,7 +18,7 @@ module.exports = {
       t.check(`${name}: it's over by itself, says so once, and nothing more`, r.over && r.ends === 1 && !r.end.length, J([r.over, r.ends, r.end, r.secs])); t.check(`${name}: 75 seconds at most, and something for the hands within ten`, r.secs <= 75 && r.first <= 10, J([r.secs, r.first])); t.check(`${name}: the four lines, in order`, J(r.said) === J(LINES), J(r.said)); t.check(`${name}: every picture, in order, and the last one is the first`, r.cuts.join(" ") === SEEN, r.cuts.join(" ")); t.check(`${name}: all seven lights`, r.lit.length === 7, J(r.lit));
       t.check(`${name}: at the end every chair's gone, the piece of cake's still whole, and there's the one lamp`, r.gone && r.whole && r.lamp && !r.arm, J([r.gone, r.whole, r.lamp, r.arm])); t.check(`${name}: the sign's inside the picture, all ${r.n} times`, r.n === 11 && !r.bad.length, J([r.n, r.bad])); t.check(`${name}: nobody nearer to the lens than 0.6 m`, !Object.keys(r.near).length, J(r.near)); t.check(`${name}: no picture over ${TRI} triangles or ${DRAWS} draws`, !r.heavy.length && r.top[0] > 20000, J(r.heavy.slice(0, 6))); };
     for (const [name, every] of [["pressed", 0.3], ["nobody", 0]]) { if (!await opens(name)) continue; const r = saw[name] = await plays(every); judge(name, r); await t.shot(name); }
-    if (saw.pressed && saw.nobody) t.check("whoever presses gets on, and the lights still come one after the other", saw.pressed.secs < saw.nobody.secs - 6 && saw.pressed.lit.every((s, i, a) => !i || s - a[i - 1] > 1.0), J([saw.pressed.secs, saw.nobody.secs, saw.pressed.lit]));
+    if (saw.pressed && saw.nobody) t.check("whoever presses gets on, and the lights come one after the other, each sooner than the last", saw.pressed.secs < saw.nobody.secs - 6 && [[saw.pressed, 0.34], [saw.nobody, 0.05]].every(([q, e]) => q.lit.length === 7 && q.lit.every((s, i, a) => i < 2 || s - a[i - 1] < a[i - 1] - a[i - 2] + e)), J([saw.pressed.secs, saw.nobody.secs, saw.pressed.lit]));
     for (const [w, h] of [[320, 640], [360, 740], [844, 390], [640, 320]]) { await p.setViewportSize({ width: w, height: h }); if (await opens(`${w} x ${h}`)) judge(`${w} x ${h}`, await plays(0.9)); }
   },
 };
