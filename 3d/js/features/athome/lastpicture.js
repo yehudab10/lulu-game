@@ -31,7 +31,9 @@ export const TITLE = "MAKE YOURSELF AT HOME.", LINE = "The spot out front is you
 const FILES = { told: () => import("./lasttold.js"), kept: () => import("./lastkept.js"), nothing: () => import("./lastnothing.js") };
 const Q = new URLSearchParams(typeof location !== "undefined" ? location.search : ""), which = o => [o.ending, Q.get("ending"), knows("curb") || knows("ending"), "nothing"].find(e => FILES[e]);
 export const need = async (o = {}) => { const [M] = await Promise.all([FILES[which(o)](), import("./settle.js"), import("./lastmorning.js").then(q => q.need())]); await M.need(); };
-export async function open(o = {}) { await need(o); const way = which(o), M = await FILES[way](), B = await import("./lastmorning.js"); return hers({ ...o, make: class extends LastPicture { constructor(q) { super(q, way, M.Ending, B.Morning); } } }); }
+export async function open(o = {}) { await need(o); const way = which(o), M = await FILES[way](), B = await import("./lastmorning.js"); const s = await hers({ ...o, make: class extends LastPicture { constructor(q) { super(q, way, M.Ending, B.Morning); } } });
+    // (every shader, picture and shape is on the graphics card before it begins, also the street that only comes later: nothing stands still while the lens turns round)
+    const { warm } = await import("./slideshape.js"); if (s && s.dawn) { await warm({ set: s.dawn.street }, 2); await warm({ set: s.dawn.hall }, 1); } if (s) await warm(s); return s; }
 /** What goes across to the regular game, once per save (door.js › give, if it's there already) → true if something was hers for the first time just now */
 const gives = () => { try { const f = DOOR["give"], n = f && f({ sign: SIGN }); return !!(n && n.length); } catch (e) { console.error("[story] give", e); return false; } };
 
@@ -50,9 +52,9 @@ export class LastPicture extends Stays {
     seen_() { if (this.saw) return; this.saw = true; this.booked = gives(); }
     async card() {
         this.part = "card"; const el = this.el = document.createElement("div"), put = (t, css) => { const s = document.createElement("span"); s.textContent = t; s.style.cssText = "display:block;transition:opacity .9s;opacity:0;text-wrap:balance;" + css; el.append(s); void s.offsetWidth; return s; };
-        el.id = "ahEnd"; el.style.cssText = "position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 7vw;z-index:28;pointer-events:none;color:#fdf6e6;font-family:Fredoka,system-ui,sans-serif"; document.body.append(el);
-        const a = put(TITLE, "font-weight:700;font-size:clamp(38px,min(12.5vw,17vh),104px);line-height:1.06;letter-spacing:.01em;text-shadow:0 2px 26px rgba(11,8,7,.75)"); a.style.opacity = 1; await this.Z.over(T.in, k => dark(0.58 * soft(k))); await this.wait(T.title - 1); a.style.opacity = 0; await this.Z.over(T.out, k => dark(lerp(0.58, 1, soft(k)))); a.remove(); await this.wait(T.black);
-        if (this.booked) { const b = put(LINE, "font-weight:600;font-size:24px;line-height:1.45;max-width:21em"); b.style.opacity = 1; await this.wait(T.line); b.style.opacity = 0; await this.wait(T.end); }
+        el.id = "ahEnd"; const w = this.wide;          /* (upright over their heads, sideways at their feet, in one line: nobody has it across the face) */ el.style.cssText = `position:fixed;inset:0;display:flex;align-items:${w ? "flex-end" : "flex-start"};justify-content:center;text-align:center;padding:${w ? "0 4vw 6vh" : "max(7vh, calc(env(safe-area-inset-top) + 3vh)) 7vw 0"};z-index:28;pointer-events:none;color:#fdf6e6;font-family:Fredoka,system-ui,sans-serif`; document.body.append(el);
+        const a = put(TITLE, `font-weight:700;font-size:${w ? "clamp(26px,min(6vw,13vh),84px);white-space:nowrap" : "clamp(34px,min(11.5vw,7vh),84px)"};line-height:1.06;letter-spacing:.01em;text-shadow:0 2px 26px rgba(11,8,7,.75)`); a.style.opacity = 1; await this.Z.over(T.in, k => dark(0.58 * soft(k))); await this.wait(T.title - 1); a.style.opacity = 0; await this.Z.over(T.out, k => dark(lerp(0.58, 1, soft(k)))); a.remove(); await this.wait(T.black);
+        if (this.booked) { el.style.alignItems = "center"; el.style.padding = "0 7vw"; const b = put(LINE, "font-weight:600;font-size:24px;line-height:1.45;max-width:21em"); b.style.opacity = 1; await this.wait(T.line); b.style.opacity = 0; await this.wait(T.end); }
     }
     // ── what the endings use ──
     eye(f) { this.lens_ = f; }
@@ -74,7 +76,7 @@ export class LastPicture extends Stays {
     }
     opens(k) { this.ajar_ = k; this.leaf.rotation.y = -1.75 * k; this.hall.visible = k > 0.002; for (const o of this.plank) o.visible = !this.hall.visible; this.hallLight.intensity = 7 * Math.min(1, k * 1.6); }
     update(dt, P) {
-        super.update(dt, P); if (this.gone) return; const c = this.set.camera, V = this.seen; if (!this.lens_) { const s = this.stands; s.p.copy(c.position); s.q.copy(c.quaternion); s.fov = c.fov; } else { const f = c.fov; this.lens_(c); if (Math.abs(c.fov - f) > 1e-4) c.updateProjectionMatrix(); c.updateMatrixWorld(); }
+        super.update(dt, P); if (this.gone) return; const c = this.set.camera, V = this.seen; if (V && V.set && (!ctx.view || ctx.view.scene !== V.set.scene)) V.show();          /* (the room shows itself when the scene begins, after sets(): then the morning would never be seen) */ if (!this.lens_) { const s = this.stands; s.p.copy(c.position); s.q.copy(c.quaternion); s.fov = c.fov; } else { const f = c.fov; this.lens_(c); if (Math.abs(c.fov - f) > 1e-4) c.updateProjectionMatrix(); c.updateMatrixWorld(); }
         const w = this.asks && this.asks.where, cam = V ? V.camera : c; if (w && !ctx.paused && (V || this.lens_) && cam) promptAt(glyph("interact"), typeof w === "function" ? w() : w, cam, 0);
     }
     every(dt, use) { this.end_.every(dt, use); }

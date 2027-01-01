@@ -10,10 +10,12 @@ import { scene } from "./voice.js";
 import { mark, S } from "./state.js";
 import { gone, stands } from "./loading.js";
 const GONE = Symbol("gone");
+/** Where in its list a chapter's beat is. A SAVE MAY NAME A SCENE THAT ISN'T THERE ANY MORE: the chapter says which of the ones that stayed comes next (`gone: { its name: that one's }`), and she goes on there. -1: nobody knows that name. */
+export function whereIs(ch, id) { const at = n => ch.beats.findIndex(b => b.id === n); let i = at(id); for (let n = 0; i < 0 && ch.gone && ch.gone[id] && n < 9; n++) i = at(id = ch.gone[id]); return i; }
 export class Run {
     constructor(chapter, stage) { this.ch = chapter; this.stage = stage; this.waits = new Set(); this.dead = false; this.beat = null; }
     async play(id, fresh = true) {
-        const B = this.ch.beats; let i = Math.max(0, B.findIndex(b => b.id === id)), f = fresh;
+        const B = this.ch.beats; let i = Math.max(0, whereIs(this.ch, id)), f = fresh;
         try {
             while (i < B.length && !this.dead) {
                 const b = this.beat = B[i]; mark(this.ch.n, b.id); scene(B, i);

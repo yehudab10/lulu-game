@@ -2,7 +2,7 @@
 const A = "ctx.athome.now", up = async (t, js) => t.game(`(() => { const N = ${A}; return ${js}; })()`);
 const rest = `(async () => { const O = { beats: [], max: [0, 0], said: [] }; let was = "", at = 0; const cost = () => { const R = ctx.renderer, w = R.info.autoReset; R.info.autoReset = false; R.info.reset(); R.render(N.set.scene, N.set.camera); const o = [R.info.render.calls, R.info.render.triangles]; R.info.autoReset = w; return o; };
   for (let i = 0; i < 1500 && !N.done; i++) { N.step(1 / 30, {}); await null; await null; await null; if (i % 40 === 0) await new Promise(q => setTimeout(q, 0)); const q = N.beat; if (q !== was) { was = q; at = i; O.beats.push(q); } if (i - at === 14) { const C = cost(); O.max = O.max.map((x, k) => Math.max(x, C[k])); } if (N.beat === "leans") O.out = [N.post.position.x, N.bench.position.x, N.glow.visible]; if (N.beat === "apart") O.board = N.T.board.visible; }
-  O.done = N.done; O.pot = N.T.pot.position.toArray().map(x => +x.toFixed(2)); return O; })()`;
+  O.done = N.done; O.said = (N.said || []).slice(); O.pot = N.T.pot.position.toArray().map(x => +x.toFixed(2)); return O; })()`;
 module.exports = {
   name: "homeonlylamp", save3d: { settings: { quality: process.env.FIVE_LOOK || "low" } }, viewport: { width: 390, height: 844 },
   async run(t) {
@@ -21,7 +21,7 @@ module.exports = {
         const s = await till(`N.k.${m} >= 1`, 200); t.check(`${n}: ${m}: it's where it belongs`, s >= 0 && (how !== "nobody" || s > 40), String(s));
       }
       const E = await g(rest), S = JSON.stringify(E); console.log(`    ${n}: ${S}`); t.check(`${n}: all of it comes, in its order`, E.done && E.beats.filter(q => q !== "bench").join(" ") === "leans cheer eye go apart end", S); t.check(`${n}: out there the lamp's by the bells, it's on, and the bench is under it`, !!E.out && Math.abs(E.out[0] + 1.25) < 0.02 && Math.abs(E.out[1] - E.out[0]) < 0.3 && E.out[2], S); t.check(`${n}: the pot's on the table, the long board under his arm`, E.board && E.pot[1] > 0.6 && E.pot[1] < 0.9, S);
-      const said = await g("(N.said || []).slice()"); t.check(`${n}: the three lines, in their order`, ["onlythelamp", "fineeye", "itpullsapart"].every((q, i, L) => said.includes(q) && (!i || said.indexOf(q) > said.indexOf(L[i - 1]))), JSON.stringify(said));
+      const said = E.said; t.check(`${n}: the three lines, in their order`, ["onlythelamp", "fineeye", "itpullsapart"].every((q, i, L) => said.includes(q) && (!i || said.indexOf(q) > said.indexOf(L[i - 1]))), JSON.stringify(said));
       if ((process.env.FIVE_LOOK || "low") === "low") t.check(`${n}: never more than 90 draws and 170,000 triangles`, E.max[0] <= 90 && E.max[1] <= 170000, S);
     }
     t.check("no errors", !t.errors.length, t.errors.slice(0, 3).join(" | "));

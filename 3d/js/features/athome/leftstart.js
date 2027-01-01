@@ -3,6 +3,7 @@
 import { hangs } from "./hairspoon.js";
 import * as THREE from "three";
 import * as PP from "../fivemin/people.js";
+import { nightly } from "./nightclothes.js";
 import * as talk from "../fivemin/talk.js";
 import { CAST_, needUpstairs } from "../fivemin/upstairs.js";
 import { crowd, readyCrowd } from "../fivemin/crowd.js";
@@ -43,7 +44,7 @@ export class Before {
         { const p = this.post = new THREE.Group(); p.position.set(Q[0] - 0.35, y(Q[1]), Q[1] - 0.1); p.add(mesh([["c", 0, 0, 0, 0.055, 5.2, "#5F7268"], ["c", 0, 0, 0, 0.12, 0.5, "#50625A"], ["o", 0, 5.35, 0, 0.26, "#FFE2A0", 2.4], [0.02, 1.16, 0.115, 0.26, 0.36, 0.12, "#4E6B60"], [0.02, 1.20, 0.180, 0.20, 0.26, 0.02, "#2C3A35"], [0.17, 1.18, 0.24, 0.03, 0.32, 0.20, "#5D7D70"]])); G.add(p); this.sets.push(p); }
         this.rec = mesh([["c", 0, -0.075, 0, 0.0145, 0.15, "#23262A"], ["c", 0, 0.070, 0.012, 0.030, 0.028, "#23262A"], ["c", 0, -0.095, 0.012, 0.030, 0.028, "#23262A"]]); this.rec.visible = false; G.add(this.rec); this.cord = new THREE.Mesh(own(new THREE.BufferGeometry()), new THREE.MeshStandardMaterial({ color: "#23262A" })); own(this.cord.material); this.cord.visible = false; this.cord.frustumCulled = false; G.add(this.cord);
         // the house itself: six one knows, and whoever else lives there
-        this.who = {}; for (const [k, f] of [["peg", CAST_.peg()], ["winston", CAST_.winston()], ["connie", CAST_.connie()], ["gus", CAST_.gus()], ["robe", PP.bathrobe()], ["big", CAST_.stoveman()]]) this.who[k] = add(f);
+        this.who = {}; for (const [k, f] of [["peg", CAST_.peg()], ["winston", CAST_.winston()], ["connie", CAST_.connie()], ["gus", CAST_.gus()], ["robe", PP.bathrobe()], ["big", CAST_.stoveman()]]) this.who[k] = add(f); nightly(Object.fromEntries(["connie", "gus", "winston"].map(k => [k, { p: this.who[k].f }])), own); this.who.winston.f.wear({ hat: false });          /* (in dressing gowns, curlers and without his hat, as in 7.2 and 7.3) */
         this.C = crowd({ n: low ? 7 : 11, area: [-1, 1, -1, 1], seed: 5, shadow: false }); this.C.area = [-60, 60, -160, 60]; this.C.obj.traverse(q => { if (q.isMesh) q.frustumCulled = false; }); G.add(this.C.obj); this.C.obj.visible = false; for (const p of this.C.people) p.still = true;
         // (no child anywhere in the sliding street: whoever the crowd makes small is grown up here)
         for (const m of this.C.groups) m.userData.L.forEach((p, i) => { if (p.kid || p.s < 0.9) { p.kid = false; p.s = 0.94 + 0.03 * (i % 4); p.head = 1; m.userData.D.setZ(i, 1); } });
