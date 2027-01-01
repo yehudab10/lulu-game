@@ -99,7 +99,7 @@ function updateBlobs(camera) {
 
 // ── ✨ reflections: a little PMREM of the sky ─────────────────────────────
 const PAINT = /^(Paint|Body|BodyLight|CopPaint|CopWhite)$/;
-const ENV = { pm: null, rt: null, scene: null, sky: null, t: 99, sig: -1, tagged: new Set(), scanT: 0, roadOn: false };
+const ENV = { pm: null, box: null, rt: null, scene: null, sky: null, t: 99, sig: -1, tagged: new Set(), scanT: 0, roadOn: false };
 function envScene() {
     if (ENV.scene) return ENV.scene;
     const s = new THREE.Scene();
@@ -122,15 +122,21 @@ function skySig() {
     return u.top.value.r * 7 + u.top.value.g * 5 + u.mid.value.r * 3 + u.mid.value.b * 2 + u.bottom.value.g + L.sun.intensity * 0.5 + ctx.world.groundTint.g * 0.3 + L.sunOffset.x * 0.01;
 }
 /** The graphics were gone and came back: the sky in the paint is empty (her pink car stood there red until the sky changed enough). Made new at the next frame. */
-function envAgain() { if (ENV.pm) { ENV.pm.dispose(); ENV.pm = null; } ENV.sig = -1; ENV.t = 99; }
+function envAgain() { if (ENV.pm) { ENV.pm.dispose(); ENV.pm = null; } ENV.box = null; ENV.sig = -1; ENV.t = 99; }
 if (typeof document !== "undefined") document.addEventListener("webglcontextrestored", envAgain, true);
+/** three makes the box behind that little sky anew each time and throws it away in the same frame, and its shader with it: built again, and waited for,
+ *  every 15 s of play (10–80 ms here). One like it that stays keeps the shader (ci/ipad-smooth; test shaders). */
+function keepBox() {
+    if (ENV.box) return; const r = ctx.renderer, was = r.getRenderTarget(), rt = new THREE.WebGLRenderTarget(1, 1), sc = new THREE.Scene(), box = ENV.box = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial({ name: "PMREM.Background", side: THREE.BackSide, depthWrite: false, depthTest: false }));
+    r.setRenderTarget(rt); try { r.compile({ traverse(cb) { cb(box); }, traverseVisible() { } }, ctx.camera, sc); } finally { r.setRenderTarget(was); rt.dispose(); }
+}
 function rebuildEnv() {
     const u = ctx.world.sky.material.uniforms, U = ENV.sky.uniforms, L = ctx.lights;
     U.top.value.copy(u.top.value); U.mid.value.copy(u.mid.value); U.bottom.value.copy(u.bottom.value);
     U.ground.value.set("#6a9a4c").multiply(ctx.world.groundTint).multiplyScalar(0.55 * Math.min(1, L.hemi.intensity));
     U.sun.value.copy(L.sunOffset).normalize();
     U.sunCol.value.copy(L.sun.color).multiplyScalar(Math.min(1, L.sun.intensity / 2.6));
-    if (!ENV.pm) ENV.pm = new THREE.PMREMGenerator(ctx.renderer);
+    if (!ENV.pm) { ENV.pm = new THREE.PMREMGenerator(ctx.renderer); keepBox(); }
     // (its cube faces + blur passes go through the renderer's raw render: they're not the game's draw calls)
     const r = ctx.renderer, pub = r.render;
     let rt;
@@ -205,6 +211,8 @@ export function gfxFrame(dt, camera) {
     ctx.renderer.toneMappingExposure = 1.05 + 0.13 * night;
 }
 /** The sky's pre-filtered environment map (MEDIUM / HIGH; null on LOW) — features/looktest lights the scene with it. */
+/** (tests) the sky in the paint is made again at the next frame. */
+export function skyAgain() { ENV.sig = -1; ENV.t = 99; }
 export function skyEnvTexture() { return ENV.rt ? ENV.rt.texture : null; }
 export function gfxInfo() {
     return { envFresh: !ENV.rt || !ctx.world || !ctx.world.sky || Math.abs(skySig() - ENV.sig) <= 0.4, blobs: blobs ? blobs.count : 0, blobsOn: !!(blobs && blobs.visible), env: !!ENV.rt, painted: ENV.tagged.size, wetRoad: ENV.roadOn, sway: WIND.uSway.value, leaves: leafMaterials().length };

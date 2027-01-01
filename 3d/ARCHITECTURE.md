@@ -499,6 +499,11 @@ The line carries one thing at a time: the scripts → what the title's picture s
     browser's own shader cache makes a second visit cheaper on a real device. Its own cost (4× CPU): 0.14–0.17 ms a
     frame driving, 0.5–0.65 ms in towns / rooms; an off-scene tree is tracked by its top group only (~340 entries, was
     ~4,400 parts).
+    **A picture that turns into another one while she looks at it (`core/rehearse.js`, `ci/story-flip`; tests `fiveflip1–4`).** What is drawn into a picture of one's own needs its own shader (plain colors, other samples) and
+    `warm.js` only makes the one for the screen, so the first such frame built all of them at once: 29, and 2–3 s on an iPad. `new Rehearsal(function* (q) { yield* q.shaders(list, V); yield* q.textures(list); yield* q.draws(list, V, all); })`,
+    `q.tick()` once a frame: one shader at a time and asked about only when the browser says it's there, one first draw at a time (three corners, into 4 × 4 pixels of the same kind: a phone's driver finishes a shader only there),
+    ≤ 0.5 MB a frame. `V` = where it will be drawn, for whom and under what conditions (`SCREEN(scene)` or `{ scene, cam, target, under, loose }`). `q.hurry`: somebody waits; `q.blind`: in the dark, all at once; `q.end()`.
+    `scripts/lib/frameprobe.js` counts what every single frame asks of the graphics card: shaders built, first draws, MB (counts, not milliseconds: they're the same on every machine).
     **Made once, for the picture it's drawn in** (`ci/polish-engine`, 2026-12-23; test `shaders`; `node scripts/smooth/programs.js` lists every
     program, who asked for it, and which were never drawn with). A program's key holds the target's color space + tone mapping and the
     NUMBER of lights of each kind, so a compile under other conditions makes one that is never used:
@@ -8309,6 +8314,8 @@ and `copy-web.js` keeps all of it out of the iPhone app.
   can reach; whoever had finished goes on from there when it's raised.
 - **A beat can begin from nothing** (`from`): a reload begins the same beat again. Never let a beat rely on what the one before left lying about: play it directly, too (`ctx.five.open = N; ctx.five.begin(N); ctx.five.play("<beat>")`).
 - **Scenes of their own** register with the stage (`stage.extend`: `ACT`, `COND`, `PLACES`, `SETS`) and free everything when they're left, in the middle, too (`five/mem*.js` counts).
+- **A place may have something to get ready first:** `ready()` beside `tick` / `controls` / `dispose` returns a promise (or null); `stage.js › setup` keeps the picture dark until it's kept. A big change in the middle of a scene is
+  prepared while the scene before it is played (`core/rehearse.js`), and if she's faster, the world goes on moving until it's there.
 - **Words** only in `lines.js`; a line that a scene's file says itself (not a step) stands in `spoken.js › ALSO`, or its voice comes late. **Sounds** through `sound.js`; what a scene fetches is its `NEEDS`.
 - **Hands:** one stick, one ✋. Everything one can tap is measured on three phones, both ways round (`scripts/tests3d/five/reach.js`). Whoever does nothing gets through as well.
 - **The save** is its own (`window.__luluSave`): the wallet, cars and everything else of the regular game are read at most, never written.
