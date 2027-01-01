@@ -24,6 +24,8 @@ export const NOTES = [
       text: "In the story, the street turns over in one go now. It gets itself ready while you drive through the puddles." },
     { id: "story-sooner", date: "2027-01-01", kind: "small", emoji: "🎡", title: "The story picks up the pace",
       text: "Story Mode's last chapter gets to the good part sooner. Same people, less back and forth, and a new view of the town near the end." },
+    { id: "story-lean", date: "2027-01-01", kind: "small", emoji: "🪙", title: "Lean into the bends",
+      text: "Story Mode's walk through the night got quicker too. Lean into the bends: the better you lean, the more comes rolling after you." },
     { id: "story-long-night", date: "2027-01-01", kind: "small", emoji: "🌅", title: "The long night got shorter",
       text: "The end of Story Mode's fifth chapter moves along now. Keep your hand on things up there: it goes quicker when you help." },
     { id: "coney-on-the-way", date: "2027-01-01", kind: "small", emoji: "🎢", title: "Coney Island is ready when you are", where: "midwood:coneyQ",
