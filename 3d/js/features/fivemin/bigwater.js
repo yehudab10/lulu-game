@@ -25,6 +25,7 @@ import * as FOLK from "./people.js";
 import { GRID, HIGH, LOW, ringing } from "./coinnotes.js";
 import { CAR_U } from "../town/carshape.js";
 import * as OPENING from "./opening.js";
+import { frontLamps } from "./frontlamps.js";
 
 /** Metres a second: the ring; when the light lies down in it; when it waits to be led · out on the line, at first and later · how fast the wheel turns her (rad a second) */
 export const SPEED = { ring: 6.2, slow: 1.15, line: 9.5, far: 12, turn: 0.85 };
@@ -45,10 +46,10 @@ export const need = () => { X.load("water"); X.load("ringcars"); return Promise.
 
 export function enter() {
     HUD.prompt(""); const low = gfx.tier === "low", way = line(facts().wrote, facts().own), S = makeWater({ low, line: way }), L = F.lulu(), sk = SKINS[ctx.car.skinKey] || SKINS.pink;
-    const car = new THREE.Group(), body = cloneWithColors(models.lulu, { Body: sk.body, BodyLight: sk.light, BodyDark: sk.dark }); body.traverse(o => { if (/^(Driver|Hair_)/.test(o.name || "")) o.visible = false; }); car.add(body); S.scene.add(car); F.atWheel(L, body);
+    const car = new THREE.Group(), body = cloneWithColors(models.lulu, { Body: sk.body, BodyLight: sk.light, BodyDark: sk.dark }); body.traverse(o => { if (/^(Driver|Hair_)/.test(o.name || "")) o.visible = false; }); car.add(body); S.scene.add(car); const glass = frontLamps(body); if (glass) S.set.own(glass.geometry, glass.material); F.atWheel(L, body);
     const own = new THREE.PointLight("#ffd9e0", 0, 9, 1.4); own.position.set(0, 4.2, 0); car.add(own);      // (from above the others go dark; she doesn't)
     const gold = new Gold(way.coins.length, (u, v, o) => o.set(u, 0.02, v)); S.scene.add(gold.obj);
-    N = { S, L, own, car, body, way, gold, low, M: X.mouth(), t: 0, ht: 0, phase: "come", head: AT.gap - 0.46, v: SPEED.ring, idle: 0, near: null, me: { x: 0, z: 0, h: 0 }, list: Array.from({ length: RING.cars + 1 }, () => ({ x: 0, z: 0, h: 0, lamp: 1, brake: 0, on: 1 })), beam: { a: 2.2, on: 1, lie: 0, ahead: 0 }, sy: 0, turn: 0, up: 0, next: 0, rung: 0, toot: null, hello: 0, pulse: [], cam: new V(), look: new V(), fov: 60, snap: true, box: null, runs: [] };
+    N = { S, L, own, car, body, way, gold, low, M: X.mouth(), t: 0, ht: 0, phase: "come", head: AT.gap - 0.46, v: SPEED.ring, idle: 0, near: null, me: { x: 0, z: 0, h: 0 }, list: Array.from({ length: RING.cars + 1 }, () => ({ x: 0, z: 0, h: 0, lamp: 1, brake: 0, on: 1 })), beam: { a: 2.2, on: 1, lie: 0, ahead: 0 }, sy: 0, turn: 0, up: 0, next: 0, rung: 0, toot: null, hello: 0, pulse: [], cam: new V(), look: new V(), fov: 60, snap: true, box: null, runs: [] }; N.list[0].glass = !!glass;
     const r = RING.r + 27, a = AT.gap - 0.10; N.me.x = Math.cos(a) * r; N.me.z = -Math.sin(a) * r; N.me.h = Math.atan2(-N.me.x, -N.me.z) + 0.10; N.from = { ...N.me }; N.folk = ringFolk(S, low); N.sky = [CAR_U.uSkyHi, CAR_U.uSkyLo, CAR_U.uGround].map(u => [u, u.value.clone()]); CAR_U.uSkyHi.value.copy(STORM[0]); CAR_U.uSkyLo.value.copy(STORM[1]); CAR_U.uGround.value.copy(DEEP);
     A.setMusic(null); faces(S.cam); setState("smWater");
 }
