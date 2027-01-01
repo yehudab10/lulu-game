@@ -547,9 +547,12 @@ class Mist {
     }
 }
 let mist = null;
+const ensureMist = () => { if (!mist) { mist = new Mist(260); mist.points.visible = false; ctx.scene.add(mist.points); } };
+/** …and the weather (sky.js › skyParts). */
+export function weatherParts() { ensureMeshes(); ensureMist(); return [rainMesh, snowMesh, splashMesh, screen, bolt, mist.points]; }
 const SPRAY_RAIN = [0.84, 0.88, 0.93], SPRAY_SNOW = [0.97, 0.98, 1];
 function spray(dt) {
-    if (!mist) { mist = new Mist(260); ctx.scene.add(mist.points); }
+    ensureMist();
     const amt = Math.max(S.wet * 0.9, S.snowCover * 0.7);
     if (amt >= 0.06 && S.dt) {
         const car = ctx.car, col = S.snowCover > S.wet ? SPRAY_SNOW : SPRAY_RAIN;

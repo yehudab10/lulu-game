@@ -1,0 +1,43 @@
+// features/fivemin/ahead.js — WHILE THE FIRST PAGE STANDS THERE, WHAT SHE'LL GET IS GOT READY (ci/story-first): the one beat her button leads to, no other. Its files come, quietly; then
+// one of each kind of thing it's drawn with has its shader built and is drawn once where nobody sees it, a little a frame (core/ahead.js). Whoever presses sooner waits for nothing: what isn't
+// there is made behind the curtain, as for every other scene (core/curtain.js).
+//   soon(who)     who() → that beat's `from` (index.js › hers)
+//   A place or a day can hand over more than the people: `export function* ahead() { yield [mesh | person, its pictures, shared] }` (day.js). shared: its shape belongs to somebody else
+import * as THREE from "three";
+import { ctx, on } from "../../core/ctx.js";
+import { rehearse, stopAhead, worldView, drawAll } from "../../core/ahead.js";
+import { things } from "../../core/rehearse.js";
+import { keep } from "../../core/kept.js";
+import { CURTAIN } from "../../core/curtain.js";
+import * as stage from "./stage.js";
+import * as day from "./day.js";
+import * as PP from "./people.js";
+import { skyAndWeather } from "../atmos/index.js";
+
+export const AHEAD = { from: null, loaded: 0, drawn: 0, over: false, WAIT: 900 };
+let turn = 0; const STAY = new Set();          // (a shader of one's own is found again only as long as somebody has a material with it)
+const here = mine => mine === turn && ctx.state === "title";
+export function soon(who) {
+    if (!CURTAIN.on) return; const mine = ++turn; stopAhead("story"); AHEAD.over = false;
+    setTimeout(async () => {
+        try {
+            if (!here(mine) || navigator.onLine === false) return; const f = await who(); if (!here(mine)) return; await stage.needs(f, true); AHEAD.from = f; AHEAD.loaded++; if (!here(mine)) return;
+            if (!f.set) rehearse("story", q => act(q, f), "now"); else AHEAD.over = true;          // (a room has lamps of its own, and a shader is made for a number of lamps: that one's are made behind the curtain)
+        } catch (e) { /* (then it comes when she presses, and whoever waits for it then hears about it) */ }
+    }, AHEAD.WAIT);
+}
+/** Lulu's clothes come by themselves, a moment after her. */
+const dressed = o => { let ok = true; o.traverse(x => { if (x.isMesh && !(x.geometry.attributes.position && x.geometry.attributes.position.count)) ok = false; }); return ok; };
+function* both(more) { for (const o of skyAndWeather()) yield [o]; yield* more(); }
+function* people() { for (const p of [PP.mirel(), PP.lulu()]) yield [p]; }
+function* act(q, f) {
+    const V = worldView();
+    for (const [x, pictures, shared] of both(f.day ? day.ahead : people)) {
+        const o = x.obj || x; for (let i = 0; x.obj && !dressed(o) && i < 90; i++) yield "frame"; const L = things([o]);
+        yield* q.shaders(L, V); yield* drawAll(q, L, V); AHEAD.drawn += L.length;
+        if (x.obj) { if (x.free) x.free(); continue; } if (o.parent) continue;          // (people let go of their shapes with everybody else: acting.js › letGo)
+        for (const m of L) { if (!shared) m.geometry.dispose(); if (m.isInstancedMesh) m.dispose(); for (const t of [].concat(m.material)) { if (t.isShaderMaterial) STAY.add(keep(t, "ahead")); else if (!t.userData.kept && !/^Merged/.test(t.name)) t.dispose(); } } if (pictures) pictures.dispose();
+    }
+    AHEAD.over = true;
+}
+on("state", ({ to }) => { if (to !== "title") { turn++; stopAhead("story"); } });

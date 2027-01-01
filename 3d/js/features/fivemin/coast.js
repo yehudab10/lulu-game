@@ -169,16 +169,33 @@ export function before() {
     Object.assign(own, { on: true, shore, biome: plain(), water: water() }); w.reserve(11800, 19420, 0, 9, 9999); C.res = w.reserved[w.reserved.length - 1]; for (const k of C.skip) ctx.landmarks.skip.add(k); C.kb = w.keepBehind; w.keepBehind = 160; w.bare = true; if (ctx.town) ctx.town.wait = true;
     M.road.color.set("#fff2ff").multiplyScalar(1.5); M.road.roughness = 0.66; M.shoulder.color.set("#e8c9a0"); rebuild();
 }
+/** The palms (n of them), their shadows, the sun itself: big, soft, low. */
+function palmMesh(n) {
+    const pg = palmGeo(), pm = std({ side: THREE.DoubleSide, roughness: 0.8 }); pm.onBeforeCompile = sh => { sh.uniforms.uT = U.uT; sh.uniforms.uSun = U.uSun; sh.vertexShader = "uniform float uT;\nvarying float vLeaf;\n" + sh.vertexShader.replace("#include <begin_vertex>", "vec3 transformed=position;{float q=length(position.xz-vec2(1.07,0.))*step(4.6,position.y),f=instanceMatrix[3].x*.31+instanceMatrix[3].z*.17;vLeaf=smoothstep(.2,1.4,q);transformed.y+=sin(uT*1.9+f+position.x*1.3)*.055*q;transformed.x+=sin(uT*1.1+f)*.02*position.y*step(1.,position.y);}"); sh.fragmentShader = "varying float vLeaf;\n" + sh.fragmentShader.replace("#include <opaque_fragment>", "outgoingLight+=vLeaf*diffuseColor.rgb*vec3(1.1,.62,.16)*.55;\n#include <opaque_fragment>"); };
+    return new THREE.InstancedMesh(pg, pm, n);
+}
+function shadeMesh(n) {
+    const qg = new THREE.InstancedBufferGeometry(), base = new THREE.PlaneGeometry(1, 1, 1, 6).translate(0, 0.5, 0); qg.index = base.index; qg.setAttribute("position", base.attributes.position); qg.setAttribute("uv", base.attributes.uv); const sh = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); qg.setAttribute("a", sh); qg.instanceCount = 0;
+    const m = new THREE.Mesh(qg, new THREE.ShaderMaterial({ side: THREE.DoubleSide, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5, uniforms: Object.assign({ map: { value: palmShade() } }, U), vertexShader: "attribute vec4 a;uniform vec2 uSun;uniform float uLen;varying vec2 vU;varying float vD;void main(){vU=uv;vec2 d=-uSun,r=vec2(d.y,-d.x);vec2 p=a.xy+d*position.y*uLen*9.2*a.z+r*position.x*7.2*a.z;vec4 m=viewMatrix*vec4(p.x,.045,p.y,1.);vD=-m.z;gl_Position=projectionMatrix*m;}", fragmentShader: "uniform sampler2D map;varying vec2 vU;varying float vD;void main(){float k=texture2D(map,vU).a*(1.-smoothstep(.55,1.05,vU.y)*.35)*(1.-smoothstep(110.,260.,vD));gl_FragColor=vec4(mix(vec3(1.),vec3(.30,.24,.34),k),1.);}" }));
+    return { m, sh };
+}
+function ballMesh() {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { k: U.uSoft }, vertexShader: "varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: "varying vec2 v;uniform float k;void main(){float r=length(v),d=1.-smoothstep(.150,.168,r),h=exp(-r*r*9.)*.42+exp(-r*3.4)*.30;h*=1.-smoothstep(.7,1.,r);float w=clamp(d+h*1.1,0.,1.);gl_FragColor=vec4(mix(mix(vec3(1.05,.62,.36),vec3(3.2,2.7,1.9),smoothstep(.35,1.,d+h)),vec3(1.5,1.12,.62)*d+vec3(1.,.50,.17)*h,k),w*(1.-k));" + OUT + "gl_FragColor.rgb*=mix(w,1.,k);}" }));
+    return m;
+}
 /** Once the car stands there. */
 export function begin() {
-    const S = ctx.scene, g = C.g = new THREE.Group(); g.name = "smDay"; S.add(g); const pg = palmGeo(), pm = std({ side: THREE.DoubleSide, roughness: 0.8 }); pm.onBeforeCompile = sh => { sh.uniforms.uT = U.uT; sh.uniforms.uSun = U.uSun; sh.vertexShader = "uniform float uT;\nvarying float vLeaf;\n" + sh.vertexShader.replace("#include <begin_vertex>", "vec3 transformed=position;{float q=length(position.xz-vec2(1.07,0.))*step(4.6,position.y),f=instanceMatrix[3].x*.31+instanceMatrix[3].z*.17;vLeaf=smoothstep(.2,1.4,q);transformed.y+=sin(uT*1.9+f+position.x*1.3)*.055*q;transformed.x+=sin(uT*1.1+f)*.02*position.y*step(1.,position.y);}"); sh.fragmentShader = "varying float vLeaf;\n" + sh.fragmentShader.replace("#include <opaque_fragment>", "outgoingLight+=vLeaf*diffuseColor.rgb*vec3(1.1,.62,.16)*.55;\n#include <opaque_fragment>"); };
-    C.N = 64; C.palm = new THREE.InstancedMesh(pg, pm, C.N); C.palm.frustumCulled = false; C.palm.count = 0; g.add(C.palm);
-    // their shadows
-    const qg = new THREE.InstancedBufferGeometry(), base = new THREE.PlaneGeometry(1, 1, 1, 6).translate(0, 0.5, 0); qg.index = base.index; qg.setAttribute("position", base.attributes.position); qg.setAttribute("uv", base.attributes.uv); C.sh = new THREE.InstancedBufferAttribute(new Float32Array(C.N * 4), 4); qg.setAttribute("a", C.sh); qg.instanceCount = 0;
-    C.shade = new THREE.Mesh(qg, new THREE.ShaderMaterial({ side: THREE.DoubleSide, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5, uniforms: Object.assign({ map: { value: palmShade() } }, U), vertexShader: "attribute vec4 a;uniform vec2 uSun;uniform float uLen;varying vec2 vU;varying float vD;void main(){vU=uv;vec2 d=-uSun,r=vec2(d.y,-d.x);vec2 p=a.xy+d*position.y*uLen*9.2*a.z+r*position.x*7.2*a.z;vec4 m=viewMatrix*vec4(p.x,.045,p.y,1.);vD=-m.z;gl_Position=projectionMatrix*m;}", fragmentShader: "uniform sampler2D map;varying vec2 vU;varying float vD;void main(){float k=texture2D(map,vU).a*(1.-smoothstep(.55,1.05,vU.y)*.35)*(1.-smoothstep(110.,260.,vD));gl_FragColor=vec4(mix(vec3(1.),vec3(.30,.24,.34),k),1.);}" })); C.shade.frustumCulled = false; C.shade.renderOrder = 1; g.add(C.shade);
-    // the sun itself: big, soft, low
-    C.ball = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { k: U.uSoft }, vertexShader: "varying vec2 v;void main(){v=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: "varying vec2 v;uniform float k;void main(){float r=length(v),d=1.-smoothstep(.150,.168,r),h=exp(-r*r*9.)*.42+exp(-r*3.4)*.30;h*=1.-smoothstep(.7,1.,r);float w=clamp(d+h*1.1,0.,1.);gl_FragColor=vec4(mix(mix(vec3(1.05,.62,.36),vec3(3.2,2.7,1.9),smoothstep(.35,1.,d+h)),vec3(1.5,1.12,.62)*d+vec3(1.,.50,.17)*h,k),w*(1.-k));" + OUT + "gl_FragColor.rgb*=mix(w,1.,k);}" })); C.ball.frustumCulled = false; C.ball.renderOrder = -1; g.add(C.ball);
+    const S = ctx.scene, g = C.g = new THREE.Group(); g.name = "smDay"; S.add(g);
+    C.N = 64; C.palm = palmMesh(C.N); C.palm.frustumCulled = false; C.palm.count = 0; g.add(C.palm);
+    { const q = shadeMesh(C.N); C.shade = q.m; C.sh = q.sh; C.shade.frustumCulled = false; C.shade.renderOrder = 1; g.add(C.shade); }
+    C.ball = ballMesh(); C.ball.frustumCulled = false; C.ball.renderOrder = -1; g.add(C.ball);
     C.birds = birds(); g.add(C.birds.m, ...kites(), wash()); rim(ctx.car.obj); U.uRim.value = 3.2; C.lampT = 0; walk(ctx.car.s);
+}
+/** One of each kind of thing this road is drawn with, before anybody is on it (ahead.js): → [it, its pictures] */
+export function* ahead() {
+    yield [new THREE.Mesh(new THREE.PlaneGeometry(1, 1), water())]; const g = paint(bx(1, 1, 1), "#ffffff"); { const m = new THREE.Mesh(g, std({ side: THREE.DoubleSide })); m.receiveShadow = true; yield [m]; }
+    if (models.journey_beachhouse) { const M = new ChunkMerger(); M.add(models.journey_beachhouse, new THREE.Matrix4(), { Walls: "#FFF6EA", Roof: "#2f86b8" }, { cast: false }); for (const h of M.build().meshes) yield [h]; }
+    yield [palmMesh(1)]; { const { m } = shadeMesh(1); m.geometry.instanceCount = 1; yield [m, m.material.uniforms.map.value]; } yield [ballMesh()]; { const { m } = birds(); m.geometry.instanceCount = 1; yield [m]; } for (const k of kites()) yield [k]; yield [wash()];
 }
 let walked = -1e9;
 /** The palms round her (and their shadows). */

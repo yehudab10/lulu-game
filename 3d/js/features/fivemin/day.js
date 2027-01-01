@@ -12,7 +12,7 @@ import * as PP from "./people.js";
 import { facts } from "./state.js";
 import * as P from "./props.js";
 import * as talk from "./talk.js";
-import { makeRows } from "./rows.js";
+import { makeRows, glitter } from "./rows.js";
 import * as X from "./sound.js";
 import * as coast from "./coast.js";
 import { planeWait } from "../atmos/life.js";
@@ -70,6 +70,15 @@ function dishBeside() { const g = new THREE.Group(), glass = new THREE.MeshStand
 function hands(pose, face, secs) { const d = D && D.d; if (!d) return; d.pose = pose; d.secs = secs; const h = !!HOLD[pose]; d.p.wear({ empty: h ? 1 : 0, phone: 0 }).pose(pose, 0.3).feel(face); d.side.visible = !h; d.phone.visible = pose === "show"; }
 const rest = () => (D && D.d.map ? hands("show", "smile", 0) : hands("dish", "smile", 0));
 
+/** Its people and things, one of each kind, before the day begins (ahead.js): they all have the gold along their edge. */
+export function* ahead() {
+    for (const p of [PP.dina(), PP.lulu()]) { coast.rim(p.obj); yield [p]; }
+    // (her car wears it too: on copies, the one on the road stays as it is until then)
+    const had = new Set(), car = []; ctx.car.obj.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh) for (const m of [].concat(o.material)) if (m.isMeshStandardMaterial && !m.transparent && !m.userData.smRim) car.push([o, m]); });
+    for (const [o, m] of car) { const own = k => Object.prototype.hasOwnProperty.call(m, k), key = [own("customProgramCacheKey") ? m.customProgramCacheKey() : "", !!m.map, !!m.normalMap, !!m.envMap, m.side, m.vertexColors, m.flatShading, o.receiveShadow].join(); if (had.has(key)) continue; had.add(key); const c = m.clone(); c.userData = {}; for (const k of ["onBeforeCompile", "customProgramCacheKey"]) if (own(k)) c[k] = m[k]; const q = new THREE.Mesh(o.geometry, c); q.receiveShadow = o.receiveShadow; coast.rim(q); yield [q, null, true]; }
+    { const q = P.box(0.1, 0.1, 0.1, new THREE.MeshStandardMaterial({ color: "#26262c", roughness: 0.6 })); coast.rim(q); yield [q]; }
+    yield* coast.ahead(); { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(9), 3)); g.setAttribute("k", new THREE.BufferAttribute(new Float32Array(3), 1)); yield [new THREE.Points(g, glitter())]; }
+}
 export function makeDay() {
     const car = ctx.car, R = makeRows("1.1", ROWS); D = { bank: new Bank(coast.shore), sandy: new Set(), t: 0, shot: 0, awake: false, R, auto: true, idle: 0, coast: 0, wind: 0, gas: false, honked: -9, tooted: false, waves: 0, back: 0, maxS: DAY.start, ending: 0, wash: null, ears: X.day(), d: dina(), call: false }; X.load("day"); R.ears = D.ears; D.ears.radio(0); coast.begin();
     coast.onScare(f => { if (!D) return; const M = D.ears.M; M.play("gull-wings", { take: 1, pan: 0.5, vol: 0.7 }); if (f.s % 3) M.play("gull-call", { take: 2, pan: 0.6, vol: 0.55, late: 0.4 }); });

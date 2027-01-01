@@ -51,8 +51,8 @@ export function oneOfEach(root, had = new Set()) {
     const P = ctx.renderer.properties, L = things([root]).filter(o => { const g = o.geometry; return g && g.attributes.position && g.attributes.position.count > 2 && g.drawRange.count > 2 && (!g.index || g.index.count > 2); });
     return L.filter(o => { const p = P.get(Array.isArray(o.material) ? o.material[0] : o.material).currentProgram; if (!p) return false; const k = p.id + (o.isInstancedMesh ? "i" : "") + (o.isSkinnedMesh ? "s" : ""); return !had.has(k) && !!had.add(k); });
 }
-/** A job of one's own in the queue (a generator for core/rehearse.js); `first`: before the places. → its key, for stopAhead. */
-export function rehearse(key, job, first = false) { if (AHEAD.on && !queue.some(e => e.root === key)) { const e = { root: key, job, q: null }; first && queue.length && !queue[0].q ? queue.unshift(e) : queue.push(e); AHEAD.roots++; } return key; }
+/** A job of one's own in the queue (a generator for core/rehearse.js); `first`: before the places ("now": before the one that's being done, too; that one goes on afterwards). → its key, for stopAhead. */
+export function rehearse(key, job, first = false) { if (AHEAD.on && !queue.some(e => e.root === key)) { const e = { root: key, job, q: null }; first === "now" || first && queue.length && !queue[0].q ? queue.unshift(e) : queue.push(e); AHEAD.roots++; } return key; }
 /** Send everything under `root` (in the scene or not yet) from now on. `wait()` true = not now (its pictures are still being made). */
 export function sendAhead(root, wait = null) {
     if (root) rehearse(root, function* (q) { while (wait && wait()) yield "frame"; const V = worldView(), L = things([root]); yield* q.shaders(L, V); yield* q.textures(L); yield* drawAll(q, L, V, true); });

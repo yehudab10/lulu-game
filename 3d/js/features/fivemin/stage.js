@@ -162,8 +162,10 @@ const placeOff = () => { if (W.place) { const p = W.place; W.place = null; p.dis
 /** Which sounds are fetched while she is where: the place itself and the one after it; everything else is let go. */
 const HEARD = { day: ["day", "home"], home: ["home", "road"], road: ["road", "tower"], rope: ["tower", "lamp"], lamp: ["lamp", "road"], town: ["town"], none: [] };
 export function fetchSounds(at) { for (const k in X.NEEDS) if (HEARD[at].includes(k)) X.load(k); else X.free(k); }
+/** What a beat needs before it can begin. (quietly: ahead.js, while the first page stands there) */
+export async function needs(f, quietly = false) { const more = { pauses: [1200], quietly }; if (f.day) await ensureModels(["journey_beachhouse", "npcKid", "npcMan"]).catch(() => { /* then nobody lives there */ }); await again(cast, more); if (f.set) await again(() => (SETS[f.set] || night).need(), more); if (f.place) await again(() => PLACES[f.place].need(), more); }
 export async function setup(f) {
-    const mine = W.run; fetchSounds(f.sounds || (f.place ? "town" : f.day ? "day" : f.set ? "home" : !f.tower ? "road" : f.tower === "rope" || f.tower === "yard" ? "rope" : "lamp")); if (f.day) await ensureModels(["journey_beachhouse", "npcKid", "npcMan"]).catch(() => { /* then nobody lives there */ }); const more = { pauses: [1200] }; await again(cast, more); if (f.set) await again(() => (SETS[f.set] || night).need(), more); if (f.place) await again(() => PLACES[f.place].need(), more); if (W.run !== mine) return;      // (she went back to the title meanwhile)
+    const mine = W.run; fetchSounds(f.sounds || (f.place ? "town" : f.day ? "day" : f.set ? "home" : !f.tower ? "road" : f.tower === "rope" || f.tower === "yard" ? "rope" : "lamp")); await needs(f); if (W.run !== mine) return;      // (she went back to the title meanwhile)
     // (a beat is heavy to build: in the dark the game stands still meanwhile, and the browser takes a breath between its parts)
     const C = curtain.still(), part = async () => { if (!C.breath) return true; await C.breath(); return W.run === mine; }; try {
     clear(); fade(1, 0); if (C.breath && !await part()) return; W.on = true; W.off = []; W.hold = false; W.lit = !!f.lit; W.night = !f.day; from = f; if (f.day) coast.before();
