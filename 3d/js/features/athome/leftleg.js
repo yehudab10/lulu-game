@@ -17,7 +17,7 @@ import { cityBus } from "./leftwheels.js";
 import { B75 } from "./leftstart.js";
 const y = z => z * HILL7.slope;
 /** bus: how large the two of them are, and where · man: from where to where he comes · turns: how many quarters · one: how long one takes · alone: so long after the last one it turns by itself · far: how far the leg still has to go in, meters */
-export const A75 = { bus: [1.72, 5.7, -13.5], man: [-21, -6.4], turns: 4, one: 0.62, alone: [3.6, 1.9], far: 0.052 };
+export const A75 = { bus: [1.72, 5.7, -13.5], man: [-17.5, -6.4], turns: 4, one: 0.62, alone: [3.6, 1.9], far: 0.052 };
 const k = B75.big;
 export const SHOTSA = {
     man: { up: [0.9, 5.0, 7.6, 0.1, 1.2, -9, 60], wide: [1.6, 4.3, 7.4, 0.2, 1.4, -9, 42] },
@@ -56,7 +56,7 @@ export class After {
     /** a quarter of a turn (while one's still going on: the next one right after it) */
     quarter() { this.idle = 0; if (this.beat !== "under" || this.n + (this.part > 0 ? 1 : 0) >= A75.turns) return; if (this.part > 0) { this.more = true; return; } this.part = 0.0001; this.S.E.turns(this.n); rumble(0.3, 0.25, 160); if (!this.n && this.S.o.soon) this.S.o.soon(); }
     update(dt, use) {
-        const M = this.six, S = this.S; if (this.beat === "man") { const d = A75.man[1] - this.z; this.v += (Math.min(2.5, d * 1.2) - this.v) * tau(dt, 4); if (d < 0.06) this.goes = false; else this.z += this.v * dt; }
+        const M = this.six, S = this.S; if (this.beat === "man") { const d = A75.man[1] - this.z; this.v += (Math.min(3.0, d * 1.5) - this.v) * tau(dt, 4); if (d < 0.06) this.goes = false; else this.z += this.v * dt; }
         if (M.obj.visible && this.beat !== "under") { M.obj.position.set(0.1, y(this.z), this.z); M.obj.rotation.y = 0; M.update(dt, { walk: this.goes ? this.v / k : 0 }); const C = S.B.C; C.people.forEach((p, i) => { if (this.look) { const h = Math.atan2(0.1 - p.x, this.z - p.z); p.yaw += Math.atan2(Math.sin(h - p.yaw), Math.cos(h - p.yaw)) * tau(dt, 1.6 + 0.4 * (i % 3)); } }); C.update(dt); }
         if (this.beat !== "under") return; this.idle += dt; if (use) this.quarter(); if (this.idle > A75.alone[this.n ? 1 : 0]) this.quarter();
         if (this.part > 0) { this.part += dt / A75.one; if (this.part >= 1) { this.part = 0; this.n++; if (this.more || (hammering() && this.n < A75.turns)) { this.more = false; this.quarter(); } } }
