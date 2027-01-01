@@ -1,5 +1,5 @@
 // features/fivemin/rush.js — WHAT RUSHES PAST on the way down to the water (5.4; ride.js): cars parked at both curbs as far as the ramp, little posts with a reflector along the sea, and leaves on the road, which the gold throws up.
-//   const Q = makeRush(H, low); scene.add(Q.obj); Q.tick(dt, { s, d, v, n }): where the cart is (downhill.js), how fast, how many coins are out. H.free(s): how far over one may go before one is in somebody's door
+//   const Q = makeRush(H, low); scene.add(Q.obj); Q.tick(dt, { s, d, v, n, eye }): where the cart is (downhill.js), how fast, how many coins are out, eye: the lens (no leaf right before it). H.free(s): how far over one may go before one is in somebody's door
 import * as THREE from "three";
 import * as P from "./props.js";
 import { DH, cl, lerp, step } from "./downhill.js";
@@ -27,7 +27,7 @@ export function makeRush(H, low = false) {
             const o = L[i]; if (o.s < c.s - RU.far[1]) lies(o, c.s + 26 + rnd() * (RU.far[0] - 26)); const near = o.s < c.s + 1.5 && o.s > c.s - 16;
             if (!o.up && near && c.v > 2 && (c.n > 8 && rnd() < dt * 3.2 || Math.abs(o.s - c.s) < 1.2 && Math.abs(o.d - c.d) < 1.1)) { o.up = true; o.vy = 1.3 + rnd() * 2.0; o.vs = c.v * (0.25 + 0.35 * rnd()); o.vd = (rnd() - 0.5) * 3.4; }
             if (o.up) { o.t += dt; o.vy -= (o.vy > 0 ? 4.2 : 1.5) * dt; o.vy = Math.max(o.vy, -0.8); o.vs *= 1 - Math.min(1, dt * 1.1); o.y += o.vy * dt; o.s += o.vs * dt; o.d += (o.vd + 0.7 * Math.sin(o.t * 5 + o.a)) * dt; if (o.y <= 0) { o.y = 0; o.up = false; } }
-            const f = o.up ? 1 : 0; M.compose(H.at(o.s, o.d, 0.035 + o.y, p), q.setFromEuler(e.set(f * Math.sin(o.t * o.w) * 1.3, o.a + o.t * 2, f * Math.cos(o.t * o.w * 0.8) * 1.1, "YXZ")), k.setScalar(o.k)); I.setMatrixAt(i, M);
+            const f = o.up ? 1 : 0; M.compose(H.at(o.s, o.d, 0.035 + o.y, p), q.setFromEuler(e.set(f * Math.sin(o.t * o.w) * 1.3, o.a + o.t * 2, f * Math.cos(o.t * o.w * 0.8) * 1.1, "YXZ")), k.setScalar(o.k * (c.eye ? cl((p.distanceTo(c.eye) - 0.9) / 0.6) : 1))); I.setMatrixAt(i, M);
         } k.setScalar(1); I.instanceMatrix.needsUpdate = true;
     }, dispose() { obj.removeFromParent(); for (const m of all) { m.geometry.dispose(); m.material.dispose(); m.dispose(); } } };
 }

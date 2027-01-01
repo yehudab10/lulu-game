@@ -7,6 +7,8 @@ const DONE = [1, 2, 3, 4, 5, 6], ids = n => { let sec = ""; const out = []; for 
 const YET = [], yet = (() => { let on = false; const out = []; for (const l of fs.readFileSync(path.join(ROOT, "3d/js/features/fivemin/lines.js"), "utf8").split("\n")) { const h = l.match(/^    \/\/ (\d\.\d+)/), i = l.match(/^    ([a-z0-9]+): \[/); if (h) on = YET.includes(h[1]); if (i && on) out.push(i[1]); } return out; })();
 // (written and spoken, but no scene says it yet: 3.2, with Mirel along)
 const UNSAID = ["crooked"];
+// (…and what the first half of chapter 5 said once, before it got shorter: the recordings stay)
+UNSAID.push("wantback", "thesweeper", "liftsbrush", "neverasked", "newdoor", "thatradio", "everybodysdoor", "knowthedoors", "holdthecart", "wasinthere", "shecantell", "whatdrawer", "inthehall", "tellyouname", "atfour", "wasntbakery", "whatbakery", "wasashamed", "whatnumber", "thirtyeight", "goodshoes", "whatitoldhim", "pushpush", "yourerunning", "imworking", "inthecart", "hearitclick", "leannow", "wrongside", "thetwos", "alwaysacurve", "wasrows", "whodid", "allbyherself", "nowitruns");
 // (chapter 4's windows play these two as sounds, by the hundred: sound.js)
 const WINDOWS = ["tapefive", "imbackhere"];
 // ── season 2 (features/athome/lines.js, voices.js, assets/athome/voice): the same rules, chapter by chapter; scenes that stand, but whose lines aren't recorded yet, are in YET2 ──

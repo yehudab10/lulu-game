@@ -104,7 +104,7 @@ export const ACT = {
     },
     /** Up the steps. Her hand goes up, and stays there, and comes down. */
     eaup: async () => {
-        const n = N, w = s => N.clock.wait(s); shot("walk"); put(-7.2, 51.15, [-9.5, 52]); await goes([[-8.2, 51.5], [-9.5, 52.0], EA.door], [EA.door[0], 60], 1.5); if (N !== n) return; N.phase = "up"; N.upAt = N.t; N.moon.intensity = 0; shot("hand"); film(false); await w(0.35); if (N !== n) return; pose("knock", 0.9); await w(0.9); if (N !== n) return; N.up = true;
+        const n = N, w = s => N.clock.wait(s); shot("walk"); put(-7.2, 51.15, [-9.5, 52]); await goes([[-8.2, 51.5], [-9.5, 52.0], EA.door], [EA.door[0], 60], 1.5); if (N !== n) return; N.phase = "up"; N.upAt = N.t; N.moon.intensity = 0; shot("hand"); film(false); await w(0.35); if (N !== n) return; pose("knock", 0.9); await w(0.9); if (N !== n) return; N.up = true; N.upOn = N.t;
         await N.clock.until(() => N.t - N.upAt > EA.up || N.deeds && N.t - N.deedAt > EA.rings); if (N !== n) return; N.up = false; pose("stand", 1.2); await w(1.35); if (N !== n) return; N.phase = "talk"; film(true); N.M.look(null); N.L.pose("stand", 0); put(-2.42, 52.02, [-1.15, 50.6]); N.M.look(N.L.B.head); N.L.look(N.M.B.head); shot("both"); await w(0.35);
     },
     eaout: () => stage.fade(1, 0.9),
@@ -117,7 +117,7 @@ const pressed = () => { const p = !!(input.pressed.interact || input.pressed.con
 /** While her hand's up: Lulu rings the cart. Nothing lights up in there; Mirel turns her head. */
 function deed() { N.deeds++; N.deedAt = N.t; N.cart.hop(0.6); for (let k = 0; k < 7; k++) N.V.play("coin", { ...ringing(HIGH(4 + k * 3 % 7)), vol: 0.2, late: 0.02 + k * 0.05 }); rumble(0.2, 0.3, 60); N.clock.after(0.35, () => N.M.look(N.L.B.head)); }
 function tick(dt) {
-    N.t += dt; const n = N, says = talk.speaking(); thumbs.pedals(false); thumbs.stick("off"); N.clock.tick(dt); if (N !== n) return; if (N.up && pressed() && !N.deeds) deed();
+    N.t += dt; const n = N, says = talk.speaking(); thumbs.pedals(false); thumbs.stick("off"); N.clock.tick(dt); if (N !== n) return; if (N.up && pressed() && !N.deeds && N.t - N.upOn > 0.25) deed();
     if (N.phase === "doors") N.z += N.v * dt; N.cart.tick(dt, N.phase === "doors" ? N.v : 0, 0); stands(); N.L.update(dt, { walk: N.phase === "doors" ? N.v : 0, talk: says === "lulu" }); hers(dt, says); N.gold.tick(dt); N.V.to("night-out", 1, { tc: 0.3 }); N.V.tick();
     const near = N.phase === "talk", F = FILL[N.eye.name]; if (F) { N.moon.color.set("#ffe2bd"); N.moon.position.set(F[0], F[1], F[2] + (N.eye.name === "dC" ? EA.doors[0] + N.at * EA.doors[1] : 0)); N.moon.intensity = F[3]; } const m = F ? F[3] : near ? 1.5 : N.phase === "up" || N.mx < -5 ? 2.6 : 0; if (near && !N.close) { N.close = true; N.moon.position.set(-2.95, 1.30, 50.2); N.moon.color.set("#e6dcff"); /* (by the cart: a little light on her face from the front) */ } N.moon.intensity += (m - N.moon.intensity) * tau(dt, 4);
     N.asks = !ctx.paused && !!N.up && !N.deeds; if (N.asks) { promptAt(glyph("interact"), _v.set(EA.door[0], 0.95, EA.door[1]), N.S.set.camera, 26); N.asked = true; } else if (N.asked) { N.asked = false; HUD.prompt(""); }
