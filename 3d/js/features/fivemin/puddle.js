@@ -180,7 +180,7 @@ const SLOW = { from: -62, v: 3.4 };
 function controls(ctl, dt) {
     if (!T) return; const O = side.now(); if (O.go || O.side !== "today") return side.controls(ctl, dt); if (T.dry) return dry.controls(ctl, dt);
     if (ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1) { if (T.self) T.home2.off(); T.self = false; } if (T.self) { if (T.home2.there) { T.home2 = new Homeward(WET.street, plan(T.w_.x > 50 ? -140 : 160)); } return T.home2.drive(ctl, dt, 7.5); }
-    const x = T.w_.x, top = T.fish && !T.fished ? 2.2 : T.tram || T.tramGone ? 4.2 : x > SLOW.from && x < WET.corner && !T.fished ? SLOW.v : T.wave.mesh.visible ? 7.5 : WET.top;      // (under the railway bridge at a walk: coming out of its shade one sees the corner. And from the bell on slowly: something goes by under her, and it wants to be seen)
+    const x = T.w_.x, top = T.fish && !T.fished ? 2.2 : T.tram || T.tramGone ? 4.2 : x > SLOW.from && !T.fished ? (x > -14 ? 1.5 : SLOW.v) : T.wave.mesh.visible ? 7.5 : WET.top;      // (under the railway bridge at a walk: coming out of its shade one sees the corner. And from the bell on slowly: something goes by under her, and it wants to be seen)
      if (ctx.car.speed > top) { ctl.throttle = 0; if (ctx.car.speed > top + 1) ctl.brake = Math.max(ctl.brake, 0.35); } ctl.boost = false; if (T.corner && T.corner.back) { const w = T.w_; ctl.steer = cl(((1.4 - w.z) * 0.14 - w.a) * 2.4, -1, 1); ctl.fine = false; ctl.analog = true; if (ctx.car.speed > 3) { ctl.throttle = 0; ctl.brake = Math.max(ctl.brake, 0.3); } return; } T.ahead.steer(ctl, dt);
 }
 
