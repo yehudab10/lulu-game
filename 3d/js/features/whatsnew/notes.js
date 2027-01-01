@@ -17,11 +17,12 @@
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
+    // ── 2027-01-01 ──
+    { id: "story-flip-smooth", date: "2027-01-01", kind: "small", emoji: "🙃", title: "Upside down without a hiccup",
+      text: "In the story, the street turns over in one go now. It gets itself ready while you drive through the puddles." },
     // ── 2026-12-31 ──
     { id: "story-down-the-hall", date: "2026-12-31", kind: "small", emoji: "🌙", title: "The story goes down the hall",
       text: "Season two has a fifth chapter. Somebody needs help with the furniture and won't say what she likes. Go on takes you straight there." },
-    { id: "story-flip-smooth", date: "2027-01-01", kind: "small", emoji: "🙃", title: "Upside down without a hiccup",
-      text: "In the story, the street turns over in one go now. It gets itself ready while you drive through the puddles." },
     { id: "story-hand", date: "2026-12-31", kind: "small", emoji: "✋", title: "Tap the hand itself",
       text: "In the story, put your finger right on the little hand in the picture. It listens now. It used to just float there." },
     { id: "ipad-smooth", date: "2026-12-31", kind: "small", emoji: "📱", title: "Smoother on an iPad",
