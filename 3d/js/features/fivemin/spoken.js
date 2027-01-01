@@ -31,9 +31,9 @@ export const ALSO = {
     them: ["whendry", "acrossfrom", "hadabulb", "isawit", "thewholetime", "wouldtheycome", "soicame", "dontyoucome", "anybodycansend", "wantthem", "ipromise", "whatsitnow", "itsthursday"],
     write: ["isthatit"],
     // chapter 6
-    everybody: ["youcoming", "rightbehind"], behindthem: ["annoyed"],
-    bagel: ["isthislakewood", "almostlake", "thankslady"], soup: ["longway6", "eatwhile", "thelady", "somebodygot6", "whereto", "justback", "thatsforyou"],
-    promise: ["goesround", "thenstopit", "holdittoo", "howdoiget", "sayhello6", "whatpromised", "themagain", "mgood6", "illbesix", "fiveminutes6", "okfive"],
+    everybody: ["youcoming", "rightbehind"],
+    bagel: ["isthislakewood", "almostlake", "thankslady"], soup: ["eatwhile", "thelady", "somebodygot6", "whereto", "justback"],
+    promise: ["goesround", "holdittoo", "howdoiget", "sayhello6", "whatpromised", "themagain", "fiveminutes6"],
     turnoff: ["undersoon", "towerstood", "gooddriver6", "justyou", "justme", "askednotto", "iknowasked", "somebodywent", "mendelsit", "zaidyno", "itsmendel6", "lettingwetin", "yousaidfive", "iknowisaid", "whohasbunim"],
     thirtynine: ["thatsme38", "yourelate", "didntcall", "soaskme", "forawalk", "maybewalk"],
     comein: ["everynightup", "leftitoff", "yougotold", "thekneesits", "sosayit", "hehadkeys", "itoldhim", "didyouthink", "dontforgive", "theressoup", "fiveminutesin", "comeinsoup", "okaylast"],
