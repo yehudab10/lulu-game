@@ -20,6 +20,8 @@
 - Season 2, chapter 6: a0511fc612d02016e joins it (`ci/home-turn` + ci/home-line) and sends ONE commit; the coordinator plays it from the end of chapter 5.
 - Season 2, chapter 7: a22eae59b797f3a30 holds it together (`ci/home-ends`; 7.6 to 7.8 C played on 8ebe8e4de: accepted with five notes); 7.8 A ada20a006a8c4bdcd, 7.8 B a9a46d216cf57e032, 7.9 frame and A a7e69e75a726a2c48 (`ci/home-last`), 7.1 af4431def5480d6f5; the gifts are finished: `ci/home-gifts` 140883126.
 
+**2027-01-01, 03:30 UTC:** main is 840696a5a, live and in the app: the save landing for scenes that go (`gone` in ch6.js, test `fivefaster`) and the repaired nightly tests. `ci/next-h` is dropped: hometaps' red in 5.10 was the TEST's own doing (the frozen scene let the thumb stick's area lie over the sign; a0511fc612d02016e, test mended on `ci/home-turn`). home-finger has to include 09059060e (or two scenes count a tap twice); one test case was still red. Chapter 7, accepted: 7.9 C's picture (the sun with the lamp's fringe, the table edge with ring and cloth) and six cuts; 7.3 to 7.5 go from 317 s to about 200 (aa0cfde9503343e27), 7.6, 7.8 C, 7.9 C a22eae59b797f3a30, 7.2 af4431def5480d6f5. Test `homepace` measures taps against nothing. All helpers stopped at the usage limit at 23:35 and were started again at 03:35.
+
 **NEXT LANDINGS:** home-finger alone; 2.3's hang alone; PLAY / Coney; season 1's hints and cuts slice by slice; chapters 6 and 7 of season 2 together, never 6 without 7.
 
 ## STATE 2026-12-31, 21:00 UTC (older)
