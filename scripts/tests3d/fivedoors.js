@@ -12,7 +12,7 @@ module.exports = {
         await is("in the middle of season one: on with it", { ch: 3, beat: "bench", done: [1, 2] }, "Go on", ["From the beginning", "Season two"], "Season one, chapter 3");
         await is("season one is over: season two", { after: [6, "comein"], done: upto(6) }, "Season two", ["Season one again"]);
         await is("in the middle of season two: on with it", { ch: 9, beat: "hmboard", done: upto(8) }, "Go on", ["From the beginning", "Season one"], "Season two, chapter 3");
-        await is("looked into season two, never played season one: season one", { ch: 7, beat: "hmpaper" }, "Season one", ["Go on", "From the beginning"]);
+        await is("looked into season two, never played season one: season one", { ch: 7, beat: "hmpaper" }, "Season one", ["Season two"]);
         await is("begun with season two and well into it: on with it", { ch: 9, beat: "hmboard", done: [7, 8] }, "Go on", ["From the beginning", "Season one"], "Season two, chapter 3");
         const last = await p.evaluate(async n => { const c = (await import(`/3d/js/features/fivemin/ch${n}.js`))["CH" + n]; return c.beats.at(-1).id; }, open);
         await is("both are over", { after: [open, last], done: upto(open) }, "Season two again", ["Season one"]);
