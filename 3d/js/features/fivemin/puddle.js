@@ -102,7 +102,7 @@ const ROWS_ = [
     { side: 1, at: -68, shops: [["SHOES", 10], ["FRUIT", 11], ["BAKERY", 12], ["TAILOR", 10], ["TOYS", 11], ["KEYS", 9]] }, { side: -1, at: -68, shops: [["CANDY", 10], ["LUNCH", 11], ["LAUNDRY", 12], ["HATS", 10], ["RADIOS", 10], ["ICE", 10]] },
     { side: 1, at: 16, shops: [["LUNCH", 11], ["ICE", 10], ["CANDY", 10], ["BUTTONS", 10], ["FRUIT", 11], ["KEYS", 9]] }, { side: -1, at: 16, paint: "FISH", shops: [["FISH", 12], ["TOYS", 11], ["TAILOR", 10], ["FRUIT", 11], ["HATS", 10], ["RADIOS", 10]] },
 ];
-const POLES = Array.from({ length: 13 }, (_, i) => -239 + i * 28), CARS = [[-196, 1, "#5c9aa3", 1], [-126, -1, "#e4b64b", -1], [-118, 1, "#c94f46", 1], [-92, -1, "#7fae7a", -1], [-34, 1, "#4f83b5", 1], [-60, -1, "#f0dcb4", -1], [32, 1, "#d77f3b", 1], [58, -1, "#9b5a86", -1]];
+const POLES = Array.from({ length: 13 }, (_, i) => -239 + i * 28), CARS = [[-196, 1, "#5c9aa3", 1], [-126, -1, "#e4b64b", -1], [-118, 1, "#c94f46", 1], [-92, -1, "#7fae7a", -1], [-60, -1, "#f0dcb4", -1], [32, 1, "#d77f3b", 1], [58, -1, "#9b5a86", -1]];
 
 const LINES = Array.from({ length: 24 }, (_, i) => [-232 + i * 17 + (i * 7) % 5, 7.6 + (i * 3) % 4 * 0.45, i % 3 === 1 ? 1 : 0]);
 
