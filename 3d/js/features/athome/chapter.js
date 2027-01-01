@@ -47,7 +47,7 @@ function early() {
     const N = now(); if (next_) { if (!next_.q.done) next_.q.tick(); return; } const q = SCENES[wants]; if (!q || !on || !N || N.over || !((N.time ?? N.t ?? 0) > (q.after[on.id] ?? Infinity))) return;
     const s = q.make({ held: true }); next_ = { id: wants, s, q: new Rehearsal(function* (r) {
         if (s.making) yield* s.making; s.making = null; const S = s.set.scene, cam = s.set.camera, V = { scene: S, cam: () => cam, target: () => ctx.drawTarget(), under: f => f() }; S.updateMatrixWorld(true); { const v = ctx.view; ctx.view = { scene: S, camera: cam }; try { feetFrame([]); } finally { ctx.view = v; } } yield "frame";
-        const l = things([S]); yield "frame"; yield* r.shaders(l, V); yield* r.draws(l, V, true);
+        const l = things([S]); yield "frame"; yield* r.shaders(l, V); yield* r.draws(l, V, true); if (s.cab_) { const S2 = s.cab_.scene, V2 = { ...V, scene: S2, cam: () => s.cab_.camera }, l2 = things([S2]); S2.updateMatrixWorld(true); yield* r.shaders(l2, V2); yield* r.draws(l2, V2, true); } /* (7.3 has a second set, the elevator) */
     }) };
 }
 hook("prerenderView", early, 9000);

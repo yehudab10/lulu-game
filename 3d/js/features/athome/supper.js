@@ -24,7 +24,7 @@ const V = THREE.Vector3, RAD = Math.PI / 180, PI = Math.PI, clamp = (x, a = 0, b
 /** Meters, seconds. speed: outside (the house comes, too), in the hall, on the wax, out at the back · pass: when the table meets her, counted from the kitchen's door; cross: how long it takes from wall to wall; tips: so long before that the room tips · lean: degrees · wall: how far out the table stands
  *  from: she comes from the slide, a step before the door (down: so high above the ground; from the house before this one) · dark: how far up the hill the lights have gone out
  *  room: half its width, its height, where the kitchen begins and ends · near: the middle of the table is that far ahead of her: so she goes under its near end, and nobody sits between her and the lens · lens: behind her, above her, field of view, upright / lying down */
-export const T5 = { ears: "hillsupper", dark: 0.66, from: 2.6, out: -24.5, speed: [8.4, 6.2, 1.3, 4.6], pass: [2.0, 5.6, 9.0], cross: [1.5, 1.25, 1.05], tips: 0.75, lean: 3.4, wall: 2.3, room: [3.8, 3.7, -5, -19], top: 0.95, near: 1.35, lens: [[4.7, 2.5, 64], [4.9, 2.1, 46]], lamps: [-7.6, -11.8, -16], win: [-9.9, -13], look: { wall: "#CDBB9C", dado: "#7F9A8C", trim: "#EFE6D3", out: "#A8705A", tiles: ["#D9CBB0", "#8E5B4C"], tile: 1.5 } };
+/* (warm: from where to where it gets as light as it is in there) */ export const T5 = { ears: "hillsupper", warm: [2.0, -5.5], dark: 0.66, from: 2.6, out: -24.5, speed: [8.4, 6.2, 1.3, 4.6], pass: [2.0, 5.6, 9.0], cross: [1.5, 1.25, 1.05], tips: 0.75, lean: 3.4, wall: 2.3, room: [3.8, 3.7, -5, -19], top: 0.95, near: 1.35, lens: [[4.7, 2.5, 64], [4.9, 2.1, 46]], lamps: [-7.6, -11.8, -16], win: [-9.9, -13], look: { wall: "#CDBB9C", dado: "#7F9A8C", trim: "#EFE6D3", out: "#A8705A", tiles: ["#D9CBB0", "#8E5B4C"], tile: 1.5 } };
 const SEAT = 0.63, SEATS = [[-1, -0.95], [-1, 0], [-1, 0.95], [1, -0.95], [1, 0], [1, 0.95]];
 /** Six at table, and nobody one has met: three of them can say it, a different one each time */
 const FAMILY = [
@@ -95,6 +95,8 @@ export class Supper {
     get tk() { const [, , z0] = this.K.room; return this.z > z0 ? -(this.z - z0) / this.K.speed[1] : (z0 - this.z) / this.K.speed[2]; }
     /** The table at the time t in the kitchen: where, and which pass it's on (from the wall on the side `s` to the other) */
     at(t) { const W = this.K.wall; let x = -W, n = -1, on = false; this.K.pass.forEach((p, i) => { const c = this.K.cross[i], a = t - (p - c / 2), s = i % 2 ? 1 : -1; if (a > 0) { const k = clamp(a / c); x = lerp(s * W, -s * W, k * k * (2.2 - 1.2 * k)); on = k < 1; n = i; } }); return { x, n, on }; }
+    /** outside it's the evening she came from, over the roofs; the nearer she gets to the kitchen, the warmer it is */
+    warms() { const { hemi: h, sun: s } = this.set, k = ease((T5.warm[0] - this.z) / (T5.warm[0] - T5.warm[1])), W = this.warm_ || (this.warm_ = [["#7C82B8", "#F2DEC4"], ["#4A3A44", "#C2A88C"], ["#FFB878", "#FFDFB0"]].map(q => q.map(c => new THREE.Color(c)))); h.color.lerpColors(...W[0], k); h.groundColor.lerpColors(...W[1], k); s.color.lerpColors(...W[2], k); h.intensity = lerp(0.85, 1.5, k); s.intensity = lerp(0.5, 1.5, k); }
     /** … and along the room: it's where she'll be when it comes */
     along(i) { return this.K.room[2] - this.K.pass[clamp(i, 0, this.K.pass.length - 1)] * this.K.speed[2] - this.K.near; }
     update(dt, P) {
@@ -108,7 +110,7 @@ export class Supper {
         this.up = Math.max(0, this.up - dt * 2.3); const D = this.dishes; D.position.y = this.K.top + 0.16 * Math.abs(Math.sin(this.up * PI * 1.5)) * this.up; D.rotation.y = 0.05 * Math.sin(this.up * 9) * this.up; this.T.position.set(this.tx, 0, this.tz); this.T.rotation.z = -(this.tx - was) / Math.max(dt, 1e-3) * 0.010;
         this.swv += (-this.sway * 22 - this.swv * 1.6 + this.roll * 5) * dt; this.sway += this.swv * dt; this.lamps.forEach((o, i) => { o.rotation.z = -this.sway * 0.55 - this.roll * 0.10; o.rotation.x = -0.09 + 0.03 * Math.sin(this.time * 1.3 + i); });
         const slip = (i, z, o, h) => { const p = this.K.pass[i] - 0.25, c = this.K.cross[i] * 1.15, k = clamp((t - (p - c / 2)) / c), q = i % 2 ? 1 : -1; o.position.set(lerp(q, -q, k * k * (2.2 - 1.2 * k)) * (w - 0.5), 0, this.along(i) - z); o.rotation.z = k > 0 && k < 1 ? q * h * Math.sin(k * PI) : 0; if (k >= 1) this.once("slip" + i, () => { tone(80, 0.25, "sine", 0.3, 40); noise(0.12, 0.16, 500); }); }; this.slips(slip, dt);
-        this.her(dt, t, A, { jump, steer, nudge }); this.folk(dt, A); this.outside(dt); talk.tick(dt); this.lens(dt);
+        this.warms(); this.her(dt, t, A, { jump, steer, nudge }); this.folk(dt, A); this.outside(dt); talk.tick(dt); this.lens(dt);
     }
     /** What else goes from wall to wall, and when */
     slips(slip) { slip(1, 3.4, this.box, 0.05); slip(2, 3.2, this.ice, 0.10); }
