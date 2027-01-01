@@ -17,8 +17,8 @@ export function needs(moment, make) { NEEDS[moment].push(make); emit("ahead:need
 const Q = typeof location !== "undefined" ? new URLSearchParams(location.search).get("ahead") : null;
 export const AHEAD = { on: Q !== "0", roots: 0, done: 0, worst: 0, draws: 0, textures: 0 };
 /** While another picture than the open world's is up (a room, a scene of Story Mode) the place behind it has time, and the frame is that picture's: so many draws in one frame, no more.
- *  (Time alone is no measure for it: on a fast machine a hundred of a town's 300 went into one frame of a scene that has 60 of its own.) */
-const ASIDE = 4;
+ *  (Time alone is no measure for it: on a fast machine a hundred of a town's 300 went into one frame of a scene that has 60 of its own.) OPEN: the open world's own frames; a place is sent in 15 of them instead of 3. */
+const ASIDE = 4, OPEN = 20;
 const last = { frame: -1, calls: 0, triangles: 0 };
 const queue = [];               // { root, job, q }
 
@@ -36,10 +36,17 @@ export function* drawAll(q, L, V, all = false) {
         }
     }
 }
+/** The sun's own look at it, which makes the shadows. */
+const sunView = (scene = ctx.scene, cam = ctx.camera) => ({ scene, cam: () => cam, loose: true, target: () => ({ type: THREE.UnsignedByteType, samples: 0 }), under: fn => { const f = scene.fog; scene.fog = null; try { fn(); } finally { scene.fog = f; } } });
+/** The shadows of these: a face with its many looks has a shader of its own there too. */
+export function* shadowsOf(q, L, scene, cam) {
+    if (!ctx.renderer.shadowMap.enabled) return; const M = [], V = sunView(scene, cam);
+    try { const S = L.filter(o => o.isMesh && o.castShadow).map(o => { const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.BackSide }), c = new o.constructor(o.geometry, m); M.push(m); if (o.skeleton) { c.bindMode = o.bindMode; c.bind(o.skeleton, o.bindMatrix); } return c; }); yield* q.shaders(S, V); yield* q.draws(S, V); } finally { for (const m of M) m.dispose(); }
+}
 /** What the sun's pass draws with (core/warm.js › warmShadows has built them), drawn once: things, crowds, baked shadows, Lulu. */
-export function* shadowDraws(q) {
+export function* shadowDraws(q, scene, cam) {
     if (!ctx.renderer.shadowMap.enabled) return;
-    const V = { scene: ctx.scene, cam: () => ctx.camera, loose: true, target: () => ({ type: THREE.UnsignedByteType, samples: 0 }), under: fn => { const f = ctx.scene.fog; ctx.scene.fog = null; try { fn(); } finally { ctx.scene.fog = f; } } };
+    const V = sunView(scene, cam);
     for (const side of [THREE.BackSide, THREE.DoubleSide]) {
         const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side }), g = new THREE.BufferGeometry(), at = (n, k, C = Float32Array) => g.setAttribute(n, new THREE.BufferAttribute(new C(3 * k), k)); at("position", 3);
         const crowd = new THREE.InstancedMesh(g, m, 1), many = new THREE.BatchedMesh(1, 3, 0, m); many.addInstance(many.addGeometry(g)); const dyed = new THREE.InstancedMesh(g, m, 1); dyed.setColorAt(0, new THREE.Color()); const L = [new THREE.Mesh(g, m), crowd, dyed, many]; let bones = null;
@@ -67,7 +74,7 @@ function tick() {
     // (the draws counted are one frame's: where several frames go by without a picture of their own — the tests' clock draws every sixth — theirs would all be added to the last picture's)
     const I = ctx.renderer.info.render; if (I.frame === last.frame) { I.calls = last.calls; I.triangles = last.triangles; } last.calls = I.calls; last.triangles = I.triangles;
     const e = queue[0]; if (!e.q) e.q = new Rehearsal(e.job);
-    e.q.most = ctx.view ? ASIDE : Infinity; e.q.tick(); const c = e.q.count; AHEAD.worst = Math.max(AHEAD.worst, c.worst); last.frame = I.frame;
+    e.q.most = ctx.view ? ASIDE : OPEN; e.q.tick(); const c = e.q.count; AHEAD.worst = Math.max(AHEAD.worst, c.worst); last.frame = I.frame;
     if (e.q.done) { queue.shift(); AHEAD.done++; AHEAD.draws += c.draws; AHEAD.textures += c.textures; if (!queue.length) emit("ahead:idle", { last: e.root }); }
 }
 hook("prerender", tick);

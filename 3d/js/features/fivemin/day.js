@@ -16,6 +16,7 @@ import { makeRows, glitter } from "./rows.js";
 import * as X from "./sound.js";
 import * as coast from "./coast.js";
 import { planeWait } from "../atmos/life.js";
+import { LIT, FILM } from "../landmarks/quiet.js";
 
 /** The drive, in metres of the lap: Lakewood lies behind her, Midwood's exit is at 19 600. */
 export const DAY = { start: 12180, light: 15080, board: 14660, phone: 15330, plane: 15125, end: 18790, far: 420, sun: [0.398, 0.452], shot: 6.4 };      // (sun: the hour of the light; where the sun stands is coast.js)
@@ -77,6 +78,7 @@ export function* ahead() {
     const had = new Set(), car = []; ctx.car.obj.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && !o.isInstancedMesh) for (const m of [].concat(o.material)) if (m.isMeshStandardMaterial && !m.transparent && !m.userData.smRim) car.push([o, m]); });
     for (const [o, m] of car) { const own = k => Object.prototype.hasOwnProperty.call(m, k), key = [own("customProgramCacheKey") ? m.customProgramCacheKey() : "", !!m.map, !!m.normalMap, !!m.envMap, m.side, m.vertexColors, m.flatShading, o.receiveShadow].join(); if (had.has(key)) continue; had.add(key); const c = m.clone(); c.userData = {}; for (const k of ["onBeforeCompile", "customProgramCacheKey"]) if (own(k)) c[k] = m[k]; const q = new THREE.Mesh(o.geometry, c); q.receiveShadow = o.receiveShadow; coast.rim(q); yield [q, null, true]; }
     { const q = P.box(0.1, 0.1, 0.1, new THREE.MeshStandardMaterial({ color: "#26262c", roughness: 0.6 })); coast.rim(q); yield [q]; }
+    const dot = new THREE.CanvasTexture(Object.assign(document.createElement("canvas"), { width: 2, height: 2 })); dot.colorSpace = THREE.SRGBColorSpace; for (const m of [LIT(), FILM(dot)]) yield [new THREE.Mesh(new THREE.PlaneGeometry(), m), m.map];          // (the drive-in stands by this road)
     yield* coast.ahead(); { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(9), 3)); g.setAttribute("k", new THREE.BufferAttribute(new Float32Array(3), 1)); yield [new THREE.Points(g, glitter())]; }
 }
 export function makeDay() {

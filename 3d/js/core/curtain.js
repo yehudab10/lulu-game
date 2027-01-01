@@ -11,8 +11,9 @@
 // Test: scripts/tests3d/storyfirst.js.
 import { ctx, hook } from "./ctx.js";
 import { TC } from "./testclock.js";
-import { veil } from "./warm.js";
+import { veil, warmRest } from "./warm.js";
 import { Rehearsal, SCREEN, things } from "./rehearse.js";
+import { shadowsOf, shadowDraws } from "./ahead.js";
 import * as THREE from "three";
 
 const Q = typeof location !== "undefined" ? new URLSearchParams(location.search).get("curtain") : null, MAX = 6000, now = () => performance.now();
@@ -34,9 +35,11 @@ export const waiting = () => armed || !!mine;
 veil(() => armed);
 
 // ── what's in view, onto the card ──
-let HAD = new Set(); if (typeof document !== "undefined") document.addEventListener("webglcontextrestored", () => { HAD = new Set(); }, true);
+let HAD = new Set(), SENT = new WeakSet(); if (typeof document !== "undefined") document.addEventListener("webglcontextrestored", () => { HAD = new Set(); SENT = new WeakSet(); }, true);
+/** A big shape goes over by itself, not with all the others in the first picture. */
+const BIG = 524288, big = o => { const g = o.geometry; if (SENT.has(g)) return false; SENT.add(g); let n = g.index ? g.index.array.byteLength : 0; for (const k in g.attributes) { const a = g.attributes[k]; n += (a.array || a.data && a.data.array || { byteLength: 0 }).byteLength; } return n > BIG; };
 const S = new THREE.Sphere(), F = new THREE.Frustum(), M = new THREE.Matrix4();
-/** What a driver finishes at a shader's first draw: the shader, how it's mixed in, what kind of shape. One of each is enough; a shape goes over with the first picture, and that's still under the black. */
+/** What a driver finishes at a shader's first draw: the shader, how it's mixed in, what kind of shape. One of each is enough; a small shape goes over with the first picture, and that's still under the black. */
 const kinds = o => (Array.isArray(o.material) ? o.material : [o.material]).map(m => { const p = m && ctx.renderer.properties.get(m).currentProgram; return p ? [p.id, m.side, m.transparent, m.blending, m.depthWrite, m.depthTest, m.polygonOffset, o.geometry.index ? 1 : 0, o.isPoints ? "p" : o.isLine ? "l" : ""].join() : ""; });
 function inView(scene, cam) {
     cam.updateMatrixWorld(); F.setFromProjectionMatrix(M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
@@ -47,12 +50,18 @@ function inView(scene, cam) {
 function* send(q) {
     const v = ctx.view, scene = v ? v.scene : ctx.scene, cam = v ? v.camera : ctx.camera; if (!scene || !cam) return;
     const V = SCREEN(scene, () => cam), L = inView(scene, cam); yield "frame"; yield* q.shaders(L, V);
-    yield* q.textures(L, V); const fresh = L.filter(o => { let n = 0; if (o.geometry) for (const k of kinds(o)) if (k && !HAD.has(k)) { HAD.add(k); n++; } return n; }); yield* q.draws(fresh, V, true);
+    yield* q.textures(L, V); const fresh = L.filter(o => { let n = 0; if (o.geometry) for (const k of kinds(o)) if (k && !HAD.has(k)) { HAD.add(k); n++; } return n || o.geometry && big(o); }); yield* q.draws(fresh, V, true);
+    if (q.count.shaders) { yield* shadowsOf(q, L.filter(o => o.isSkinnedMesh), scene, cam); yield* shadowDraws(q, scene, cam); }          // (another number of lamps: then the shadows' shaders are new as well)
+    yield* warmRest(ctx.renderer);
 }
+/** What has been asked for is done by the graphics card beside the game, until somebody puts it a question: that one then waits for all of it (2.7 s in one frame here). So it gets
+ *  no more than two parts ahead, and the last one is done before the first picture. */
+const mark = gl => { const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); return s; }, passed = (gl, s) => gl.isContextLost() || gl.getSyncParameter(s, gl.SYNC_STATUS) === gl.SIGNALED;
 async function work() {
-    const t0 = now(), q = new Rehearsal(send), log = { frames: 0, worst: 0, shaders: 0, draws: 0, ms: 0 }; q.blind = true;
-    try { while (!q.done) { const t = now(); if (t - t0 > MAX) { CURTAIN.late++; q.end(); break; } q.tick(); log.frames++; log.worst = Math.max(log.worst, now() - t); if (!q.done) await frame(); } }
-    finally { free(); log.shaders = q.count.shaders; log.draws = q.count.draws; log.ms = Math.round(now() - t0); log.worst = Math.round(log.worst); CURTAIN.times++; CURTAIN.frames += log.frames; CURTAIN.ms += log.ms; CURTAIN.worst = Math.max(CURTAIN.worst, log.worst); CURTAIN.log.push(log); if (CURTAIN.log.length > 60) CURTAIN.log.shift(); }
+    const t0 = now(), q = new Rehearsal(send), log = { frames: 0, worst: 0, shaders: 0, draws: 0, ms: 0 }; q.blind = true; const gl = ctx.renderer.getContext(), M = [], behindBy = async n => { while (M.length && passed(gl, M[0])) gl.deleteSync(M.shift()); while (M.length > n && now() - t0 < MAX) { await frame(); while (M.length && passed(gl, M[0])) gl.deleteSync(M.shift()); } };
+    try { while (!q.done) { const t = now(); if (t - t0 > MAX) { CURTAIN.late++; q.end(); break; } q.tick(); log.frames++; log.worst = Math.max(log.worst, now() - t); M.push(mark(gl)); await behindBy(1); if (!q.done) await frame(); } await behindBy(0); }
+    catch (e) { console.error("[curtain]", e); }
+    finally { for (const s of M) gl.deleteSync(s); free(); log.shaders = q.count.shaders; log.draws = q.count.draws; log.ms = Math.round(now() - t0); log.worst = Math.round(log.worst); CURTAIN.times++; CURTAIN.frames += log.frames; CURTAIN.ms += log.ms; CURTAIN.worst = Math.max(CURTAIN.worst, log.worst); CURTAIN.log.push(log); if (CURTAIN.log.length > 60) CURTAIN.log.shift(); }
 }
 /** (after everybody who gets the frame ready) */
 const ready = () => { if (!armed || ctx.view && ctx.view.hold) return; armed = false; if (stop()) work(); };
