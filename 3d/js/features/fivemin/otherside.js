@@ -18,7 +18,7 @@ const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) =>
 /** secs: half a circle; wide: how far the houses stand back when one drives between them (kerb 5.6, fronts 9.0, as in today's street); in / meet / out: where she comes up, meets the two girls, goes back (metres along the old street); top: how fast. */
 export const SIDE = { secs: 2.9, wide: 1.6, in: -130, meet: -55, stop: 27, net: 12, top: 8, y: 0.05 };
 /** Fraidy's street: which one it is today, how it's counted (x = 0 is the middle of the avenue), which lane; red: how far down the red door is, on the left; tip: where the road turns over again, in the water before the door. */
-export const LANE = { street: "E 15th St", dir: -1, zero: 245, right: 1.6, red: 55, tip: 34, pass: 3.2, pool: [41, 1.2, 13, 4.6] };      // (pass: how far left of the middle the girl on skates goes)
+export const LANE = { street: "E 15th St", dir: -1, zero: 245, right: 1.6, red: 55, tip: 43, pass: 3.2, pool: [50, 1.2, 13, 4.6] };      // (pass: how far left of the middle the girl on skates goes)
 let O = null;
 
 // ── the ground of 1962 ── (its puddles have today in them; the houses on the right throw their shade across, and at every corner the sun comes through)
@@ -168,7 +168,7 @@ export function turnInto() { O.turned = true; for (const g of [O.in, O.T.o.root]
 function corner() { if (O.turned || O.side !== "old" || O.go) return; const o = old62(); if (o.x < WET.corner - 26) return; const w = { x: -o.z, z: o.x - WET.corner, fx: -o.fz, fz: o.fx }; O.T.lane(w); turnInto(); O.road = "corner"; }
 /** How far down the side street. */
 const down = () => (O && O.turned ? O.T.w_.x : -99);
-export const word = () => !!O && O.side === "old" && old62().x > WET.corner - 34, arm = () => { O.arm = O.t; const m = O.T.W.mirel; if (m && m.def && m.def.poses && m.def.poses.wayL) m.pose("wayL", 0.35); }, round_ = () => !!O && O.road === "lane", red = () => round_() && down() > 21, out = () => round_() && down() > LANE.tip;
+export const word = () => !!O && O.side === "old" && old62().x > WET.corner - 34, arm = () => { O.arm = O.t; const m = O.T.W.mirel; if (m && m.def && m.def.poses && m.def.poses.wayL) m.pose("wayL", 0.35); }, round_ = () => !!O && O.road === "lane", red = () => round_() && down() > 25, out = () => round_() && down() > LANE.tip;
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), _t = { x: 0, z: 0 };
 /** The way round the corner, from her lane into the lane of the side street: a point `far` metres on from the nearest one. */
 let ROUND = null; const round62 = () => ROUND || (ROUND = (() => { const P = [], A = [-8, 1.75], B = [WET.corner + LANE.right, -13], a = [3.5, 1.75], b = [WET.corner + LANE.right, -1.5]; for (let i = 0; i <= 24; i++) { const k = i / 24, n = 1 - k; P.push([0, 1].map(e => n * n * n * A[e] + 3 * n * n * k * a[e] + 3 * n * k * k * b[e] + k * k * k * B[e])); } P.push([B[0], -60]); return P; })());
@@ -177,10 +177,10 @@ function ahead(x, z, far) { const ROUND = round62(); let at = 0, best = 1e9; for
 export function controls(ctl, dt) {
     const T = O.T, c = ctx.car, o = old62(), tipping = !!O.go, hands = Math.abs(ctl.steer) > 0.1 || ctl.throttle > 0.05 || ctl.brake > 0.05, hard = ctl.steer; O.idle = hands ? 0 : (O.idle || 0) + dt; Object.assign(ctl, { boost: false, handbrake: false }); const quiet = tipping || O.idle > 2.5, set = (steer, v) => { ctl.steer = cl(steer, -1, 1); if (quiet) { ctl.throttle = c.speed < v ? 0.5 : 0; ctl.brake = c.speed > v + 0.6 ? 0.3 : 0; } ctl.hold = ctl.fine = false; ctl.analog = true; }, cap = top => { if (c.speed > top) { ctl.throttle = 0; if (c.speed > top + 0.5) ctl.brake = Math.max(ctl.brake, top < 1 ? 0.22 : 0.35); } };
     if (O.road === "round") { const t = ahead(o.x, o.z, 3.4), v = 4.6; set(wrap(Math.atan2(t.z - o.z, t.x - o.x) - o.a) * 2.4, v); if (O.auto || ctl.brake < 0.05 && c.speed < 1.5 && hard < -0.1) { ctl.throttle = c.speed < v ? 0.5 : 0; } cap(5.4); if (o.z < -11 && Math.abs(wrap(o.a + PI / 2)) < 0.3) O.road = "lane"; return; }
-    const side = O.road === "lane", z = side ? T.w_.z : o.z, a = side ? T.w_.a : o.a, mid = side ? LANE.right : tall() ? 0.7 : 1.75, hold = () => cl(((mid - z) * 0.12 - a) * 2.2, -1, 1), near = O.said && !past(), ring = T.tram && T.tram.over ? T.tram.x - 12 - o.x : 99;
+    const side = O.road === "lane", z = side ? T.w_.z : o.z, a = side ? T.w_.a : o.a, mid = side ? lerp(LANE.right, 2.6, cl((down() - 36) / 6)) : tall() ? 0.7 : 1.75, hold = () => cl(((mid - z) * 0.12 - a) * 2.2, -1, 1), near = O.said && !past(), ring = T.tram && T.tram.over ? T.tram.x - 12 - o.x : 99;
     // at the corner: a pull to the left is the left turn
     if (O.road === "corner") { const s = WET.corner - 4 - o.x; O.pull = hard < -0.25 && s < 9 ? (O.pull || 0) + dt : 0; if (O.pull > 0.12 || (O.auto = O.arm && O.t - O.arm > SIDE.net && !talk.speaking())) { O.road = "round"; return; } const top = Math.min(5.5, Math.sqrt(Math.max(0, s) * 3)); set(hold(), top); cap(top); if (s < 0.3) Object.assign(ctl, { throttle: 0, brake: 1, hold: true }); return; }
-    const top = tipping ? 7.5 : near ? (talk.log.includes("driveslower") ? 0.9 : 2.2) : side ? (red() ? 3.6 : 5) : Math.min(O.met && girls() > 0 ? 5 : SIDE.top, Math.max(1, ring * 0.5)), v = tipping ? (c.speed > 5 ? c.speed : 5) : near ? top - 0.1 : Math.min(top, 6);
+    const top = tipping ? (side ? 2.4 : 7.5) : near ? (talk.log.includes("driveslower") ? 0.9 : 2.2) : side ? (red() ? 3.6 : 5) : Math.min(O.met && girls() > 0 ? 5 : SIDE.top, Math.max(1, ring * 0.5)), v = tipping ? (side ? 2 : c.speed > 5 ? c.speed : 5) : near ? top - 0.1 : Math.min(top, 6);
     if (quiet) set(hold(), v); else { const off = Math.max(0, Math.abs(z) - 1.9); if (off > 0) ctl.steer = lerp(ctl.steer, cl(((Math.sign(z) * 1.6 - z) * 0.16 - a) * 2.4, -1, 1), cl(off / 0.7)); if (Math.cos(a) < 0.35) ctl.steer = hold(); O.rest = Math.abs(ctl.steer) > 0.1 && !off ? 0 : (O.rest || 0) + dt; if (O.rest > 0.3 && !off) { ctl.steer = hold() * cl((O.rest - 0.3) / 0.7); ctl.fine = false; ctl.analog = true; } }
     cap(top);
 }
