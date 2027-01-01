@@ -150,15 +150,15 @@ skee.solids = hutSolids(13); skee.actions = [{ id: "skee", x: 0, z: 5.4, r: 4.2,
 const B = { group: null, game: null }, neck = i => { const c = i % RINGS.cols, r = Math.floor(i / RINGS.cols); return [(c - 2) * 0.95, 1.5 + r * 0.42, 0.6 - r * 1.15]; };
 export const rings = {
     debug: B, plot: "rings", models: ["npcWoman"],
-    build(group) {
-        B.group = group; B.lit = hut(group, 9, "#D9764F", "#F4511E", RINGS.name, "IT'S HARDER THAN BREAKFAST", "#5D1F12");
+    *build(group) {
+        B.group = group; B.lit = hut(group, 9, "#D9764F", "#F4511E", RINGS.name, "IT'S HARDER THAN BREAKFAST", "#5D1F12"); yield;
         const k = new Kit(); for (let r = 0; r < RINGS.rows; r++) { const [, y, z] = neck(r * 5); k.box(5.4, y - 0.72, 0.95, r % 2 ? "#FFF3DC" : "#F4B183", 0, (y - 0.72) / 2, z); }
         const b = new Kit(); b.cyl(0.14, 0.14, 0.38, "#FFFFFF", 0, -0.52, 0, {}, 12); b.cyl(0.05, 0.14, 0.18, "#FFFFFF", 0, -0.24, 0, {}, 12); b.cyl(0.05, 0.05, 0.24, "#CFD8DC", 0, -0.04, 0, {}, 8); b.box(0.09, 0.05, 0.18, "#90A4AE", 0, 0.08, 0.03);
-        const n = RINGS.cols * RINGS.rows; B.bottles = one(b, "bottles", n); for (let i = 0; i < n; i++) { const p = neck(i); put(B.bottles, i, ...p); B.bottles.setColorAt(i, C.set("#7FC8E8")); } group.add(B.bottles);
+        const n = RINGS.cols * RINGS.rows; B.bottles = one(b, "bottles", n); for (let i = 0; i < n; i++) { const p = neck(i); put(B.bottles, i, ...p); B.bottles.setColorAt(i, C.set("#7FC8E8")); } group.add(B.bottles); yield;
         const g = new Kit(); g.torus(0.15, 0.062, "#C98B3A", 0, 0, 0, { rx: Math.PI / 2 }, Math.PI * 2, 18); for (let i = 0; i < 14; i++) { const a = i * 2.4; g.ball(0.014, "#FFF3DC", Math.cos(a) * 0.15, 0.058, Math.sin(a) * 0.15, {}, 4); } B.bagels = one(g, "bagels", 12); group.add(B.bagels);
         // a basket of bagels + the ribbon that shows the breeze
         k.cyl(0.42, 0.32, 0.3, "#8D6E63", -2.9, 1.16, 3.0, {}, 14); k.cyl(0.03, 0.03, 1.5, "#FFF3DC", 3.4, 1.75, 2.9, {}, 6); group.add(k.build("tiers"));
-        const rb = new Kit(); rb.box(0.9, 0.16, 0.02, "#FFD54F", 0.45, 0, 0); rb.cone(0.1, 0.2, "#FFD54F", 0.98, 0, 0, { rz: -Math.PI / 2 }, 4); B.ribbon = rb.build("ribbon"); B.ribbon.position.set(3.4, 2.4, 2.9); group.add(B.ribbon);
+        const rb = new Kit(); rb.box(0.9, 0.16, 0.02, "#FFD54F", 0.45, 0, 0); rb.cone(0.1, 0.2, "#FFD54F", 0.98, 0, 0, { rz: -Math.PI / 2 }, 4); B.ribbon = rb.build("ribbon"); B.ribbon.position.set(3.4, 2.4, 2.9); group.add(B.ribbon); yield;
         B.host = person(group, RINGS.host, -3.5, 1.4, 0.7, 0.1); B.on = []; B.was = {}; B.w = 0.1; B.seed = 1;
     },
     update(dt, t) {
@@ -211,11 +211,11 @@ const F = { group: null, game: null }, spot = i => [(i % 4 - 1.5) * 1.75, i < 4 
 const owned = p => p.kind !== "carry" && prizeOwned(p, null), off = p => (p.kind === "carry" ? !(ctx.houseitems && ctx.houseitems.add) : prizeOff(p));
 export const fink = {
     debug: F, plot: "prizes", models: ["npcMan"],
-    build(group) {
-        F.group = group; F.lit = hut(group, 9, "#8C63B8", "#8E24AA", STAND.name, "TICKETS ONLY", "#2A1640");
+    *build(group) {
+        F.group = group; F.lit = hut(group, 9, "#8C63B8", "#8E24AA", STAND.name, "TICKETS ONLY", "#2A1640"); yield;
         const k = new Kit(); for (const y of [2.35, 1.25]) { k.box(7.4, 0.08, 0.7, "#B98B58", 0, y - 0.04, -1.2); k.box(7.4, 0.05, 0.05, "#FFD54F", 0, y - 0.02, -0.84); } k.box(7.4, 3, 0.1, "#2A1640", 0, 2.1, -1.6);
-        PRIZES.forEach((p, i) => LOOK[p.look](k, ...spot(i))); group.add(k.build("junk"));
-        F.tags = PRIZES.map((p, i) => { const s = spot(i), m = K.sign(1.0, 0.26, 256, () => { }); m.position.set(s[0], s[1] - 0.2, -0.8); group.add(m); return m; }); F.key = "";
+        PRIZES.forEach((p, i) => LOOK[p.look](k, ...spot(i))); yield; group.add(k.build("junk")); yield;
+        F.tags = PRIZES.map((p, i) => { const s = spot(i), m = K.sign(1.0, 0.26, 256, () => { }); m.position.set(s[0], s[1] - 0.2, -0.8); group.add(m); return m; }); F.key = ""; yield;
         const f = new Kit(); for (const [w, h, x, y] of [[1.5, 0.05, 0, 0.98], [1.5, 0.05, 0, -0.02], [0.05, 1, -0.73, 0.48], [0.05, 1, 0.73, 0.48]]) f.box(w, h, 0.05, "#FFE14F", x, y, 0, { m: "glow" }); F.frame = f.build("pointer"); F.frame.visible = false; group.add(F.frame);
         F.host = person(group, STAND.host, 3.6, 1.6, -0.5, 0.1);
     },

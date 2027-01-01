@@ -54,17 +54,17 @@ function rose(k, x, z, r) {
     for (let i = 0; i < 8; i++) for (const s of [0, 1]) P.tri3(x, y + 0.028, z, i * Math.PI / 4, i % 2 ? r * 0.62 : r * 0.98, s, C[s]);
 }
 
-export function garden(k) {
+export function* garden(k) {          // (a yield every few ms of work: index.js › pieces)
     let n = 0;
     // (a painted point of the rose: half a kite, flat on the ground)
     k.P.tri3 = (x, y, z, a, r, s, hex) => { const g = k.triangle([x, y, z], [x + Math.sin(a) * r, y, z + Math.cos(a) * r], [x + Math.sin(a + (s ? 0.39 : -0.39)) * r * 0.32, y, z + Math.cos(a + (s ? 0.39 : -0.39)) * r * 0.32]); k.P.add(g, hex, "flat"); };
     for (const L of LOTS) {
         rose(k, ...L.rose, 4.6);
-        for (const [x, z, a] of L.tables) table(k, x, z, a, n++);
-        L.trees.forEach(([x, z], i) => tree(k, x, z, i + n)); cart(k, ...L.cart);
+        for (const [x, z, a] of L.tables) { table(k, x, z, a, n++); yield; }
+        L.trees.forEach(([x, z], i) => tree(k, x, z, i + n)); cart(k, ...L.cart); yield;
         // bulbs from pole to pole over the tables: a square of them, and one across
         const xa = L.x0 + 4, xb = L.x1 - 2, za = L.z0 + 5, zb = L.z1 - 8, xm = (xa + xb) / 2, m = k.low ? 6 : 10, C = [[xa, za], [xm, za - 1], [xb, za], [xb, zb], [xm, zb + 1], [xa, zb]];
-        C.forEach(([x, z], i) => { k.pole(x, z, 4.6, i % 2 ? "#F9A825" : "#C62828"); const [x2, z2] = C[(i + 1) % 6]; k.string(x, 4.5, z, x2, 4.5, z2, 0.8, m); }); k.string(C[1][0], 4.5, C[1][1], C[4][0], 4.5, C[4][1], 1.1, m + 2);
+        C.forEach(([x, z], i) => { k.pole(x, z, 4.6, i % 2 ? "#F9A825" : "#C62828"); const [x2, z2] = C[(i + 1) % 6]; k.string(x, 4.5, z, x2, 4.5, z2, 0.8, m); }); k.string(C[1][0], 4.5, C[1][1], C[4][0], 4.5, C[4][1], 1.1, m + 2); yield;
         // the light under them after dark
         if (k.light) { k.light.disc((xa + xb) / 2, (za + zb) / 2, (xb - xa) * 0.62, { k: 0.6 }); for (const [x, z] of C) k.light.disc(x, z, 4.5, { k: 0.4, seg: 10 }); }
     }

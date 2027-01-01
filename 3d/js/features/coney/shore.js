@@ -102,7 +102,7 @@ function* build(root) {          // (a yield every few ms of work, for when it g
         for (const q of [-0.92, 0, 0.92]) { P.box(0.09, 0.45, 0.5, x + q, 0.225, z, "#5E6B70"); P.box(0.09, 0.5, 0.09, x + q, 0.68, z - 0.27, "#5E6B70"); }
         for (let k = 0; k < 3; k++) P.box(2.1, 0.05, 0.13, x, 0.47, z - 0.15 + k * 0.17, "#8F6A47"); for (let k = 0; k < 2; k++) P.box(2.1, 0.14, 0.05, x, 0.68 + k * 0.2, z - 0.3, "#8F6A47");
         solid(x - 0.55, z - 0.15, 0.4, "bench"); solid(x + 0.55, z - 0.15, 0.4, "bench");
-        if (bi % 4 === 2) { dressed(P, x - 0.45, z, 0, { sit: true, seed: bi * 3 + 1 }); S.sit.push({ x: x - 0.45, z }); addSeat(x + 0.5, z + 0.05, 0); }
+        if (bi % 4 === 2) { dressed(P, x - 0.45, z, 0, { sit: true, seed: bi * 3 + 1 }); S.sit.push({ x: x - 0.45, z }); addSeat(x + 0.5, z + 0.05, 0); yield; }
         else { addSeat(x - 0.5, z + 0.05, 0); addSeat(x + 0.5, z + 0.05, 0); }
         if (bi % 3 === 0) { P.cyl(0.3, 0.26, 0.85, x + 2.6, 0.43, 93.9, "#2E5E4E", 9); P.cyl(0.33, 0.33, 0.07, x + 2.6, 0.88, 93.9, "#234A3D", 9); solid(x + 2.6, 93.9, 0.35, "bin"); }
     }
@@ -115,7 +115,7 @@ function* build(root) {          // (a yield every few ms of work, for when it g
     for (let z = 16; z <= 76; z += 12) { for (const s of [-1, 1]) pole(s * 6.2, z, 5.4, s > 0 ? "#C62828" : "#1565C0"); string(-6.2, 5.3, z, 6.2, 5.3, z, 0.7, low ? 8 : 14); }
     yield;
     let px = null;
-    for (let x = WALK.x0 + 4; x < WALK.x1; x += 20) { if (Math.abs(x) < 7) continue; pole(x, WALK.z0 + 0.5, 5.0, bi++ % 2 ? "#C62828" : "#F9A825"); if (px != null && x - px < 21) string(px, 4.9, WALK.z0 + 0.5, x, 4.9, WALK.z0 + 0.5, 0.8, low ? 8 : 16); px = x; }
+    for (let x = WALK.x0 + 4; x < WALK.x1; x += 20) { if (Math.abs(x) < 7) continue; pole(x, WALK.z0 + 0.5, 5.0, bi++ % 2 ? "#C62828" : "#F9A825"); if (px != null && x - px < 21) string(px, 4.9, WALK.z0 + 0.5, x, 4.9, WALK.z0 + 0.5, 0.8, low ? 8 : 16); px = x; yield; }
 
     yield;
     // ── the clock: everybody's meeting place ──
@@ -189,7 +189,7 @@ function* build(root) {          // (a yield every few ms of work, for when it g
     yield;
     // the lots behind the booths: tables, trees, two carts, bulbs (garden.js) + the light those bulbs throw
     const light = new Patches(), up = (a, b, c) => { const g = new THREE.BufferGeometry(), s = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]) > 0; g.setAttribute("position", new THREE.Float32BufferAttribute([...a, ...(s ? b : c), ...(s ? c : b)], 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute([0, 1, 0, 0, 1, 0, 0, 1, 0], 3)); return g; };
-    garden({ P, dressed, solid, addSeat, string, pole, w, low, light, triangle: up }); yield; S.spill = light.build(root, { y: 0.1 });
+    yield* garden({ P, dressed, solid, addSeat, string, pole, w, low, light, triangle: up }); yield; S.spill = light.build(root, { y: 0.1 });
     yield;
     yield* P.slices(root, M, { cell: 60 }); Bd.build(root); yield;
     if (ctx.coney.debug.sitters) ctx.coney.debug.sitters = S.sit;

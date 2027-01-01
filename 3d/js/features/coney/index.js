@@ -81,7 +81,7 @@ async function raise(def) {
     try {
         if (def.models && def.models.length) await ensureModels(def.models);
         if (C.built.get(def.id) !== E || !C.root) return;            // (she left while the models came in)
-        pieces(def.id, () => def.build(group, plot, E.kit), () => {
+        pieces(def.id, () => { E.begun = true; return def.build(group, plot, E.kit); }, () => {
             if (C.built.get(def.id) !== E || !C.root) return;            // (taken away half-way)
             C.root.add(group);
             group.updateMatrixWorld(true);
@@ -93,7 +93,7 @@ async function raise(def) {
 function lower(E) {
     if (!E) return;
     C.built.delete(E.def.id);
-    try { if (E.ready && E.def.dispose) E.def.dispose(E.kit); } catch (e) { fail(E.def.id, e); }
+    try { if (E.begun && E.def.dispose) E.def.dispose(E.kit); } catch (e) { fail(E.def.id, e); }
     freeTree(E.group); for (const c of E.kit.walls) c.r = 0;          // (what isn't there any more is no wall)
     for (const x of E.kit.owned) { try { x.dispose && x.dispose(); } catch (e) { /* gone already */ } }
 }
@@ -180,7 +180,7 @@ function down() {
     quiet(false);
     if (!C.root) return;
     for (const p of C.steps || []) if (p.it) try { p.it.return(); } catch (e) { fail(p.name, e); }          // (got off half-way through a piece)
-    C.steps = null; stopAhead(C.root); if (!C.ahead) emit("coney:gone", {}); C.ahead = false;
+    C.steps = null; C.sent = false; stopAhead(C.root); if (!C.ahead) emit("coney:gone", {}); C.ahead = false;
     for (const E of [...C.built.values()]) lower(E);
     for (const p of C.parts) { try { if (p.dispose) p.dispose(); } catch (e) { fail(p.name, e); } }
     C.parts = []; C.far = [];
