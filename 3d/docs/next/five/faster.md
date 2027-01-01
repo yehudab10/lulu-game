@@ -234,7 +234,7 @@ I've checked who reads what:
 
 | Scene | before | taps | nothing |
 |---|---|---|---|
-| `turnoff`, the rope (B) | 290 and 40 | 114 | 136 |
+| `turnoff`, the rope (B) | 290 and 40 | 112 | 134 |
 | `turnoff`, she drives (A), gas down | 290 and 40 | 79 | — |
 | `thirtynine` | 90 and 28 and 30 | 42 | 49 |
 | `comein` | 230 | 125 | 132 |
