@@ -1,5 +1,6 @@
 // features/fivemin/homeset.js — LULU'S HOUSE AND HER STREET THAT NIGHT, one stage in one piece: her room upstairs, the hall, the stairs, the kitchen with its one lamp, the porch, East 34th
 // in the rain. Metres; the front door is 0,0,0, the street runs along x at +z, walls are drawn from inside only (the lens may stand behind them). night.js plays on it.
+import { steady } from "./steady.js";
 import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
 import { gfx } from "../../core/quality.js";
@@ -148,8 +149,7 @@ void main(){float a=pow(h,2.2)*.30*smoothstep(0.,.8,e);a*=.75+.5*vn(vec2(vW.x*3.
     const sk = SKINS[ctx.car.skinKey] || SKINS.pink, car = cloneWithColors(models.lulu, { Body: sk.body, BodyLight: sk.light, BodyDark: sk.dark }); car.traverse(o => { if (/^(Driver|Hair_)/.test(o.name || "")) o.visible = false; o.castShadow = false; }); out.add(car); let wheel = null; car.traverse(o => { if (/^Anchor_passenger/.test(o.name || "")) wheel = o; });
     const blink = new THREE.Group(); for (const x of [-0.72, 0.72]) for (const [y, z] of [[0.72, 2.02], [0.78, -2.02]]) { const q = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 1.9, 0.15), fog: false })); q.position.set(x, y, z); blink.add(q); } { const h = new THREE.Mesh(new THREE.PlaneGeometry(5, 3.6), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: "varying vec2 v;void main(){v=uv-.5;vec4 c=modelViewMatrix*vec4(0.,0.,0.,1.);c.xy+=position.xy;gl_Position=projectionMatrix*c;}", fragmentShader: `varying vec2 v;void main(){float d=length(v)*2.;gl_FragColor=vec4(vec3(1.,.42,.04)*pow(max(0.,1.-d),2.4)*.9,1.);${END}}` })); h.position.y = 0.9; blink.add(h); } add(blink, car); blink.visible = false;
     const beams = new THREE.Group(); { const cv = new THREE.CylinderGeometry(2.4, 0.12, 20, 20, 1, true).rotateX(Math.PI / 2).translate(0, 0, 10); for (const s of [-0.62, 0.62]) { const h = new THREE.Mesh(cv, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: "varying float z,e;void main(){z=position.z/20.;vec4 m=modelViewMatrix*vec4(position,1.);e=abs(dot(normalize(normalMatrix*normal),normalize(-m.xyz)));gl_Position=projectionMatrix*m;}", fragmentShader: `varying float z,e;void main(){gl_FragColor=vec4(vec3(1.,.9,.7)*.26*pow(max(0.,1.-z),2.)*smoothstep(0.,.8,e),1.);${END}}` })); h.position.set(s, 0.72, 2.0); h.rotation.x = 0.03; beams.add(h); } } add(beams, car); beams.visible = false; const spot = new THREE.SpotLight("#ffe9bd", 0, 70, 0.42, 0.6, 1.0);
-    // (not in `out`, which comes and goes: one lamp more or fewer in the scene and every shader in it is built anew, in the middle of the picture. In the kitchen and the room behind it nobody drives: none there at all. Test: fivelamps*)
-    if (!o.bare || dusk) set.scene.add(spot, spot.target);
+    if (!o.bare || dusk) set.scene.add(spot, spot.target);      // (not in `out`, which comes and goes: steady.js. In the kitchen and the room behind it nobody drives: none at all)
     const rain = rainOf(add, shader, low, `uniform float uIn;float lightAt(vec3 p){if(p.x>-10.&&p.x<11.&&p.z<uIn&&p.y<7.)discard;float dx=mod(p.x-(${H.lampAt.toFixed(2)})+${(H.lamp / 2).toFixed(1)},${H.lamp.toFixed(1)})-${(H.lamp / 2).toFixed(1)},dz=p.z-${(H.lampZ + 1.9).toFixed(2)},h=${(H.lampY + Y).toFixed(2)}-p.y;return h>0.?1.5*exp(-(dx*dx+dz*dz)/(1.+h*h*.35))/(1.+h*.35):0.;}`), bolt = boltOf(set);
     const snd = ears("room");
 
@@ -169,6 +169,6 @@ void main(){float a=pow(h,2.2)*.30*smoothstep(0.,.8,e);a*=.75+.5*vn(vec2(vW.x*3.
         },
         dispose() { S.snd.stop(); bolt.dispose(); set.dispose(); },
     };
-    S.sweep(0, 0); return S;
+    S.sweep(0, 0); steady(set.scene, 5); return S;
 }
 const _m = new THREE.Matrix4(), _v = new THREE.Vector3();
