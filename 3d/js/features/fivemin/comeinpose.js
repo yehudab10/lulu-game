@@ -1,4 +1,4 @@
-// features/fivemin/comeinpose.js — 6.8 to 6.10 (comein.js, avenuek.js): THE PICTURES, who says what for how long, and a street that has been rained on. The faces and hands at the door are the artist's (atdoor.js), the kerb is bunim.js.
+// features/fivemin/comeinpose.js — 6.9, 6.10 (comein.js): THE PICTURES, who says what for how long, and a street that has been rained on. The faces and hands at the door are the artist's (atdoor.js), the kerb is bunim.js.
 import * as THREE from "three";
 import * as talk from "./talk.js";
 import * as voice from "./voice.js";
@@ -27,7 +27,7 @@ export function wetten(S) {
 
 /** t upright, w sideways: [from, to, how wide] · slow: comes nearer (m in 3 s) · stay: it doesn't move over for anybody's face · face: somebody's face, `by` degrees beside whoever they're talking to, d metres away [upright, sideways], aside: that much air on the left of it (m) · see: whose faces have to be seen · key: how much light from beside the lens */
 export const SHOT = {
-    street: { key: 2.0, t: [[1.6, 2.3, 39.4], [-1.9, 0.9, 49.0], 48], w: [[1.7, 1.9, 40.4], [-1.9, 0.95, 48.6], 40] },
+    coat: { key: 2.0, t: [[0.35, 1.52, 49.15], [-1.95, 0.98, 51.30], 48], w: [[-0.4, 1.42, 49.0], [-1.90, 1.05, 51.30], 36] },
     ninth: { key: 2.0, t: [[1.7, 1.55, 51.7], [-1.8, 0.92, 51.75], 56], w: [[1.3, 1.45, 51.6], [-1.8, 1.0, 51.8], 40] },
     goes: { t: [[1.6, 1.7, 48.2], [-4.8, 1.0, 51.8], 52], w: [[1.4, 1.65, 48.1], [-4.8, 1.10, 51.7], 38] },
     hand: { key: 2.6, t: [[-10.9, 1.48, 52.55], [-9.72, 1.48, 52.86], 50], w: [[-11.0, 1.48, 52.55], [-9.66, 1.48, 52.90], 36], slow: 0.04 },

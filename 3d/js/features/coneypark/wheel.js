@@ -24,7 +24,7 @@ function seatWorld(id, v) { carAt(id >> 2, K.now("wheel"), v); v.x += SEATX[id &
 const yaw = () => { _e.setFromRotationMatrix(S.group.matrixWorld, "YXZ"); return _e.y; };
 function friendSeat(id) { if (!S.group) return null; seatWorld(id, _v); _seat.x = _v.x; _seat.y = _v.y; _seat.z = _v.z; _seat.h = yaw() + ((id & 3) < 2 ? Math.PI / 2 : -Math.PI / 2); return _seat; }
 
-export function build(group) {
+export function* build(group) {          // (a yield every few ms of work: coney/index.js › pieces)
     S.group = group;
     const P = new K.Planks(), R = new K.Planks(), C = "#F5E9CF", T = "#1E8E86", O = "#FFB74D";
     for (const z of [Z - 1.5, Z + 1.5]) for (const s of [-1, 1]) { P.beam([s * 6.6, 0, z + Math.sign(z - Z) * 1.6], [0, HUB, z], 0.42, 0.42, C); P.beam([s * 3.3, HUB / 2, z + Math.sign(z - Z) * 0.8], [-s * 0.2, HUB / 2 + 0.1, z + Math.sign(z - Z) * 0.8], 0.22, 0.22, T); }
@@ -33,20 +33,20 @@ export function build(group) {
     const at = (a, r, z) => [Math.cos(a) * r, Math.sin(a) * r, z];
     for (const z of [-1.15, 1.15]) for (let i = 0; i < 36; i++) { const a = i * Math.PI / 18, b = (i + 1) * Math.PI / 18; R.beam(at(a, RAD, z), at(b, RAD, z), 0.16, 0.16, i % 6 < 3 ? T : C); R.beam(at(a, RAD * 0.62, z), at(b, RAD * 0.62, z), 0.1, 0.1, O); }
     for (let i = 0; i < N; i++) { const a = i * Math.PI * 2 / N; for (const z of [-1.15, 1.15]) R.beam(at(a, 0.4, z * 0.8), at(a, RAD, z), 0.14, 0.14, C); R.beam(at(a, RAD, -1.15), at(a, RAD, 1.15), 0.12, 0.12, O); R.beam(at(a, RAD * 0.62, -1.15), at(a + Math.PI / N, RAD, 1.15), 0.06, 0.06, C); }
-    group.add(P.build("wheel_stand", true));
+    yield; group.add(P.build("wheel_stand", true)); yield;
     S.rotor = new THREE.Group(); S.rotor.position.set(0, HUB, Z); S.rotor.add(R.build("wheel_rotor", true)); group.add(S.rotor);
     const B = []; for (let i = 0; i < 72; i++) B.push(at(i * Math.PI / 36, RAD + 0.12, 1.28)); for (let i = 0; i < N; i++) for (let r = 2; r < RAD; r += 1.6) B.push(at(i * Math.PI * 2 / N, r, 1.28));
-    S.bulbs = K.bulbs(B, 0.12, "wheel_bulbs"); S.rotor.add(S.bulbs);
+    yield; S.bulbs = K.bulbs(B, 0.12, "wheel_bulbs"); S.rotor.add(S.bulbs);
     // the cars: a tub with a scalloped roof, twelve of them in one mesh
     const k = new Kit(); k.box(2.5, 0.12, 1.9, "#FFFFFF", 0, 0.06, 0); for (const s of [-1, 1]) { k.box(0.1, 0.85, 1.9, "#FFFFFF", s * 1.22, 0.5, 0); k.box(0.4, 0.42, 1.7, "#7B4B2A", s * 0.92, 0.33, 0); k.box(0.12, 0.62, 1.7, "#5D3A1A", s * 1.12, 0.85, 0); k.box(2.5, 0.62, 0.08, "#FFFFFF", 0, 0.38, s * 0.93); k.box(0.07, 1.6, 0.07, "#B0BEC5", s * 1.15, 1.3, 0.85); k.box(0.07, 1.6, 0.07, "#B0BEC5", s * 1.15, 1.3, -0.85); }
     k.box(2.6, 0.07, 0.12, "#FFF3DC", 0, 0.72, 0.93); k.box(2.6, 0.07, 0.12, "#FFF3DC", 0, 0.72, -0.93); k.cone(1.75, 0.55, "#FFFFFF", 0, 2.32, 0, { ry: Math.PI / 8 }, 8); k.ball(0.12, "#FFD54F", 0, 2.62, 0, {}, 8);
     const c = k.build("cars").children[0]; S.cars = new THREE.InstancedMesh(c.geometry, c.material, N); S.cars.frustumCulled = false; S.cars.name = "wheel_cars"; S.cars.castShadow = true;
     const col = new THREE.Color(); for (let i = 0; i < N; i++) S.cars.setColorAt(i, col.set(["#E57373", "#4DB6AC", "#FFD54F", "#64B5F6", "#F48FB1", "#AED581"][i % 6])); group.add(S.cars);
-    const sg = K.sign(8.4, 1.7, 768, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = "#0F5E58"; g.beginPath(); g.roundRect(3, 3, w - 6, h - 6, 40); g.fill(); g.strokeStyle = "#FFD54F"; g.lineWidth = 7; g.beginPath(); g.roundRect(14, 14, w - 28, h - 28, 30); g.stroke(); K.words(g, W.name, w / 2, h * 0.4, 74, "#FFF8E1", { w: w - 80 }); K.words(g, W.tag, w / 2, h * 0.76, 32, "#FFD54F", { w: w - 100 }); });
+    yield; const sg = K.sign(8.4, 1.7, 768, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = "#0F5E58"; g.beginPath(); g.roundRect(3, 3, w - 6, h - 6, 40); g.fill(); g.strokeStyle = "#FFD54F"; g.lineWidth = 7; g.beginPath(); g.roundRect(14, 14, w - 28, h - 28, 30); g.stroke(); K.words(g, W.name, w / 2, h * 0.4, 74, "#FFF8E1", { w: w - 80 }); K.words(g, W.tag, w / 2, h * 0.76, 32, "#FFD54F", { w: w - 100 }); });
     sg.material.transparent = true; sg.position.set(-6.4, 3.3, 9.2); group.add(sg); S.sign = sg;
     const b = new Kit(); for (const x of [-9.8, -3]) b.box(0.18, 3.2, 0.18, "#5D4037", x, 1.6, 9.06); b.box(8.2, 1.5, 0.1, "#0F5E58", -6.4, 3.3, 9.12);
     b.box(1.5, 1.0, 0.6, "#1E8E86", 3.4, 0.5, 6.6); b.box(1.7, 0.08, 0.8, "#FFF3DC", 3.4, 1.03, 6.6); b.cyl(0.1, 0.12, 0.2, "#FFFFFF", 3.1, 1.17, 6.6); group.add(b.build("wheel_sign"));
-    const d = W.operator, p = S.op = spawnPerson(d.key, { colors: d.colors }); p.obj.position.set(4.7, 0, 6.6); p.obj.name = "cp_pessel"; group.add(p.obj);
+    yield; const d = W.operator, p = S.op = spawnPerson(d.key, { colors: d.colors }); p.obj.position.set(4.7, 0, 6.6); p.obj.name = "cp_pessel"; group.add(p.obj);
     S.unseat = K.seats(4020, 48, friendSeat); K.clock("wheel", TURN, () => !!S.ride, group, 40);
     K.touchButton("down", "⬇️", "GET DOWN", "back", "wheel");
 }

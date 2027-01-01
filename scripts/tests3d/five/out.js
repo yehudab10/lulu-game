@@ -1,4 +1,4 @@
-// Story Mode, 6.1 "Everybody out": noon and the street (everybody.js, try=out), the highway behind the others (behind.js, only in the story), the last hill (lastrise.js, try=rise). Pieces, each in a small file of its own.
+// Story Mode, 6.1 "Everybody out": noon and the street (everybody.js, try=out), the last hill (lastrise.js, try=rise). Pieces, each in a small file of its own.
 // Always: nobody who's drawn is nearer to the lens than 0.6 m; the button is only there when it does something; draws and triangles stay in what a phone can do.
 const HERE = "/3d/js/features/fivemin/", X = "__lulu3d.ctx.five";
 const street = async (t, k) => {
@@ -12,10 +12,6 @@ const PARTS = {
     t.check("what was said", (await k.said()).join() === "youcoming,rightbehind", (await k.said()).join()); } },
   // nobody touches anything
   alone: { at: "out", mod: "everybody", state: "smOut", async run(t, k) { await street(t, k); await k.until("N.log.includes('drives by herself')", "so long nobody does anything, she drives", 40000); await k.until("N.over", "over", 12000); } },
-  // in the story: the highway by itself, then the pedal down, then the last hill
-  behind: { beat: "behindthem", mod: "behind", state: "playing", async run(t, k) {
-    await k.until("N.t > 4 && __lulu3d.ctx.car.speed > 12", "it rolls along by itself", 20000); const g = await k.get("__lulu3d.ctx.car.s - N.s"); t.check("behind them", g > 8 && g < 36, String(g)); await k.until("N.log.includes('radio')", "the radio", 9000); t.check("the sea stands as high as the road", await k.get("N.R.U.uSea.value.x > -0.5"));
-    await t.page.keyboard.down("KeyW"); await k.until("N.t > 10", "the pedal down", 12000); const h = await k.get("__lulu3d.ctx.car.s - N.s"); await t.page.keyboard.up("KeyW"); t.check("nobody gets past them", h > 7, String(h)); t.check("what was said", (await k.said()).join().endsWith("annoyed"), (await k.said()).join()); await t.until("__lulu3d.state === 'smRise'", "and there's the last hill", 40000); } },
   // the ring, the beam
   rise: { at: "rise", mod: "lastrise", state: "smRise", async run(t, k) {
     await k.until("N.t > 1", "up the last hill", 20000); const a = await k.get("N.head"); const seen = () => k.get("(() => { const c = N.P.cam, V = c.position.constructor, q = N.P.others.slice(1).map(o => new V(o.x, 0.5, o.z).project(c)).filter(p => p.z < 1 && Math.abs(p.x) < 1 && Math.abs(p.y) < 1); return q.length / (N.P.others.length - 1); })()");
@@ -24,7 +20,7 @@ const PARTS = {
   // …and in the story: over it, and 6.2 begins
   into: { beat: "lastrise", mod: "lastrise", state: "smRise", async run(t, k) { await k.until("N.t > 2", "the last hill", 20000); await t.until("__lulu3d.state === 'smRope'", "and 6.2 begins by itself", 60000); t.check("the story knows where it is", (await t.L(`${X}.S.beat`)) === "promise"); } },
   // the whole of the first two pictures in the story (for five/reach.js, which measures there)
-  story: { beat: "everybody", mod: "everybody", state: "smOut", async run(t, k) { await k.until("N.want", "a hand", 90000); /* (its button is drawn a frame after the scene wants it: whoever measures it has to see it first) */ await t.frames(4); await k.press(); await k.until("N.goes", "she drives", 8000); await t.until("__lulu3d.state === 'playing'", "and there's the highway", 60000); } },
+  story: { beat: "everybody", mod: "everybody", state: "smOut", async run(t, k) { await k.until("N.want", "a hand", 90000); /* (its button is drawn a frame after the scene wants it: whoever measures it has to see it first) */ await t.frames(4); await k.press(); await k.until("N.goes", "she drives", 8000); await t.until("__lulu3d.state === 'smRise'", "and there's the last hill", 60000); } },
 };
 module.exports = (name, parts, wide) => ({
   name, save2d: { totalCoins: 777, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: wide ? { width: 844, height: 390 } : { width: 390, height: 844 },

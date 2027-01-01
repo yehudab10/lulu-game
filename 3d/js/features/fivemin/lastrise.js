@@ -1,4 +1,4 @@
-// features/fivemin/lastrise.js — 6.1, EVERYBODY OUT, the last of its four pictures (chapter 6; state "smRise"; opened by itself with try=rise): over the last hill. Below lies the wide flat place at the foot of the lighthouse, under water, and in it a ring of lights that turns, and the beam that goes over it, round and round.
+// features/fivemin/lastrise.js — 6.1, EVERYBODY OUT, the last of its pictures (chapter 6; state "smRise"; opened by itself with try=rise): over the last hill. Below lies the wide flat place at the foot of the lighthouse, under water, and in it a ring of lights that turns, and the beam that goes over it, round and round.
 // Played on the place of 6.2 (ropeset.js, promise.js: the same ring, the same tower, the same bank of stones), with a hill in front of it that only this picture has: metres as there. Nobody has anything to do. One looks.
 import * as THREE from "three";
 import { ctx, registerState, setState } from "../../core/ctx.js";
@@ -21,7 +21,7 @@ import * as X from "./sound.js";
 import * as EV from "./evening.js";
 const V = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), smooth = (a, b, x) => ease((x - a) / (b - a)), UP = new V(0, 1, 0), _a = new V(), _b = new V(), _c = new V(), _m = new THREE.Matrix4();
 /** top: how high the hill is (m) · v: how fast they roll (m/s) · from: where she is on the road when it begins (m from its beginning) · low: so long one is right behind her · up: so long the lens rises · long: all of it (s) · spin: where the beam begins, so that it goes over the ring when one sees it */
-export const RISE = { top: 15.5, v: 8.5, from: 31, low: 1.7, up: 6.2, long: 13.0, spin: -0.86 };
+export const RISE = { top: 15.5, v: 8.5, from: 31, low: 0.7, up: 4.6, long: 7.2, spin: -1.30 };
 let N = null; export const now = () => N;
 export const need = () => { X.load("promise"); return Promise.all([F.luluReady(), ensureModels(["lulu"]), FOLK.ready("ima", "dina")]); };
 // ── the road: over the hill, down in a long bend to the right, and onto the bank ──
@@ -61,7 +61,7 @@ for(int i=0;i<7;i++){vec2 e=w.xz-uCars[i].xy;float a=-dot(e,uCars[i].zw)-2.3;c+=
 /** The last of the day: a strip of it along the edge of the sea, under the clouds. (In 6.2 it's gone.) */
 function dusk(P) { const m = new THREE.Mesh(new THREE.SphereGeometry(3560, 128, 32), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, uniforms: { uT: P.S.U.uT }, defines: { OCT: 4 }, vertexShader: "varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: `varying vec3 p;uniform float uT;
 ${NOISE}
-void main(){vec3 d=normalize(p);float u=max(d.y,0.),c=fbm(d.xz/(u+.14)*1.3+vec2(uT*.012,0.)),e=fbm(vec2(atan(d.x,d.z)*9.,u*46.)+uT*.01);vec3 k=mix(vec3(.050,.070,.112),vec3(.010,.015,.030),smoothstep(0.,.40,u));k*=.55+.9*c;float away=.45+.55*smoothstep(-.3,1.,dot(normalize(d.xz),normalize(vec2(-.55,-1.))));k+=vec3(.150,.135,.135)*exp(-pow((u-.012)*34.,2.))*away*(.35+.9*e);k+=vec3(.16,.075,.045)*exp(-pow((u-.004)*90.,2.))*away*e;gl_FragColor=vec4(k,1.);${END}}` })); m.renderOrder = -4; m.frustumCulled = false; P.scene.add(m); P.set.own(m.geometry, m.material); return m; }
+void main(){vec3 d=normalize(p);float u=max(d.y,0.),c=fbm(d.xz/(u+.14)*1.3+vec2(uT*.012,0.)),e=fbm(vec2(atan(d.x,d.z)*9.,u*46.)+uT*.01);vec3 k=mix(vec3(.050,.070,.112),vec3(.010,.015,.030),smoothstep(0.,.40,u));k*=.55+.9*c;float away=.45+.55*smoothstep(-.3,1.,dot(normalize(d.xz),normalize(vec2(-.55,-1.))));k+=vec3(.300,.150,.080)*exp(-pow((u-.012)*34.,2.))*away*(.35+.9*e);k+=vec3(.42,.155,.045)*exp(-pow((u-.004)*90.,2.))*away*e;gl_FragColor=vec4(k,1.);${END}}` })); m.renderOrder = -4; m.frustumCulled = false; P.scene.add(m); P.set.own(m.geometry, m.material); return m; }
 
 /** What a hundred cars' lamps leave on the water: long, shaky, toward whoever looks; yellow where they come, red where they go */
 function shimmer(P) {
@@ -72,7 +72,7 @@ void main(){vec2 sd=vec2(-uV.y,uV.x);float al=dot(q,uV),ac=dot(q,sd),a=0.;float 
 export function enter({ free = false, empty = null } = {}) {
     HUD.prompt(""); const low = gfx.tier === "low", P = makePlace({ low, cars: RING.cars }); P.level(-WORD.up); P.hump.way.visible = false; P.bus.visible = false; P.hump.pool.visible = false; const H = hill(P, low), sky = dusk(P), tied = towed(low), w = EV.wagon("#3f7f78"); P.scene.add(tied.cart, w.g); P.set.own(...w.own); w.lights(1); tied.cart.traverse(o => { if (o.isMesh) P.set.own(o.geometry, ...[].concat(o.material)); });
     const D = F.dina(), I = FOLK.ima(); D.pose("want", 0); I.pose("sit", 0); EV.seatIn(w.g, D, 0.40, 1.03, -1.58, PI); EV.seatIn(w.g, I, -0.12, 1.03, -1.10, 0); P.set.own(D.own, I.own); const shine = shimmer(P), beam = EV.farBeam(), cars = EV.convoy(P.scene, [["minivan", "#7a3b36"], ["sedan", "#8d949c"], ["suv", "#30343c"], ["sedan", "#c9ccc8"], ["wagon", "#3e5f86"]]), back = [-1, 1].map(s => { const h = EV.halo("#ff3a24", 0.6); P.scene.add(h); P.set.own(h.geometry, h.material); return { s, h }; });
-    P.scene.add(beam.m); P.set.own(beam.m.geometry, beam.m.material); N = { P, H, folk: [D, I], sky, beam, shine, w, cars, tied, back, free, empty, low, t: 0, s: RISE.from, v: RISE.v, head: 1.72, spin: RISE.spin, k: 0, log: [], over: false, w8: [], M: X.mouth() }; if (P.L.glasses) P.L.glasses(false); A.setMusic(null); faces(P.cam); setState("smRise"); if (!free) void fade(0, 1.0);
+    P.scene.add(beam.m); P.set.own(beam.m.geometry, beam.m.material); N = { P, H, folk: [D, I], sky, beam, shine, w, cars, tied, back, free, empty, low, t: 0, s: RISE.from, v: RISE.v, head: 1.72, spin: RISE.spin, k: 0, log: [], over: false, w8: [], M: X.mouth() }; if (P.L.glasses) P.L.glasses(false); A.setMusic(null); faces(P.cam); setState("smRise"); if (!free) void fade(0, 0.7);
 }
 registerState("smRise", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
@@ -92,10 +92,10 @@ function tick(dt) {
     // the beam goes round; where it's over the water, the water shines
     const sp = N.spin += WORD.turn * dt, dx = Math.sin(sp), dz = -Math.cos(sp), U = P.S.U; P.beam(dx * 330, 15, -208.4 + dz * 330, 13, 0); { const c = P.cam.position, l = Math.hypot(c.x, c.z + 208.4), f = (dx * c.x + dz * (c.z + 208.4)) / l; N.beam.aim(_a.set(0, 27, -208.4), _b.set(dx * 340, 9, -208.4 + dz * 340), 15, 0.34 + 0.22 * Math.max(0, f), P.cam); } U.uA.value.set(dx * 26, -208.4 + dz * 26); U.uB.value.set(dx * 420, -208.4 + dz * 420); U.uW.value = 10; U.uOn.value = 0.5; U.uMin.value = lerp(2, 3.7, N.k); U.uUp.value = 0.22 * N.k; N.shine.uniforms.k.value = N.k; N.shine.uniforms.uV.value.set(P.cam.position.x - WORD.ring[0], P.cam.position.z - WORD.ring[1]).normalize(); U.uRoad.value = 0.5; H.U.uD.value.set(dx, dz); U.uMe.value.set(0, 900, 0, 0);
     P.set.hemi.intensity = 0.85; P.set.sun.intensity = 0.8 - 0.4 * N.k; P.set.sun.position.set(-3, 5, 4); P.update(dt); sounds();
-    if (t > RISE.long && !N.ends) { N.ends = true; N.log.push("over"); const n = N; void fade(1, 1.1).then(() => { n.over = true; if (n.empty) n.empty(); }); }
+    if (t > RISE.long && !N.ends) { N.ends = true; N.log.push("over"); const n = N; void fade(1, 0.8).then(() => { n.over = true; if (n.empty) n.empty(); }); }
 }
 /** First right behind her, up over the crest; then the lens rises and goes on ahead, till it all lies there. */
-const FROM = { t: { back: 7.6, up: 2.35, side: 0.5, aim: [13, 1.5], fov: 54 }, w: { back: 6.6, up: 1.9, side: 1.0, aim: [13, 1.5], fov: 38 } }, TO = { t: { at: [-45, 100, 300], look: [-73, 44, 0], fov: 57 }, w: { at: [-36, 72, 222], look: [-66, 27, -20], fov: 33 } };
+const FROM = { t: { back: 7.6, up: 2.35, side: 0.5, aim: [13, 1.5], fov: 54 }, w: { back: 6.6, up: 1.9, side: 1.0, aim: [13, 1.5], fov: 38 } }, TO = { t: { at: [-45, 100, 300], look: [-84, 44, 0], fov: 57 }, w: { at: [-36, 72, 222], look: [-66, 27, -20], fov: 33 } };
 export const LENS = { FROM, TO };
 function view(dt) {
     const cam = N.P.cam, up = cam.aspect < 1, a = FROM[up ? "t" : "w"], b = TO[up ? "t" : "w"], t = N.t, k = N.k = ease((t - RISE.low) / RISE.up), me = on(N.s, 2.4, _q), s = Math.sin(me.h), c = Math.cos(me.h);

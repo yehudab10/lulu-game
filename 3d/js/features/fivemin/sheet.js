@@ -54,8 +54,8 @@ export function coins(text, place = lay) { const L = read(text), g = new Gold(Ma
 // ── the road, the sea, the grass: one plane ──
 export function makeSheet() {
     const low = gfx.tier === "low", set = makeSet({ light: "night", sky: "#04060c", fov: VIEW.fov, shadows: false }), cam = set.camera; cam.near = 4; cam.far = 700; set.scene.userData.vignette = false; set.keyLevel = 0; set.hemi.color.set("#9db4e8"); set.hemi.groundColor.set("#3a3a4c"); set.hemi.intensity = 1.5; set.sun.color.set("#cfdcff"); set.sun.intensity = 1.5; set.sun.position.set(-20, 60, -30);
-    const U = { uT: num(0), uA: num(0), uOn: num(1), uLamp: { value: new THREE.Vector2(LAMP.u, -LAMP.v) }, uGray: num(0), uNear: num(0) }, geo = new THREE.PlaneGeometry(1100, 900); geo.rotateX(-Math.PI / 2); geo.translate(120, 0, 0);
-    const road = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: U, defines: { OCT: low ? 2 : 4 }, vertexShader: "varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}", fragmentShader: `uniform float uT,uGray,uNear;varying vec3 vW;
+    const U = { uT: num(0), uA: num(0), uOn: num(1), uLamp: { value: new THREE.Vector2(LAMP.u, -LAMP.v) }, uGray: num(0), uNear: num(0), uDawn: num(0), uSun: { value: new THREE.Vector3(0.60, 0.03, -0.80) } }, geo = new THREE.PlaneGeometry(1100, 900); geo.rotateX(-Math.PI / 2); geo.translate(120, 0, 0);
+    const road = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: U, defines: { OCT: low ? 2 : 4 }, vertexShader: "varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}", fragmentShader: `uniform float uT,uGray,uNear,uDawn;varying vec3 vW;
 ${NOISE}${GLSL_BEAM}
 // the sky in it: a star is where one looks, not where one is, so the road runs away under them
 float stars(vec2 q,float n){vec2 i=floor(q*n),f=fract(q*n)-.5;float h=h1(i+7.),b=step(.80,h);vec2 o=(vec2(h1(i+3.),h1(i+11.))-.5)*.6;float d=length(f-o);return b*smoothstep(.085,.0,d)*(.35+.65*h1(i+21.))*(.75+.25*sin(uT*(1.+2.*h)+h*40.));}
@@ -67,8 +67,10 @@ else{float pud=smoothstep(.42,.72,n);c=mix(vec3(.011,.014,.023)*(.70+.6*fine),ve
 float pn=.55+.45*vn(p*5.)*1.2,ln=0.,fw=fwidth(v)*.8*uNear;ln+=smoothstep(.10+fw,.06-fw*.5,abs(av-6.72));ln+=smoothstep(.09+fw,.055-fw*.5,abs(av-3.5))*step(fract(p.x/9.),.36);c=mix(c,vec3(.20,.215,.235)*pn,clamp(ln,0.,1.)*.62);float y=smoothstep(.075+fw,.045-fw*.5,abs(av-.16));c=mix(c,vec3(.26,.165,.03)*pn,y*.66);c*=1.-.35*smoothstep(7.6,8.15,av);
 vec2 gc=floor(p*5.),gf=fract(p*5.)-.5;float gl=step(.95,h1(gc+3.))*smoothstep(.30,.05,length(gf))*(.5+.5*sin(uT*9.+h1(gc)*40.));c+=b*(vec3(.19,.135,.062)*(.82+.3*fine)+vec3(.05,.045,.03)*pud+vec3(1.,.85,.55)*gl*.55);}
 {float q=length(p-uLamp);if(q<7.6+.5*n)c=mix(vec3(.055,.056,.064)*(.6+.8*fine),vec3(.02,.03,.018),smoothstep(6.6,7.2,q))*(.7+.5*n);}      // (what the tower stands on)
+// (the sun coming up, 5.6: everything has its light, the road is pink)
+if(uDawn>0.){vec3 w=v>shore?vec3(.30,.13,.10)*(.35+.9*n)+vec3(1.1,.45,.14)*smoothstep(.62,.9,g*.6+fine*.5)*.7:av>8.33?vec3(.17,.125,.055)*(.5+.6*g):vec3(.155,.095,.092)*(.8+.35*fine);c=mix(c,w+c*vec3(2.1,1.7,1.6),uDawn);}
 // from close by one sees how far it goes: into the night
-if(uNear>.001){float far=length(vW-cameraPosition);c=mix(c,vec3(.0050,.0078,.0165),uNear*smoothstep(50.,420.,far)*.94);}
+if(uNear>.001){float far=length(vW-cameraPosition);c=mix(c,mix(vec3(.0050,.0078,.0165),mix(vec3(.26,.19,.27),vec3(.80,.27,.07),clamp(.5-.55*E.z+.25*E.x,0.,1.)),uDawn),uNear*smoothstep(50.,420.,far)*.94);}
 c=mix(c,c*1.2+vec3(.05,.06,.085),uGray);gl_FragColor=vec4(c,1.);${END}}` })); set.own(geo, road.material); set.scene.add(road);
     return { set, U, gold: null,
         /** once a frame; the lamp goes round by itself */

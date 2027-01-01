@@ -1,5 +1,5 @@
-// Story Mode, 6.1: twice through its three stretches, and out in the middle of each. The first time fills what's kept on purpose (models, sounds); the second time nothing may be added (as fivemem4.js).
-const ALL = ["everybody", "behindthem", "lastrise"], X = "__lulu3d.ctx.five";
+// Story Mode, 6.1: twice through its two stretches, and out in the middle of each. The first time fills what's kept on purpose (models, sounds); the second time nothing may be added (as fivemem4.js).
+const ALL = ["everybody", "lastrise"], X = "__lulu3d.ctx.five";
 module.exports = {
   name: "fiveout7", save2d: { totalCoins: 777, ownedSkins: ["pink"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: { width: 390, height: 844 },
   async run(t) {
@@ -12,7 +12,7 @@ module.exports = {
       if (b === "everybody") { await t.page.evaluate(() => import("/3d/js/features/fivemin/everybody.js").then(m => { window.__E = m; })); if (row !== rows[0]) await t.until("(() => { const N = window.__E.now(); return N && N.shot === 'street'; })()", "the street", 40000); }
       await t.page.evaluate(() => import("/3d/js/core/ctx.js").then(m => { m.setState("title"); })); await t.frames(20); row.push(await count()); t.check(b + ": the body is as it was", await t.L("!document.body.classList.contains('lulu-interior')"));
     }
-    const a = rows[1][2], b = rows[2][2]; console.log("    shapes made, pictures, shapes: " + rows.map(r => ALL.map((id, i) => id + " " + r[i].join("/")).join(" · ")).join("  |  "));
+    const a = rows[1][1], b = rows[2][1]; console.log("    shapes made, pictures, shapes: " + rows.map(r => ALL.map((id, i) => id + " " + r[i].join("/")).join(" · ")).join("  |  "));
     t.check("once more through it: no more shapes", a[0] > 5 && b[0] <= a[0] + 3, `${a[0]} → ${b[0]}`); t.check("…no more pictures", b[1] <= a[1] + 5, `${a[1]} → ${b[1]}`);
   },
 };

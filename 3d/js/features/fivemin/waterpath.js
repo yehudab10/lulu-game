@@ -7,7 +7,7 @@ const PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease 
 /** cars: behind Lulu · r, lane: the outer lane, and how far in the next one is · gap, far: from one to the next in the ring, and out on the line · from, over: where the thread goes over into the inner lane (m before it has gone round once): so there's room in front of whoever leads it */
 export const RING = { cars: 100, r: 61, lane: 3.8, gap: 6.9, far: 9.6, from: 46, over: 16 };
 /** The sheet she wrote on is 240 m long: how much longer and wider it lies in the sea · how far the middle of it is from the ring's · the first gold (m up the line) · from coin to coin (m), and between the eight she laid by hand · where those may lie (m up the line) */
-export const LONG = { along: 4.2, wide: 12, first: 16, coin: 5.2, own: 4.4, bend: [150, 620] };
+export const LONG = { along: 4.2, wide: 12, first: 16, coin: 5.2, own: 4.4, bend: [105, 165] };
 
 // ── wound up ──
 const STEP = 1;
@@ -30,11 +30,11 @@ export class Thread {
 }
 /** The cars on it. s: how far along the thread each one is. In the ring they drive bumper to bumper and slower; out on the line each has a little air in front: the same rule for all of them, so between two cars it always comes out even. */
 export class Convoy {
-    constructor(th) { this.th = th; this.t = 0; /** from this one on they stand and wait (0: nobody does) */ this.hold = 0; this.stop = 0; this.s = Float64Array.from({ length: RING.cars + 1 }, (_, i) => th.out - i * RING.gap); this.v = new Float32Array(RING.cars + 1); }
+    constructor(th) { this.th = th; this.t = 0; this.s = Float64Array.from({ length: RING.cars + 1 }, (_, i) => th.out - i * RING.gap); this.v = new Float32Array(RING.cars + 1); }
     /** v: how fast she drives. wait: the first few need a moment to dare. */
     tick(dt, v) {
-        this.t += dt; const { s, th } = this; this.stop += (((this.hold ? 1 : 0) - this.stop) * (1 - Math.exp(-dt * 1.6))); if (this.hold) this.from = this.hold; const slow = RING.gap / RING.far; s[0] = th.s; this.v[0] = v;
-        for (let i = 1; i < s.length; i++) { const dare = ease((this.t - 0.5 - Math.min(i, 7) * 0.3) / 1.4), far = s[i - 1] - s[i], w = v * lerp(slow, 1, ease((s[i] - th.out + 4) / 30)) * dare * (1 + 0.22 * ease((far - RING.far - 0.6) / 4) + 0.55 * ease((far - 16) / 26)) * (this.from && i >= this.from ? 1 - this.stop : 1), room = s[i - 1] - s[i] - 6.2, go = Math.min(w * dt, Math.max(0, room)); s[i] += go; this.v[i] = dt > 0 ? go / dt : 0; }
+        this.t += dt; const { s, th } = this; const slow = RING.gap / RING.far; s[0] = th.s; this.v[0] = v;
+        for (let i = 1; i < s.length; i++) { const dare = ease((this.t - 0.5 - Math.min(i, 7) * 0.3) / 1.4), far = s[i - 1] - s[i], w = v * lerp(slow, 1, ease((s[i] - th.out + 4) / 30)) * dare * (1 + 0.22 * ease((far - RING.far - 0.6) / 4) + 0.55 * ease((far - 16) / 26)), room = s[i - 1] - s[i] - 6.2, go = Math.min(w * dt, Math.max(0, room)); s[i] += go; this.v[i] = dt > 0 ? go / dt : 0; }
     }
     /** How many are still in the ring. */
     get inside() { let n = 0; for (let i = 1; i < this.s.length; i++) if (this.s[i] < this.th.out) n++; return n; }
@@ -51,7 +51,7 @@ export function line(text, mine = 0) {
     // (its tune: what she laid, in the order in which it lies along the road)
     coins.forEach((c, k) => { c.n = all.length ? note(all[Math.min(all.length - 1, Math.floor(k / coins.length * all.length))].v) : [2, 4, 5, 7, 5, 4, 2, 4][k % 8]; }); 
     // the bend: where hers lie on the sheet; if that's further than one sees everybody come, the sharpest bend before it
-    let bend = laid(text || ROWS, 1)[0][0] * LONG.along; if (bend > LONG.bend[1]) { let most = -1; for (let d = 260; d < LONG.bend[1]; d += 8) { const k = Math.abs(x(-d - 14) + x(-d + 14) - 2 * x(-d)); if (k > most) { most = k; bend = d; } } } bend = Math.max(LONG.bend[0], bend);
+    let bend = laid(text || ROWS, 1)[0][0] * LONG.along; if (bend > LONG.bend[1]) { let most = -1; for (let d = LONG.bend[0]; d < LONG.bend[1]; d += 4) { const k = Math.abs(x(-d - 14) + x(-d + 14) - 2 * x(-d)); if (k > most) { most = k; bend = d; } } } bend = Math.max(LONG.bend[0], bend);
     const m = Math.min(8, mine | 0); if (m) { const to = bend + (m - 1) * LONG.own, i0 = coins.findIndex(c => -c.z > bend - 3), i1 = coins.findIndex(c => -c.z > to + 3); coins.splice(i0, i1 - i0, ...Array.from({ length: m }, (_, j) => { const z = -(bend + j * LONG.own); return { x: x(z), z, n: 2 + j, own: true }; })); }
     return { x, coins, end, plain: !L.length, bend };
 }

@@ -11,6 +11,7 @@ import * as B from "./props.js";
 import { minibus } from "./bus.js";
 import { END, NOISE } from "./storm.js";
 import { makeWater } from "./waterset.js";
+import { frontLamps } from "./frontlamps.js";
 import { hump } from "./humpset.js";
 const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k;
 /** How deep the water is over the road (m): the page says ankles; the other two are only there to be compared (try=rope&deep=shin) */
@@ -18,12 +19,13 @@ export const DEEP = { ankle: 0.09, shin: 0.20, knee: 0.36 };
 /** door: where the door is · bus [x, z, turned]: where the minibus stands · lamps: where her two headlights are · room: the little house at the tower's foot, x from, to, how deep, how high; its door and its window, x from, to */
 export const ROPE = { door: -201, bus: [-5.1, -7.5, -0.10], lamps: [0.62, 0.72, -2.36], room: [-2.1, 2.1, 3.4, 2.5], way: [-1.45, -0.50, 1.95], win: [0.25, 1.45, 1.02, 1.80] };
 
-export function makePlace({ low = false, deep = DEEP.ankle, cars = 0 } = {}) {
-    const S = makeWater({ low, line: { x: () => 0, end: -ROPE.door + 2, coins: [] }, tower: [0, ROPE.door - 7.4], isle: false, cars }), set = S.set, scene = S.scene, std = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.8 }, o)), lit = (c, k) => std(c, { emissive: c, emissiveIntensity: k });
-    const own = o => { o.traverse(q => { if (q.isMesh) set.own(q.geometry, q.material); }); return o; }, U = S.U, glow = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
+/** clear: after the ring it isn't raining any more (sealine.js): stars, and the moon to the left of the tower */
+export function makePlace({ low = false, deep = DEEP.ankle, cars = 0, clear = false } = {}) {
+    const S = makeWater({ low, line: { x: () => 0, end: -ROPE.door + 2, coins: [] }, tower: [0, ROPE.door - 7.4], isle: false, cars, open: clear }), set = S.set, scene = S.scene, std = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.8 }, o)), lit = (c, k) => std(c, { emissive: c, emissiveIntensity: k });
+    const own = o => { o.traverse(q => { if (q.isMesh) set.own(q.geometry, q.material); }); return o; }, U = S.U; if (clear) { U.uClear.value = 1; U.uStorm.value = 0; U.uMoon.value.set(-0.20, 0.145, -1).normalize(); } const glow = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
 
     // ── her car ──
-    const sk = SKINS[ctx.car.skinKey] || SKINS.pink, car = new THREE.Group(), body = cloneWithColors(models.lulu, { Body: sk.body, BodyLight: sk.light, BodyDark: sk.dark }); body.traverse(o => { if (/^(Driver|Hair_)/.test(o.name || "")) o.visible = false; }); car.add(body); car.rotation.y = PI; car.position.y = -deep; scene.add(car); const L = F.lulu(); F.atWheel(L, body);
+    const sk = SKINS[ctx.car.skinKey] || SKINS.pink, car = new THREE.Group(), body = cloneWithColors(models.lulu, { Body: sk.body, BodyLight: sk.light, BodyDark: sk.dark }); body.traverse(o => { if (/^(Driver|Hair_)/.test(o.name || "")) o.visible = false; }); if (clear) frontLamps(body); car.add(body); car.rotation.y = PI; car.position.y = -deep; scene.add(car); const L = F.lulu(); F.atWheel(L, body);
 
     // ── Malka's minibus ── only as much of it as one sees from outside: a floor, a roof, a side with windows, an open door in it, benches, and one lamp
     const mb = minibus(own), { g: bus, DOOR, lamp: busLamp } = mb; bus.position.set(ROPE.bus[0], -deep, ROPE.bus[1]); bus.rotation.y = ROPE.bus[2]; bus.scale.z = -1; /* (it comes from the tower's side: its front looks at her) */ scene.add(bus);

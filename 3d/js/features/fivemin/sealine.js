@@ -1,4 +1,4 @@
-// features/fivemin/sealine.js — A HUNDRED CARS ON THE ROAD UNDER THE SEA (state "smLine"): what the bagel (bagel.js), the drive-in (schlepin.js) and the ramp (landfall.js) of chapter 6 have in common. The picture is waterset.js's, whoever sits in the cars ringcars.js's.
+// features/fivemin/sealine.js — A HUNDRED CARS ON THE ROAD UNDER THE SEA (state "smLine"): what the bagel (bagel.js), the drive-in (schlepin.js) and the soup (soup.js) of chapter 6 have in common. The picture is waterset.js's, whoever sits in the cars ringcars.js's.
 // She leads and the others come after her: each looks only at the one in front, so when she brakes it goes back along the line by itself, car by car, and so does the going on.
 //   opens({ id, need, NEEDS, x(z), y(z), end, from, SHOT, make(N), tick(N, dt, hand), frees(N) })          a scene. kit: cut, wait, when, says, honk …: the scene is an async function that tells itself with them
 //   A shot: { rel: "car" | "at" | null, t: upright, w: sideways: [from, to, fov], drift: metres a second, go: { t, w, secs }: it moves over to there, aim(N): what it looks at instead (null: slowly back to where the shot looks), sun: [x, y, z, how much, colour], hemi }. "car": to her right, up, ahead of her; "at": from N.at.
@@ -22,6 +22,7 @@ import { faces } from "./guard.js";
 import { Gold } from "./sheet.js";
 import { RING, line } from "./waterpath.js";
 import { makeWater } from "./waterset.js";
+import { frontLamps } from "./frontlamps.js";
 import { ringFolk } from "./ringcars.js";
 import { GRID, HIGH, LOW, ringing } from "./coinnotes.js";
 import { CAR_U } from "../town/carshape.js";
@@ -42,14 +43,16 @@ export class Train {
 
 let N = null, asked = null; export const sea = { get on() { return !!N; }, get st() { return N; } };
 export const need = (...who) => { X.load("ringcars"); return Promise.all([F.luluReady(), FOLK.ready("getz", ...who), ensureModels(["lulu", "fiveTow", "fiveCart"])]); };
+const goldOf = (D, own) => { const L = [], [a, b] = D.gold || [0, D.end]; for (let s = a, i = 0; s < b; s += LINE.coin, i++) L.push({ x: D.x(-s), z: -s, n: own.length ? own[i % own.length].n : i % 8 }); return L; };
 export function opens(D) {
-    HUD.prompt(""); const low = gfx.tier === "low", X_ = D.x, S = makeWater({ low, line: { x: X_, end: D.end, coins: [] }, tower: D.tower || [-46, 640], isle: false }), L = F.lulu(), sk = SKINS[ctx.car.skinKey] || SKINS.pink;
-    const car = new THREE.Group(), body = cloneWithColors(models.lulu, { Body: sk.body, BodyLight: sk.light, BodyDark: sk.dark }); body.traverse(o => { if (/^(Driver|Hair_)/.test(o.name || "")) o.visible = false; }); car.add(body); S.scene.add(car); F.atWheel(L, body);
+    HUD.prompt(""); const low = gfx.tier === "low", X_ = D.x, own = line(facts().wrote, facts().own).coins, coins = goldOf(D, own), S = makeWater({ low, open: true, line: { x: X_, end: D.end, coins }, tower: D.tower || [-46, 640], isle: false }), L = F.lulu(), sk = SKINS[ctx.car.skinKey] || SKINS.pink;
+    const car = new THREE.Group(), body = cloneWithColors(models.lulu, { Body: sk.body, BodyLight: sk.light, BodyDark: sk.dark }); body.traverse(o => { if (/^(Driver|Hair_)/.test(o.name || "")) o.visible = false; }); car.add(body); S.scene.add(car); const glass = frontLamps(body); if (glass) S.set.own(glass.geometry, glass.material); F.atWheel(L, body);
     // (her tune goes on where it was: the coins lie on the road as long as there's a road)
-    const own = line(facts().wrote, facts().own).coins, coins = []; for (let s = (D.gold || [0, D.end])[0], i = 0; s < (D.gold || [0, D.end])[1]; s += LINE.coin, i++) coins.push({ x: X_(-s), z: -s, n: own.length ? own[i % own.length].n : i % 8 });
     const gold = new Gold(Math.max(1, coins.length), (u, v, o) => o.set(u, 0.02, v)); S.scene.add(gold.obj);
-    N = { S, D, L, car, body, gold, coins, low, scene: S.scene, set: S.set, M: X.mouth(), t: 0, st: 0, phase: "", shot: "", snap: true, w: [], log: [], s: D.from, v: LINE.v, want: LINE.v, stopAt: Infinity, side: 0, aside: 0, next: 0, rung: 0, near: null, idle: 0, me: { x: 0, y: 0, z: 0, h: PI, v: 0 }, at: new V(), list: Array.from({ length: RING.cars + 1 }, () => ({ x: 0, y: 0, z: 0, h: PI, lamp: 1, brake: 0, on: 1, tilt: 0 })), beam: { ahead: 0, on: 0 }, lit: 1, rain: 1, ears: 1, honks: 0, own: [] };
-    N.T = new Train(RING.cars, N.s, N.v); N.folk = ringFolk(S, low); N.sky = [CAR_U.uSkyHi, CAR_U.uSkyLo, CAR_U.uGround].map(u => [u, u.value.clone()]); CAR_U.uSkyHi.value.set("#0d131f"); CAR_U.uSkyLo.value.set("#1d2738"); CAR_U.uGround.value.set("#07090d"); S.U.uRoad.value = 1;
+    N = { S, D, L, car, body, gold, coins, low, scene: S.scene, set: S.set, M: X.mouth(), t: 0, st: 0, phase: "", shot: "", snap: true, w: [], log: [], s: D.from, v: LINE.v, want: LINE.v, stopAt: Infinity, side: 0, aside: 0, next: 0, rung: 0, near: null, idle: 0, me: { x: 0, y: 0, z: 0, h: PI, v: 0 }, at: new V(), list: Array.from({ length: RING.cars + 1 }, () => ({ x: 0, y: 0, z: 0, h: PI, lamp: 1, brake: 0, on: 1, tilt: 0 })), beam: { ahead: 0, on: 0 }, lit: 1, rain: 0, ears: 1, honks: 0, own: [] }; N.list[0].glass = !!glass;
+    N.T = new Train(RING.cars, N.s, N.v); N.folk = ringFolk(S, low); N.sky = [CAR_U.uSkyHi, CAR_U.uSkyLo, CAR_U.uGround].map(u => [u, u.value.clone()]); CAR_U.uSkyHi.value.set("#16233d"); CAR_U.uSkyLo.value.set("#3a527c"); CAR_U.uGround.value.set("#07090d"); S.U.uRoad.value = 1;
+    // (since the ring opened it isn't raining any more: stars, a moon, and the sea lies still)
+    S.U.uClear.value = 1; S.U.uStorm.value = 0; S.U.uMoon.value.set(...(D.moon || [-0.26, 0.17, -1])).normalize();
     if (D.make) D.make(N); A.setMusic(null); faces(S.cam); setState("smLine"); return N;
 }
 registerState("smLine", {
@@ -85,9 +88,9 @@ function tick(dt, Pr) {
     { const G = N.coins; while (N.next < G.length && -G[N.next].z < N.s + 17) { const q = G[N.next++]; N.gold.add(q.x, q.z, N.t < 0.2, 0); } while (N.rung < G.length && -G[N.rung].z < N.s + 1.2) { const i = N.rung++; if (N.t < 0.2) continue; N.gold.ring(i); if (N.ears > 0.05) note(G[i].n, i); } }
     { const w = S.wings, g = me.y < 0.02 ? cl((me.v - 1.5) / 9) : 0; S.WU.uGoes.value += (g - S.WU.uGoes.value) * tau(dt, 4); w.position.set(me.x, 0, me.z); w.rotation.y = me.h; w.visible = S.WU.uGoes.value > 0.02 || N.t < 0.4; }
     { const z = me.z, x = D.x, len = Math.min(46, Math.max(4, (N.reach ?? 1e9) + z * -1 - N.s)); S.light(x(z - 7), z - 7, x(z - len), z - len, 2.0, 0.62 * N.lit, 0); }
-    view(dt); S.U.uMe.value.set(me.x, me.z, me.h, me.y < 0.02 ? cl(me.v / 5) : 0); S.U.uGo.value = -me.z; N.folk.place(N, dt); S.put(Q); if (D.draws) D.draws(N, dt); N.folk.update(dt, N); if (N.folk.C.squeak) N.M.play("cart-wet", { rate: 0.95 + 0.15 * cl(me.v / 12), vol: (N.lone ? 0.24 : 0.34) * N.ears * (1 - (N.still || 0)) * cl(9 / far(me), 0.15, 1) }); S.update(dt); N.gold.tick(dt); sounds(dt);
+    view(dt); S.U.uMe.value.set(me.x, me.z, me.h, me.y < 0.02 ? cl(me.v / 5) : 0); S.U.uGo.value = -me.z; { const [a, b] = D.gold || [0, D.end]; S.U.uLit.value.set(a, Math.min(b, N.s + 62), N.glows ?? 1, N.s); } N.folk.place(N, dt); S.put(Q); if (D.draws) D.draws(N, dt); N.folk.update(dt, N); if (N.folk.C.squeak) N.M.play("cart-wet", { rate: 0.95 + 0.15 * cl(me.v / 12), vol: (N.lone ? 0.24 : 0.34) * N.ears * (1 - (N.still || 0)) * cl(9 / far(me), 0.15, 1) }); S.update(dt); N.gold.tick(dt); sounds(dt);
     const L = N; for (const r of [...L.w]) { r.t += dt; if (r.t >= r.max || r.fn()) { L.w.splice(L.w.indexOf(r), 1); r.res(); } }
-    thumbs.pedals(!!N.free || N.pedal); thumbs.stick(N.free || N.stick ? "on" : "soft"); if (N.near && !ctx.paused) { const p = N.near === true ? _a.set(me.x, me.y + 1.9, me.z) : N.near; promptAt(glyph("interact"), p, S.cam, 60); } else HUD.prompt("");
+    thumbs.one(); thumbs.pedals(!!N.free || N.pedal); thumbs.stick(N.free || N.stick ? "on" : "soft"); if (N.near && !ctx.paused) { const p = N.near === true ? _a.set(me.x, me.y + 1.9, me.z) : N.near; promptAt(glyph("interact"), p, S.cam, 60); } else HUD.prompt("");
 }
 /** Somebody s metres up the road, `side` to its left. */
 export function place(o, s, side = 0) { const D = N.D, z = -s, dx = D.x(z - 1) - D.x(z + 1), h = Math.atan2(dx, -2); o.h = h; o.x = D.x(z) + Math.cos(h) * side; o.z = z - Math.sin(h) * side; const y = D.y; o.y = y ? y(z) : 0; o.tilt = y ? Math.atan((y(z - 1.2) - y(z + 1.2)) / 2.4) : 0; return o; }
@@ -106,7 +109,7 @@ function view(dt) {
     const s = S.set.sun, L = P.sun || [0, 0, 0, 0.9, "#c9d6ff"]; if (L[0] || L[2]) s.position.set(L[0], L[1], L[2]).normalize().multiplyScalar(6); else s.position.set(_a.x - _b.x, 0, _a.z - _b.z).normalize().multiplyScalar(6).setY(5); s.color.set(L[4]); s.intensity = L[3]; S.set.hemi.intensity = P.hemi ?? 1; if (D.lights) D.lights(N, dt, P);
 }
 function sounds(dt) {
-    const { M, me, S } = N, e = N.ears, v = cl(me.v / 12), still = N.still || 0, q = 1 - still, wet = (me.y < 0.02 ? 1 : 0) * (1 - 0.88 * still); /* (still: the noise has gone away. Rain on her car is all there is, and a little of the water she drives through) */ M.tick(); const inCar = /car/.test((N.D.SHOT[N.shot] || {}).rel || ""); M.to("rain-roof", (inCar ? 0.40 : 0.10) * N.rain * q + 0.12 * still, { tc: 0.35 }); M.to("rain-ground", (inCar ? 0.20 : 0.34 * (N.soft || 1)) * N.rain * q, { tc: 0.35, wide: 1 }); M.to("tires-wet", v * 0.5 * wet, { tc: 0.3 }); M.to("water-run", cl(me.v / 10) * 0.30 * wet, { tc: 0.4 }); M.to("wipers", inCar ? 0.26 * N.rain * q : 0, { tc: 0.4 }); M.to("engines", N.lone ? 0 : (0.27 + 0.09 * v) * e * q, { tc: still ? 0.4 : 0.9 }); M.to("sea-storm", 0.07 * q, { tc: still ? 0.4 : 1.2, wide: 1, hz: 900 }); M.to("wind-low", 0.07 * N.rain * q, { tc: still ? 0.4 : 1.2, wide: 1 });
+    const { M, me, S } = N, e = N.ears, v = cl(me.v / 12), still = N.still || 0, q = 1 - still, wet = (me.y < 0.02 ? 1 : 0) * (1 - 0.95 * still); /* (still: the noise has gone away. A little of the water she drives through is all there is) */ M.tick(); const inCar = /car/.test((N.D.SHOT[N.shot] || {}).rel || ""); M.to("rain-roof", (inCar ? 0.40 : 0.10) * N.rain * q, { tc: 0.35 }); M.to("rain-ground", (inCar ? 0.20 : 0.34 * (N.soft || 1)) * N.rain * q, { tc: 0.35, wide: 1 }); M.to("tires-wet", v * 0.5 * wet, { tc: 0.3 }); M.to("water-run", cl(me.v / 10) * (0.30 - 0.12 * still) * (me.y < 0.02 ? 1 : 0), { tc: 0.4 }); M.to("wipers", inCar ? 0.26 * N.rain * q : 0, { tc: 0.4 }); M.to("engines", N.lone ? 0 : (0.27 + 0.09 * v) * e * q, { tc: still ? 0.4 : 0.9 }); M.to("sea-storm", 0.07 * q, { tc: still ? 0.4 : 1.2, wide: 1, hz: 900 }); M.to("wind-low", 0.07 * N.rain * q, { tc: still ? 0.4 : 1.2, wide: 1 });
     A.updateEngine(me.v * lerp(0.4, 1, e), 0.15, 0, 0, false, e > 0.02 && still < 0.6 && !(N.soft < 1)); /* (one turns the engine off to hear what somebody calls over the water) */ if (N.D.sounds) N.D.sounds(N, dt);
 }
 export { fade, rumble, FOLK, X, soft };

@@ -62,19 +62,21 @@ export function chair() {
 const CH = OLD.map((o, i) => ({ x: -79.2 + i * 1.5, z: 80.4 + Math.abs(i - 3) * 0.12 })), BD = { x: -66.8, z: 79.2 }, GOLD = { x: -4.6, z: 90.2 }, COZ = { x: -42.2, z: 79.1 };
 const _a = new THREE.Object3D(), bubble = (x, z, t, s = 4.5) => { const w = toWorld(x, z); _a.position.set(w.x, 0.15, w.z); _a.updateMatrixWorld(true); ctx.foot.say(_a, t, s); };
 const plank = (k, w, h, x, y, z, ry, draw) => { const m = board(w, h, k, draw); m.position.set(x, y, z); m.rotation.y = ry; return m; };
-function build(root) {
+function* build(root) {          // (a yield every few ms of work: coney/index.js › pieces)
     if (!X || !X.live()) return {}; const L = PW.L = { root, M: mats(), own: [], key: "", t: 0 }, P = new Parts();
     const folding = (x, z, c, gold) => { for (const s of [-0.22, 0.22]) { P.box(0.035, 0.9, 0.035, x + s, 0.42, z, c, { rx: 0.32 }); P.box(0.035, 0.55, 0.035, x + s, 0.27, z - 0.02, c, { rx: -0.55 }); P.box(0.035, 0.5, 0.035, x + s, 0.72, z - 0.24, c, { rx: -0.14 }); } P.box(0.48, 0.045, 0.42, x, 0.5, z, gold ? "#F2C230" : "#8D5A33"); for (const y of [0.72, 0.88]) P.box(0.48, 0.1, 0.03, x, y, z - 0.24 - (y - 0.72) * 0.14, gold ? "#F2C230" : "#8D5A33"); };
     const Q = new Parts(); OLD.forEach((o, i) => { const c = CH[i]; folding(c.x, c.z, "#90A4AE"); person(Q, c.x, c.z + 0.04, 0, { sit: true, top: o.top, bottom: o.bottom || "#263238", hat: o.hat || null, skirt: !!o.skirt, seed: i * 5 + 2 }); solid(c.x, c.z, 0.42, "person"); });
     P.box(0.1, 2.5, 0.1, BD.x - 1.25, 1.25, BD.z, "#5D4037"); P.box(0.1, 2.5, 0.1, BD.x + 1.25, 1.25, BD.z, "#5D4037"); P.box(2.7, 1.9, 0.07, BD.x, 1.6, BD.z - 0.04, "#5D4037"); solid(BD.x, BD.z, 0.9, "board");
+    yield;
     // the golden chair, on its box
     P.cyl(0.75, 0.85, 0.3, GOLD.x, 0.15, GOLD.z, "#7B1F24", 14); P.cyl(0.8, 0.8, 0.04, GOLD.x, 0.31, GOLD.z, "#F2C230", 14); const G = new Parts();
     L.gold = new THREE.Group(); for (const s of [-0.24, 0.24]) { G.box(0.05, 0.95, 0.05, s, 0.44, 0, "#F2C230", { rx: 0.32, look: "shiny" }); G.box(0.05, 0.6, 0.05, s, 0.28, -0.02, "#F2C230", { rx: -0.55, look: "shiny" }); G.box(0.05, 0.75, 0.05, s, 0.84, -0.25, "#F2C230", { rx: -0.14, look: "shiny" }); G.sphere(0.06, s, 1.24, -0.3, "#FFE082", { look: "shiny", seg: 7 }); } G.box(0.52, 0.07, 0.46, 0, 0.52, 0, "#B71C1C"); G.box(0.46, 0.4, 0.05, 0, 0.92, -0.26, "#B71C1C", { rx: -0.14 }); G.build(L.gold, L.M); L.gold.position.set(GOLD.x, 0.32, GOLD.z); root.add(L.gold); solid(GOLD.x, GOLD.z, 0.85, "chair");
-    L.far = new THREE.Group(); Q.build(L.far, L.M); root.add(L.far); L.real = null;
+    yield; L.far = new THREE.Group(); Q.build(L.far, L.M); root.add(L.far); L.real = null;
     P.build(root, L.M); const gw = toWorld(GOLD.x, GOLD.z + 0.05); K.hookSeats(); L.unseat = K.seats(3448, 1, () => ({ x: gw.x, y: 0.34, z: gw.z, h: 0 }));          // (whoever sits in it is seen in it, by everybody)
     if (!shut()) { const c = L.cous = spawnPerson(COUSIN.key, { colors: COUSIN.colors, scale: 1.12 }); c.obj.position.set(COZ.x, 0, COZ.z); c.obj.rotation.y = 0.2; root.add(c.obj); solid(COZ.x, COZ.z, 0.45, "person"); }
-    draw(true); return { tick, shut: on => { if (L.cous) L.cous.obj.visible = !on; }, dispose() { for (const m of L.own) wipe(m); if (L.flags) wipe(L.flags); if (L.unseat) L.unseat(); PW.L = null; } };
+    yield; draw(true); return { tick, shut: on => { if (L.cous) L.cous.obj.visible = !on; }, dispose: () => off(L) };
 }
+const off = L => { for (const m of L.own) wipe(m); if (L.flags) wipe(L.flags); if (L.unseat) L.unseat(); PW.L = null; };
 const wipe = m => { m.removeFromParent(); m.geometry.dispose(); if (m.material.map) m.material.map.dispose(); m.material.dispose(); };
 /** Close by they're people: seven of them sat down when she first comes near, and put away when she's off again. */
 function faces(p, dt, t) {
@@ -97,7 +99,7 @@ function tick(dt, t, p) {
     if (!p) return; faces(p, dt, t); const c = L.cous; if (c && c.obj.visible) { const d = Math.hypot(p.x - COZ.x, p.z - COZ.z); if (d < 60) { if (d < 7 && c.lookAt) { c.lookAt(p.x, p.z, 0.4); } c.update(dt, { talk: L.talking === "cous", point: Math.sin(t * 0.4) > 0.93 }); } }
     if ((L.chat = (L.chat ?? 5) - dt) < 0) { L.chat = 13 + Math.random() * 9; const i = Math.floor(Math.random() * OLD.length); if (Math.hypot(p.x - CH[3].x, p.z - CH[3].z) < 13 && !ctx.dialogOpen && !shut()) bubble(CH[i].x, CH[i].z, pick(voted(OLD[i].id) ? POWER.chatYes : POWER.chatNo), 3.6); }
 }
-if (addPiece) addPiece("power", build);
+if (addPiece) addPiece("power", function* (root) { let q = null; try { return q = yield* build(root); } finally { if (!q && PW.L) off(PW.L); } });          // (she got off before it stood)
 
 // ── ✋ ──
 function find() {
