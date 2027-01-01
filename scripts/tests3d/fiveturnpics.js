@@ -10,6 +10,6 @@ module.exports = { name: "fiveturnpics", fast: false, save2d: { totalCoins: 777,
     for (const [n, w, h] of [["w", 844, 390], ["t", 390, 844]]) { if (PART && PART !== n) continue;
       await p.setViewportSize({ width: w, height: h }); await t.game(`(ctx.five.begin(2), ctx.five.play("puddleold"))`); if (!await t.until(`${O} && ${O}.side === "old" && ${O}.t > 1`, n + " there", 200000)) return;
       const at = async (c, name, ms = 120000) => { if (await t.until(c, n + " " + name, ms)) await t.shot(n + "-" + name); };
-      await at(`${O}.folk.sk.on && window.__sd.old62().x > -30`, "1skates"); await at(`window.__sd.old62().x > -14`, "2corner"); await at(`${O}.road === "round" && window.__sd.old62().a < -0.6`, "3round"); await at(`window.__sd.red()`, "4red"); await at(`${O}.go && ${O}.th > 3.9`, "5half"); await at(`${O}.go && ${O}.th > 4.9`, "6more"); await at(`${Q}.dry && ${Q}.dry.t > 0.3`, "7today"); await at(`${Q}.dry && ${Q}.dry.stopped`, "8kerb"); await at(`${Q}.dry && ${Q}.dry.t > 9`, "9sun");
+      await at(`${O}.folk.sk.on && window.__sd.old62().x > -30`, "1skates"); await at(`window.__sd.old62().x > -14`, "2corner"); await at(`${O}.road === "round" && window.__sd.old62().a < -0.6`, "3round"); await at(`window.__sd.red()`, "4red"); await at(`${O}.face > 0.9 || ${O}.go`, "4red2"); await at(`${O}.go && ${O}.th > 3.9`, "5half"); await at(`${O}.go && ${O}.th > 4.9`, "6more"); await at(`${Q}.dry && ${Q}.dry.t > 0.3`, "7today"); await at(`${Q}.dry && ${Q}.dry.stopped`, "8kerb"); await at(`${Q}.dry && ${Q}.dry.t > 9`, "9sun");
     }
   } };
