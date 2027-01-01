@@ -76,7 +76,7 @@ const DEF = {
     tick(N, dt, h) { if (N.alone) talk.tick(dt); /* (in the story run.js does) */ if (N.shot === "lamp") lamp(N, dt); else if (N.G.root.visible) street(N, dt, h); },
     lights(N) { const s = N.set.sun, h = N.set.hemi, G = N.G, w = N.shot; if (!G.root.visible) return; h.intensity = w === "wall" ? 1.5 : 0.62; if (w === "wall") { s.color.set("#b4c6ee"); s.position.set(-1.0, 1.7, -0.9); } else { s.color.set("#ffd9a8"); s.position.set(-1, 1.2, w === "puts" ? 1.5 : -1.6); } /* (the moon, on the slope) */ s.intensity = { hug: 0.42, bowl: 0.42, all: 0.38, stays: 0.32, wall: 1.5, puts: 0.45 }[w] || 0; G.front.intensity = { hug: 3.4, bowl: 3.4, all: 5.2, stays: 3.6 }[w] || 0; G.front.position.set(w === "stays" ? 0.7 : -1.0, 1.95, w === "all" ? -1.1 : -0.7); G.bright = w === "wall" || w === "puts" ? 9 : w === "stays" ? 6 : 8; },
     draws(N, dt) {
-        rolls(N, dt); N.h[0].obj.visible = N.h[1].obj.visible = !N.low || N.place !== "all";      // (an old phone draws the bride instead of the two neighbors at the edge)
+        rolls(N, dt); if (N.place !== N.was) { N.was = N.place; N.few = N.low && (N.place === "all" || N.place === "stays" && N.roll < 69); } N.h[0].obj.visible = N.h[1].obj.visible = !N.few;      // (an old phone draws the bride instead of the two neighbors at the edge)
         const S = N.S; if (N.shot === "road") return;
         // out there the light lies on the road, and nobody's on it. Long, short, short
         N.sig = N.sig < 0 ? -1 : N.sig + dt; const t = N.sig, on = t < 0 || t > 4.6 ? 1 : [[0.5, 1.7], [2.2, 2.7], [3.2, 3.7]].some(([a, b]) => t >= a && t < b) ? 1.25 : 0.03; N.shine = lerp(N.shine ?? 1, on, tau(dt, 16)); const w = 0.012 * sin(N.t * 0.23); S.light(10, -585, -4 + 90 * w, 6, 6.5, N.shine);

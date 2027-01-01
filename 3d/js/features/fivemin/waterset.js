@@ -5,7 +5,7 @@ import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
 import { nearCarsMesh, truckMesh, setShapeAt } from "../town/carshape.js";
 import { END, NOISE, rainOf } from "./storm.js";
-import { SKY, dome, skyU } from "./nightsky.js";
+import { SKY, dome, skyU, two } from "./nightsky.js";
 import { RING } from "./waterpath.js";
 import { WHOSE, brideMesh } from "./ringcars.js";
 const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, num = v => ({ value: v });
@@ -31,18 +31,25 @@ export function makeWater({ low = false, line, tower = SEA.tower, isle: rock = t
     const LIGHT = `uniform vec2 uA,uB;uniform float uW,uOn;float lying(vec2 q){vec2 d=uB-uA;float t=clamp(dot(q-uA,d)/max(dot(d,d),.01),0.,1.);float r=length(q-uA-d*t)/uW;return uOn*exp(-r*r*r*r*.8);}
 `;
     const gg = new THREE.PlaneGeometry(7000, 7000, 24, 24); { const p = gg.attributes.position, near = v => Math.sign(v) * Math.pow(Math.abs(v) / 3500, 4) * 3500; for (let i = 0; i < p.count; i++) p.setXY(i, near(p.getX(i)), near(p.getY(i))); }      /* (one sheet of seven kilometres is a centimetre wrong before the lens, now up, now down: a road that's just dry flickered) */ gg.rotateX(-PI / 2);
-    const sea = add(new THREE.Mesh(gg, shader({ vertexShader: "varying vec3 vW;void main(){vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}", fragmentShader: `varying vec3 vW;uniform float uT,uUp,uEnd,uRoad,uGo,uWet;uniform vec3 uCam;uniform vec4 uMe,uLit;uniform sampler2D uX;
+    const turnSea = two(CLEAR => { const sea = add(new THREE.Mesh(gg, shader({ defines: { OCT: low ? 2 : 3, CLEAR }, vertexShader: "varying vec3 vW;void main(){vW=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(vW,1.);}", fragmentShader: `varying vec3 vW;uniform float uT,uUp,uEnd,uRoad,uGo,uWet;uniform vec3 uCam;uniform vec4 uMe,uLit;uniform sampler2D uX;
 ${NOISE}${LIGHT}${SKY}
 vec2 side(float z){float q=clamp(-z/uEnd,0.,1.)*511.,i=floor(q);return mix(texture2D(uX,vec2((i+.5)/512.,.5)).xy,texture2D(uX,vec2((min(i+1.,511.)+.5)/512.,.5)).xy,q-i);}
 void main(){vec2 q=vW.xz;vec3 V=normalize(uCam-vW);float D=length(uCam-vW),fine=exp(-D*.035),mid=exp(-D*.006);
 float w1=vn(q*vec2(.22,.34)+vec2(uT*.35,uT*.22)),w2=vn(q*vec2(1.3,1.7)+vec2(-uT*.8,uT*.6)),w3=fine<.015?.5:vn(q*5.3+vec2(uT*1.7,-uT*1.2));      // (nothing is reckoned where it doesn't show: half of a phone's picture is this)
 // (without rain it lies stiller: a mirror)
 float still=mix(1.,.36,uClear);vec3 n=normalize(vec3(((w1-.5)*.10+(w2-.5)*.13*mid+(w3-.5)*.10*fine)*still,1.,((w1-.5)*.12-(w2-.5)*.12*mid+(w3-.5)*.10*fine)*still));
-float F=.025+.90*pow(1.-max(0.,dot(n,V)),4.5);vec3 R=reflect(-V,n);vec3 sky=uClear<.001?mix(vec3(.030,.041,.066),vec3(.007,.010,.018),smoothstep(0.,.38,R.y)):skyAt(R,.35+.3*w1);
-if(uClear>.001){F=mix(F,min(1.,F*1.15+.10),uClear);/* (a star in it hardly wavers: with the whole wave it was a scratch) */ vec3 R2=reflect(-V,normalize(vec3(n.x*.16,1.,n.z*.30)));sky+=vec3(.80,.90,1.)*stars(R2,420.)*opened(max(R2.y,0.),.5)*1.25*smoothstep(3.,26.,D)*exp(-D*.0022);}
+float F=.025+.90*pow(1.-max(0.,dot(n,V)),4.5);vec3 R=reflect(-V,n);
+#if CLEAR == 0
+vec3 sky=mix(vec3(.030,.041,.066),vec3(.007,.010,.018),smoothstep(0.,.38,R.y));
+#else
+vec3 sky=skyAt(R,.35+.3*w1);
+F=mix(F,min(1.,F*1.15+.10),uClear);/* (a star in it hardly wavers: with the whole wave it was a scratch) */ vec3 R2=reflect(-V,normalize(vec3(n.x*.16,1.,n.z*.30)));sky+=vec3(.80,.90,1.)*stars(R2,420.)*opened(max(R2.y,0.),.5)*1.25*smoothstep(3.,26.,D)*exp(-D*.0022);
+#endif
 vec3 c=mix(vec3(.0030,.0052,.0085)+vec3(.001,.004,.006)*uClear,sky,F);
 // the moon's road on it: where a small wave could turn it toward whoever looks
-if(uClear>.001){vec3 h=normalize(V+uMoon);vec2 sl=h.xz/h.y+(n.xz)*.9;float g=exp(-dot(sl*vec2(1.,.55),sl*vec2(1.,.55))*110.);if(g>.004){float sp=vn(q*vec2(1.1,2.6)+vec2(uT*.9,-uT*1.3))*vn(q*vec2(.31,.77)-vec2(uT*.3,uT*.45));c+=vec3(.92,.90,.78)*g*opened(uMoon.y,.5)*mix(.30,smoothstep(.16,.52,sp)*1.5,exp(-D*.0035))*.62;}}
+#if CLEAR == 1
+{vec3 h=normalize(V+uMoon);vec2 sl=h.xz/h.y+(n.xz)*.9;float g=exp(-dot(sl*vec2(1.,.55),sl*vec2(1.,.55))*110.);if(g>.004){float sp=vn(q*vec2(1.1,2.6)+vec2(uT*.9,-uT*1.3))*vn(q*vec2(.31,.77)-vec2(uT*.3,uT*.45));c+=vec3(.92,.90,.78)*g*opened(uMoon.y,.5)*mix(.30,smoothstep(.16,.52,sp)*1.5,exp(-D*.0035))*.62;}}
+#endif
 // drops: small rings that open and are gone
 if(D<34.&&uStorm>.01){vec2 g=q*1.15,i=floor(g),f=fract(g)-.5;float h=h1(i),t=fract(uT*(.55+.4*h)+h*7.);vec2 o=(vec2(h1(i+3.1),h1(i+9.7))-.5)*.5;float r=length(f-o),rr=(r-t*.42)*26.,e=exp(-rr*rr)*(1.-t)*step(1.-.65*uStorm,h);c+=vec3(.09,.12,.17)*e*fine*1.6*(.5+F*2.);}
 // the road underneath: seen where light lies, and a little from far up, where one looks straight through
@@ -57,9 +64,15 @@ if(uLit.z>.001){float up=-q.y,al=(fract(xs.y+.5)-.5)*5.2,on=smoothstep(uLit.x-3.
 vec3 g=vec3(1.,.60,.14)*mix(exp(-r2*2.4)*1.5,exp(-dd*dd*1.3)*.34,far)+vec3(.13,.74,.34)*mix(exp(-r2*.42)*.62,exp(-dd*dd*.36)*.30,far)+vec3(.02,.30,.27)*exp(-dd*dd*.075)*.34;g*=mix(.62,1.,smoothstep(2.,30.,D));c+=g*dance*here*on*uLit.z*(1.-.45*F);}}
 // where she drives the water is white: behind each wheel a stripe that closes again
 vec2 m=q-uMe.xy;vec2 fw=vec2(sin(uMe.z),cos(uMe.z));float al=-dot(m,fw),ac=abs(dot(m,vec2(fw.y,-fw.x)));float wk=(ac-.82-al*.05)*2.2,wake=al<.2||al>60.?0.:exp(-wk*wk)*smoothstep(.2,1.6,al)*exp(-al*.13)*uMe.w;c+=vec3(.20,.25,.31)*wake*(.35+w3*.9)*(1.-uUp);
-if(D>30.){vec3 hz=uClear<.001?vec3(.026,.036,.058)*.9:skyAt(vec3(-V.x,.004,-V.z),.5);c=mix(c,hz,(1.-exp(-(D-30.)*.0011))*(1.-uUp)*mix(1.,.55,uClear));}gl_FragColor=vec4(c,1.);${END}}` }))); sea.renderOrder = -3;
+if(D>30.){
+#if CLEAR == 0
+vec3 hz=vec3(.026,.036,.058)*.9;
+#else
+vec3 hz=skyAt(vec3(-V.x,.004,-V.z),.5);
+#endif
+c=mix(c,hz,(1.-exp(-(D-30.)*.0011))*(1.-uUp)*mix(1.,.55,uClear));}gl_FragColor=vec4(c,1.);${END}}` }))); sea.renderOrder = -3; return sea; });
     // the sky: while it rains nothing, a little less black near the water
-    dome(add, shader);
+    const turnSky = dome(add, shader, low ? 2 : 3);
 
     // ── lamps ── each car: two yellow in front, two red behind; one more for the veil
     const N = many + 1, veiled = many === RING.cars, PN = N * 4 + 4, pos = new Float32Array(PN * 3), dir = new Float32Array(PN * 4), amp = new Float32Array(PN), pg = new THREE.BufferGeometry(), dyn = (a, n) => new THREE.BufferAttribute(a, n).setUsage(THREE.DynamicDrawUsage); pg.setAttribute("position", dyn(pos, 3)); pg.setAttribute("dir", dyn(dir, 4)); pg.setAttribute("amp", dyn(amp, 1));
@@ -122,7 +135,7 @@ void main(){float n=vn(vec2(v.x*7.-uT*7.,v.y*3.+v.x*4.-uT*2.)),f=vn(vec2(v.x*24.
         spark(i) { gk[i] = U.uT.value; ggeo.attributes.on.needsUpdate = true; },
         /** The light: from the lamp, lying on the water from a to b, w wide. on: 0…1 · high: 0 on the water … 1 up in the rain */
         light(ax, az, bx, bz, w, on, high = 0) { U.uA.value.set(ax, az); U.uB.value.set(bx, bz); U.uW.value = w; U.uOn.value = on * (1 - cl(high)); BU.uP.value.set(tower[0], SEA.lamp, tower[1]); if (Math.hypot(bx - ax, bz - az) > 120) BU.uQ.value.set(bx, high * 26, bz); else BU.uQ.value.set((ax + bx) / 2, high * 26, (az + bz) / 2); BU.uR.value.set(0.7, w * 0.95); BU.uK.value = on; EU.uK.value = 0.35 + 0.9 * on; },
-        update(dt) { U.uT.value += dt; const h = innerHeight * Math.min(2, devicePixelRatio || 1); U.uCam.value.copy(cam.position); U.uPx.value = h / (2 * Math.tan(cam.fov * PI / 360)); U.uMin.value = Math.max(1.5, h / 520) * (1 + 0.65 * cl((cam.position.y - 350) / 600));      // (the higher, the bigger a lamp has to be to stay one)
+        update(dt) { U.uT.value += dt; turnSea(U.uClear.value); turnSky(U.uClear.value); const h = innerHeight * Math.min(2, devicePixelRatio || 1); U.uCam.value.copy(cam.position); U.uPx.value = h / (2 * Math.tan(cam.fov * PI / 360)); U.uMin.value = Math.max(1.5, h / 520) * (1 + 0.65 * cl((cam.position.y - 350) / 600));      // (the higher, the bigger a lamp has to be to stay one)
              U.uFall.value.addScaledVector(U.uWind.value, dt); { const k = U.uStorm.value; rain.visible = cam.position.y < 45 && k > 0.01; rain.geometry.setDrawRange(0, Math.round(rain.geometry.attributes.e.count / 2 * k) * 2); }  wet.visible = U.uUp.value < 0.6; },
         dispose() { for (const m of [cars, trucks]) { m.geometry.dispose(); m.dispose(); } set.dispose(); },
     };
