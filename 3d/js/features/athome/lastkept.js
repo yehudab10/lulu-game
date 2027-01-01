@@ -76,6 +76,6 @@ export class Ending {
     /** (her own shadow on the floor: she isn't there) */
     alone() { const S = this.S, p = S.L.obj.position, M = new THREE.Matrix4(); this.flats ||= S.set.scene.children.filter(o => o.isInstancedMesh && !o.name && o.geometry.type === "PlaneGeometry"); for (const o of this.flats) for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, M); const e = M.elements; if (e[0] && Math.hypot(e[12] - p.x, e[14] - p.z) < 0.02 && e[13] < 0.1) { o.setMatrixAt(i, M.makeScale(0, 0, 0)); o.instanceMatrix.needsUpdate = true; } } }
     every(dt) { this.t += dt; this.alone(); if (this.eats) { const q = (this.te = (this.te || 0) + (this.stops ? 0 : dt)) % 3.9; this.W.bites(this.up ? 0 : q < 0.5 ? q / 0.5 : q < 0.9 ? 1 : 1 - cl((q - 0.9) / 0.6)); const b = this.W.half, L = this.W.L; if (b.parent !== L.obj) { L.obj.add(b); b.rotation.set(-0.5, 0, 0); } const a = L.B.handL.getWorldPosition(new V3()), c = L.B.handR.getWorldPosition(new V3()); b.position.copy(L.obj.worldToLocal(a.add(c).multiplyScalar(0.5))); b.position.y += 0.03; b.position.z += 0.04; } this.W.update(dt); this.E.update(dt); }
-    away() { this.W.free(); this.D.drops(); if (this.night) this.night.drops(); }
+    away() { this.W.free(); this.E.free(); this.D.drops(); if (this.night) this.night.drops(); }
 }
 void PI; void K;

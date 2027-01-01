@@ -11,6 +11,7 @@ import { Front } from "./front.js";
 import { Evening, blue } from "./outside.js";
 import { covered } from "./doorstep.js";
 import { sat, stood } from "./fullroom.js";
+import { letsGo } from "./hand.js";
 import { isWide } from "./still.js";
 import { V3, PI, cl, lerp, soft } from "./stays.js";
 const SIDES = k => ({ L: hand(k, 1, [0.175, 0.99, 0.29], [1, -0.6, -0.3], [-0.2, 0.1, 0.95], [-0.95, 0.1, 0], { g: 0.45 }), R: hand(k, -1, [0.175, 0.99, 0.29], [1, -0.6, -0.3], [-0.2, 0.1, 0.95], [-0.95, 0.1, 0], { g: 0.45 }) });
@@ -33,7 +34,7 @@ export class Door {
         p.look(up > 0.5 ? this.camera.position : new V3(0.7, 1.45, 0.3)); p.update(dt, { walk: x > 0 && x < 1 ? 0.9 : 0 }); this.E.update(dt);
         const S = this.shot === "up" ? (w ? { at: [0.9, 13.5, 8.6], to: [0.10, 0.9, 2.75], f: 16 } : { at: [0.9, 13.5, 8.2], to: [0.10, 0.85, 2.7], f: 22 }) : w ? { at: [-3.3, 1.55, 4.7], to: [0.30, 1.35, 1.6], f: 40 } : { at: [-2.5, 1.60, 7.0], to: [0.10, 1.42, 1.6], f: 42 }; c.position.set(...S.at); c.lookAt(...S.to); c.fov = S.f; c.updateProjectionMatrix(); c.updateMatrixWorld();
     }
-    drops() { if (this.gone) return; this.gone = true; this.set.dispose(); }
+    drops() { if (this.gone) return; this.gone = true; letsGo(this.p); this.set.dispose(); }
 }
 // ── the last room of her hall
 export function endofhall(S, W) {
@@ -46,6 +47,7 @@ export function endofhall(S, W) {
         /** 0: in the doorway at the back … 1 at her chair, and she sits */
         comes(k) { const a = cl(k / 0.62), b = cl((k - 0.66) / 0.34), c = soft(cl((k - 0.62) / 0.22)), o = i.obj; /* (past the end of the table, and in from the side: a chair's in the way) */ o.position.set(lerp(1.60, 1.12, soft(a)), 0.02, lerp(lerp(-2.2, 0.66, a), 1.27, soft(b))); o.rotation.y = lerp(0, -PI / 2, c); { const q = new V3(0, 0.96, 0.32).applyAxisAngle(new V3(0, 1, 0), o.rotation.y).add(o.position); pot.position.copy(q).lerp(new V3(0, 0.805, 1.12), c); pot.position.y += 0.14 * Math.sin(PI * c); } if (b > 0 && !E.sat) { E.sat = true; i.pose("sits9", 0.5); } if (b <= 0) { E.sat = false; } E.walks = k > 0 && a < 1 ? 0.9 : 0; return E; },
         lamp(k) { const e = soft(k); l.position.set(lerp(2.02, 0.34, e), 0, lerp(-1.60, 0.28, e)); E.lit = lerp(5, 9, e); light.intensity = E.on ? E.lit : 0; W.glows(e); E.post.set(x0 + l.position.x + 0.14, 1.58, l.position.z + 0.10); return E; },
+        free() { letsGo(p); letsGo(i); },
         update(dt) { if (!E.on) return; p.look(i.B.head); i.look(p.B.head); p.update(dt, { sit: true }); i.update(dt, { walk: E.walks || 0, sit: !!E.sat }); } };
     i.pose("stand", 0); E.comes(1).lamp(0).show(false); return E;
 }

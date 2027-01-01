@@ -20,5 +20,9 @@ module.exports = {
     for (const [name, every] of [["pressed", 0.3], ["nobody", 0]]) { if (!await opens(name)) continue; const r = saw[name] = await plays(every); judge(name, r); }
     if (saw.pressed && saw.nobody) t.check("whoever presses gets on sooner", saw.pressed.secs < saw.nobody.secs - 4, J([saw.pressed.secs, saw.nobody.secs]));
     for (const [w, h] of [[320, 640], [360, 740], [844, 390], [640, 320]]) { await p.setViewportSize({ width: w, height: h }); if (await opens(`${w} x ${h}`)) judge(`${w} x ${h}`, await plays(0.9)); }
+    // opened, played and shut again four times, every picture drawn: what the renderer still has afterwards mustn't grow
+    const left = await p.evaluate(async () => { const { open } = await import("/3d/js/features/athome/lastpicture.js"), ctx = __lulu3d.ctx, R = ctx.renderer, out = []; ctx.athome.now.update = () => { };
+      for (let r = 0; r < 4; r++) { const N = await open({ ending: "kept" }); const up = N.update.bind(N); N.update = () => { }; let was = ""; for (let i = 0; i < 2400 && N.part !== "card"; i++) { up(1 / 30, i % 20 ? {} : { interact: true }); for (let k = 0; k < 6; k++) await null; const a = N.end_.at || N.part; if (a !== was || i % 40 === 0) { was = a; const V = N.seen; ctx.drawPicture(V ? V.set.scene : N.set.scene, V ? V.camera : N.set.camera); } } const got = N.part; N.free(); await new Promise(q => setTimeout(q, 60)); out.push([R.info.memory.geometries, R.info.memory.textures, R.info.programs.length, got]); } return out; });
+    console.log("    geometries, pictures, shaders after each time: " + J(left)); t.check("nothing of it stays behind", left.every(q => q[3] === "card") && [0, 1, 2].every(i => left[3][i] <= left[1][i]), J(left));
   },
 };

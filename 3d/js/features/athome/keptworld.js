@@ -12,7 +12,7 @@ import { fullroom, TOP, sat } from "./fullroom.js";
 import { bigBoard } from "./board.js";
 import { nightTown, SPOTS } from "./nighttown.js";
 import { covered } from "./doorstep.js";
-import { Hand } from "./hand.js";
+import { Hand, letsGo } from "./hand.js";
 import { V3, PI, lerp, soft } from "./stays.js";
 const { sin, cos } = Math, V = (...q) => new V3(...q).normalize(), SEAT = 0.46;
 /** in the big room's meters, from the middle of the table: where the house stands (its middle), where she sits and how she's turned, her cup, her half a sandwich */
@@ -54,7 +54,7 @@ export function keptworld(S) {
         /** at the small door: low, from the right and the front */
         touches(p) { W.shades(1); return W.tip(p, V(-0.66, -0.38, -0.64), V(-0.45, -0.60, 0.66), V(0.72, 0.36, 0.60), V(0.74, 0.30, 0.60)); },
         update(dt) { if (!on) return; if (!near) { L.update(dt, { sit: true }); T.size(innerHeight * Math.min(2, globalThis.devicePixelRatio || 1)); } T.update(dt); D.update(dt); U.update(dt); },
-        free() { W.shades(1); N.free(); T.dispose(); D.dispose(); U.dispose(); if (L.free) L.free(); },
+        free() { W.shades(1); N.free(); T.dispose(); D.dispose(); U.dispose(); letsGo(L); },
     };
     void cos; void sin; W.show(false); return W;
 }
