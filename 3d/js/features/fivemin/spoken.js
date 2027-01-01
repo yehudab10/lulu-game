@@ -20,8 +20,8 @@ export const ALSO = {
     // chapter 2
     townout: wayLines("mirel", "lulu"), puddle: ["onlywater"], puddledry: ["lonely", "newcar", "weheard"], second: ["goaround"], parking: [...wayLines("mirel"), "passedagain"],
     // chapter 3 (the bench, the drive, the wedding: tests3d/five/third.js › ASIDE is the same list, read off a game)
-    spot: ["spotspot", "youleaving", "leftonce", "achair", "brotherinlaw", "whencoming", "sunday", "hascar", "mydriveway", "justlooking"], gold: ["withcar"], sheets: ["notsheets", "withcar"], chase: ["takingit", "honkathim", "withcar"],
-    minutes: ["holdingcake", "slowslow", "staystay", "comeonbus"], ring: ["whoseside", "thedriver", "nobodydances", "imwatching", "badknee", "allrightone", "leftbench", "moreofthis", "everybodyout"], hundred: ["makealeft"], still: ["taketake"], coat: ["tookherhome"],
+    spot: [...wayLines("mirel", "lulu"), "spotspot", "youleaving", "leftonce", "achair", "brotherinlaw", "whencoming", "sunday", "hascar", "mydriveway", "justlooking"], gold: ["withcar"], sheets: ["notsheets", "withcar"], chase: ["takingit", "honkathim", "withcar"],
+    minutes: [...wayLines("mirel", "accordion"), "holdingcake", "slowslow", "staystay", "comeonbus"], ring: ["whoseside", "thedriver", "nobodydances", "imwatching", "badknee", "allrightone", "leftbench", "moreofthis", "everybodyout"], hundred: ["makealeft"], still: ["taketake"], coat: ["tookherhome"],
     // chapter 4
     strings: ["haha", "okaystop"], windows: ["anybodyin", "tapefive", "backinfive", "comeon", "imbackhere"], sheresting: ["sheseating"], earring: ["doingit"], couch: ["closewindow"],
     closet: ["holdit", "draft", "tantefraidy", "youpulled", "inwindows", "atape", "soundedme", "soundslike", "retired", "holdthis", "whatsitfor", "stays37", "ifletgo", "then38", "sugar", "ourroad", "itstops", "busturned", "abagel", "anoval", "whybend", "thetrucks", "thebusdid", "getout", "lighton", "sixtyyears", "whosethese", "tookanumber", "nonames", "and38", "bunim38", "haveaseat", "andtheclock", "atfive", "herwriting", "myglasses", "stringback", "luluno", "inmycar", "howlook", "comesee", "ofcoursecome", "justsaid", "draftagain"],
