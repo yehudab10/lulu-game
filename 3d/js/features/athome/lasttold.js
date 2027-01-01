@@ -14,8 +14,8 @@ import { tone, noise } from "./sound.js";
 /** Seconds. She looks up · in it goes · round it goes · the window · out through it, closer and closer
  *  the first evening, all of it: she in there, looking up · the clock · off she drives · a day.   The second: ✋ the lamp's chain, at most · it's dark · she sees it come on again · the clock · off, and a shorter day
  *  the third: ✋ the chain, at most · dark · she sees it · the door, one shoe on the road, the pot · the door's shut, the light's out · the window · round again · ✋ the door, at most · it opens · she'd nearly gone again · she comes in */
-export const T = { up: 0.8, goes: 2.5, turn: 1.9, window: 0.8, near: 1.9, she: 2.3, clock: 1.6, off: 2.2, day: 2.2, chain: 3.2, out: 0.4, she2: 1.3, clock2: 0.8, off2: 1.0, day2: 1.6, chain2: 2.8, she3: 1.4, shoe: 2.0, shut: 1.5, dark: 0.5, back: 2.0, door: 5, opens: 1.2, nearly: 2.4, in: 2.2 };
-const DOWN = -21, ACROSS = 78, FAR = 3.4 + ACROSS;
+export const T = { up: 0.8, goes: 2.5, turn: 1.9, window: 0.8, near: 1.9, she: 2.3, clock: 1.6, off: 2.2, day: 2.2, chain: 3.2, out: 0.4, she2: 1.3, clock2: 0.8, off2: 0.8, day2: 1.6, chain2: 2.8, she3: 1.4, shoe: 2.0, shut: 1.5, dark: 0.5, back: 2.0, door: 5, opens: 1.2, nearly: 2.4, in: 2.2 };
+const HANGS = 1.17, DOWN = -21, ACROSS = 78, FAR = 3.4 + ACROSS;
 export const need = () => Promise.all([readyPlatz("all"), readyCar()]);
 /** the sky over there, 0 night … 0.5 day … 1 evening */
 const SKY = [[0, "#141C38", "#26305A", "#51486E"], [0.22, "#4A5684", "#C08E8E", "#F0B98A"], [0.45, "#7FB2DE", "#B4D3E8", "#E4EDEC"], [0.68, "#6E8AB8", "#E0A67E", "#F4C07E"], [1, "#141C38", "#26305A", "#51486E"]], DAY = [[0, 0], [0.22, 0.45], [0.45, 1], [0.68, 0.6], [1, 0]];
@@ -103,26 +103,26 @@ export class Ending {
     brings() {
         const S = this.S, T = this.lamp = [S.lamp_, ...S.lampsOf()].find(q => q && q.kind === "lamp" && q.body && q.it.how === "floor") || S.lamp_, x = this.pane, z = S.win.z - 0.42, at = { x: x + 0.34, z }; this.beside = [x - 0.36, z - 0.12];
         if (T) { const b = T.body; this.was_ = { x: T.p.x, z: T.p.z, on: T.on }; if (b) { b.x = at.x; b.z = at.z; b.vx = b.vz = 0; } T.p.x = at.x; T.p.z = at.z; if (T.aim) { T.aim.x = at.x; T.aim.z = at.z; } T.on = true; }
-        const high = this.high = T && T.kind === "lamp" ? T.it.h * 0.80 : 1.62, c = this.chain = new THREE.Group(), k = new Kit(); k.cyl(0.0045, 0.0045, high - 1.10, "#D9B25C", 0, (high - 1.10) / 2, 0, { m: "shiny" }, 6); k.ball(0.022, "#D9B25C", 0, 0, 0, { m: "shiny" }); const m = k.build("Chain", { shadow: false }); m.traverse(o => o.geometry && S.R.own(o.geometry)); c.add(m); c.position.set(at.x - 0.13, 1.10, at.z - 0.10); S.set.add(c); this.pull = 0;
+        const high = this.high = T && T.kind === "lamp" ? T.it.h * 0.80 : 1.62, c = this.chain = new THREE.Group(), k = new Kit(); k.cyl(0.0045, 0.0045, high - HANGS, "#D9B25C", 0, (high - HANGS) / 2, 0, { m: "shiny" }, 6); k.ball(0.022, "#D9B25C", 0, 0, 0, { m: "shiny" }); const m = k.build("Chain", { shadow: false }); m.traverse(o => o.geometry && S.R.own(o.geometry)); c.add(m); c.position.set(at.x - 0.13, HANGS, at.z - 0.10); S.set.add(c); this.pull = 0;
         // (what stands in the way of this one picture isn't in it)
         this.hid = S.things.filter(q => q !== T && q.g.visible && !q.flat && !q.wall && (Math.abs(q.p.x - x) < 0.55 + Math.max(q.box.max.x, q.box.max.z) && q.p.z > -2.6 && (q.box.max.y > 1.0 || q.hang) || Math.hypot(q.p.x - x, q.p.z - z) < 0.75 + Math.max(q.box.max.x, q.box.max.z)));
     }
     /** the picture of it: over her shoulder and down */
     atlamp() {
         const S = this.S, H = S.life, w = S.wide; if (!this.chain) this.brings(); S.sat_ = null; S.pose_ = ""; Object.assign(H, { on_: null, next: null, path: [], phase: "still", sat: 0, leaving: false, lying: false, flat_: false, wait: 1e9 }); H.p.x = this.beside[0]; H.p.z = this.beside[1]; H.h = 0.25; S.L.pose("stand", 0); S.L.look(this.car_()); S.life.mood = "calm"; for (const q of this.hid) q.g.visible = false; this.inroom = true; this.pull = 0; this.F.star.visible = true;
-        const at = new V3(this.pane, 2.22, S.win.z - 4.9); this.lens(at, new V3(this.pane, w ? 1.28 : 1.10, S.win.z), w ? 24 : 33);
+        const at = new V3(this.pane, 2.15, S.win.z - 4.9); this.lens(at, new V3(this.pane, w ? 1.22 : 1.08, S.win.z), w ? 24 : 33); this.F.star.scale.setScalar(5.5);
     }
     /** ✋ The chain: off. (On it goes again in the next picture, which is the one from down there.) Whoever does nothing: she does it herself */
     async pulls(most, day) {
-        const S = this.S, c = this.chain, hit = S.hand(() => c.getWorldPosition(new V3()), most); void S.Z.over(0.35, k => { this.tug = soft(k); }); S.L.look(c.position.clone()); await hit; await day; await S.Z.over(0.10, k => { this.pull = k; }); this.switch_(false); this.pulled = (this.pulled || 0) + 1; S.L.look(this.car_()); await S.wait(T.out); this.tug = 0; S.L.hand = null; this.inroom = false; for (const q of this.hid) q.g.visible = true;
+        const S = this.S, c = this.chain, hit = S.hand(() => c.getWorldPosition(new V3()), most); void S.Z.over(0.35, k => { this.tug = soft(k); }); S.L.look(c.position.clone()); await hit; await day; await S.Z.over(0.10, k => { this.pull = k; }); this.switch_(false); this.pulled = (this.pulled || 0) + 1; S.L.look(this.car_()); await S.wait(T.out); this.tug = 0; S.L.hand = null; this.inroom = false; this.F.star.scale.setScalar(3); for (const q of this.hid) q.g.visible = true;
     }
     switch_(on) { const T = this.lamp; if (T) T.on = on; this.dim = on ? 1 : 0; tone(on ? 1250 : 900, 0.025, "square", 0.05); noise(0.02, 0.08, 2600); }
     /** an evening with the lamp in it: the day goes by, and the last bit of it is already the room */
     async signs(day, most) { let go; const there = new Promise(q => { go = q; }), d = this.day_(day, () => { this.atlamp(); go(); }); await there; await this.pulls(most, d); }
     /** down there: her face is dark, and then it isn't */
-    async sees(mood, secs) { this.face = 0; this.she("think"); await this.S.wait(0.28); this.switch_(true); await this.S.Z.over(0.12, k => { this.face = k; }); this.F.p.feel("oh"); await this.S.wait(0.55); this.F.p.feel(mood); await this.S.wait(secs - 0.95); this.face = null; }
+    async sees(mood, secs) { this.face = 0; this.she("think"); await this.S.wait(0.34); this.switch_(true); await this.S.Z.over(0.12, k => { this.face = k; }); this.F.p.feel("oh"); await this.S.wait(0.55); this.F.p.feel(mood); await this.S.wait(secs - 1.01); this.face = null; }
     /** the lamp's back where it stood */
-    puts() { const T = this.lamp, w = this.was_; if (!this.chain) return; this.chain.visible = false; if (T && w) { if (T.body) { T.body.x = w.x; T.body.z = w.z; } T.p.x = w.x; T.p.z = w.z; if (T.aim) { T.aim.x = w.x; T.aim.z = w.z; } T.on = w.on; } this.dim = 1; }
+    puts() { const T = this.lamp, w = this.was_; if (!this.chain) return; this.put_ = true; this.chain.visible = false; this.S.L.obj.visible = true; if (T && w) { T.g.visible = true; if (T.body) { T.body.x = w.x; T.body.z = w.z; } T.p.x = w.x; T.p.z = w.z; if (T.aim) { T.aim.x = w.x; T.aim.z = w.z; } T.on = w.on; } this.dim = 1; }
     async plays() {
         const S = this.S, F = this.F; S.L.look(new V3(S.life.p.x, 1.6, 4)); S.L.feel && S.L.feel("calm"); await S.wait(T.up); await this.inside(); await S.wait(T.window); await S.Z.over(T.near, k => this.zoom(k));
         // the first evening: she looks up at the window, she looks at the clock, she goes
@@ -149,7 +149,8 @@ export class Ending {
         const S = this.S, p = this.P, L = S.L, W = this.where || this.here && { x: S.doorX - 0.02, y: 0.004, z: this.pz, ry: this.ry || 0 }; p.obj.visible = this.pot.visible = !!W; if (W) { p.obj.position.set(W.x, W.y, W.z); p.obj.rotation.y = W.ry; p.obj.updateMatrixWorld(true); const a = this.turnd || 0; this.pot.position.copy(p.obj.localToWorld(new V3(0, 0.70, 0.30))); this.pot.rotation.y = W.ry - 0.5 + a; this.holds(p, this.pot, 0.160, 0.10, a * 0.5); p.update(dt, { walk: this.walk || 0 }); }
         if (this.hand > 0) { const a = 1.75 * S.ajar_, x = S.doorX - 0.48 + 0.87 * Math.cos(a), z = -2.72 + 0.87 * Math.sin(a); L.hand = { x, y: 1.0, z: z + 0.10, w: this.hand, left: false }; L.reachOut(); }
         // (at the window: her left hand on the chain, the elbow low)
-        if (this.chain) this.chain.position.y = 1.10 - 0.055 * (this.pull || 0); if (this.inroom && this.tug > 0) { const c = this.chain.position; L.hand = { x: c.x - 0.02, y: c.y, z: c.z - 0.03, w: this.tug, left: true }; L.reachOut(); }
+        if (this.chain) this.chain.position.y = HANGS - 0.055 * (this.pull || 0); if (this.inroom && this.tug > 0) { const c = this.chain.position; L.hand = { x: c.x - 0.02, y: c.y, z: c.z - 0.03, w: this.tug, left: true }; L.reachOut(); }
+        if (this.chain && !this.put_) { S.L.obj.visible = !!this.inroom; if (this.lamp) this.lamp.g.visible = !!this.inroom; this.chain.visible = !!this.inroom; }          /* (in the pictures of the street nobody stands before the lens) */
         if (this.inroom) { const d = this.dim == null ? 1 : this.dim, T = this.lamp, good = T && T.kind === "lamp"; this.dk = (this.dk ?? 1) + (d - (this.dk ?? 1)) * (1 - Math.exp(-dt * 22)); S.set.hemi.intensity *= lerp(0.45, 1, this.dk); S.set.sun.intensity *= lerp(0.5, 1, this.dk); if (T) for (const l of S.lights) if (good && Math.abs(l.position.x - T.p.x) < 0.3) l.position.z = T.p.z - 0.40; }
         // her lamp, as it falls on a face down there
         if (this.close && this.face != null) S.hallLight.intensity = lerp(1.5, 26, this.face);
