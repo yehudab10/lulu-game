@@ -12,7 +12,7 @@ export function ears72() {
     };
 }
 // ── 7.7: the lamp hums; the elevator comes up, floor by floor, and at each one more people get in, with more chairs; the telephone
-X.NEEDS.clearatable = ["lamp-hum", "dial-tone", "dial-jumps", "floor-ding", "more-chairs", "chair-out"];
+X.NEEDS.clearatable = ["lamp-hum", "dial-tone", "dial-jumps", "floor-ding", "more-chairs", "chair-out"]; X.LOOPS["dial-tone"] = 4.4;          // (a loop without a length throws in every picture, and the scene stands still)
 export function ears77() {
     void X.load("clearatable"); const E = X.mouth(), or = (n, o, f) => { const h = E.play(n, o); if (!h && f) f(); return h; }; let tone_ = 0; return {
         /** k 0 … 1: how near they are */

@@ -1,0 +1,26 @@
+// SOMEBODY WHO ONLY EVER TAPS THE ✋ (nobody-stuck.md), at 390 x 844, in chapter 7's 7.3 to 7.5: once a second on the sign, wherever it is, and never anything else. (hometaps.js does it for chapter 5; the same way of looking)
+//   Two taps one after the other, and in the picture nothing has moved in between: that mustn't happen anywhere. And every scene's over in good time.
+//   Here the whole town slides, so the picture round the sign changes by itself, and a dead tap would look alive. That's why each scene also has its own numbers (`own`): what a tap must have moved. A tap counts as dead when those are the same as at the last one, three times in a row.
+//   A scene one walks through (7.4) has a sign only now and then: there it says no more than that it ends by itself.  TAPS_SCENE=left: only that one.
+// name, seconds a tapper may take, taps there must be at least, when it's really over (`done` alone won't do: in 7.5 it's true after the beginning), own
+const ROW = [
+    ["edge", 110, 2, 'N.beat === "end"', "[N.beat, N.shot, N.said.length, N.asks ? +N.asks.t0 : 0]"], ["roofs", 80, 0, 'N.state === "there"', "[Math.round(N.run.w * 2), N.run.air]"], ["supper", 60, 0, 'N.state === "there"', "[Math.round(N.time * 4)]"], ["bath", 60, 0, 'N.state === "there"', "[Math.round(N.time * 4)]"], ["avenue", 100, 0, 'N.state === "there"', "[Math.round(N.run.w * 2), N.look]"],
+    ["left", 145, 10, "N.over75", "[N.beat, N.shot, N.said.length, N.P.n, N.P.tips, N.P.cur ? 1 : 0, N.A.n, Math.round(N.A.part * 10)]"],
+];
+module.exports = {
+  name: "hometapshill", hasTouch: true, save2d: { totalCoins: 777 }, save3d: { settings: { quality: "low" } }, viewport: { width: 390, height: 844 },
+  async run(t) {
+    const p = t.page, origin = new URL(p.url()).origin, J = JSON.stringify, g = c => t.game(c), only = process.env.TAPS_SCENE;
+    for (const [id, most, least, ends, own] of ROW) {
+      if (only && only !== id) continue; await p.goto(`${origin}/3d/storymode.html?test&storymode=1&athome=${id}`); if (!await t.until("window.__lulu3d && ['athome', 'smHere'].includes(__lulu3d.state) && !!__lulu3d.ctx.athome.now && !!__lulu3d.ctx.athome.now.set", id + " opens", 170000)) continue; await t.until("(document.elementFromPoint(innerWidth / 2, innerHeight * 0.7) || {}).id === 'scene'", "the loading picture is gone", 60000);
+      // the page's own frames stand still (what they'd have told the scene about the tap is passed on with the next step); `look`: what's round the sign, 24 x 24 dots
+      await g(`(() => { const N = window.__N = ctx.athome.now, k = N.step ? "step" : "update"; if (N.o) N.o.then = null; N.end = null; window.__u = N[k].bind(N); window.__hit = null; N[k] = (dt, P) => { if (P && (P.interact || P.confirm || P.jump)) window.__hit = { ...P }; }; const c = document.createElement("canvas"); c.width = c.height = 24; const x = c.getContext("2d", { willReadFrequently: true });
+        window.__own = () => { try { return JSON.stringify(${own}); } catch (e) { return "?" + e; } }; window.__sign = () => { const e = [...document.querySelectorAll(".prompt")].find(e => e.checkVisibility()), r = e && e.getBoundingClientRect(); return r && r.width ? [r.left + r.width / 2, r.top + r.height / 2] : null; };
+        window.__look = (u, v) => { ctx.drawPicture(N.set.scene, N.set.camera); const s = document.getElementById("scene"), k = s.width / innerWidth, m = 80; x.fillStyle = "#000"; x.fillRect(0, 0, 24, 24); x.drawImage(s, (u - m) * k, (v - m) * k, 2 * m * k, 2 * m * k, 0, 0, 24, 24); return [...x.getImageData(0, 0, 24, 24).data]; }; return 1; })()`);
+      const run = secs => g(`(async () => { const N = window.__N; for (let i = 0; i < ${Math.round(secs * 30)}; i++) { if (${ends}) return true; const P = window.__hit || {}; window.__hit = null; window.__u(1 / 30, P); for (let k = 0; k < 6; k++) await 0; } return !!(${ends}); })()`);
+      let secs = 0, over = false, was = null, still = 0, taps = 0; const bad = [], away = []; for (; secs < most + 60 && !over; secs++) {
+        const s = await g("window.__sign()"); if (s) { const now = await g(`window.__look(${s[0]}, ${s[1]})`), own_ = await g("window.__own()"), diff = was ? now.reduce((a, v, i) => a + Math.abs(v - was.now[i]), 0) / (now.length * 0.75) : 99; if (was && own_ === was.own_ || was && diff < 1 && Math.hypot(s[0] - was.s[0], s[1] - was.s[1]) < 12) still++; else still = 0; if (still >= 2) { if (!bad.length) await t.shot(id + "-dead"); bad.push([secs, s.map(Math.round), +diff.toFixed(1), own_]); } if (s[0] < 12 || s[0] > 378 || s[1] < 12 || s[1] > 832) away.push([secs, s.map(Math.round)]); was = { s, now, own_ }; await p.touchscreen.tap(...s); taps++; await p.evaluate(() => new Promise(q => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(q))))); } else { was = null; still = 0; } over = await run(1); }
+      console.log(`    ${id}: ${secs} s, ${taps} taps`); t.check(`${id}: no two taps one after the other without something having moved in the picture`, !bad.length, J(bad.slice(0, 8))); t.check(`${id}: the sign's always in the picture`, !away.length, J(away)); t.check(`${id}: whoever only taps gets through in ${most} s`, over && secs <= most, J([secs, over])); t.check(`${id}: there was something to tap (${least} times and more)`, taps >= least, String(taps)); await t.shot(id);
+    }
+  },
+};
