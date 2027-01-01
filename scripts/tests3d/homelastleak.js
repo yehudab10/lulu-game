@@ -1,5 +1,5 @@
 // 7.9, AGAIN AND AGAIN (3d/js/features/athome/lasttold.js, lastkept.js, lastnothing.js): each of the three endings four times in a row, and from the second time on nothing of it stays behind in the graphics' memory. It names what does.
-// (Shapes are counted one by one, in the scene's own pictures: between two plays the regular town is drawn for a moment, and it has new ones now and then. How many of the rest are the town's is in the line it prints.)
+// (Shapes are counted one by one, in the scene's own pictures. The renderer's total goes up by itself: in the breaks between two plays the game gets the regular town ready, rehearse.js, a few shapes at a time.)
 module.exports = {
     name: "homelastleak", save3d: { settings: { quality: "low" } }, viewport: { width: 390, height: 844 },
     async run(t) {
@@ -12,7 +12,7 @@ module.exports = {
                     const scan = s => s.traverse(o => { const g = o.geometry; if (!g || seen.has(g)) return; seen.set(g, name(o)); g.addEventListener("dispose", () => seen.delete(g)); });
                     for (let i = 0; i < 3000 && N.part !== "card"; i++) { up(1 / 30, i % 20 ? {} : { interact: true }); for (let k = 0; k < 6; k++) await null; if (i % 30 === 0) { const V = N.seen, s = V ? V.set.scene : N.set.scene; scan(s); ctx.drawPicture(s, V ? V.camera : N.set.camera); } }
                     const part = N.part; N.free(); await new Promise(q => setTimeout(q, 60)); for (const [g, w] of seen) if (!known.has(g)) { known.add(g); if (r) left[w] = (left[w] || 0) + 1; }
-                    const town = new Set(); ctx.scene.traverse(o => { const g = o.geometry; if (g && g._listeners && g._listeners.dispose && g._listeners.dispose.length) town.add(g); });          /* (the renderer listens to what it has) */ out.push({ shapes: G.info.memory.geometries, town: town.size, pictures: G.info.memory.textures, programs: G.info.programs.length, part });
+                    out.push({ shapes: G.info.memory.geometries, pictures: G.info.memory.textures, programs: G.info.programs.length, part });
                 } return { out, left };
             })()`), [, b, , d] = R.out; console.log(`    ${ending}: ${JSON.stringify(R)}`);
             t.check(`${ending}: four times to the card`, R.out.every(q => q.part === "card"), JSON.stringify(R.out));
