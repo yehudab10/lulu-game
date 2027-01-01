@@ -3274,7 +3274,9 @@
    ],
    "pick": "1ti3wbm~2"
   },
-  "thankyou75": {"try": ["Thank you.", "Oh. [Thank you.]", "Hm? Yes. [Thank you.] Good night."], "pick": "1xe56ci~2", "lu": -23},
+  "goodnighther": {"try": ["Good night.", "Oh! There it is. [Good night.]", "It was so nice to see you. [Good night.]"], "pick": "1e5bj0g+1~3", "lu": -21, "where": "street"},
+"goodnighthis": {"as": "clerk", "try": ["Good night.", "You're welcome. [Good night.]", "It's late, go inside. [Good night.]"], "pick": "1e5bj0g+2~7", "lu": -21, "where": "street"},
+"thankyou75": {"try": ["Thank you.", "Oh. [Thank you.]", "Hm? Yes. [Thank you.] Good night."], "pick": "1xe56ci~2", "lu": -23},
 "pullyourhouse": {
    "try": [
     "It's Lulu. We're pulling your house. So you know.",
