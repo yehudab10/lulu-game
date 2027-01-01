@@ -19,7 +19,7 @@ export const CH2 = { n: 2, name: "HOME, PLEASE", upto: UPTO, beats: [
     kitchen.BEAT,
     // 2.3 · the street in the puddle
     { id: "puddle", cut: true, from: { place: "puddle", mirel: "car" }, steps: [
-        1.2, "whovisit", "redsteps", 0.3, "fishstore", "nofish", "phonein", ["until", "pdcorner"], "onright", "thousand", ["until", "pdfish"], ["do", "pdlook"], 0.9, "whenwet", 0.9, ["do", "pdlooked"], ["go", "pdbell"], ["until", "pdunder"], "whatisthat", "thattrolley", "hercorner", ["until", "pdedge"],
+        1.2, "whovisit", "redsteps", 0.3, "fishstore", "nofish", "phonein", ["until", "pdcorner"], "onright", "thousand", ["until", "pdfish"], ["do", "pdlook"], 3.2, "whenwet", 0.5, ["do", "pdlooked"], ["go", "pdbell"], ["until", "pdunder"], "whatisthat", "thattrolley", "hercorner", ["until", "pdedge"],
         ["do", "pdtip"]] },
     { id: "puddleold", from: { place: "puddleold", mirel: "car" }, steps: [
         ["until", "pdgirls"], ["do", "pdsay"], "isthatyou", "driveslower", ["until", "pdpast"], ["until", "pdword"], ["go", "pdarm"], "nowleft", 0.2, "itisleft", ["until", "pdround"], ["until", "pdred"], "stopthere", ["until", "pdout"], ["do", "pdback"]] },

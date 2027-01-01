@@ -43,23 +43,23 @@ function lay() {
 const SOFT = "uniform vec4 soft;vec4 look(vec2 s){return soft.x>0.?(texture2D(pic,s+soft.xy)+texture2D(pic,s-soft.xy)+texture2D(pic,s+soft.zw)+texture2D(pic,s-soft.zw))*.25:texture2D(pic,s);}\n";
 /** B: another piece of ground than the street (from, to, z0, z1). */
 export function water(M, B = { from: WET.from, to: WET.to, z0: -WET.wide, z1: WET.deep }) {
-    const u = { pic: { value: null }, mask: { value: M.t }, t: { value: 0 }, res: { value: new THREE.Vector2(1, 1) }, box: { value: new THREE.Vector4(B.from, B.z0, B.to - B.from, B.z1 - B.z0) }, eye: { value: new THREE.Vector3() }, ring: { value: Array.from({ length: WET.rings }, () => new THREE.Vector4(0, 0, -99, 0)) }, k: { value: 1 }, flood: { value: 0 }, stir: { value: 0 }, soft: { value: new THREE.Vector4() }, car: { value: new THREE.Vector4(0, 0, 0, 1) } };
+    const u = { pic: { value: null }, mask: { value: M.t }, t: { value: 0 }, res: { value: new THREE.Vector2(1, 1) }, box: { value: new THREE.Vector4(B.from, B.z0, B.to - B.from, B.z1 - B.z0) }, eye: { value: new THREE.Vector3() }, ring: { value: Array.from({ length: WET.rings }, () => new THREE.Vector4(0, 0, -99, 0)) }, k: { value: 1 }, flood: { value: 0 }, stir: { value: 0 }, calm: { value: 0 }, soft: { value: new THREE.Vector4() }, car: { value: new THREE.Vector4(0, 0, 0, 1) } };
     const m = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
         vertexShader: "varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-        fragmentShader: `uniform sampler2D pic,mask;uniform float t,k,flood,stir;uniform vec2 res;uniform vec4 box,ring[${WET.rings}],car;uniform vec3 eye;varying vec3 p;\n` + SOFT + old.SKY + old.NOISE + old.CLOUDS + `
+        fragmentShader: `uniform sampler2D pic,mask;uniform float t,k,flood,stir,calm;uniform vec2 res;uniform vec4 box,ring[${WET.rings}],car;uniform vec3 eye;varying vec3 p;\n` + SOFT + old.SKY + old.NOISE + old.CLOUDS + `
 void main(){
   vec2 q=p.xz;float m=texture2D(mask,(q-box.xy)/box.zw).r;m=mix(m*k,1.,flood*(1.-smoothstep(0.,9.,abs(q.x-car.x)-flood*70.)));
   vec3 v=p-eye;float d=length(v);v/=d;float grain=n2(q*7.)*.5+n2(q*23.)*.5;
   float wet=smoothstep(.33,.46,m+.05*(grain-.5)),w=smoothstep(.487,.513,m);
   // ripples: a breath of wind, and the rings that run out from her wheels
-  float crest=0.;vec2 g=vec2(n2(q*1.7+vec2(t*.5,t*.2))-n2(q*1.7+vec2(.35-t*.3,t*.4)),n2(q*1.5+vec2(9.,t*.45))-n2(q*1.5+vec2(9.3,.3-t*.35)))*.16;
+  float crest=0.;vec2 g=vec2(n2(q*1.7+vec2(t*.5,t*.2))-n2(q*1.7+vec2(.35-t*.3,t*.4)),n2(q*1.5+vec2(9.,t*.45))-n2(q*1.5+vec2(9.3,.3-t*.35)))*.16*(1.-.86*calm);
   for(int i=0;i<${WET.rings};i++){vec4 r=ring[i];float a=t-r.z;if(a>0.&&a<2.){vec2 e=q-r.xy;float l=length(e)+.001,f=l-a*2.6;float h=exp(-f*f*2.2)*r.w*(1.-a*.5);g+=e/l*sin(f*7.)*h*.95;crest+=max(0.,sin(f*7.+1.2))*h;}}
   vec2 s=gl_FragCoord.xy/res+g*vec2(.011,.026)*min(1.,9./d+.12);
   g*=1.+stir*3.;s+=g*vec2(.011,.026)*stir*2.;vec4 c=look(s);vec3 below=mix(clouds(normalize(v+vec3(g.x,0.,g.y)*.06),oldSky(-v.y+g.y*.08),t),(c.rgb/max(c.a,.01))*(c.rgb/max(c.a,.01)),c.a);
   float graze=pow(1.-abs(v.y),3.);vec3 bed=vec3(.055,.060,.070)*(.8+.4*grain);
   // her own car stands in it too: a dark, soft shape right under it
   vec2 e=q-car.xy;e=vec2(e.x*car.w-e.y*car.z,e.x*car.z+e.y*car.w);float under=1.-smoothstep(.55,1.25,length(e/vec2(1.25,2.5)));
-  vec3 col=mix(bed+below*.55,below*.90,graze);col*=1.-.75*under;col+=crest*vec3(.16,.18,.20);
+  vec3 col=mix(bed*(1.-calm)+below*(.55+.42*calm),below*(.90+.07*calm),graze);col*=1.-.75*under;col+=crest*vec3(.16,.18,.20);
   // its edge: the wet asphalt round it is nearly black, the water swells a little there, dark first and then a thin light line
   float px=max(fwidth(m),1e-4),u=(m-.5)/px,in_=smoothstep(-.7,.7,u);col*=1.-.42*(1.-smoothstep(.5,.59,m))*in_;float rim=exp(-(u-1.5)*(u-1.5)*.7)*(1.-smoothstep(.02,.09,px));col=mix(col,vec3(.93,.95,.96),rim*.6*(1.-flood));col+=max(0.,g.x+g.y)*vec3(.35,.33,.28)*.35;
   float a=max(w,wet*.60);col=mix(vec3(.030,.036,.048),col,w/max(a,.001)*1.);
@@ -165,36 +165,40 @@ function tick(dt) {
 const ringAt = (x, z, k) => T.w.u.ring.value[T.ring++ % WET.rings].set(x, z, T.t, k);
 /** Nobody touches anything: Mirel hums a while, asks what they're waiting for, and then the car goes by itself. */
 function idle(dt) {
-    if (!T.self && !T.dry) { T.still = ctx.car.speed < 1.2 ? T.still + dt : 0; T.hushT = talk.idle() ? (T.hushT || 0) + dt : 0; if (T.still > WET.ask && !T.asked && T.hushT > 1.5) { T.asked = 1; talk.say("onlywater"); } if (T.asked && T.still > WET.self && T.hushT > 0.5) T.self = true; }
+    if (!T.self && !T.dry && !(T.w_.x > SLOW.stand - 3 && !T.fished)) { T.still = ctx.car.speed < 1.2 ? T.still + dt : 0; T.hushT = talk.idle() ? (T.hushT || 0) + dt : 0; if (T.still > WET.ask && !T.asked && T.hushT > 1.5) { T.asked = 1; talk.say("onlywater"); } if (T.asked && T.still > WET.self && T.hushT > 0.5) T.self = true; }
 }
 /** The trolley. In the water it comes from behind and goes through under her; over there it's the one she stays behind, and it stands at its stop past the corner. */
 function trams(dt) {
-    const m = T.o.movers.TROLLEY, O = side.now(), old_ = O.side === "old", see = !!T.tram && !old_ && !O.go; T.down = lerp(T.down || 0, see && T.tram.x > T.w_.x - 13 && T.tram.x < T.w_.x + 34 || T.fish && !T.fished ? 1 : 0, 1 - Math.exp(-dt * 1.6)); if (see || T.fish) for (const q of T.town.trains || []) q.obj.visible = false;      // (nothing goes by up there while one is to look down)
+    const m = T.o.movers.TROLLEY, O = side.now(), old_ = O.side === "old", see = !!T.tram && !old_ && !O.go; T.down = lerp(T.down || 0, see && T.tram.x > T.w_.x - 13 && T.tram.x < T.w_.x + 34 ? 1 : 0, 1 - Math.exp(-dt * 1.6)); if (see || T.fish) for (const q of T.town.trains || []) q.obj.visible = false;      // (nothing goes by up there while one is to look down)
     const x = old_ ? side.old62().x : T.w_.x; if (old_ && !T.tram2) { T.tram2 = 1; T.tram = { x: x + 34, v: 6, over: 1 }; } const R = T.tram; if (!R || T.dry) { m.visible = false; return; }
     if (R.over) { const stop = side.SIDE.stop - R.x, want = Math.min(x < side.SIDE.meet + 4 && R.x - x > 40 ? 2.6 : R.x - x > 44 ? 4 : 7.5, Math.sqrt(Math.max(0, stop) * 2.4)); R.v = lerp(R.v, want, 1 - Math.exp(-dt * 2)); R.x += R.v * dt; m.visible = true; m.position.set(R.x, 0, 2.0); m.rotation.y = 0; if (!R.rang && stop < 14) { R.rang = 1; hear("puddle.tram", 0.3); } return; }
     if (O.go) { T.tram = null; m.visible = false; return; } R.x += (ctx.car.speed + 6.5) * dt; m.visible = true; m.position.set(R.x, 0, -0.35); m.rotation.y = 0; const d = R.x - x; if (!R.rang && d > -24) { R.rang = 1; hear("puddle.trolley", -0.5); } if (d > 105) { T.tram = null; m.visible = false; } if (d > 14 && !T.tramGone) T.tramGone = T.t;
     if (Math.abs(d) < 9 && Math.random() < dt * 9) ringAt(R.x + (Math.random() - 0.5) * 9, 0.35 + (Math.random() - 0.5) * 2, 0.5);
 }
 /** The bridge of the Q is at −34, twelve metres of shade before the corner. */
-const SLOW = { from: -62, v: 3.4 };
+const SLOW = { from: -62, v: 3.4, stand: -8 };
 function controls(ctl, dt) {
     if (!T) return; const O = side.now(); if (O.go || O.side !== "today") return side.controls(ctl, dt); if (T.dry) return dry.controls(ctl, dt);
-    if (ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1) { if (T.self) T.home2.off(); T.self = false; } if (T.self) { if (T.home2.there) { T.home2 = new Homeward(WET.street, plan(T.w_.x > 50 ? -140 : 160)); } return T.home2.drive(ctl, dt, 7.5); }
-    const x = T.w_.x, top = T.fish && !T.fished ? 2.2 : T.tram || T.tramGone ? 4.2 : x > SLOW.from && !T.fished ? (x > -14 ? 1.5 : SLOW.v) : T.wave.mesh.visible ? 7.5 : WET.top;      // (under the railway bridge at a walk: coming out of its shade one sees the corner. And from the bell on slowly: something goes by under her, and it wants to be seen)
-     if (ctx.car.speed > top) { ctl.throttle = 0; if (ctx.car.speed > top + 1) ctl.brake = Math.max(ctl.brake, 0.35); } ctl.boost = false; if (T.corner && T.corner.back) { const w = T.w_; ctl.steer = cl(((1.4 - w.z) * 0.14 - w.a) * 2.4, -1, 1); ctl.fine = false; ctl.analog = true; if (ctx.car.speed > 3) { ctl.throttle = 0; ctl.brake = Math.max(ctl.brake, 0.3); } return; } T.ahead.steer(ctl, dt);
+    if (ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1) { if (T.self) T.home2.off(); T.self = false; } if (T.self) { if (T.home2.there) { T.home2 = new Homeward(WET.street, plan(T.w_.x > 50 ? -140 : 160)); } T.home2.drive(ctl, dt, 7.5); }
+    const x = T.w_.x, top = T.tram || T.tramGone ? 4.2 : x > SLOW.from && !T.fished ? Math.min(SLOW.v, Math.sqrt(Math.max(0, SLOW.stand - x) * 2.2)) : T.wave.mesh.visible ? 7.5 : WET.top;      // (under the railway bridge at a walk: coming out of its shade one sees the corner. And from the bell on slowly: something goes by under her, and it wants to be seen)
+    if (!T.fished && x > SLOW.stand - 0.35) { Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0, boost: false }); return; }      // (she stands at the corner until they've seen it)
+    if (ctx.car.speed > top) { ctl.throttle = 0; if (ctx.car.speed > top + 1) ctl.brake = Math.max(ctl.brake, 0.35); } ctl.boost = false; if (T.corner && T.corner.back) { const w = T.w_; ctl.steer = cl(((1.4 - w.z) * 0.14 - w.a) * 2.4, -1, 1); ctl.fine = false; ctl.analog = true; if (ctx.car.speed > 3) { ctl.throttle = 0; ctl.brake = Math.max(ctl.brake, 0.3); } return; } if (!T.self) T.ahead.steer(ctl, dt);
 }
 
 // ── the two pictures ──
 const _c3 = new THREE.Vector3(), UP_ = new THREE.Vector3(0, 1, 0), COOL = new THREE.Color("#9fc2ea"), _q = new THREE.Quaternion(), RIGHT = new THREE.Vector3(1, 0, 0);
 /** The camera is only ever leant on, never moved for good: a picture drawn twice from the same frame (a pause, a photo) must not lean twice. */
-const LEFT = { p: new THREE.Vector3(1e9, 0, 0), q: new THREE.Quaternion(), p0: new THREE.Vector3(), q0: new THREE.Quaternion() };
-const upright = cam => { if (cam.position.equals(LEFT.p) && cam.quaternion.equals(LEFT.q)) { cam.position.copy(LEFT.p0); cam.quaternion.copy(LEFT.q0); cam.updateMatrixWorld(); return true; } return false; };
+const SHOT = { at: [-15, 5.5, -1.5], to: [17, -2.1, 12.3], wide: 33, tall: 50 };          // (her metres; to: between the two words; wide, tall: degrees from top to bottom, for the two ways of holding it)
+const LEFT = { fov: 0, p: new THREE.Vector3(1e9, 0, 0), q: new THREE.Quaternion(), p0: new THREE.Vector3(), q0: new THREE.Quaternion() };
+const upright = cam => { if (cam.position.equals(LEFT.p) && cam.quaternion.equals(LEFT.q)) { cam.position.copy(LEFT.p0); cam.quaternion.copy(LEFT.q0); if (cam.fov !== LEFT.fov) { cam.fov = LEFT.fov; cam.updateProjectionMatrix(); } cam.updateMatrixWorld(); return true; } return false; };
 hook("tick", () => { if (T && ctx.camera) upright(ctx.camera); }, 1050);
-hook("prerender", (dt, cam) => { if (!T || ctx.state !== "playing") return; cam = cam || ctx.camera; if (!upright(cam)) { LEFT.p0.copy(cam.position); LEFT.q0.copy(cam.quaternion); } }, 9000);
+hook("prerender", (dt, cam) => { if (!T || ctx.state !== "playing") return; cam = cam || ctx.camera; if (!upright(cam)) { LEFT.p0.copy(cam.position); LEFT.q0.copy(cam.quaternion); LEFT.fov = cam.fov; } }, 9000);
 hook("prerender", (dt, cam) => { if (!T || ctx.state !== "playing") return; cam = cam || ctx.camera; LEFT.p.copy(cam.position); LEFT.q.copy(cam.quaternion); }, -300);
 /** She looks down into it: the picture stands a little higher here, and leans over. */
 hook("prerender", (dt, cam) => { if (!T || ctx.state !== "playing") return; cam = cam || ctx.camera; const up = cam.aspect < 1, k = 1 - T.sunny, O = side.now(), low = up && O ? 1 - (O.lift || 0) : 1; cam.position.y -= (up ? 0.75 : 0.5) * k; cam.quaternion.multiply(_q.setFromAxisAngle(RIGHT, (up ? -0.075 : -0.05) * k * low)); if (O && O.side === "today" && !O.go && !T.dry) {      // (from the bridge on a little toward the corner: upright it wouldn't be in the picture; and then down to where it stands in the water)
-        const w = T.w_; T.see = lerp(T.see || 0, w.x > -36 && !T.fished && w.x < 2 ? 1 : 0, 1 - Math.exp(-dt * 1.5)); T.dip = lerp(T.dip || 0, T.fish ? 1 : 0, 1 - Math.exp(-dt * 2.2)); if (T.see > 0.004) { _v.set(lerp(20, 5, T.dip), lerp(3.2, 0, T.dip), lerp(12, 7, T.dip)).applyMatrix4(T.here.matrixWorld); _m.lookAt(_c3.setFromMatrixPosition(cam.matrixWorld), _v, UP_); cam.quaternion.slerp(_q.setFromRotationMatrix(_m), T.see * (up ? 0.62 : 0.3)); cam.updateMatrixWorld(); } }
+        const w = T.w_; T.see = lerp(T.see || 0, w.x > -36 && !T.fished && w.x < 2 ? 1 : 0, 1 - Math.exp(-dt * 1.5)); if (T.see > 0.004) { _v.set(20, 3.2, 12).applyMatrix4(T.here.matrixWorld); _m.lookAt(_c3.setFromMatrixPosition(cam.matrixWorld), _v, UP_); cam.quaternion.slerp(_q.setFromRotationMatrix(_m), T.see * (up ? 0.62 : 0.3)); cam.updateMatrixWorld(); } }
+    // the water under that corner: PHONES at the top of the picture, FISH and the fish right below it, upside down, and the two of them at the bottom
+    { const on = T.fish && !T.fished; T.near_ = cl((T.near_ || 0) + (on ? dt / 1.3 : -dt / 0.9)); T.w.u.calm.value = ease(T.near_); if (T.near_ > 0) { const e = ease(T.near_), M_ = T.here.matrixWorld; _v.set(SHOT.at[0], SHOT.at[1], SHOT.at[2]).applyMatrix4(M_); cam.position.lerp(_v, e); _v.set(SHOT.to[0], up ? SHOT.to[1] - 1.2 : SHOT.to[1], SHOT.to[2]).applyMatrix4(M_); _m.lookAt(_c3.set(SHOT.at[0], SHOT.at[1], SHOT.at[2]).applyMatrix4(M_), _v, UP_); cam.quaternion.slerp(_q.setFromRotationMatrix(_m), e); cam.fov = lerp(cam.fov, up ? SHOT.tall : SHOT.wide, e); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); } }
     if (T.down > 0.002) { cam.position.y += T.down * (up ? 1.7 : 1.2); cam.quaternion.multiply(_q.setFromAxisAngle(RIGHT, T.down * (up ? -0.15 : -0.13))); } cam.updateMatrixWorld(); const L = ctx.lights; if (L) { L.sun.intensity *= 1 - 0.5 * k; L.hemi.intensity *= 1 + 0.1 * k; L.hemi.color.lerp(COOL, 0.55 * k); L.sun.color.lerp(COOL, 0.35 * k); } }, 50);
 function picture(cam, i) {
     const r = ctx.renderer, was = r.getRenderTarget(), sa = r.shadowMap.autoUpdate, a = r.getClearAlpha(), au = r.info.autoReset; r.getClearColor(_c); { const O = side.now(), rolled = O.side === "between"; T.frame.rotation.x = i ? 0 : Math.PI; T.frame.position.x = rolled ? O.off : 0; T.frame.updateMatrix(); } const d0 = r.info.render.calls, t0 = r.info.render.triangles;
@@ -234,12 +238,12 @@ const busBy = () => !T.bus || T.t - T.busT > 6 || T.bx > T.w_.x + 3;
 /** Which street the side street is. */
 export const side62 = () => side.LANE;
 const _bv = new THREE.Vector3(), O_ = () => side.now();
-export const COND = { pdcorner: () => !!T && T.w_.x > -33, pdfish: () => !!T && T.w_.x > -15, pdcar: () => !!T && (!!T.fished || T.w_.x > 2), pdunder: () => !!T && (!T.tram || T.tram.x > T.w_.x + 2),
+export const COND = { pdcorner: () => !!T && T.w_.x > -33, pdfish: () => !!T && T.w_.x > SLOW.stand - 0.8 && ctx.car.speed < 0.5, pdcar: () => !!T && (!!T.fished || T.w_.x > 2), pdunder: () => !!T && (!T.tram || T.tram.x > T.w_.x + 2),
     /** Over the edge: she's in the water, moving, and the trolley is far ahead. Whoever won't: the bus. */
     pdedge: () => { if (!T || !T.tramGone) return false; if (ctx.car.speed > 3 && Math.abs(T.w_.a) < 0.5 && T.k > 0.9 && T.M.at(T.w_.x + 3, T.w_.z) > 0.5) return true; if (T.t - T.tramGone > 9 && T.k > 0.9 && Math.abs(T.w_.z) < 5) { busOn(); if (T.t - T.tramGone > 10 && busBy()) { T.splashed = 1; return true; } } return false; },
     pdgirls: () => side.girls() < 13, pdpast: () => side.past(), pdword: () => side.word(), pdround: () => side.round_(), pdred: () => side.red(), pdout: () => side.out(), ...dry.COND };
 export const ACT = { /** The picture goes down to the water. */
-    pdlook: () => { if (T) T.fish = T.t; }, pdlooked: () => { if (T) T.fished = T.t; }, pdbell: () => { if (!T) return; hear("puddle.bell"); T.fished = T.fished || T.t; T.tram = { x: T.w_.x - 19 }; },
+    pdlook: () => { if (T) T.fish = T.t; }, pdlooked: () => { if (T) { T.fished = T.t; T.self = true; } }, pdbell: () => { if (!T) return; hear("puddle.bell"); T.fished = T.fished || T.t; T.tram = { x: T.w_.x - 19 }; },
     pdtip: () => { if (T.splashed) { hear("puddle.high", -0.6); for (let i = 0; i < 30; i++) { const k = i / 29; T.wave.throw_(0, T.w_.x - 4 + k * 9, T.w_.z - 1.4, 0.35, 0.55, 6.4 * (0.5 + 0.5 * Math.sin(Math.PI * k)), T.t + k * 0.2, 0.3); } T.wave.last = T.t + 0.2; T.wave.end(0, T.t + 0.21); } T.self = false; return side.tip("in"); },
     pdsay: () => { const O = O_(); if (O) O.said = true; }, pdarm: () => side.arm(), pdback: () => side.tip("back", () => { if (T.bus) busOff(T); truckOff(T); dry.begin(T); }), ...dry.ACT };
 export const now = () => T;
