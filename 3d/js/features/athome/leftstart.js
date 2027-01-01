@@ -13,8 +13,8 @@ import { Wheels, needWheels } from "./leftwheels.js";
 import { pot } from "./lobbythings.js";
 const SL = HILL7.slope, M4 = THREE.Matrix4;
 export const needBefore = () => Promise.all([needUpstairs("lulu", "ima", "bathrobe"), readyCrowd(), needWheels()]);
-/** big: how large the three are up here · at: where they stand · house: their front door, on the left (its street is the avenue) · post: the lamppost with the little box · apart: from one to the next while they come out · v: how fast · last: in the last picture, from high up, they're so much larger and stand so far apart, and the pen is so much longer, or nobody would see who it is · out: where whoever's in front lets go */
-export const B75 = { big: 1.92, at: { ima: [0, 0.6], lulu: [1.12, 0.15], platz: [2.75, 0.0] }, house: [-17.3, -30], post: [-17.0, -8], apart: 0.78, v: 1.45, out: 5.6, last: { more: 0.34, lulu: 1.46, platz: 2.96, pen: 2.0 } };
+/** big: how large the three are up here · at: where they stand · house: their front door, on the left (its street is the avenue) · post: the lamppost with the little box · apart: from one to the next while they come out · v: how fast · begun: so far out they are already · last: in the last picture, from high up, they're so much larger and stand so far apart, and the pen is so much longer, or nobody would see who it is · out: where whoever's in front lets go */
+export const B75 = { big: 1.92, at: { ima: [0, 0.6], lulu: [1.12, 0.15], platz: [2.75, 0.0] }, house: [-17.3, -30], post: [-17.0, -8], apart: 0.78, v: 1.75, begun: 1.2, out: 5.6, last: { more: 0.34, lulu: 1.46, platz: 2.96, pen: 2.0 } };
 /** upright | lying down */
 const H = B75.house, Q = B75.post, y = z => z * SL;
 export const SHOTS75 = {
@@ -53,7 +53,7 @@ export class Before {
     puts(w) {
         const { ima, platz, lulu } = this, set = (p, x, z, h, k = 1) => { Object.assign(p, { x, z, h, way: [], v: 0 }); p.f.obj.visible = true; p.f.obj.scale.setScalar(p.size * k); this.stand(p, 0); }, A = B75.at, k = B75.big; this.where = w; for (const p of this.all) p.f.obj.visible = false; this.S.O.hold = w === "house" || w === "phone"; this.C.obj.visible = false; for (const o of this.sets) o.visible = false;
         if (w !== "phone" && w !== "house") { set(ima, ...A.ima, PI, k); set(platz, ...A.platz, PI + (w === "top" ? 0 : 0.1), k); if (w !== "pull") set(lulu, ...A.lulu, PI, k); }
-        if (w === "house") { this.house.visible = this.post.visible = true; this.V.show(true); this.C.obj.visible = true; const W = this.who; set(W.big, H[0] + 1.15, H[1] - 1.75, PI / 2 - 0.5); this.row = [W.peg, W.winston, W.gus, W.connie, W.robe]; this.row.forEach((p, i) => set(p, H[0] - 0.4 - i * B75.apart, H[1], PI / 2)); }
+        if (w === "house") { this.house.visible = this.post.visible = true; this.V.show(true); this.C.obj.visible = true; const W = this.who; set(W.big, H[0] + 1.15, H[1] - 1.75, PI / 2 - 0.5); this.row = [W.peg, W.winston, W.gus, W.connie, W.robe]; this.row.forEach((p, i) => set(p, H[0] - 0.4 + B75.begun - i * B75.apart, H[1], PI / 2)); }
         if (w === "phone") { this.post.visible = true; this.house.visible = true; set(this.who.connie, Q[0] + 0.42, Q[1] - 0.62, 0.35); set(lulu, Q[0] + 0.52, Q[1] + 0.42, PI - 0.55); set(ima, Q[0] + 0.02, Q[1] + 0.98, PI - 0.75); }
     }
     stand(p, dt) { const o = p.f.obj; if (p.up) o.position.copy(p.up); else o.position.set(p.x, y(p.z), p.z); o.rotation.y = p.h; void dt; }
@@ -67,7 +67,7 @@ export class Before {
         // (she's had it for days)
         this.pocket = 1; await w(0.45); S.cut("pen"); this.pen.visible = true; this.offers = 1; lulu.h = PI - 0.75; platz.h = PI + 0.70; P.pose("sides", 0.5); P.feel("level"); L.look(P.B.head); L.feel("calm"); P.look(this.pen); await w(1.1); P.look(L.B.head); P.feel("oh"); await w(0.9); S.cut("says"); P.feel("level"); line = S.say("dotheleft"); await w(2.3); P.holds({ rule: true }); P.look(null); platz.h = PI; P.pose("rule", 0.6); P.feel("aim"); L.look(this.pen); this.offers = 0.55; await w(0.5); await line;
         // ── the whole house
-        this.puts("house"); S.cut("house"); S.E.M.play("awnings-open", { vol: 0.0001 }); this.chain = true; const out = H[0] + B75.out; for (const p of this.row) this.walks(p, [[H[0] + 1.4, H[1]], [out - 1.4, H[1] + 0.3], [out, H[1] + 1.8], [out + 0.3, H[1] + 6.5]]); this.C.people.forEach((p, i) => { p.back = this.row.length + i; }); this.cx = 0; await w(3.1);
+        this.puts("house"); S.cut("house"); S.E.M.play("awnings-open", { vol: 0.0001 }); this.chain = true; const out = H[0] + B75.out; for (const p of this.row) this.walks(p, [[H[0] + 1.4, H[1]], [out - 1.4, H[1] + 0.3], [out, H[1] + 1.8], [out + 0.3, H[1] + 6.5]]); this.C.people.forEach((p, i) => { p.back = this.row.length + i; }); this.cx = B75.begun; await w(3.1);
         // …and then they let go of each other
         this.chain = false; S.cut("lets"); this.walks(W.peg, [[H[0] + 8.4, H[1] - 2], [H[0] + 8.9, H[1] - 14]], 2.8); this.walks(W.winston, [[H[0] + 4.4, H[1] - 2], [H[0] + 4.6, H[1] - 14]], 2.7); this.walks(W.gus, [[H[0] + 1.9, H[1] + 2.75]], 2.0); this.walks(W.connie, [[H[0] + 2.6, H[1] + 9], [Q[0] + 0.4, Q[1] - 0.6]], 2.2); this.walks(W.robe, [[H[0] + 3.6, H[1] - 1.9]], 1.4); await w(0.4); this.cranks = true; W.gus.does = "cranks"; S.E.M.play("awnings-open", { vol: 0.6 }); W.robe.f.feel("glad"); await w(1.3);
         // (Peg climbs into the first tow truck, and Winston into his bus: later, between the rows, each of them right before the row they lead. gets, left.js)
