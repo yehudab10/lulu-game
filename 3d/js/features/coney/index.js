@@ -42,7 +42,7 @@ export const coneyOn = () => SWITCH.on && !dina();
 export const here = () => !!(ctx.town && ctx.town.active && ctx.town.def && ctx.town.def.id === TOWN);
 export const tier = () => (ctx.gfx && ctx.gfx.tier) || "medium";
 
-export const C = { root: null, built: new Map(), defs: [], pieces: [], parts: [], far: [], force: {}, wasShut: null, t: 0, err: null, ahead: false, steps: null, sent: false, log: [] };          // (ahead: it stands, or goes up, while she's still in the Q; log: a piece, its ms, the longest stretch without a yield, which one, of how many)
+export const C = { root: null, built: new Map(), defs: [], pieces: [], parts: [], far: [], force: {}, wasShut: null, t: 0, err: null, ahead: false, steps: null, sent: false, left: Infinity, log: [] };          // (ahead: it stands, or goes up, while she's still in the Q; log: a piece, its ms, the longest stretch without a yield, which one, of how many · left: slices it may still do, for tests that stop it half-way)
 export const shut = () => (C.force.shut != null ? !!C.force.shut : holyNow());
 /** The hour of day: the sky's, as at every shop and on her 📱 (core/daytime.js); with no game day running the real one. */
 export const hour = () => { if (C.force.hour != null) return C.force.hour; const g = hourNow(); if (g != null) return g; const d = ctx.worldDate ? ctx.worldDate() : new Date(); return d.getHours() + d.getMinutes() / 60; };
@@ -171,7 +171,7 @@ function ride() {
     const Q = ctx.coney.debug.Q, F = Q && Q.to === "coney" && AHEAD.on && coneyOn() ? ctx.town.far() : null;
     if (!F || F.id !== TOWN || !F.ready || here()) { if (C.ahead && !here()) { down(); if (F || (ctx.town.far() || {}).id === TOWN) ctx.town.dropFar(); } return; }          // (its walls stand in that ground)
     if (!C.ahead) { begin(); C.ahead = true; }
-    if (C.steps) { step(SLICE); if (!C.steps && !C.sent) { C.sent = true; C.root.updateMatrixWorld(true); const g = C.root; sendAhead(g, () => [...C.built.values()].some(E => !E.ready && !E.err) || !!C.steps); } }
+    if (C.steps && C.left-- > 0) { step(SLICE); if (!C.steps && !C.sent) { C.sent = true; C.root.updateMatrixWorld(true); const g = C.root; sendAhead(g, () => [...C.built.values()].some(E => !E.ready && !E.err) || !!C.steps); } }
 }
 // The highway's own things stay on the highway: a run's SCORE and the walk's "Find a car to borrow" (she came by the Q).
 css("coney-hud", `body.in-coney .pill.score, body.in-coney .foot-goal { display: none !important; }`);
