@@ -27,6 +27,8 @@ export class Ending {
         const S = this.S, own = S.R.own; S.sits(); S.L.pose("sit" + S.pose_, 0); this.street(); this.light(1);
         const g = this.sprig = new THREE.Group(), a = thing("plant"), b = thing("belt"); g.add(a, b); g.scale.setScalar(0.62); S.set.add(g); const at = this.shelf(); g.position.set(...at); g.rotation.y = 0.2;
         const p = this.P = platz(); S.set.add(p.obj); p.obj.visible = false; p.coat(0); p.holds({ pen: 0, book: 0, rule: false }); this.pot = pot(own); S.set.add(this.pot); this.pot.visible = false;
+        // (the lamp's chain is here from the beginning: what's made in the middle of it all makes it stand still)
+        const k = new Kit(); k.cyl(0.0045, 0.0045, 0.24, "#D9B25C", 0, 0.12, 0, { m: "shiny" }, 6); k.ball(0.022, "#D9B25C", 0, 0, 0, { m: "shiny" }); const c = this.chain = k.build("Chain", { shadow: false }); c.traverse(o => o.geometry && own(o.geometry)); c.visible = false; S.set.add(c);
     }
     /** where something small can stand and be seen */
     shelf() { const S = this.S, T = S.things.filter(q => q.body && !q.flat && q.box.max.y > 0.45 && q.box.max.y < 1.5 && !["lamp", "couch", "bed", "tub", "boat", "spin"].includes(q.kind)).sort((a, b) => Math.abs(a.p.x - S.mid) - Math.abs(b.p.x - S.mid))[0]; return T ? [T.p.x, T.box.max.y, T.p.z] : [S.stove.x + 0.62, S.stove.y, S.stove.z]; }
@@ -103,13 +105,13 @@ export class Ending {
     brings() {
         const S = this.S, T = this.lamp = [S.lamp_, ...S.lampsOf()].find(q => q && q.kind === "lamp" && q.body && q.it.how === "floor") || S.lamp_, x = this.pane, z = S.win.z - 0.42, at = { x: x + 0.34, z }; this.beside = [x - 0.36, z - 0.12];
         if (T) { const b = T.body; this.was_ = { x: T.p.x, z: T.p.z, on: T.on }; if (b) { b.x = at.x; b.z = at.z; b.vx = b.vz = 0; } T.p.x = at.x; T.p.z = at.z; if (T.aim) { T.aim.x = at.x; T.aim.z = at.z; } T.on = true; }
-        const high = this.high = T && T.kind === "lamp" ? T.it.h * 0.80 : 1.62, c = this.chain = new THREE.Group(), k = new Kit(); k.cyl(0.0045, 0.0045, high - HANGS, "#D9B25C", 0, (high - HANGS) / 2, 0, { m: "shiny" }, 6); k.ball(0.022, "#D9B25C", 0, 0, 0, { m: "shiny" }); const m = k.build("Chain", { shadow: false }); m.traverse(o => o.geometry && S.R.own(o.geometry)); c.add(m); c.position.set(at.x - 0.13, HANGS, at.z - 0.10); S.set.add(c); this.pull = 0;
+        const c = this.chain; c.position.set(at.x - 0.13, HANGS, at.z - 0.10); this.inset = true; this.pull = 0;
         // (what stands in the way of this one picture isn't in it)
         this.hid = S.things.filter(q => q !== T && q.g.visible && !q.flat && !q.wall && (Math.abs(q.p.x - x) < 0.55 + Math.max(q.box.max.x, q.box.max.z) && q.p.z > -2.6 && (q.box.max.y > 1.0 || q.hang) || Math.hypot(q.p.x - x, q.p.z - z) < 0.75 + Math.max(q.box.max.x, q.box.max.z)));
     }
     /** the picture of it: over her shoulder and down */
     atlamp() {
-        const S = this.S, H = S.life, w = S.wide; if (!this.chain) this.brings(); S.sat_ = null; S.pose_ = ""; Object.assign(H, { on_: null, next: null, path: [], phase: "still", sat: 0, leaving: false, lying: false, flat_: false, wait: 1e9 }); H.p.x = this.beside[0]; H.p.z = this.beside[1]; H.h = 0.25; S.L.pose("stand", 0); S.L.look(this.car_()); S.life.mood = "calm"; for (const q of this.hid) q.g.visible = false; this.inroom = true; this.pull = 0; this.F.star.visible = true;
+        const S = this.S, H = S.life, w = S.wide; if (!this.inset) this.brings(); S.sat_ = null; S.pose_ = ""; Object.assign(H, { on_: null, next: null, path: [], phase: "still", sat: 0, leaving: false, lying: false, flat_: false, wait: 1e9 }); H.p.x = this.beside[0]; H.p.z = this.beside[1]; H.h = 0.25; S.L.pose("stand", 0); S.L.look(this.car_()); S.life.mood = "calm"; for (const q of this.hid) q.g.visible = false; this.inroom = true; this.pull = 0; this.F.star.visible = true;
         const at = new V3(this.pane, 2.15, S.win.z - 4.9); this.lens(at, new V3(this.pane, w ? 1.22 : 1.08, S.win.z), w ? 24 : 33); this.F.star.scale.setScalar(5.5);
     }
     /** ✋ The chain: off. (On it goes again in the next picture, which is the one from down there.) Whoever does nothing: she does it herself */
@@ -122,7 +124,7 @@ export class Ending {
     /** down there: her face is dark, and then it isn't */
     async sees(mood, secs) { this.face = 0; this.she("think"); await this.S.wait(0.34); this.switch_(true); await this.S.Z.over(0.12, k => { this.face = k; }); this.F.p.feel("oh"); await this.S.wait(0.55); this.F.p.feel(mood); await this.S.wait(secs - 1.01); this.face = null; }
     /** the lamp's back where it stood */
-    puts() { const T = this.lamp, w = this.was_; if (!this.chain) return; this.put_ = true; this.chain.visible = false; this.S.L.obj.visible = true; if (T && w) { T.g.visible = true; if (T.body) { T.body.x = w.x; T.body.z = w.z; } T.p.x = w.x; T.p.z = w.z; if (T.aim) { T.aim.x = w.x; T.aim.z = w.z; } T.on = w.on; } this.dim = 1; }
+    puts() { const T = this.lamp, w = this.was_; if (!this.inset) return; this.put_ = true; this.chain.visible = false; this.S.L.obj.visible = true; if (T && w) { T.g.visible = true; if (T.body) { T.body.x = w.x; T.body.z = w.z; } T.p.x = w.x; T.p.z = w.z; if (T.aim) { T.aim.x = w.x; T.aim.z = w.z; } T.on = w.on; } this.dim = 1; }
     async plays() {
         const S = this.S, F = this.F; S.L.look(new V3(S.life.p.x, 1.6, 4)); S.L.feel && S.L.feel("calm"); await S.wait(T.up); await this.inside(); await S.wait(T.window); await S.Z.over(T.near, k => this.zoom(k));
         // the first evening: she looks up at the window, she looks at the clock, she goes
@@ -149,8 +151,8 @@ export class Ending {
         const S = this.S, p = this.P, L = S.L, W = this.where || this.here && { x: S.doorX - 0.02, y: 0.004, z: this.pz, ry: this.ry || 0 }; p.obj.visible = this.pot.visible = !!W; if (W) { p.obj.position.set(W.x, W.y, W.z); p.obj.rotation.y = W.ry; p.obj.updateMatrixWorld(true); const a = this.turnd || 0; this.pot.position.copy(p.obj.localToWorld(new V3(0, 0.70, 0.30))); this.pot.rotation.y = W.ry - 0.5 + a; this.holds(p, this.pot, 0.160, 0.10, a * 0.5); p.update(dt, { walk: this.walk || 0 }); }
         if (this.hand > 0) { const a = 1.75 * S.ajar_, x = S.doorX - 0.48 + 0.87 * Math.cos(a), z = -2.72 + 0.87 * Math.sin(a); L.hand = { x, y: 1.0, z: z + 0.10, w: this.hand, left: false }; L.reachOut(); }
         // (at the window: her left hand on the chain, the elbow low)
-        if (this.chain) this.chain.position.y = HANGS - 0.055 * (this.pull || 0); if (this.inroom && this.tug > 0) { const c = this.chain.position; L.hand = { x: c.x - 0.02, y: c.y, z: c.z - 0.03, w: this.tug, left: true }; L.reachOut(); }
-        if (this.chain && !this.put_) { S.L.obj.visible = !!this.inroom; if (this.lamp) this.lamp.g.visible = !!this.inroom; this.chain.visible = !!this.inroom; }          /* (in the pictures of the street nobody stands before the lens) */
+        if (this.inset) this.chain.position.y = HANGS - 0.055 * (this.pull || 0); if (this.inroom && this.tug > 0) { const c = this.chain.position; L.hand = { x: c.x - 0.02, y: c.y, z: c.z - 0.03, w: this.tug, left: true }; L.reachOut(); }
+        if (this.inset && !this.put_) { S.L.obj.visible = !!this.inroom; if (this.lamp) this.lamp.g.visible = !!this.inroom; this.chain.visible = !!this.inroom; }          /* (in the pictures of the street nobody stands before the lens) */
         if (this.inroom) { const d = this.dim == null ? 1 : this.dim, T = this.lamp, good = T && T.kind === "lamp"; this.dk = (this.dk ?? 1) + (d - (this.dk ?? 1)) * (1 - Math.exp(-dt * 22)); S.set.hemi.intensity *= lerp(0.45, 1, this.dk); S.set.sun.intensity *= lerp(0.5, 1, this.dk); if (T) for (const l of S.lights) if (good && Math.abs(l.position.x - T.p.x) < 0.3) l.position.z = T.p.z - 0.40; }
         // her lamp, as it falls on a face down there
         if (this.close && this.face != null) S.hallLight.intensity = lerp(1.5, 26, this.face);
