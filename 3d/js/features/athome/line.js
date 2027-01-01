@@ -82,7 +82,7 @@ export class Line extends Scene {
             { const t0 = this.t; await this.when(() => this.part === "strip" || C.friends || this.mine >= 3 && this.t - t0 > T65.knows, T65.hydrant); } if (this.part !== "strip") { await this.wait(C.friends ? 1.6 : 0); this.part = "strip"; } C.comes(); if (this.on_ === "bead") this.on_ = "strip"; this.S_ = 0; const most = this.t + 55;
             // (he's stood in the gap, and in the road when it was gone: that's what Connie's crying about)
             await this.when(() => C.had, 30); await this.wait(0.25); await this.laughs(); const s0 = Math.max(T65.apron, this.S_ + T65.again);
-            await this.when(() => this.S_ >= s0 && this.t - (this.last || 0) > 0.9 && !busy() || this.S_ >= s0 + 4 && !busy() || this.S_ >= s0 + 7, 30); await this.hangs(); const s1 = Math.max(T65.turns, this.S_ + T65.again);
+            await this.when(() => this.S_ >= s0 && this.t - (this.last || 0) > 0.9 && !busy() || this.S_ >= s0 + 4 && !busy() || this.S_ >= s0 + 7, 30); await this.hangs(); const s1 = Math.max(T65.turns, this.S_ + 1);      /* (the last turn, right after it, is hers as well) */
             // (whoever keeps on turning it over goes on doing so; whoever has stopped doesn't have to wait for the others)
             await this.when(() => this.S_ >= s1 || C.had && this.mine && this.S_ >= T65.enough && this.t - (this.last || 0) > T65.lets || this.t > most, 80); await this.when(() => C.had, 12);
             // THE LAST TURN comes to its end, and at last he gets his place. (Whoever taps now flicks the hydrant: something always happens.) And then somebody comes along for a walk
