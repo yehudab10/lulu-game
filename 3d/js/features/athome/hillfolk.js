@@ -17,12 +17,12 @@ function leaner(low) {
     return parts({ 1: c, 20: sk, 22: hr, 25: mo, 26: ch, 27: wv, 28: ly });
 }
 /** THE ONE WHO SAYS IT ("We have a VIEW!"): a neighbor like all the others, with a face, his arms on the sill; there's nothing of him below it */
-const LEVEL = 0.90, TALL = 0.98;
+const LEVEL = 0.96, TALL = 0.98;
 export const needMan = () => PP.ready("neighbor");
 function viewMan() {
-    const p = PP.neighbor(1), S = p.def.poses.stand, arm = g => ({ h: [g * 0.105, LEVEL + 0.075, 0.300], e: [g, -0.3, 0.1], f: [-g * 0.92, 0.02, 0.30], p: [0, -1, 0], g: 0.25 }), at = { ...S, spine: [0.10, 0, 0], chest: [0.12, 0, 0], neck: [-0.06, 0, 0], head: [-0.10, 0, 0.03], L: arm(1), R: arm(-1) }; p.wear({ robe: true, pajama: true, bald: false, short: true, beard: false, specs: true });
+    const p = PP.neighbor(1), S = p.def.poses.stand, arm = g => ({ h: [g * 0.105, LEVEL + 0.060, 0.300], e: [g, -0.3, 0.1], f: [-g * 0.92, 0.02, 0.30], p: [0, -1, 0], g: 0.25 }), at = { ...S, spine: [0.10, 0, 0], chest: [0.12, 0, 0], neck: [-0.06, 0, 0], head: [-0.10, 0, 0.03], L: arm(1), R: arm(-1) }; p.wear({ robe: true, pajama: true, bald: false, short: true, beard: false, specs: true });
     p.def = { ...p.def, style: { ...p.def.style, a: "#4f98b8", b: "#f4e3b4", c: "#c4742f", d: "#6b5140", hair: "#bdb8b0", skin: "#fbe9dc" }, poses: { ...p.def.poses, at, out: { ...at, chest: [0.04, 0, 0], head: [-0.16, 0, -0.03] } } }; p.soaked(false);
-    const m = reads(p, bake, { name: "ViewMan", yaw: 0, size: TALL, looks: { shut: { pose: "at", feel: { smile: 0.7, glad: 0.3, wide: 0.35, browL: 0.6, browR: 0.6 } }, says: { pose: "out", feel: { smile: 0.6, open: 0.9, wide: 0.6, browL: 0.9, browR: 0.9 } } } }), y = m.pics.shut, ix = m.mesh.geometry.index.array, keep = []; for (let i = 0; i < ix.length; i += 3) if (Math.max(y[ix[i] * 3 + 1], y[ix[i + 1] * 3 + 1], y[ix[i + 2] * 3 + 1]) > LEVEL) keep.push(ix[i], ix[i + 1], ix[i + 2]); m.mesh.geometry.setIndex(keep); return m;
+    const m = reads(p, bake, { name: "ViewMan", yaw: 0, size: TALL, looks: { shut: { pose: "at", feel: { smile: 0.7, glad: 0.3, wide: 0.35, browL: 0.6, browR: 0.6 } }, says: { pose: "out", feel: { smile: 0.6, open: 0.9, wide: 0.6, browL: 0.9, browR: 0.9 } } } }), y = m.pics.shut, ix = m.mesh.geometry.index.array, keep = []; for (let i = 0; i < ix.length; i += 3) if (Math.min(y[ix[i] * 3 + 1], y[ix[i + 1] * 3 + 1], y[ix[i + 2] * 3 + 1]) > LEVEL - 0.05) keep.push(ix[i], ix[i + 1], ix[i + 2]); m.mesh.geometry.setIndex(keep); return m;
 }
 /** a dog, looking to +x: 30, 31 its legs, two and two, 32 its tail, 33 its ears */
 function dog() {
