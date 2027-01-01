@@ -23,6 +23,7 @@ import { CHOSEN, ORDER, arrange, packed, offDoor } from "../apartments/stuff.js"
 import { W, D, WALL } from "../realestate/rooms.js";
 import { Kit } from "../decor/props.js";
 import { dark } from "./closes.js";
+import { letsGo } from "./hand.js";
 import { pot, open as openPot, ladle, rolled, POT } from "./imaspot.js";
 import { again } from "../fivemin/loading.js";
 import { ctx } from "../../core/ctx.js";
@@ -208,7 +209,7 @@ export class Settle {
         }
     }
     potted() { const on = this.eats && this.life.on_, h = this.L.obj; this.ladle.visible = this.pot.visible = !!on; this.lid.visible = !on; if (!on) return void this.potday(); this.eaten = true; h.updateMatrixWorld(true); this.pot.position.set(0, 0.60, 0.30).applyMatrix4(h.matrixWorld); this.pot.quaternion.copy(h.quaternion); const B = this.L.B.handR; if (B) { B.getWorldPosition(LOOK); const e = soft((h.worldToLocal(TMP.copy(LOOK)).y - 0.93) / 0.13); TMP.set(-0.02, 0.70, 0.30).lerp(MOUTH, e).applyMatrix4(h.matrixWorld); const d = TMP.subVectors(LOOK, TMP).normalize(); this.ladle.quaternion.setFromUnitVectors(UP, d); this.ladle.position.copy(LOOK).addScaledVector(d, -0.20); } }
-    free() { this.gone = true; dark(0); if (this.out) this.out.free(); if (this.dirty > 0) this.keep(); this.still.free(); talk.hush(); this.L.free(); this.stuff.free(); this.set.dispose(); }
+    free() { this.gone = true; dark(0); if (this.out) this.out.free(); if (this.dirty > 0) this.keep(); this.still.free(); talk.hush(); letsGo(this.L); this.stuff.free(); this.set.dispose(); }
 }
 /** Does a thing on the floor lie over the roll (its middle x, z, along s, c, half as long as l)? */
 const over = (b, x, z, s, c, l) => { for (let k = -1; k <= 1; k += 0.25) { const dx = x + s * l * k - b.x, dz = z + c * l * k - b.z; if (Math.abs(dx * b.c - dz * b.s) < b.hx + 0.2 && Math.abs(dx * b.s + dz * b.c) < b.hz + 0.2) return true; } return false; };
