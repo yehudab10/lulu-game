@@ -3595,38 +3595,44 @@
    "try": [
     "Fraidy. Red door, four steps. You can't miss it.",
     "You know who. [Fraidy. Red door, four steps. You can't miss it.]"
-   ]
+   ],
+   "pick": "l8naod~6"
   },
   "onright": {
    "try": [
     "The phone store's on the right.",
     "Wait, look. [The phone store's on the right.]",
     "The phone store's on the RIGHT."
-   ]
+   ],
+   "pick": "az7op~1"
   },
   "thousand": {
    "try": [
     "A left. I've made it a thousand times.",
     "No. [A left. I've made it a thousand times.]"
-   ]
+   ],
+   "pick": "uhfujd~6"
   },
   "whenwet": {
    "try": [
     "There it is. You only see it when it's wet.",
     "Look down. [There it is. You only see it when it's wet.]"
-   ]
+   ],
+   "pick": "1jlk074+1~2"
   },
   "hercorner": {
    "try": [
     "It goes right past her corner. Stay behind it.",
     "Go on. [It goes right past her corner. Stay behind it.]"
-   ]
+   ],
+   "pick": "g34ccg+1~6"
   },
   "nowleft": {
    "try": [
     "Fish store. Now make a left.",
     "There. [Fish store. Now make a left.]"
-   ]
+   ],
+   "pick": "u0xedw~6"
   },
   "itisleft": {
    "try": [
@@ -3634,7 +3640,8 @@
     "It IS a left!",
     "Oh. Look at that. [It IS a left.]",
     "You were right. [It is a LEFT.]"
-   ]
+   ],
+   "pick": "mw75i+2~7"
   }
  }
 }
