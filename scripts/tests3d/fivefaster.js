@@ -28,6 +28,8 @@ module.exports = {
     };
     let k = 0; for (const [id, want] of Object.entries(GONE)) for (const kind of ["here", "aside", "season"]) { const late = want === "thirtynine" || want === "comein", f = k % 3 === 2 ? {} : { ...FACTS, ...(late ? { went: k % 2 ? "them" : "lulu" } : {}) }; if (!await into(kind, id, want, f, k++ === 0)) return; }
     if (!await into("after", "whohas", "thirtynine", { ...FACTS, went: "lulu" }) || !await into("here", "nosuchscene", "everybody", FACTS)) return;
+    // (the scene that stayed, kept by the game as it was before: it begins at its beginning, and goes on into the next one)
+    for (const went of ["them", "lulu"]) if (!await into("here", "thirtynine", "thirtynine", { ...FACTS, went }, went === "them") || !await t.until(`${X}.S.beat === "comein"`, `thirtynine, ${went}: it goes on to the door`, 400000)) return;
     // and from there to the end
     if (!await into("here", "avenuek", "comein", { ...FACTS, went: "them" }, true)) return; const bad = await p.evaluate(async () => { const D = await import("/3d/js/features/fivemin/door.js"); return !!D.ledger().ended; }); t.check("the ledger doesn't know the end before it's the end", !bad);
     if (!await t.until(`${X}.S.done.includes(6) && ${X}.S.ch === 0`, "the chapter ends", 1800000)) return; const led = await p.evaluate(async () => (await import("/3d/js/features/fivemin/door.js")).ledger().ended);
