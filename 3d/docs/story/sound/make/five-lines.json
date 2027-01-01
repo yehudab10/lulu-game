@@ -220,14 +220,14 @@
   },
   "catchagain": {
    "try": [
-    "Lululeh! Catch! Slower, it's\u2014",
-    "LULULEH! CATCH! Slower, it's\u2014"
+    "Lululeh! Catch! Slower, it's—",
+    "LULULEH! CATCH! Slower, it's—"
    ]
   },
   "thismirel": {
    "try": [
-    "Bubbe, this is Mearil, she\u2014",
-    "Bubby, this is Mihrel, she\u2014"
+    "Bubbe, this is Mearil, she—",
+    "Bubby, this is Mihrel, she—"
    ]
   },
   "bubbeshouse": {
@@ -379,9 +379,9 @@
   },
   "mireldash": {
    "try": [
-    "Mearil\u2014",
-    "Mihrel\u2014",
-    "[Meerel\u2014] wait!",
+    "Mearil—",
+    "Mihrel—",
+    "[Meerel—] wait!",
     "Meerel..."
    ],
    "pick": "6i~3"
@@ -814,7 +814,7 @@
   },
   "illbesix": {
    "try": [
-    "And I'll be\u2014",
+    "And I'll be—",
     "And I'll be..."
    ]
   },
@@ -1284,7 +1284,7 @@
   },
   "youpushit": {
    "try": [
-    "It doesn't stick. You push, and then\u2014",
+    "It doesn't stick. You push, and then—",
     "It doesn't stick. You push, and then...",
     "[It doesn't stick. You push, and then] you turn it to the left."
    ],
@@ -3274,8 +3274,16 @@
    ],
    "pick": "1ti3wbm~2"
   },
-  "thankyou75": {"try": ["Thank you.", "Oh. [Thank you.]", "Hm? Yes. [Thank you.] Good night."], "pick": "1xe56ci~2", "lu": -23},
-"pullyourhouse": {
+  "thankyou75": {
+   "try": [
+    "Thank you.",
+    "Oh. [Thank you.]",
+    "Hm? Yes. [Thank you.] Good night."
+   ],
+   "pick": "1xe56ci~2",
+   "lu": -23
+  },
+  "pullyourhouse": {
    "try": [
     "It's Lulu. We're pulling your house. So you know.",
     "It's Lulu... We're pulling your house. So you know.",
@@ -3489,6 +3497,99 @@
     "Mm, mm. [Good evening.] Pass the salt."
    ],
    "pick": "17v4q3y~2"
+  },
+  "awleft3": {
+   "where": "car"
+  },
+  "awslowleft": {
+   "where": "car"
+  },
+  "awright3": {
+   "where": "car"
+  },
+  "awslowright": {
+   "where": "car"
+  },
+  "awstraight3": {
+   "where": "car"
+  },
+  "awno3": {
+   "where": "car"
+  },
+  "awnotthis": {
+   "where": "car"
+  },
+  "awback3": {
+   "where": "car"
+  },
+  "awthere3": {
+   "where": "car"
+  },
+  "wwstraight": {
+   "try": [
+    "Straight.",
+    "Not yet, dear. [Straight.]"
+   ]
+  },
+  "wwgoing": {
+   "try": [
+    "Keep going.",
+    "It isn't this one. [Keep going.]"
+   ]
+  },
+  "wwnextl": {
+   "try": [
+    "The next left.",
+    "Not this one. [The next left.] After the tree."
+   ]
+  },
+  "wwnextr": {
+   "try": [
+    "The next right.",
+    "Not this one. [The next right.] After the tree."
+   ]
+  },
+  "wwandl": {
+   "try": [
+    "And a left.",
+    "Good. [And a left.] Then we'll see."
+   ]
+  },
+  "wwandr": {
+   "try": [
+    "And a right.",
+    "Good. [And a right.] Then we'll see."
+   ]
+  },
+  "wwotherway": {
+   "try": [
+    "The other way.",
+    "Where are you going? [The other way.]"
+   ]
+  },
+  "lwokayleft": {
+   "try": [
+    "Okay, left.",
+    "I know this street. [Okay, left.]"
+   ]
+  },
+  "lwokayright": {
+   "try": [
+    "Okay, right.",
+    "I know this street. [Okay, right.]"
+   ]
+  },
+  "lwaleft": {
+   "try": [
+    "It's a left.",
+    "Wait, wait. [It's a left.]"
+   ]
+  },
+  "lwaright": {
+   "try": [
+    "It's a right.",
+    "Wait, wait. [It's a right.]"
+   ]
   }
  }
 }

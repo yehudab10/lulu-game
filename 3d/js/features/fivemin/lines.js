@@ -1,6 +1,6 @@
 // features/fivemin/lines.js — EVERY WORD SOMEBODY SAYS IN STORY MODE (3d/docs/next/five/story.md, part 2). id: [who, words]. Words change here and nowhere else.
 // `mine`: put in by the builder where the page has nothing yet; the writer decides.
-export const WHO = { bagelman: ["THE MAN IN THE BAGEL", "#8fc9a8"], radio: ["RADIO", "#b8c7d6"], mendel: ["MENDEL", "#a9c08f"], lulu: ["LULU", "#ff9ccb"], mirel: ["MIREL", "#f2c14e"], bubbe: ["BUBBE", "#c9a6f0"], dina: ["DINA", "#8fd6ff"], zaidy: ["ZAIDY", "#a9c08f"], ima: ["IMA", "#ffc49b"], booth: ["THE BOOTH", "#a9b8c4"], fraidy: ["FRAIDY", "#f0a3b8"], bathrobe: ["THE BATHROBE", "#d99a8c"], leibish: ["LEIBISH", "#b9d3a0"], both: ["LULU, DINA", "#ffb7d5"], malka: ["MALKA", "#7fb4f0"], bubby: ["BENCH LADY", "#e6d27a"], man: ["MAN", "#9fc4d8"], driveway: ["DRIVEWAY", "#e39ab0"], sheets: ["SHEETS", "#dfe6ee"], getz: ["GETZ", "#f0a868"], accordion: ["ACCORDION", "#c8b2f2"], cook: ["COOK", "#f4efe2"], bride: ["BRIDE", "#fff3dc"], aunt: ["AUNT", "#6fd0ae"], cousin: ["COUSIN", "#f2a7b2"], knee: ["KNEE", "#e7a07c"], bunim: ["BUNIM", "#8fb4dc"], tape: ["A WINDOW", "#ffd27a"] };
+export const WHO = { mendel: ["MENDEL", "#a9c08f"], lulu: ["LULU", "#ff9ccb"], mirel: ["MIREL", "#f2c14e"], bubbe: ["BUBBE", "#c9a6f0"], dina: ["DINA", "#8fd6ff"], zaidy: ["ZAIDY", "#a9c08f"], ima: ["IMA", "#ffc49b"], booth: ["THE BOOTH", "#a9b8c4"], fraidy: ["FRAIDY", "#f0a3b8"], bathrobe: ["THE BATHROBE", "#d99a8c"], leibish: ["LEIBISH", "#b9d3a0"], both: ["LULU, DINA", "#ffb7d5"], malka: ["MALKA", "#7fb4f0"], bubby: ["BENCH LADY", "#e6d27a"], man: ["MAN", "#9fc4d8"], driveway: ["DRIVEWAY", "#e39ab0"], sheets: ["SHEETS", "#dfe6ee"], getz: ["GETZ", "#f0a868"], accordion: ["ACCORDION", "#c8b2f2"], cook: ["COOK", "#f4efe2"], bride: ["BRIDE", "#fff3dc"], aunt: ["AUNT", "#6fd0ae"], cousin: ["COUSIN", "#f2a7b2"], knee: ["KNEE", "#e7a07c"], bunim: ["BUNIM", "#8fb4dc"], tape: ["A WINDOW", "#ffd27a"], bagelman: ["THE MAN IN THE BAGEL", "#8fc9a8"], radio: ["RADIO", "#b8c7d6"] };
 export const SAY = {
     // 1.1 a nice day
     there: ["dina", "Are we almost there?"],
@@ -253,6 +253,51 @@ export const SAY = {
     stopthere: ["mirel", "There. Stop there. That's Fraidy's."],
     goright: ["mirel", "Right here."],        // mine
     goleft: ["mirel", "Left here."],        // mine
+    // which way, in every drive (wayword.js): each wording a line of its own, said whole
+    wwnextl: ["mirel", "The next left."],
+    wwnextr: ["mirel", "The next right."],
+    wwcornerl: ["mirel", "Left, at the corner."],
+    wwcornerr: ["mirel", "Right, at the corner."],
+    wwandl: ["mirel", "And a left."],
+    wwandr: ["mirel", "And a right."],
+    wwstraight: ["mirel", "Straight."],
+    wwgoing: ["mirel", "Keep going."],
+    wwtellyou: ["mirel", "Straight. I'll tell you when."],
+    wwthatwas: ["mirel", "That was it. Go around the block."],
+    wwtheyalldo: ["mirel", "You passed it. They all do."],
+    wwthatturn: ["mirel", "That was the turn."],
+    wwnotthis: ["mirel", "Not this street."],
+    wwotherone: ["mirel", "Not this one. The other one."],
+    wwotherway: ["mirel", "The other way."],
+    wwfromthere: ["mirel", "We just came from there."],
+    wwnohurry: ["mirel", "Turn around. I'm in no hurry."],
+    wwhere: ["mirel", "Here. Stop here."],
+    wwheregood: ["mirel", "Here is good, thank you."],
+    wwcango: ["mirel", "You can go. Nobody's coming."],
+    wwtocornerl: ["mirel", "To the corner, then left."],
+    wwtocornerr: ["mirel", "To the corner, then right."],
+    lwleftthink: ["lulu", "Left here. I think. Yes."],
+    lwokayleft: ["lulu", "Okay, left."],
+    lwaleft: ["lulu", "It's a left."],
+    lwrightknow: ["lulu", "Right here. I know this corner."],
+    lwokayright: ["lulu", "Okay, right."],
+    lwaright: ["lulu", "It's a right."],
+    lwstraight: ["lulu", "Straight. Straight is good."],
+    lwnotyet: ["lulu", "Not yet. Keep going."],
+    lwmyturn: ["lulu", "That was my turn."],
+    lwblock: ["lulu", "Okay. Around the block."],
+    lwnotstreet: ["lulu", "No. Not this street."],
+    lwotherway: ["lulu", "No. Other way."],
+    lwjusthere: ["lulu", "I was just here."],
+    awleft3: ["accordion", "Left, left, left."],
+    awslowleft: ["accordion", "Left. Slowly left."],
+    awright3: ["accordion", "Right, right, right."],
+    awslowright: ["accordion", "Right. Slowly right."],
+    awstraight3: ["accordion", "Straight, straight, straight."],
+    awno3: ["accordion", "No, no, no. That was it."],
+    awnotthis: ["accordion", "No, no. Not this one."],
+    awback3: ["accordion", "Back, back, back."],
+    awthere3: ["accordion", "There, there, there."],
     // 2.4 two doors
     didthey: ["lulu", "Did they all just…?"],
     thesun: ["mirel", "It's the sun. It's bad for the furniture."],
@@ -794,18 +839,6 @@ export const SAY = {
     illbesix: ["lulu", "And I'll be…"],
     fiveminutes6: ["mirel", "Five minutes."],
     okfive: ["lulu", "Five minutes."],
-    // 6.3 the bagel
-    isthislakewood: ["bagelman", "Is this Lakewood?"],
-    almostlake: ["lulu", "Almost!"],
-    thankslady: ["bagelman", "Thank you!"],
-    // 6.4 a bowl of soup
-    longway6: ["dina", "That was the LONG way."],
-    eatwhile: ["ima", "Eat. It's barley."],
-    thelady: ["aunt", "And the lady with the light? Did somebody get her?"],
-    somebodygot6: ["knee", "Somebody got her."],
-    whereto: ["dina", "Where are you going?"],
-    justback: ["lulu", "Back."],
-    thatsforyou: ["dina", "That's for you."],
     // 6.5 the turn-off
     undersoon: ["malka", "Two, three minutes and you can't drive that, sweetheart."],
     towerstood: ["malka", "The tower's fine. It stood the last time."],
@@ -819,6 +852,18 @@ export const SAY = {
     thestove: ["mirel", "Wait. The stove."],
     somebodywent: ["bubbe", "Thank God! Somebody WENT!"],
     everybodydry: ["mirel", "Good evening. Is everybody dry?"],
+    // 6.3 the bagel
+    isthislakewood: ["bagelman", "Is this Lakewood?"],
+    almostlake: ["lulu", "Almost!"],
+    thankslady: ["bagelman", "Thank you!"],
+    // 6.4 a bowl of soup
+    longway6: ["dina", "That was the LONG way."],
+    eatwhile: ["ima", "Eat. It's barley."],
+    thelady: ["aunt", "And the lady with the light? Did somebody get her?"],
+    somebodygot6: ["knee", "Somebody got her."],
+    whereto: ["dina", "Where are you going?"],
+    justback: ["lulu", "Back."],
+    thatsforyou: ["dina", "That's for you."],
     // 6.6 the way across, when she stops
     mendelsit: ["bubbe", "Mendel. Sit down."],
     zaidyno: ["zaidy", "No."],
