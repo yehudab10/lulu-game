@@ -6,7 +6,7 @@ module.exports = {
   name: "playfirst", fast: false, viewport: { width: 597, height: 417 },
   save3d: { settings: { quality: "medium" }, f: { meta: { tutorialDone: true } } },
   async run(t) {
-    const p = t.page, origin = new URL(p.url()).origin; await p.addInitScript(HOOK); await p.goto(origin + "/3d/index.html?test&shaderlog=0&enable=all&pets=1&worldkit=1");
+    const p = t.page, origin = new URL(p.url()).origin; await p.addInitScript(HOOK); await p.goto(origin + "/3d/index.html?test&shaderlog=0&enable=all,adspend,animals,broadway,campus,coney,farm,gallery,ilstreet,manhattan,market,qtrain,route,stocks,subway,timessq&pets=1&worldkit=1");
     if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && __lulu3d.frames > 10`, "the title", 120000)) return;
     await p.evaluate(async () => { window.__ah = await import("/3d/js/core/ahead.js"); window.__wk = await import("/3d/js/features/interiors/worldkit.js"); window.__fp.tag = () => __lulu3d.state; window.__fp.on = true; }); await p.evaluate(WHO);
     if (!await t.until(`__lulu3d.ctx.town.standing.some(b => b.ready) && window.__ah.aheadLeft() === 0 && window.__wk.WORLD.scene > 0`, "all of it has gone over", 240000)) return;
