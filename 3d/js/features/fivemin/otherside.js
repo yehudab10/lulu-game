@@ -104,7 +104,7 @@ export function enter() { warm(); O.side = "old"; O.off = 0; O.root.visible = O.
 // ── half a circle ──
 /** in: down, into 1962. back: up again; `set()` puts her on whatever street she comes up on, in the first moment, while only the puddles show it. → done */
 export function tip(way, set) {
-    return new Promise(res => { const go = () => { if (!O) return; warm(); O.go = { way, t: 0, set, swapped: false, res }; hear(way === "in" ? "puddle.tip" : "puddle.back"); }; if (!O.q.ready) { O.q.hurry = true; O.wait = { t: 0, go }; } else go(); });      // (she was faster than it: the car rolls on through the water until it's there)
+    return new Promise(res => { const go = () => { if (!O) return; warm(); O.sure = O.q.ready; O.go = { way, t: 0, set, swapped: false, res }; hear(way === "in" ? "puddle.tip" : "puddle.back"); }; if (!O.q.ready) { O.q.hurry = true; O.wait = { t: 0, go }; } else go(); });      // (she was faster than it: the car rolls on through the water until it's there)
 }
 const place = () => { const T = O.T; O.root.rotation.x = O.side === "old" ? 0 : PI; O.root.position.set(O.off, 0, 0); };
 function rolling(dt) {
@@ -216,6 +216,7 @@ function light() {
 }
 /** Today, for the puddles over there: straight through the road while the two are feet to feet; and the same once the old street stands up: it hangs under it, turned over, no mirror picture. */
 function today(cam, size, fine) {
+    if (O.go && O.sure) for (const o of town()) if (o.visible && !O.q.knows(o, PIC)) { O.hid.push(o); o.visible = false; }      // (a flyer in the wind, somebody's poster: what comes into the street while it turns over has no shader yet, and isn't in the picture before it has turned)
     const r = ctx.renderer, v = O.cam, w = Math.max(4, Math.round(size.x * fine)), h = Math.max(4, Math.round(size.y * fine)), mir = O.side === "old"; const R = target(); if (R.width !== w || R.height !== h) R.setSize(w, h); cam.updateMatrixWorld(); const y = O.T.here.matrixWorld.elements[13] + 0.12;
     v.matrixWorld.copy(cam.matrixWorld); if (mir) { _p.set(0, SIDE.y, 0).applyMatrix4(O.T.here.matrixWorld); _d.set(1, 0, 0).transformDirection(O.T.here.matrixWorld); v.matrixWorld.premultiply(_r.makeTranslation(-_p.x, -_p.y, -_p.z)).premultiply(_r.makeRotationAxis(_d, PI)).premultiply(_r.makeTranslation(_p.x, _p.y, _p.z)); }
     // (upright one looks up the middle of the street, where today has only sky: the houses come nearer from both sides, and are a little taller)
