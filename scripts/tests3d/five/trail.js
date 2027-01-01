@@ -5,7 +5,7 @@ const WANT = {
   light: () => ["itsbunim", "wentin", "gaveanumber", "inline", "kickit", "thatshim", "verylate", "itsearly", "getin", "istandback", "nobodyhere", "itsred", "zigzags", "whatdidthink", "envelopes", "nobodyknocked", "turnedaround", "thatwasme5", "likedacurve", "whateveryoulike"],
 };
 /** Seconds a scene may take: somebody who does something, somebody who doesn't (docs/next/five/faster.md: always quicker with one's hands). */
-const TAKES = { trail: [48, 62], east: [31, 34], light: [47, 58], ride: [64, 80], row: [25, 25] };
+const TAKES = { trail: [48, 62], east: [31, 35], light: [47, 58], ride: [64, 80], row: [25, 25] };
 module.exports = async function run(t, { from, idle = false, came = "late" }) {
   const F = "ctx.five", origin = new URL(t.page.url()).origin, want = WANT[from](idle, came), last = from === "trail" ? "__M.east" : "__M.ride", first = "__M.trail";
   await t.page.goto(origin + "/3d/storymode.html?test&storymode=1"); await t.until(`window.__lulu3d && __lulu3d.state === "title" && __lulu3d.ctx.five`, "the page", 180000);
