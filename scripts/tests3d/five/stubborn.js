@@ -20,7 +20,7 @@ const WAY = {
   3: ["bench", "answer", "five", "spot", "gold", "sheets", "chase", "getz", "minutes", "ring", "hundred", "chain"],
   4: ["uptown", "steps", "strings", "windows", "closet", "bunim", "resting", "sheresting", "earring", "couch"],
   5: ["trail", "east", "light", "ride", "row", "write", "wrote", "above", "hold", "them"],
-  6: ["everybody", "behindthem", "lastrise", "promise", "bigwater", "bagel", "movie", "ramp", "soup", "turnoff", "whohas", "whodrive", "thirtynine", "avenuek", "comein"],
+  6: ["everybody", "behindthem", "lastrise", "promise", "bigwater", "bagel", "movie", "ramp", "soup", "turnoff", "thirtynine", "comein"],
   7: ["hmlamp", "hmpaper", "hmlobby", "hmlift", "hmempty", "hmcouch", "hmcupboard", "hmwall", "hmhook", "hmrooms", "hmsign"],
   8: ["hmbell", "hmseats", "hmglasses", "hmtow", "hmforty", "hmbutton", "hmcar"],
   9: ["hmlunch", "hmboard", "hmeight", "hmsecond", "hmcards", "hmcorner", "hmway", "hmmail", "hmgold", "hmdinner", "hmnapkin", "hmthursday"],
@@ -34,14 +34,14 @@ const BY = {
   3: { bench: 40, answer: 16, five: 321, spot: 62, gold: 23, sheets: 10, chase: 5, getz: 61, minutes: 121, ring: 88, hundred: 118, chain: 130 },
   4: { uptown: 42, steps: 67, strings: 36, windows: 115, closet: 234, bunim: 109, resting: 49, sheresting: 69, earring: 274, couch: 72 },
   5: { trail: 123, east: 100, light: 82, ride: 97, row: 74, write: 35, wrote: 31, above: 89, hold: 239, them: 162 },
-  6: { everybody: 26, behindthem: 17, lastrise: 14, promise: 53, bigwater: 155, bagel: 58, movie: 20, ramp: 35, soup: 52, turnoff: 229, whohas: 48, whodrive: 22, thirtynine: 87, avenuek: 25, comein: 194 },
+  6: { everybody: 26, behindthem: 17, lastrise: 14, promise: 53, bigwater: 155, bagel: 58, movie: 20, ramp: 35, soup: 52, turnoff: 110, thirtynine: 42, comein: 125 },
   7: { hmlamp: 25, hmpaper: 26, hmlobby: 50, hmlift: 46, hmempty: 65, hmcouch: 39, hmcupboard: 28, hmwall: 40, hmhook: 129, hmrooms: 192, hmsign: 34 },
   8: { hmbell: 29, hmseats: 70, hmglasses: 25, hmtow: 136, hmforty: 50, hmbutton: 115, hmcar: 41 },
   9: { hmlunch: 17, hmboard: 113, hmeight: 11, hmsecond: 7, hmcards: 34, hmcorner: 87, hmway: 86, hmmail: 23, hmgold: 34, hmdinner: 117, hmnapkin: 22, hmthursday: 43 },
 };
 /** Said as often as it happens, on purpose. (push, thenleft: 1.12 calls again every so often while she still tries the wrong thing; fivebulb asks for that) */
 const MAY = ["push", "thenleft", "tapefive", "holdit", "doingit", "goright", "goleft", "lonely", "newcar", "weheard", "goon", "kickit", "kicklower"];
-const PAGE = `(async (who, dev) => { const D = "/3d/js/features/fivemin/", [{ ctx, hook }, { input }, talk, ASK, G, ...M] = await Promise.all([import("/3d/js/core/ctx.js"), import("/3d/js/input.js"), import(D + "talk.js"), import(D + "choice.js"), import(D + "guard.js"), ...["above", "avenuek", "bench", "closet", "comein", "drive", "east", "eighth", "everybody", "hold", "lastrise", "late", "minivan", "overcars", "parking", "puddle", "resting", "ride", "ringbench", "ringhall", "ringstreet", "strings", "them", "thirtyeight", "thirtynine", "townout", "trail", "uptown", "whodrive", "windows", "write", "bigwater", "couch", "dish", "doors", "earring", "garage", "kitchen", "night", "rope", "sealine", "second", "tower"].map(m => import(D + m + ".js"))]);
+const PAGE = `(async (who, dev) => { const D = "/3d/js/features/fivemin/", [{ ctx, hook }, { input }, talk, ASK, G, ...M] = await Promise.all([import("/3d/js/core/ctx.js"), import("/3d/js/input.js"), import(D + "talk.js"), import(D + "choice.js"), import(D + "guard.js"), ...["above", "bench", "closet", "comein", "drive", "east", "eighth", "everybody", "hold", "lastrise", "late", "minivan", "overcars", "parking", "puddle", "resting", "ride", "ringbench", "ringhall", "ringstreet", "strings", "them", "thirtyeight", "thirtynine", "townout", "trail", "uptown", "windows", "write", "bigwater", "couch", "dish", "doors", "earring", "garage", "kitchen", "night", "rope", "sealine", "second", "tower"].map(m => import(D + m + ".js"))]);
   const S = ctx.five.S, V = ctx.camera.position.clone().constructor, _v = new V(), _f = new V(), W = window.__odd = { rows: [], on: true, bad: [], cur: null, asked: 0, M };
   addEventListener("unhandledrejection", e => W.bad.push(String(e.reason && e.reason.stack || e.reason).slice(0, 300)));
   // ── her hands ──
