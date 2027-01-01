@@ -8,7 +8,7 @@ X_.NEEDS.line65 = ["nail-tk", "card-turn", "car-bump", "plate-soft", "broom-knoc
 export const KNOCK = { at: [0, 0.43, 0.86], cut: 0.88, again: 1.95, hum: 0.42 };
 export function rollsears() {
     void X_.load("rolls65"); const E = X_.mouth();
-    return { step(k = 1) { E.play("splash", { vol: 0.20 * k, rate: 1.15 + Math.random() * 0.3, hz: 5200 }); }, honk() { if (!E.play("horn-puzzled", { vol: 0.95 })) for (const f of [392, 494]) tone(f, 0.6, "sawtooth", 0.06, f * 1.06); }, bell() { tone(1568, 0.5, "sine", 0.05, 1560); tone(2093, 0.4, "sine", 0.03, 0, 0.09); }, bite() { noise(0.05, 0.12, 2600); noise(0.06, 0.08, 1500, 0.07); }, splash() { E.play("splash", { vol: 0.8 }); },
+    return { step(k = 1) { E.play("splash", { vol: 0.20 * k, rate: 1.15 + Math.random() * 0.3, hz: 5200 }); }, honk() { if (!E.play("horn-puzzled", { vol: 0.95 })) for (const f of [392, 494]) tone(f, 0.6, "sawtooth", 0.06, f * 1.06); }, splash() { E.play("splash", { vol: 0.8 }); },
         tick() { E.to("sea-laps", 0.55); E.to("street-day", 0.10); E.tick(); }, stop() { E.stop(0.4); X_.free("rolls65"); } };
 }
 export function lineears() {

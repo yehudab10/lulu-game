@@ -56,6 +56,10 @@ export function standing(f = {}) {
     return { w, rung, name: R[1], line: R[2], parts, top, next: nx ? { rung: rung + 1, name: nx[1], need: Math.max(0, Math.ceil((nx[0] - w) * 10) / 10) } : null };
 }
 
+/** What she's CALLED is one rung above what she is, for good (fivemin/door.js › gift "rung": a yes or a no, so twice is still one). Only her title and the ladder on her phone and who says hello: a rung opens jobs, votes, the Mayor's
+ *  favor and cheaper wheels, and those go by standing(), which this never touches. Whoever's at the top stays there. */
+export function titled(st) { const rung = Math.min(RUNGS.length - 1, st.rung + 1); return rung === st.rung ? st : Object.assign({}, st, { rung, name: RUNGS[rung][1] }); }
+
 // ── THE FAVOURS: a rolling real week, capped ────────────────────────────────────────────────────────────────────
 /** Timestamps inside the window. */
 export const inWeek = (list, now, week = FAVOURS.week) => (Array.isArray(list) ? list.filter(t => Number.isFinite(t) && t <= now && now - t < week) : []);

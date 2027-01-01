@@ -51,7 +51,7 @@ export class Ride {
     /** alone in there; then the buttons; ✋; and up it goes, and she looks at us again. secs: how long one sees her first */
     async starts(l, secs = 2.3) {
         const S = this.S, L = S.L; this.cab.open(0); S.cut("alone"); for (const q of this.leaves) q.visible = false; l.look = null; l.p.look(null); await S.wait(secs); L.to = -PI / 2; l.p.look(this.at); await S.wait(0.9);
-        { const B = isWide() ? AT.buttonsW : AT.buttons; Object.assign(L, { x: B[0], z: B[1], h: B[2], to: B[2] }); } S.cut("panel"); await S.wait(0.5); await S.hand(() => this.at, T.button); this.press = { at: this.at.clone(), w: 0 }; await S.Z.over(0.45, k => { this.press.w = k; }); this.push = 1; this.click(); this.one.lamp.emissiveIntensity = 1.9; await S.wait(0.22); await S.Z.over(0.35, k => { this.press.w = 1 - k; this.push = 1 - k; }); this.press = null;
+        { const B = isWide() ? AT.buttonsW : AT.buttons; Object.assign(L, { x: B[0], z: B[1], h: B[2], to: B[2] }); } S.cut("panel"); await S.wait(0.5); await S.hand(() => this.at, T.button); this.press = this.one.far ? null : { at: this.at.clone(), w: 0 }; /* (far: down by the floor, out of her reach: the player's finger has pressed it) */ if (this.press) await S.Z.over(0.45, k => { this.press.w = k; }); this.push = 1; this.click(); this.one.lamp.emissiveIntensity = 1.9; await S.wait(0.22); await S.Z.over(0.35, k => { if (this.press) this.press.w = 1 - k; this.push = 1 - k; }); this.press = null;
         Object.assign(L, { x: AT.cab[0], z: AT.cab[1], h: AT.cab[2] - 0.35, to: AT.cab[2] }); S.cut("alone"); l.p.look(null); this.rides = true;
     }
     /** before the doors, over her shoulder; they're still shut */
