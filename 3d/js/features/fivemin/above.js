@@ -121,8 +121,8 @@ function sticks(dt) {
 const tall = () => N.S.set.camera.aspect < 1;
 /** The whole road: how high above it. */
 const whole = () => { const a = N.S.set.camera.aspect, k = 2 * Math.tan(AB.fov * PI / 360); return Math.max(AB.len / k / (a < 1 ? 1 : a), 46 / k / Math.min(1, a)); };
-/** air: { u, v: what's in the middle, D: how far off, p: how steeply (rad; a quarter: straight down), a: 0 the road runs up the glass, as from the lamp; ½ sideways, the sea on top; 1 down the glass, as one writes upright } */
-const top = (o = {}) => ({ u: AB.at - ROAD.from, v: 0, D: whole(), p: PI / 2, a: tall() ? 1 : 0.5, f: AB.fov, ...o });
+/** air: { u, v: what's in the middle, D: how far off, p: how steeply (rad; a quarter: straight down), a: 0 the road runs up the glass, as from the lamp; ½ sideways, the sea on top (a little less: from the lower left to the upper right); 1 down the glass, as one writes upright } */
+const top = (o = {}) => ({ u: AB.at - ROAD.from, v: 0, D: whole(), p: PI / 2, a: tall() ? 1 : 0.415, f: AB.fov, ...o });
 /** The first half of it one looks along the road, and then a little to the left, where the sky is orange; the second half it goes up. */
 function flight(k) { const a = ease(k / 0.55), b = ease((k - 0.40) / 0.60), e = top(); return { u: lerp(lerp(67.2, 150, a), AB.at, b) - ROAD.from, v: lerp(0, e.v, b), D: Math.exp(lerp(Math.log(lerp(72.3, 66, a)), Math.log(e.D), b)), p: lerp(0.39 - 0.10 * a, PI / 2, b), a: lerp(0.17 * ease((k - 0.08) / 0.34), e.a, ease((k - 0.46) / 0.54)), f: lerp(tall() ? 62 : 50, AB.fov, ease((k - 0.30) / 0.60)) }; }
 function lens(dt) {

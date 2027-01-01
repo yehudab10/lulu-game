@@ -1,6 +1,6 @@
 // features/fivemin/them.js — 5.8 THEM (chapter 5, docs/next/five/trail.md), state "smThem", played on holdset.js. The names of its deeds begin with th….
 // The morning: the sun is just up, and it has salt on all the panes to shine into. Two rags, three panes, three or four strokes each, and behind each there's something: the town, tiny and pink · her own window · the sea, and it's coming.
-// A finger rubs, the stick does, ✋ is one stroke across. Whoever stops: Mirel goes on wiping, and goes on talking. What she really means is said from outside, through the place that's clean.
+// A finger rubs, the stick does, ✋ or a tap on the glass is one stroke across. Whoever stops: Mirel goes on wiping, and goes on talking. What she really means is said from outside, through the place that's clean.
 // Then her hand, and it's wet. Whoever doesn't take it: she takes Lulu's. The last pane looks out over the road to where the sun is.
 import { works, hammering } from "./lap.js";
 import * as THREE from "three";
@@ -50,7 +50,7 @@ registerState("smThem", {
 });
 addTouchButton({ id: "thHand", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && (N.want || N.on)) });
 const free = e => !(e.target && e.target.closest && e.target.closest("button,.btn,#touch [id^=tx_]")) && !ctx.paused;
-const FINGER = [["pointerdown", e => { if (!N || !free(e) || hammering(true)) return; N.tap = true; N.f = { on: true, id: e.pointerId, x: e.clientX, y: e.clientY, new: true }; }], ["pointermove", e => { const f = N && N.f; if (f && f.on && f.id === e.pointerId) { f.x = e.clientX; f.y = e.clientY; } }], ["pointerup", e => { if (N && N.f.id === e.pointerId) N.f.on = false; }], ["pointercancel", e => { if (N && N.f.id === e.pointerId) N.f.on = false; }]];
+const FINGER = [["pointerdown", e => { if (!N || !free(e) || hammering(true)) return; N.tap = true; N.f = { on: true, id: e.pointerId, x: e.clientX, y: e.clientY, far: 0, t: N.t, new: true }; }], ["pointermove", e => { const f = N && N.f; if (f && f.on && f.id === e.pointerId) { f.far += Math.hypot(e.clientX - f.x, e.clientY - f.y); f.x = e.clientX; f.y = e.clientY; } }], ["pointerup", e => { const f = N && N.f; if (!f || f.id !== e.pointerId) return; if (f.on && f.new) N.dab = true; f.on = false; }], ["pointercancel", e => { if (N && N.f.id === e.pointerId) N.f.on = false; }]];
 
 /** A dish towel, checked all over, with a narrow hem: hers red, Mirel's yellow. */
 function towel(who, S) {
@@ -81,9 +81,10 @@ function wiping(dt, use) {
     const n = N, L = n.pose.lulu, f = n.f, was_ = n.G.clean(); let mine = false;
     if (n.on) {
         const x = Math.abs(input.moveX) > 0.12 ? input.moveX : 0, y = Math.abs(input.moveY) > 0.12 ? -input.moveY : 0, { hh, x: w } = n.G.rest();
-        if (f.on) { const p = point(f); if (f.new) { f.new = false; n.stroke = null; move("lulu", p, 1, false, 60); } else move("lulu", p, dt, true); mine = true; } else if (x || y) { n.stroke = null; move("lulu", [cl(L[0] + x * TH.stick * dt * 6, -w, w), cl(L[1] + y * TH.stick * dt * 6, -hh * 0.92, hh * 0.92)], dt, true, 1 / 0.17); mine = true; }
-        else if (use && !n.stroke) n.stroke = { t: 0, f: band(dirty()) };
+        if (f.on && f.new && f.far < 7 && n.t - f.t < 0.22) { mine = !!n.stroke; /* (a tap, or the beginning of a stroke? one sees in a moment) */ } else if (f.on) { const p = point(f); if (f.new) { f.new = false; n.stroke = null; move("lulu", p, 1, false, 60); } else move("lulu", p, dt, true); mine = true; } else if (x || y) { n.stroke = null; move("lulu", [cl(L[0] + x * TH.stick * dt * 6, -w, w), cl(L[1] + y * TH.stick * dt * 6, -hh * 0.92, hh * 0.92)], dt, true, 1 / 0.17); mine = true; }
+        else if ((use || n.dab) && !n.stroke) n.stroke = { t: 0, f: band(dirty()) };
     }
+    n.dab = false;
     if (n.stroke) { const s = n.stroke; mine = true; const was = s.t; s.t += dt; if (s.t < 0.16) move("lulu", s.f(0), dt, false, 24); else move("lulu", s.f(cl((s.t - 0.16) / TH.stroke[0])), dt, was > 0.16, 40); if (s.t > TH.stroke[0] + 0.16) { n.stroke = null; n.strokes = (n.strokes || 0) + 1; } }
     if (mine && (n.got = (n.got || 0) + n.G.clean() - was_) > 0.002) { n.last = n.t; n.got = 0; }          // (a rag that only lies there, or goes over what's clean, isn't wiping: then Mirel goes on)
     if (mine) { n.did = true; n.rags.lulu.k += (1 - n.rags.lulu.k) * tau(dt, 14); } else if (n.on) { const { hh, x } = n.G.rest(), r = [Math.min(x - 0.05, 0.42) , -hh * 0.62]; if (n.t - n.last > 0.6) move("lulu", r, dt, false, 2.5); n.rags.lulu.k += (1 - n.rags.lulu.k) * tau(dt, 5); }
