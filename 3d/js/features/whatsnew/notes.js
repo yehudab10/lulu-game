@@ -32,6 +32,8 @@ export const NOTES = [
       text: "Ride the Q to Coney Island: it gets itself ready on the way, so the doors open and you just walk off." },
     { id: "story-which-way", date: "2027-01-01", kind: "small", emoji: "👈", title: "Left here",
       text: "Lost in the dark in Story Mode? Whoever's in the car says which way, just before the corner. Drive past it and you'll hear about it." },
+    { id: "story-which-season", date: "2027-01-01", kind: "small", emoji: "🎬", title: "The right season on top",
+      text: "Story Mode's first page knows how far you are now. New here? Season one. Seen it? Season two's the big pink one." },
     // ── 2026-12-31 ──
     { id: "story-down-the-hall", date: "2026-12-31", kind: "small", emoji: "🌙", title: "The story goes down the hall",
       text: "Season two has a fifth chapter. Somebody needs help with the furniture and won't say what she likes. Go on takes you straight there." },
