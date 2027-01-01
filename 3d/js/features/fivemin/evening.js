@@ -1,4 +1,4 @@
-// features/fivemin/evening.js — WHAT 6.1 NEEDS THAT NOBODY HAD YET (chapter 6; everybody.js, behind.js and lastrise.js play with it), built in code: the milk truck with its cans, a neighbor's station wagon one can look into,
+// features/fivemin/evening.js — WHAT 6.1 NEEDS THAT NOBODY HAD YET (chapter 6; everybody.js and lastrise.js play with it), built in code: the milk truck with its cans, a neighbor's station wagon one can look into,
 // a mattress, a birdcage, a pot with its lid tied on, small lights one sees from far off. Metres; +z is where a thing looks, y = 0 the ground.
 import * as THREE from "three";
 import * as P from "./props.js";
