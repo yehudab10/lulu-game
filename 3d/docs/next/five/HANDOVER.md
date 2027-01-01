@@ -4,7 +4,13 @@
 
 **Start here:** this page → `BRIEF.md` (season 1) → `../home/BRIEF.md` and `../home/the-four.md` (season 2) → "Where every piece stands" below. The agents of the old session can't be woken from another account; everything they made is on the branches named here.
 
-## 2027-01-01, 20:50 UTC: where things stand (newest)
+## 2027-01-01, 21:55 UTC: SEASON 2 IS LIVE TO ITS END (newest)
+
+Main bd93a3b0d, `OPEN` = 13, with the kerb picture of 2.3. 371 files compared on the site; 6.2, 7.5 and the last picture opened there from the pack, no errors.
+- **Lesson:** a tool had rewritten `athome/voices.js` on a branch without chapter 5's 25 recordings; only fivevoice saw it. fivevoice, fivedoors, fivemin and fivequiet belong to EVERY join's run.
+- Landing order now: 1. ci/next-drives 78fd82712 (3.2, 3.6, season 2's tempo a to c): WAITS for the mend of fiveodd19 (whoever brakes all the time in 3.2 never gets a spot), which comes as ci/story-hints-6 with 1.5, fiveodd6 and the shorter net. 2. ci/story-first (a7d51c; first button 2.7 s → 0.12 s), being fitted to chapters 6 and 7. 3. ci/home-weak (a22eae). 4. ci/home-tempo-d, slice 4 (af4431). 5. ci/night-reds (ad09e6).
+
+## 2027-01-01, 20:50 UTC: where things stand
 
 **Live and in the app:** everything below plus 07378431a the season buttons · 85f5051a1 the gold ride shorter, 101 unused lines out · e0a923dc2 the world flip with its reason (2.3, 2.6).
 **Landing by themselves when green** (worktrees music and final, logs gh-kerb.log / gh-67.log in /home/user/w/scratch):
