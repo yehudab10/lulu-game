@@ -77,7 +77,7 @@
 
 ### Chapter 6: the town puts its lights on (6.10)
 
-*The door shuts. Lulu and Bunim sit down on the kerb. In Bubbe's kitchen a light goes on. Nothing. Then one across the street. Then the house next to it. The picture begins to rise, straight up over the roofs, and the light goes out from that kitchen in a ring, window by window, block by block, as far as there's a town. At its edge the sea, quite still. (A: the beam comes round once. B: one small lamp.) Down again, to the kerb, and now the street is gold.* "Lululeh! Come in, there's soup!"
+*The door shuts. Lulu and Bunim sit down on the kerb. In Bubbe's kitchen a light goes on. Nothing. Then one across the street. Then the house next to it. The picture begins to rise, straight up over the roofs, and the light goes out from that kitchen in a ring, window by window, block by block, as far as there's a town. At its edge the sea, quite still, and last of all, after a breath, a big wheel, and it turns. (A: the beam comes round once. B: one small lamp.) Down again, to the kerb, and now the street is gold.* "Lululeh! Come in, there's soup!"
 
 **Why this one.**
 - In chapter 2 the same town went out, house by house, because she sat in the car. Everybody remembers that. Here it's taken back, and nobody says a word about it.

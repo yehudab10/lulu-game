@@ -31,7 +31,7 @@ import { feel, speaker, wetten, SHOT } from "./comeinpose.js";
 import { makeTown } from "./townlights.js";
 
 /** Seconds. up: Mirel's hand is up before it knocks · hush: nobody moves, and Bubbe only shakes her head · sit: until Lulu sits down by herself · more: until she gets up by herself · dawn: how long the sky takes · town: [up, all of it, down again] */
-export const T = { up: 1.2, hush: 2.4, sit: 5, more: 5, dawn: 40, town: [7.6, 2.2, 2.6] };
+export const T = { up: 1.2, hush: 2.4, sit: 5, more: 5, dawn: 40, town: [6.6, 1.9, 2.4] };
 /** The cart. holds: so long her hand keeps it (s) · roll: how fast it gets, how far at most (m) · every: metres from squeak to squeak */
 export const HAND = { holds: 9, roll: [0.30, 1.15], every: 0.38 };
 const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, _a = new V3(), _b = new V3(), _c = new V3(), _m = new THREE.Matrix4(), UP = new V3(0, 1, 0);

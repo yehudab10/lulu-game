@@ -18,6 +18,7 @@ import { promptAt } from "./night.js";
 import { faces } from "./guard.js";
 import { hung } from "./carlamp.js";
 import { cord } from "./cord.js";
+import { ticket } from "./bunim.js";
 import { gfx } from "../../core/quality.js";
 import { makeLobby, HL } from "./lobbyset.js";
 import { shortHall } from "./hallset.js";
@@ -25,7 +26,7 @@ import { cityfront, FRONT } from "./cityfront.js";
 import { minibus } from "./bus.js";
 const V = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r);
 /** him: where he sits, cush: his cushion · bubby: she, on it, later · waits: so long nobody opens the door · far: until what's at the other end falls over, still: and then until the bell · thinks: the display */
-export const WAY = { him: [-1.35, 0.255], cush: 0.285, bubby: [-1.35, 0.40], waits: 7, far: 1.2, still: 0.7, thinks: 1.3, out: 400 };
+export const WAY = { him: [-1.35, 0.255], cush: 0.285, bubby: [-1.35, 0.40], waits: 7, far: 1.2, still: 0.7, thinks: 0.9, out: 400 };
 const EX = WAY.out, HANDLE = [1.08, 1.15, -0.10];
 let N = null; export const now = () => N;
 
@@ -44,6 +45,7 @@ const SHOT = {
     ask: { t: [[0.98, 1.34, -0.28], [-0.05, 1.12, 1.80], 55], w: [[0.98, 1.34, -0.28], [-0.14, 1.16, 1.80], 36], drift: [-0.012, 0, 0.018] },
     maybe: { t: [[-0.22, 1.40, 0.72], [0.16, 1.24, 1.97], 38], w: [[0.26, 1.38, 0.22], [0.02, 1.25, 1.85], 23] },
     gone: { t: [[0.72, 1.48, 0.10], [-0.20, 1.02, 3.4], 52], w: [[0.95, 1.45, 0.05], [-0.25, 1.06, 3.4], 40] },
+    hers: { t: [[-0.92, 1.26, -0.98], [-1.28, 1.04, 0.35], 42], w: [[-0.80, 1.26, -1.05], [-1.12, 1.08, 0.35], 32], drift: [0, 0, 0.03] },
     last: { t: [[-2.95, 1.86, 2.35], [0.10, 1.42, -1.2], 50], w: [[-3.15, 1.72, 2.30], [0.35, 1.32, -1.2], 38], drift: [0.02, 0, -0.02] },
 };
 export { SHOT };
@@ -140,8 +142,8 @@ async function play(n, from) {
     // ── she's already outside ──
     cut("gone"); m.look = null; n.log.push("goes"); void goes(m, [[0.15, 2.9], [0.35, 4.6], [0.55, 6.3, 0, -0.1], [0.75, 7.6, 0, -0.78], [1.0, 11.2, 0, -0.78]], 1.4); await wait(0.8); if (!on()) return; b.f.hat("head"); b.f.pose("stand", 0.4); b.f.feel("itsme"); await wait(0.3); b.look = null; void goes(b, [[0.10, 2.9], [0.30, 4.6], [0.50, 6.3, 0, -0.1], [0.70, 7.6, 0, -0.78], [0.6, 11.0, 0, -0.78]], 1.7); await wait(1.7); if (!on()) return;
     // ── the cushion is free, and somebody sits on it; and the house takes the next one ──
-    m.f.obj.visible = b.f.obj.visible = false; const y = W.bubby; put(y, ...WAY.bubby, PI, 0.05); y.sits = true; y.f.pose("sit", 0); n.doorTo = 0; y.look = new V(...HL.show, HL.back); cut("last"); M.play("bench-sit", { vol: 0.6 }); M.play("cushion", { vol: 0.6 }); n.log.push("sat"); await wait(0.8); if (!on()) return;
-    n.think = 0; n.log.push("thinks"); await wait(WAY.thinks); if (!on()) return; n.think = null; S.n = 39; n.flash = 1; M.play("ding", { vol: 0.9 }); n.log.push("39"); await wait(1.9); if (!on()) return; await fade(1, 0.6); if (!on()) return; n.over = true; n.log.push("over"); if (n.empty) n.empty();
+    m.f.obj.visible = b.f.obj.visible = false; const y = W.bubby; put(y, ...WAY.bubby, PI, 0.05); y.sits = true; y.f.pose("sit", 0); n.doorTo = 0; n.t39 = ticket(39); n.t39.position.set(-1.20, 1.00, 0.09); n.t39.rotation.set(0.10, PI + 0.22, 0.05); n.t39.scale.setScalar(1.35); S.inn.add(n.t39); y.f.hand = { x: -1.19, y: 0.945, z: 0.115, w: 1, left: false, g: 0.85 }; y.f.feel("polite"); y.look = n.t39.position; cut("hers"); M.play("bench-sit", { vol: 0.6 }); M.play("cushion", { vol: 0.6 }); n.log.push("sat"); await wait(1.0); if (!on()) return; y.look = new V(...HL.show, HL.back); await wait(0.7); if (!on()) return; cut("last");
+    n.think = 0; n.log.push("thinks"); await wait(WAY.thinks); if (!on()) return; n.think = null; S.n = 39; n.flash = 1; M.play("ding", { vol: 0.9 }); n.log.push("39"); await wait(1.5); if (!on()) return; await fade(1, 0.6); if (!on()) return; n.over = true; n.log.push("over"); if (n.empty) n.empty();
 }
 
 // ───────────── once a frame ─────────────
