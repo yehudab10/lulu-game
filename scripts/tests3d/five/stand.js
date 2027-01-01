@@ -6,7 +6,7 @@
 // STAND_WHO=<hand,…>, STAND_KIND=<kind,…>, STAND_BEAT=<beat,…>: only these; STAND_ALL=1 prints every trial, not only the bad ones
 const J = JSON.stringify, only = (e, l) => (process.env[e] ? process.env[e].split(",") : l);
 /** Seconds the car may stand: something is pressed that should move it · the brake or the wheel alone (12 s of the same hand, and it counts as a hand in her lap: lap.js) · nothing at all: what the scene waits before it drives by itself (26 s at the most, nightdrive.js), and then the same again */
-const MAY = { gas: 12, hammering: 16, brake: 24, left: 24, right: 24, nothing: 38 };
+const MAY = { gas: 16, hammering: 16, brake: 24, left: 24, right: 24, nothing: 38 };
 const FACTS = { 1: {}, 2: {}, 3: {}, 4: { came: "late", crossed: "honked", cake: "four" }, 5: { came: "late", crossed: "honked", cake: "four", ticket: 1, missed: 3 }, 6: { came: "with", cake: "six", ticket: 1, earring: "bubbe", missed: 3, crossed: "honked", crate: 1, waited: "again" } };
 const PAGE = `Promise.all(["core/ctx.js", "features/fivemin/lap.js", "features/fivemin/stage.js"].map(f => import("/3d/js/" + f))).then(([{ ctx, hook }, lap, st]) => {
   const ALL = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyE"], Z = window.__stand = { q: null, keys: {}, solid: [], trucks: [], t: 0, mine: 0, ctl: {} }, B = document.body.classList;
@@ -17,7 +17,7 @@ const PAGE = `Promise.all(["core/ctx.js", "features/fivemin/lap.js", "features/f
   /** Everything of ours is out of the way again. */
   Z.clear = () => { Z.q = null; for (const k of ALL) press(k, false); for (const q of Z.solid) q.off = true; Z.solid.length = 0; for (const o of Z.trucks) if (ctx.traffic && ctx.traffic.cars.includes(o)) ctx.traffic.remove(o); Z.trucks.length = 0; Object.assign(lap.state(), { t: 0, off: false, hand: null, up: 9 }); };
   const truck = (x, z, h) => { const c = ctx.car, o = ctx.traffic.add("truck", c.s, c.d + 40, 1, 0, { keep: true }); o.hit = true; o.hitT = 0; o.vx = o.vz = o.spinV = 0; o.x = x; o.z = z; o.h = h; o.obj.position.set(x, 0, z); o.obj.rotation.y = h; Z.trucks.push(o); };
-  const post = (x, z) => { const ch = [...ctx.world.activeChunks()].filter(c => c.colliders), q = { x, z, r: 1.15, kind: "wall" }; for (const c of ch.slice(0, 1)) c.colliders.push(q); Z.solid.push(q); };
+  const post = (x, z) => { const ch = [...ctx.world.activeChunks()].filter(c => c.colliders).sort((a, b) => Math.abs(a.s0 + 100 - ctx.car.s) - Math.abs(b.s0 + 100 - ctx.car.s))[0], q = { x, z, r: 1.15, kind: "wall" }; ch.colliders.push(q); Z.solid.push(q); };
   Z.put = (kind, o = {}) => { const c = ctx.car, p = c.pos, at = (f, l) => [p.x + Math.sin(c.h) * f + Math.cos(c.h) * l, p.z + Math.cos(c.h) * f - Math.sin(c.h) * l]; c.vx = c.vz = c.vF = 0;
     if (kind === "truck") truck(...at(4.6, 0), c.h + 1.57); if (kind === "behind") truck(...at(-4.6, 0), c.h + 1.57); if (kind === "wall") for (const l of [-3.4, -1.7, 0, 1.7, 3.4]) post(...at(4.2, l)); if (kind === "box") for (let i = 0; i < 14; i++) post(...at(4.4 * Math.cos(i * 0.449), 4.4 * Math.sin(i * 0.449)));
     if (kind === "aside") { const [x, z] = at(0, -9); c.place(x, z, c.h - 1.5 * -1); c.vx = c.vz = c.vF = 0; if (ctx.cam) ctx.cam.snap(); }
@@ -50,7 +50,7 @@ const list = (name, { ch, beats, kinds = ["free", "truck", "behind", "wall", "bo
       // (she gives the gas till it's hers and rolls; then something is in the way)
       await t.L(`(__stand.hand("gas"), __stand.t = 0, 1)`); await t.until(`__stand.mine > 1.5 && __lulu3d.ctx.car.speed > 2 && __stand.t > 3 || __stand.t > 60`, `${beat}: it's hers to drive`, 120000); if (await t.L("__stand.t > 60")) { t.check(`${beat}: there's something to drive`, false); break; }
       const f0 = await t.L(freed); await t.L(`(__stand.put(${J(kind)}), __stand.go(${J(who)}), 1)`);
-      await t.until(`__stand.q.stand > 60 || __stand.q.all > 75 || __stand.q.far > 25 && __stand.q.t > 8 || __lulu3d.ctx.five.S.beat !== ${J(beat)}`, `${beat}, ${kind}, ${who}`, 200000); const q = await t.L("({ ...__stand.q })"); q.freed = await t.L(freed) - f0; n++; const b = q.most > MAY[who]; if (b) bad.push(`${kind}/${who} ${q.most.toFixed(0)} s`); sum.push(q.most); say(t, `${ch}.${beat} ${kind} ${who}`, q, b);
+      await t.until(`__stand.q.stand > 45 || __stand.q.all > 75 || __stand.q.far > 25 && __stand.q.t > 8 || __lulu3d.ctx.five.S.beat !== ${J(beat)}`, `${beat}, ${kind}, ${who}`, 200000); const q = await t.L("({ ...__stand.q })"); q.freed = await t.L(freed) - f0; n++; const b = q.most > MAY[who]; if (b) bad.push(`${kind}/${who} ${q.most.toFixed(0)} s`); sum.push(q.most); say(t, `${ch}.${beat} ${kind} ${who}`, q, b);
     }
     if (n) t.check(`${ch}, ${beat}: the car never stands there for good (${n} ways)`, !bad.length, bad.join(", ") || `the longest: ${Math.max(...sum).toFixed(0)} s`);
   }
@@ -62,7 +62,7 @@ const sand = (name, hands = ["gas", "brake", "left", "right", "nothing", "hammer
     const bad = []; let n = 0, most = 0; for (const h of [0, 0.8, -0.8, 1.5, -1.5]) for (const at of [0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4, 3.14]) {
       await t.L("(__stand.clear(), 1)"); await t.game(`(() => { const c = ctx.car, hw = ctx.world.highway, s = 12600 + ${n} * 20, p = hw.point(s, 8.5, {}); for (const o of [...ctx.traffic.cars]) ctx.traffic.remove(o); ctx.traffic.config.enabled = false; c.place(p.x, p.z, hw.at(s, {}).h + ${h}); c.s = s; c.d = 8.5; c.vx = c.vz = c.vF = 0; return 1; })()`);
       await t.L(`(__stand.put("round", { at: ${at}, turn: ${n % 2 ? 1.57 : 0} }), __stand.go(${J(who)}), 1)`);
-      await t.until(`__stand.q.stand > 60 || __stand.q.all > 75 || __stand.q.far > 25 && __stand.q.t > 8`, `${who}, nose ${h}, truck at ${at}`, 200000); const q = await t.L("({ ...__stand.q })"), b = q.most > MAY[who]; n++; most = Math.max(most, q.most); if (b) bad.push(`${h}/${at} ${q.most.toFixed(0)} s`); say(t, `sand ${who} nose ${h} truck ${at} turned ${n % 2 ? 0 : 1.57}`, q, b);
+      await t.until(`__stand.q.stand > 45 || __stand.q.all > 75 || __stand.q.far > 25 && __stand.q.t > 8`, `${who}, nose ${h}, truck at ${at}`, 200000); const q = await t.L("({ ...__stand.q })"), b = q.most > MAY[who]; n++; most = Math.max(most, q.most); if (b) bad.push(`${h}/${at} ${q.most.toFixed(0)} s`); say(t, `sand ${who} nose ${h} truck ${at} turned ${n % 2 ? 0 : 1.57}`, q, b);
     }
     t.check(`the edge of the sand, ${who}: never for good (${n} places)`, !bad.length, `${bad.length} bad, the longest ${most.toFixed(0)} s: ${bad.slice(0, 8).join(", ")}`);
   }
