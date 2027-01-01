@@ -52,7 +52,7 @@ const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 let veil = null;
 export function fade(to, sec = 1, col = "#000") {
     if (!veil) { veil = document.createElement("div"); veil.id = "smVeil"; veil.style.cssText = "position:fixed;inset:0;pointer-events:none;opacity:0;z-index:25"; document.body.appendChild(veil); }
-    veil.style.background = col; const from = +veil.style.opacity || 0; let t = 0; if (sec <= 0) { veil.style.opacity = to; return Promise.resolve(); }
+    veil.dataset.to = to; veil.style.background = col; const from = +veil.style.opacity || 0; let t = 0; if (sec <= 0) { veil.style.opacity = to; return Promise.resolve(); }
     return new Promise(res => { W.fades = { step(dt) { t += dt; const k = Math.min(1, t / sec); veil.style.opacity = from + (to - from) * k; if (k >= 1) { W.fades = null; res(); } } }; });
 }
 /** From whatever colour the last picture went out in, slowly to black, and a breath there: between two chapters, and after the last scene there is. */
