@@ -22,6 +22,7 @@ import { faces } from "./guard.js";
 import { Gold } from "./sheet.js";
 import { RING, line } from "./waterpath.js";
 import { makeWater } from "./waterset.js";
+import { frontLamps } from "./frontlamps.js";
 import { ringFolk } from "./ringcars.js";
 import { GRID, HIGH, LOW, ringing } from "./coinnotes.js";
 import { CAR_U } from "../town/carshape.js";
@@ -45,10 +46,10 @@ export const need = (...who) => { X.load("ringcars"); return Promise.all([F.lulu
 const goldOf = (D, own) => { const L = [], [a, b] = D.gold || [0, D.end]; for (let s = a, i = 0; s < b; s += LINE.coin, i++) L.push({ x: D.x(-s), z: -s, n: own.length ? own[i % own.length].n : i % 8 }); return L; };
 export function opens(D) {
     HUD.prompt(""); const low = gfx.tier === "low", X_ = D.x, own = line(facts().wrote, facts().own).coins, coins = goldOf(D, own), S = makeWater({ low, open: true, line: { x: X_, end: D.end, coins }, tower: D.tower || [-46, 640], isle: false }), L = F.lulu(), sk = SKINS[ctx.car.skinKey] || SKINS.pink;
-    const car = new THREE.Group(), body = cloneWithColors(models.lulu, { Body: sk.body, BodyLight: sk.light, BodyDark: sk.dark }); body.traverse(o => { if (/^(Driver|Hair_)/.test(o.name || "")) o.visible = false; }); car.add(body); S.scene.add(car); F.atWheel(L, body);
+    const car = new THREE.Group(), body = cloneWithColors(models.lulu, { Body: sk.body, BodyLight: sk.light, BodyDark: sk.dark }); body.traverse(o => { if (/^(Driver|Hair_)/.test(o.name || "")) o.visible = false; }); car.add(body); S.scene.add(car); const glass = frontLamps(body); if (glass) S.set.own(glass.geometry, glass.material); F.atWheel(L, body);
     // (her tune goes on where it was: the coins lie on the road as long as there's a road)
     const gold = new Gold(Math.max(1, coins.length), (u, v, o) => o.set(u, 0.02, v)); S.scene.add(gold.obj);
-    N = { S, D, L, car, body, gold, coins, low, scene: S.scene, set: S.set, M: X.mouth(), t: 0, st: 0, phase: "", shot: "", snap: true, w: [], log: [], s: D.from, v: LINE.v, want: LINE.v, stopAt: Infinity, side: 0, aside: 0, next: 0, rung: 0, near: null, idle: 0, me: { x: 0, y: 0, z: 0, h: PI, v: 0 }, at: new V(), list: Array.from({ length: RING.cars + 1 }, () => ({ x: 0, y: 0, z: 0, h: PI, lamp: 1, brake: 0, on: 1, tilt: 0 })), beam: { ahead: 0, on: 0 }, lit: 1, rain: 0, ears: 1, honks: 0, own: [] };
+    N = { S, D, L, car, body, gold, coins, low, scene: S.scene, set: S.set, M: X.mouth(), t: 0, st: 0, phase: "", shot: "", snap: true, w: [], log: [], s: D.from, v: LINE.v, want: LINE.v, stopAt: Infinity, side: 0, aside: 0, next: 0, rung: 0, near: null, idle: 0, me: { x: 0, y: 0, z: 0, h: PI, v: 0 }, at: new V(), list: Array.from({ length: RING.cars + 1 }, () => ({ x: 0, y: 0, z: 0, h: PI, lamp: 1, brake: 0, on: 1, tilt: 0 })), beam: { ahead: 0, on: 0 }, lit: 1, rain: 0, ears: 1, honks: 0, own: [] }; N.list[0].glass = !!glass;
     N.T = new Train(RING.cars, N.s, N.v); N.folk = ringFolk(S, low); N.sky = [CAR_U.uSkyHi, CAR_U.uSkyLo, CAR_U.uGround].map(u => [u, u.value.clone()]); CAR_U.uSkyHi.value.set("#16233d"); CAR_U.uSkyLo.value.set("#3a527c"); CAR_U.uGround.value.set("#07090d"); S.U.uRoad.value = 1;
     // (since the ring opened it isn't raining any more: stars, a moon, and the sea lies still)
     S.U.uClear.value = 1; S.U.uStorm.value = 0; S.U.uMoon.value.set(...(D.moon || [-0.26, 0.17, -1])).normalize();

@@ -1,4 +1,4 @@
-// features/fivemin/frontlamps.js — HER HEADLIGHTS FROM NEAR BY (chapter 6, the opening of the ring: opening.js stands the lens before her front wheel). On the road a headlight is two little eggs half sunk into the nose, white all over: behind her, or at ten metres, that's a light.
+// features/fivemin/frontlamps.js — HER HEADLIGHTS FROM NEAR BY (chapter 6, the opening of the ring: opening.js stands the lens before her front wheel; and after it, sealine.js: the drive-in, the soup). On the road a headlight is two little eggs half sunk into the nose, white all over: behind her, or at ten metres, that's a light.
 // At two metres it's a hole in the picture. So here they are lamps: a dark rim that comes out of the nose, glass with its ribs, bright in the middle and warm toward the edge, and a glow round it that fades out. Made from the eggs themselves (where they are, how large), so every car of hers has them in the right place. One draw.
 import * as THREE from "three";
 import { END } from "./storm.js";
