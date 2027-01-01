@@ -158,7 +158,7 @@ async function play(n) {
     // all of it. It's hers: push it, turn it, come nearer
     n.hold = "look"; await wait(0.4); if (gone()) return; if (await say(...any ? ["bubbebynine", "ohokay"] : ["justrows", "wrongwithrows"])) return;
     // two headlights from Midwood; the motor stops, far below, and the light stands still out over the sea
-    const he = somebody(1, { s: -92, want: 12, stop: -4 }); n.log.push("comes"); await wait(AB.see); if (gone()) return; n.hold = ""; n.f.clear(); void talk.say("givehimlight"); dawn("beam"); const start = () => top({ u: 62, D: whole() * 0.66 }); n.follow = null; air(start, 2.0); n.motor = false; n.lamp.below(0); click(); n.log.push("off"); n.om = 0; n.slow = 2.2; n.goal = AB.stop; await wait(1.5); if (gone()) return;
+    const he = somebody(1, { s: -92, want: 12, stop: -4 }); n.log.push("comes"); await wait(AB.see); if (gone()) return; n.hold = ""; n.f.clear(); void talk.say("givehimlight"); dawn("beam"); const start = () => top(tall() ? { u: 62, D: whole() * 0.66 } : { u: 60, v: -7, D: whole() * 0.80 }); /* (and he's in the picture) */ n.follow = null; air(start, 2.0); n.motor = false; n.lamp.below(0); click(); n.log.push("off"); n.om = 0; n.slow = 2.2; n.goal = AB.stop; await wait(1.5); if (gone()) return;
     n.follow = start; n.phase = "beam"; he.want = 6; n.hold = "beam"; n.want = true; n.log.push("beam");
     // ✋ the light. It stays where one leaves it
     const mine = await when(() => n.lies > 0.30 && !n.f.size || n.lies > 1.2, AB.help); if (gone()) return; n.want = false; n.log.push(mine ? "does" : "herself"); if (!mine) { n.slow = 1.3; n.goal = 0; await when(() => Math.abs(n.th) < 0.01, 6); if (gone()) return; } else n.goal = 0;
