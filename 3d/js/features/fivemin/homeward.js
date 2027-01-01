@@ -16,11 +16,13 @@ export function route(x, z, fx, fz, name, along) {
     }
     return way ? [me, ...way.map(n => ({ x: n.x, z: n.z })), goal] : [me, goal];
 }
+/** How far from its middle a boulevard's side road runs (whoever drives there is on the boulevard, also while she crosses another street). */
+const SIDE = 16.5;
 /** The same, for a car that is driving: it never turns round in the street (only where there's no other way at all), rather round the block, and not at a crossing it's already in. ok(node): where it may go; room: how far it needs before a corner; law: not even the last street the wrong way up a one-way one. */
 export function way(x, z, fx, fz, name, along, ok = null, room = 9, law = false) {
     const to = street(name), goal = streetPoint(to, along, 0, {}); let st = null, best = 1e9; const c = {};
-    for (const q of PL.STREETS) { streetCoords(q, x, z, c); const off = Math.max(0, q.a0 - c.along, c.along - q.a1) + Math.abs(c.d) + Math.abs(fx * q.uz - fz * q.ux) * 9; if (off < best) { best = off; st = q; } }
-    const at = streetCoords(st, x, z, {}).along, me = streetPoint(st, at, 0, {}); let dir = fx * st.ux + fz * st.uz < 0 ? -1 : 1; if (st === to && (along - at) * dir > -1) return [me, goal];
+    for (const q of PL.STREETS) { streetCoords(q, x, z, c); const d = Math.abs(c.d), off = Math.max(0, q.a0 - c.along, c.along - q.a1) + (q.boulevard && d > 11 ? Math.abs(d - SIDE) : d) + Math.abs(fx * q.uz - fz * q.ux) * 9; if (off < best) { best = off; st = q; } }
+    const own = streetCoords(st, x, z, {}), at = own.along, me = streetPoint(st, at, 0, {}); let dir = fx * st.ux + fz * st.uz < 0 ? -1 : 1; if (st.boulevard && Math.abs(own.d) > 11) me.off = SIDE * Math.sign(own.d * dir); if (st === to && (along - at) * dir > -1) return [me, goal];
     let first = nodeAhead(st, at + dir * 0.5, dir); if (!first || ok && !ok(first)) { dir = -dir; if (st === to && (along - at) * dir > 0) return [me, goal]; first = nodeAhead(st, at + dir * 0.5, dir); } if (!first) return [me, goal];
     const key = (n, q, d) => n.id * 1000 + q * 2 + (d > 0 ? 1 : 0), d0 = Math.hypot(first.x - me.x, first.z - me.z), open = [{ n: first, q: st.id, d: dir, l: d0, prev: null }], done = new Set(); let end = null;
     while (open.length) {
@@ -37,14 +39,15 @@ const TURN = { right: 6, left: 8 };
 function lane(W) {
     const V = [W[0]]; for (let i = 1; i < W.length; i++) { const a = V[V.length - 1], b = W[i]; if (Math.hypot(b.x - a.x, b.z - a.z) > 0.6) V.push(b); } if (V.length < 2) return null; const D = []; for (let i = 1; i < V.length; i++) { const dx = V[i].x - V[i - 1].x, dz = V[i].z - V[i - 1].z, l = Math.hypot(dx, dz); D.push([dx / l, dz / l]); }
     // (the right-hand side of a way (ux, uz) is (-uz, ux); the last piece goes on a little, so that there's something to look at)
-    const n = D.length, side = (v, d) => [v.x - d[1] * LANE, v.z + d[0] * LANE], P = [side(V[0], D[0])], turns = []; const line = (to, gap = 5) => { const a = P[P.length - 1], l = Math.hypot(to[0] - a[0], to[1] - a[1]), k = Math.max(1, Math.round(l / gap)); for (let i = 1; i <= k; i++) P.push([a[0] + (to[0] - a[0]) * i / k, a[1] + (to[1] - a[1]) * i / k]); };
+    const n = D.length, side = (v, d, r = LANE) => [v.x - d[1] * r, v.z + d[0] * r], turns = []; let o = V[0].off || LANE; const P = [side(V[0], D[0], o)];          // (off: she comes along a boulevard's side road, and stays on it till she turns)
+    const line = (to, gap = 5) => { const a = P[P.length - 1], l = Math.hypot(to[0] - a[0], to[1] - a[1]), k = Math.max(1, Math.round(l / gap)); for (let i = 1; i <= k; i++) P.push([a[0] + (to[0] - a[0]) * i / k, a[1] + (to[1] - a[1]) * i / k]); };
     for (let i = 1; i < n; i++) {
-        const a = D[i - 1], b = D[i], x = a[0] * b[1] - a[1] * b[0], v = V[i]; if (Math.abs(x) < 0.12) { line(side(v, b)); continue; }
+        const a = D[i - 1], b = D[i], x = a[0] * b[1] - a[1] * b[0], v = V[i]; if (Math.abs(x) < 0.12) { line(side(v, b, o)); continue; }
         // where the two lanes meet, and an arc from the one into the other
-        const p = side(v, a), q = side(v, b), t = ((q[0] - p[0]) * b[1] - (q[1] - p[1]) * b[0]) / x, m = [p[0] + a[0] * t, p[1] + a[1] * t], r = x > 0 ? TURN.right : TURN.left, l0 = P[P.length - 1], room = Math.max(1.5, Math.min(r, (m[0] - l0[0]) * a[0] + (m[1] - l0[1]) * a[1])), A = [m[0] - a[0] * room, m[1] - a[1] * room], B = [m[0] + b[0] * r, m[1] + b[1] * r]; line(A); const i0 = P.length - 1;
-        for (let k = 1; k <= 12; k++) { const u = k / 12, w = 1 - u, h = 0.62; const c1 = [A[0] + a[0] * room * h, A[1] + a[1] * room * h], c2 = [B[0] - b[0] * r * h, B[1] - b[1] * r * h]; P.push([w * w * w * A[0] + 3 * w * w * u * c1[0] + 3 * w * u * u * c2[0] + u * u * u * B[0], w * w * w * A[1] + 3 * w * w * u * c1[1] + 3 * w * u * u * c2[1] + u * u * u * B[1]]); } turns.push([i0, P.length - 1, v, x > 0]);
+        const p = side(v, a, o), q = side(v, b), t = ((q[0] - p[0]) * b[1] - (q[1] - p[1]) * b[0]) / x, m = [p[0] + a[0] * t, p[1] + a[1] * t], r = x > 0 ? TURN.right : TURN.left, l0 = P[P.length - 1], room = Math.max(1.5, Math.min(r, (m[0] - l0[0]) * a[0] + (m[1] - l0[1]) * a[1])), A = [m[0] - a[0] * room, m[1] - a[1] * room], B = [m[0] + b[0] * r, m[1] + b[1] * r]; line(A); const i0 = P.length - 1;
+        for (let k = 1; k <= 12; k++) { const u = k / 12, w = 1 - u, h = 0.62; const c1 = [A[0] + a[0] * room * h, A[1] + a[1] * room * h], c2 = [B[0] - b[0] * r * h, B[1] - b[1] * r * h]; P.push([w * w * w * A[0] + 3 * w * w * u * c1[0] + 3 * w * u * u * c2[0] + u * u * u * B[0], w * w * w * A[1] + 3 * w * w * u * c1[1] + 3 * w * u * u * c2[1] + u * u * u * B[1]]); } turns.push([i0, P.length - 1, v, x > 0]); o = LANE;
     }
-    const e = side(V[n], D[n - 1]); line(e); const ie = P.length - 1; line([e[0] + D[n - 1][0] * 12, e[1] + D[n - 1][1] * 12]); const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+    const e = side(V[n], D[n - 1], o); line(e); const ie = P.length - 1; line([e[0] + D[n - 1][0] * 12, e[1] + D[n - 1][1] * 12]); const L = [0]; for (let i = 1; i < P.length; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
     const rail = new Rail(P), k = rail.len / (L[L.length - 1] || 1); return { rail, turns: turns.map(q => [L[q[0]] * k, L[q[1]] * k, q[2], q[3]]), end: L[ie] * k };
 }
 /** Where the scene ends and the town goes on: she's turned round there, and the car is never dead. past(dx, dz): a step that way, in the town's metres, leads farther out. The gas brings her back along the way home, the brake backs up as it always does; only backing out farther is held.
@@ -83,11 +86,12 @@ export class Homeward {
         const v = this.pace(99); if (c.vF > v - 0.4) { ctl.throttle *= cl((v + 0.4 - c.vF) / 0.8, 0, 1); if (c.vF > v + 0.4) ctl.brake = Math.max(ctl.brake, cl((c.vF - v) * 0.25, 0, 0.5)); } return true;
     }
     /** The hands for this frame. */
+    /** (rolling backwards it has to stop first, with the gas: there the brake is what drives it) */
     drive(ctl, dt, speed = 7.5) {
         const c = ctx.car, p = this.find(dt, false); if (!p) return void Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0, boost: false }); const left = this.line.end - this.s; this.rest = this.k = 1;
         if (left < 1.5) { this.there = true; return void Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0, boost: false }); }
         const steer = this.wheel(p), v = Math.min(this.pace(speed), Math.abs(this.da) > 0.5 ? 4 : speed, Math.max(1.6, left * 0.45));
         if (c.speed < 0.5) this.stuck += dt; else this.stuck = 0; if (this.stuck > 1.8) { this.stuck = 0; this.back = 1.5; } if (this.back > 0) { this.back -= dt; return void Object.assign(ctl, { throttle: 0, brake: 0.7, hold: false, steer: Math.sign(this.da || 1), fine: false, analog: true, boost: false }); }
-        Object.assign(ctl, { steer, throttle: c.speed < v ? 0.45 : 0, brake: c.speed > v + 0.6 ? 0.4 : 0, hold: false, handbrake: false, fine: false, analog: true, boost: false, pull: 0 });
+        const back = c.vF < -0.5; Object.assign(ctl, { steer, throttle: back ? 0.8 : c.speed < v ? 0.45 : 0, brake: !back && c.speed > v + 0.6 ? 0.4 : 0, hold: false, handbrake: false, fine: false, analog: true, boost: false, pull: 0 });
     }
 }

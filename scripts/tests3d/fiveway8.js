@@ -1,0 +1,24 @@
+// Story Mode at the wheel, chapter 1: the road at night, and she drives it the other way (features/fivemin/stage.js › back). Before Mirel, with her and without her: whoever is in the car says so within a few seconds,
+// somebody who does what she hears is soon back where she turned, and nobody says it while she only backs up to somebody by the road. In its own words, never the same ones twice running.
+const ROUND = { wrongway: 1, lwotherway: 1, wwnohurry: 1, wwotherway: 1 }, SCENES = [["road", 18560, {}], ["ride", 17000, { mirel: "car" }], ["alone", 16900, { mirel: "passed" }]];
+module.exports = { name: "fiveway8", save2d: { totalCoins: 777 }, save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: { width: 390, height: 844 }, async run(t) {
+  const p = t.page, X = "__lulu3d.ctx.five", origin = new URL(p.url()).origin, only = (process.env.WAY || "").split(",").filter(Boolean), base = !!process.env.WAY_BASE;
+  const open = async (beat, s, facts, who) => { await p.goto(origin + "/3d/storymode.html?test&storymode=1&src=1"); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && ${X}`, "the story's page", 170000)) return false;
+    await t.game(`(ctx.five.open = 1, ctx.five.begin(1), Object.assign(ctx.five.facts(), ${JSON.stringify(facts)}), ctx.five.play("${beat}"), 0)`); if (!await t.until(`${X}.S.beat === "${beat}" && __lulu3d.state === "playing" && ${X}.stage.world.road && !${X}.stage.world.hold`, beat + ": at the wheel", 170000)) return false;
+    // she has the gas down all the time and the wheel in her hand: the other way until somebody says so, then (or never) round again
+    await p.evaluate(`(async () => { const { ctx, hook } = await import("/3d/js/core/ctx.js"), { input } = await import("/3d/js/input.js"), { autoDrive } = await import("/3d/js/core/driving.js"), talk = await import("/3d/js/features/fivemin/talk.js"), R = ${JSON.stringify(ROUND)}, road = ctx.world.highway, n = talk.log.length, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+      const q = road.point(${s}, ${who === "backs" ? -1.9 : 1.9}, {}), c = ctx.car; c.place(q.x, q.z, q.h + (${who === "backs"} ? Math.PI : 0)); c.s = ${s}; c.d = ${who === "backs" ? -1.9 : 1.9}; const Z = window.__z = { t: 0, told: 0, home: 0, heard: [], log: n, far: 0, self: 0, rows: [], at: 0 };
+      hook("input", dt => { if (ctx.paused || ctx.state !== "playing" || Z.done) return; Z.t += dt; while (Z.log < talk.log.length) { const id = talk.log[Z.log++]; Z.heard.push([+Z.t.toFixed(1), id]); if (R[id] && !Z.told) Z.told = Z.t; }
+        const h = road.at(c.s, {}).h, v = c.speed; Z.far = Math.max(Z.far, c.s - ${s}); if (${who === "backs"}) { input.throttle = 0; input.brake = 1; input.steer = 0; if (Z.t > 9) Z.done = 1; return; }
+        const on = ${who === "told"} && Z.told && Z.t > Z.told + 1, want = on ? h + Math.PI : h, e = wrap(want - c.h); input.steer = Math.abs(e) < 0.4 ? autoDrive(dt, on ? -1.9 : 1.9, 0, on ? -1 : 1).steer : Math.max(-1, Math.min(1, -e * 2.2)); input.throttle = v < (Math.abs(e) > 0.6 ? 6 : 17) ? 1 : 0; input.brake = 0;
+        if (Z.t - Z.at > 2) { Z.at = Z.t; Z.rows.push([Z.t.toFixed(0), c.s.toFixed(0), c.d.toFixed(1), Math.cos(c.h - h).toFixed(1), "v" + v.toFixed(0)].join(" ")); }
+        if (on && c.s < ${s}) Z.home = Z.t; if (Z.home || Z.t > ${who === "told" ? 70 : 45}) Z.done = 1; }, 2000); })()`);
+    const ok = await t.until("!!__z.done", `${beat}-${who}: on`, 300000); return ok && JSON.parse(await t.L("JSON.stringify(__z)")); };
+  for (const [beat, s, facts] of SCENES) for (const who of ["told", "deaf", "backs"]) { if (only.length && !only.includes(beat) || base && who !== "told" || who === "backs" && beat !== "road") continue;
+    const Z = await open(beat, s, facts, who), name = beat + "-" + who; if (!Z) { t.check(name + ": played", false); continue; }
+    const way = Z.heard.filter(h => ROUND[h[1]]); console.log(`    TRIAL ${name}: heard of it after ${Z.told ? Z.told.toFixed(1) + " s" : "never (" + Z.t.toFixed(0) + " s)"} · back where she turned after ${Z.home ? Z.home.toFixed(0) + " s" : "-"} · ${Z.far.toFixed(0)} m too far | ${Z.heard.map(h => h.join(" ")).join(" · ")} | ${Z.rows.join(" | ")}`); if (base) continue;
+    if (who === "backs") { t.check(name + ": backing up a little way says nothing yet", !way.length || way[0][0] > 3, way.join()); continue; }
+    t.check(name + ": she hears that it's the other way within a few seconds", Z.told > 0 && Z.told < (beat === "ride" ? 13 : 6), String(Z.told)); t.check(name + ": never the same words twice running, never a nag", !way.some((h, i) => i && (h[1] === way[i - 1][1] || h[0] - way[i - 1][0] < 8)), way.join(" "));
+    if (who === "told") { await t.shot("way8-" + beat); t.check(name + ": and she's back where she turned", Z.home > 0 && Z.home < 40, String(Z.home)); } else t.check(name + ": and again, if she drives on", way.length > 1, way.join(" "));
+  }
+} };

@@ -24,7 +24,7 @@ export function carOn(rail, s, v, ctl, dt) {
 /** The hands on the wheel along a line, for somebody who does nothing: v metres a second. r: { rail, s } remembers how far. */
 export function hands(ctl, r, p, v) {
     const R = r.rail; let s = r.s || 0, best = 1e9, at = s; for (const q of R.P) if (q.s > s - 4 && q.s < s + 22) { const d = (q.x - p.x) ** 2 + (q.z - p.z) ** 2; if (d < best) { best = d; at = q.s; } } if (best > 200) { const n = R.near(p.x, p.z); at = n.s; } r.s = at; const c = ctx.car, t = R.at(at + 4.2 + c.speed * 0.32, _a), da = wrap(Math.atan2(t.x - p.x, t.z - p.z) - p.h), left = R.len - at, V = Math.min(v, Math.abs(da) > 0.35 ? 5.5 : v, Math.max(0.8, left * 0.6));
-    Object.assign(ctl, { steer: cl(-da * 2.4, -1, 1), fine: false, analog: true, pull: 0, throttle: c.speed < V ? 0.42 : 0, brake: c.speed > V + 1 ? 0.4 : 0, hold: false, handbrake: false, boost: false });
+    Object.assign(ctl, { steer: cl(-da * 2.4, -1, 1), fine: false, analog: true, pull: 0, throttle: c.vF < -0.5 ? 0.8 : c.speed < V ? 0.42 : 0, brake: c.vF >= -0.5 && c.speed > V + 1 ? 0.4 : 0, hold: false, handbrake: false, boost: false });
 }
 /** N remembers how long (N.jam). Somebody from the town across her way: she lets them go first. If the two of them are waiting for each other, she backs up a little; if that doesn't help three times, the other one turns off. (Counted until she's away from that corner: the two meters forward again after backing up aren't a way out. She went to and fro there for good.) */
 export function inTheWay(N, ctl, dt) {
