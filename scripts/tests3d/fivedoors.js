@@ -14,9 +14,11 @@ module.exports = {
         await is("in the middle of season two: on with it", { ch: 9, beat: "hmboard", done: upto(8) }, "Go on", ["From the beginning", "Season one"], "Season two, chapter 3");
         await is("looked into season two, never played season one: season one", { ch: 7, beat: "hmpaper" }, "Season one", ["Season two"]);
         await is("begun with season two and well into it: on with it", { ch: 9, beat: "hmboard", done: [7, 8] }, "Go on", ["From the beginning", "Season one"], "Season two, chapter 3");
-        const last = await p.evaluate(async n => { const c = (await import(`/3d/js/features/fivemin/ch${n}.js`))["CH" + n]; return c.beats.at(-1).id; }, open);
-        await is("both are over", { after: [open, last], done: upto(open) }, "Season two again", ["Season one"]);
-        await is("season two is over, season one never played", { after: [open, last], done: upto(open).slice(6) }, "Season one", ["Season two again"]);
+        // (as long as season two stops before its last chapter: no soup yet)
+        const shut = Math.min(open, 12); await p.evaluate(n => { __lulu3d.ctx.five.open = n; }, shut);
+        const last = await p.evaluate(async n => { const c = (await import(`/3d/js/features/fivemin/ch${n}.js`))["CH" + n]; return c.beats.at(-1).id; }, shut);
+        await is("both are over", { after: [shut, last], done: upto(shut) }, "Season two again", ["Season one"]);
+        await is("season two is over, season one never played", { after: [shut, last], done: upto(shut).slice(6) }, "Season one", ["Season two again"]);
         // (chapter 7 is open, and it's over: there's still soup)
         await p.evaluate(() => { __lulu3d.ctx.five.open = 13; });
         await is("there's still soup, both are over: back to the curb", { after: [13, "hcdark"], done: upto(13) }, "Back to the curb", ["Season two again", "Season one"], "There's still soup.");
