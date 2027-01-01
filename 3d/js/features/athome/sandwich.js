@@ -53,7 +53,7 @@ export function domelight(car, k = 1.5) { const l = new THREE.SpotLight("#ffe0ae
 /** a lens that's fixed to a car */
 export function lens(cam, obj, at, to, fov) { obj.updateWorldMatrix(true, false); obj.localToWorld(at); obj.localToWorld(to); cam.up.set(0, 1, 0); cam.position.copy(at); cam.lookAt(to); if (Math.abs(cam.fov - fov) > 0.005) { cam.fov = fov; cam.updateProjectionMatrix(); } cam.updateMatrixWorld(); SEE.off(); }
 /** a ✋ that's right there in the picture: a finger anywhere on it will do, on the sign itself as well (that lies above the picture and keeps the finger to itself). on(): is it up; back: take it off again */
-export function touches(on, press) { const down = e => { if (e.button <= 0 && !ctx.paused && on() && !(e.target.closest && e.target.closest("button, a, input, select, [role=button]"))) press(); }; document.addEventListener("pointerdown", down); return () => document.removeEventListener("pointerdown", down); }
+export function touches(on, press) { const down = e => { if (e.button <= 0 && !ctx.paused && on() && !(e.target.closest && e.target.closest("button, a, input, select, [role=button], .prompt"))) press(); }; /* (.prompt, the ✋ in the picture: night.js presses that one, and it would count twice) */ document.addEventListener("pointerdown", down); return () => document.removeEventListener("pointerdown", down); }
 export const SKY = { top: "#30323a", low: "#7a6a5c", ground: "#1b1a1d", gloss: 0.5 };
 class Sandwich {
     constructor(W, o) {
