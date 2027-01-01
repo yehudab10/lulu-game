@@ -31,13 +31,14 @@ void main(){vec3 n=normalize(vN),V=normalize(uCam-vW);float L=lying(vW.xz),t=max
     const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), UP = new V3(0, 1, 0), at = new V3(), sc = new V3(), col = new THREE.Color(), one = new V3(1.12, 1.12, 1.12), dir = new V3(), side = new V3();
     const bead = (i, x, y, z, c, a) => { lp[i * 3] = x; lp[i * 3 + 1] = y; lp[i * 3 + 2] = z; lc.set([c[0], c[1], c[2], a], i * 4); }, YEL = [1, 0.54, 0.10], RED = [1, 0.07, 0.03], cnt = [0, 0, 0];
     /** list: { col, load, brake: 0…1, lamp: 0…1 (how well one sees its lights), and whatever where() reads } · more: [x, y, z, how bright], yellow lights without a car */
-    return function cars(list, more = []) {
-        let n = 0; cnt.fill(0); lc.fill(0); for (const c of list) {
+    // (cars.grow: seen from far above a car is a little larger than it is, and its light reaches further)
+    const cars = Object.assign(function (list, more = []) {
+        const big_ = cars.grow; let n = 0; cnt.fill(0); lc.fill(0); for (const c of list) {
             if (n >= MAX) break; const gone = where(c, at, dir) === false; side.set(-dir.z, 0, dir.x); Q.setFromAxisAngle(UP, Math.atan2(-dir.x, -dir.z)); M.compose(at, Q, one);
-            if (!gone && !bare) { bodies.setMatrixAt(n, M); bodies.setColorAt(n, col.set(c.col)); if (c.load >= 0) { const m = loads[c.load]; m.setMatrixAt(cnt[c.load]++, M); } } else bodies.setMatrixAt(n, M.makeScale(0, 0, 0)); patches.setMatrixAt(n, M.compose(at, Q, sc.set(1, c.lamp, 1)));
-            const lit = c.lamp, w = 0.98, f = 4.4; for (const [e, g] of [[-1, 0], [1, 1]]) { bead(n * 4 + g, at.x + dir.x * f + side.x * e * w, 0.1, at.z + dir.z * f + side.z * e * w, YEL, 0.85 * lit); bead(n * 4 + 2 + g, at.x - dir.x * 2.65 + side.x * e * 0.86, 0.85, at.z - dir.z * 2.65 + side.z * e * 0.86, RED, (0.10 + 1.15 * c.brake) * lit); } n++;
+            if (!gone && !bare) { bodies.setMatrixAt(n, M); bodies.setColorAt(n, col.set(c.col)); if (c.load >= 0) { const m = loads[c.load]; m.setMatrixAt(cnt[c.load]++, M); } } else bodies.setMatrixAt(n, M.makeScale(0, 0, 0)); patches.setMatrixAt(n, M.compose(at, Q, sc.set(big_, c.lamp, big_ * big_)));
+            const lit = c.lamp, w = 0.98 * big_, f = 4.4 * big_; for (const [e, g] of [[-1, 0], [1, 1]]) { bead(n * 4 + g, at.x + dir.x * f + side.x * e * w, 0.1, at.z + dir.z * f + side.z * e * w, YEL, 0.85 * lit); bead(n * 4 + 2 + g, at.x - dir.x * 2.65 * big_ + side.x * e * 0.86 * big_, 0.85, at.z - dir.z * 2.65 * big_ + side.z * e * 0.86 * big_, RED, (0.10 + 1.15 * c.brake) * lit); } n++;
         }
         bodies.count = patches.count = n; bodies.instanceMatrix.needsUpdate = patches.instanceMatrix.needsUpdate = true; if (bodies.instanceColor) bodies.instanceColor.needsUpdate = true; loads.forEach((m, i) => { m.count = cnt[i]; m.instanceMatrix.needsUpdate = true; });
         more.forEach((p, i) => bead(MAX * 4 + i, p[0], p[1], p[2], YEL, p[3])); lg.attributes.position.needsUpdate = lg.attributes.c.needsUpdate = true;
-    };
+    }, { grow: 1 }); return cars;
 }
