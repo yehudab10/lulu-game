@@ -13,6 +13,7 @@ import { knit } from "./neighbors.js";
 import { hideTagged } from "../town/kit.js";
 import { PL, street, streetCoords, streetPoint, toLocal, toWorld } from "../town/plan.js";
 import { Homeward } from "./homeward.js";
+import { cornerToday } from "./cornertoday.js";
 import { ensureModels } from "../../models.js";
 import { playHorn } from "../garage/sound.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k);
@@ -101,7 +102,7 @@ const ROWS_ = [
     { side: 1, at: -68, shops: [["SHOES", 10], ["FRUIT", 11], ["BAKERY", 12], ["TAILOR", 10], ["TOYS", 11], ["KEYS", 9]] }, { side: -1, at: -68, shops: [["CANDY", 10], ["LUNCH", 11], ["LAUNDRY", 12], ["HATS", 10], ["RADIOS", 10], ["ICE", 10]] },
     { side: 1, at: 16, shops: [["LUNCH", 11], ["ICE", 10], ["CANDY", 10], ["BUTTONS", 10], ["FRUIT", 11], ["KEYS", 9]] }, { side: -1, at: 16, paint: "FISH", shops: [["FISH", 12], ["TOYS", 11], ["TAILOR", 10], ["FRUIT", 11], ["HATS", 10], ["RADIOS", 10]] },
 ];
-const POLES = Array.from({ length: 13 }, (_, i) => -226 + i * 28), CARS = [[-196, 1, "#5c9aa3", 1], [-126, -1, "#e4b64b", -1], [-118, 1, "#c94f46", 1], [-92, -1, "#7fae7a", -1], [-34, 1, "#4f83b5", 1], [-60, -1, "#f0dcb4", -1], [32, 1, "#d77f3b", 1], [58, -1, "#9b5a86", -1]];
+const POLES = Array.from({ length: 13 }, (_, i) => -239 + i * 28), CARS = [[-196, 1, "#5c9aa3", 1], [-126, -1, "#e4b64b", -1], [-118, 1, "#c94f46", 1], [-92, -1, "#7fae7a", -1], [-34, 1, "#4f83b5", 1], [-60, -1, "#f0dcb4", -1], [32, 1, "#d77f3b", 1], [58, -1, "#9b5a86", -1]];
 
 const LINES = Array.from({ length: 24 }, (_, i) => [-232 + i * 17 + (i * 7) % 5, 7.6 + (i * 3) % 4 * 0.45, i % 3 === 1 ? 1 : 0]);
 
@@ -120,6 +121,7 @@ export function make(W, from = "") {
         rows: ROWS_.filter(r => r.side > 0).map(r => [r.at, r.at + r.shops.reduce((q, [, n]) => q + n, 0)]), at, along, lane, narrow: () => (tall() ? -1.5 : 0),
         wide(v) { o.wide.set(v, v > 0 ? 0.5 : tall() ? 0.9 : 0.35); this.wv = v; } };
     frameOn(st, WET.dir, null, WET.zero); at(); T.wide(T.narrow()); T.gone = [...kerb(town, st, WET.dir, WET.zero, WET.from, WET.to), ...kerb(town, street(side.LANE.street), side.LANE.dir, side.LANE.zero, -9, 82)]; if (ctx.foot) ctx.foot.stay = true;
+    T.fr = cornerToday(town, { ave: WET, lane: side.LANE, at: street(side.LANE.street).c }); T.fr.oneWay(T.fr.door.along - dry.WAY.before + 4.6); town.root.add(T.fr.g);
     side.make(T); if (from === "old") side.enter(); if (from === "dry") { side.none(); lane({ x: dry.WAY.at, z: 1.7, fx: 1, fz: 0 }); side.turnInto(); dry.begin(T); } return { T, tick, controls, dispose, ready: side.ready };
 }
 /** It's early: only a car here and there at the edge of today's street. The rest of the kerb is empty on this side of the holidays of the street cleaner. (Merged into the town's meshes: folded away here, and put back when she leaves.) */
@@ -170,7 +172,7 @@ function trams(dt) {
     const m = T.o.movers.TROLLEY, O = side.now(), old_ = O.side === "old", see = !!T.tram && !old_ && !O.go; T.down = lerp(T.down || 0, see && T.tram.x > T.w_.x - 13 && T.tram.x < T.w_.x + 34 || T.fish && !T.fished ? 1 : 0, 1 - Math.exp(-dt * 1.6)); if (see || T.fish) for (const q of T.town.trains || []) q.obj.visible = false;      // (nothing goes by up there while one is to look down)
     const x = old_ ? side.old62().x : T.w_.x; if (old_ && !T.tram2) { T.tram2 = 1; T.tram = { x: x + 34, v: 6, over: 1 }; } const R = T.tram; if (!R || T.dry) { m.visible = false; return; }
     if (R.over) { const stop = side.SIDE.stop - R.x, want = Math.min(x < side.SIDE.meet + 4 && R.x - x > 40 ? 2.6 : R.x - x > 44 ? 4 : 7.5, Math.sqrt(Math.max(0, stop) * 2.4)); R.v = lerp(R.v, want, 1 - Math.exp(-dt * 2)); R.x += R.v * dt; m.visible = true; m.position.set(R.x, 0, 2.0); m.rotation.y = 0; if (!R.rang && stop < 14) { R.rang = 1; hear("puddle.tram", 0.3); } return; }
-    if (O.go) { T.tram = null; m.visible = false; return; } R.x += (ctx.car.speed + 5) * dt; m.visible = true; m.position.set(R.x, 0, -0.35); m.rotation.y = 0; const d = R.x - x; if (!R.rang && d > -24) { R.rang = 1; hear("puddle.trolley", -0.5); } if (d > 105) { T.tram = null; m.visible = false; } if (d > 14 && !T.tramGone) T.tramGone = T.t;
+    if (O.go) { T.tram = null; m.visible = false; return; } R.x += (ctx.car.speed + 6.5) * dt; m.visible = true; m.position.set(R.x, 0, -0.35); m.rotation.y = 0; const d = R.x - x; if (!R.rang && d > -24) { R.rang = 1; hear("puddle.trolley", -0.5); } if (d > 105) { T.tram = null; m.visible = false; } if (d > 14 && !T.tramGone) T.tramGone = T.t;
     if (Math.abs(d) < 9 && Math.random() < dt * 9) ringAt(R.x + (Math.random() - 0.5) * 9, 0.35 + (Math.random() - 0.5) * 2, 0.5);
 }
 /** The bridge of the Q is at −34, twelve metres of shade before the corner. */
@@ -178,12 +180,12 @@ const SLOW = { from: -62, v: 3.4 };
 function controls(ctl, dt) {
     if (!T) return; const O = side.now(); if (O.go || O.side !== "today") return side.controls(ctl, dt); if (T.dry) return dry.controls(ctl, dt);
     if (ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1) { if (T.self) T.home2.off(); T.self = false; } if (T.self) { if (T.home2.there) { T.home2 = new Homeward(WET.street, plan(T.w_.x > 50 ? -140 : 160)); } return T.home2.drive(ctl, dt, 7.5); }
-    const x = T.w_.x, top = T.fish && !T.fished ? 2.4 : T.tram || T.tramGone ? 7 : x > SLOW.from && x < WET.corner && !T.fished ? SLOW.v : T.wave.mesh.visible ? 7.5 : WET.top;      // (under the railway bridge at a walk: coming out of its shade one sees the corner. And from the bell on slowly: something goes by under her, and it wants to be seen)
+    const x = T.w_.x, top = T.fish && !T.fished ? 2.2 : T.tram || T.tramGone ? 4.2 : x > SLOW.from && x < WET.corner && !T.fished ? SLOW.v : T.wave.mesh.visible ? 7.5 : WET.top;      // (under the railway bridge at a walk: coming out of its shade one sees the corner. And from the bell on slowly: something goes by under her, and it wants to be seen)
      if (ctx.car.speed > top) { ctl.throttle = 0; if (ctx.car.speed > top + 1) ctl.brake = Math.max(ctl.brake, 0.35); } ctl.boost = false; if (T.corner && T.corner.back) { const w = T.w_; ctl.steer = cl(((1.4 - w.z) * 0.14 - w.a) * 2.4, -1, 1); ctl.fine = false; ctl.analog = true; if (ctx.car.speed > 3) { ctl.throttle = 0; ctl.brake = Math.max(ctl.brake, 0.3); } return; } T.ahead.steer(ctl, dt);
 }
 
 // ── the two pictures ──
-const COOL = new THREE.Color("#9fc2ea"), _q = new THREE.Quaternion(), RIGHT = new THREE.Vector3(1, 0, 0);
+const _c3 = new THREE.Vector3(), UP_ = new THREE.Vector3(0, 1, 0), COOL = new THREE.Color("#9fc2ea"), _q = new THREE.Quaternion(), RIGHT = new THREE.Vector3(1, 0, 0);
 /** The camera is only ever leant on, never moved for good: a picture drawn twice from the same frame (a pause, a photo) must not lean twice. */
 const LEFT = { p: new THREE.Vector3(1e9, 0, 0), q: new THREE.Quaternion(), p0: new THREE.Vector3(), q0: new THREE.Quaternion() };
 const upright = cam => { if (cam.position.equals(LEFT.p) && cam.quaternion.equals(LEFT.q)) { cam.position.copy(LEFT.p0); cam.quaternion.copy(LEFT.q0); cam.updateMatrixWorld(); return true; } return false; };
@@ -191,7 +193,9 @@ hook("tick", () => { if (T && ctx.camera) upright(ctx.camera); }, 1050);
 hook("prerender", (dt, cam) => { if (!T || ctx.state !== "playing") return; cam = cam || ctx.camera; if (!upright(cam)) { LEFT.p0.copy(cam.position); LEFT.q0.copy(cam.quaternion); } }, 9000);
 hook("prerender", (dt, cam) => { if (!T || ctx.state !== "playing") return; cam = cam || ctx.camera; LEFT.p.copy(cam.position); LEFT.q.copy(cam.quaternion); }, -300);
 /** She looks down into it: the picture stands a little higher here, and leans over. */
-hook("prerender", (dt, cam) => { if (!T || ctx.state !== "playing") return; cam = cam || ctx.camera; const up = cam.aspect < 1, k = 1 - T.sunny, O = side.now(), low = up && O ? 1 - (O.lift || 0) : 1; cam.position.y -= (up ? 0.75 : 0.5) * k; cam.quaternion.multiply(_q.setFromAxisAngle(RIGHT, (up ? -0.075 : -0.05) * k * low)); if (T.down > 0.002) { cam.position.y += T.down * (up ? 1.7 : 1.2); cam.quaternion.multiply(_q.setFromAxisAngle(RIGHT, T.down * (up ? -0.15 : -0.13))); } cam.updateMatrixWorld(); const L = ctx.lights; if (L) { L.sun.intensity *= 1 - 0.5 * k; L.hemi.intensity *= 1 + 0.1 * k; L.hemi.color.lerp(COOL, 0.55 * k); L.sun.color.lerp(COOL, 0.35 * k); } }, 50);
+hook("prerender", (dt, cam) => { if (!T || ctx.state !== "playing") return; cam = cam || ctx.camera; const up = cam.aspect < 1, k = 1 - T.sunny, O = side.now(), low = up && O ? 1 - (O.lift || 0) : 1; cam.position.y -= (up ? 0.75 : 0.5) * k; cam.quaternion.multiply(_q.setFromAxisAngle(RIGHT, (up ? -0.075 : -0.05) * k * low)); if (O && O.side === "today" && !O.go && !T.dry) {      // (from the bridge on a little toward the corner: upright it wouldn't be in the picture; and then down to where it stands in the water)
+        const w = T.w_; T.see = lerp(T.see || 0, w.x > -36 && !T.fished && w.x < 2 ? 1 : 0, 1 - Math.exp(-dt * 1.5)); T.dip = lerp(T.dip || 0, T.fish ? 1 : 0, 1 - Math.exp(-dt * 2.2)); if (T.see > 0.004) { _v.set(lerp(20, 5, T.dip), lerp(3.2, 0, T.dip), lerp(12, 7, T.dip)).applyMatrix4(T.here.matrixWorld); _m.lookAt(_c3.setFromMatrixPosition(cam.matrixWorld), _v, UP_); cam.quaternion.slerp(_q.setFromRotationMatrix(_m), T.see * (up ? 0.62 : 0.3)); cam.updateMatrixWorld(); } }
+    if (T.down > 0.002) { cam.position.y += T.down * (up ? 1.7 : 1.2); cam.quaternion.multiply(_q.setFromAxisAngle(RIGHT, T.down * (up ? -0.15 : -0.13))); } cam.updateMatrixWorld(); const L = ctx.lights; if (L) { L.sun.intensity *= 1 - 0.5 * k; L.hemi.intensity *= 1 + 0.1 * k; L.hemi.color.lerp(COOL, 0.55 * k); L.sun.color.lerp(COOL, 0.35 * k); } }, 50);
 function picture(cam, i) {
     const r = ctx.renderer, was = r.getRenderTarget(), sa = r.shadowMap.autoUpdate, a = r.getClearAlpha(), au = r.info.autoReset; r.getClearColor(_c); { const O = side.now(), rolled = O.side === "between"; T.frame.rotation.x = i ? 0 : Math.PI; T.frame.position.x = rolled ? O.off : 0; T.frame.updateMatrix(); } const d0 = r.info.render.calls, t0 = r.info.render.triangles;
     try { r.info.autoReset = false; r.shadowMap.autoUpdate = false; r.setClearColor(0, 0); r.setRenderTarget(T.rt[i]); r.clear(); ctx.rawRender(T.under, cam); } finally { r.setRenderTarget(was); r.setClearColor(_c, a); r.shadowMap.autoUpdate = sa; r.info.autoReset = au; }
@@ -199,12 +203,12 @@ function picture(cam, i) {
 }
 hook("prerender", (dt, cam) => {
     if (!T || ctx.state !== "playing") return; cam = cam || ctx.camera; const r = ctx.renderer; r.getDrawingBufferSize(T.size); const k = q_(), w = Math.max(4, Math.round(T.size.x * k)), h = Math.max(4, Math.round(T.size.y * k));
-    T.under.matrixAutoUpdate = false; T.under.matrix.copy(T.here.matrixWorld); T.under.matrixWorldNeedsUpdate = true; cam.updateMatrixWorld(); _v.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(_m.copy(T.here.matrixWorld).invert()); T.w.u.eye.value.copy(_v); if (T.dry && T.dry.pre) T.dry.pre(cam);
+    T.under.matrixAutoUpdate = false; T.under.matrix.copy(T.here.matrixWorld); T.under.matrixWorldNeedsUpdate = true; cam.updateMatrixWorld(); _v.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(_m.copy(T.here.matrixWorld).invert()); T.w.u.eye.value.copy(_v); if (T.dry && T.dry.pre) T.dry.pre(cam, dt);
     const other = side.draw(cam, T.size, k), on = !other && T.w.mesh.visible, up = !other && (T.sh.mesh.visible || T.wave.mesh.visible); T.cost.second = T.cost.tris2 = 0; if (!other) T.cost.draws = T.cost.tris = 0;
     for (const i of [on && 0, up && 1]) if (i !== false) { if (T.rt[i].width !== w || T.rt[i].height !== h) T.rt[i].setSize(w, h); picture(cam, i); }
     for (const [u, i] of [[T.w.u, 0], [T.sh.u, 1], [T.wave.u, 1]]) { u.pic.value = T.rt[i].texture; u.res.value.copy(T.size); if (T.low) u.soft.value.set(0.28 / w, 0.72 / h, 0.72 / w, -0.28 / h); }
 }, -200);
-export function dispose() { if (!T) return; const t = T; T = null; for (const pc of t.gone) { pc.gone = false; hideTagged(pc.tag, false); for (const c of pc.cols) c.off = false; } if (ctx.foot) ctx.foot.stay = false; t.lulu.free(); t.W.mirel = null; t.ears.stop(); t.here.removeFromParent(); side.dispose(); if (t.dry) dry.dispose(); if (t.bus) busOff(t); truckOff(t); for (const m of [t.w.mesh, t.sh.mesh, t.wave.mesh]) { m.geometry.dispose(); m.material.dispose(); } t.M.t.dispose(); t.o.dispose(); for (const r of t.rt) r.dispose(); t.town.coinMesh.visible = true; }
+export function dispose() { if (!T) return; const t = T; T = null; for (const pc of t.gone) { pc.gone = false; hideTagged(pc.tag, false); for (const c of pc.cols) c.off = false; } if (ctx.foot) ctx.foot.stay = false; t.lulu.free(); t.W.mirel = null; t.ears.stop(); t.fr.dispose(); t.here.removeFromParent(); side.dispose(); if (t.dry) dry.dispose(); if (t.bus) busOff(t); truckOff(t); for (const m of [t.w.mesh, t.sh.mesh, t.wave.mesh]) { m.geometry.dispose(); m.material.dispose(); } t.M.t.dispose(); t.o.dispose(); for (const r of t.rt) r.dispose(); t.town.coinMesh.visible = true; }
 
 // ── the bus ── (whoever keeps out of the water gets it from the side)
 function busOn() {
