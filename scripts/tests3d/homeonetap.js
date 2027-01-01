@@ -12,7 +12,7 @@ module.exports = {
       const n = `${w} x ${h}`; await p.setViewportSize({ width: w, height: h }); if (!await open("thursday") || !await asks()) return;
       await tap(w * 0.1, h * 0.25); t.check(`${n}: a tap in the upper third, beside the sign: nothing`, !await hit());
       await touch("touchStart", [[w * 0.2, h * 0.8]]); for (let k = 1; k < 5; k++) await touch("touchMove", [[w * 0.2 + k * 12, h * 0.8]]); await touch("touchEnd"); await t.frames(3); t.check(`${n}: a finger that goes somewhere: nothing`, !await hit());
-      await touch("touchStart", [[w * 0.2, h * 0.8]]); await p.waitForTimeout(700); await touch("touchEnd"); await t.frames(3); t.check(`${n}: a thumb that rests: nothing`, !await hit());
+      await touch("touchStart", [[w * 0.2, h * 0.8]]); await t.frames(45); await touch("touchEnd"); await t.frames(3); t.check(`${n}: a thumb that rests: nothing`, !await hit());
       await tap(w * 0.12, h * 0.9); t.check(`${n}: a tap down in the corner, far from the sign: that's it`, await hit());
       if (w === 390) { await goes(); await t.until(`(${A.replace("ctx", "__lulu3d.ctx")} || {}).goes === true`, "and she goes", 30000); }
     }

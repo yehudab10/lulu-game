@@ -50,6 +50,12 @@ export class Below extends Nine {
     }
     /** (the button: it's been carried on once already, so now to the window) */
     presses(use) { const S = this.still; if (use && this.once && !S.held && this.offer() && !this.lamp.busy) { S.sel = null; S.open = false; this.onward(); return; } super.presses(use); }
+    /** a finger that's on nothing, or on what stays where it is: there's only the lamp to do, so it's the lamp, and it goes on by itself (walkin.js › ONE) */
+    finger(e, on) { const S = this.still; if (!on && !S.held && S.open && this.offers && !this.onSill && S.pick(e.clientX, e.clientY).T !== this.lamp) return; super.finger(e, on); }
+    anywhere() {
+        const S = this.still, q = this.lamp; if (!S.open || !this.offers || this.onSill || S.drag && S.drag.T === q) return super.anywhere();
+        S.drag = null; S.pulled = null; S.sel = null; S.leanTo = 0; if (!q.busy && !q.off) { this.touched(); this.onward(); } return true;
+    }
     make(id) { if (id !== "lamp") return null; const k = new Kit(); k.cyl(0.085, 0.105, 0.03, "#8A5A34", 0, 0.015, 0, {}, 24); k.cyl(0.013, 0.017, 0.26, "#8A5A34", 0, 0.15, 0, {}, 12); k.ball(0.036, "#8A5A34", 0, 0.09, 0, {}, 12); const g = k.build("LampFoot", { shadow: true }); g.traverse(m => m.geometry && this.own(m.geometry)); const s = new THREE.Mesh(this.own(new THREE.CylinderGeometry(0.095, 0.165, 0.19, 32, 1, true)), this.lampM); s.position.y = 0.33; s.castShadow = false; g.add(s); return g; }
     get sillX() { return this.mid + (isWide() ? 0.95 : 0.34); }
     follow() { super.follow(); const s = this.sill; if (!s) return; s.position.set(this.mid, 0, SILL.z); const c = this.set.camera; if (isWide()) c.position.y = 2.60; else { /* (upright: until the lamp's in the window one looks in from closer and higher, down to her shoes) */ const k = this.back_v ?? 1, e = soft(k); if (e < 1) { c.position.y = lerp(2.95, c.position.y, e); c.position.z = lerp(3.70, c.position.z, e); c.rotation.x = lerp(-33 * PI / 180, c.rotation.x, e); c.fov = lerp(60, c.fov, e); c.updateProjectionMatrix(); } } if (this.onSill) { const q = this.lamp; q.p.set(this.sillX, SILL.y, SILL.z); q.to.copy(q.p); } }
