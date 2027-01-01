@@ -141,7 +141,7 @@ async function play(n, from) {
     if (!skip("above")) await above(-24, 3.4, 11);
     // halfway. Bubbe has gone ahead, right behind him. They're wet a good deal higher
     if (!skip("half")) {
-        order(later); march(LEG.half[0]); cut("sea7"); n.wave = { t: 0, side: 1, slips: true }; n.M.play("gust", { vol: 0.35, pan: 0.5 }); n.log.push("wave"); void leg(LEG.half); await when(() => n.dark && n.pace < 0.1, 6); n.phase = "hello"; n.go = 0; n.idle = 0; await wait(0.3); if (!n.honked) cut("back"); await when(() => n.honked); n.goal = 0; n.log.push("light"); for (const p of n.five) p.look = _car; await wait(1.3); for (const p of n.five) p.look = null; cut("front"); void leg(LEG.on); await wait(1.5);
+        order(later); march(LEG.half[0]); cut("sea7"); n.wave = { t: 0, side: 1, slips: true }; n.M.play("gust", { vol: 0.35, pan: 0.5 }); n.log.push("wave"); void leg(LEG.half); await when(() => n.dark && n.pace < 0.1, 6); n.phase = "hello"; n.go = 0; n.idle = 0; await wait(0.3); if (!n.honked) cut("back"); await when(() => n.honked); n.goal = 0; n.log.push("light"); for (const p of n.five) p.look = _car; await wait(1.3); for (const p of n.five) p.look = null; void leg(LEG.on); await wait(1.0);
     }
     if (!skip("end")) { order(later); march(LEG.end[0]); cut("toward"); await leg(LEG.end); }
     if (!skip("door")) {
@@ -226,7 +226,7 @@ const SHOT = {
     sea7: { rel: 1, t: [[-9.6, 0.62, -3.4], [-0.1, 1.25, 1.9], 27], w: [[-11.5, 0.62, -3.6], [0.2, 1.05, 1.6], 19], go: 0.7 },
     front: { rel: 1, t: [[1.0, 1.95, -3.9], [-0.02, 0.66, 1.4], 48], w: [[1.7, 1.15, -3.4], [-0.25, 0.88, 1.9], 38], go: 0.85 },
     back: { rel: 1, t: [[1.05, 2.05, -3.7], [-0.02, 0.92, 3.4], 44], w: [[1.25, 1.45, -3.0], [-0.1, 1.0, 5.0], 34] },
-    toward: { rel: 1, t: [[2.6, 2.5, 11.0], [-0.55, 1.15, -6.0], 37], w: [[1.5, 1.45, 7.2], [-0.2, 1.25, -6.0], 32], go: 0.8 },
+    toward: { rel: 1, t: [[2.6, 2.5, 11.0], [-1.15, 1.15, -6.0], 39], w: [[1.5, 1.45, 7.2], [-0.2, 1.25, -6.0], 32], go: 0.8 },
     step: { t: [[1.35, 1.45, -196.4], [-0.9, 0.95, -200.6], 48], w: [[1.6, 1.35, -196.6], [-0.7, 1.02, -200.6], 36] },
     him: { t: [[0.62, 1.36, -200.80], [-0.98, 1.20, -200.20], 40], w: [[0.62, 1.34, -200.80], [-0.92, 1.24, -200.12], 28], k: 0.6 },
     up: { t: [[2.1, 0.75, -194.4], [-1.6, 13.5, -207], 62], w: [[2.6, 0.75, -192.2], [-2.5, 11.5, -207], 52] },
