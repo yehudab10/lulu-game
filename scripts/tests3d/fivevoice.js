@@ -13,6 +13,9 @@ const UNSAID = ["crooked",
     "youreup", "doesntsqueak", "ifsheknocks", "righthere", "likeanidiot", "ifalight", "ettieno", "walkedhome6", "askedwhere", "whatbuying", "rolls", "worthit", "yesworth", "wellgood", "bubbeknows", "onlysaying", "areyoucold", "otherone", "itsticks", "youpushit", "howitopens", "leaveitin", "soupatfour", "sitdoesnt"];
 // (…and what the second half of chapter 5 said once, before it got shorter: the recordings stay)
 UNSAID.push("everyday5", "youmissed", "yougotall", "tookitagain", "letgoalot", "roaddips", "showingoff", "ifyougotin", "theysawyou", "wheresmirel", "whybuffalo", "parentsthere", "hadananswer", "didntyouyell", "gotdark", "whosupatfour", "bunimwas", "yesisaw", "onehour", "youcame", "whynotme");
+// RECORDINGS THAT STAY IN THE FOLDER, and no line and no list names them any more: unused since 2027-01-01, when 2.3 got its way to Fraidy's. The app fetches voices from the website (core/far.js), and an older version of it still asks for these:
+// none of these files may be deleted or renamed.
+const KEPT = "bakeleft bakeright friends leanleft notsinging somebodygo theyknow watchbus whenyousing".split(" ");
 // (chapter 4's windows play these two as sounds, by the hundred: sound.js)
 const WINDOWS = ["tapefive", "imbackhere"];
 // ── season 2 (features/athome/lines.js, voices.js, assets/athome/voice): the same rules, chapter by chapter; scenes that stand, but whose lines aren't recorded yet, are in YET2 ──
@@ -34,7 +37,7 @@ module.exports = {
     t.check("no line without a voice, as far as it's recorded (chapters " + DONE.join(", ") + "; not yet: " + YET.join(", ") + ")", !all.none.length, `${all.none.join(" ")} · ${AGAIN}`); t.check("no voice says old words", !all.old.length, `${all.old.join(" ")} · ${AGAIN}`); if (all.later) console.log(`    (${all.later} lines of later chapters have no voice yet)`);
     t.check("no voice without a line, and every line a scene's own file says is fetched with it", !all.gone.length && !all.lost.length && !all.nowhere.length, JSON.stringify([all.gone, all.lost, all.nowhere]));
     const files = fs.readdirSync(DIR).filter(f => f.endsWith(".mp3")), names = new Set(files.map(f => f.slice(0, -4))), kb = files.reduce((s, f) => s + fs.statSync(path.join(DIR, f)).size, 0) / 1024, keys = Object.keys(all.voices);
-    t.check("the list and the folder are the same, and small", keys.every(k => names.has(k)) && files.length === keys.length && kb < 20 * keys.length, `${files.length} files, ${Math.round(kb)} KB, ${keys.filter(k => !names.has(k))}`);
+    t.check("recordings that older versions of the app ask for are still there, and not in the list", KEPT.every(k => names.has(k) && !all.voices[k]), KEPT.filter(k => !names.has(k) || all.voices[k]).join(" ")); t.check("but for those the list and the folder are the same, and small", keys.every(k => names.has(k)) && files.length === keys.length + KEPT.length && kb < 20 * files.length, `${files.length} files, ${Math.round(kb)} KB, ${keys.filter(k => !names.has(k))}`);
     // ── season 2 ──
     const sc = scenes2(), there = fs.existsSync(path.join(HOME, "lines.js")), files2 = fs.existsSync(DIR2) ? fs.readdirSync(DIR2).filter(q => q.endsWith(".mp3")).map(q => q.slice(0, -4)) : [];
     if (there && fs.existsSync(path.join(HOME, "voices.js"))) {
