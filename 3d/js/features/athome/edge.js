@@ -18,6 +18,7 @@ import { isWide } from "./still.js";
 import { Indoors } from "./indoors.js";
 import { Hand } from "./hand.js";
 import { Row, Late } from "./edgerow.js";
+import { NIGHT, nightly, needNight } from "./nightclothes.js";
 import { edgeView } from "./edgeview.js";
 import { layout73, smallRow, smallAt, SMALL, SHOTS73, rise } from "./edgeroom.js";
 import { ears73 } from "./edgeears.js";
@@ -26,16 +27,16 @@ import { calmly, warm } from "./slideshape.js";
 import { HILL7 } from "./downhill.js";
 import "./coldlines.js";
 const ease = k => (k = cl(k), k * k * (3 - 2 * k)), HALF = 0.5, PARTS = ["push", "finger", "mine", "off", "runs"];
-export const need = () => needFullroom();
+export const need = () => Promise.all([needFullroom(), needNight()]);
 export const open = async (o = {}) => { await need(); return warm(new Edge(o)); };
 /** Seconds. turn: they all turn round · sea, bow: how long it takes · edge: before anything slides · waits: nobody does anything, and she does · mine: how long her finger stays at most · free: so long without a touch; all: after so long in any case */
-export const T73 = { turn: 1.7, sea: 6.2, bow: 3.4, edge: 2.8, waits: 5, mine: 6.5, free: 4, all: 20 };
+export const T73 = { turn: 1.7, sea: 6.2, bow: 3.4, edge: 2.8, waits: 5, mine: 6.5, free: 4, all: 12 };
 /** which numbers of the row have somebody in their kitchen; who's pushed back up first */
 const LADY = 1, FIRST = 0, HIS = 4;
 export class Edge extends Scene {
     constructor(o) {
         super(o); const s = this.room = makeSet({ light: "indoor", shadows: gfx.T.shadows, sky: "#2a1c14" }), low = this.low = !gfx.T.shadows, wide = isWide(), own = x => { s.own(x); return x; }; this.L = { v: 0, x: 0, y: 0, z: 0, h: 0, way: [] }; this.calm = !!calmly(); s.scene.fog = new THREE.Fog(HILL7.haze, 14, 118); s.camera.far = Math.max(s.camera.far, 400); s.camera.updateProjectionMatrix();
-        const D = this.D = { tips: {}, reach: {}, want: {} }, u = this.u = fullroom({ wide, apart: true }); layout73(u, D); s.add(u.obj); u.lights(s); u.dummies(false); const B = this.B = bigBoard({ wide, low, light: true }); u.board.add(B.obj); const C = this.C = coldtable(u, B, { low, sea: 0 }).tip(1); if (B.parts.cars) B.parts.cars.visible = false; const O = this.O = edgeView({ low, own }); O.calm = this.calm; O.k = 0; O.sea(0).bow(0); u.view.add(O.g); const S = this.S_ = smallRow({ own }); C.on.add(S.g); this.R = new Row({ first: -1.2 }); this.W = new Late(this.R, HALF); this.R.k = 0; this.lamp = 0; this.lamps = []; u.obj.updateMatrixWorld(true);
+        const D = this.D = { tips: {}, reach: {}, want: {} }, u = this.u = fullroom({ wide, apart: true, shades: true, cast: NIGHT }); /* (as they all were a second ago, 7.2: dressed for the night, Connie in curlers; Winston's hat is hanging on the lamp; her glasses and the spoon are on her head) */ nightly(u.who, own); if (u.who.winston) u.who.winston.p.wear({ hat: false }); hangs(u.who.lulu.p, own); layout73(u, D); s.add(u.obj); u.lights(s); u.dummies(false); const B = this.B = bigBoard({ wide, low, light: true }); u.board.add(B.obj); const C = this.C = coldtable(u, B, { low, sea: 0 }).tip(1); if (B.parts.cars) B.parts.cars.visible = false; const O = this.O = edgeView({ low, own }); O.calm = this.calm; O.k = 0; O.sea(0).bow(0); u.view.add(O.g); const S = this.S_ = smallRow({ own }); C.on.add(S.g); this.R = new Row({ first: -1.2 }); this.W = new Late(this.R, HALF); this.R.k = 0; this.lamp = 0; this.lamps = []; u.obj.updateMatrixWorld(true);
         const hand = who => { const h = new Hand({ who, size: 0.92, sleeve: 1.3, thin: 0.8 }); h.grip = { g: 0.86, ix: 0.04, th: 0.7 }; s.add(h.g); h.g.visible = false; return { h, at: new V3(0.9, TOP + 0.4, 1.5 + LAST), to: null, k: 0 }; }; this.mine = hand(undefined); this.hers = hand(() => { const p = CAST_.mother(); p.free ||= () => p.obj.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); return p; });
         this.E = ears73(); this.SHOTS = { ...SHOTS73 }; this.beat = "turn"; this.touches = 0; this.log = []; this.use(s, null); u.scene("turn73"); u.update(1 / 30); this.cut("turn"); this.taps(); this.go(() => this.plays());
     }
@@ -90,7 +91,7 @@ export class Edge extends Scene {
     sees(n) { const v = this.O.g.localToWorld(this.O.at(n, new V3())), P = isWide() ? [v.x + 0.10, v.y + 0.10, v.z + 1.75, v.x + 0.06, v.y - 0.02, v.z, 34] : [v.x + 0.06, v.y + 0.12, v.z + 1.75, v.x, v.y - 0.04, v.z, 42]; this.SHOTS[n] = { up: P, wide: P }; return n; }
     /** SHE RUNS. The elevator: L, and before the doors have shut it has arrived somewhere, tips, and opens: they're on the street already. And with that everything one hears is over */
     async runs() {
-        this.beat = "runs"; const s = this.cab_ = makeSet({ light: "indoor", shadows: gfx.T.shadows, sky: "#1c1512" }), own = x => { s.own(x); return x; }; s.keyLevel = 0; this.M = { play() { }, to() { } }; const f = this.her = PP.lulu({}); f.wear({ bag: false, shades: false }); s.add(f.obj); hangs(f); const R = this.ride = new Ride(this, own, { small: 1 }); s.add(R.obj); this.use(s, null); R.lights(true); f.feel({ wide: 0.4, press: 0.3, browL: 0.3, browR: 0.3 }); this.stand = { x: 0.02, z: 4.10, h: PI }; R.cab.open(0); for (const q of R.leaves) q.visible = false; this.cut("alone"); this.E.click(); R.rides = true; this.E.rumble(); await this.wait(1.1);
+        this.beat = "runs"; const s = this.cab_ = makeSet({ light: "indoor", shadows: gfx.T.shadows, sky: "#1c1512" }), own = x => { s.own(x); return x; }; s.keyLevel = 0; this.M = { play() { }, to() { } }; const f = this.her = PP.lulu({}); f.wear({ bag: false }); s.add(f.obj); hangs(f); const R = this.ride = new Ride(this, own, { small: 1 }); s.add(R.obj); this.use(s, null); R.lights(true); f.feel({ wide: 0.4, press: 0.3, browL: 0.3, browR: 0.3 }); this.stand = { x: 0.02, z: 4.10, h: PI }; R.cab.open(0); for (const q of R.leaves) q.visible = false; this.cut("alone"); this.E.click(); R.rides = true; this.E.rumble(); await this.wait(1.1);
         this.beat = "tips"; R.rides = false; await this.over_(0.5, k => { this.tipped = ease(k); }); R.jolt = 0.05; this.shake = 0.03; rumble(0.6, 0.5, 140); await this.wait(0.5); this.beat = "opens"; R.arrives(); Object.assign(this.stand, { x: -0.14, z: 3.80, h: PI - 0.25 }); await this.wait(0.35); await this.over_(0.7, k => R.cab.open(k)); this.E.cut(); this.beat = "end"; this.done = true; if (this.o.then) this.o.then(this); if (this.o.end) this.o.end();
     }
     every(dt, use) {
