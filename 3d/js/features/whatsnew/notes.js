@@ -28,9 +28,9 @@ export const NOTES = [
       text: "The end of Story Mode's fifth chapter moves along now. Keep your hand on things up there: it goes quicker when you help." },
     { id: "coney-on-the-way", date: "2027-01-01", kind: "small", emoji: "🎢", title: "Coney Island is ready when you are", where: "midwood:coneyQ",
       text: "Ride the Q to Coney Island: it gets itself ready on the way, so the doors open and you just walk off." },
+    { id: "story-which-way", date: "2027-01-01", kind: "small", emoji: "👈", title: "Left here",
+      text: "Lost in the dark in Story Mode? Whoever's in the car says which way, just before the corner. Drive past it and you'll hear about it." },
     // ── 2026-12-31 ──
-    { id: "story-sooner", date: "2027-01-01", kind: "small", emoji: "🎡", title: "The story picks up the pace",
-      text: "Story Mode's last chapter gets to the good part sooner. Same people, less back and forth, and a new view of the town near the end." },
     { id: "story-down-the-hall", date: "2026-12-31", kind: "small", emoji: "🌙", title: "The story goes down the hall",
       text: "Season two has a fifth chapter. Somebody needs help with the furniture and won't say what she likes. Go on takes you straight there." },
     { id: "story-hand", date: "2026-12-31", kind: "small", emoji: "✋", title: "Tap the hand itself",

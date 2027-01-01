@@ -19,6 +19,7 @@ export const AHEAD = { on: Q !== "0", roots: 0, done: 0, worst: 0, draws: 0, tex
 /** While another picture than the open world's is up (a room, a scene of Story Mode) the place behind it has time, and the frame is that picture's: so many draws in one frame, no more.
  *  (Time alone is no measure for it: on a fast machine a hundred of a town's 300 went into one frame of a scene that has 60 of its own.) */
 const ASIDE = 4;
+const last = { frame: -1, calls: 0, triangles: 0 };
 const queue = [];               // { root, job, q }
 
 /** The world as it is drawn, for things that may not stand in it yet. */
@@ -63,8 +64,10 @@ export const aheadLeft = () => queue.length;
 
 function tick() {
     if (!queue.length || !ctx.renderer || !ctx.rawRender || !ctx.scene || ctx.skipping) return;
+    // (the draws counted are one frame's: where several frames go by without a picture of their own — the tests' clock draws every sixth — theirs would all be added to the last picture's)
+    const I = ctx.renderer.info.render; if (I.frame === last.frame) { I.calls = last.calls; I.triangles = last.triangles; } last.calls = I.calls; last.triangles = I.triangles;
     const e = queue[0]; if (!e.q) e.q = new Rehearsal(e.job);
-    e.q.most = ctx.view ? ASIDE : Infinity; e.q.tick(); const c = e.q.count; AHEAD.worst = Math.max(AHEAD.worst, c.worst);
+    e.q.most = ctx.view ? ASIDE : Infinity; e.q.tick(); const c = e.q.count; AHEAD.worst = Math.max(AHEAD.worst, c.worst); last.frame = I.frame;
     if (e.q.done) { queue.shift(); AHEAD.done++; AHEAD.draws += c.draws; AHEAD.textures += c.textures; if (!queue.length) emit("ahead:idle", { last: e.root }); }
 }
 hook("prerender", tick);

@@ -17,7 +17,7 @@ import { CAR_U } from "../town/carshape.js";
 import { Homeward, turnBack } from "./homeward.js";
 import { blocksSight } from "../town/cops.js";
 import * as e8 from "./eighth.js";
-import { given } from "./lap.js";
+import { Wayword } from "./wayword.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k);
 /** Where she comes in (street, metres along it, lane), how long each part is at least and at most (s), how far the light reaches (m). close: so long near her mother's window and still not stopped (she has been past it, or only ever taps the gas): the car stops there */
 export const OUT = { street: "E 15th St", along: -122, d: 0, speed: 8, top: 10.5, beam: 34, first: 2.6, idle: 24, words: 9, patience: 9, houses: [8, 28, 50], shops: [5, 24, 30], full: 4.2, roll: 12, still: 5, close: 9, box: [-318, -262, 218, 292] };
@@ -40,17 +40,18 @@ function knob() {
     const b = document.createElement("button"), at = document.querySelector("#touch .pedals"); b.id = "smLamp"; b.className = "tbtn small"; b.setAttribute("aria-label", "Headlights");
     b.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5c5 0 9 3 9 7s-4 7-9 7c-1.500-4-1.500-10 0-14z"/><path class="r" d="M2.500 7.500 7 9M2 12h4.500M2.500 16.500 7 15"/></svg>'; if (at) at.insertBefore(b, at.firstChild); b.addEventListener("pointerdown", e => { e.preventDefault(); flip(); }); return b;
 }
-export function flip(on = !T.on) { if (!T || T.on === on) return; T.on = on; T.flips++; T.idle = 0; T.offT = 0; T.ears.knob(on); if (T.knob) T.knob.style.opacity = on ? "" : "0.55"; }
+export function flip(on = !T.on) { if (!T || T.on === on) return; T.on = on; T.flips++; T.ww.idle = 0; T.offT = 0; T.ears.knob(on); if (T.knob) T.knob.style.opacity = on ? "" : "0.55"; }
 
 export function make(W) {
     ctx.atmos.debug.weather("clear", 1); const home = ctx.town.home, pl = ctx.town.placement("midwood", home.exitS); ctx.town.warp({ town: "midwood", exitS: home.exitS, at: { x: pl.x, z: pl.z, h: 0 }, speed: 0, quiet: true });
     const S = D().S, town = map(), at = { x: S.at.x, z: S.at.z, rot: S.at.rot }; D().place(OUT.street, OUT.along, OUT.d, OUT.speed, 1); if (ctx.cam) ctx.cam.snap();
     dark.begin(town, at); const F = dark.field(), spot = ctx.town.spot("luluHome"), L = last(spot); ctx.scene.add(L.g);
-    T = { W, S, town, F, L, spot, on: true, flips: 0, t: 0, run: 0, idle: 0, self: false, offT: 0, phase: "houses", pt: 0, k: 1, still: 0, near: 0, hint: 0, off: new Float32Array(F.w * F.h), dead: new Uint8Array(F.w * F.h), rows: blocks(F), roll: 0, ears: ears(), knob: knob(), lulu: P.driver(), NL: ctx.nightlight.NL.key, want: [1, 1, 1], cloud: new Set(), lens: new Map(), lensT: 0.6 };
+    T = { W, S, town, F, L, spot, on: true, flips: 0, t: 0, run: 0, offT: 0, phase: "houses", pt: 0, k: 1, still: 0, near: 0, hint: 0, off: new Float32Array(F.w * F.h), dead: new Uint8Array(F.w * F.h), rows: blocks(F), roll: 0, ears: ears(), knob: knob(), lulu: P.driver(), NL: ctx.nightlight.NL.key, want: [1, 1, 1], cloud: new Set(), lens: new Map(), lensT: 0.6 };
     ctx.world.clouds.traverse(o => { if (o.isMesh) T.cloud.add(o.material); }); ctx.scene.traverse(o => { if (o.isMesh && o.name === "atmosClouds") T.cloud.add(o.material); });
     town.coinMesh.visible = false; for (const c of town.coins) c.taken = true; quiet(); window_(); T.warm = warm(town); T.dots = dots(town); spring(town); dark.dullGreens(town.root, ctx.world.ground); ctx.scene.traverse(o => { const u = o.material && o.material.uniforms; if (u && u.uMoon) T.moon = u.uMoon; }); T.glow = horizon(); WN.power = p => dark.power(p.x, p.z) > 0.12 + 0.76 * p.seed;
     T.flip = flip; T.skyT = 0; e8.begin(T); if (e8.been()) { T.phase = "dark"; T.k = 0.3; T.dead.fill(1); F.pow.fill(0); }      // (she comes back in the middle: it's dark already)
     if (ctx.foot) ctx.foot.stay = true; const lf = dark.local(T.face.x, T.face.z); T.home2 = new Homeward(spot.street, lf.z + 1, n => n.x > OUT.box[0] && n.x < OUT.box[2] && n.z > OUT.box[1] && n.z < OUT.box[3]);
+    T.ww = new Wayword({ home: T.home2, who: "lulu", first: OUT.idle, quiet: () => T.phase !== "dark" || e8.been() < 2 || T.found && T.near < 32 });          // (Mirel has never been there: it's Lulu who finds her own street in the dark, aloud)
     return { T, tick, controls, dispose };
 }
 /** What falls out of the houses' windows onto the wet pavement and the street: it goes with them. One draw for the whole town. */
@@ -69,7 +70,7 @@ function spring(town) {
         for (let i = 0; i < q.length; i += 3) { if (q[i] < 1) continue; const f = Math.floor(q[i]); for (const c of from) if (Math.abs(q[i + 1] - c.g) < 0.004 && Math.abs(q[i + 2] - c.b) < 0.004 && Math.abs(q[i] - f - c.r) < 0.004) { q[i] = f + to.r; q[i + 1] = to.g * (0.85 + 0.3 * c.r); q[i + 2] = to.b; n++; break; } } if (n) a.needsUpdate = true; T.leaves = (T.leaves || 0) + n; });
 }
 /** The light of a town in the air above it, all round, low: it's only seen once it goes. */
-function horizon() { const m = new THREE.Mesh(new THREE.CylinderGeometry(700, 700, 190, 40, 1, true), new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, uniforms: { k: { value: 1 }, to: { value: new THREE.Vector4(0, 0, 1, 0) } }, vertexShader: "varying float v;varying vec2 p;void main(){v=uv.y;p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: "varying float v;varying vec2 p;uniform float k;uniform vec4 to;void main(){float a=pow(1.-v,2.6),q=max(0.,dot(normalize(p),to.xz));gl_FragColor=vec4(vec3(.62,.30,.12)*a*k+vec3(.60,.27,.08)*pow(1.-v,1.7)*q*q*to.w,1.);\n#include <colorspace_fragment>\n}" })); m.frustumCulled = false; m.renderOrder = -2; m.name = "smHorizon"; ctx.scene.add(m); return m; }
+function horizon() { const m = new THREE.Mesh(new THREE.CylinderGeometry(700, 700, 420, 40, 1, true), new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, uniforms: { k: { value: 1 }, to: { value: new THREE.Vector4(0, 0, 1, 0) } }, vertexShader: "varying float v;varying vec2 p;void main(){v=uv.y*2.2105;p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}", fragmentShader: "varying float v;varying vec2 p;uniform float k;uniform vec4 to;void main(){float w=max(0.,1.-v),a=pow(w,2.6),q=max(0.,dot(normalize(p),to.xz)),u=max(0.,1.-v/2.2105);gl_FragColor=vec4(vec3(.62,.30,.12)*a*k+vec3(.60,.27,.08)*pow(w,1.7)*q*q*to.w+vec3(.44,.21,.07)*pow(u,1.9)*pow(q,16.)*to.w,1.);\n#include <colorspace_fragment>\n}" })); m.frustumCulled = false; m.renderOrder = -2; m.name = "smHorizon"; ctx.scene.add(m); return m; }
 /** Parked cars have their lamps off (the regular game's glass shines a little by itself). */
 function parkedOff() { ctx.scene.traverse(o => { if (!o.isMesh || !o.material) return; for (const m of [].concat(o.material)) if (m && /Headlight|Taillight/.test(m.name || "") && !T.lens.has(m)) { let p = o; while (p && p !== ctx.car.obj) p = p.parent; if (p) continue; T.lens.set(m, [m.emissiveIntensity, m.color.clone()]); m.emissiveIntensity = 0; m.color.multiplyScalar(0.25); } }); }
 /** Nobody is out, nothing drives, no train goes by. */
@@ -111,8 +112,8 @@ function tick(dt) {
         T.k = lerp(1, 0.55, ease(k)); if (k >= 1) { T.dead.fill(1); go("dark"); T.ears.last(); }
     }
     if (T.phase === "dark") { T.still = v < 1 ? T.still + dt : 0; T.k = lerp(T.k, ctx.lights.spot ? 0.36 : 0.42, 1 - Math.exp(-dt * 0.9)); T.skyT = e8.been() > 1 && !e8.now() ? T.skyT + dt : 0; T.L.sky = cl((T.skyT - 1.5) / 4); } e8.tick(dt);
-    T.glow.position.set(ctx.camera.position.x, 60, ctx.camera.position.z); T.glow.material.uniforms.k.value = 0.5 * (T.phase === "dark" ? 0 : T.phase === "roll" ? 1 - ease(cl(T.pt / OUT.roll)) : 1);
-    { const u = T.glow.material.uniforms.to.value, gx = T.face.x - c.pos.x, gz = T.face.z - c.pos.z, g = Math.hypot(gx, gz) || 1; if (T.L.sky > 0.3 && COND.sees()) T.found = true; T.way = lerp(T.way || 0, T.phase === "dark" && !T.found ? T.L.sky : 0, 1 - Math.exp(-dt * 0.8)); u.set(gx / g, 0, gz / g, 0.62 * T.way); }      // (one side of the sky is a little warmer, over the roofs, until she has seen where from)
+    T.glow.position.set(ctx.camera.position.x, 175, ctx.camera.position.z); T.glow.material.uniforms.k.value = 0.5 * (T.phase === "dark" ? 0 : T.phase === "roll" ? 1 - ease(cl(T.pt / OUT.roll)) : 1);
+    { const u = T.glow.material.uniforms.to.value, gx = T.face.x - c.pos.x, gz = T.face.z - c.pos.z, g = Math.hypot(gx, gz) || 1; if (T.L.sky > 0.3 && COND.sees()) T.found = true; else if (T.near > 90) T.found = false; T.way = lerp(T.way || 0, T.phase === "dark" && !T.found ? T.L.sky : 0, 1 - Math.exp(-dt * 0.8)); u.set(gx / g, 0, gz / g, 0.62 * T.way); }      // (one side of the sky is a little warmer, over the roofs, until she has seen where from; narrow and high enough to stand over the roofs from every corner, so one can steer by it)
     // her mother's window: her light finds it, it nearly goes, and it stays
     const w = T.face, wx = w.x - c.pos.x, wz = w.z - c.pos.z, r = T.near = Math.hypot(wx, wz), ahead = (wx * Math.sin(c.h) + wz * Math.cos(c.h)) / (r || 1); if (T.phase === "dark" && T.oneS && r < 27) T.close = (T.close || 0) + dt; if (T.phase === "dark" && T.on && r < 36 && ahead > 0.3) T.touch = (T.touch || 0) + dt; const q = T.touch || 0, dip = q > 0 && q < 2.6 ? 1 - 0.9 * Math.sin(Math.min(1, q / 2.6) * Math.PI) * (0.82 + 0.18 * Math.sin(q * 31)) : 1; T.L.set(dip); T.dip = dip;      // (…and the lights off: it was never in danger)
     const cam = ctx.camera.position, d = Math.hypot(w.x - cam.x, w.z - cam.z); T.L.air.quaternion.copy(ctx.camera.quaternion); T.L.air.scale.setScalar(44 + d * 0.3); T.L.air.material.opacity = (0.3 + 0.2 * cl((d - 60) / 60)) * T.L.sky * dip * cl((d - 18) / 60);
@@ -125,10 +126,9 @@ function view(p, fx, fz) { const ax = Math.abs(fx) > Math.abs(fz), a = ax ? fx :
 function controls(ctl, dt) {
     if (!T || e8.controls(ctl, dt)) return;
     // nobody's hands on anything: after a while the car goes home by itself, slowly (1.1 does the same). At once if hers have led nowhere for so long already: whoever held the brake stood there for both, twice
-    if (ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1) { T.idle = 0; if (T.self) { T.self = false; T.home2.off(); } } else if ((T.idle += dt) > OUT.idle || given()) T.self = true;
-    if (T.self && !T.stop) return T.home2.drive(ctl, dt);
+    T.self = !T.stop && T.ww.tick(ctl, dt); if (T.self) return T.home2.drive(ctl, dt);
     ctl.boost = false; const c = ctx.car, p = dark.local(c.pos.x, c.pos.z), B = OUT.box;
-    const out = !T.stop && turnBack(T.home2, ctl, dt, (dx, dz) => p.x < B[0] ? dx < -0.05 : p.x > B[2] ? dx > 0.05 : p.z < B[1] ? dz < -0.05 : p.z > B[3] ? dz > 0.05 : false); if (c.speed > OUT.top) ctl.throttle = 0; if (!T.stop && !out) T.home2.steer(ctl, dt);      // (two in the morning, wet, and somebody beside her who says when to brake)
+    const out = !T.stop && turnBack(T.home2, ctl, dt, (dx, dz) => p.x < B[0] ? dx < -0.05 : p.x > B[2] ? dx > 0.05 : p.z < B[1] ? dz < -0.05 : p.z > B[3] ? dz > 0.05 : false); if (c.speed > OUT.top) ctl.throttle = 0; if (!T.stop && !out) T.ww.assist(ctl, dt);      // (two in the morning, wet, and somebody beside her who says when to brake)
     if (T.stop) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; }
 }
 /** She has stopped outside: the picture comes round until the two of them sit in front of the window. */

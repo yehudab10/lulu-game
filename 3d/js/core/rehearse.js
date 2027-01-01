@@ -66,7 +66,7 @@ export class Rehearsal {
         const r = ctx.renderer, to = into(V); let i = 0;
         for (const o of list) {
             if (++i % 150 === 0) yield; if (!o.geometry || !o.geometry.attributes.position || o.isInstancedMesh && !o.count) continue; const M = mats(o, V); if (!M.length) continue; let fresh = all, hard = false; for (const m of M) { const k = [to, m.id, m.type, m.side, m.blending, m.transparent, m.depthWrite, kind(o)].join("|"); if (!this.drawn.has(k)) { this.drawn.add(k); fresh = hard = true; } } if (!fresh || !there(o, V)) continue; yield* this.textures([o], V); if (!there(o, V)) continue;
-            const n = r.info.memory.geometries; this.one(o, V); this.count.draws++; this.made += M.length; if (r.info.memory.geometries > n) { const g = o.geometry; let b = size(g.index) + size(o.instanceMatrix) + size(o.instanceColor); for (const k in g.attributes) b += size(g.attributes[k]); this.sent += b / 1048576; } yield hard ? "hard" : undefined;          // (a kind for the first time: the driver may finish its shader now)
+            const n = r.info.memory.geometries; const c = r.info.render.calls; this.one(o, V); this.count.draws++; this.made += r.info.render.calls - c; if (r.info.memory.geometries > n) { const g = o.geometry; let b = size(g.index) + size(o.instanceMatrix) + size(o.instanceColor); for (const k in g.attributes) b += size(g.attributes[k]); this.sent += b / 1048576; } yield hard ? "hard" : undefined;          // (a kind for the first time: the driver may finish its shader now)
         }
     }
     /** What V draws into; for a picture of its own a small one of the same kind. */
