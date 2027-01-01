@@ -11,5 +11,9 @@ module.exports = {
       t.check(name + ": the finger is on it", await down(at, "pointerdown") === "prompt", JSON.stringify(at)); await t.until(`(() => { const N = window.__now(); return !!(N && ${done}); })()`, `${name}: ${does}`, 8000); t.check("held as long as the finger is", await t.L("window.__in.interactHeld === true"));
       await p.evaluate(() => dispatchEvent(new PointerEvent("pointerup", { pointerType: "touch", pointerId: 9 }))); await t.frames(3); t.check("and let go with it", await t.L("window.__in.interactHeld !== true")); await t.until("!document.querySelector('.prompt')", "the ✋ is gone", 10000);
     }
+    // where the stick isn't drawn its place still lies over the lower left: a ✋ that hangs there counts all the same
+    const X = "__lulu3d.ctx.five", name = "the promise"; await p.goto(origin + "/3d/storymode.html?test&storymode=1"); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && ${X}`, "the story's page", 170000)) return;
+    await t.game(`(ctx.five.open = 6, ctx.five.begin(6), ctx.five.S.done.splice(0, 99, 1, 2, 3, 4, 5), ctx.five.play("promise"), 0)`); if (!await t.until(`${X}.S.beat === "promise" && __lulu3d.state === "smRope"`, name, 240000) || !await t.until("!!document.querySelector('.prompt')?.checkVisibility()", name + ": a ✋", 120000)) return; await t.frames(12);
+    const at = await hand(), on = await down(at, "pointerdown"); t.check(name + ": the undrawn stick is what the finger meets", on === "stickZone", JSON.stringify([on, at])); await t.until(`${X}.talk.log.includes("themagain")`, name + ": she says it all the same", 6000); await p.evaluate(() => dispatchEvent(new PointerEvent("pointerup", { pointerType: "touch", pointerId: 9 })));
   },
 };
