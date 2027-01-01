@@ -1,6 +1,6 @@
 // features/fivemin/everybody.js — 6.1, EVERYBODY OUT, the first two of its four pictures (chapter 6; state "smOut"; opened by itself with try=out). Noon: a milk truck on the wet highway, and Lulu asleep between the cans, the cart on the roof.
-// Then Thursday, evening, Midwood: rain, water along the kerbs, and people who carry to their cars what one can't leave. Ima and Dina sit in the back of a neighbor's car. Lulu ties the cart on, and says a sentence she'll be reminded of.
-// ✋ Drive. Whoever doesn't: after OUT.alone seconds she drives off by herself. How it goes on: behind.js (the highway), lastrise.js (what one sees from the last hill).
+// Then Thursday, evening, Midwood: a low orange sun under black clouds, the first drops, water along the kerbs, and people who carry to their cars what one can't leave. Ima and Dina sit in the back of a neighbor's car. Lulu ties the cart on, and says a sentence she'll be reminded of.
+// ✋ Drive. Whoever doesn't: after OUT.alone seconds she drives off by herself. How it goes on: lastrise.js (what one sees from the last hill).
 import * as THREE from "three";
 import { ctx, registerState, setState } from "../../core/ctx.js";
 import { input, glyph, addTouchButton } from "../../input.js";
@@ -20,12 +20,13 @@ import * as EV from "./evening.js";
 import { promptAt } from "./night.js";
 import { faces } from "./guard.js";
 import { makeHome, NEED, H } from "./homeset.js";
+import { DUSK, SUN } from "./dusk.js";
 import { towed } from "./ringcars.js";
 import { cartModel, cartReady } from "./cartmodel.js";
 import { nearCarsMesh, setShapeAt } from "../town/carshape.js";
 const V = THREE.Vector3, PI = Math.PI, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = cl(k); return k * k * (3 - 2 * k); }, tau = (dt, r) => 1 - Math.exp(-dt * r), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), _a = new V(), _b = new V(), _m = new THREE.Matrix4(), UP = new V(0, 1, 0), Y = -H.step;
 /** car: where hers stands (x; all of them look down the street, toward −x) · wagon: the neighbor's · lane: where one drives (z) · noon: how long one sees the milk truck, how fast it goes (m/s) · alone: so long till she drives off by herself */
-export const OUT = { car: 4, wagon: -3.5, park: H.kerb + 1.2, lane: 15.0, noon: 6.4, v: 15, alone: 6 };
+export const OUT = { car: 4, wagon: -3.5, park: H.kerb + 1.2, lane: 15.0, noon: 5.4, v: 15, alone: 5 };
 let N = null; export const now = () => N;
 Object.assign(X.NEEDS, { out: ["truck-old", "tires-dry", "tires-wet", "gull-call", "rain-roof", "rain-ground", "rain-her", "water-run", "strap", "rope-creak", "rope-tied", "door-shut", "engine-idle", "starts-up", "cart-wet", "wind-low"] });
 export const need = () => { X.load("out"); return Promise.all([F.luluReady(), F.streetReady(), ensureModels(NEED), cartReady()]); };
@@ -72,7 +73,7 @@ const at = (p, x, y, z, o = new V()) => { const s = Math.sin(p.h), c = Math.cos(
 const palm = (v, left, g = 0.2) => ({ x: v.x, y: v.y, z: v.z, w: 1, left, g });
 const seat = EV.seatIn;
 function makeStreet() {
-    const S = makeHome({ bare: true }), low = gfx.tier === "low", own = g => { g.traverse(o => { if (o.isMesh) S.set.own(o.geometry, ...[].concat(o.material)); }); return g; }; S.inn.visible = S.frame.visible = false; S.out.visible = true; S.inside = false; S.next = 1e9; S.set.scene.fog.color.set("#131b2c"); S.set.scene.fog.near = 20; S.set.scene.fog.far = 95;
+    const S = makeHome({ bare: true, dusk: DUSK }), low = gfx.tier === "low", own = g => { g.traverse(o => { if (o.isMesh) S.set.own(o.geometry, ...[].concat(o.material)); }); return g; }; S.inn.visible = S.frame.visible = false; S.out.visible = true; S.inside = false; S.next = 1e9; S.set.scene.fog.color.set("#8a4526"); S.set.scene.fog.near = 26; S.set.scene.fog.far = 190; S.rain.geometry.setDrawRange(0, low ? 160 : 340);      // (the first drops)
     // (in some of the houses there's still a light on)
     S.out.traverse(o => { if (o.isInstancedMesh && o.material.name === "Window" && !N.lit) { N.lit = true; o.material.emissive.set("#c98a48"); o.material.emissiveIntensity = 0.55; } });
     const L = N.L = F.lulu(); L.glasses(false); const lamps = [H.lampAt, H.lamp, H.lampY + Y, H.lampZ + 1.9]; for (const w of [EV.gutter(S.U, -70, 60, H.kerb + 0.02, 1.35, Y + 0.022, lamps), EV.gutter(S.U, -70, 60, H.far - 0.02, -1.35, Y + 0.022, [H.lampAt + 11.5, H.lamp, H.lampY + Y, H.far + 0.4])]) S.out.add(own(w));
@@ -95,14 +96,14 @@ function makeStreet() {
 function rolls(c, from, want, dt) { c.v = lerp(c.v, want, tau(dt, 0.9)); const k = q => OUT.park + (OUT.lane - OUT.park) * ease((from - q) / 10); const x = c.x - c.v * dt; c.x = x; c.z = k(x); c.h = Math.atan2(-1, (k(x - 0.4) - k(x)) / 0.4); }
 function street(dt, hand) {
     const { S, L, me, wag, tied: T, wagon: W } = N, t = N.t; if (N.away) rolls(wag, OUT.wagon, 3.6, dt); if (N.goes) { rolls(me, OUT.car, 5.2, dt); }
-    W.g.position.set(wag.x, Y + 0.006 * Math.sin(t * 21), wag.z); W.g.rotation.y = wag.h; W.lights(1, N.away ? 0 : 0.8); S.car.position.set(me.x, Y, me.z); S.car.rotation.y = me.h; S.U.uCar.value.set(me.x, -1, me.z, 0); T.go({ x: me.x, z: me.z, h: me.h, v: me.v }, dt, Y); if (T.C.squeak && me.v > 0.3) N.M.play("cart-wet", { vol: 0.34, rate: 0.95 + 0.1 * cl(me.v / 6) }); if (N.goes || N.key) { S.lights(true); const s = S.spot; s.intensity = 15; s.position.set(me.x - 2, 0.75, me.z); s.target.position.set(me.x - 22, 0.9, me.z); }
+    W.g.position.set(wag.x, Y + 0.006 * Math.sin(t * 21), wag.z); W.g.rotation.y = wag.h; W.lights(1, N.away ? 0 : 0.8); S.car.position.set(me.x, Y, me.z); S.car.rotation.y = me.h; S.U.uCar.value.set(me.x, -1, me.z, 0); T.go({ x: me.x, z: me.z, h: me.h, v: me.v }, dt, Y); if (T.C.squeak && me.v > 0.3) N.M.play("cart-wet", { vol: 0.34, rate: 0.95 + 0.1 * cl(me.v / 6) }); if (N.goes || N.key) { S.lights(true, 0.3); const s = S.spot; s.intensity = 15; s.position.set(me.x - 2, 0.75, me.z); s.target.position.set(me.x - 22, 0.9, me.z); }
     N.far.forEach((q, i) => { q.x -= (N.away ? 3.4 : 1.1) * dt; _m.makeRotationY(-PI / 2).setPosition(q.x, Y, q.z); N.cars.setMatrixAt(i, _m); for (const h of q.red) { h.position.set(q.x + 2.5, Y + 0.85, q.z + 0.7 * h.userData.s); h.k = 0.9 + 0.5 * Math.max(0, Math.sin(t * 0.8 + i * 2)); } }); N.cars.instanceMatrix.needsUpdate = N.cars.instanceColor.needsUpdate = true; N.cars.geometry.attributes.ishape.needsUpdate = true;
     for (const p of N.folk) walks(p, dt); { const { m, a, b } = N.mat; m.position.set((a.x + b.x) / 2, Y + 1.80 + 0.012 * Math.sin(t * 5), (a.z + b.z) / 2); m.rotation.set(0.02 * Math.sin(t * 2.6), Math.atan2(a.x - b.x, a.z - b.z), 0.03 * Math.sin(t * 2.1)); }
     const who = talk.speaking(); N.dina.look(L.B.head); N.ima.look(N.shot === "dina" ? _a.set(wag.x + 6, 1.1, wag.z + 3).clone() : L.B.head); for (const f of N.in) f.update(dt, { sit: true, talk: f === N.dina && who === "dina" });
     L.update(dt, { sit: !!N.sat, idle: false, talk: who === "lulu", wind: N.goes ? 3 : 1 });
     view(S.set.camera); S.wind = 0.3 + 0.15 * Math.sin(t * 0.6); S.near(OUT.car - 6, 14); S.update(dt);
-    // (evening, not night: behind the rain the sky still has something in it. And a little light from beside the lens)
-    S.U.uFlash.value += 0.055; S.set.hemi.intensity = 1.05; const c = S.set.camera, k = (SHOT[N.shot] || {}).k || 0.45; S.set.sun.position.set(c.position.x + 1, 4.5, c.position.z + 2); S.set.sun.target.position.set(c.position.x - 6, 0.8, c.position.z - 3); S.set.sun.color.set("#ffe6cc"); S.set.sun.intensity = k; S.U.uWho.value.forEach((v, i) => { const p = N.folk[i]; if (p) v.set(p.x, p.z); else if (i === N.folk.length && !N.sat) v.set(L.obj.position.x, L.obj.position.z); else v.set(0, -99); });
+    // (the sun stands at the end of the street, and shines up it; from the other side comes what the clouds give back)
+    { const c = S.set.camera, s = S.set.sun, h = S.set.hemi; h.color.set("#8f86a8"); h.groundColor.set("#7a4a30"); h.intensity = 1.15 * ((SHOT[N.shot] || {}).k || 1); s.color.set("#ff9a4c"); s.intensity = 2.7; s.target.position.set(c.position.x - 6, 0.8, c.position.z - 3); s.position.copy(s.target.position).addScaledVector(SUN, 30); s.position.y += 2.5; s.position.z += 6; } S.U.uWho.value.forEach((v, i) => { const p = N.folk[i]; if (p) v.set(p.x, p.z); else if (i === N.folk.length && !N.sat) v.set(L.obj.position.x, L.obj.position.z); else v.set(0, -99); });
     N.M.to("truck-old", 0, { tc: 0.2 }); N.M.to("tires-wet", N.goes ? 0.3 * cl(me.v / 5) : 0, { tc: 0.3 }); N.M.to("rain-ground", 0.30, { tc: 0.4, wide: 1 }); N.M.to("water-run", 0.26, { tc: 0.5 }); N.M.to("engine-idle", N.shot === "dina" ? 0.20 : 0.10, { tc: 0.3 }); if (N.sat) A.updateEngine(me.v, N.goes ? 0.3 : 0, 0, 0, false, true);
     if (N.asks != null) { N.asks += dt; N.want = N.asks > 0.5; if (N.want && hand) { N.gave = true; N.asks = null; N.want = false; } }
 }
@@ -112,11 +113,11 @@ function street(dt, hand) {
 const GONE = {};
 async function plays(n) {
     const on = async p => { const r = await p; if (N !== n) throw GONE; return r; };
-    cut("noon"); if (!n.free) void fade(0, 1.1); CARD.chapter("6 · BIG WATER"); await on(wait(OUT.noon)); await on(fade(1, 0.7)); n.noon.dispose(); n.noon = null; n.phase = "street"; n.S.set.show(); cut("street"); void fade(0, 0.9); await on(wait(5.0));
+    cut("noon"); if (!n.free) void fade(0, 1.1); CARD.chapter("6 · BIG WATER"); await on(wait(OUT.noon)); await on(fade(1, 0.6)); n.noon.dispose(); n.noon = null; n.phase = "street"; n.S.set.show(); cut("street"); void fade(0, 0.8); await on(wait(4.4));
     cut("dina"); await on(wait(0.45)); await on(talk.say("youcoming")); await on(wait(0.25));
     cut("lulu"); await on(wait(0.55)); n.M.play("strap", { vol: 0.5 }); await on(wait(0.55)); n.L.pose("stand", 0.4); n.L.look(n.dina.B.head); n.turnTo = -0.95; await on(wait(0.35)); n.L.act("wave", 2.4); await on(talk.say("rightbehind")); await on(wait(0.7));
     // the others drive off; she's at the wheel
-    n.away = true; n.sat = true; F.atWheel(n.L, n.S.car); n.key = true; n.M.play("door-shut", { vol: 0.6 }); n.dina.pose("want", 0); n.dina.feel("calm"); seat(n.wagon.g, n.dina, 0.40, 1.03, -1.58, PI); cut("wheel"); n.phase = "ready"; await on(wait(0.6)); n.M.play("starts-up", { vol: 0.5 }); n.asks = 0; const by = await on(when(() => n.gave, OUT.alone)); n.asks = null; n.want = false; n.log.push(by ? "drive" : "drives by herself"); n.phase = "goes"; n.goes = true; await on(wait(3.3)); await on(fade(1, 0.8)); n.log.push("over"); n.over = true; if (n.empty) n.empty();
+    n.away = true; n.sat = true; F.atWheel(n.L, n.S.car); n.key = true; n.M.play("door-shut", { vol: 0.6 }); n.dina.pose("want", 0); n.dina.feel("calm"); seat(n.wagon.g, n.dina, 0.40, 1.03, -1.58, PI); cut("wheel"); n.phase = "ready"; await on(wait(0.4)); n.M.play("starts-up", { vol: 0.5 }); n.asks = 0; const by = await on(when(() => n.gave, OUT.alone)); n.asks = null; n.want = false; n.log.push(by ? "drive" : "drives by herself"); n.phase = "goes"; n.goes = true; await on(wait(2.7)); await on(fade(1, 0.7)); n.log.push("over"); n.over = true; if (n.empty) n.empty();
 }
 export function enter({ free = false, empty = null } = {}) {
     HUD.prompt(""); N = { free, empty, M: X.mouth(), t: 0, st: 0, w: [], log: [], phase: "noon", shot: "", folk: [], want: false }; makeStreet(); N.noon = makeNoon(); N.S.set.hide(); A.setMusic(null); setState("smOut"); plays(N).catch(e => { if (e !== GONE) throw e; });
@@ -131,7 +132,7 @@ addTouchButton({ id: "smOutHand", emoji: "✋", label: "\u00a0", action: "intera
 function tick(dt, Pr) {
     const hand = !!(Pr.interact || Pr.confirm); N.t += dt; N.st += dt; for (const r of [...N.w]) { r.t += dt; const y = r.fn(); if (y || r.t >= r.max) { N.w.splice(N.w.indexOf(r), 1); r.res(!!y); } }
     if (N.turnTo != null && !N.sat) { const o = N.L.obj; o.rotation.y += wrap(N.turnTo - o.rotation.y) * tau(dt, 6); } if (N.phase === "noon") { if (N.noon) noon(dt); } else street(dt, hand); N.M.tick(); if (N.free) { talk.tick(dt); CARD.tick(dt); }      // (in the story run.js and stage.js do)
-    thumbs.pedals(false); thumbs.stick("soft"); if (N.want && !ctx.paused) promptAt(glyph("interact"), _a.set(N.me.x, 0.62, N.me.z), N.S.set.camera, 40); else HUD.prompt("");
+    thumbs.one(); thumbs.pedals(false); thumbs.stick("soft"); if (N.want && !ctx.paused) promptAt(glyph("interact"), _a.set(N.me.x, 0.62, N.me.z), N.S.set.camera, 40); else HUD.prompt("");
 }
 export const COND = {}, ACT = { /** The scene plays itself, to its end. */ outover: () => new Promise(res => { const n = N; if (!n || n.over) res(); else n.empty = res; }) }, PLACES = {}, SETS = { everybody: { need, enter: () => enter() } };
 export const BEATS = [{ id: "everybody", cut: true, from: { set: "everybody", mirel: "none" }, steps: [["do", "outover"]] }];

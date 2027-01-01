@@ -104,7 +104,9 @@ export class Parts {
      *  `cell` (metres): one mesh per block of the ground instead of one for the whole place, so the camera and the sun's
      *  shadow pass each leave out the blocks they can't see (ci/polish-away: Tel Aviv's one mesh was 230,000 triangles,
      *  drawn twice a frame whichever way she looked). A block with next to nothing in it joins the block beside it. */
-    build(group, mats, { cell = 0 } = {}) {
+    build(group, mats, o) { const it = this.slices(group, mats, o); let q; do q = it.next(); while (!q.done); return q.value; }
+    /** …the same, a mesh at a time, for who builds ahead of her (features/coney/index.js › pieces). */
+    *slices(group, mats, { cell = 0 } = {}) {
         const out = [];
         for (const [look, list] of Object.entries(this.lists)) {
             if (!list.length) continue;
@@ -113,7 +115,7 @@ export class Parts {
                 for (const x of part) { if (x.userData.whole) glue.push([v, x.userData.whole]); v += x.attributes.position.count; }
                 const m = new THREE.Mesh(g, mats[look] || mats.solid);
                 m.castShadow = look === "solid"; m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = "Jlm_" + look; m.userData.cell = part.cell || null; if (glue.length) m.userData.glue = glue;
-                group.add(m); out.push(m); watch(m);
+                group.add(m); out.push(m); watch(m); yield;
             }
             for (const x of list) x.dispose();
         }

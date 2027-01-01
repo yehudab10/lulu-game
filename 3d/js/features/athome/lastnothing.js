@@ -14,6 +14,7 @@ import { makeCart, cartReady } from "../fivemin/cart.js";
 import { pot } from "./lobbythings.js";
 import { Ending as Told } from "./lasttold.js";
 import { farEdge } from "./faredge.js";
+import { letsGo } from "./hand.js";
 import { V3, PI, cl, lerp, soft } from "./stays.js";
 import { tone, noise } from "./sound.js";
 /** Seconds: ✋ at most · it opens · they come in · they sit · in, round and up to the window · what's out there: before the spoon goes, while it goes, after */
@@ -69,5 +70,5 @@ export class Ending {
         if (this.holds) { const f = this.bubbe.f.obj; f.updateMatrixWorld(true); this.pot.position.copy(f.localToWorld(new V3(0, 0.84 / f.scale.y, 0.30))); this.pot.rotation.y = f.rotation.y; if (this.chair.visible) { const p = this.platz.f.obj; p.updateMatrixWorld(true); this.chair.position.copy(p.localToWorld(new V3(0, 0.16 / p.scale.y, 0.44))); this.chair.rotation.y = p.rotation.y + PI; } }
         if (this.pushes) { const c = this.cart.obj, o = this.ima.f.obj; c.visible = o.visible; const h = o.rotation.y; c.position.set(o.position.x + Math.sin(h) * 0.98, 0, o.position.z + Math.cos(h) * 0.98); c.rotation.y = h; this.cart.tick(dt, this.ima.v, 0); }
     }
-    away() { this.S.eye(null); this.cart.dispose(); for (const { f } of this.folk) { f.obj.removeFromParent(); if (f.free) f.free(); if (f.own && f.own.dispose) f.own.dispose(); } }
+    away() { this.S.eye(null); this.cart.dispose(); for (const { f } of this.folk) letsGo(f); }
 }

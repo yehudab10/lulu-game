@@ -15,6 +15,6 @@ module.exports = {
         await p.evaluate(() => [...document.querySelectorAll("button")].find(e => e.checkVisibility() && e.textContent.trim() === "Go on").click());
         await t.until(`${X}.ch === ${open} && __lulu3d.state !== "title"`, "pressed while it's still on its way: into the new chapter all the same", 200000);
         hold = false; if (!await page()) return; await was(upto(open), [open, end]); if (!await page()) return; const b = await sees(); await p.waitForTimeout(1500); const c = await sees();
-        t.check("nothing new: it says so, and there's no Go on", b.far && !b.b.includes("Go on") && c.far && !c.b.includes("Go on") && c.b.includes("Play it again"), JSON.stringify([b, c]));
+        t.check("nothing new: it says so, and there's no Go on", b.far && !b.b.includes("Go on") && c.far && !c.b.includes("Go on") && c.b.includes("Season two again"), JSON.stringify([b, c]));
     },
 };

@@ -1,7 +1,7 @@
 // Story Mode, chapter 6 in one piece (features/fivemin/ch6.js): the scenes have their own tests, this one is about the seams between them. `(name, went, first, last)`
 //   went: the road out of 6.6 ("them": five people on a rope, what happens when nobody touches anything; "lulu": she drives, so that road begins at "thirtynine")   first, last: scenes (left out: the first, and on to the season's end)
 // Nobody touches anything. Every scene comes by itself, once, in order; no line twice; afterwards each one is begun out of nothing, and has to look and sound as it did when she came from the one before.
-const SEE = require("./witness.js"), { stayed } = require("./third.js"), WAY = ["everybody", "behindthem", "lastrise", "promise", "bigwater", "bagel", "movie", "ramp", "soup", "turnoff", "thirtynine", "comein"];
+const SEE = require("./witness.js"), { stayed } = require("./third.js"), WAY = ["everybody", "lastrise", "promise", "bigwater", "bagel", "movie", "soup", "turnoff", "thirtynine", "comein"];
 module.exports = (name, went, first = WAY[0], last = "") => ({
   name, save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: { width: 390, height: 844 },
   async run(t) {

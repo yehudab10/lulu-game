@@ -494,6 +494,11 @@ The line carries one thing at a time: the scripts → what the title's picture s
     there. **A material of your own in the first street** (`onBeforeCompile`, a ShaderMaterial): `needs("play", () => aMeshWithIt)` beside where it's made.
   * **What isn't in front of her goes up in the next frames (`core/soon.js`).** `town:enter` carries `later` (she drove in, or she starts at home): put your
     thing up with `soon("name", fn)` then, one a frame; at once otherwise. A run that begins at home builds no highway first (`hook("startRoad")`, world/depart.js).
+  * **Coney Island goes up during the ride (`features/coney/index.js` › `ride`, `pieces`).** In the order she sees them, beside the ground it stands on
+    (`ctx.town.prebuildFar`), then to the card with `sendAhead`. A piece or an attraction whose `build` is a `function*` goes a slice (≈ 3 ms) a frame: put a
+    `yield` after every few ms of work (the shore has thirty); a plain function goes in one. She's there before it's finished (map, yacht, "Go on"): what is
+    left goes up in that one frame, as it always did. She gets off: all of it is let go of (a generator's `finally` is where a half-built piece tidies up).
+    Until she's there `ctx.coney.root()` is null and nobody hears `coney:built`. Tests `coneyahead` (the same place, counted, all three ways), `coneyfirst`, `coneyleaks`.
   * **Shaders before first sight (`core/warm.js`).** three.js builds a program the first time it DRAWS a material it
     hasn't seen with these lights / fog, and that frame waits on the GPU: the #1 hitch (▶ PLAY → home ~0.7 s, a room
     ~0.5 s, a town ~0.3 s, unthrottled). `Object3D.add` is watched: whatever was added to a game scene (`userData.warm`:
@@ -578,6 +583,8 @@ The line carries one thing at a time: the scripts → what the title's picture s
   grass picture, so a stone town came out as a lawn; `pave` draws slabs in the tint's own colour. Tests `roomground`, `roomperf`.
 * **Her weight** (`lulu/person.js` › `carry()`, numbers `CARRY`): two springs on top of the walk cycle — the spine leans into a
   start / a run and tips back on a stop (the head stays level, the feet aren't touched), the `Hem` bone trails and swings. Test `lulucarry`.
+* **Shaders of a scene that's over (`core/kept.js › lighten`).** The keeper holds up to 160 shaders nobody uses, for the next visit; Story Mode never goes
+  back into a scene, so in the dark between two (`athome/chapter.js`, `fivemin/index.js`) it keeps only the 40 used last. Never in a picture.
 * **What stays on the graphics card (`core/kept.js`, ci/leak 2026-12-22).** three.js uploads a geometry / texture the first time it is
   drawn and only `dispose()` ever frees it: taking an object out of the scene frees nothing. So whatever you BUILD for a visit (a
   chunk, a stop, a town's boards) you also let go:
@@ -8323,6 +8330,9 @@ and `copy-web.js` keeps all of it out of the iPhone app.
 - **Scenes of their own** register with the stage (`stage.extend`: `ACT`, `COND`, `PLACES`, `SETS`) and free everything when they're left, in the middle, too (`five/mem*.js` counts).
 - **A place may have something to get ready first:** `ready()` beside `tick` / `controls` / `dispose` returns a promise (or null); `stage.js › setup` keeps the picture dark until it's kept. A big change in the middle of a scene is
   prepared while the scene before it is played (`core/rehearse.js`), and if she's faster, the world goes on moving until it's there.
+- **Which way** (`wayword.js › Wayword`): one word before each corner, reckoned every frame from where the car is, how it looks and what `homeward.js` makes of the way from there. `tick()` true = nobody's hands on it
+  any more, it drives by itself; `assist()` = the gas is hers and the wheel rests: whoever has never steered in this scene is taken round the corners as always, whoever has steered keeps her lane and takes them herself
+  (45 s without getting nearer: the car takes them again). Missed, wrong street, turned away: it says so, then the next true one. Never over another line, never the same words twice running. Tests: `five/way.js` has a player who hears only the words.
 - **Words** only in `lines.js`; a line that a scene's file says itself (not a step) stands in `spoken.js › ALSO`, or its voice comes late. **Sounds** through `sound.js`; what a scene fetches is its `NEEDS`.
 - **Hands:** one stick, one ✋. Everything one can tap is measured on three phones, both ways round (`scripts/tests3d/five/reach.js`). Whoever does nothing gets through as well.
 - **The save** is its own (`window.__luluSave`): the wallet, cars and everything else of the regular game are read at most, never written.
