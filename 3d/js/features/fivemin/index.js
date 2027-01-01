@@ -4,8 +4,9 @@ import * as H from "../../hud.js";
 import { icon } from "../../core/icons.js";
 import { pause } from "../../core/screens.js";
 import { saveSoon } from "../../core/save.js";
+import { lighten } from "../../core/kept.js";
 import { gamePage } from "../../core/far.js";
-import { S, facts, begin, again, aside, back, borrow, mark, season, seasonOf, turnTo, FIRST } from "./state.js";
+import { S, facts, begin, again, aside, back, borrow, mark, season, seasonOf, turnTo, FIRST, SOUP, soup, curb } from "./state.js";
 import { Run, whereIs } from "./run.js";
 import * as stage from "./stage.js";
 import * as talk from "./talk.js";
@@ -17,8 +18,8 @@ import "./held.js";
 import { soon } from "./ahead.js";
 import { again as anew, reload, renew, resumes, script, afresh } from "./loading.js";
 borrow();
-const CH = { 1: CH1 }, LATER = { 2: () => import("./ch2.js"), 3: () => import("./ch3.js"), 4: () => import("./ch4.js"), 5: () => import("./ch5.js"), 6: () => import("./ch6.js"), 7: () => import("./ch7.js"), 8: () => import("./ch8.js"), 9: () => import("./ch9.js"), 10: () => import("./ch10.js"), 11: () => import("./ch11.js") };      // (a chapter comes when she gets there)
-let OPEN = 11;      // (the last chapter there is. Whoever wants to look further: &open=12)
+const CH = { 1: CH1 }, LATER = { 2: () => import("./ch2.js"), 3: () => import("./ch3.js"), 4: () => import("./ch4.js"), 5: () => import("./ch5.js"), 6: () => import("./ch6.js"), 7: () => import("./ch7.js"), 8: () => import("./ch8.js"), 9: () => import("./ch9.js"), 10: () => import("./ch10.js"), 11: () => import("./ch11.js"), 12: () => import("./ch12.js"), 13: () => import("./ch13.js") };      // (a chapter comes when she gets there)
+let OPEN = 13;      // (the last chapter there is. Whoever wants to look further: &open=14)
 { const n = +new URLSearchParams(location.search).get("open"); if (LATER[n]) OPEN = n; }
 const LAST = 6;      // (season one is over after this one: the regular game is told how, door.js › finish)
 const JOINS = new Set([3]);      // (3.1 is 2.6's last picture)
@@ -43,7 +44,7 @@ async function over(n) {
     const mine = run, more = n < OPEN && seasonOf(n + 1) === seasonOf(n);      /* (a season ends on the first page, and the next one begins there) */ if (!S.done.includes(n)) S.done.push(n); if (n === LAST) finish(facts().went); if (more && JOINS.has(n + 1)) return joined(n + 1, mine); S.after = more ? null : [n, mine.beat.id]; if (!more) S.kept = null; S.beat = ""; S.ch = more ? n + 1 : 0; saveSoon(); let bad = null;
     await Promise.all([stage.rest(), more ? chapter(n + 1).catch(e => { bad = e; }) : 0]); if (run !== mine) return;      // (she went to the first page meanwhile)
     if (bad) return lost(bad);
-    if (more) return void play("", true); setState("title"); stage.fade(1, 0); stage.fade(0, 1.8);
+    if (more) return void play("", true); setState("title"); stage.fade(1, 0); lighten(ctx.renderer, 10); stage.fade(0, 1.8);
 }
 /** The next one begins on this one's last picture: nothing is cleared away, and its first beat takes over the place she's in (the beat's `enter`). Written down first, so that a reload comes back here and not to the last scene. */
 async function joined(n, mine) { let c; try { c = await chapter(n); } catch (e) { if (run === mine) { mark(n, ""); lost(e); } return; } if (run !== mine) return; mark(n, c.beats[0].id); mine.stop(); run = new Run(c, api); stage.world.run = run; run.play(c.beats[0].id, false); }
@@ -70,15 +71,17 @@ const hers = async other => { if (!other && newer()) return {}; /* (where, furth
 const newer = () => { const n = S.after ? S.after[0] : Math.max(0, ...S.done); return !S.ch && n > 0 && n < OPEN && seasonOf(n + 1) === seasonOf(n); };
 const midway = () => S.ch > FIRST[season()] || S.ch > 0 && !!S.beat || newer(), ended = () => S.done.length > 0 && !midway();
 /** THE FIRST PAGE KNOWS WHICH SEASON IS NEXT FOR HER: that's the big button, and the other season is a quiet one under it. Season one until she has played it to its end; then season two.
- *  In the middle of a season it's "Go on", whichever season it is; only whoever has looked into season two without ever having finished season one, and is still in its first chapter, gets season one first. */
+ *  In the middle of a season it's "Go on", whichever season it is; only whoever has looked into season two without ever having finished season one, and is still in its first chapter, gets season one first.
+ *  Season two is over and there's still soup: back to the curb is what's next then, the big one; only whoever never finished season one still gets that first, and the curb right below it. */
 const quiet = "alt sm-less", NAME = { 1: "Season one", 2: "Season two" };
 function page() {
-    H.hideScreen(); const on_ = midway(), sad = sorry; sorry = false; afresh(); const two = OPEN >= FIRST[2], now = season(), B = [], had1 = S.done.includes(FIRST[2] - 1), over1 = now === 1 && had1, peek = two && now === 2 && !had1 && !S.done.some(d => seasonOf(d) === 2) && S.ch <= FIRST[2];
+    H.hideScreen(); const on_ = midway(), sad = sorry; sorry = false; afresh(); const two = OPEN >= FIRST[2], now = season(), B = [], had1 = S.done.includes(FIRST[2] - 1), over1 = now === 1 && had1, there = soup() && OPEN >= SOUP[0], peek = two && now === 2 && !had1 && !S.done.some(d => seasonOf(d) === 2) && S.ch <= FIRST[2];
     const other = { label: NAME[3 - now], action: () => { turnTo(3 - now); further().catch(() => 0).then(() => (S.ch ? onward() : page())); } }, first = two && (peek || !on_ && (now === 1 ? had1 : !had1)), put = (b, cls = quiet) => B.push({ ...b, cls: B.length ? cls : "" });
     if (first) put(other);
     if (on_) put({ label: peek ? NAME[2] : "Go on", action: () => (S.ch ? onward() : further().catch(() => { sorry = true; }).then(() => (S.ch ? onward() : page()))) }, peek ? quiet : "alt"); if (on_ && aside()) put({ label: "Back to where you were", action: () => { back(); further().catch(() => 0).then(() => (S.ch ? onward() : page())); } }, "alt");
+    if (there) put({ label: "Back to the curb", action: () => { curb(); onward(); } }, "alt");          /* (season two is over, and there's still soup: that's where it goes on for her, once season one is behind her too) */
     if (!(peek && on_)) put({ label: on_ ? "From the beginning" : !two ? (ended() ? "Play it again" : "Begin") : NAME[now] + (ended() ? " again" : ""), action: () => { again(); onward(); } }); if (two && !first) put(other); B.push({ label: "Back to the game", cls: "ghost", action: door });
-    H.showScreen(`<h2 class="sm-t">Story Mode</h2>${sad ? `<p class="sm-s">The connection dropped. Go on when you're ready.</p>` : ended() ? `<p class="sm-s">${over1 ? "That was season one." : "That's as far as it goes for now."}${two && over1 ? "" : " When there's more, it goes on from here."}</p>` : two && on_ && S.ch && !peek ? `<p class="sm-s">${NAME[now]}, chapter ${S.ch - FIRST[now] + 1}</p>` : ""}`, B, { cls: "sm-title" }); soon(() => hers(first ? 3 - now : 0));
+    H.showScreen(`<h2 class="sm-t">Story Mode</h2>${sad ? `<p class="sm-s">The connection dropped. Go on when you're ready.</p>` : ended() ? `<p class="sm-s">${there ? "There's still soup." : over1 ? "That was season one." : "That's as far as it goes for now."}${two && over1 || there ? "" : " When there's more, it goes on from here."}</p>` : two && on_ && S.ch && !peek ? `<p class="sm-s">${NAME[now]}, chapter ${S.ch - FIRST[now] + 1}</p>` : ""}`, B, { cls: "sm-title" }); soon(() => hers(first ? 3 - now : 0));
 }
 addMenuItem("pause", { id: "title", order: 90, group: "exit", label: () => `${icon("home")} Story Mode's first page`, action: () => { ctx.paused = false; H.hideScreen(); setState("title"); } });
 addMenuItem("pause", { id: "restart", visible: () => false, label: "", action() { } });

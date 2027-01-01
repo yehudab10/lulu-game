@@ -27,10 +27,13 @@ export function show(n) { N = n; setState("smHere"); }
 /** Seconds of walking about without anything having come of it */
 const LOST = 75;
 export class Scene {
-    constructor(o = {}) { this.o = o; this.t = 0; this.idle = 0; this.st = 0; this.Z = waits(); this.folk = []; this.on = {}; this.SHOTS = {}; this.said = []; this.solid = []; this.free = false; this.hot = null; this.asks = null; this.snap = true; this.shot = ""; this.c = new V3(); this.l = new V3(0, 0, -1); this.fov = 50; this.over = 0; this.F = null; this.speed = 1.55; this.shake = 0; talk.hush(); }
+    constructor(o = {}) { this.o = o; this.t = 0; this.idle = 0; this.st = 0; this.Z = waits(); this.folk = []; this.on = {}; this.SHOTS = {}; this.said = []; this.solid = []; this.free = false; this.hot = null; this.asks = null; this.snap = true; this.shot = ""; this.c = new V3(); this.l = new V3(0, 0, -1); this.fov = 50; this.over = 0; this.F = null; this.speed = 1.55; this.shake = 0; if (!o.held) talk.hush(); }
     use(set, box = null) { this.set = set; this.box = box; this.snap = true; set.camera.near = 0.06; if (N === this) set.show(); }
+    /** MADE WHILE ANOTHER ONE IS STILL PLAYING (o.held: chapter.js › early): a little a frame (makes: a generator, one yield between two pieces), and nothing of it begins before it's there (starts) */
+    made(job) { if (this.o.held) this.making = job; else while (!job.next().done); }
+    starts() { this.o.held = false; talk.hush(); const L = this.later_ || []; this.later_ = null; for (const f of L) this.go(f); }
     /** The script. It stops where it is when the scene is thrown away */
-    go(f) { f().catch(e => { if (!this.gone) console.error("[story] " + this.constructor.name, e); }); }
+    go(f) { if (this.o.held) { (this.later_ || (this.later_ = [])).push(f); return; } f().catch(e => { if (!this.gone) console.error("[story] " + this.constructor.name, e); }); }
     wait(s) { return this.Z.wait(s); } when(f, max) { return this.Z.when(f, max); }
 
     // ── people ──
@@ -86,7 +89,7 @@ export class Scene {
         if (w && w === this.spot && this.F && this.free) { const v = typeof w === "function" ? w() : w; (v.isVector3 ? _a.copy(v) : _a.set(...v)); const x = _a.x, z = _a.z; _a.project(this.set.camera); if (_a.z > 1 || Math.abs(_a.x) > 0.88 || Math.abs(_a.y) > 0.92) { w = null; if (this.L.v < 0.15) this.yaw += wrap(Math.atan2(x - this.L.x, z - this.L.z) - this.yaw) * tau(dt, 2.6); } }
         this.hot = w || null; if (w && !ctx.paused) { const v = typeof w === "function" ? w() : w; promptAt(glyph("interact"), v.isVector3 ? v : _a.set(...v), this.set.camera, 0); } else HUD.prompt("");
     }
-    free_() { this.gone = true; talk.hush(); HUD.prompt(""); if (this.away) this.away(); for (const { f } of this.folk) { f.hand = f.hand2 = null; f.obj.removeFromParent(); f.obj.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); if (f.own) f.own.dispose(); } }
+    free_() { this.gone = true; talk.hush(); HUD.prompt(""); if (this.away) this.away(); for (const { f } of this.folk) { f.hand = f.hand2 = null; f.obj.removeFromParent(); f.obj.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); if (o.geometry && !o.geometry.userData.kept) o.geometry.dispose(); }); if (f.own) f.own.dispose(); } }
 }
 registerState("smHere", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
@@ -94,6 +97,6 @@ registerState("smHere", {
     exit() { if (!N) return; const n = N; N = null; input.stick2d = n.was; document.body.classList.remove("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l && n.lbl != null) l.textContent = n.lbl; n.free_(); ctx.view = null; },
     update(dt, P) { if (N) N.step(dt, P); },
 });
-addTouchButton({ id: "smHere", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && N.hot) });
+addTouchButton({ id: "smHere", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && N.hot && !N.only) });          // (only: a scene that wants nothing but the sign in the picture, and takes a finger anywhere for it)
 // (a finger right on the ✋ in the picture: night.js finds out, and asks here. While she walks about it's a press; where a scene waits for a hand (asks) it has been counted already; and a scene that shows a spot and doesn't listen to the sign itself says `this.signs = true`)
 promptAt.here = () => { if (N && (N.free || N.signs) && N.hot && !N.asks) N.onSign = true; };

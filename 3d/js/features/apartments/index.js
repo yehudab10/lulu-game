@@ -18,6 +18,7 @@ import { SUPER, LULU } from "./lines.js";
 import * as GF from "./gift.js";
 import { CUR } from "../realestate/house.js";
 import { grow, growTick } from "./grow.js";
+import * as SPOT from "./spot.js";
 
 const pick = a => a[Math.floor(Math.random() * a.length)], fmt = n => Math.round(n).toLocaleString("en-US");
 GF.HOST.inside = id => !!(CUR.rt && CUR.rec && CUR.rec.id === id);
@@ -97,5 +98,5 @@ ctx.apartments = {
     super: { name: SUPER.name, hand: (id, line) => IN.handKey(IN.NOW.rt, parse(id), line) },
     /** An apartment nobody owns, hers for one coin, once (gift.js) · take, paidFor, stuff: the same, given (and furnished) on Story Mode's page (features/fivemin/door.js). */
     give: () => GF.give(), take: g => GF.take(g), paidFor: (id, n) => GF.paidFor(id, n), stuff: t => GF.stuff(t), get given() { return GF.givenId(); },
-    debug: Object.assign(IN.debug, { IN, E, GF, toFlat, spot, grow, word, HOST: IN.HOST, anyDoor: false }),
+    debug: Object.assign(IN.debug, { SPOT, IN, E, GF, toFlat, spot, grow, word, HOST: IN.HOST, anyDoor: false }),
 };
