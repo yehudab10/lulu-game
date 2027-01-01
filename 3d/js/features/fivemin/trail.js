@@ -36,9 +36,9 @@ import { toLocal, wx, wz } from "../town/plan.js";
 const PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, G = 0.05, _v = new THREE.Vector3();
 /** The town's own metres. The try: along Avenue K, on the right of the yellow line · room: how far one gets off the line, left and right · car: where hers stands · cross: the streets that cross it · wet: how wet it still is */
 export const TR = { from: [34, 143.6], to: [-226, 143.6], room: [3.3, 0.9], car: [91.2, 195], cross: [5, -80, -165], wet: 0.8 };
-/** 5.1. out: down the path, past the front of her car · opens: so long the first picture (s) · coins: where the first lies, and how far to the next · street: how far she may go · comes: Mirel's way round the corner · stands: the cart, waiting [x, z, h]
+/** 5.1. out: the last steps from the car, past the lens and into the picture · opens: so long the first picture (s) · coins: where the first lies, and how far to the next · street: how far she may go · comes: Mirel's way round the corner · stands: the cart, waiting [x, z, h]
  *  seconds: until Mirel comes to somebody who stands still, until she puts Lulu's hands on it · near: that close to the cart, and they meet (m) */
-export const ONE = { out: [[95.4, 196.6], [92.9, 191.2], [88.2, 188.6]], opens: 2.7, coins: [86.6, 183.6, -3.9], street: [80.6, 91.6, 144, 200], comes: [[77.5, 147.9], [79, 147.9], [83.6, 148.2]], stands: [83.6, 148.2, PI / 2], still: 6, first: 1, waits: 9, corner: 79, hurries: 4.8, take: 7, near: 5.2 };
+export const ONE = { out: [[89.7, 190.2], [87.0, 186.5], [86.7, 185.5]], opens: 2.7, coins: [86.6, 183.6, -3.9], street: [80.6, 91.6, 144, 200], comes: [[77.5, 147.9], [79, 147.9], [83.6, 148.2]], stands: [83.6, 148.2, PI / 2], still: 6, first: 1, waits: 9, corner: 79, hurries: 4.8, take: 7, near: 5.2 };
 /** 5.3. from, to: along Avenue K, on the bank's side · says: how far along she begins (m) · turn: metres to a squeak here · slow, helps, foots: how fast Mirel pushes when nobody does, how long she waits before that, and before she kicks it herself (s) */
 export const TWO = { from: [3, 143.3], to: [-135, 143.3], says: 2.1, turn: 1.1, slow: 2.3, helps: 2.4, foots: 7.6 };
 let N = null;
@@ -84,8 +84,8 @@ const say = id => { if (N && !N.lines.includes(id)) { N.lines.push(id); void tal
 function one(W_) {
     const p = place(W_, ["Avenue K", 60, -1.75, 0, -1], pc => pc.x > 74 && pc.x < 162 && pc.z > 136 && pc.z < 154 || Math.abs(pc.x - 86) < 8 && pc.z > 184 && pc.z < 206); teach(N.L, N.M); N.phase = "out"; const h = N.house = HOUSE.house(ctx.scene); if (h) { h.g.visible = false; h.at(null); }
     for (let i = 0; i < 8; i++) N.gold.add(ONE.coins[0] + 0.35 * Math.sin(i * 2.1), ONE.coins[1] + ONE.coins[2] * i, true); N.lie = N.gold.L.map((c, i) => ({ ...c, i }));
-    const a = ONE.out[0], w = N.w = new Walker(N.L, N.T.town, [a[0], a[1], -PI / 2], { zone: (x, z) => Math.abs(x - 88) < 26 && z > 130 && z < 214, more: parked(N.T.town) }); w.way = { v: 3.0, pts: ONE.out.slice(1), then: () => { if (N) { N.phase = "walk"; N.w.from = N.w.moved; N.walked = new Headway(); } } };
-    N.eye = Object.assign(new Eye(SHOTS, () => N.pose, W), { fn: AT([[84.9, 0.75, 187.4], [85.9, -1.7, 172.4], 52], [[84.9, 0.75, 187.4], [85.2, -0.6, 172.4], 40]) }); N.after(ONE.opens, () => { if (N.eye.fn && N.w) N.eye.follow((dt, cam) => N.w && N.w.look(dt, cam), 0); });          // (a cut: going there it would pass right by her head)
+    const a = ONE.out[0], w = N.w = new Walker(N.L, N.T.town, [a[0], a[1], -PI / 2], { zone: (x, z) => Math.abs(x - 88) < 26 && z > 130 && z < 214, more: parked(N.T.town) }); w.way = { v: 1.7, pts: ONE.out.slice(1), then: () => { if (N) { N.phase = "walk"; N.w.from = N.w.moved; N.walked = new Headway(); } } };
+    N.eye = Object.assign(new Eye(SHOTS, () => N.pose, W), { fn: AT([[85.6, 0.66, 188.5], [87.4, -1.3, 173.5], 54], [[85.6, 0.66, 188.5], [87.0, -0.3, 173.5], 42]) }); N.after(ONE.opens, () => { if (N.eye.fn && N.w) N.eye.follow((dt, cam) => N.w && N.w.look(dt, cam), 1.3); });
     N.rail = new Rail(ONE.comes); N.s = 0; N.v = 1.2; N.cart.level(1); N.cart.on = (what, k) => { if (what === "squeak") N.V.play("pulley", { take: 1 + (N.sq = (N.sq || 0) + 1) % 3, rate: 1.95, vol: 0.02 + 0.22 / (1 + (far() / 9) ** 2), hz: lerp(5200, 1500, cl(far() / 40)) }); }; hers(0, 0); return p;
 }
 const far = () => Math.hypot(N.pose.x - N.L.obj.position.x, N.pose.z - N.L.obj.position.z);
@@ -115,7 +115,7 @@ export const SHOTS = {
     both: { t: [[4.5, 1.50, -1.35], [-0.4, 0.96, -1.13], 56], w: [[3.5, 1.35, -1.6], [-0.4, 1.00, -0.85], 40] },
     her: { t: [[1.05, 1.46, -1.42], [-1.02, 0.93, -0.28], 38], w: [[1.05, 1.42, -1.40], [-0.86, 1.13, -0.30], 35] },
     lulu: { t: [[0.55, 1.62, 1.55], [-0.02, 1.06, -1.80], 40], w: [[0.75, 1.55, 1.35], [0.16, 1.24, -1.80], 35] },
-    take: { t: [[-4.3, 1.95, -3.5], [-0.15, 0.80, -1.12], 59], w: [[-2.5, 1.60, -2.7], [-0.35, 0.86, -0.5], 42] },
+    take: { t: [[2.3, 1.62, 3.5], [-0.40, 0.88, -0.80], 56], w: [[2.1, 1.48, 3.0], [-0.38, 1.00, -0.75], 42] },
     rolls: { t: [[1.9, 1.50, 3.1], [-0.40, 0.90, -0.50], 54], w: [[1.7, 1.40, 2.7], [-0.35, 1.02, -0.45], 40] },
 };
 const shot = (n, sec = 0) => N.eye.aim(n, sec);
@@ -131,7 +131,7 @@ export const ACT = {
         await N.clock.until(() => N.took); if (N !== n) return; HUD.prompt(""); N.asked = false; const L = N.L, a = spot(...BEHIND), b = spot(0, -PUSH.behind); L.pose("stand", 0.2);
         if (N.took === "mirel") { const M = N.M; void goes(M, spot(-0.72, -0.72), spot(0, -PUSH.behind), 1.1); } await N.clock.over(0.75, k => { L.obj.position.set(lerp(a.x, b.x, k), G, lerp(a.z, b.z, k)); L.obj.rotation.y += wrap(N.pose.h - L.obj.rotation.y) * 0.2; L.walkV = 1; }); if (N !== n) return; if (N.took === "mirel") { const o = N.cart.obj.matrixWorld; _v.set(-0.2, HANDLE.y + 0.03, HANDLE.z).applyMatrix4(o); N.M.hand = { x: _v.x, y: _v.y, z: _v.z, w: 1, left: false, g: 0.4 }; await N.clock.wait(1.1); if (N !== n) return; N.M.hand = null; }
         // (she leans into it, it squeaks, and it goes: the rest one can think)
-        N.going = []; N.phase = "goes"; const M = N.M, p = { ...N.pose }, was = [M.obj.position.x, M.obj.position.z], turn = M.obj.rotation.y; L.feel("smile"); L.pose("wr_lean", 0.25); M.pose("walk", 0.3); shot("rolls"); let u = 0; void N.clock.over(2.2, (k, dt) => {
+        N.going = []; N.phase = "goes"; const M = N.M, p = { ...N.pose }, was = [M.obj.position.x, M.obj.position.z], turn = M.obj.rotation.y; L.feel("smile"); L.pose("wr_lean", 0.25); M.pose("walk", 0.3); shot("rolls", 0.9); let u = 0; void N.clock.over(2.2, (k, dt) => {
             const v = 1.5 * Math.min(1, k * 2.2); u += v * dt; park({ x: p.x + Math.sin(p.h) * u, z: p.z + Math.cos(p.h) * u, h: p.h }); N.cart.tick(dt, v, 0); const q = spot(0, -PUSH.behind); L.obj.position.set(q.x, G, q.z); L.obj.rotation.y = p.h; L.walkV = v * 0.7; handsOn(L, N.cart); N.eye.p = { ...N.pose };
             const e = wrap(p.h - turn); M.obj.rotation.y = turn + e * Math.min(1, k * 3); M.obj.position.set(was[0] + Math.sin(p.h) * u * 0.92, G, was[1] + Math.cos(p.h) * u * 0.92); M.walkV = v; }); await N.clock.wait(0.7);
     },
