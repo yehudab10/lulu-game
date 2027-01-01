@@ -46,7 +46,7 @@ function goinghome(S, { low }) {
     const s = makeSet({ light: "night", shadows: false, sky: "#1a2444" }), own = x => { s.own(x); return x; }; s.keyLevel = 0; s.hemi.intensity = 0; s.sun.intensity = 0; night(s.scene); s.camera.far = 4200; const T = nightTown(own, { low }); s.scene.add(T.obj); let t = WARP[0][0], last = 0, seen = -1; const E = S.E;
     const eye = () => { const c = T.lens(t, isWide()); return [c.at.x, c.at.y, c.at.z, c.to.x, c.to.y, c.to.z, c.fov]; }; S.SHOTS.above = { up: eye, wide: eye };
     return {
-        set: s, T, async plays() { S.use(s); s.camera.near = 0.5; s.camera.updateProjectionMatrix(); S.cut("above"); E.many(0.55); await S.when(() => t >= TN.up + 1.2, 30); /* one window's still dark down there */ const H = T.LASTONE, v = H && new THREE.Vector3(H.x, 4, H.z); await S.hand(() => v, 1.3); },
+        set: s, T, async plays() { S.use(s); s.camera.near = 0.5; s.camera.updateProjectionMatrix(); S.cut("above"); E.many(0.55); await S.when(() => t >= TN.up + 0.9, 30); /* one window's still dark down there */ const H = T.LASTONE, v = H && new THREE.Vector3(H.x, 4, H.z); await S.hand(() => v, 1.3); },
         update(dt) { const q = WARP.find(w => t < w[1]) || WARP[WARP.length - 1]; t = Math.max(t, q[0]) + dt * q[2]; T.at(t, dt); const h = innerHeight; if (h !== last) T.size(last = h); E.many(0.55 * Math.max(0.12, 1 - t / 20)); DOORS.forEach(([, at], i) => { if (seen < i * 2 && t > at - 1.1) { seen = i * 2; E.near(i); } if (seen < i * 2 + 1 && t > at + 1.5) { seen = i * 2 + 1; E.window(i); } }); },
         dispose() { T.dispose(); s.dispose(); },
     };
