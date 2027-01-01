@@ -62,17 +62,19 @@ addTouchButton({ id: "smEast", emoji: "✋", label: "\u00a0", action: "interact"
 export const SHOTS = {
     dA: { t: [[2.9, 1.55, 1.9], [-3.1, 1.32, -0.25], 58], w: [[2.0, 1.35, 1.7], [-3.6, 1.25, -0.5], 46] },
     dB: { t: [[-0.35, 0.34, 1.75], [-3.6, 1.18, -0.35], 66], w: [[-0.15, 0.36, 1.6], [-3.8, 0.95, -0.25], 50] },
-    dC: { t: [[-4.75, 1.72, 0.55], [-1.75, 0.80, -0.35], 66], w: [[-4.85, 1.62, 0.5], [-1.6, 0.92, -0.15], 52] },
+    dC: { t: [[-5.25, 1.72, 0.10], [-2.20, 0.95, -0.28], 72], w: [[-4.85, 1.62, 0.5], [-1.6, 0.92, -0.15], 52] },
     dD: { t: [[0.55, 2.55, -1.75], [-3.6, 0.80, 0.45], 60], w: [[0.55, 2.1, -1.7], [-4.0, 0.85, 0.35], 48] },
     both: { t: [[2.0, 1.58, 53.3], [-1.70, 0.93, 51.22], 60], w: [[1.5, 1.42, 53.3], [-1.75, 1.10, 51.2], 39] },
     ninth: { t: [[-0.10, 1.62, 53.55], [-1.95, 0.90, 51.75], 44], w: [[0.05, 1.50, 53.6], [-1.80, 1.00, 51.75], 36] },
     step: { t: [[-2.55, 1.50, 55.00], [-3.50, 0.80, 52.45], 50], w: [[-2.45, 1.40, 54.75], [-3.36, 0.86, 52.45], 40] },
-    walk: { t: [[1.9, 2.2, 43.4], [-3.4, 1.25, 50.6], 64], w: [[1.6, 2.0, 45.6], [-4.9, 1.15, 51.9], 44] },
+    walk: { t: [[2.9, 2.1, 43.4], [-2.35, 1.20, 49.44], 62], w: [[1.6, 2.0, 45.6], [-4.9, 1.15, 51.9], 44] },
     hand: { t: [[-11.55, 1.52, 51.95], [-9.62, 1.22, 52.95], 46], w: [[-11.70, 1.45, 52.00], [-9.75, 1.28, 52.95], 36], to: { t: [[-11.25, 1.50, 52.12], [-9.62, 1.25, 52.95], 44], w: [[-11.45, 1.44, 52.12], [-9.75, 1.30, 52.95], 34] }, sec: 9 },
     her: { t: [[-2.52, 1.46, 49.80], [-2.38, 1.03, 52.0], 39], w: [[-2.62, 1.42, 49.95], [-2.12, 1.10, 52.0], 34] },
     lulu: { t: [[-0.55, 1.66, 53.75], [-1.16, 1.10, 50.65], 38], w: [[-0.45, 1.58, 53.6], [-1.32, 1.23, 50.65], 33] },
 };
 const shot = (n, sec = 0) => N.eye.aim(n, sec), coin = (m, vol) => N.V.play("coin", { ...ringing(m), vol }), WAY = ["dA", "dB", "dC", "dD", "dB", "dA", "dC", "dB"];
+/** Looked at from the houses they have the street lamps behind them: a little light from where one looks. [x, y, z, how much]; d…: from the middle of a door on (z) */
+const FILL = { dC: [-5.0, 2.1, 0.6, 3.2], step: [-2.3, 1.7, 54.6, 2.6], hand: [-11.3, 2.0, 51.5, 4.5] };
 /** They're before the i-th door, and one falls out. */
 function door(i) {
     const z = EA.doors[0] + i * EA.doors[1]; N.at = i; N.z = z - 1.05; N.mx = -2.75; N.mz = z - 0.75; N.mh = 0; N.lamp.position.set(-1.9, 3.1, z + 0.6); shot(WAY[i]); N.M.look(new THREE.Vector3(EA.front, 1.35, z)); const x = EA.lane - 0.55, to = z + 0.15; N.cart.flap(true);
@@ -117,7 +119,7 @@ function deed() { N.deeds++; N.deedAt = N.t; N.cart.hop(0.6); for (let k = 0; k 
 function tick(dt) {
     N.t += dt; const n = N, says = talk.speaking(); thumbs.pedals(false); thumbs.stick("off"); N.clock.tick(dt); if (N !== n) return; if (N.up && pressed() && !N.deeds) deed();
     if (N.phase === "doors") N.z += N.v * dt; N.cart.tick(dt, N.phase === "doors" ? N.v : 0, 0); stands(); N.L.update(dt, { walk: N.phase === "doors" ? N.v : 0, talk: says === "lulu" }); hers(dt, says); N.gold.tick(dt); N.V.to("night-out", 1, { tc: 0.3 }); N.V.tick();
-    const near = N.phase === "talk", m = near ? 1.5 : N.phase === "up" || N.mx < -5 ? 2.6 : 0; if (near && !N.close) { N.close = true; N.moon.position.set(-2.95, 1.30, 50.2); N.moon.color.set("#e6dcff"); /* (by the cart: a little light on her face from the front) */ } N.moon.intensity += (m - N.moon.intensity) * tau(dt, 4);
+    const near = N.phase === "talk", F = FILL[N.eye.name]; if (F) { N.moon.color.set("#ffe2bd"); N.moon.position.set(F[0], F[1], F[2] + (N.eye.name === "dC" ? EA.doors[0] + N.at * EA.doors[1] : 0)); N.moon.intensity = F[3]; } const m = F ? F[3] : near ? 1.5 : N.phase === "up" || N.mx < -5 ? 2.6 : 0; if (near && !N.close) { N.close = true; N.moon.position.set(-2.95, 1.30, 50.2); N.moon.color.set("#e6dcff"); /* (by the cart: a little light on her face from the front) */ } N.moon.intensity += (m - N.moon.intensity) * tau(dt, 4);
     N.asks = !ctx.paused && !!N.up && !N.deeds; if (N.asks) { promptAt(glyph("interact"), _v.set(EA.door[0], 0.95, EA.door[1]), N.S.set.camera, 26); N.asked = true; } else if (N.asked) { N.asked = false; HUD.prompt(""); }
     N.eye.look(dt, N.S.set.camera);
 }

@@ -1,1 +1,1 @@
-module.exports = require("./five/reel.js")("fivereel4", { from: "light", to: "ride", view: [844, 390], every: 1.5 });
+module.exports = require("./five/reel.js")("fivereel4", { from: "light", to: "ride", view: [667, 375], every: 3, quality: "low" });

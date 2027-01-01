@@ -114,7 +114,8 @@ export const SHOTS = {
     both: { t: [[4.5, 1.50, -1.35], [-0.4, 0.96, -1.13], 56], w: [[3.5, 1.35, -1.6], [-0.4, 1.00, -0.85], 40] },
     her: { t: [[1.05, 1.46, -1.42], [-1.02, 0.93, -0.28], 38], w: [[1.05, 1.42, -1.40], [-0.86, 1.13, -0.30], 35] },
     lulu: { t: [[0.55, 1.62, 1.55], [-0.02, 1.06, -1.80], 40], w: [[0.75, 1.55, 1.35], [0.16, 1.24, -1.80], 35] },
-    take: { t: [[-3.2, 1.80, -3.1], [-0.10, 0.86, -1.28], 63], w: [[-2.5, 1.60, -2.7], [-0.35, 0.86, -0.5], 42] },
+    take: { t: [[-4.2, 1.95, -3.5], [-0.15, 0.80, -0.80], 58], w: [[-2.5, 1.60, -2.7], [-0.35, 0.86, -0.5], 42] },
+    rolls: { t: [[1.9, 1.50, 3.1], [-0.40, 0.90, -0.50], 54], w: [[1.7, 1.40, 2.7], [-0.35, 1.02, -0.45], 40] },
 };
 const shot = (n, sec = 0) => N.eye.aim(n, sec);
 export const COND = { trmet: () => !!N && N.phase === "met", trpicked: () => !!N && (N.picked || facts().picked || 0) > 0, trlate: late };
@@ -129,8 +130,8 @@ export const ACT = {
         await N.clock.until(() => N.took); if (N !== n) return; HUD.prompt(""); N.asked = false; const L = N.L, a = spot(...BEHIND), b = spot(0, -PUSH.behind); L.pose("stand", 0.2);
         if (N.took === "mirel") { const M = N.M; void goes(M, spot(-0.72, -0.72), spot(0, -PUSH.behind), 1.1); } await N.clock.over(0.75, k => { L.obj.position.set(lerp(a.x, b.x, k), G, lerp(a.z, b.z, k)); L.obj.rotation.y += wrap(N.pose.h - L.obj.rotation.y) * 0.2; L.walkV = 1; }); if (N !== n) return; if (N.took === "mirel") { const o = N.cart.obj.matrixWorld; _v.set(-0.2, HANDLE.y + 0.03, HANDLE.z).applyMatrix4(o); N.M.hand = { x: _v.x, y: _v.y, z: _v.z, w: 1, left: false, g: 0.4 }; await N.clock.wait(1.1); if (N !== n) return; N.M.hand = null; }
         // (she leans into it, it squeaks, and it goes: the rest one can think)
-        N.going = []; N.phase = "goes"; const M = N.M, p = { ...N.pose }, was = [M.obj.position.x, M.obj.position.z], turn = M.obj.rotation.y; L.feel("calm"); L.pose("wr_lean", 0.25); M.pose("walk", 0.3); let u = 0; void N.clock.over(2.2, (k, dt) => {
-            const v = 1.5 * Math.min(1, k * 2.2); u += v * dt; park({ x: p.x + Math.sin(p.h) * u, z: p.z + Math.cos(p.h) * u, h: p.h }); N.cart.tick(dt, v, 0); const q = spot(0, -PUSH.behind); L.obj.position.set(q.x, G, q.z); L.obj.rotation.y = p.h; L.walkV = v * 0.7; handsOn(L, N.cart);
+        N.going = []; N.phase = "goes"; const M = N.M, p = { ...N.pose }, was = [M.obj.position.x, M.obj.position.z], turn = M.obj.rotation.y; L.feel("smile"); L.pose("wr_lean", 0.25); M.pose("walk", 0.3); shot("rolls"); let u = 0; void N.clock.over(2.2, (k, dt) => {
+            const v = 1.5 * Math.min(1, k * 2.2); u += v * dt; park({ x: p.x + Math.sin(p.h) * u, z: p.z + Math.cos(p.h) * u, h: p.h }); N.cart.tick(dt, v, 0); const q = spot(0, -PUSH.behind); L.obj.position.set(q.x, G, q.z); L.obj.rotation.y = p.h; L.walkV = v * 0.7; handsOn(L, N.cart); N.eye.p = { ...N.pose };
             const e = wrap(p.h - turn); M.obj.rotation.y = turn + e * Math.min(1, k * 3); M.obj.position.set(was[0] + Math.sin(p.h) * u * 0.92, G, was[1] + Math.cos(p.h) * u * 0.92); M.walkV = v; }); await N.clock.wait(0.7);
     },
     trout: (sec = 0.9) => stage.fade(1, sec),
@@ -177,7 +178,7 @@ function controls(ctl) { Object.assign(ctl, { throttle: 0, brake: 1, hold: true,
 const pressed = () => !!(input.pressed.interact || input.pressed.confirm);
 function look(dt, cam) { if (!N || !N.eye) return; asleep(); N.eye.look(N.seen == null ? 0 : N.t - N.seen, cam); N.seen = N.t; }
 function tick(dt) {
-    N.t += dt; asleep(); thumbs.pedals(false); SKY.wet = TR.wet; if (!N.push && N.phase !== "walk") thumbs.stick("off"); const says = talk.speaking(), n = N; if (!stage.world.run) talk.tick(dt); N.clock.tick(dt); if (N !== n) return; N.gold.tick(dt); N.fly.tick(dt); A.updateEngine(0, 0, 0, 0, false, false); N.V.to("night-out", 1, { tc: 0.3 }); N.V.tick();
+    N.t += dt; asleep(); thumbs.pedals(false); SKY.wet = TR.wet; if (N.push ? N.B && (N.push.jam || N.kicked) : N.phase !== "walk") thumbs.stick("off"); const says = talk.speaking(), n = N; if (!stage.world.run) talk.tick(dt); N.clock.tick(dt); if (N !== n) return; N.gold.tick(dt); N.fly.tick(dt); A.updateEngine(0, 0, 0, 0, false, false); N.V.to("night-out", 1, { tc: 0.3 }); N.V.tick();
     // (a street lamp's worth of light on their faces, from where one looks, while she's down behind the cart)
     { const on = N.duck && N.eye.name === "low", q = N.lit, c = ctx.camera.position, m = N.M.obj.position, d = Math.hypot(c.x - m.x, c.z - m.z) || 1; q.intensity += ((on ? 4.2 : 0) - q.intensity) * tau(dt, 6); if (on) q.position.set(m.x + (c.x - m.x) / d * 1.25, m.y + 1.15, m.z + (c.z - m.z) / d * 1.25); }
     if (N.B) { N.B.tick(dt); N.push.mi.h ??= 0; } if (N.push) return void N.push.tick(dt, { talk: says, mine: !N.B || N.phase === "push" });
