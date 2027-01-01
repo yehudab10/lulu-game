@@ -21,7 +21,7 @@ module.exports = {
     if (!await t.until(`__lulu3d.ctx.coney.in() && __lulu3d.state === "footRun" && !__lulu3d.ctx.coney.debug.Q.to`, "out at the last stop", 120000)) return; await t.frames(120);
     const F = await p.evaluate(() => window.__fp.frames), after = F.slice(at), sum = k => after.reduce((n, f) => n + f[k], 0), base = F[at].f, q = await look(p);
     if (process.env.PLAYFIRST === "print") { for (const f of after) if (busy(f)) console.log("    " + line(f, base), f.names.join(", ").slice(0, 300)); for (const w of q.all) console.log("    " + w); }
-    console.log("    pieces (ms, longest slice): " + (await t.L("__lulu3d.ctx.coney.debug.C.log")).map(a => a.join(" ")).join(" · "));
+    console.log("    pieces (ms, longest stretch, which, of): " + (await t.L("__lulu3d.ctx.coney.debug.C.log")).map(a => a.join(" ")).join(" · "));
     console.log(`    the ride: ready after ${took} frames · from its end: built ${sum("prog")} first ${sum("first")} wait ${sum("wait").toFixed(0)} ms · worst frame ${Math.max(...after.map(f => f.ms))} ms · most sent in one ${Math.max(...after.map(f => f.tex + f.buf)).toFixed(1)} MB`, JSON.stringify(await t.L("window.__ah.AHEAD")));
     const slow = (await t.L("__lulu3d.ctx.coney.debug.C.log")).filter(a => a[2] > 60 && a[0] !== "shore"); t.check("no piece of it holds the ride up (the longest slice ≤ 60 ms on a machine that draws in software)", !slow.length, JSON.stringify(slow));
     t.check(`it had all gone over in ${took} frames of the ride`, took < 1500, took);

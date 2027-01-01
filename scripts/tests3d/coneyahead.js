@@ -1,7 +1,7 @@
 // 🚇 CONEY ISLAND BUILT AHEAD (ci/ipad-smooth): in the Q it goes up a slice of a few ms a frame (features/coney/index.js › ride). Here: what stands in the end is
 // the same place as built in one go; whoever is there before it's finished finds all of it; whoever never gets there leaves nothing behind.
 module.exports = {
-  name: "coneyahead", viewport: { width: 844, height: 390 }, query: "&enable=town,foot,homes,atmos,cars,coney,coneypark,interiors,qtrain,works",
+  name: "coneyahead", viewport: { width: 844, height: 390 }, query: "&enable=all&coney=1&qtrain=1",
   save2d: { totalCoins: 500 }, save3d: { settings: { quality: "medium" } },
   async run(t) {
     const g = t.game, diff = (a, b) => { const A = JSON.parse(a), B = JSON.parse(b), out = []; for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) if (JSON.stringify(A[k]) !== JSON.stringify(B[k])) out.push(`${k}: ${JSON.stringify(A[k])} → ${JSON.stringify(B[k])}`); return out.join(" · ").slice(0, 900); };
@@ -36,7 +36,7 @@ module.exports = {
     t.check("she gets off half-way: all of it is let go of, the hills stand on the horizon again", !gone.root && !gone.steps && !gone.ahead && !gone.parts && !gone.built && !gone.far && gone.hz === hz0 && !gone.err, JSON.stringify([gone, hz, hz0]));
     // ── all of it, slice by slice ──
     await g(`(window.__ride(), true)`); if (!await t.until(`__lulu3d.ctx.coney.debug.C.sent && window.__ready()`, "all of it stands", 180000)) return;
-    const all = await g(`window.__all()`), log = await g(`ctx.coney.debug.C.log`); console.log("    pieces (ms, longest slice, which, of): " + log.map(a => a.join(" ")).join(" · "));
+    const all = await g(`window.__all()`), log = await g(`ctx.coney.debug.C.log`); console.log("    pieces (ms, longest stretch, which, of): " + log.map(a => a.join(" ")).join(" · "));
     t.check("slice by slice it's the same place: the same meshes, triangles and draws", all === ref, diff(ref, all)); t.check("the shore went up in slices", log.some(a => a[0] === "shore" && a[4] > 5), JSON.stringify(log[0]));
     if (!await go("there, all of it ready")) return; const end = await g(`window.__all()`);
     t.check("…also once she's there", end === ref, diff(ref, end)); t.check("…with the same walls", await g(`window.__walls()`) === walls, `${walls} → ${await g("window.__walls()")}`);
