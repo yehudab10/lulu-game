@@ -64,16 +64,21 @@ registerState("title", Object.assign({}, T0, {
     },
     exit(to) { if (to !== "title") coming = false; document.body.classList.remove("title-mode"); H.hideScreen(); },
 }));
-/** What she gets when she presses: her own place in it, or the beginning. */
-const hers = async () => { const two = season() === 1 && ended() && S.done.includes(LAST), q = two ? S.at && S.at[2] || {} : S, c = await chapter(q.ch || FIRST[two ? 2 : season()]), i = q.ch && q.beat ? whereIs(c, q.beat) : 0; return c.beats[Math.max(0, i)].from || {}; };
+/** What she gets when she presses the big button: her own place in it, or the beginning (other: in the other season). */
+const hers = async other => { if (!other && newer()) return {}; /* (where, further() is finding out) */ const q = other ? S.at && S.at[other] || {} : S, c = await chapter(q.ch || FIRST[other || season()]), i = q.ch && q.beat ? whereIs(c, q.beat) : 0; return c.beats[Math.max(0, i)].from || {}; };
 /** There's more since she was here: that's certain from the numbers alone (where exactly she goes on, further() finds out, and it may have to fetch a chapter for it). */
 const newer = () => { const n = S.after ? S.after[0] : Math.max(0, ...S.done); return !S.ch && n > 0 && n < OPEN && seasonOf(n + 1) === seasonOf(n); };
 const midway = () => S.ch > FIRST[season()] || S.ch > 0 && !!S.beat || newer(), ended = () => S.done.length > 0 && !midway();
+/** THE FIRST PAGE KNOWS WHICH SEASON IS NEXT FOR HER: that's the big button, and the other season is a quiet one under it. Season one until she has played it to its end; then season two.
+ *  In the middle of a season it's "Go on", whichever season it is; only whoever has looked into season two without ever having finished season one, and is still in its first chapter, gets season one first. */
+const quiet = "alt sm-less", NAME = { 1: "Season one", 2: "Season two" };
 function page() {
-    H.hideScreen(); const on_ = midway(), sad = sorry; sorry = false; afresh(); const two = OPEN >= FIRST[2], now = season(), B = [], over1 = now === 1 && S.done.includes(6), other = { label: now === 1 ? "Season two" : "Season one", cls: "alt", action: () => { turnTo(3 - now); further().catch(() => 0).then(() => (S.ch ? onward() : page())); } };
-    if (two && over1 && !on_) B.push({ ...other, cls: "" });
-    if (on_) B.push({ label: "Go on", action: () => (S.ch ? onward() : further().catch(() => { sorry = true; }).then(() => (S.ch ? onward() : page()))) }); if (on_ && aside()) B.push({ label: "Back to where you were", cls: "alt", action: () => { back(); further().catch(() => 0).then(() => (S.ch ? onward() : page())); } }); B.push({ label: on_ ? "From the beginning" : ended() ? "Play it again" : "Begin", cls: B.length ? "alt" : "", action: () => { again(); onward(); } }); if (two && !B.some(b => b.label === other.label)) B.push(other); B.push({ label: "Back to the game", cls: "ghost", action: door });
-    H.showScreen(`<h2 class="sm-t">Story Mode</h2>${sad ? `<p class="sm-s">The connection dropped. Go on when you're ready.</p>` : ended() ? `<p class="sm-s">${over1 ? "That was season one." : "That's as far as it goes for now."}${two && over1 ? "" : " When there's more, it goes on from here."}</p>` : ""}`, B, { cls: "sm-title" }); soon(hers);
+    H.hideScreen(); const on_ = midway(), sad = sorry; sorry = false; afresh(); const two = OPEN >= FIRST[2], now = season(), B = [], had1 = S.done.includes(FIRST[2] - 1), over1 = now === 1 && had1, peek = two && now === 2 && !had1 && !S.done.some(d => seasonOf(d) === 2) && S.ch <= FIRST[2];
+    const other = { label: NAME[3 - now], action: () => { turnTo(3 - now); further().catch(() => 0).then(() => (S.ch ? onward() : page())); } }, first = two && (peek || !on_ && (now === 1 ? had1 : !had1)), put = (b, cls = quiet) => B.push({ ...b, cls: B.length ? cls : "" });
+    if (first) put(other);
+    if (on_) put({ label: peek ? NAME[2] : "Go on", action: () => (S.ch ? onward() : further().catch(() => { sorry = true; }).then(() => (S.ch ? onward() : page()))) }, peek ? quiet : "alt"); if (on_ && aside()) put({ label: "Back to where you were", action: () => { back(); further().catch(() => 0).then(() => (S.ch ? onward() : page())); } }, "alt");
+    if (!(peek && on_)) put({ label: on_ ? "From the beginning" : !two ? (ended() ? "Play it again" : "Begin") : NAME[now] + (ended() ? " again" : ""), action: () => { again(); onward(); } }); if (two && !first) put(other); B.push({ label: "Back to the game", cls: "ghost", action: door });
+    H.showScreen(`<h2 class="sm-t">Story Mode</h2>${sad ? `<p class="sm-s">The connection dropped. Go on when you're ready.</p>` : ended() ? `<p class="sm-s">${over1 ? "That was season one." : "That's as far as it goes for now."}${two && over1 ? "" : " When there's more, it goes on from here."}</p>` : two && on_ && S.ch && !peek ? `<p class="sm-s">${NAME[now]}, chapter ${S.ch - FIRST[now] + 1}</p>` : ""}`, B, { cls: "sm-title" }); soon(() => hers(first ? 3 - now : 0));
 }
 addMenuItem("pause", { id: "title", order: 90, group: "exit", label: () => `${icon("home")} Story Mode's first page`, action: () => { ctx.paused = false; H.hideScreen(); setState("title"); } });
 addMenuItem("pause", { id: "restart", visible: () => false, label: "", action() { } });

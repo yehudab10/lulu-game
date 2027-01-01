@@ -1,6 +1,6 @@
 // Story Mode, chapter 5: she leaves a scene in the middle of it by way of the pause menu, "Story Mode's first page", and goes on in the same page: the same scene from its beginning, and nothing of what was left is there, heard or done any more.
 // `(name, list)`: [beat, facts, where in it (a condition; N: that scene's own now()), what that is]. facts.wrote: true → something is written on the road.
-const SEE = require("./witness.js"), INK = require("./ink5.js"), { differ } = require("./third.js"), FILE = { trail: "trail", east: "east", light: "trail", ride: "ride", row: "write", write: "write", wrote: "write", above: "above", hold: "hold", them: "them" };
+const SEE = require("./witness.js"), INK = require("./ink5.js"), { differ } = require("./third.js"), FILE = { trail: "trail", east: "east", light: "trail", ride: "ride", row: "ride", write: "write", wrote: "write", above: "above", hold: "hold", them: "them" };
 module.exports = (name, list) => ({
   name, save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: { width: 390, height: 844 },
   async run(t) {

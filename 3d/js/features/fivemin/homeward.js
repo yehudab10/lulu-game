@@ -51,15 +51,17 @@ function lane(W) {
  *  (The gas and the reverse were both held there. Whoever pressed something stood in the middle of the road for good, and could honk.) True: the hands for this frame are set. */
 export function turnBack(home, ctl, dt, past) {
     const c = ctx.car, p = toLocal(c.pos.x, c.pos.z, {}), n = toLocal(c.pos.x + Math.sin(c.h), c.pos.z + Math.cos(c.h), {}), dx = n.x - p.x, dz = n.z - p.z;
+    // (once it has turned her round it goes on for a little, as long as she's on the gas: a hand that kept pulling the other way stood there for two minutes, back and forth on the spot)
+    if (ctl.throttle > 0.05 && !(ctl.brake > 0.05)) { if (past(dx, dz)) home.brings = HW.brings; else if (home.brings > 0) { home.brings -= dt; home.drive(ctl, dt, 6); return true; } } else home.brings = 0;
     if (past(dx, dz)) { if (ctl.brake > 0.05) { ctl.throttle = 0; return true; } if (ctl.throttle > 0.05) { home.drive(ctl, dt, 6); return true; } ctl.brake = 1; ctl.hold = true; return true; }
     if (past(-dx, -dz) && ctl.brake > 0.05 && c.vF < 0.1) { ctl.brake = 1; ctl.hold = true; return true; } return false;
 }
 const _t = {};
 /** How fast the corner is taken, how hard the car slows for it, how far off its line it looks for a new one, how long her hands are off the wheel before it's the car's again (s). */
-export const HW = { turn: 5.2, slow: 2.6, lost: 5.5, rest: 0.3, soft: 0.7 };
+export const HW = { turn: 5.2, slow: 2.6, lost: 5.5, rest: 0.3, soft: 0.7, brings: 4 };
 export class Homeward {
     /** ok(node): crossings it may use (left out: all of them) */
-    constructor(name, along, ok = null, law = false) { this.law = law; this.name = name; this.along = along; this.ok = ok; this.line = null; this.way = null; this.s = 0; this.wait = 0; this.rest = 0; this.k = 0; this.off(); }
+    constructor(name, along, ok = null, law = false) { this.law = law; this.name = name; this.along = along; this.ok = ok; this.line = null; this.way = null; this.s = 0; this.wait = 0; this.rest = 0; this.brings = 0; this.k = 0; this.off(); }
     /** Her hands are on it. The way stays what it was. */
     off() { this.stuck = 0; this.back = 0; this.there = false; }
     /** Where the car is and where along the line; a new line if she has left the old one, or is past the end of it. */

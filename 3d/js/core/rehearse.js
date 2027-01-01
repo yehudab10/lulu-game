@@ -5,7 +5,7 @@
 //   a phone's driver finishes a shader only at its first real draw into that kind of target: so each is drawn once, three corners of it, into 4 × 4 pixels of the same kind, or one pixel of the screen the frame paints over
 // const q = new Rehearsal(function* (q) { yield* q.shaders(list, V); yield* q.textures(list); yield* q.draws(list, V, all); });
 //   list: meshes, in the scene or not yet (V.loose: true) · V = SCREEN(scene, cam), or { scene, cam: () => …, target: () => null (the screen) | { type, samples }, under: fn => fn() with the world as it will be then }
-//   q.tick() once a frame, before the draw (hook "prerender" / "prerenderView") · q.ready · q.hurry = true: somebody waits for it · q.blind = true: …in the dark: all of them asked for at once, the browser builds them side by side · q.end(): enough. It keeps nothing: what it made belongs to the things themselves
+//   q.tick() once a frame, before the draw (hook "prerender" / "prerenderView") · q.ready · q.knows(mesh, V): has its shader been asked for? · q.hurry = true: somebody waits for it · q.blind = true: …in the dark: all of them asked for at once, the browser builds them side by side · q.end(): enough. It keeps nothing: what it made belongs to the things themselves
 //   a job may also yield by itself: "frame" (enough for this one), "hard" (that was a heavy one: a rest), a number (so many frames), nothing (go on if there's time)
 // First used by features/fivemin/otherside.js. Test: fiveflip1–3.
 import * as THREE from "three";
@@ -44,6 +44,8 @@ export class Rehearsal {
     /** (nothing of its own stays: what it has prepared belongs to the things themselves) */
     free() { if (this.used) this.one(null, this.used); /* (three.js keeps the list of what it drew last: a whole town, for good) */ this.used = null; for (const t of this.small.values()) t.dispose(); this.small.clear(); this.stage.children = []; this.asked.clear(); this.drawn.clear(); }
     end() { this.done = this.ready = true; const j = this.job; this.job = null; if (j) try { j.return(); } catch (e) { console.error("[rehearse]", e); } this.free(); }      // (a job that has something out clears it away in its own finally)
+    /** Has its shader for V been asked for? (what has come into the scene since then hasn't one) */
+    knows(o, V) { const to = into(V), k = kind(o); return mats(o, V).every(m => this.asked.has(to + m.id + k)); }
     /** Their shaders for V, one after the other: asked for, built, looked at. */
     *shaders(list, V) {
         const r = ctx.renderer, L = r.info.programs, to = into(V), all = []; let i = 0;

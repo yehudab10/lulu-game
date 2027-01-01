@@ -18,18 +18,24 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2027-01-01 ──
+    { id: "story-fish-store", date: "2027-01-01", kind: "small", emoji: "🐟", title: "Down to the fish store",
+      text: "The drive through the puddles knows where it's going now. Ask for the fish store, and look at the road. Under it, too." },
     { id: "play-sooner", date: "2027-01-01", kind: "small", emoji: "▶️", title: "PLAY means now",
       text: "Press PLAY and you're off. The town gets itself ready while you're still looking at the title." },
     { id: "story-flip-smooth", date: "2027-01-01", kind: "small", emoji: "🙃", title: "Upside down without a hiccup",
       text: "In the story, the street turns over in one go now. It gets itself ready while you drive through the puddles." },
     { id: "story-sooner", date: "2027-01-01", kind: "small", emoji: "🎡", title: "The story picks up the pace",
       text: "Story Mode's last chapter gets to the good part sooner. Same people, less back and forth, and a new view of the town near the end." },
+    { id: "story-lean", date: "2027-01-01", kind: "small", emoji: "🪙", title: "Lean into the bends",
+      text: "Story Mode's walk through the night got quicker too. Lean into the bends: the better you lean, the more comes rolling after you." },
     { id: "story-long-night", date: "2027-01-01", kind: "small", emoji: "🌅", title: "The long night got shorter",
       text: "The end of Story Mode's fifth chapter moves along now. Keep your hand on things up there: it goes quicker when you help." },
     { id: "coney-on-the-way", date: "2027-01-01", kind: "small", emoji: "🎢", title: "Coney Island is ready when you are", where: "midwood:coneyQ",
       text: "Ride the Q to Coney Island: it gets itself ready on the way, so the doors open and you just walk off." },
     { id: "story-which-way", date: "2027-01-01", kind: "small", emoji: "👈", title: "Left here",
       text: "Lost in the dark in Story Mode? Whoever's in the car says which way, just before the corner. Drive past it and you'll hear about it." },
+    { id: "story-which-season", date: "2027-01-01", kind: "small", emoji: "🎬", title: "The right season on top",
+      text: "Story Mode's first page knows how far you are now. New here? Season one. Seen it? Season two's the big pink one." },
     // ── 2026-12-31 ──
     { id: "story-down-the-hall", date: "2026-12-31", kind: "small", emoji: "🌙", title: "The story goes down the hall",
       text: "Season two has a fifth chapter. Somebody needs help with the furniture and won't say what she likes. Go on takes you straight there." },

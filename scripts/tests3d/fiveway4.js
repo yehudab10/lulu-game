@@ -1,0 +1,3 @@
+// Story Mode at the wheel, 2.6: onto the Parkway (features/fivemin/wayword.js, tests3d/five/way.js). Somebody who does what she's told, somebody who takes the corner wrong once, somebody who doesn't know the way, nobody at all.
+const { play } = require("./five/way.js");
+module.exports = { name: "fiveway4", save2d: { totalCoins: 777 }, save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: { width: 390, height: 844 }, async run(t) { for (const who of ["told", "once", "lost", "none"]) if (!process.env.WHO || process.env.WHO.split(",").includes(who)) await play(t, "parkway", who); } };

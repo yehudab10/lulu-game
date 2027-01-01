@@ -19,14 +19,13 @@ export const CH2 = { n: 2, name: "HOME, PLEASE", upto: UPTO, beats: [
     kitchen.BEAT,
     // 2.3 · the street in the puddle
     { id: "puddle", cut: true, from: { place: "puddle", mirel: "car" }, steps: [
-        1.6, "fishstore", "nofish", "phonein", ["until", "pdbakery"], "bakeright", ["until", "pdnear"], ["go", "pdmove"], 1.6, "bakeleft", ["until", "pdset"], ["until", "pdcar"], ["go", "pdbell"], ["until", "pdunder"], "whatisthat", "thattrolley", ["until", "pdedge"],
+        1.2, "whovisit", "redsteps", 0.3, "fishstore", "nofish", "phonein", ["until", "pdcorner"], "onright", "thousand", ["until", "pdfish"], ["do", "pdlook"], 3.2, "whenwet", 0.5, ["do", "pdlooked"], ["until", "pdclear"], ["go", "pdbell"], ["until", "pdunder"], "whatisthat", "thattrolley", "hercorner", ["until", "pdedge"],
         ["do", "pdtip"]] },
     { id: "puddleold", from: { place: "puddleold", mirel: "car" }, steps: [
-        ["until", "pdgirls"], ["do", "pdsay"], "isthatyou", "driveslower", ["until", "pdpast"], ["until", "pdout"], ["do", "pdback"]] },
+        ["until", "pdgirls"], ["do", "pdsay"], "isthatyou", "driveslower", ["until", "pdpast"], ["until", "pdword"], ["go", "pdarm"], "nowleft", 0.2, "itisleft", ["until", "pdround"], ["until", "pdred"], "stopthere", ["until", "pdout"], ["do", "pdback"]] },
     { id: "puddledry", from: { place: "puddledry", mirel: "car" }, steps: [
-        5, "whovisit", "friends", "theyknow", "watchbus", ["until", "pdlot"], ["until", "pdhonk"], 0.6, "honktwo", "honkwhat", ["do", "pdhorn"], ["until", "pdlearned"], "hereiam", "tellwho", "whoever", "noanswer", "doitagain", ["do", "pdlesson"],
-        ["until", "pdvan"], ["do", "pdvanon"], ["until", "pdvangone"], 0.8, "knowhim", "knowno", ["do", "pdunbutton"], "makeright", ["until", "pdhall"], ["if", "pdishall", [["do", "pdlookhall"], 0.8, "tentofive", "nobodyfixed", "somebodycalled", "somebodygo"], ["leanleft", "notsinging", "whenyousing"]],
-        ["until", "pdnearly"], ["do", "pdkerb"], "stopthere", ["until", "pdstopped"], 1.6] },
+        ["until", "pdstopped"], 1.0, "honktwo", "honkwhat", ["do", "pdhorn"], ["until", "pdlearned"], "hereiam", "tellwho", "whoever", "noanswer", "doitagain", ["do", "pdlesson"],
+        ["until", "pdvan"], ["do", "pdvanon"], ["until", "pdvangone"], 0.8, "knowhim", "knowno", ["do", "pdunbutton"], 1.6] },
     // 2.4 · two doors
     ...doors.BEATS,
     // 2.5 · the second dish
