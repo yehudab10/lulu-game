@@ -35,6 +35,11 @@ export function inside(K) {
     for (const s of [-1, 1]) W.push([s * (w + 0.05), 0, m, 0.1, h, L, wall], [s * (w - 0.02), 0, m, 0.06, 1.05, L, dado], [s * (1.1 + (w - 1.1) / 2), 0, z1, w - 1.1, h, 0.14, wall], [s * (1.1 + (w - 1.1) / 2), 0, z1 + 0.06, w - 1.1, 1.05, 0.08, dado], [s * 1.18, 0, z1 + 0.09, 0.16, 3.2, 0.12, trim]);
     const n = tile / 2; for (let i = 0; i * n < w * 2 - 0.01; i++) for (let j = i % 2; j * n < L - 0.01; j += 2) W.push([-w + (i + 0.5) * n, -0.022, z0 - (j + 0.5) * n, n, 0.02, n, tiles[1]]); return W;
 }
+/** a warm light that falls out of an open door (at z 0, toward +z), flat on the ground */
+export function doorlight(own) {
+    const c = document.createElement("canvas"); c.width = c.height = 64; const q = c.getContext("2d"), G = q.createRadialGradient(32, 6, 2, 32, 10, 50); G.addColorStop(0, "rgba(255,196,120,.95)"); G.addColorStop(0.4, "rgba(255,170,90,.42)"); G.addColorStop(1, "rgba(255,150,80,0)"); q.fillStyle = G; q.beginPath(); q.moveTo(22, 0); q.lineTo(42, 0); q.lineTo(64, 64); q.lineTo(0, 64); q.fill();
+    const x = own(new THREE.CanvasTexture(c)); x.colorSpace = THREE.SRGBColorSpace; const p = own(new THREE.PlaneGeometry(5.6, 7.5)); p.rotateX(-Math.PI / 2); p.translate(0, 0.02, 4.0); const l = new THREE.Mesh(p, own(new THREE.MeshBasicMaterial({ map: x, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }))); l.frustumCulled = false; l.name = "DoorLight"; return l;
+}
 /** Ima as one sees her from far away: a coat, a head, a pot */
 export const sketch = () => shape([["c", 0, 0, 0, 0.32, 0.72, "#6E5470", 1.2], ["c", 0, 0.75, 0, 0.27, 0.60, "#D0208C", 1.4], ["o", 0, 1.47, 0.02, 0.17, "#F5DEC2", 1.3], ["o", 0, 1.54, -0.04, 0.19, "#6A4238"], [0.24, 0.80, 0.26, 0.34, 0.24, 0.3, "#C9D2D6", 1.4]]);
 /** Less motion, please: the device's setting, or the address (&calm=1) */

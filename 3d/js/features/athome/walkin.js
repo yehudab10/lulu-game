@@ -27,10 +27,13 @@ export function show(n) { N = n; setState("smHere"); }
 /** Seconds of walking about without anything having come of it */
 const LOST = 75;
 export class Scene {
-    constructor(o = {}) { this.o = o; this.t = 0; this.idle = 0; this.st = 0; this.Z = waits(); this.folk = []; this.on = {}; this.SHOTS = {}; this.said = []; this.solid = []; this.free = false; this.hot = null; this.asks = null; this.snap = true; this.shot = ""; this.c = new V3(); this.l = new V3(0, 0, -1); this.fov = 50; this.over = 0; this.F = null; this.speed = 1.55; this.shake = 0; talk.hush(); }
+    constructor(o = {}) { this.o = o; this.t = 0; this.idle = 0; this.st = 0; this.Z = waits(); this.folk = []; this.on = {}; this.SHOTS = {}; this.said = []; this.solid = []; this.free = false; this.hot = null; this.asks = null; this.snap = true; this.shot = ""; this.c = new V3(); this.l = new V3(0, 0, -1); this.fov = 50; this.over = 0; this.F = null; this.speed = 1.55; this.shake = 0; if (!o.held) talk.hush(); }
     use(set, box = null) { this.set = set; this.box = box; this.snap = true; set.camera.near = 0.06; if (N === this) set.show(); }
+    /** MADE WHILE ANOTHER ONE IS STILL PLAYING (o.held: chapter.js › early): a little a frame (makes: a generator, one yield between two pieces), and nothing of it begins before it's there (starts) */
+    made(job) { if (this.o.held) this.making = job; else while (!job.next().done); }
+    starts() { this.o.held = false; talk.hush(); const L = this.later_ || []; this.later_ = null; for (const f of L) this.go(f); }
     /** The script. It stops where it is when the scene is thrown away */
-    go(f) { f().catch(e => { if (!this.gone) console.error("[story] " + this.constructor.name, e); }); }
+    go(f) { if (this.o.held) { (this.later_ || (this.later_ = [])).push(f); return; } f().catch(e => { if (!this.gone) console.error("[story] " + this.constructor.name, e); }); }
     wait(s) { return this.Z.wait(s); } when(f, max) { return this.Z.when(f, max); }
 
     // ── people ──
