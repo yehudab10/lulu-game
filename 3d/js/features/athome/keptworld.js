@@ -30,16 +30,21 @@ export function keptworld(S) {
     // ── she, on a chair
     const L = PP.lulu({}), k = L.obj.scale.y, h = L.at0.head, base = { neck: [0.02, 0, 0], ...sat(k, L, SEAT), L: REST(k, 1) }, G = new THREE.Group(), P = L.def.poses, both = f => ({ L: f(1), R: f(-1) }); L.wear({ bag: false, shades: false });
     L.def = { ...L.def, poses: { ...P, back: { ...base, turn: [0, 0.10, 0], spine: [-0.20, 0.04, 0], chest: [-0.10, 0.06, 0], head: [0.16, 0.16, 0], R: REST(k, -1) }, cheek: { ...base, turn: [0, 0.10, 0], spine: [0.16, 0.06, 0], chest: [0.16, 0.10, 0], head: [-0.02, 0.22, 0.14], R: REST(k, -1), L: { in: "head", h: [0.215, h.y + 0.07, h.z + 0.245], e: [0.5, -1, 0.3], f: [0.05, 0.96, -0.20], p: [-0.80, 0.10, -0.50], g: 0.50 } }, listens: { ...base, spine: [0.04, 0, 0], chest: [0.04, 0.06, 0], head: [-0.06, 0.20, 0], R: REST(k, -1) },
+        /* (something's different: she looks up, where the lens is) */ up: { ...base, spine: [-0.02, 0, 0], chest: [-0.02, 0.10, 0], head: [-0.16, 0.24, 0], ...both(g => hand(k, g, [0.065, 0.98, 0.27], [1, -0.8, -0.2], [-0.45, 0.62, 0.10], [-0.75, 0.1, -0.5], { g: 0.42, th: 0.55 })) },
         eats: { ...base, spine: [0.10, 0, 0], chest: [0.10, 0.10, 0], head: [0, 0.20, 0], ...both(g => hand(k, g, [0.065, 0.98, 0.27], [1, -0.8, -0.2], [-0.45, 0.62, 0.10], [-0.75, 0.1, -0.5], { g: 0.42, th: 0.55 })), live(Q) { const e = bite; for (const g of "LR") { Q[g].h = [Q[g].h[0], Q[g].h[1] + 0.125 * e, Q[g].h[2] - 0.03 * e]; } Q.head[0] += 0.10 * e; } } } }; let bite = 0;
     L.pose("cheek", 0); G.add(L.obj); G.position.set(AT.her[0], 0, AT.her[1]); G.rotation.y = AT.ry; big.add(G); { const b = new Bag(), bit = (a, d, y, w, h_, t, c) => b.box(w, h_, t, c, a, y, d); bit(0, 0, SEAT - 0.02, 0.44, 0.04, 0.42, "#a8743f"); for (const y of [0.70, 0.90]) bit(0, -0.20, y, 0.44, 0.07, 0.03, "#a8743f"); for (const a of [-0.19, 0.19]) { bit(a, 0.18, SEAT / 2, 0.036, SEAT, 0.036, "#8a5a30"); bit(a, -0.20, 0.47, 0.036, 0.94, 0.036, "#8a5a30"); } put(b, "HerChair", G); }
     // ── light: one lamp over the table, and what comes out of the small house. (They're there from the beginning, at nothing: one lamp more or less, and the graphics card has to build everything anew)
-    const lamp = new THREE.PointLight("#FFCB8A", 0, 4.2 * K, 1.2), gold = new THREE.PointLight("#FFC060", 0, 1.3 * K, 1.2); lamp.position.copy(v(0.75, 1.62, 1.55)); gold.position.copy(v(hx + 0.10, TOP + 0.34, hz + 0.20)); set.add(lamp, gold);
+    const lamp = new THREE.PointLight("#FFCB8A", 0, 4.2 * K, 1.2), gold = new THREE.PointLight("#FFC060", 0, 1.3 * K, 1.2); lamp.position.copy(v(0.75, 1.62, 1.55)); gold.position.copy(v(hx + 0.10, TOP + 0.34, hz + 0.20)); hers = new THREE.PointLight("#FFB765", 0, 3.0 * K, 1.2); set.add(lamp, gold, hers);
     const N = new Hand({ size: K, sleeve: 1.2 * K, thin: 0.9 }); set.add(N.g); N.g.visible = false; let on = false, near = false, g = 0;
     const W = {
         v, H, U, T, L, G, big, bread, half, N, lamp,
         /** near: only a hand is to be seen of her, the other picture's close to the house */
         show(a, close = false) { on = a; near = close; big.visible = a; G.visible = !close; lamp.intensity = a ? 900 : 0; W.glows(g); return W; },
         glows(k_) { g = k_; gold.intensity = on ? 30 + 330 * k_ : 0; return W; },
+        /** the light in HER room: k 0 as it is … 1 somebody's pushed a lamp up to her. From behind the lens, and from above: one never sees what */
+        nearer(k_) { const e = soft(k_); hers.position.copy(v(lerp(-0.9, 0.55, e), lerp(2.9, 1.85, e), lerp(3.9, 1.95, e))); hers.intensity = on ? 1500 * e : 0; return W; },
+        /** her chair, so far from the table (sideways: then there's nobody in the picture while the lens goes past) */
+        away(k_) { G.position.set(AT.her[0] + 0.55 * k_, 0, AT.her[1] + 0.16 * k_); return W; },
         sees(p) { L.look(p ? G.worldToLocal(p.clone()) : null); return W; }, bites(k_) { bite = soft(k_); }, unwraps(k_) { opens(k_); return W; },
         tip(p, f = V(-0.55, -0.55, -0.62), palm = V(-0.30, -0.80, 0.45), fore = V(0.62, 0.42, 0.66), up = V(0.70, 0.30, 0.64), dt = 1 / 30) { N.g.visible = !!p; if (p) N.put(p, f, palm, fore, up, dt); return W; },
         /** in from the right, lying level: into the room at the end of the hall, over their heads */
