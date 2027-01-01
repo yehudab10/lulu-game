@@ -2,7 +2,7 @@
 //   Two taps one after the other, and in the picture nothing has moved in between: that mustn't happen. The sign's always inside the picture. And every scene's over in good time.
 //   A line for each scene: [what's after athome=, seconds a tapper may take, "&more=…"].  TAPS_SCENE=usingthis: only that one.
 // (7.6 plays out in the town: it's ctx.coldsoup there, and the picture's the game's own. 7.3 to 7.5 are in hometapshill.js.)
-const ROW = [["coldsoup", 230], ["usingthis", 170, "&go=1"]];
+const ROW = [["coldsoup", 230], ["usingthis", 170, "&go=1"], ["told", 260]];
 module.exports = {
   name: "hometaps7", hasTouch: true, save2d: { totalCoins: 777 }, save3d: { settings: { quality: "low" } }, viewport: { width: 390, height: 844 },
   async run(t) {

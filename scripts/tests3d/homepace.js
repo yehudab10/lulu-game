@@ -3,7 +3,7 @@
 // What it asks: doing nothing must never be the quicker way through (it may take as long: a scene with a fixed length); and somebody who does nothing gets to the end all the same.
 //   PACE_SCENE=edge,left: only those · PACE_HAND=1: only with taps
 /** when it's really over, if `done` alone won't do (hometapshill.js has it the same way) */
-const THERE = 'N.state === "there"', ROW = [["whosthat"], ["helps"], ["edge", "", 'N.beat === "end"'], ["roofs", "", THERE], ["supper", "", THERE], ["avenue", "", THERE], ["left", "", "N.over75"], ["coldsoup"], ["clear"], ["usingthis", "&go=1"], ["lastpicture", "&ending=nothing"]], MOST = 330;
+const THERE = 'N.state === "there"', ROW = [["whosthat"], ["helps"], ["edge", "", 'N.beat === "end"'], ["roofs", "", THERE], ["supper", "", THERE], ["avenue", "", THERE], ["left", "", "N.over75"], ["coldsoup"], ["clear"], ["usingthis", "&go=1"], ["told"], ["kept"], ["lastpicture", "&ending=nothing"]], MOST = 330;
 module.exports = {
   name: "homepace", hasTouch: true, save2d: { totalCoins: 777 }, save3d: { settings: { quality: "low" } }, viewport: { width: 390, height: 844 },
   async run(t) {
