@@ -16,6 +16,9 @@ export function needs(moment, make) { NEEDS[moment].push(make); emit("ahead:need
 
 const Q = typeof location !== "undefined" ? new URLSearchParams(location.search).get("ahead") : null;
 export const AHEAD = { on: Q !== "0", roots: 0, done: 0, worst: 0, draws: 0, textures: 0 };
+/** While another picture than the open world's is up (a room, a scene of Story Mode) the place behind it has time, and the frame is that picture's: so many draws in one frame, no more.
+ *  (Time alone is no measure for it: on a fast machine a hundred of a town's 300 went into one frame of a scene that has 60 of its own.) */
+const ASIDE = 4;
 const queue = [];               // { root, job, q }
 
 /** The world as it is drawn, for things that may not stand in it yet. */
@@ -61,7 +64,7 @@ export const aheadLeft = () => queue.length;
 function tick() {
     if (!queue.length || !ctx.renderer || !ctx.rawRender || !ctx.scene || ctx.skipping) return;
     const e = queue[0]; if (!e.q) e.q = new Rehearsal(e.job);
-    e.q.tick(); const c = e.q.count; AHEAD.worst = Math.max(AHEAD.worst, c.worst);
+    e.q.most = ctx.view ? ASIDE : Infinity; e.q.tick(); const c = e.q.count; AHEAD.worst = Math.max(AHEAD.worst, c.worst);
     if (e.q.done) { queue.shift(); AHEAD.done++; AHEAD.draws += c.draws; AHEAD.textures += c.textures; if (!queue.length) emit("ahead:idle", { last: e.root }); }
 }
 hook("prerender", tick);
