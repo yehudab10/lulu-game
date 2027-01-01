@@ -4,7 +4,21 @@
 
 **Start here:** this page → `BRIEF.md` (season 1) → `../home/BRIEF.md` and `../home/the-four.md` (season 2) → "Where every piece stands" below. The agents of the old session can't be woken from another account; everything they made is on the branches named here.
 
-## 2027-01-01, 06:45 UTC: where things stand
+## 2027-01-01, 17:45 UTC: where things stand (newest)
+
+**Live:** e0bfdaac0 PLAY at once · 7c6b46c99 chapter 6's last third · 22f9b6ed7 chapter 5's second half · b88995782 chapter 6's first half, lamps, Coney in pieces, the cap on what's drawn ahead (`core/ahead.js`: 4 a frame while a scene is up) · 1bf85f54a slice 1 of the hints (`fivemin/wayword.js`, 2.1).
+**Landing by itself when green:** ci/story-doors c1c8b4bb1 (run 53169315633, worktree dark2): the first page's big button is the season that's next (owner 2027-01-01; test `fivedoors`).
+
+**Season 1, at work**
+- ci/faster-gold (a2b5a6): cart + gold ride. MUST put `EA.way` back into east.js (chapter 6's last scene walks along it; without it the season doesn't end), then fivewhole61, 62, 63.
+- a3ffcb: takes out the lines nobody says any more, AFTER the gold is on main (0c796d91d isn't to be landed as it is).
+- ci/story-flip (afc81a): pictures all accepted; seven lines being recorded on ci/flip-voices; takes in 2.6 from ab7f3a (at most 6 s before the wheel is hers); fiveflip3 three times on HIGH.
+- ab7f3a: then 3.6, 3.2, 1.5 of the hints. a7d51c: the story's first button (2.9 to 3.5 s in one frame).
+**Season 2, at work**
+- ci/home-ends (a22eae) joins chapters 6 + 7; ci/home-lastkept (a9a46d) 7.9 B; ci/home-left (aa0cfd) the seams 7.2 to 7.6; ci/home-pace (af4431) the slow spots of chapters 1 to 5, in slices.
+- Then the coordinator plays endings A and B and chapters 6 + 7, `OPEN` = 13, one note, FEATURES.md. Never 6 without 7.
+
+## 2027-01-01, 06:45 UTC: (older)
 
 Landing by themselves when green (scripts in /home/user/w/scratch: landgen.sh, landafter.sh), in this order:
 1. ci/next-k (811ba7869, run 53098116823): PLAY without the long wait (edc93a586 + note). Independent of the others.
