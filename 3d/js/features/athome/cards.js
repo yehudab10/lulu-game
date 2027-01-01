@@ -12,7 +12,7 @@ import { input, rumble } from "../../input.js";
 import { needCardroom, cardroom, TOP, TAB } from "./cardroom.js";
 import * as talk from "../fivemin/talk.js";
 import { Bag } from "../fivemin/guests.js";
-import { Scene, V3, PI, cl, lerp, soft, tau } from "./walkin.js";
+import { Scene, V3, PI, cl, lerp, soft, tau, ONE } from "./walkin.js";
 import { isWide } from "./still.js";
 import { Indoors } from "./indoors.js";
 import { Corner, Peg, HEAD, NOTCH, ROW, BTN, Z } from "./littlestreet.js";
@@ -60,7 +60,7 @@ export class Cards extends Scene {
     down_(x, y, sign = false) {
         if (this.step_ === "dots") { if (sign) this.dabs(...this.next_()); else this.paints(x, y); return; } if (!this.plays_ || this.helping) return; const [a] = this.on_(x, y), C = this.C, s = this.step_, far = (u, h, v) => { const q = this.px(C.g.localToWorld(new V3(u, h, v))); return Math.hypot(q[0] - x, q[1] - y); };          // (everything's measured on the screen: a thumb is as wide as a house here)
         const may = { flag: s === "flag" || this.facts.busat != null, awn: s === "awn" || this.facts.shopat != null, row: s === "row" || this.facts.rowat != null }, F = this.P = { x, y, x0: x, y0: y, a, moved: 0 }, L = []; for (const T of C.things) { const k = T.id === "flag" ? "flag" : T === C.shop ? "awn" : T.id.startsWith("button") ? "row" : "", i = k === "row" ? +T.id[6] : 0; let d = k === "flag" ? Math.min(far(C.flag, 0.03, Z.far), far(C.flag + 0.02, 0.085, Z.far)) : k === "row" ? far(C.row[i], 0.01, Z.near - 0.018) : k === "awn" ? Math.min(far(T.x, 0.055, T.z + 0.05), far(T.x, 0.03, T.z + 0.05)) : far(T.x, T.r > 0.04 ? 0.06 : 0.02, T.z); if (k === s) d -= 14; L.push([d, k, T, i]); }
-        if (sign || this.held_) L.push([-99, s, null, 0]); /* (on the sign, or she's got hold of it already: wherever the finger is, it's this piece) */ L.sort((p, q) => p[0] - q[0]); const [d, k, K, i] = L[0]; if (d < 44) { if (k && may[k]) { F.on = k; F.i = i; F.off = k === "row" ? C.row[i] - a : C.flag - a; } else F.thing = K; }
+        if (sign || this.held_) L.push([-99, s, null, 0]); /* (on the sign, or she's got hold of it already: wherever the finger is, it's this piece) */ else if (y >= innerHeight * ONE.low) L.push([43, s, null, 0]); /* (on none of them: then it means the one whose turn it is, walkin.js) */ L.sort((p, q) => p[0] - q[0]); const [d, k, K, i] = L[0]; if (d < 44) { if (k && may[k]) { F.on = k; F.i = i; F.off = k === "row" ? C.row[i] - a : C.flag - a; } else F.thing = K; }
         if (F.on) { this.touches(F.on, F.i); } else if (F.thing) { C.lift(K, 1); F.up = K; this.touches("thing", 0, K); tone(420, 0.06, "sine", 0.05, 520); }
     }
     move_(x, y) {
