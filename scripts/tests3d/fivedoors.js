@@ -17,6 +17,12 @@ module.exports = {
         const last = await p.evaluate(async n => { const c = (await import(`/3d/js/features/fivemin/ch${n}.js`))["CH" + n]; return c.beats.at(-1).id; }, open);
         await is("both are over", { after: [open, last], done: upto(open) }, "Season two again", ["Season one"]);
         await is("season two is over, season one never played", { after: [open, last], done: upto(open).slice(6) }, "Season one", ["Season two again"]);
+        // (chapter 7 is open, and it's over: there's still soup)
+        await p.evaluate(() => { __lulu3d.ctx.five.open = 13; });
+        await is("there's still soup, both are over: back to the curb", { after: [13, "hcdark"], done: upto(13) }, "Back to the curb", ["Season two again", "Season one"], "There's still soup.");
+        await is("there's still soup, season one never finished: season one", { after: [13, "hcdark"], done: [1, 2, ...upto(13).slice(6)] }, "Season one", ["Back to the curb", "Season two again"], "There's still soup.");
+        await is("in the middle of chapter 7: on with it, no curb yet", { ch: 13, beat: "hcedge", done: upto(12) }, "Go on", ["From the beginning", "Season one"], "Season two, chapter 7");
+        await p.evaluate(n => { __lulu3d.ctx.five.open = n; }, open);
         await see({}); await p.evaluate(() => [...document.querySelectorAll("#screen .btn")].find(e => e.textContent.trim() === "Season one").click()); t.check("and it begins with chapter 1", await t.until("__lulu3d.ctx.five.S.ch === 1 && !!__lulu3d.ctx.five.S.beat", "chapter 1", 120000));
     },
 };

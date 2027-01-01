@@ -1,0 +1,2 @@
+// Story Mode, season 2, chapter 7: through somebody's dinner (features/athome/supper.js; five/houses.js).
+module.exports = require("./five/houses.js")("homesupper", { pics: [["nobody", "n.z < 9"], ["nobody", "n.z < -2.5", true], ["nobody", "n.tk > 1.35", true], ["nobody", "n.mode === 'flat' && n.flatT > 0.25", true], ["nobody", "n.done_.wall0", true], ["once", "n.mode === 'ride' && n.k > 0.15"], ["once", "n.done_.go2 && n.mode === 'flat' && n.flatT > 0.2", true], ["nobody", "n.z < -17.5", true]] });
