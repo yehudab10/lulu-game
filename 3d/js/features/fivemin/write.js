@@ -134,7 +134,7 @@ function tick(dt, Pr) {
 /** After the last coin the lamp is already on its way: a little faster than usual, if it would come too late for the white at the end. N.due: so many seconds until everything has been said. → how much faster (1: as ever) */
 function homing(dt) {
     if (N.due == null) return N.hurry = 1; N.due = Math.max(0, N.due - dt); const c = N.S.set.camera.position, w = Math.PI * 2 / LAMP.every, t = ((N.a - Math.atan2(-(-c.z - LAMP.v), c.x - LAMP.u)) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) / w; const left = t < N.due - 0.2 ? t + LAMP.every : t;
-    return N.hurry = lerp(N.hurry || 1, cl(left / (N.due + LIFT.wait * 0.45), 1, 3.2), tau(dt, 2.5));
+    return N.hurry = lerp(N.hurry || 1, cl(left / (N.due + LIFT.wait * 0.45), 1, 2.4), tau(dt, 2.5));
 }
 /** The lens: above the paper, down by the two of them, or on its way from one to the other: straight up, and looking down more and more. */
 const _p0 = new THREE.Vector3(), _d0 = new THREE.Vector3(), _d1 = new THREE.Vector3(), _l1 = new THREE.Vector3(), _u1 = new THREE.Vector3();
