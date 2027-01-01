@@ -20,6 +20,8 @@ export const NOTES = [
     // ── 2026-12-31 ──
     { id: "story-down-the-hall", date: "2026-12-31", kind: "small", emoji: "🌙", title: "The story goes down the hall",
       text: "Season two has a fifth chapter. Somebody needs help with the furniture and won't say what she likes. Go on takes you straight there." },
+    { id: "story-hand", date: "2026-12-31", kind: "small", emoji: "✋", title: "Tap the hand itself",
+      text: "In the story, put your finger right on the little hand in the picture. It listens now. It used to just float there." },
     { id: "ipad-smooth", date: "2026-12-31", kind: "small", emoji: "📱", title: "Smoother on an iPad",
       text: "On a big screen the game now finds the picture your iPad can keep up with, and remembers it for the next time you play." },
     { id: "story-turns-round", date: "2026-12-31", kind: "small", emoji: "🚗", title: "Wrong turns in the story",

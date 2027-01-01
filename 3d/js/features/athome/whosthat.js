@@ -13,7 +13,6 @@ import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
 import { gfx } from "../../core/quality.js";
 import { input, rumble } from "../../input.js";
-import { hammering } from "../fivemin/lap.js";
 import { Bag, lathe } from "../fivemin/guests.js";
 import { CAST_, hand, GLASS } from "../fivemin/upstairs.js";
 import * as card from "../fivemin/card.js";
@@ -58,12 +57,13 @@ export class Whosthat extends Scene {
         const cup = (b => { lathe(b, GLASS, "#e9e2d2", 0, 0, 0, 10); return b.done("Cup"); })(new Bag()), X = this.cupsAt = [[-1.30, -0.62], [-1.02, 1.06], [-0.56, 1.42], [0.18, 1.62], [0.62, 1.36], [1.12, 0.96], [1.32, 0.20], [1.12, -0.74], [0.56, -1.22], [-0.58, -1.20]].map(([x, z], i) => ({ x, z, i, on: 0 })), M = this.cups = new THREE.InstancedMesh(own(cup.geometry), cup.material, X.length); own(M); M.name = "Cups71"; M.frustumCulled = false; M.castShadow = M.receiveShadow = false; X.forEach((_, i) => M.setColorAt(i, new THREE.Color(["#f0b060", "#e8e2d8", "#a8d0c4"][i % 3]))); this.C.on.add(M);
         { const b = new Bag().cyl(0.095, 0.070, 0.014, "#f8f2e6", 0, 0.007, 0, 0, 0, 0, 20).box(0.070, 0.046, 0.090, "#e88a8a", 0, 0.037, 0).box(0.071, 0.010, 0.091, "#fff0e0", 0, 0.037, 0).box(0.072, 0.012, 0.092, "#fff6ee", 0, 0.064, 0).ball(0.014, 0.014, 0.014, "#d83a34", -0.012, 0.078, -0.024, 7), m = b.done("Piece"); own(m.geometry); m.castShadow = false; this.cake = new THREE.Group(); this.cake.add(m); this.cake.position.set(w ? 0.34 : 0.10, 0.002, 1.30); this.cake.scale.setScalar(1.7); this.C.on.add(this.cake);
             const q = new Bag(); for (let i = 0; i < 9; i++) q.box(0.020 + 0.012 * (i % 3), 0.010, 0.018 + 0.008 * (i % 2), "#f4f0e6", 0.052 * Math.sin(i * 2.4), 0.010 * (i % 4), 0.052 * Math.cos(i * 2.4), i, i * 2, 0); const n = this.plaster = q.done("Plaster71"); own(n.geometry); n.castShadow = false; n.visible = false; this.cake.add(n); }
+        /* start: under the chapter's title there's wall, not the lampshade: the lens begins in front of the lamp, and goes back once the title's gone */
         const H = this.H = broomhouse(); H.has(); const z = STANDS; this.SHOTS = {
-            eye: { up: [W + 0.03, 1.86, 1.35, W, 1.33, BACK, 61], wide: [W + 0.05, 1.86, 1.55, W + 0.02, 1.36, BACK, 44] }, hers: { up: [W - 0.50, 1.62, BACK + 0.13, W - 0.11, 1.53, z, 72], wide: [W - 0.60, 1.62, BACK + 0.13, W - 0.14, 1.60, z, 62] },
+            start: { up: [W + 0.03, 1.60, 0.30, W, 1.50, BACK, 61], wide: [W + 0.05, 1.56, 0.42, W + 0.02, 1.62, BACK, 50] }, eye: { up: [W + 0.03, 1.86, 1.35, W, 1.33, BACK, 61], wide: [W + 0.05, 1.86, 1.55, W + 0.02, 1.36, BACK, 44] }, hers: { up: [W - 0.50, 1.62, BACK + 0.13, W - 0.11, 1.53, z, 72], wide: [W - 0.60, 1.62, BACK + 0.13, W - 0.14, 1.60, z, 62] },
             door: { up: [W + 0.10, 1.62, 1.30, d - 0.52, 1.05, BACK, 60], wide: [W + 0.60, 1.62, 1.80, d - 0.70, 1.05, BACK, 42] }, they: { up: [1.15, 1.75, 1.55, 0.55, 1.12, -2.1, 66], wide: [W - 0.70, 1.56, BACK + 0.24, W + 1.45, 1.08, -1.30, 52] }, faces: { up: [W - 0.52, 1.56, BACK + 0.22, W + 0.92, 1.12, -1.20, 66], wide: [W - 0.70, 1.56, BACK + 0.24, W + 1.45, 1.08, -1.30, 52] },
             knock: { up: [0.12, 1.90, 3.05, 0.10, 0.86, -0.6, 62], wide: [0.25, 1.78, 2.90, 0.52, 0.74, -0.6, 46] }, broom: H.SHOTS.broom };
-        for (const n of ["eye", "hers", "door", "they", "faces", "knock"]) this.SHOTS[n] = { ...this.SHOTS[n], about: ["L"] };
-        const keep = [...Object.values(u.who).map(q => q.obj), "Cups71", "Cars", "Lamp", E.obj, this.cake]; this.glued = [...glueAll(this.C.tips, [this.C.tips], keep), ...glueAll(u.obj, [u.obj], [...keep, this.C.tips])]; this.use(s, null); this.cut("eye"); this.finger(); u.update(1 / 30); this.go(() => this.script());
+        for (const n of ["start", "eye", "hers", "door", "they", "faces", "knock"]) this.SHOTS[n] = { ...this.SHOTS[n], about: ["L"] };
+        const keep = [...Object.values(u.who).map(q => q.obj), "Cups71", "Cars", "Lamp", E.obj, this.cake]; this.glued = [...glueAll(this.C.tips, [this.C.tips], keep), ...glueAll(u.obj, [u.obj], [...keep, this.C.tips])]; this.use(s, null); this.cut(o.card ? "start" : "eye"); this.finger(); u.update(1 / 30); this.go(() => this.script());
     }
     shows(on) { for (const n in this.spots) this.u.who[n].obj.visible = on; this.here = on; }
     // ── the order of it
@@ -88,18 +88,18 @@ export class Whosthat extends Scene {
     // ── the toy. own: she does it herself
     does(what, own = false) {
         if (this.beat !== "play" && this.beat !== "come" || this.toy === false) return; if (!own) { this.did.add(what); this.quiet = 0; } const L = this.L; this.last = what;
-        if (what === "left" || what === "right") this.goal = cl((this.goal ?? L.x - this.W) + (what === "left" ? -1 : 1) * this.side / 2, -this.side, this.side); else if (what === "hop") { if (this.air == null) { this.air = 0; this.E.hops(); } } else if (what === "duck") { this.down = own ? 0.9 : 0.75; } else if (what === "blink") { this.winks = 0; this.E.shuts(); this.later(() => { this.Eye.blink(); this.E.blinks(); this.said_.push("blink"); }); }
+        if (what === "left" || what === "right") this.goal = cl((this.goal ?? L.x - this.W) + (what === "left" ? -1 : 1) * this.side / 2, -this.side, this.side); else if (what === "hop") { if (this.air == null) { this.air = 0; this.E.hops(); } } else if (what === "duck") { this.down = own ? 0.9 : 0.75; } else if (what === "blink") { if (this.t - (this.blinkt ?? -9) < 0.8) return; this.blinkt = this.t; /* (whoever taps fast is playing, too: they both blink, only not faster than an eye does) */ this.winks = 0; this.E.shuts(); this.later(() => { this.Eye.blink(); this.E.blinks(); this.said_.push("blink"); }); }
     }
     later(f) { (this.due = this.due || []).push([this.t + LATE, f]); }
     /** a finger: beside her, on her, on the table, over the window */
     finger() {
-        const el = document.getElementById("scene"), down = e => { if (this.gone || e.target !== el && !(e.target.closest && e.target.closest(".prompt"))) return; if (this.beat === "broom") { this.asked = true; return; } if (hammering(true)) return; const cam = this.set.camera, q = (y, z) => { _a.set(this.L.x, y, z).project(cam); return [(_a.x + 1) / 2 * innerWidth, (1 - _a.y) / 2 * innerHeight]; }, h = q(1.35, STANDS), t = q(TOP, -1.2), x = e.clientX - h[0], wide = Math.max(34, Math.abs(q(1.7, STANDS)[1] - q(1.0, STANDS)[1]) * 0.42); this.idle = 0; if (e.clientY > t[1]) this.does("duck"); else if (e.clientY < innerHeight * 0.20) this.does("hop"); else if (Math.abs(x) < wide) this.does("blink"); else this.does(x < 0 ? "left" : "right"); };
+        const el = document.getElementById("scene"), down = e => { if (this.gone || e.target !== el && !(e.target.closest && e.target.closest(".prompt"))) return; if (this.beat === "broom") { this.asked = true; return; } const cam = this.set.camera, q = (y, z) => { _a.set(this.L.x, y, z).project(cam); return [(_a.x + 1) / 2 * innerWidth, (1 - _a.y) / 2 * innerHeight]; }, h = q(1.35, STANDS), t = q(TOP, -1.2), x = e.clientX - h[0], wide = Math.max(34, Math.abs(q(1.7, STANDS)[1] - q(1.0, STANDS)[1]) * 0.42); this.idle = 0; if (e.clientY > t[1]) this.does("duck"); else if (e.clientY < innerHeight * 0.20) this.does("hop"); else if (Math.abs(x) < wide) this.does("blink"); else this.does(x < 0 ? "left" : "right"); };
         window.addEventListener("pointerdown", down); this.unhand = () => window.removeEventListener("pointerdown", down);
     }
     plays(dt, use) {
         const L = this.L, W = this.W, x = input.moveX || 0, y = input.moveY || 0; let v = 0; this.quiet = (this.quiet || 0) + dt;
         if (this.toy !== false && (this.beat === "play" || this.beat === "come")) {
-            if (Math.abs(x) > 0.3) { v = Math.sign(x) * 1.25 * Math.min(1, Math.abs(x) * 1.2); this.goal = null; this.quiet = 0; this.did.add(x < 0 ? "left" : "right"); } if (Math.abs(y) < 0.3) this.rest = true; else if (this.rest && Math.abs(y) > 0.55) { this.rest = false; this.does(y < 0 ? "hop" : "duck"); } if (y > 0.55) this.down = Math.max(this.down || 0, 0.1); if (use && !hammering()) this.does("blink");
+            if (Math.abs(x) > 0.3) { v = Math.sign(x) * 1.25 * Math.min(1, Math.abs(x) * 1.2); this.goal = null; this.quiet = 0; this.did.add(x < 0 ? "left" : "right"); } if (Math.abs(y) < 0.3) this.rest = true; else if (this.rest && Math.abs(y) > 0.55) { this.rest = false; this.does(y < 0 ? "hop" : "duck"); } if (y > 0.55) this.down = Math.max(this.down || 0, 0.1); if (use) this.does("blink");
             // (nobody's doing anything: she tries it out herself; and after a while the big one wants to see it more exactly)
             if (this.t > T71.first && this.quiet > T71.idle && (this.auto = (this.auto || 0) - dt) <= 0) { this.auto = T71.every; this.does(["right", "blink", "right", "duck", "left", "hop", "left", "blink"][(this.n_ = (this.n_ ?? -1) + 1) % 8], true); }
         }
@@ -109,7 +109,7 @@ export class Whosthat extends Scene {
         if (on) { const p = this.air != null ? "hop7" : this.down > 0 ? "duck7" : this.winks != null ? "blink7" : "stand"; if (p !== L.still) { L.pose(p, p === "stand" ? 0.22 : 0.10); L.f.feel(p === "blink7" ? { blink: 1 } : { wide: 0.35, browL: 0.4, browR: 0.4 }); } } this.low7 = lerp(this.low7 || 0, this.down > 0 && on ? 1 : 0, tau(dt, 12));
     }
     every(dt, use) {
-        if (use && this.beat === "broom") this.asked = true; if (this.o.card) { if (!this.carded && this.t > 0.15) { this.carded = true; card.chapter("7 · IT'S GETTING COLD"); } card.tick(dt); } this.E.tick(dt); if (this.set === this.H.set) { this.H.update(dt); return; }
+        if (use && this.beat === "broom") this.asked = true; if (this.o.card) { if (!this.carded && this.t > 0.15) { this.carded = true; card.chapter("7 · IT'S GETTING COLD"); } card.tick(dt); if (this.shot === "start" && this.t > 3.3) this.cut("eye", 2.4); } this.E.tick(dt); if (this.set === this.H.set) { this.H.update(dt); return; }
         const L = this.L, W = this.W, E = this.Eye; this.plays(dt, use); if (this.beat === "play") this.spot = this.t > T71.first ? _p.set(L.x, 1.12 + L.y - 0.36 * (this.low7 || 0), L.z) : null; else if (this.spot && this.beat !== "broom") this.spot = null;
         // ── LATE seconds later: it looks where she was then. And the one in its sparkle, who's in no hurry either
         this.past.push([this.t, (L.x - W) / this.side, -0.30 - 0.60 * (this.low7 || 0) + 2.6 * L.y, this.low7 || 0]); while (this.past.length > 1 && this.past[1][0] <= this.t - LATE) this.past.shift(); const q = this.past[0]; if (this.beat === "play" || this.beat === "come") E.look(q[1] * 0.95, q[2]).wide(q[2] > 0.1 ? 0.5 : 0); E.sees(q[1], q[3]); if (this.due) this.due = this.due.filter(([at, f]) => (at <= this.t ? (f(), false) : true));
