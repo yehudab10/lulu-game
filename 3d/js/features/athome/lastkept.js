@@ -30,7 +30,7 @@ class Night { constructor() { this.set = makeSet({ light: "night" }); this.set.s
 const CAM = {
     she: [[[0.34, 1.50, 2.42], [1.33, 1.02, 0.72], 56], [[0.30, 1.42, 2.10], [1.38, 1.02, 0.66], 38]],
     door: [[[1.02, TOP + 0.060, 0.93], [1.108, TOP + 0.030, 0.70], 42], [[1.00, TOP + 0.055, 0.92], [1.112, TOP + 0.028, 0.70], 30]],
-    last: [[[0.46, 1.36, 2.10], [1.37, 1.03, 0.74], 54], [[0.42, 1.32, 1.86], [1.37, 1.04, 0.70], 37]],
+    last: [[[0.46, 1.36, 2.10], [1.37, 1.03, 0.74], 54], [[0.42, 1.34, 1.92], [1.37, 1.09, 0.70], 38]],
 };
 export class Ending {
     constructor(S) { this.S = S; this.ph = "room"; this.k = 0; this.t = 0; }
@@ -43,7 +43,7 @@ export class Ending {
     /** the move back, k 0 … 1: every second so many times farther from her couch than the second before (5.7) */
     goes(c, k) {
         this.small(k > 0.45); const S = this.S, s = S.stands, A = this.A, z = this.end_ || (this.end_ = (() => { const e = new THREE.PerspectiveCamera(50, c.aspect, 1, 9), [p, q, f] = CAM.she[+S.wide]; e.position.copy(this.W.v(...p)); e.lookAt(this.W.v(...q)); const d = (pos, qu) => { const v = pos.clone().sub(A), l = v.length(); return { l, d: v.divideScalar(l), a: A.clone().sub(pos).applyQuaternion(qu.clone().invert()).normalize(), q: qu.clone() }; }; return { from: { ...d(s.p, s.q), fov: s.fov }, to: { ...d(e.position, e.quaternion), fov: f } }; })()), e = soft(k), a = z.from, b = z.to;
-        const l = lg(a.l, b.l, k), d = a.d.clone().lerp(b.d, e); d.x -= 0.55 * Math.sin(PI * k); /* (round her, not past her nose) */ d.normalize(); const is = a.a.clone().lerp(b.a, e).normalize(); c.position.copy(A).addScaledVector(d, l); const q = a.q.clone().slerp(b.q, e); c.quaternion.setFromUnitVectors(is.applyQuaternion(q), d.clone().negate()).multiply(q); const u = new THREE.Euler().setFromQuaternion(c.quaternion, "YXZ"); u.z = 0; c.quaternion.setFromEuler(u); c.fov = lerp(a.fov, b.fov, e); c.near = lg(0.1, 4, cl(k * 1.4)); c.far = 6e4; c.updateProjectionMatrix(); c.updateMatrixWorld();
+        const l = lg(a.l, b.l, k), d = a.d.clone().lerp(b.d, e); d.x -= 0.55 * Math.sin(PI * k); /* (round her, not past her nose) */ d.normalize(); const is = a.a.clone().lerp(b.a, e).normalize(); c.position.copy(A).addScaledVector(d, l); const q = a.q.clone().slerp(b.q, e); c.quaternion.setFromUnitVectors(is.applyQuaternion(q), d.clone().negate()).multiply(q); const u = new THREE.Euler().setFromQuaternion(c.quaternion, "YXZ"); u.z = 0; c.quaternion.setFromEuler(u); c.fov = lerp(a.fov, b.fov, e) + (S.wide ? 17 * Math.sin(PI * cl((k - 0.35) / 0.65)) : 0); /* (sideways: wide enough in between that her head's all there when she comes into it) */ c.near = lg(0.1, 4, cl(k * 1.4)); c.far = 6e4; c.updateProjectionMatrix(); c.updateMatrixWorld();
     }
     /** close to the last room of her hall, through the open front */
     inside(c) { const S = this.S, x = this.W.H.room(S.flat.plan.n), w = S.wide; c.position.set(x + (w ? -0.5 : 0.1), w ? 1.95 : 2.05, w ? 8.4 : 12.2); c.near = 0.2; c.far = 6e4; c.fov = w ? 30 : 42; c.lookAt(x + (w ? -0.1 : 0.05), 1.12, 0.6); c.updateProjectionMatrix(); c.updateMatrixWorld(); }

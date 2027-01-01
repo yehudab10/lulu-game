@@ -31,7 +31,7 @@ export class Door {
     update(dt) {
         this.t += dt; const { opens, up, x } = this.k, p = this.p, w = isWide(), c = this.camera; this.leaf.rotation.y = 1.75 * opens; this.l.intensity = 9 + 16 * opens; const z = lerp(3.05, -0.35, x); p.obj.position.set(lerp(-0.05, 0.62, cl(x * 1.6)), x > 0.62 ? 0.02 : 0, z); p.obj.rotation.y = lerp(PI - 0.55, PI, soft(x * 4)); p.obj.visible = z > 0.1;
         p.look(up > 0.5 ? this.camera.position : new V3(0.7, 1.45, 0.3)); p.update(dt, { walk: x > 0 && x < 1 ? 0.9 : 0 }); this.E.update(dt);
-        const S = this.shot === "up" ? (w ? { at: [0.9, 13.5, 8.6], to: [0.15, 0.8, 2.6], f: 21 } : { at: [0.9, 13.5, 8.2], to: [0.2, 0.7, 2.5], f: 27 }) : w ? { at: [-3.3, 1.55, 4.7], to: [0.30, 1.35, 1.6], f: 40 } : { at: [-2.5, 1.60, 7.0], to: [0.10, 1.42, 1.6], f: 42 }; c.position.set(...S.at); c.lookAt(...S.to); c.fov = S.f; c.updateProjectionMatrix(); c.updateMatrixWorld();
+        const S = this.shot === "up" ? (w ? { at: [0.9, 13.5, 8.6], to: [0.10, 0.9, 2.75], f: 16 } : { at: [0.9, 13.5, 8.2], to: [0.10, 0.85, 2.7], f: 22 }) : w ? { at: [-3.3, 1.55, 4.7], to: [0.30, 1.35, 1.6], f: 40 } : { at: [-2.5, 1.60, 7.0], to: [0.10, 1.42, 1.6], f: 42 }; c.position.set(...S.at); c.lookAt(...S.to); c.fov = S.f; c.updateProjectionMatrix(); c.updateMatrixWorld();
     }
     drops() { if (this.gone) return; this.gone = true; this.set.dispose(); }
 }

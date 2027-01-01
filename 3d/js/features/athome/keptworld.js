@@ -42,7 +42,7 @@ export function keptworld(S) {
         show(a, close = false) { on = a; near = close; big.visible = a; G.visible = !close; lamp.intensity = a ? 900 : 0; W.glows(g); return W; },
         glows(k_) { g = k_; gold.intensity = on ? 30 + 330 * k_ : 0; return W; },
         /** the light in HER room: k 0 as it is … 1 somebody's pushed a lamp up to her. From behind the lens, and from above: one never sees what */
-        nearer(k_) { const e = soft(k_); hers.position.copy(v(lerp(-0.9, 0.95, e), lerp(3.0, 2.10, e), lerp(3.9, 1.72, e))); hers.intensity = on ? 3600 * e : 0; return W; },
+        nearer(k_) { const e = soft(k_); hers.position.copy(v(lerp(-0.9, 0.95, e), lerp(3.0, 2.10, e), lerp(3.9, 1.72, e))); hers.intensity = on ? 4800 * e : 0; return W; },
         /** her chair, so far from the table (sideways: then there's nobody in the picture while the lens goes past) */
         away(k_) { G.position.set(AT.her[0] + 0.85 * k_, 0, AT.her[1] + 0.22 * k_); return W; },
         sees(p) { L.look(p ? G.worldToLocal(p.clone()) : null); return W; }, bites(k_) { bite = soft(k_); }, unwraps(k_) { opens(k_); return W; },
