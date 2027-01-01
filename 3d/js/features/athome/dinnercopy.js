@@ -11,8 +11,8 @@ const HAND = { comb: 1, baton: 1, phone: 1, toss: 1, held: 1, listens: 1, hat: 1
 /** two at once: something new. (fork and spoon isn't one: from a few tables away it can't be told from eating, nor can a fork behind an ear. Then the first one goes back) */
 export const PAIRS = { "fork+roll": "dance", "fork+shoe": "violin", "roll+spoon": "egg", "roll+shoe": "calls", "shoe+spoon": "cobbler" };
 const pair = (a, b) => [a, b].sort().join("+");
-/** THE NUMBERS, in seconds. cross: how long it takes to the far wall. That's the joke. · bait, anyway: when something falls off the table, in a quiet moment, and without one · after: so long she may go on when everybody's back up and the gentleman has had his look, and only as long as there's something new (stale); all: and then it's late, whatever a hand does */
-export const N = { cross: 2.0, lady: 0.95, gent: 1.75, rest: 2.5, first: 3.0, late: 1.1, alone: 1.9, heads: 3.4, empty: 6, by: 9, bait: 44, anyway: 6, baited: 7, waves: 3, knows: 20, after: 20, stale: 5, all: 98 };
+/** THE NUMBERS, in seconds. cross: how long it takes to the far wall. That's the joke. · bait, anyway: when something falls off the table, in a quiet moment, and without one · after: so long she may go on when everybody's back up and the gentleman has had his look, and only as long as there's something new (stale); all: and then it's late, whatever a hand does · hers: the same three once somebody has touched anything: whoever plays is never here longer than whoever only watches */
+export const N = { cross: 2.0, lady: 0.95, gent: 1.75, rest: 2.5, first: 3.0, late: 1.1, alone: 1.9, heads: 3.4, empty: 6, by: 9, bait: 44, anyway: 6, baited: 7, waves: 3, knows: 20, after: 20, stale: 5, all: 98, hers: { bait: 30, anyway: 4, all: 79 } };
 const REST = { nap: 0, nose: false, does: "", at: "sit" }, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), HZ = 60, LONG = 1024;
 /** What she does by herself when nobody does anything */
 const SELF = ["nose", "nose", "napkin", "spoon", "chair", "chair", "roll", "roll", "shoe", "fork"];
@@ -84,9 +84,9 @@ export class Copy {
         if (this.back && t > this.back) { this.back = 0; if (this.plays) { this.gusts.push(t); if (this.gusts.length > 4) this.gusts.shift(); this.says("gust"); if (this.now.nap) { const l = { ...this.now, nap: 0 }; this.log.push({ t, look: l, how: "back" }); this.now = l; } } }
         if (this.now.does === "baton" && t > this.beatAt && this.plays) this.strike(true);
         const yawns = () => { this.look(this.empties({ does: "yawn", at: "sit" }), "wave", 3.2); this.phase_("yawn"); };
-        const late = t > N.all || this.pt > N.after && t - this.fresh > N.stale; if (this.plays && this.now.at === "under") { if (this.met && late) yawns(); else if (this.idle > 4.5) this.surfaces(); }
+        const Q = this.touched ? N.hers : N, late = t > Q.all || this.pt > N.after && t - this.fresh > N.stale; if (this.plays && this.now.at === "under") { if (this.met && late) yawns(); else if (this.idle > 4.5) this.surfaces(); }
         else if (this.plays) {
-            if (P === "play" && !this.unders && (this.now.at === "sit" && !this.one && (t > N.bait || this.tried.size > 11 && t > 34) || t > N.bait + N.anyway)) /* (a quiet moment for it; and whoever never leaves one gets it anyway) */ { const id = this.gone = this.use("roll") ? "spoon" : "roll"; this.hands = this.hands.filter(q => q[0] !== id); this.look({ does: this.does(), at: "sit", ...(id === "spoon" ? { nose: false } : {}) }); this.says("falls", { id }); this.phase_("bait"); }
+            if (P === "play" && !this.unders && (this.now.at === "sit" && !this.one && t > Q.bait || t > Q.bait + Q.anyway)) /* (a quiet moment for it; and whoever never leaves one gets it anyway) */ { const id = this.gone = this.use("roll") ? "spoon" : "roll"; this.hands = this.hands.filter(q => q[0] !== id); this.look({ does: this.does(), at: "sit", ...(id === "spoon" ? { nose: false } : {}) }); this.says("falls", { id }); this.phase_("bait"); }
             else if (P === "bait" && this.pt > N.baited && (this.idle > 0.6 || this.pt > N.baited + 5)) this.under();
             else if (this.met) { if (this.idle > 7 || late) yawns(); }
             else if (P === "play" && this.idle > 5.0) this.bySelf();
