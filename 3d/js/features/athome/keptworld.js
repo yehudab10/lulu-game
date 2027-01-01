@@ -29,7 +29,7 @@ export function keptworld(S) {
     const bread = new THREE.Group(), half = thing("lunch"), paper = put(new Bag().box(0.17, 0.003, 0.15, "#f2ead8", 0, 0.002, 0, 0.04, 0.3, 0).box(0.15, 0.003, 0.05, "#e9dfc8", 0.01, 0.006, -0.075, 0.5, 0.3, 0), "Paper", bread); bread.add(half); half.position.y = 0.012; bread.position.set(AT.bread[0], TOP, AT.bread[1]); big.add(bread); void paper;
     // ── she, on a chair
     const L = PP.lulu({}), k = L.obj.scale.y, h = L.at0.head, base = { neck: [0.02, 0, 0], ...sat(k, L, SEAT), L: REST(k, 1) }, G = new THREE.Group(), P = L.def.poses, both = f => ({ L: f(1), R: f(-1) }); L.wear({ bag: false, shades: false });
-    L.def = { ...L.def, poses: { ...P, cheek: { ...base, turn: [0, 0.10, 0], spine: [0.16, 0.06, 0], chest: [0.16, 0.10, 0], head: [-0.02, 0.22, -0.14], R: { in: "head", h: [-0.115, h.y + 0.005, h.z + 0.100], e: [-1, -1, 0.3], f: [-0.10, 0.96, -0.10], p: [0.75, 0.10, -0.55], g: 0.50 } }, listens: { ...base, spine: [0.04, 0, 0], chest: [0.04, 0.06, 0], head: [-0.06, 0.20, 0], R: REST(k, -1) },
+    L.def = { ...L.def, poses: { ...P, cheek: { ...base, turn: [0, 0.10, 0], spine: [0.16, 0.06, 0], chest: [0.16, 0.10, 0], head: [-0.02, 0.22, 0.14], R: REST(k, -1), L: { in: "head", h: [0.115, h.y + 0.005, h.z + 0.100], e: [1, -1, 0.3], f: [0.10, 0.96, -0.10], p: [-0.75, 0.10, -0.55], g: 0.50 } }, listens: { ...base, spine: [0.04, 0, 0], chest: [0.04, 0.06, 0], head: [-0.06, 0.20, 0], R: REST(k, -1) },
         eats: { ...base, spine: [0.10, 0, 0], chest: [0.10, 0.10, 0], head: [0, 0.20, 0], ...both(g => hand(k, g, [0.065, 0.98, 0.27], [1, -0.8, -0.2], [-0.45, 0.62, 0.10], [-0.75, 0.1, -0.5], { g: 0.42, th: 0.55 })), live(Q) { const e = bite; for (const g of "LR") { Q[g].h = [Q[g].h[0], Q[g].h[1] + 0.125 * e, Q[g].h[2] - 0.03 * e]; } Q.head[0] += 0.10 * e; } } } }; let bite = 0;
     L.pose("cheek", 0); G.add(L.obj); G.position.set(AT.her[0], 0, AT.her[1]); G.rotation.y = AT.ry; big.add(G); { const b = new Bag(), bit = (a, d, y, w, h_, t, c) => b.box(w, h_, t, c, a, y, d); bit(0, 0, SEAT - 0.02, 0.44, 0.04, 0.42, "#a8743f"); for (const y of [0.70, 0.90]) bit(0, -0.20, y, 0.44, 0.07, 0.03, "#a8743f"); for (const a of [-0.19, 0.19]) { bit(a, 0.18, SEAT / 2, 0.036, SEAT, 0.036, "#8a5a30"); bit(a, -0.20, 0.47, 0.036, 0.94, 0.036, "#8a5a30"); } put(b, "HerChair", G); }
     // ── light: one lamp over the table, and what comes out of the small house. (They're there from the beginning, at nothing: one lamp more or less, and the graphics card has to build everything anew)
@@ -42,6 +42,10 @@ export function keptworld(S) {
         glows(k_) { g = k_; gold.intensity = on ? 30 + 330 * k_ : 0; return W; },
         sees(p) { L.look(p ? G.worldToLocal(p.clone()) : null); return W; }, bites(k_) { bite = soft(k_); },
         tip(p, f = V(-0.55, -0.55, -0.62), palm = V(-0.30, -0.80, 0.45), fore = V(0.62, 0.42, 0.66), up = V(0.70, 0.30, 0.64), dt = 1 / 30) { N.g.visible = !!p; if (p) N.put(p, f, palm, fore, up, dt); return W; },
+        /** in from the right, lying level: into the room at the end of the hall, over their heads */
+        pokes(p) { return W.tip(p, V(-0.86, -0.20, -0.46), V(-0.30, -0.80, 0.50), V(0.84, 0.16, 0.52), V(0.80, 0.20, 0.56)); },
+        /** at the small door: low, from the right and the front */
+        touches(p) { return W.tip(p, V(-0.66, -0.38, -0.64), V(-0.45, -0.60, 0.66), V(0.72, 0.36, 0.60), V(0.74, 0.30, 0.60)); },
         update(dt) { if (!on) return; if (!near) { L.update(dt, { sit: true }); T.size(innerHeight * Math.min(2, globalThis.devicePixelRatio || 1)); } T.update(dt); D.update(dt); U.update(dt); },
         free() { N.free(); T.dispose(); D.dispose(); U.dispose(); if (L.free) L.free(); },
     };

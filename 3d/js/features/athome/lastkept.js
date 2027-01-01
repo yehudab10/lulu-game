@@ -19,7 +19,7 @@ const Q = new URLSearchParams(typeof location !== "undefined" ? location.search 
 /** the lens, in the big room's meters: [upright, sideways], from, to, fov */
 const CAM = {
     she: [[[0.34, 1.50, 2.42], [1.33, 1.02, 0.72], 56], [[0.30, 1.42, 2.10], [1.38, 1.02, 0.66], 38]],
-    door: [[[1.00, TOP + 0.115, 1.03], [1.105, TOP + 0.035, 0.70], 40], [[0.98, TOP + 0.085, 0.96], [1.105, TOP + 0.036, 0.70], 32]],
+    door: [[[1.02, TOP + 0.060, 0.93], [1.108, TOP + 0.030, 0.70], 42], [[1.00, TOP + 0.055, 0.92], [1.112, TOP + 0.028, 0.70], 30]],
     last: [[[0.46, 1.36, 2.10], [1.37, 1.03, 0.74], 54], [[0.42, 1.32, 1.86], [1.37, 1.04, 0.70], 37]],
 };
 export class Ending {
@@ -33,10 +33,10 @@ export class Ending {
     /** the move back, k 0 … 1: every second so many times farther from her couch than the second before (5.7) */
     goes(c, k) {
         const S = this.S, s = S.stands, A = this.A, z = this.end_ || (this.end_ = (() => { const e = new THREE.PerspectiveCamera(50, c.aspect, 1, 9), [p, q, f] = CAM.she[+S.wide]; e.position.copy(this.W.v(...p)); e.lookAt(this.W.v(...q)); const d = (pos, qu) => { const v = pos.clone().sub(A), l = v.length(); return { l, d: v.divideScalar(l), a: A.clone().sub(pos).applyQuaternion(qu.clone().invert()).normalize(), q: qu.clone() }; }; return { from: { ...d(s.p, s.q), fov: s.fov }, to: { ...d(e.position, e.quaternion), fov: f } }; })()), e = soft(k), a = z.from, b = z.to;
-        const l = lg(a.l, b.l, k), d = a.d.clone().lerp(b.d, e).normalize(), is = a.a.clone().lerp(b.a, e).normalize(); c.position.copy(A).addScaledVector(d, l); const q = a.q.clone().slerp(b.q, e); c.quaternion.setFromUnitVectors(is.applyQuaternion(q), d.clone().negate()).multiply(q); const u = new THREE.Euler().setFromQuaternion(c.quaternion, "YXZ"); u.z = 0; c.quaternion.setFromEuler(u); c.fov = lerp(a.fov, b.fov, e); c.near = lg(0.1, 4, cl(k * 1.4)); c.far = 6e4; c.updateProjectionMatrix(); c.updateMatrixWorld();
+        const l = lg(a.l, b.l, k), d = a.d.clone().lerp(b.d, e); d.x -= 0.55 * Math.sin(PI * k); /* (round her, not past her nose) */ d.normalize(); const is = a.a.clone().lerp(b.a, e).normalize(); c.position.copy(A).addScaledVector(d, l); const q = a.q.clone().slerp(b.q, e); c.quaternion.setFromUnitVectors(is.applyQuaternion(q), d.clone().negate()).multiply(q); const u = new THREE.Euler().setFromQuaternion(c.quaternion, "YXZ"); u.z = 0; c.quaternion.setFromEuler(u); c.fov = lerp(a.fov, b.fov, e); c.near = lg(0.1, 4, cl(k * 1.4)); c.far = 6e4; c.updateProjectionMatrix(); c.updateMatrixWorld();
     }
     /** close to the last room of her hall, through the open front */
-    inside(c) { const S = this.S, x = this.W.H.room(S.flat.plan.n), w = S.wide; c.position.set(x + (w ? -0.5 : 0.1), w ? 1.95 : 2.05, w ? 8.4 : 10.2); c.near = 0.2; c.far = 6e4; c.fov = w ? 30 : 42; c.lookAt(x + (w ? -0.1 : 0.05), 1.12, 0.6); c.updateProjectionMatrix(); c.updateMatrixWorld(); }
+    inside(c) { const S = this.S, x = this.W.H.room(S.flat.plan.n), w = S.wide; c.position.set(x + (w ? -0.5 : 0.1), w ? 1.95 : 2.05, w ? 8.4 : 12.2); c.near = 0.2; c.far = 6e4; c.fov = w ? 30 : 42; c.lookAt(x + (w ? -0.1 : 0.05), 1.12, 0.6); c.updateProjectionMatrix(); c.updateMatrixWorld(); }
     async plays() {
         const S = this.S, W = this.W, E = this.E, D = this.D, over = (s, f) => S.Z.over(s, f); if (this.pic >= 0) { this.still(this.pic); return new Promise(() => { }); }
         // back, back, back
@@ -50,12 +50,12 @@ export class Ending {
         // half a sandwich
         W.show(true); W.L.pose("eats", 0.1); W.sees(W.v(AT.house[0] + 0.1, TOP + 0.33, AT.house[1])); this.eats = true; this.shot("last"); S.seen_(); await S.wait(T.bread + T.last);
     }
-    finger(k) { const W = this.W, a = AT.house, e = soft(cl(k * 2.4)), o = soft(cl((k - 0.45) / 0.5)); W.H.enter(o); W.tip(W.v(a[0] + 0.0085 + 0.05 * (1 - e) - 0.004 * o, TOP + 0.022 + 0.05 * (1 - e), a[1] + 0.071 + 0.05 * (1 - e) + 0.010 * o)); }
-    pushes(k) { const E = this.E, a = cl(k / 0.35), b = cl((k - 0.35) / 0.65); E.lamp(b); this.W.tip(E.post.clone().add(new V3(2.2, 1.6, 2.6).multiplyScalar(1 - soft(a)))); this.fing = true; }
-    leaves(k) { this.W.tip(this.E.post.clone().add(new V3(2.2, 1.6, 2.6).multiplyScalar(soft(k)))); }
+    finger(k) { const W = this.W, a = AT.house, e = soft(cl(k * 2.4)), o = soft(cl((k - 0.45) / 0.5)); W.H.enter(o); W.touches(W.v(a[0] + 0.0105 + 0.05 * (1 - e) - 0.004 * o, TOP + 0.022 + 0.05 * (1 - e), a[1] + 0.071 + 0.05 * (1 - e) + 0.010 * o)); }
+    pushes(k) { const E = this.E, a = cl(k / 0.35), b = cl((k - 0.35) / 0.65); E.lamp(b); this.W.pokes(E.post.clone().add(new V3(3.4, 0.9, 2.4).multiplyScalar(1 - soft(a)))); this.fing = true; }
+    leaves(k) { this.W.pokes(this.E.post.clone().add(new V3(3.4, 0.9, 2.4).multiplyScalar(soft(k)))); }
     /** one of its pictures: 0 her room · 1 … 2 the way back · 3 she · 4 the small door · 5 Ima and the door · 6 she looks up · 7 two cloths, the lamp's too far away · 8 pushed nearer · 9 half a sandwich */
     still(n) {
-        const S = this.S, W = this.W, E = this.E, D = this.D; if (n === 0) return; W.show(true, n === 4 || n === 7 || n === 8); W.sees(W.v(AT.house[0], TOP + 0.33, AT.house[1]));
+        const S = this.S, W = this.W, E = this.E, D = this.D; S.dark(0); S.looks(null); E.show(false); W.tip(null); W.show(false); this.eats = false; if (n === 0) return S.eye(null); W.show(true, n === 4 || n === 7 || n === 8); W.sees(W.v(AT.house[0], TOP + 0.33, AT.house[1]));
         if (n < 3) S.eye(c => this.goes(c, [0, 0.45, 0.75][n])); else if (n === 3) this.shot("she"); else if (n === 4) { this.shot("door"); this.finger(0.78); } else if (n === 5 || n === 6) { S.looks(D); D.k.opens = 1; D.k.up = n === 6 ? 1 : 0; D.cut(n === 6 ? "up" : "door"); }
         else if (n < 9) { E.show(true); E.comes(1); E.ima.pose("sits9", 0); E.sat = true; if (n === 8) this.pushes(1); S.eye(c => this.inside(c)); } else { E.show(true); E.lamp(1); E.show(true); W.L.pose("eats", 0); this.eats = true; this.shot("last"); }
     }
