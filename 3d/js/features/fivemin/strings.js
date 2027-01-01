@@ -63,7 +63,7 @@ addTouchButton({ id: "smHall", emoji: "✋", label: "\u00a0", action: "interact"
 
 /** A finger on a string: that one. Not on a button. */
 function tap(e) {
-    if (!N || N.phase !== "harp" || ctx.paused || e.target && e.target.closest && e.target.closest("button, .tbtn")) return; const c = N.S.set.camera, x = e.clientX / innerWidth, y = e.clientY / innerHeight; let best = -1, bd = GO.near * (tall() ? 1 : 0.5);
+    if (!N || N.phase !== "harp" || ctx.paused || e.target && e.target.closest && e.target.closest("button, .tbtn, .prompt")) return; /* (.prompt, the ✋ on the string it stands at: night.js presses that one, and it would sound twice) */ const c = N.S.set.camera, x = e.clientX / innerWidth, y = e.clientY / innerHeight; let best = -1, bd = GO.near * (tall() ? 1 : 0.5);
     N.S.S.forEach((s, i) => { _a.set(s.x, HL.eye, s.z).project(c); _b.set(s.x, HL.low, s.z).project(c); const top = (1 - _a.y) / 2 - 0.05, bot = (1 - _b.y) / 2 + 0.09, d = Math.abs((_b.x + 1) / 2 - x); if (y > top && y < bot && d < bd) { bd = d; best = i; } }); if (best >= 0) { pull(best); if (N) N.tapped = true; }
 }
 const once = (k, f) => { if (!N.done.has(k)) { N.done.add(k); f(); } };
