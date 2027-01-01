@@ -4,7 +4,22 @@
 
 **Start here:** this page → `BRIEF.md` (season 1) → `../home/BRIEF.md` and `../home/the-four.md` (season 2) → "Where every piece stands" below. The agents of the old session can't be woken from another account; everything they made is on the branches named here.
 
-## 2027-01-01, 17:45 UTC: where things stand (newest)
+## 2027-01-01, 20:50 UTC: where things stand (newest)
+
+**Live and in the app:** everything below plus 07378431a the season buttons · 85f5051a1 the gold ride shorter, 101 unused lines out · e0a923dc2 the world flip with its reason (2.3, 2.6).
+**Landing by themselves when green** (worktrees music and final, logs gh-kerb.log / gh-67.log in /home/user/w/scratch):
+1. ci/next-k 11c714c71 (run 53196050824): the kerb picture in 2.3.
+2. **ci/next-s2 39702ed6f (run 53196898368): SEASON 2, CHAPTERS 6 + 7, `OPEN` = 13.** One commit from ci/home-ends 3a663232e. The coordinator played chapter 6, and chapter 7 with endings A and B, on fe70092a5 (the head before three small mends): no errors, pictures accepted. Left out on purpose, because main is public: docs/next/five, docs/story/sound/make, scripts/athome, scripts/homerun, scripts/sketch, guests.md, platz.md, upstairs.md.
+
+**After that**
+- ci/home-tempo-a b7ff9ec64, -b f087da57c, -c 0d7040655 (af4431): chapters 1 to 5 of season 2 quicker; accepted, land together. NEVER ci/home-pace*. Then -d: 2.2, 3.6, 5.3, 1.10 (playing must be quicker than doing nothing), then the one-tap rule in walkin.js.
+- ci/home-weak (a22eae): the five weakest moments of 6 and 7: 7.4 light, 6.10 room, 7.1 the eye; then 7.6 and 6.5 shorter. Takes in ci/home-left dfd690a62 and ci/home-last 8859df2fd.
+- ab7f3a (ci/story-hints): 3.6 + 3.2 in one commit, then 1.5 and the first-button player in 2.1 (fiveodd6 "townout", 237 s against 226, red on main).
+- a7d51c (ci/story-first): the story's first button. afc81a: measures the other big changes of scene, proposes the three worst.
+- ad09e6 (ci/night-reds, worktree dark2): the full suite's reds on main (run 53168614516).
+- Then roadmap 122: real accounts.
+
+## 2027-01-01, 17:45 UTC: where things stand
 
 **Live:** e0bfdaac0 PLAY at once · 7c6b46c99 chapter 6's last third · 22f9b6ed7 chapter 5's second half · b88995782 chapter 6's first half, lamps, Coney in pieces, the cap on what's drawn ahead (`core/ahead.js`: 4 a frame while a scene is up) · 1bf85f54a slice 1 of the hints (`fivemin/wayword.js`, 2.1).
 **Landing by itself when green:** ci/story-doors c1c8b4bb1 (run 53169315633, worktree dark2): the first page's big button is the season that's next (owner 2027-01-01; test `fivedoors`).
