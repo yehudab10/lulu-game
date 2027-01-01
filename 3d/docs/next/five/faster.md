@@ -230,14 +230,23 @@ I've checked who reads what:
 | 5 | **The door and the town's lights** | 100 s, and the new thing | fivedoor1-6, fivelast1-3 |
 | 6 | **The ride with the gold**, `row`, `wrote` | 85 s, and the new thing | fiveride, fivewrite1-3, fivepurse, fivecoins |
 
-*Measured (seconds; taps | nothing; before = nothing touched, 12/31):*
+*Measured (seconds; taps | nothing; before = nothing touched, 12/31). Chapter 6: run 53102084014, `comein` and the 49 of `thirtynine` shortly before on the same scenes. 5.6 to 5.8: what slice 2 reported. Added up from stretches, nobody has played a whole chapter against the clock:*
 
 | Scene | before | taps | nothing |
 |---|---|---|---|
+| `above`, `hold`, `them` | 490 | 174 | 205 |
+| `everybody`, `lastrise`, `promise` | | 67 | 74 |
+| `bigwater` | | 61 | 72 |
+| `bagel`, `movie`, `soup` | | 91 | 105 |
 | `turnoff`, the rope (B) | 290 and 40 | 112 | 134 |
-| `turnoff`, she drives (A), gas down | 290 and 40 | 79 | — |
-| `thirtynine` | 90 and 28 and 30 | 42 | 49 |
-| `comein` | 230 | 125 | 132 |
+| `turnoff`, she drives (A), gas down | 290 and 40 | 79 | |
+| `thirtynine` | 90 and 28 and 30 | 43 | 49 |
+| `comein` | 230 | 123 | 130 |
+| **Chapter 6, by the rope** | **1,212** | **498** | **564** |
+
+*The first half of chapter 5 (slices 4 and 6) goes in here once it's measured.*
+
+*Found while joining the halves: the weather. The rain stops in the ring, so it stays dry at the turn-off and at the tower, too: stars, and the moon beside the tower.*
 
 With every slice also `stubborn`, `mem`, `leave`, `voice` and `whole` of the chapter it touches.
 
