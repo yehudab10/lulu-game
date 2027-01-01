@@ -14,7 +14,7 @@ import { K } from "./smallhouse.js";
 import { V3, PI, cl, lerp, soft } from "./stays.js";
 export const need = () => Promise.all([needEmpty(), PP.ready("lulu", "ima", "homeThings"), readyPlatz("all"), readyOutside(), ensureModels(["lulu"])]);
 /** Seconds. back: the move · sees: it stands · hears: the bell, she looks up · door: her finger · opens, up, goes: Ima · table: two cloths · sits · asks: the ✋ · push · stays: her finger · bread, last */
-export const T = { back: 7.0, sees: 1.8, hears: 1.2, door: 1.6, opens: 1.5, up: 1.8, goes: 1.6, table: 1.0, sits: 2.8, eat: 1.6, asks: 5, push: 1.1, stays: 1.6, bread: 1.6, last: 4.5 };
+export const T = { back: 6.2, sees: 1.1, hears: 0.8, first: 3.2, door: 1.5, opens: 1.5, up: 1.9, goes: 1.6, table: 1.0, sits: 2.8, eat: 1.2, asks: 4, push: 1.2, stays: 1.8, wrap: 3.2, bread: 1.0, last: 5.5 };
 const Q = new URLSearchParams(typeof location !== "undefined" ? location.search : ""), lg = (a, b, k) => Math.exp(lerp(Math.log(a), Math.log(b), k));
 /** the lens, in the big room's meters: [upright, sideways], from, to, fov */
 const CAM = {
@@ -40,15 +40,15 @@ export class Ending {
     async plays() {
         const S = this.S, W = this.W, E = this.E, D = this.D, over = (s, f) => S.Z.over(s, f); if (this.pic >= 0) { this.still(this.pic); return new Promise(() => { }); }
         // back, back, back
-        W.show(true); W.sees(W.v(AT.house[0], TOP + 0.33, AT.house[1])); S.eye(c => this.goes(c, this.k)); await over(T.back, k => { this.k = k; }); this.shot("she"); await S.wait(T.sees);
+        W.show(true); W.sees(W.v(AT.house[0], TOP + 0.33, AT.house[1])); S.eye(c => this.goes(c, this.k)); W.L.pose("back", 0); await over(T.back, k => { this.k = k; if (k > 0.80 && !this.leans) { this.leans = true; W.L.pose("cheek", 0.9); } }); this.shot("she"); await S.wait(T.sees);
         S.bell(0.35); W.L.pose("listens", 0.4); W.sees(W.v(AT.house[0], TOP + 0.04, AT.house[1] + 0.1)); await S.wait(T.hears);
         // one finger on the small door
-        W.show(true, true); this.shot("door"); await over(T.door, k => this.finger(k)); W.tip(null);
+        W.show(true, true); this.shot("door"); this.finger(0); await S.hand(() => W.v(AT.house[0] + 0.012, TOP + 0.030, AT.house[1] + 0.075), T.first); await over(T.door, k => this.finger(k)); W.tip(null);
         S.looks(D); D.cut("door"); await over(T.opens, k => { D.k.opens = soft(k); }); await S.wait(0.5); D.k.up = 1; await S.wait(0.5); D.cut("up"); await S.wait(T.up); D.k.up = 0; D.cut("door"); await over(T.goes, k => { D.k.x = k; }); S.looks(null);
         E.show(true); E.i_ = 0; E.comes(0); S.eye(c => this.inside(c)); await S.wait(T.table); E.ima.pose("walk", 0.2); await over(T.sits, k => E.comes(k)); await S.wait(T.eat);
         await S.hand(() => E.post, T.asks); await over(T.push, k => this.pushes(k)); await S.wait(T.stays); await over(0.6, k => this.leaves(k)); W.tip(null);
         // half a sandwich
-        W.show(true); W.L.pose("eats", 0.1); W.sees(W.v(AT.house[0] + 0.1, TOP + 0.33, AT.house[1])); this.eats = true; this.shot("last"); S.seen_(); await S.wait(T.bread + T.last);
+        W.show(true); W.sees(W.v(AT.house[0] + 0.1, TOP + 0.33, AT.house[1])); W.L.pose("listens", 0.1); this.shot("last"); await S.hand(() => W.v(AT.bread[0], TOP + 0.05, AT.bread[1]), T.wrap); await over(0.7, k => W.unwraps(k)); W.L.pose("eats", 0.5); await S.wait(0.35); this.eats = true; S.seen_(); await S.wait(T.bread + T.last);
     }
     finger(k) { const W = this.W, a = AT.house, e = soft(cl(k * 2.4)), o = soft(cl((k - 0.45) / 0.5)); W.H.enter(o); W.touches(W.v(a[0] + 0.0105 + 0.05 * (1 - e) - 0.004 * o, TOP + 0.022 + 0.05 * (1 - e), a[1] + 0.071 + 0.05 * (1 - e) + 0.010 * o)); }
     pushes(k) { const E = this.E, a = cl(k / 0.35), b = cl((k - 0.35) / 0.65); E.lamp(b); this.W.pokes(E.post.clone().add(new V3(3.4, 0.9, 2.4).multiplyScalar(1 - soft(a)))); this.fing = true; }
@@ -56,7 +56,7 @@ export class Ending {
     /** one of its pictures: 0 her room · 1 … 2 the way back · 3 she · 4 the small door · 5 Ima and the door · 6 she looks up · 7 two cloths, the lamp's too far away · 8 pushed nearer · 9 half a sandwich */
     still(n) {
         const S = this.S, W = this.W, E = this.E, D = this.D; S.dark(0); { const e = document.getElementById("smVeil"); if (e) e.style.display = "none"; } S.looks(null); E.show(false); W.tip(null); W.show(false); this.eats = false; if (n === 0) return S.eye(null); W.show(true, n === 4 || n === 7 || n === 8); W.sees(W.v(AT.house[0], TOP + 0.33, AT.house[1]));
-        if (n < 3) S.eye(c => this.goes(c, [0, 0.45, 0.75][n])); else if (n === 3) this.shot("she"); else if (n === 4) { this.shot("door"); this.finger(0.78); } else if (n === 5 || n === 6) { S.looks(D); D.k.opens = 1; D.k.up = n === 6 ? 1 : 0; D.cut(n === 6 ? "up" : "door"); }
+        W.L.pose(n < 3 ? "back" : "cheek", 0); W.unwraps(n > 8 ? 1 : 0); if (n < 3) S.eye(c => this.goes(c, [0, 0.45, 0.75][n])); else if (n === 3) this.shot("she"); else if (n === 4) { this.shot("door"); this.finger(0.78); } else if (n === 5 || n === 6) { S.looks(D); D.k.opens = 1; D.k.up = n === 6 ? 1 : 0; D.cut(n === 6 ? "up" : "door"); }
         else if (n < 9) { E.show(true); E.comes(1); E.ima.pose("sits9", 0); E.sat = true; if (n === 8) this.pushes(1); S.eye(c => this.inside(c)); } else { E.show(true); E.lamp(1); E.show(true); W.L.pose("eats", 0); this.eats = true; this.shot("last"); }
     }
     every(dt) { this.t += dt; if (this.eats) { const q = this.t % 5.2; this.W.bites(q < 0.5 ? q / 0.5 : q < 0.9 ? 1 : 1 - cl((q - 0.9) / 0.6)); const b = this.W.half, L = this.W.L; if (b.parent !== L.obj) { L.obj.add(b); b.rotation.set(-0.5, 0, 0); } const a = L.B.handL.getWorldPosition(new V3()), c = L.B.handR.getWorldPosition(new V3()); b.position.copy(L.obj.worldToLocal(a.add(c).multiplyScalar(0.5))); b.position.y += 0.03; b.position.z += 0.04; } this.W.update(dt); this.E.update(dt); }
