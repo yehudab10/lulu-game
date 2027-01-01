@@ -3,7 +3,7 @@
 //     await play(id, o)      the scene, until it's over. o: what it's opened with; o.at(name) is called when she has got somewhere inside it (ch7.js writes it down)
 //     soon(id)               what that one needs is fetched, nobody waits for it            stop()      she has gone to the first page
 // THE CUT from one into the next: the last picture stays on the screen (core/transition.js › freeze) · the old scene is thrown away, all of it · the new one is made · it's there. In this order: some scenes write on materials that
-// are the whole game's and take it back when they go (lampset.js); a figure made before that would wear it for good. And a phone never has two of them in its memory. Except her room: it's behind the wall while it closes (closes.js).
+// are the whole game's and take it back when they go (lampset.js); a figure made before that would wear it for good. And a phone never has two of them in its memory. Except in chapter 7, where one runs on into the next (early, below), and her room: it's behind the wall while it closes (closes.js).
 import { ctx, registerState, setState } from "../../core/ctx.js";
 import { freeze, melt } from "../../core/transition.js";
 import { fingerPlay } from "../../input.js";
