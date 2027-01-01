@@ -1,5 +1,5 @@
 // features/fivemin/opening.js — THE RING OPENS, SEEN FROM THE WATER (chapter 6.3; bigwater.js › view plays it from the moment she turns out). One move, no cut:
-// before her front wheel, two hands over the water, looking back past it: her face above, behind her their lamps coming round, warm on her fender · she drives on, the lens stays, and turns round: out of the ring they come, one pair of lamps after the other, and past it · then it climbs, backward, ahead of her, till the ring and the thread lie there together, and the sky has opened.
+// before her front wheel, knee-high over the water, looking back past it: her whole face above it, behind her their lamps coming round, warm on her fender · she drives on, the lens stays, and turns round: out of the ring they come, one pair of lamps after the other, and past it · then it climbs, backward, ahead of her, till the ring and the thread lie there together, and the sky has opened.
 // Whoever wants no big movements (soft) gets three pictures that stand still, with a cut between them.
 import * as THREE from "three";
 import { soft } from "./storm.js";
@@ -8,8 +8,8 @@ const V = THREE.Vector3, PI = Math.PI, cl = (v, a = 0, b = 1) => Math.max(a, Mat
 export const OPEN = { stays: [1.7, 1.4], turns: [1.75, 2.0], climbs: [11.6, 8.0], rain: [7.5, 8.0], clear: [9.5, 9.0], long: 24.5 };
 /** wheel: to her right, up, ahead of her (m); off, by: when it stays behind it moves this far aside, and up to there: nobody drives over it, and one looks into their windshields · left: how far to the left it looks (rad), down: how much · back: the same when it looks into the ring · top: up, ahead of her, how far from the line toward the middle, what it looks at (x, y, z) · fov: at the wheel, looking back, at the top */
 export const LENS = {
-    t: { wheel: [2.0, 0.20, 3.4], off: 3.5, by: 0.78, left: 2.75, down: 0.035, back: 2.84, rise: 0.085, top: { y: 50, on: 66, in: -30, look: [2, 4, 20] }, fov: [60, 58, 62] },
-    w: { wheel: [2.6, 0.28, 3.8], off: 3.3, by: 0.70, left: 2.6, down: 0.020, back: 2.72, rise: 0.035, top: { y: 36, on: 74, in: -26, look: [14, -9, 0] }, fov: [40, 42, 38] },
+    t: { wheel: [1.7, 0.50, 4.4], off: 3.5, by: 0.78, left: 2.84, down: -0.10, back: 2.84, rise: 0.085, top: { y: 50, on: 66, in: -30, look: [2, 4, 20] }, fov: [60, 58, 62] },
+    w: { wheel: [2.0, 0.55, 4.3], off: 3.3, by: 0.70, left: 2.74, down: -0.08, back: 2.72, rise: 0.035, top: { y: 36, on: 74, in: -26, look: [14, -9, 0] }, fov: [40, 42, 38] },
 };
 /** How far it has got: { climb, rain, clear }: 0 … 1 */
 export function far(u) { const k = ([a, l], f = ease) => f((u - a) / l); return { climb: k(OPEN.climbs, smoother), rain: 1 - k(OPEN.rain), clear: k(OPEN.clear) }; }
