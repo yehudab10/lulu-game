@@ -166,5 +166,5 @@ export class Ending {
     /** she in the car */
     inCar_(dt) { const F = this.F, p = F.p, q = this.potC, k = this.lift || 0; if (!this.close || !p.obj.visible) return; q.position.set(lerp(0, 0.62, k), lerp(0.53, 0.62, k), lerp(0.165, 0.20, k)); if (this.grip) this.holds(p, q, 0.135, 0.08); else p.hand = p.hand2 = null; p.update(dt, { sit: true }); }
     every(dt) { this.t += dt; this.inCar_(dt); this.F.car.obj.updateWorldMatrix(true, false); this.lamps_.matrix.copy(this.F.car.obj.matrixWorld); this.folk(dt); const F = this.F; if (F.g.visible) F.update(dt); if (this.ticks && (this.tk = (this.tk || 0) - dt) < 0) { this.tk = 0.42; tone(this.tq = this.tq === 900 ? 760 : 900, 0.02, "square", 0.012); } }
-    away() { letsGo(this.P); letsGo(this.F.p);          /* (their bones' pictures, and the bodies that are only theirs) */ this.F.dispose(); }
+    away() { letsGo(this.P); letsGo(this.F.p);          /* (their bones' pictures, and the bodies that are only theirs; the parked cars' shape) */ this.F.cars.geometry.dispose(); this.F.dispose(); }
 }
