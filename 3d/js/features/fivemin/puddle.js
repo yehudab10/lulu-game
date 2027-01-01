@@ -180,7 +180,7 @@ const SLOW = { from: -62, v: 3.4, stand: -8 };
 function controls(ctl, dt) {
     if (!T) return; const O = side.now(); if (O.go || O.side !== "today") return side.controls(ctl, dt); if (T.dry) return dry.controls(ctl, dt);
     if (ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1) { if (T.self) T.home2.off(); T.self = false; } if (T.self) { if (T.home2.there) { T.home2 = new Homeward(WET.street, plan(T.w_.x > 50 ? -140 : 160)); } T.home2.drive(ctl, dt, 7.5); }
-    const x = T.w_.x, top = T.tram || T.tramGone ? 2.8 : x > SLOW.from && !T.fished ? Math.min(SLOW.v, Math.sqrt(Math.max(0, SLOW.stand - x) * 2.2)) : T.wave.mesh.visible ? 7.5 : WET.top;      // (under the railway bridge at a walk: coming out of its shade one sees the corner. And from the bell on slowly: something goes by under her, and it wants to be seen)
+    const x = T.w_.x, top = T.tram || T.tramGone ? 2.3 : T.fished ? 5.5 : x > SLOW.from && !T.fished ? Math.min(SLOW.v, Math.sqrt(Math.max(0, SLOW.stand - x) * 2.2)) : T.wave.mesh.visible ? 7.5 : WET.top;      // (under the railway bridge at a walk: coming out of its shade one sees the corner. And from the bell on slowly: something goes by under her, and it wants to be seen)
     if (!T.fished && x > SLOW.stand - 0.35) { Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0, boost: false }); return; }      // (she stands at the corner until they've seen it)
     if (ctx.car.speed > top) { ctl.throttle = 0; if (ctx.car.speed > top + 1) ctl.brake = Math.max(ctl.brake, 0.35); } ctl.boost = false; if (T.corner && T.corner.back) { const w = T.w_; ctl.steer = cl(((1.4 - w.z) * 0.14 - w.a) * 2.4, -1, 1); ctl.fine = false; ctl.analog = true; if (ctx.car.speed > 3) { ctl.throttle = 0; ctl.brake = Math.max(ctl.brake, 0.3); } return; } if (!T.self) T.ahead.steer(ctl, dt);
 }
@@ -230,7 +230,7 @@ function busOff(t) { if (t.bus && ctx.traffic.cars.includes(t.bus)) ctx.traffic.
 /** Whoever makes the right today: East 15th is one way, and somebody is coming up it. He stands there and leans on his horn until she's back on the avenue. */
 const TRUCK = { from: 46, stand: 20, v: 9 };
 function truck(dt) {
-    const w = T.w_, c = T.corner; if (!c) { if (T.dry || side.now().side !== "today" || side.now().go || !(w.z > 3.1 && w.a > 0.22 && Math.abs(w.x - WET.corner) < 13)) return; const q = T.corner = { z: TRUCK.from, v: TRUCK.v, back: true, c: null }; try { q.c = ctx.traffic.add("truck", ctx.car.s, 0, 1, 8, { ai: () => {}, keep: true, noNearMiss: true, data: { streetsHold: true } }); q.c.free = true; } catch (e) { console.error("[story] truck", e); } return; }
+    const w = T.w_, c = T.corner; if (!c) { if (T.dry || side.now().side !== "today" || side.now().go || !(w.z > 3.1 && w.a > 0.22 && Math.abs(w.x - WET.corner) < 9 && w.x < 11.5 && !T.tram)) return; const q = T.corner = { z: TRUCK.from, v: TRUCK.v, back: true, c: null }; try { q.c = ctx.traffic.add("truck", ctx.car.s, 0, 1, 8, { ai: () => {}, keep: true, noNearMiss: true, data: { streetsHold: true } }); q.c.free = true; } catch (e) { console.error("[story] truck", e); } return; }
     c.v = Math.min(TRUCK.v, Math.sqrt(Math.max(0, c.z - TRUCK.stand) * 9)); c.z -= c.v * dt; if (c.z < TRUCK.from - 9 && !c.rang) { c.rang = 1; playHorn("beep", 185); } if (c.back && w.z < 2.4 && Math.abs(w.a) < 0.2) c.back = false; if (!c.c) return;
     const p = _bv.set(WET.corner, 0, c.z).applyMatrix4(T.here.matrixWorld), x = p.x, z = p.z, u = _bv.set(0, 0, -1).transformDirection(T.here.matrixWorld); Object.assign(c.c, { x, z, h: Math.atan2(u.x, u.z), speed: c.v }); c.c.obj.visible = true; ctx.traffic.place(c.c, dt); if (w.x > WET.corner + 45 || side.now().side !== "today") truckOff(T);
 }
@@ -240,7 +240,7 @@ const busBy = () => !T.bus || T.t - T.busT > 6 || T.bx > T.w_.x + 3;
 /** Which street the side street is. */
 export const side62 = () => side.LANE;
 const _bv = new THREE.Vector3(), O_ = () => side.now();
-export const COND = { pdcorner: () => !!T && T.w_.x > -33, pdfish: () => !!T && T.w_.x > SLOW.stand - 0.8 && ctx.car.speed < 0.5, pdcar: () => !!T && (!!T.fished || T.w_.x > 2), pdunder: () => !!T && (!T.tram || T.tram.x > T.w_.x + 2),
+export const COND = { /** (past the corner, and no truck in the way: what's said from here on is about the trolley, and there's nothing else it could be about) */ pdclear: () => !!T && (T.w_.x > 11.5 && !(T.corner && T.corner.back) || !!T.fished && T.t - T.fished > 30), pdcorner: () => !!T && T.w_.x > -33, pdfish: () => !!T && T.w_.x > SLOW.stand - 0.8 && ctx.car.speed < 0.5, pdcar: () => !!T && (!!T.fished || T.w_.x > 2), pdunder: () => !!T && (!T.tram || T.tram.x > T.w_.x + 2),
     /** Over the edge: she's in the water, moving, and the trolley is far ahead. Whoever won't: the bus. */
     pdedge: () => { if (!T || !T.tramGone) return false; if (ctx.car.speed > 1.8 && Math.abs(T.w_.a) < 0.5 && T.k > 0.9 && T.M.at(T.w_.x + 3, T.w_.z) > 0.5) return true; if (T.t - T.tramGone > 9 && T.k > 0.9 && Math.abs(T.w_.z) < 5) { busOn(); if (T.t - T.tramGone > 10 && busBy()) { T.splashed = 1; return true; } } return false; },
     pdgirls: () => side.girls() < 13, pdpast: () => side.past(), pdword: () => side.word(), pdround: () => side.round_(), pdred: () => side.red(), pdout: () => side.out(), ...dry.COND };
