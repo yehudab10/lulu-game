@@ -494,11 +494,6 @@ The line carries one thing at a time: the scripts → what the title's picture s
     there. **A material of your own in the first street** (`onBeforeCompile`, a ShaderMaterial): `needs("play", () => aMeshWithIt)` beside where it's made.
   * **What isn't in front of her goes up in the next frames (`core/soon.js`).** `town:enter` carries `later` (she drove in, or she starts at home): put your
     thing up with `soon("name", fn)` then, one a frame; at once otherwise. A run that begins at home builds no highway first (`hook("startRoad")`, world/depart.js).
-  * **Coney Island goes up during the ride (`features/coney/index.js` › `ride`, `pieces`).** In the order she sees them, beside the ground it stands on
-    (`ctx.town.prebuildFar`), then to the card with `sendAhead`. A piece or an attraction whose `build` is a `function*` goes a slice (≈ 3 ms) a frame: put a
-    `yield` after every few ms of work (the shore has thirty); a plain function goes in one. She's there before it's finished (map, yacht, "Go on"): what is
-    left goes up in that one frame, as it always did. She gets off: all of it is let go of (a generator's `finally` is where a half-built piece tidies up).
-    Until she's there `ctx.coney.root()` is null and nobody hears `coney:built`. Tests `coneyahead` (the same place, counted, all three ways), `coneyfirst`, `coneyleaks`.
   * **Shaders before first sight (`core/warm.js`).** three.js builds a program the first time it DRAWS a material it
     hasn't seen with these lights / fog, and that frame waits on the GPU: the #1 hitch (▶ PLAY → home ~0.7 s, a room
     ~0.5 s, a town ~0.3 s, unthrottled). `Object3D.add` is watched: whatever was added to a game scene (`userData.warm`:

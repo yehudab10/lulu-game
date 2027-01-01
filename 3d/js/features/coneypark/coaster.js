@@ -24,7 +24,7 @@ const _P = place(), _Q = place(), _t = {}, _m = new THREE.Matrix4(), _m2 = new T
 const _pos = new THREE.Vector3(), _look = new THREE.Vector3(), _up = new THREE.Vector3();
 
 // ── the wood ──
-function* structure() {          // (a yield every few ms of work: coney/index.js › pieces)
+function structure() {
     const T = track(), W = new K.Planks(), R = new K.Planks(), h = i => WOOD[(i * 7 + (i >> 2)) % 4];
     const crossed = (x, z, y) => { for (let j = 0; j < T.N; j += 2) if (T.P[j][1] < y - 1.6 && Math.abs(T.P[j][0] - x) < 1.55 && Math.abs(T.P[j][2] - z) < 1.55) return T.P[j][1]; return -1; };
     const step = Math.round(4 / T.ds); let last = null;
@@ -38,21 +38,20 @@ function* structure() {          // (a yield every few ms of work: coney/index.j
         let b = 0; for (let v = y - 2.8; v > from; v -= 2.8, b++) { W.beam(at(0, v), at(1, v), 0.12, 0.16, h(b + i)); W.beam(at(b & 1, v), at(1 - (b & 1), Math.min(y, v + 2.8)), 0.09, 0.12, h(b), true); }
         // along the track: a stringer half-way down + a long diagonal, on both sides (they make it look like a coaster)
         if (last && y > 3 && last.y > 3) for (const k of [0, 1]) { const a = last.at(k, last.y * 0.55), c = at(k, y * 0.55); if (crossed(c[0], c[2], y) < 0) { W.beam(a, c, 0.1, 0.14, h(i)); W.beam(last.at(k, last.y * (b & 1 ? 0.55 : 0.98)), at(k, y * (b & 1 ? 0.98 : 0.55)), 0.08, 0.11, h(i + 1)); } }
-        last = { y, at }; if ((i / step) % 24 === 23) yield;
+        last = { y, at };
     }
     const q = (p, r, u, a, b) => [p[0] + r[0] * a + u[0] * b, p[1] + r[1] * a + u[1] * b, p[2] + r[2] * a + u[2] * b];
     for (let i = 0; i < T.N; i += 2) R.turned(q(T.P[i], T.R[i], T.U[i], 0, -0.17), T.R[i], T.U[i], T.F[i], i % 8 ? 1.7 : 2.6, 0.1, 0.2, TIE, i % 4 > 0);
-    yield;
     // the rails, 1.5 m a piece (1 m on the bends is no different to the eye)
     for (let i = 0; i < T.N; i += 3) { const j = (i + 3) % T.N, J = i + 3 >= T.N ? 0 : j; for (const s of [0.55, -0.55]) R.beam(q(T.P[i], T.R[i], T.U[i], s, -0.06), q(T.P[J], T.R[J], T.U[J], s, -0.06), 0.09, 0.12, RAIL, false, true); }
     // the chain on the hill
     for (let i = T.liftIn; i < T.top; i += 3) R.beam(q(T.P[i], T.R[i], T.U[i], 0, -0.1), q(T.P[i + 3], T.R[i + 3], T.U[i + 3], 0, -0.1), 0.06, 0.04, "#4A4A4A", true);
     // a handrail + walk boards up the hill
     for (let i = T.liftIn; i < T.top - 6; i += 6) { const a = T.P[i], b = T.P[i + 6]; R.beam([a[0], a[1] + 0.85, a[2] - 1.45], [b[0], b[1] + 0.85, b[2] - 1.45], 0.05, 0.05, "#F5E9CF"); R.beam([a[0], a[1] - 0.2, a[2] - 1.3], [a[0], a[1] + 0.85, a[2] - 1.45], 0.05, 0.05, "#F5E9CF", true); }
-    yield; return S.planks = [W.build("krechtzer_wood", true, R)];
+    return S.planks = [W.build("krechtzer_wood", true, R)];
 }
 
-function* station(g) {
+function station(g) {
     const k = new Kit(), Z = 11;
     // the deck in front of the track, its steps in + out, the roof on posts, the booth
     k.box(27, 0.9, 3.6, "#B98B58", 0, 0.45, Z + 3.2); for (let i = 0; i < 14; i++) k.box(0.05, 0.02, 3.6, "#8A6238", -13 + i * 2, 0.91, Z + 3.2);
@@ -74,7 +73,6 @@ function* station(g) {
     for (const z of [19.2, 20.4]) { k.box(4.6, 0.06, 0.06, "#D63A34", 11.4, 1.0, z); for (const x of [9.1, 11.4, 13.7]) k.box(0.07, 1.0, 0.07, "#FFF3DC", x, 0.5, z); }
     // half a bookcase, standing by itself on the deck: Zelig's
     k.box(1.0, 1.9, 0.34, "#7B4B2A", -5.9, 1.85, Z + 4.3); for (let i = 0; i < 4; i++) { k.box(0.88, 0.36, 0.3, "#3E2415", -5.9, 1.2 + i * 0.45, Z + 4.36); for (let j = 0; j < 5; j++) if ((i + j) % 4) k.box(0.1, 0.28, 0.2, ["#C62828", "#1565C0", "#2E7D32", "#F9A825"][(i * 3 + j) % 4], -6.22 + j * 0.16, 1.17 + i * 0.45, Z + 4.42); }
-    yield;
     // THE sign, on top of the roof: the name over a groaning face
     const sg = K.sign(14, 3.4, 1024, (c, w, h) => {
         c.clearRect(0, 0, w, h); const r = 40; c.fillStyle = "#7A1712"; c.beginPath(); c.roundRect(4, 4, w - 8, h - 8, r); c.fill(); c.fillStyle = "#D63A34"; c.beginPath(); c.roundRect(16, 16, w - 32, h - 32, r - 8); c.fill();
@@ -85,8 +83,8 @@ function* station(g) {
         c.fillStyle = "#5B100C"; c.beginPath(); c.ellipse(130, h / 2 + 50, 26, 22, 0, 0, 7); c.fill(); c.fillStyle = "#5D3A1A"; c.beginPath(); c.ellipse(105, h / 2 + 22, 32, 12, 0.2, 0, 7); c.ellipse(155, h / 2 + 22, 32, 12, -0.2, 0, 7); c.fill();
     });
     sg.material.transparent = true; sg.position.set(0, 7.9, Z + 4.4); g.add(sg); S.sign = sg;
-    yield; const bk = k; bk.box(13.6, 3.0, 0.16, "#5B100C", 0, 7.9, Z + 4.28); for (const x of [-5, 0, 5]) bk.box(0.16, 2, 0.16, "#5D4037", x, 6.4, Z + 4.1, { rx: -0.2 }); 
-    yield; g.add(K.matte(k.build("krechtzer_station"))); yield;
+    const bk = k; bk.box(13.6, 3.0, 0.16, "#5B100C", 0, 7.9, Z + 4.28); for (const x of [-5, 0, 5]) bk.box(0.16, 2, 0.16, "#5D4037", x, 6.4, Z + 4.1, { rx: -0.2 }); 
+    g.add(K.matte(k.build("krechtzer_station")));
     // the picture board's paper: the last ride's photo goes up here
     S.board = K.sign(2.2, 1.4, 512, blankBoard); S.board.material.emissiveIntensity = 0.25; S.board.position.set(BOARD.x, 2.0, BOARD.z + 0.98); g.add(S.board);
     const cap = K.sign(2.2, 0.26, 512, (c, w, h) => { c.fillStyle = "#FFD54F"; c.fillRect(0, 0, w, h); K.words(c, "YOUR FACE AT THE TOP", w / 2, h / 2 + 2, 40, "#5B100C", { w: w - 30 }); }); cap.position.set(BOARD.x, 2.96, BOARD.z + 0.98); g.add(cap);
@@ -157,12 +155,12 @@ function friendSeat(id) {
 }
 
 // ── build / update ──
-export function* build(group) {
+export function build(group) {
     // (the track at the height of her chest, either side of the station: she walked through the rails, and the train through her)
     if (solids.length === 14) { const T = track(), n = Math.round(1.6 / T.ds); for (let i = 0; i < T.N; i += n) { const p = T.P[i]; if (p[1] < 2.1 && Math.abs(p[0]) > 13) solids.push([p[0], p[2], 1.1, "wall"]); } }
     S.group = group; group.updateMatrixWorld(true);
-    for (const m of yield* structure()) group.add(m);
-    yield; yield* station(group); yield; trains(group); yield;
+    for (const m of structure()) group.add(m);
+    station(group); trains(group);
     const T = track(), B = [];
     for (let i = 0; i < T.N; i += 5) { const p = T.P[i], r = T.R[i], q = i % 2 ? 0.95 : -0.95; if (p[1] > 2.2) B.push([p[0] + r[0] * q, p[1] + r[1] * q - 0.1, p[2] + r[2] * q]); }
     for (let i = 0; i <= 26; i++) { B.push([-6.8 + i * 13.6 / 26, 9.66, 15.45], [-6.8 + i * 13.6 / 26, 6.14, 15.45]); } for (let i = 0; i <= 28; i++) B.push([-14 + i, 4.66, 16.7]);
@@ -170,7 +168,7 @@ export function* build(group) {
     const u1 = K.seats(4000, 16, id => { const s = friendSeat(id); if (s) s.cheer = false; return s; }), u2 = K.seats(4068, 16, id => { const s = friendSeat(id); if (s) s.cheer = true; return s; });
     S.unseat = () => { u1(); u2(); };
     K.clock("coaster", T.period / RIDE.trains, () => !!S.ride, group, 75);
-    yield; people(group); yield;
+    people(group);
     for (const [id, em, lb, ac] of [["hands", "🙌", "HANDS UP", "interact"], ["scream", "📣", "SCREAM", "honk"], ["view", "🎥", "VIEW", "camera"]]) K.touchButton(id, em, lb, ac, id === "view" ? ["coaster", "wheel", "boarding", "works"] : ["coaster", "works"]);
     K.touchButton("print", "🖼️", "PRINT IT", "interact", "photo");
     K.touchButton("away", "✕", "STEP AWAY", "back", ["wait", "boarding", "photo", "photo2", "skee", "rings", "fink"]);

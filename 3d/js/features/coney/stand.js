@@ -89,7 +89,7 @@ async function cook(k, kit) {
     await wait(1.1); K.cook = 0; if (K.who && K.who.act) { try { K.who.act("give"); } catch (e) { /* no such gesture */ } } await wait(0.45);
 }
 
-function* build(group, plot, kit) {          // (a yield every few ms of work: index.js › pieces)
+function build(group, plot, kit) {
     const M = K.M = mats(), P = new Parts(); K.kit = kit; K.t = 0;
     const Bd = K.B = new Boards({
         name: { bg: "#C62828", lines: [STAND.name], fg: "#FFF3D6", border: "#FFD54F" }, sub: { bg: "#FFF3D6", lines: [STAND.sub.toUpperCase()], fg: "#C62828" },
@@ -97,7 +97,6 @@ function* build(group, plot, kit) {          // (a yield every few ms of work: i
         count: { bg: "#FFD54F", lines: ["OVER 4,000,012 SOLD", "(and 6,204 stolen)"], fg: ["#B71C1C", "#5D4037"], border: "#B71C1C" },
         shut: { bg: "#ECEFF1", lines: ["CLOSED", "even the gulls went home"], fg: ["#37474F", "#607D8B"] },
     });
-    yield;
     // the kitchen behind (a white tiled box), the counter under a striped awning, the great frank on the roof
     P.box(15, 3.6, 7.4, 0, 1.8, -2.6, "#FFF6E3"); P.box(15.4, 0.4, 7.8, 0, 3.7, -2.6, "#C62828"); P.box(15.1, 0.7, 7.5, 0, 0.35, -2.6, "#C62828");
     P.box(12.4, 2.1, 0.5, 0, 2.15, 1.0, "#3A2A20"); P.box(12.2, 1.9, 0.1, 0, 2.15, 1.26, "#FFE9BE", { look: "bulb" });
@@ -110,18 +109,15 @@ function* build(group, plot, kit) {          // (a yield every few ms of work: i
     { const q = new THREE.CapsuleGeometry(0.62, 6.4, 5, 12); q.rotateZ(Math.PI / 2); q.translate(0, 5.75, -1.2); P.add(q, "#B23A22"); for (const s of [-1, 1]) { const b = new THREE.CapsuleGeometry(0.62, 5.6, 5, 12); b.rotateZ(Math.PI / 2); b.scale(1, 0.95, 1); b.translate(0, 5.3, -1.2 + s * 0.62); P.add(b, "#E0A458"); } for (let k = 0; k < 15; k++) P.box(0.42, 0.16, 0.2, -3 + k * 0.43, 6.38, -1.2 + (k % 2 ? 0.16 : -0.16), "#FFCA28", { ry: k % 2 ? 0.6 : -0.6 }); for (const s of [-2.6, 2.6]) P.box(0.2, 1.1, 0.2, s, 4.4, -1.2, "#ECEFF1"); }
     Bd.add("name", 8.8, 1.5, 0, 4.65, 1.5, 0); P.box(9.1, 1.75, 0.2, 0, 4.65, 1.38, "#8E1B1B"); for (let k = 0; k <= 22; k++) for (const y of [3.8, 5.5]) P.sphere(0.075, -4.5 + k * 0.41, y, 1.52, k % 2 ? "#FFE082" : "#FFFFFF", { look: "bulb", seg: 5 });
     Bd.add("sub", 5.6, 0.42, 0, 3.0, 6.16, 0); Bd.add("menu", 4.2, 1.05, -3.6, 2.4, 1.33, 0); Bd.add("count", 3.4, 0.85, 3.6, 2.45, 1.33, 0);
-    yield;
     // two high tables to stand at
     for (const x of [-4.6, 4.6]) { P.cyl(0.5, 0.5, 0.06, x, 1.06, 8.6 - 1.2, "#FFFFFF", 14); P.cyl(0.05, 0.05, 1.04, x, 0.52, 7.4, "#78909C", 7); P.cyl(0.32, 0.36, 0.05, x, 0.03, 7.4, "#455A64", 10); kit.solid(x, 7.4, 0.5, "table"); }
-    yield; P.build(group, M); yield; Bd.build(group); glow(M);
+    P.build(group, M); Bd.build(group); glow(M);
     for (let x = -6.6; x <= 6.7; x += 0.95) kit.solid(x, 3.4, 0.62, "counter");
     for (const s of [-1, 1]) for (const z of [1.5, 2.45]) kit.solid(s * 6.8, z, 0.62, "counter");          // (…and its two sides: she walked in between them and stood in the grill)
     for (let z = -6; z <= 1; z += 1.2) for (const s of [-1, 1]) kit.solid(s * 7.2, z, 0.7, "wall", true); for (let x = -7; x <= 7; x += 1.2) kit.solid(x, -6, 0.7, "wall", true);
-    yield;
     // the shutter: slats that come down in front of the counter (Shabbos, Yom Tov, the small hours)
     const S = new Parts(); for (let k = 0; k < 9; k++) S.box(13.6, 0.22, 0.06, 0, 1.25 + k * 0.23, 3.95, k % 2 ? "#B0BEC5" : "#CFD8DC"); K.shutter = new THREE.Group(); S.build(K.shutter, M); K.shutter.position.y = 2.2; group.add(K.shutter);
     const SB = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.1), Bd.mat), [u0, v0, u1, v1] = Bd.cells.shut, uv = SB.geometry.attributes.uv; for (let i = 0; i < 4; i++) uv.setXY(i, uv.getX(i) ? u1 : u0, uv.getY(i) ? v1 : v0); SB.position.set(0, 2.1, 4.0); K.shutter.add(SB); K.down = 0;
-    yield;
     // Frieda
     try { K.who = spawnPerson("npcWoman", { colors: { Top: "#FFFFFF", Bottom: "#263238", Hair: "#B23A1E" }, role: "clerk" }); K.who.obj.position.set(0, 0.12, 2.35); K.who.obj.userData.coney = "frieda"; group.add(K.who.obj);
         const A = new Parts(); A.box(0.36, 0.5, 0.03, 0, 0.98, 0.17, "#C62828"); A.box(0.3, 0.14, 0.26, 0, 1.76, 0, "#FFFFFF"); A.build(K.who.obj, M); } catch (e) { console.warn("[coney] Frieda", e); }
