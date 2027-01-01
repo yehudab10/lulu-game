@@ -8334,6 +8334,7 @@ and `copy-web.js` keeps all of it out of the iPhone app.
   any more, it drives by itself; `assist()` = the gas is hers and the wheel rests: whoever has never steered in this scene is taken round the corners as always, whoever has steered keeps her lane and takes them herself
   (45 s without getting nearer: the car takes them again). Missed, wrong street, turned away: it says so, then the next true one. Never over another line, never the same words twice running. Whoever comes along a boulevard's side road is on the boulevard (`homeward.js › SIDE`).
   In 3.2 nobody is quicker by going astray than by listening (`drive.js › DR.early`). Tests: `five/way.js` has a player who hears only the words (`fiveway1–7`).
+  The road at night isn't a town: there `stage.js › back` says it (the other way for three seconds; `fiveway8`).
 - **Words** only in `lines.js`; a line that a scene's file says itself (not a step) stands in `spoken.js › ALSO`, or its voice comes late. **Sounds** through `sound.js`; what a scene fetches is its `NEEDS`.
 - **Hands:** one stick, one ✋. Everything one can tap is measured on three phones, both ways round (`scripts/tests3d/five/reach.js`). Whoever does nothing gets through as well.
 - **The save** is its own (`window.__luluSave`): the wallet, cars and everything else of the regular game are read at most, never written.
