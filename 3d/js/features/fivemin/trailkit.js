@@ -3,10 +3,14 @@ import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { models, registerModels } from "../../models.js";
 import * as P from "./props.js";
+import { HANDLE } from "./cart.js";
 const V3 = THREE.Vector3, UP = new V3(0, 1, 0), cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, _a = new V3(), _b = new V3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion();
 export const ease = k => (k = cl(k), k * k * (3 - 2 * k)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r);
 /** A place seen from p = { x, z, h }: l metres to the left, f metres ahead. */
 export const from = (p, l, f) => [p.x + Math.cos(p.h) * l + Math.sin(p.h) * f, p.z - Math.sin(p.h) * l + Math.cos(p.h) * f];
+
+/** Both hands on the handle of the cart. */
+export function handsOn(f, cart) { const o = cart.obj.matrixWorld; for (const [k, s] of [["hand", 1], ["hand2", -1]]) { _a.set(HANDLE.x * s, HANDLE.y, HANDLE.z).applyMatrix4(o); f[k] = { x: _a.x, y: _a.y, z: _a.z, w: 1, left: s > 0, g: 0.8 }; } }
 
 /** PICTURES. shots: { name: { t: [[l, y, f], [l, y, f], fov], w: the same sideways, to: { t, w }, sec: how long it drifts there } }; pose(): what they're measured from; W(x, z): into the scene's own metres.
  *  .aim(name, sec): cut, or over in so many seconds · .follow(fn, sec): somebody else's lens from now on, fn(dt, cam) */

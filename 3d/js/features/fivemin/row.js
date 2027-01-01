@@ -1,5 +1,4 @@
-// features/fivemin/row.js — BEFORE AND AFTER THE WRITING, down on the road (5.5; write.js has the picture from above, the cart and the voice).
-//   before: ✋ push; eight coins in a straight row; it jams; ✋ kick; Mirel kicks it twice where it helps · after: they stand where it ends. What's in Mirel's pockets; Lulu's purse, ✋ one coin each time, up to eight, and nobody says anything about it
+// features/fivemin/row.js — AFTER THE WRITING, down on the road (5.5; write.js has the picture from above, the cart and the voice): they stand where it ends. What's in Mirel's pockets; Lulu's purse, ✋ one coin each time, up to eight, and nobody says anything about it
 // N is write.js's: here is only what the two of them do while the picture is down. Every deed is a promise; the names begin with wr…
 import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
@@ -12,16 +11,13 @@ import * as thumbs from "./thumbs.js";
 import { facts } from "./state.js";
 import { faces, unwatch } from "./guard.js";
 import { promptAt } from "./night.js";
-import { HANDLE } from "./cart.js";
-import { FIRST, own, ROWS } from "./line.js";
+import { own, ROWS } from "./line.js";
 import { read, SHEET } from "./wrote.js";
 import { at } from "./sheet.js";
 import { balance, buy, ledger } from "./purse.js";
-/** Mirel walks this far to the side of the cart (m). */
-const BESIDE = 0.9;
 const V3 = THREE.Vector3, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r);
-/** push: how fast the two of them push it (m/s) · behind: Lulu behind the middle of the cart (m) · walk, run: their feet · lay: how long she's down for one coin (s) · quiet: so long after the last one it was the last (s); none: so long until Mirel says something, when there is none; nobody: when she has none to give */
-export const ROW = { push: 0.78, behind: 0.92, walk: 1.15, run: 3.4, lay: 0.42, quiet: 3.2, none: 10, nobody: 3 };
+/** walk, run: their feet · lay: how long she's down for one coin (s) · quiet: so long after the last one it was the last (s); none: so long until Mirel says something, when there is none; nobody: when she has none to give */
+export const ROW = { walk: 1.15, run: 3.4, lay: 0.42, quiet: 1.8, none: 5, nobody: 1.6 };
 
 // ── how they stand ──
 const L0 = { spine: [0.02, 0, 0], chest: [0.03, 0, 0], neck: [0.02, 0, 0], head: [-0.03, 0, 0] }, AT_IT = { L: { h: [0.17, 0.98, 0.26], e: [1, -0.4, -0.5], f: [-0.2, 0, 1], p: [0, -1, 0], g: 0.8 }, R: { h: [-0.17, 0.98, 0.26], e: [-1, -0.4, -0.5], f: [0.2, 0, 1], p: [0, -1, 0], g: 0.8 } };
@@ -57,17 +53,10 @@ export function purse() { const g = new THREE.Group(), b = new THREE.Mesh(new TH
 
 // ── the pictures ── from: [along the road, up, toward the sea], where to, how wide. Upright · sideways. Measured from where the two of them stand (N.F)
 export const SHOT = {
-    tower: { t: [[31, 1.25, -2.4], [-1, 11.6, 0.6], 58], w: [[27, 1.3, -5.5], [-3, 9.2, 2.6], 56] },
-    two: { t: [[5.9, 1.62, 0.9], [0.1, 0.90, 0.40], 39], w: [[4.5, 1.5, -1.5], [-0.3, 0.95, 0.55], 33] },
-    kick: { t: [[0.45, 1.0, -4.7], [-0.33, 0.80, 0.1], 45], w: [[0.9, 0.86, -3.9], [-0.55, 0.74, 0.1], 34] },
-    /** Mirel, close: what she tells there one should remember */
-    face: { t: [[2.05, 1.16, 1.34], [-0.42, 1.06, 0.90], 34], w: [[1.6, 1.12, 0.15], [-0.42, 1.14, 1.10], 27] },
-    her: { t: [[1.9, 1.52, -1.15], [-0.92, 1.36, 0.06], 34], w: [[1.7, 1.50, -1.3], [-0.90, 1.36, 0.18], 30] },
-    talk: { t: [[4.8, 1.42, 1.5], [-0.7, 1.02, 0.36], 37], w: [[3.0, 1.38, -1.2], [-0.8, 1.10, 0.40], 33] },
     end: { t: [[6.4, 2.05, 1.1], [-0.9, 0.98, -0.06], 40], w: [[5.4, 1.75, -1.6], [-0.6, 0.98, 0.6], 34] },
-    palm: { t: [[0.80, 1.33, -0.22], [0.30, 0.885, -0.105], 30], w: [[0.80, 1.33, -0.22], [0.29, 0.905, -0.105], 21] },
+    palm: { t: [[0.80, 1.33, -0.22], [0.31, 0.845, -0.105], 34], w: [[0.80, 1.33, -0.22], [0.29, 0.905, -0.105], 21] },
     /** over her shoulder: hers, one after another, and at the other end of them Mirel, and behind her everything else */
-    yours: N => { const l = N.P.lulu, m = N.P.mirel, u = m.u - l.u, v = m.v - l.v, d = Math.hypot(u, v), q = (b, k, y, f) => [[-u / d * b - v / d * k, y, -v / d * b + u / d * k], [u * 0.72, 0.78, v * 0.72], f]; return { t: q(3.3, 1.5, 2.2, 43), w: q(2.9, 2.2, 1.75, 33) }; },
+    yours: N => { const l = N.P.lulu, m = N.P.mirel, u = m.u - l.u, v = m.v - l.v, d = Math.hypot(u, v), q = (b, k, y, f) => [[-u / d * b - v / d * k, y, -v / d * b + u / d * k], [u * 0.72, 0.78, v * 0.72], f]; return { t: q(3.3, 0.8, 2.15, 43), w: q(2.9, 2.2, 1.75, 33) }; },
     give: { t: [[4.7, 1.75, 1.2], [-0.3, 0.60, 0.1], 42], w: [[4.4, 1.35, -2.0], [-0.5, 0.65, 0.35], 34] },
 };
 const _a = new V3(), _b = new V3(), _q = new THREE.Quaternion();
@@ -99,34 +88,14 @@ function round(p, cu, cv, r, dt) {
 /** One frame of it. The cart is where the pen is: pen.u, pen.v, N.h. */
 export function near(N, dt, Pr) {
     const { L, M, cart, pen } = N, l = N.P.lulu, m = N.P.mirel, says = talk.speaking(); thumbs.pedals(false); thumbs.stick("off");
-    // pushing it: they lean, it rolls, and at every coin's place there's a coin
-    if (N.roll != null) { const end = FIRST[7][0] + 0.12, to = pen.u < end ? (N.slow || ROW.push) * N.roll : 0; N.v = lerp(N.v, to, tau(dt, 1.9)); pen.u += N.v * dt; if (N.laid < 8 && pen.u >= FIRST[N.laid][0] - 0.1) { const [u, v] = FIRST[N.laid]; N.gold.add(u, v); N.V.row(N.laid++); rumble(0.05, 0.2, 12); if (N.laid === 8) stuck(N); } } else N.v = 0;
-    if (N.holds) { const b = ROW.behind; l.u = pen.u - Math.cos(N.h) * b; l.v = pen.v - Math.sin(N.h) * b; l.h = N.h; l.w = N.v; if (N.roll != null && !N.kicking) { const on = N.v > 0.35 || N.laid >= 8; if (N.leans !== !on) { N.leans = !on; L.pose(on ? "walk" : "wr_lean", 0.35); } } }
-    else step(l, dt); if (N.beside) { m.to = null; const v = pen.v + BESIDE, u = pen.u - 0.42, du = u - m.u; m.w = lerp(m.w, cl(du * 3 + N.v, 0, 1.4), tau(dt, 6)); m.u += m.w * dt; m.v = lerp(m.v, v, tau(dt, 3)); m.h += wrap(N.h - m.h) * tau(dt, 6); } else { step(m, dt); if (m.to && !N.holds) round(m, pen.u, pen.v, lerp(0.95, 1.9, N.k || 0), dt); } if (!N.holds && (l.w || m.w)) { const du = m.u - l.u, dv = m.v - l.v, d = Math.hypot(du, dv); if (d < 0.58) { const k = (0.58 - d) * tau(dt, 12) / Math.max(d, 0.05); m.u += du * k; m.v += (dv || 0.02) * k; } }
-    at(pen.u, pen.v, 0, cart.obj.position); cart.obj.rotation.y = N.h + Math.PI / 2; cart.level(pen.left / SHEET.cart); cart.flap(N.roll != null && N.laid < 8); cart.tick(dt, N.v, 0); cart.obj.updateMatrixWorld();
-    for (const [k, s] of [["hand", 1], ["hand2", -1]]) { if (!N.holds) { L[k] = null; continue; } _a.set(HANDLE.x * s, HANDLE.y, HANDLE.z).applyMatrix4(cart.obj.matrixWorld); L[k] = { x: _a.x, y: _a.y, z: _a.z, w: 1, left: s > 0, g: 0.8 }; }
-    at(l.u, l.v, 0, L.obj.position); L.obj.rotation.y = l.h + Math.PI / 2; at(m.u, m.v, 0, N.tip.position); M.obj.rotation.y = m.h + Math.PI / 2; for (const [q, x, who] of [[L, l, "lulu"], [M, m, "mirel"]]) { if (x.w > 0.05 && !N.holds || who === "mirel" && x.w > 0.05) { if (q.cur.name !== "walk") q.pose("walk", 0.25); } else if (q.cur.name === "walk" && !(who === "lulu" && N.holds)) q.pose("stand", 0.3); q.update(dt, { walk: x.w, talk: says === who }); }
+    for (const p of [l, m]) { step(p, dt); if (p === m && m.to) round(m, pen.u, pen.v, lerp(0.95, 1.9, N.k || 0), dt); } if (l.w || m.w) { const du = m.u - l.u, dv = m.v - l.v, d = Math.hypot(du, dv); if (d < 0.58) { const k = (0.58 - d) * tau(dt, 12) / Math.max(d, 0.05); m.u += du * k; m.v += (dv || 0.02) * k; } }
+    at(pen.u, pen.v, 0, cart.obj.position); cart.obj.rotation.y = N.h + Math.PI / 2; cart.level(pen.left / SHEET.cart); cart.flap(false); cart.tick(dt, 0, 0); cart.obj.updateMatrixWorld(); L.hand = L.hand2 = null;
+    at(l.u, l.v, 0, L.obj.position); L.obj.rotation.y = l.h + Math.PI / 2; at(m.u, m.v, 0, N.tip.position); M.obj.rotation.y = m.h + Math.PI / 2; for (const [q, x, who] of [[L, l, "lulu"], [M, m, "mirel"]]) { if (x.w > 0.05) { if (q.cur.name !== "walk") q.pose("walk", 0.25); } else if (q.cur.name === "walk") q.pose("stand", 0.3); q.update(dt, { walk: x.w, talk: says === who }); }
     if (N.things) hold(N); if (N.shot !== "palm") { const F = N.follow ? N.follow() : [pen.u, pen.v]; N.F[0] = lerp(N.F[0], F[0], N.cam ? tau(dt, 3.2) : 1); N.F[1] = lerp(N.F[1], F[1], N.cam ? tau(dt, 3.2) : 1); }
     // ✋
     let tap = Pr.interact || Pr.confirm; const T = N.tap; N.tap = null; N.near = !!N.want && !ctx.paused; if (N.near) { N.want.t = (N.want.t || 0) + dt; const v = N.want.at(_a); promptAt(N.want.t > (N.want.after || 0) ? glyph("interact") : "", v, N.S.set.camera, N.want.dy || 26); if (T && !tap) { _a.project(N.S.set.camera); tap = !N.want.stay || Math.hypot((_a.x + 1) / 2 * innerWidth - T[0], (1 - _a.y) / 2 * innerHeight + (N.want.dy || 26) / 2 - T[1]) < 95; } if (tap) { const w = N.want; if (!w.stay) { N.want = null; HUD.prompt(""); } w.press(); } }
 }
 const ask = (N, at, press, o = {}) => { N.want = Object.assign({ at, press }, o); }, unask = N => { N.want = null; HUD.prompt(""); };
-const handle = N => v => v.copy(HANDLE_).applyMatrix4(N.cart.obj.matrixWorld), HANDLE_ = new V3(0, HANDLE.y + 0.02, HANDLE.z), low = N => v => v.set(0, 0.24, -0.4).applyMatrix4(N.cart.obj.matrixWorld);
-
-// ── before ──
-/** laid: how many of the first eight lie there already */
-export function before(N) {
-    const u = FIRST[0][0] - 1.15, v = FIRST[0][1]; Object.assign(N, { P: { lulu: person(u - ROW.behind, v, 0), mirel: person(u - 0.42, v + BESIDE, 0) }, h: 0, v: 0, laid: 0, roll: null, holds: true, beside: true, F: [u, v], waits: [], shot: "tower", cam: null }); N.pen.u = u; N.pen.v = v; N.L.pose("wr_lean", 0); N.leans = true; N.L.look(null); N.M.look(null); ask(N, handle(N), () => push(N), { after: 1.2 });
-}
-function push(N) { if (N.roll != null) return; unask(N); N.roll = 1; N.pushed = true; N.V.creak(); void wait(N, 2.6).then(() => { if (N.shot === "tower") shot(N, "two", 0); }); }
-function stuck(N) { N.v = 0; N.roll = 0; N.cart.jam(true); N.V.jam(); rumble(0.8, 0.5, 120); N.L.pose("wr_lean", 0.08); N.leans = true; N.L.feel("surprised"); N.M.look(N.cart.obj); void wait(N, 0.35).then(() => { shot(N, "kick", 0); N.stuck = true; ask(N, low(N), () => { void kicked(N); }); }); }
-async function foot(N, m, k, w, more) { m.pose("wr_back", 0.2); await wait(N, 0.24); m.pose("wr_kick", 0.09); await wait(N, 0.1); N.cart.jolt(k, w); N.V.kick(k); rumble(0.7 * k, 0.5, 90); if (more) more(); await wait(N, 0.24); m.pose("stand", 0.28); }
-async function kicked(N) { if (N.kicking || N.free8) return; N.kicking = true; unask(N); N.L.feel("calm"); await foot(N, N.L, 1, 0.5, () => { N.cart.jam(false); }); N.free8 = true; N.kicking = false; N.roll = null; await wait(N, 0.7); if (N.shot === "kick") { shot(N, "talk", 0); N.M.look(N.L.socket("head")); N.L.look(N.M.socket("head")); } }
-/** She doesn't look where; she knows where. Twice, low, at the back. It sighs. */
-async function twice(N) {
-    const u = N.pen.u, v = N.pen.v; unask(N); N.holds = false; N.beside = false; N.L.look(N.cart.obj); N.M.look(null); shot(N, "kick", 0); void go(N, "lulu", u - 1.25, v - 0.62, 0.3); await go(N, "mirel", u - 0.80, v + 0.12, 0); N.M.feel("calm"); N.M.look(N.cart.obj); await foot(N, N.M, 0.7, -0.5); await foot(N, N.M, 0.8, 0.4); await wait(N, 0.35); N.cart.sigh(); N.V.sigh(); await wait(N, 1.1); N.M.look(null); N.M.feel("proud"); void go(N, "mirel", u - 0.55, v + BESIDE, 0); await wait(N, 0.5);
-    shot(N, "talk", 0); void go(N, "lulu", u - ROW.behind, v, 0).then(() => { N.holds = true; N.L.pose("walk", 0.3); }); await wait(N, 0.6); N.L.look(N.M.socket("head")); N.M.look(N.L.socket("head"));
-}
 
 // ── after ──
 /** Where it ends: [where the cart stands, Lulu, Mirel], a little way behind the last coin. */
@@ -134,22 +103,18 @@ export function place(text) { const e = read(text || ROWS).reduce((m, c) => Math
 /** laid: how many of hers lie there from before */
 export const had = () => { const l = ledger().bought; let n = 0; for (let i = 1; i <= 8; i++) if (l.includes("own" + i)) n++; return n; };
 export function after(N, here = false) {
-    const A = N.A = place(N.ink.n ? N.ink.text : ""); Object.assign(N, { waits: [], v: 0, roll: null, beside: false, gave: 0, giving: 0, own: had(), quiet: 0 }); if (N.own) facts().own = N.own; N.L.look(null); N.M.look(null); N.follow = () => [A.e, 0];
-    if (!here) { N.pen.u = A.cart[0]; N.pen.v = A.cart[1]; N.h = 0.25; N.holds = false; N.P = { lulu: person(...A.lulu, 0.5), mirel: person(...A.mirel, -0.35) }; } N.F = [A.e, 0]; N.shot = "end"; N.cam = null;
+    const A = N.A = place(N.ink.n ? N.ink.text : ""); Object.assign(N, { waits: [], gave: 0, giving: 0, own: had(), quiet: 0 }); if (N.own) facts().own = N.own; N.L.look(null); N.M.look(null); N.follow = () => [A.e, 0];
+    if (!here) { N.pen.u = A.cart[0]; N.pen.v = A.cart[1]; N.h = 0.25; N.P = { lulu: person(...A.lulu, 0.5), mirel: person(...A.mirel, -0.35) }; } N.F = [A.e, 0]; N.shot = "end"; N.cam = null;
 }
-export function settle(N) { const A = N.A; N.holds = false; N.beside = false; N.L.pose("stand", 0.3); return Promise.all([go(N, "lulu", ...A.lulu, 0.5, ROW.run), go(N, "mirel", ...A.mirel, -0.35, 1.9)]); }
+export function settle(N) { const A = N.A; N.L.pose("stand", 0.3); return Promise.all([go(N, "lulu", ...A.lulu, 0.5, ROW.run), go(N, "mirel", ...A.mirel, -0.35, 3.0)]); }
 /** What lies in her palms goes with them. */
 const PALM = new V3(0, 0.031, 0.070);
 function hold(N) { N.tip.updateMatrixWorld(true); for (const [s, o] of [["l", 1], ["r", -1]]) { const q = N.things[s]; _a.set(0.066 * o - 0.016 * o, 0.90, 0.225).add(PALM).applyMatrix4(N.M.obj.matrixWorld); q.position.copy(_a); N.M.obj.getWorldQuaternion(_q); q.quaternion.copy(_q); q.scale.setScalar(N.thingK ?? 1); } }
 export const ACT = {
-    /** ✋ or not: it gets going */
-    /** Mirel's face; the last of the eight waits until she has said it */
-    wrFace(N) { if (N.stuck) { if (N.shot === "talk") shot(N, "face", 0); return; } const d = FIRST[7][0] - N.pen.u; N.slow = cl((d - 0.5) / 5.4, 0.24, ROW.push); shot(N, "face", 0); },
-    wrBoth(N) { N.slow = 0; if (!N.stuck) shot(N, "two", 0); else if (N.shot !== "kick") shot(N, "talk", 0); }, wrHerFace(N) { if (N.shot === "talk" || N.shot === "face") shot(N, "her", 0); },
-    wrPush: N => push(N), wrKick: N => kicked(N), wrTwice: N => twice(N),
     async wrPockets(N) {
-        N.M.look(null); N.M.pose("wr_dig", 0.4); N.V.rustle(); await wait(N, 1.15); N.things = pockets(facts().came === "late" || !facts().came); N.thingK = 0; N.S.set.scene.add(N.things.g); N.M.pose("wr_show", 0.4); N.L.look(N.things.g.children[0]); await wait(N, 0.42); N.thingK = 1; N.F = [N.P.mirel.u, N.P.mirel.v]; unwatch(N.S.set.camera); shot(N, "palm", 0); N.V.foil(); await wait(N, 3.3);
-        shot(N, "end", 0); N.F = [N.A.e, 0]; void wait(N, 0.06).then(() => faces(N.S.set.camera)); await wait(N, 0.7); N.thingK = 0; N.M.pose("wr_dig", 0.35); await wait(N, 0.55); N.M.pose("stand", 0.4); N.M.look(null); N.L.look(null); emptied(N);
+        const m = N.P.mirel; await when(N, () => !m.to, 1.2);       // (whoever has written a long way has left her behind: she hurries; and if she still isn't there, she is when the picture changes)
+        N.M.look(null); N.M.pose("wr_dig", 0.4); N.V.rustle(); await wait(N, 0.9); N.things = pockets(facts().came === "late" || !facts().came); N.thingK = 0; N.S.set.scene.add(N.things.g); N.M.pose("wr_show", 0.4); N.L.look(N.things.g.children[0]); await wait(N, 0.42); N.thingK = 1; if (m.to) { [m.u, m.v] = N.A.mirel; m.h = -0.35; m.to = null; m.w = 0; N.M.pose("wr_show", 0); } N.F = [N.P.mirel.u, N.P.mirel.v]; unwatch(N.S.set.camera); shot(N, "palm", 0); N.V.foil(); await wait(N, 2.7);
+        shot(N, "end", 0); N.F = [N.A.e, 0]; void wait(N, 0.06).then(() => faces(N.S.set.camera)); await wait(N, 0.45); N.thingK = 0; N.M.pose("wr_dig", 0.35); await wait(N, 0.35); N.M.pose("stand", 0.4); N.M.look(null); N.L.look(null); emptied(N);
     },
     /** Her purse. Nobody says a word about it. */
     async wrPurse(N) { N.quiet = 0; N.can = () => N.own < 8 && balance() >= 1; if (!N.can()) { N.none = true; N.due = ROW.nobody + 2.6; return; } N.purse = purse(); N.L.socket("handL").add(N.purse); N.purse.position.set(-0.012, -0.075, 0.045); N.purse.scale.setScalar(1.45); N.L.pose("wr_purse", 0.45); N.V.clasp(); await wait(N, 0.35); ask(N, v => { N.L.socket("handL").getWorldPosition(v); return v; }, () => { N.giving++; N.unpaid = (N.unpaid || 0) + 1; N.quiet = 0; if (N.own + N.giving >= 8 || balance() - N.unpaid < 1) unask(N); void give(N); }, { stay: true, after: 0.6, dy: 74 }); },
@@ -169,7 +134,6 @@ async function give(N) {
     N.busy = false;
 }
 export const COND = {
-    wrGoes: N => N.laid > 0 || N.pushed, wrStuck: N => N.stuck, wrFree: N => N.free8 && !N.kicking && N.shot !== "kick",
     /** She has stopped, or never began, or walks on. */
     wrGiven: N => { if (N.busy) return false; const st = Math.hypot(input.moveX || 0, input.moveY || 0) > 0.5 && input.device !== "touch"; return st || N.quiet > (N.gave ? (N.own >= 8 || !N.can() ? 1.1 : ROW.quiet) : N.none ? ROW.nobody : ROW.none); },
     wrHers: N => N.own > 0,
