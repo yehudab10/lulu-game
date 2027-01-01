@@ -207,7 +207,11 @@ def pack(L):
         x,sr=sf.read(f); assert sr==SR; w=where(l); y=treat(x,w,o.get('lu',-20. if hushed(l) else -18.),l['text'].endswith('—')); y=np.r_[np.zeros(int(o.get('lead',0)*SR)),y]; t=f'{D}/_.wav'; sf.write(t,y,SR); subprocess.run(['ffmpeg','-loglevel','error','-y','-i',t,'-ac','1','-ar',str(SR),'-c:a','libmp3lame','-b:a','48k','-map_metadata','-1',mp3(l)],check=True)
         h=heard.get(f"{k}.{l['mark']}",{}); R[k]=dict(mark=l['mark'],secs=round(len(y)/SR,2),said=said(l),where=w,seed=h.get('s'))
     now={l['key'] for l in lines('')}
-    for k in [k for k in R if k not in now]: del R[k]; [os.remove(f'{o}/{k}.mp3') for o in (OUT,OUT2) if os.path.exists(f'{o}/{k}.mp3')]; print('no such line any more:',k)
+    for k in [k for k in R if k not in now]: del R[k]; print('no such line any more (its recording stays):',k)
+    # A recording is never deleted here, nor anywhere else: older versions of the app, with their own list, still fetch it from the website (fivevoice.js, KEPT)
+    for o in (OUT,OUT2):
+        old=sorted(f[:-4] for f in os.listdir(o) if f.endswith('.mp3') and f[:-4] not in now)
+        if old: print(len(old),'recordings in',o,'whose line is gone, kept for older versions of the app:',' '.join(old))
     json.dump(R,open(REC,'w'),indent=0,sort_keys=True); A=[l for l in lines('') if l['key'] in R]; row=lambda l:f'    {json.dumps(l["key"]) if "-" in l["key"] else l["key"]}: ["{R[l["key"]]["mark"]}", {R[l["key"]]["secs"]}],\n'
     for js,n in ((JS,1),(JS2,2)):
         B=[l for l in A if l.get('season',1)==n]; tail=''

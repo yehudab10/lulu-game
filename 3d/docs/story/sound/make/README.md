@@ -62,6 +62,7 @@ Bold = recommended; nobody has chosen yet. The new takes lie in `takes-five/`, t
 
 One recording a line of `3d/js/features/fivemin/lines.js`, in `3d/assets/fivemin/voice/`. Which words each was made from is in `five-voices.json` (and in the game: `voices.js`), so:
 
+- **A recording is never deleted or renamed.** `pack` only takes a gone line out of the list and prints which files lie there without one: older versions of the app still fetch them from the website (`scripts/tests3d/fivevoice.js`, KEPT).
 - **A line has changed, is new or is gone?** `python five-voice.py list` says which. `python five-voice.py make 1` makes only those (chapter 1; `2` is all the rest). Until then the game shows the line without a voice; it never plays the old words. `scripts/tests3d/fivevoice.js` names them, too.
 - **Who, how, where:** `WHO` (whose take), `five-lines.json` (`spell`: names written the way they're said, only for the recording; `line`: single lines, their own words, take, loudness or place), `where()` (in the car, on its speaker, on the phone, in the garage, far below); `try` in `five-lines.json`: several ways to write one line for the machine, the best take wins.
 - **Which take?** Each is measured: the words (faster-whisper), whose voice it is, how high, the names by their sounds, and whether each sentence ends the way its punctuation says (`five-end.py`: "My Bubbe." mustn't climb). `python five-end.py packed 1` checks the finished ones.
