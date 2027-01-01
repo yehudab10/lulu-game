@@ -18,12 +18,13 @@ module.exports = {
     const reset = async (sp, look, extra = "true") => { await g(`(ctx.pets.debug.reset(), ctx.pets.debug.setDay("2026-12-14"), ctx.pets.adopt(${JSON.stringify(sp)}, { look: ${JSON.stringify(look)}, free: true }), ${extra}, true)`); await t.frames(6); };
     /** Where an object is on the screen (0..1), or null when it is behind the camera. */
     const onScreen = code => g(`(() => { const o = ${code}; if (!o) return null; const v = new ctx.THREE.Vector3(); o.getWorldPosition(v); v.y += 0.2; const cam = (ctx.view && ctx.view.camera) || ctx.camera; cam.updateMatrixWorld(); v.project(cam); return v.z > 1 ? null : { x: +(v.x * 0.5 + 0.5).toFixed(2), y: +(0.5 - v.y * 0.5).toFixed(2) }; })()`);
+    const WALK = 7;          // m (two seconds and a bit at her walk)
     const inFrame = s => !!s && s.x > 0.06 && s.x < 0.94 && s.y > 0.08 && s.y < 0.9;
     const shots = async (name, obj = `${W}.comp && ${W}.comp.group`, what = "the pet", settle = 10, before = null) => {
       for (const [w, h] of [[390, 844], [844, 390]]) {
-        await t.page.setViewportSize({ width: w, height: h }); if (before) await before(); await t.frames(settle);
+        await t.page.setViewportSize({ width: w, height: h }); if (before) await before(); if (typeof settle === "function") await settle(); else await t.frames(settle);
         const s = await onScreen(obj);
-        const rel = await g(`(() => { const c = ${W}.comp, p = ctx.foot && ctx.foot.pos, h = ctx.foot && ctx.foot.facing; if (!c || !p || h == null) return null; const cam = ctx.camera.position; return { ahead: +((c.x - p.x) * Math.sin(h) + (c.z - p.z) * Math.cos(h)).toFixed(1), side: +((c.x - p.x) * Math.cos(h) - (c.z - p.z) * Math.sin(h)).toFixed(1), v: +c.v.toFixed(1), st: c.state, camBack: +((cam.x - p.x) * Math.sin(h) + (cam.z - p.z) * Math.cos(h)).toFixed(1), camY: +cam.y.toFixed(1) }; })()`);
+        const rel = await g(`(() => { const c = ${W}.comp, p = ctx.foot && ctx.foot.pos, h = ctx.foot && ctx.foot.facing; if (!c || !p || h == null) return null; const cam = ctx.camera.position; return { ahead: +((c.x - p.x) * Math.sin(h) + (c.z - p.z) * Math.cos(h)).toFixed(1), side: +((c.x - p.x) * Math.cos(h) - (c.z - p.z) * Math.sin(h)).toFixed(1), v: +c.v.toFixed(1), st: c.state, camBack: +((cam.x - p.x) * Math.sin(h) + (cam.z - p.z) * Math.cos(h)).toFixed(1), camY: +cam.y.toFixed(1), clip: +ctx.cam.free.clipD.toFixed(1), folk: ctx.homes.near(p.x, p.z, 3.5).map(q => [+((q.x - p.x) * Math.sin(h) + (q.z - p.z) * Math.cos(h)).toFixed(1), +((q.x - p.x) * Math.cos(h) - (q.z - p.z) * Math.sin(h)).toFixed(1)]) }; })()`);
         t.check(`${name} ${w}×${h}: ${what} is in the picture`, inFrame(s), JSON.stringify(s) + " " + JSON.stringify(rel));
         await t.shot(`${name}-${w}x${h}`);
       }
@@ -60,7 +61,8 @@ module.exports = {
       if (await g(`L3.state`) !== "footRun") await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
       await t.until(`__lulu3d.ctx.foot.phase === "walk"`, "on foot");
       // (on the avenue where she parked, turned to walk back along the block — away from the welcome sign)
-      const P = await g(`({ x: ctx.foot.pos.x, z: ctx.foot.pos.z, h: (ctx.foot.facing || 0) + Math.PI })`);
+      // (always the same stretch of it: where she had parked depended on how far she got in the pictures before, up to 150 m apart — once right by the leg of the "next exit" sign)
+      const P = await g(`({ x: 0, z: -5946, h: (ctx.foot.facing || 0) + Math.PI })`);
       await stand(P.x, P.z, P.h); await t.frames(110);
       console.log("    she stands at: " + JSON.stringify(await g(`({ x: Math.round(ctx.foot.pos.x), z: Math.round(ctx.foot.pos.z) })`)));
       t.check("standing on her street: the dog sits at her SIDE (a good step out, not behind her legs)", await g(`(() => { const c = ${W}.comp, p = ctx.foot.pos, h = ctx.foot.facing; const side = Math.abs((c.x - p.x) * Math.cos(h) - (c.z - p.z) * Math.sin(h)); return c.animal.clip === "sit" && side > 0.7; })()`));
@@ -73,7 +75,8 @@ module.exports = {
       t.check(`walking: it trots beside her, a step to the side (${beside} of ${trot.length} looks)`, beside >= 8, JSON.stringify(trot));
       // (each picture from the same stretch of pavement: she kept walking between the two, as far as the machine was slow —
       //  on GitHub into the next house's front, the camera squeezed up against her)
-      await shots("foot-walk", undefined, "the dog", 75, async () => { await t.stick(0, 0); await stand(P.x, P.z, P.h); await t.frames(30); await t.stick(0, -1); });
+      // (…and after the same number of METRES, not of frames: a slow machine was further along, under the leg of the "next exit" sign, and the camera came in to this side of it)
+      await shots("foot-walk", undefined, "the dog", async () => { await t.until(`Math.hypot(__lulu3d.ctx.foot.pos.x - ${P.x}, __lulu3d.ctx.foot.pos.z - ${P.z}) > ${WALK}`, `${WALK} m along`, 9000); console.log("    the picture after " + await g(`Math.hypot(ctx.foot.pos.x - ${P.x}, ctx.foot.pos.z - ${P.z}).toFixed(1)`) + " m"); }, async () => { await t.stick(0, 0); await stand(P.x, P.z, P.h); await t.frames(30); await t.stick(0, -1); });
       await t.stick(0, 0); await stand(P.x, P.z, P.h); await t.frames(110);
       // fetch: the throw, the run, the way back
       await g(`(ctx.pets.give("ball"), ctx.pets.world.throwBall(ctx.pets.world.activeRaw()), true)`);
