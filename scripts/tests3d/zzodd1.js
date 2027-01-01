@@ -1,0 +1,3 @@
+// (a trial for numbers, not for main) Two stubborn players and the pulled wheel with the scenes' files as they were on main.
+const { old } = require("./zzbase.js"), odd = require("./five/stubborn.js"), lane = require("./five/lane.js");
+module.exports = { ...odd("zzodd1", "same", 2), byname: true, async run(t) { await t.page.route(/\/3d\/js\/features\/fivemin\/[a-z0-9]+\.js/, old); for (const who of ["same", "wrong", "same", "wrong"]) await odd("zzodd1", who, 2, { from: "townout", to: "townout" }).run(t); await t.page.setViewportSize({ width: 844, height: 390 }); for (let i = 0; i < 4; i++) await lane("zzodd1", ["pull"]).run(t); } };
