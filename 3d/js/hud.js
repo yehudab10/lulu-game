@@ -1012,7 +1012,8 @@ export function fitHud() {
     toastsClear();
     keepClear(el.padHint, BOTTOM, -1);
     dockPrompt(s("bottom"));
-    keepClear(s("bottom"), BOTTOM.concat("#padHint"), -1);
+    const own = s("bottom") && s("bottom").querySelector(':scope > [data-fit="self"]');          // (Story Mode's ✋ hangs on the thing it's for, its scene puts it there in every picture. Lifted over a button from here it stood somewhere else for one picture out of twelve, and a tap in that one hit nothing)
+    if (!own) keepClear(s("bottom"), BOTTOM.concat("#padHint"), -1);
 }
 /** The small words under the round buttons (the station's name, the 📱 key) step aside while the chips at the right are over them: half of "LULU FM" looked out from behind the gadgets. */
 function tuckWords(slot) {
