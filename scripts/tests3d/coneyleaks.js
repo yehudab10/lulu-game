@@ -23,7 +23,7 @@ module.exports = Object.assign({ name: "coneyleaks", async run(t) {
   let c = b;
   for (let i = 2; i <= TRIPS; i++) { if (!await trip(i)) return; c = await P.snap(); console.log(`   trip ${i}: ` + P.line(c)); }
   const n = TRIPS - 1;
-  t.check("no geometry or texture of it is lost", c.geo.lost === 0 && c.tex.lost === 0, [c.geo.lost, c.tex.lost]);
+  t.check("no geometry or texture of it is lost", c.geo.lost === 0 && c.tex.lost === 0, ["geo", "tex", "mat"].map(k => c[k].lost + " " + k + ": " + c[k].rows.filter(r => r[1] === "lost").slice(0, 12).map(r => r[0] + "× " + r[2] + " " + r[3]).join(" | ")).join("\n      "));
   t.check("no geometry left behind", c.geo.held <= b.geo.held + 3, `${b.geo.held} → ${c.geo.held}`);
   t.check("two starts on foot leave no textures behind", control <= 1, `+${control}`);
   t.check("no texture left behind by a trip", c.tex.held - b.tex.held <= 3, `${n} trip(s): +${c.tex.held - b.tex.held}`);
