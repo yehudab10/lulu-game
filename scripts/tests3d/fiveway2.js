@@ -1,0 +1,3 @@
+// Story Mode at the wheel, chapter 2: which way (features/fivemin/wayword.js, tests3d/five/way.js). Somebody who turns wrong once, or once at every corner, and then does what she's told: she gets there by the words alone. And somebody who does nothing at all gets there, too.
+const { play } = require("./five/way.js");
+module.exports = { name: "fiveway2", save2d: { totalCoins: 777 }, save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: { width: 390, height: 844 }, async run(t) { for (const k of ["east8", "home"]) for (const who of ["once", "wrong", "none"]) if (!process.env.WAY || process.env.WAY.split(",").includes(k)) await play(t, k, who); } };

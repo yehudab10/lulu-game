@@ -8323,6 +8323,9 @@ and `copy-web.js` keeps all of it out of the iPhone app.
 - **Scenes of their own** register with the stage (`stage.extend`: `ACT`, `COND`, `PLACES`, `SETS`) and free everything when they're left, in the middle, too (`five/mem*.js` counts).
 - **A place may have something to get ready first:** `ready()` beside `tick` / `controls` / `dispose` returns a promise (or null); `stage.js › setup` keeps the picture dark until it's kept. A big change in the middle of a scene is
   prepared while the scene before it is played (`core/rehearse.js`), and if she's faster, the world goes on moving until it's there.
+- **Which way** (`wayword.js › Wayword`): one word before each corner, reckoned every frame from where the car is, how it looks and what `homeward.js` makes of the way from there. `tick()` true = nobody's hands on it
+  any more, it drives by itself; `assist()` = the gas is hers and the wheel rests: whoever has never steered in this scene is taken round the corners as always, whoever has steered keeps her lane and takes them herself
+  (45 s without getting nearer: the car takes them again). Missed, wrong street, turned away: it says so, then the next true one. Never over another line, never the same words twice running. Tests: `five/way.js` has a player who hears only the words.
 - **Words** only in `lines.js`; a line that a scene's file says itself (not a step) stands in `spoken.js › ALSO`, or its voice comes late. **Sounds** through `sound.js`; what a scene fetches is its `NEEDS`.
 - **Hands:** one stick, one ✋. Everything one can tap is measured on three phones, both ways round (`scripts/tests3d/five/reach.js`). Whoever does nothing gets through as well.
 - **The save** is its own (`window.__luluSave`): the wallet, cars and everything else of the regular game are read at most, never written.
