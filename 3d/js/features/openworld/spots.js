@@ -275,7 +275,7 @@ hook("update", (dt, P) => {
 }, 20);
 
 const up = () => { try { build(); } catch (e) { console.error("[openworld] spots", e); } };
-on("town:enter", e => { if (e && e.drove) soon("spots", up); else up(); });          // (driving in: in one of the next frames)
+on("town:enter", e => { if (e && e.later) soon("spots", up); else up(); });          // (driving in: in one of the next frames)
 on("town:leave", () => clear());
 on("title", () => clear());
 

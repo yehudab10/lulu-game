@@ -15,6 +15,7 @@ import { doorMatrix, doorBoxes } from "./kit.js";
 import { tone } from "../interiors/fx.js";
 import { toWorld, toLocal } from "./plan.js";
 import { facadeDoorLeaf, garageInsideMaterial } from "./facade.js";
+import { needs } from "../../core/ahead.js";
 
 export const DOORS = { reach: 3.2, open: 0.42, hold: 2.4, close: 0.6, near: 70, rattle: 0.55, deep: 12, side: 3.6,
     lit: "#5a3d1e", dark: "#17120e", lobby: "#9fb2b8",
@@ -254,6 +255,7 @@ ctx.doors = { reach: reachFor, reaching: RC, open: openDoor, rattle: rattleDoor,
 // a private copy of that geometry (kit.js › doorBoxes) and hung on a hinge as its own leaf — once, when the house is seen.
 export const IMA = { near: 7.5, far: 11, roll: 0.9, frontHold: 2.4 };
 const HM = { house: null, g: null, f: null };
+needs("play", () => new THREE.Mesh(new THREE.BoxGeometry(1, 1, 0.01), garageInsideMaterial(DOORS.dark)));          // (its shader is built while the title stands there: the door goes up right in front of her)
 function imaParts(house) {
     HM.house = house; HM.g = null; HM.f = null;
     let gar = null, hd = null;

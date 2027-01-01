@@ -32,6 +32,7 @@
 //   takesCar?: true            her car can be in the far town too: it's left there when she takes the Q
 //   first?: [id, line]         ctx.earn.first, once
 // }
+import { worldAhead } from "../interiors/worldkit.js";
 import * as THREE from "three";
 import { ctx, on, emit, hook, registerState, setState, css } from "../../core/ctx.js";
 import { defineInterior, current } from "../interiors/engine.js";
@@ -369,6 +370,7 @@ function carRoom(L, Q, CAR, { stopNo, stopOf, idOf }) {
         d.t += dt * (d.doze ? 4 : 1);
         // the far end goes up in slices while she rides
         if (!d.ready) {
+            if (d.to !== "home") worldAhead(L.town);          // (its shaders too, one every other frame: interiors/worldkit.js)
             try { d.ready = d.to !== "home" ? ctx.town.prebuildFar(L.town, 4) : (() => { const h = ctx.town.home, s = Q.exitS != null ? Q.exitS : h && h.exitS; return s == null || ctx.town.prebuild("midwood", s, 4); })(); }
             catch (e) { d.ready = true; Q.err = String(e); console.error("[q] ahead", e); }
         }

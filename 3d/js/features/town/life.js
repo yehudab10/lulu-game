@@ -5,6 +5,7 @@
 // stops at, one-way streets she goes down the wrong way, the patrol car that saw ALL of it,
 // and the group chat that knew before she got home.
 // Everything here reads the town's data (def.people / flock / geese / bikes / notices / lines).
+import { soon } from "../../core/soon.js";
 import * as THREE from "three";
 import { ctx, emit, pick, claimHooks } from "../../core/ctx.js";
 import { save3d, store, saveSoon } from "../../core/save.js";
@@ -85,7 +86,8 @@ function bubble(obj, text, dur = 2.6, cls = "angry") {
 }
 
 // ── setup / teardown ─────────────────────────────────────────────────────
-export function startLife(T, def) {
+/** later: one person a frame (she starts at home: the pizza line is streets away, and all of them at once held up the first picture 50 ms) */
+export function startLife(T, def, later = false) {
     stopLife();
     LIFE.visitN = TOLD.visits = (TOLD.visits | 0) + (TOLD.visits == null ? 0 : 1);      // (kept too: every day was "the first visit", with the first text of every kind)
     Object.assign(LIFE, { on: true, T, def, said: new Set(), told: {}, gossipT: ctx.time + 3, bumps: 0, stopsRun: 0, prev: null, appr: null, yellT: 2, sightT: 0, witness: false, talk: null, wrongT: 0, wrongSt: null, wrongCalm: 0 });
@@ -94,8 +96,9 @@ export function startLife(T, def) {
     //  the rest of the game used its randoms first)
     const sh = shared() && !(ctx.party && ctx.party.active);
     const own = (key, fn) => (sh ? seeded(def.id + ":" + key, fn) : fn());
+    const put = later ? (key, fn) => soon("life:" + key, () => { if (LIFE.on && LIFE.T === T) own(key, fn); }) : own;
     // people at their spots
-    for (const p of def.people || []) own("p:" + p.id + ":" + p.at, () => {
+    for (const p of def.people || []) put("p:" + p.id + ":" + p.at, () => {
         const spot = T.spots[p.at];
         const who = L.PEOPLE[p.id];
         if (!spot || !who) return;
@@ -107,7 +110,7 @@ export function startLife(T, def) {
         // the pizza line: a queue down the sidewalk
         if (p.line && spot.ux != null) {
             const n = (p.friday && new Date().getDay() === 5) ? p.friday : p.line;     // (Erev Shabbos: the challah line has its own zip code)
-            for (let k = 1; k <= n; k++) own(`line:${p.id}:${k}`, () => {
+            for (let k = 1; k <= n; k++) put(`line:${p.id}:${k}`, () => {
                 const key = pick(["npcMan", "npcWoman", "npcMan", "npcKid", "town_local"]);
                 const colors = key === "town_local" ? null : { Top: pick(TOPS), Bottom: pick(BOTTOMS) };      // (rolled before the spawn: it may use randoms too)
                 addPerson(models[key] ? key : "npcMan", base.x - spot.ux * k * 0.95 * -1, base.z - spot.uz * k * 0.95 * -1, Math.atan2(spot.ux, spot.uz), colors, { extra: true });

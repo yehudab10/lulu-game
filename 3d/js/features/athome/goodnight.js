@@ -7,7 +7,7 @@
 //     below   one floor farther down, a radiator. "Good night, Mrs. Adler." NO KNOCK. Nothing to be heard but the hum
 //     gone    the gold's gone: from down there first, then from the plate, the wall, her face. She lifts her head and looks; one sees her eye, and in the next picture
 //     eye     the same one, as big as the window (bigeye.js), and kind. The spoon isn't to be seen beside it: that's for 7.1 to find. It blinks. Black
-// NOTHING IS PRESSED IN HERE: her hands are in her lap so that they don't touch anything. Whoever does nothing sees it blink a second time.
+// ONE THING ONLY TO PRESS: ✋ on the small house, and she lays her cheek beside it; nothing on the table is touched any more, her hands are in her lap. Whoever does nothing sees it blink a second time.
 import * as THREE from "three";
 import { Bag, chair } from "../fivemin/guests.js";
 import { CAST_ } from "../fivemin/upstairs.js";
@@ -25,8 +25,8 @@ import { V3, PI, cl, tau, soft } from "./walkin.js";
 SOUND.NEEDS.night610 = ["window-hum"];
 export const need = () => need68();
 export const open = async (o = {}) => { await need(); return new GoodNight(o); };
-/** seconds. alone: how long one sees her · lap, spoon: when her hands go there, when she straightens it · lies, rests: her cheek goes down, and lies · in: into the window · peeps, same, lower: how long one looks in there, when the small one straightens hers, when she bends lower · down, looks: one floor down, and till she says it · quiet: NO KNOCK · dims: the light goes · lifts: she lifts her head · still, blinks, again, black: the eye, from the moment one sees it */
-export const T610 = { alone: 8.0, lap: 1.4, spoon: 3.6, lies: 2.4, rests: 1.6, in: 1.3, peeps: 8.0, same: 1.8, lower: 5.4, down: 1.0, looks: 1.8, quiet: 4.6, dims: 1.4, lifts: 3.6, still: 1.6, blinks: 2.2, again: 5.4, black: 1.5 };
+/** seconds. alone: how long one sees her · lap, spoon: when her hands go there, when she straightens it · lies, rests: her cheek goes down, and lies · in: into the window · peeps, same, lower: how long one looks in there, when the small one straightens hers, when she bends lower · down, looks: one floor down, and till she says it · quiet: NO KNOCK · dims: the light goes · lifts: she lifts her head · still, blinks, again: the eye, from the moment one sees it · black: from its last blink on (it's open again for a good second before it goes dark) */
+export const T610 = { alone: 6.0, waits: 5, lap: 1.4, spoon: 3.6, lies: 2.4, rests: 1.6, in: 1.3, peeps: 8.0, same: 1.8, lower: 5.4, down: 1.0, looks: 1.8, quiet: 4.6, dims: 1.4, lifts: 3.6, still: 1.6, blinks: 3.6, again: 7.0, black: 2.1 };
 /** where her chair stands (from the table's edge), and where the red wall is that one looks in by · how far she's turned on it (so that one sees the spoon) · how large its two windows are, how high their middles */
 const SITS = 0.30, WALL = 0.46, TURNED = 0.42, HOLES = { up: { w: 0.66, h: 1.36, y: [1.60, -1.62] }, wide: { w: 1.56, h: 1.10, y: [1.50, -1.62] } };
 export class GoodNight extends MoreLeaf {
@@ -59,6 +59,8 @@ export class GoodNight extends MoreLeaf {
     async nights() {
         const T = T610, L = this.lulu, wait = s => this.wait(s), says = n => this.said_.push(n), straight = async n => { L.pose("spoon", 0.45); says(n); tone(1900, 0.05, "sine", 0.018, 1850); await wait(1.5); L.pose("lap", 0.6); };
         this.hums(true); await wait(T.lap); L.pose("lap", 0.8); says("lap"); await wait(T.spoon - T.lap); void straight("spoon"); await wait(T.alone - T.spoon);
+        // ✋ the small house: she lays her cheek down beside it. (Whoever keeps their hands in their lap, too: she does it by herself)
+        await this.hand(() => _b.copy(this.topAt).setY(this.topAt.y + 0.02), T.waits); says("bends");
         this.beat = "cheek"; L.pose("cheek", 1.2); this.cut("cheek", T.lies); this.tips = 1; says("cheek"); await wait(T.lies + T.rests); this.zooms = 0; await wait(T.in);
         // in at its top window: this room, this Lulu
         this.zooms = null; this.tips = this.tip8 = 0; this.beat = "peep"; L.pose("lap", 0); this.cut("peep"); says("peep"); await wait(T.same); void straight("same"); await wait(T.lower - T.same); L.pose("cheek", 1.5); says("lower"); await wait(T.peeps - T.lower);
@@ -67,13 +69,13 @@ export class GoodNight extends MoreLeaf {
         this.beat = "gone"; L.pose("cheek", 0); this.cut("gone"); await wait(0.4); L.pose("lifts", 1.0); await wait(1.0); L.feel({ wide: 0.60, browL: 0.60, browR: 0.60, sad: 0.35, open: 0.14 }); this.sees = true; says("lifts"); await wait(T.lifts - 1.4);
         // nobody has seen it come: it's there
         this.beat = "eye"; this.only = true; this.asked = false; this.cut("eye"); says("eye"); const e0 = this.t, E = this.Eye; E.kind(0.95).brow(0.35).look(0.05, -0.12); await wait(T.still); E.look(-0.10, -0.30); await wait(T.blinks - T.still); this.blinks(); this.asked = false;
-        await this.when(() => this.asked || this.t - e0 > T.again, 9); if (!this.asked) this.blinks(); await wait(T.black - 0.45); this.beat = "black"; void fade(1, 0.30); await wait(0.45); says("black"); this.done = true; this.beat = "end"; if (this.o.end) this.o.end();
+        await this.wait(0.9); await this.when(() => this.asked || this.t - e0 > T.again, 9); if (!this.asked) this.blinks(); await wait(T.black - 0.45); this.beat = "black"; void fade(1, 0.30); await wait(0.45); says("black"); this.done = true; this.beat = "end"; if (this.o.end) this.o.end();
     }
     blinks() { this.Eye.blink(); this.said_.push("blink"); noise(0.05, 0.10, 420); tone(150, 0.10, "sine", 0.10, 96); }
     /** the hum of it, from its first moment till the light goes */
     hums(on) { this.humTo = on ? 0.34 : 0; if (on && !this.M_) this.M_ = SOUND.mouth(); if (this.M_) this.M_.to("window-hum", this.humTo, { tc: on ? 1.2 : 0.5 }); }
     // ── hands: a press or a tap only shortens the last looking
-    finger() { const down = () => { this.pressed = true; }; window.addEventListener("pointerdown", down); this.unhand = () => window.removeEventListener("pointerdown", down); }
+    finger() { const down = () => { if (this.asks) this.asks.hit = true; else this.pressed = true; }; window.addEventListener("pointerdown", down); this.unhand = () => window.removeEventListener("pointerdown", down); }
     /** it goes dark, as when somebody steps in front of a lamp: one number for the lamp, the sun, the walls */
     dims_(dt) {
         const was = this.dark; this.dark += cl(this.dim - this.dark, -dt / 1.9, dt / 1.9); const S = this.room, A = this.lit0 ||= { s: S.sun.intensity, h: S.hemi.intensity, k: S.key ? S.key.intensity : 0, c: S.hemi.color.clone(), g: S.hemi.groundColor.clone(), l: (S.three || []).map(l => l.intensity) }; if (this.dark === was && this.dimmed) return; this.dimmed = true; const d = soft(this.dark); S.sun.intensity = A.s * (1 - 0.94 * d); if (S.key) S.key.intensity = A.k * (1 - 0.85 * d); S.hemi.intensity = A.h * (1 - 0.30 * d); S.hemi.color.copy(A.c).lerp(_col.set("#8fa0d8"), d); S.hemi.groundColor.copy(A.g).lerp(_col.set("#4a4a6a"), d); (S.three || []).forEach((l, i) => { l.intensity = A.l[i] * (1 - 0.90 * d); }); this.lamp.traverse(m => { if (m.isMesh && m.material.emissive) m.material.emissiveIntensity = 1.1 * (1 - 0.94 * d); }); this.peepM.color.copy(PEEP).lerp(_col.set("#2a2a4a"), d);
@@ -84,11 +86,11 @@ export class GoodNight extends MoreLeaf {
     }
     every(dt, use) {
         if (use || this.pressed) this.asked = true; this.pressed = false;
-        this.light(dt); this.r0.shine(); this.K.update(dt); this.D.update(dt); this.V.update(dt); this.B.update(dt); this.Lf.update(); this.unties(dt); this.X.update(dt); this.F_.update(dt); this.dz = this.nail.position.z = this.Lf.gap; this.St.walks(1.6, true); this.St.update(dt); this.u.update(dt); this.draws(); this.blades.rotation.z -= dt * 3.5; if (this.M_) this.M_.tick(); this.dims_(dt); this.peg.obj.visible = false; this.hand_.g.visible = false; this.spot = null;
+        this.light(dt); this.r0.shine(); this.K.update(dt); this.D.update(dt); this.V.update(dt); this.B.update(dt); this.Lf.update(); this.unties(dt); this.X.update(dt); this.F_.update(dt); this.dz = this.nail.position.z = this.Lf.gap; this.St.walks(1.6, true); this.St.update(dt); this.u.update(dt); this.draws(); this.blades.rotation.z -= dt * 3.5; if (this.M_) this.M_.tick(); this.dims_(dt); this.peg.obj.visible = false; this.hand_.g.visible = false;
         const s = this.shot, body = ["alone", "peep", "gone", "eye"].includes(s); this.lulu.obj.visible = this.seat.visible = body; if (body) { if (this.sees) this.lulu.look(this.u.obj.localToWorld(_a.set(this.u.view.position.x, 1.5, BACK))); this.lulu.update(dt, {}); } this.peeps.visible = s === "peep" || s === "below"; this.spoon.quaternion.copy(s === "gone" ? this.sp0 : this.sp1); if (this.birds) this.birds.visible = false; if (this.bubbe) this.bubbe.visible = false;
         this.cake.visible = s !== "below" && s !== "peep"; this.cake.position.set(this.x6 + (s === "gone" && !this.wide ? 0.10 : 0.34), TOP + 0.001, WOOD + this.Lf.gap - 0.16); this.V.obj.children.forEach(o => { if (o === this.Eye.obj) o.visible = !!this.only; else if (this.only) o.visible = false; }); if (this.only) this.Eye.update(dt); else for (const n of this.far_) { const o = this.V.obj.getObjectByName(n); if (o) o.visible = false; }
         this.tip8 = (this.tip8 || 0) + ((this.tips || 0) - (this.tip8 || 0)) * tau(dt, 2.2); if (this.zooms != null) this.zooms = Math.min(1, this.zooms + dt / T610.in);
     }
     away() { if (this.M_) this.M_.stop(); this.Eye.dispose(); for (const o of [this.washed, this.peeps, this.seat, this.lulu.obj]) o.removeFromParent(); letsGo(this.lulu); super.away(); }
 }
-const PEEP = new THREE.Color(1.02, 0.90, 0.74), _a = new V3(), _up = new V3(0, 1, 0), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _col = new THREE.Color();
+const PEEP = new THREE.Color(1.02, 0.90, 0.74), _a = new V3(), _b = new V3(), _up = new V3(0, 1, 0), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _col = new THREE.Color();

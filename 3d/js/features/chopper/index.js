@@ -124,7 +124,7 @@ function drop() {
     Block.dress(S, null); const T = C.site; if (!T) return; C.site = null; if (C.carry && T.heli === C.carry.heli) { T.heli = null; T.people = T.people.filter(p => p !== C.carry.hoch); } if (R.on && (R.on.from === T || R.on.to === T)) { if (R.on.heli === T.heli) { T.heli = null; T.people = T.people.filter(p => p !== R.on.hoch); } }
     for (const c of T.cols) c.r = 0; for (const c of T.hcols || []) c.r = 0; disposeObj(T.group); if (T.group) T.group.traverse(o => { if (o.material && o.material.map && o.material.name === "") { o.material.map.dispose(); o.material.dispose(); o.geometry.dispose(); } }); if (T.heli) T.heli.dispose(); for (const p of T.people) p.obj.removeFromParent(); if (T.up) T.up.obj.removeFromParent(); Roof.gone(); unshoe();
 }
-on("town:enter", e => { C.exitS = e.exitS; if (!live()) return; if (SITES[e.town] || e.town === "manhattan") { const up = () => { try { build(e.town); arriveSite(); } catch (err) { console.error("[chopper] build", err); } }; if (e.drove) soon("chopper", up); else up(); } });
+on("town:enter", e => { C.exitS = e.exitS; if (!live()) return; if (SITES[e.town] || e.town === "manhattan") { const up = () => { try { build(e.town); arriveSite(); } catch (err) { console.error("[chopper] build", err); } }; if (e.later) soon("chopper", up); else up(); } });
 on("town:enter", e => { if (live() && e.town === "manhattan") try { Harbor.build(); } catch (err) { Harbor.drop(); console.error("[chopper] harbor", err); } });
 on("town:leave", () => { drop(); Harbor.drop(); });
 on("run:start", () => { abort("reset"); owe(); });

@@ -17,6 +17,7 @@
 // highway chunk that holds its middle (merged by material: a handful of draw calls) and goes with that chunk. The
 // attendant is a person spawned while she's within 150 m. The LEVEL's props (parked cars, cones, cameras, the
 // pedestrian, the lot traffic, Sasquatch) are index.js's.
+import { soon } from "../../core/soon.js";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, on, hook } from "../../core/ctx.js";
@@ -121,7 +122,7 @@ function dropTown() {
     dropAttendant(c);
     TC.c = null;
 }
-on("town:enter", () => { try { townCourse(); } catch (e) { console.error("[parking] town course", e); } });
+on("town:enter", e => { const up = () => { try { townCourse(); } catch (err) { console.error("[parking] town course", err); } }; if (e && e.later) soon("parking", up); else up(); });
 on("town:built", () => { try { if (ctx.town && ctx.town.active) townCourse(); } catch (e) { /* not yet */ } });
 on("town:leave", () => dropTown());
 let townT = 0;
