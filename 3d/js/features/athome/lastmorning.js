@@ -65,5 +65,5 @@ export class Morning extends Scene {
         await this.wait(T.plate); this.use(this.hall, null); this.set.show(); this.cut("paper"); this.lens(0); await this.wait(T.lobby);
     }
     /** (not free(): that word is Scene's, whether she may walk) */
-    drops() { if (this.gone) return; if (this.lad) this.lad.removeFromParent(); this.free_(); this.hall.dispose(); this.street.dispose(); }
+    drops() { if (this.gone) return; if (this.lad) this.lad.removeFromParent(); this.free_(); if (this.front.cars) this.front.cars.geometry.dispose(); this.hall.dispose(); this.street.dispose(); }
 }
