@@ -33,9 +33,9 @@ import { hideTagged } from "../town/kit.js";
 import { toLocal, wx, wz, wH } from "../town/plan.js";
 import { again } from "./loading.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = cl(k); return k * k * (3 - 2 * k); }, tau = (dt, r) => 1 - Math.exp(-dt * r), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), PK = K.PK, G = PK.ground, Q90 = Math.PI / 2;
-/** Places in the town's own metres (x, z), speeds in metres a second, times in seconds. spot: the last car before the Parkway, which leaves · chair, man, gate: what stands in the other gaps · again: she hasn't come to it by then, so the next one beside her leaves · leaves: so far before her it begins to go, so that she needn't wait for it · astray: so long off the way round the block, and early: not before that, and one beside her leaves, too · idle: nobody's hands on anything.
+/** Places in the town's own metres (x, z), speeds in metres a second, times in seconds. spot: the last car before the Parkway, which leaves · chair, man, gate: what stands in the other gaps · again: she hasn't come to it by then, so the next one beside her leaves · leaves: so far before her it begins to go, so that she needn't wait for it · astray: so long off the way round the block, and early: not before that, and one beside her leaves, too · late: from then on it hurries a little. idle: nobody's hands on anything.
  *  hole: the pothole on East 8th · waits: Getz stands there till she comes out between the houses · away: as long as she has no car he gets no farther · gap: then he is this far ahead of her, however fast she drives · stop: where the truck gives up · car: where hers comes to stand behind it · bus: across both lanes, just past the bench · door: the kitchen's. sky: the hour at each scene. */
-export const DR = { from: [-233.5, 118], spot: [-222.9, 40.4], chair: [-200.3, 149.7], man: [-72.2, 110], gate: [-134.1, 49.6], again: 56, idle: 5, net: 6, leaves: 84, astray: 7, early: 34, top: { look: 13, after: 14, cake: 12.5 }, hole: [-166.7, 12], waits: 8.5, away: 85, gap: 17, stop: [-166.75, 229], car: [-166.75, 217.2], bus: [-247.2, 68, 2.2], door: [118.95, -67.5], here: [118.6, -59.4], timer: 300,
+export const DR = { from: [-233.5, 118], spot: [-222.9, 40.4], chair: [-200.3, 149.7], man: [-72.2, 110], gate: [-134.1, 49.6], again: 56, idle: 5, net: 6, leaves: 84, astray: 7, early: 34, late: 45, top: { look: 13, after: 14, cake: 12.5 }, hole: [-166.7, 12], waits: 8.5, away: 85, gap: 17, stop: [-166.75, 229], car: [-166.75, 217.2], bus: [-247.2, 68, 2.2], door: [118.95, -67.5], here: [118.6, -59.4], timer: 300,
     sky: { spot: 0.18, gold: 0.235, sheets: 0.265, chase: 0.36, getz: 0.405, minutes: 0.435, late: 0.487 } };
 /** Round the block, for somebody who does nothing. */
 const LOOP = [DR.from, [-233.5, 132], [-232.4, 141.2], [-227, 146.2], [-219, 146.75], [-93, 146.75], [-83.5, 145.2], [-77, 138.5], [-74.9, 129], [-74.9, 58], [-77.5, 48.5], [-84.5, 43.8], [-94, 43.25], [-214, 43.25]], AWAY = [DR.car, [-165.9, 220.2], [-164.0, 224.6], [-163.7, 230], [-164.6, 235.4], [-168.6, 241.2], [-176.5, 243.25], [-231, 243.25], [-240.5, 240.9], [-244.4, 233], [-244.8, 223], [-244.8, -40], [-243.4, -48.6], [-237, -52.6], [-229, -53.25], [108, -53.25]];
@@ -216,17 +216,23 @@ function holds(ctl, p, dt) {
     let g = N.guide; const [line, street_, along_] = LINES[N.phase]; if (!g || g.phase !== N.phase || !g.rail && (g.t += dt) > 1) { const R = (N.lines = N.lines || {})[N.phase] || (N.lines[N.phase] = new Rail(line())), n = R.near(p.x, p.z), on_ = n.d < 7 && n.s < R.len - 4 && Math.cos(R.at(n.s, _n).h - p.h) > 0.4; g = N.guide = { phase: N.phase, rail: on_ ? R : null, s: n.s, t: 0, home: g && g.phase === N.phase && g.home || new Homeward(street_, along_) }; }
     if (!g.rail) g.home.steer(ctl, dt); else {
         const gas = ctl.throttle, R = g.rail; hands(ctl, g, p, 99); ctl.steer *= cl((N.rest - 0.3) / 0.7); ctl.throttle = gas; ctl.brake = 0; const q = R.at(g.s, _n); if (Math.hypot(q.x - p.x, q.z - p.z) > 7 || g.s > R.len - 4) { N.guide = null; return; }
-        const h = q.h; for (let d = 1; d < 22; d += 2) if (Math.abs(wrap(R.at(g.s + d + 5, _n).h - R.at(g.s + d, _n).h)) > 0.35 || d < 3 && Math.abs(wrap(R.at(g.s + 4, _n).h - h)) > 0.35) { slower(ctl, Math.sqrt(29 + 5 * d)); break; }
+        bends(ctl, R, g.s, q.h);
     }
 }
+/** Before a corner it slows down in time. */
+function bends(ctl, R, s, h) { for (let d = 1; d < 22; d += 2) if (Math.abs(wrap(R.at(s + d + 5, _n).h - R.at(s + d, _n).h)) > 0.35 || d < 3 && Math.abs(wrap(R.at(s + 4, _n).h - h)) > 0.35) { slower(ctl, Math.sqrt(29 + 5 * d)); break; } }
 /** The bus takes its time over the turn: whoever is behind it, with or without a foot on the gas, stays behind it. */
 function behind(ctl, p) { const b = N.phase === "cake" && N.bus; if (!b || !b.away) return; const g = b.g.position, d = p.z - g.z; if (d > 0 && d < 50 && Math.cos(p.h) < -0.5 && Math.abs(p.x - g.x) < (b.s < 16 ? 7 : 2.7)) { slower(ctl, b.v + (d > 12 ? Math.sqrt(4 * (d - 12)) : (d - 12) * 0.8)); if (b.v < 0.5 && d < 12.5) ctl.throttle = 0; } }
 function slower(ctl, v) { const k = ctx.car.vF - v; if (k > -0.4) ctl.throttle *= cl((0.4 - k) / 0.8); if (k > 0.4) ctl.brake = Math.max(ctl.brake, cl(k * 0.25, 0, 0.6)); }
 /** Nobody's hands: she drives round the block, and later the cake to where it belongs, gently. */
 function drives(ctl, p, dt) {
-    const l = N.phase === "look"; if (!N.hand) { const R = new Rail(l ? LOOP : AWAY), n = R.near(p.x, p.z); N.hand = { rail: n.d < 9 ? R : null, s: n.s }; if (!N.hand.rail) N.home = new Homeward(l ? "Avenue L" : "Avenue M", l ? -214 : 112); }
+    const l = N.phase === "look", late = l && N.t > DR.late; if (!N.hand) {
+        const R = new Rail(l ? LOOP : AWAY), n = R.near(p.x, p.z), on_ = n.d < 9 && (!l || n.s < R.len - 10 && Math.cos(R.at(n.s, _n).h - p.h) > 0.3); N.hand = { rail: on_ ? R : null, s: n.s, end: 0 };
+        // (round the block it only goes one way, or at the last spot the car stands there facing the wrong way: whoever comes from the Parkway goes up to Avenue K first)
+        if (!on_) { const to = !l ? "Avenue M" : p.x < -140 ? "Avenue K" : "Avenue L"; if (!N.home || N.home.to !== to) { N.home = new Homeward(to, !l ? 112 : to === "Avenue K" ? -140 : -214); N.home.to = to; } }
+    } else if (l && N.hand.rail && N.hand.s > N.hand.rail.len - 4 && (N.hand.end += dt) > 4) { N.hand = null; return; }          // (at the end, and no spot: once more round)
     if (inTheWay(N, ctl, dt)) return;
-    if (!N.hand.rail) { N.home.drive(ctl, dt, 7); if (N.t % 1 < dt) N.hand = null; return; } const b = N.bus && !N.bus.away && Math.abs(p.x + 247) < 8 && p.z > N.bus.g.position.z; if (b && p.z - N.bus.g.position.z < 13) return void Object.assign(ctl, { throttle: 0, brake: 0.7, hold: ctx.car.speed < 0.5, steer: 0 }); hands(ctl, N.hand, p, l ? 8.6 : 7.8);
+    if (!N.hand.rail) { N.home.drive(ctl, dt, late ? 9 : 7); if (N.t % 1 < dt) N.hand = null; return; } const b = N.bus && !N.bus.away && Math.abs(p.x + 247) < 8 && p.z > N.bus.g.position.z; if (b && p.z - N.bus.g.position.z < 13) return void Object.assign(ctl, { throttle: 0, brake: 0.7, hold: ctx.car.speed < 0.5, steer: 0 }); hands(ctl, N.hand, p, l ? (late ? 11 : 8.6) : 7.8); if (late) bends(ctl, N.hand.rail, N.hand.s, N.hand.rail.at(N.hand.s, _n).h);
 }
 
 // ── 3.2: it fits ──

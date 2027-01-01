@@ -86,11 +86,12 @@ export class Homeward {
         const v = this.pace(99); if (c.vF > v - 0.4) { ctl.throttle *= cl((v + 0.4 - c.vF) / 0.8, 0, 1); if (c.vF > v + 0.4) ctl.brake = Math.max(ctl.brake, cl((c.vF - v) * 0.25, 0, 0.5)); } return true;
     }
     /** The hands for this frame. */
+    /** (rolling backwards it has to stop first, with the gas: there the brake is what drives it) */
     drive(ctl, dt, speed = 7.5) {
         const c = ctx.car, p = this.find(dt, false); if (!p) return void Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0, boost: false }); const left = this.line.end - this.s; this.rest = this.k = 1;
         if (left < 1.5) { this.there = true; return void Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0, boost: false }); }
         const steer = this.wheel(p), v = Math.min(this.pace(speed), Math.abs(this.da) > 0.5 ? 4 : speed, Math.max(1.6, left * 0.45));
         if (c.speed < 0.5) this.stuck += dt; else this.stuck = 0; if (this.stuck > 1.8) { this.stuck = 0; this.back = 1.5; } if (this.back > 0) { this.back -= dt; return void Object.assign(ctl, { throttle: 0, brake: 0.7, hold: false, steer: Math.sign(this.da || 1), fine: false, analog: true, boost: false }); }
-        Object.assign(ctl, { steer, throttle: c.speed < v ? 0.45 : 0, brake: c.speed > v + 0.6 ? 0.4 : 0, hold: false, handbrake: false, fine: false, analog: true, boost: false, pull: 0 });
+        const back = c.vF < -0.5; Object.assign(ctl, { steer, throttle: back ? 0.8 : c.speed < v ? 0.45 : 0, brake: !back && c.speed > v + 0.6 ? 0.4 : 0, hold: false, handbrake: false, fine: false, analog: true, boost: false, pull: 0 });
     }
 }
