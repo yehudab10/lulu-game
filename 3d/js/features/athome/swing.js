@@ -26,9 +26,9 @@ export function swing(S, { low }) {
         set: s, F, hinge, off: 0, t: 0, a: 0, L, C, inside: in_, open(k) { W.a = SWING * k; hinge.rotation.y = -W.a; glow.intensity = 260 * cl(k * 2); return W; },
         birds(t) { rows.forEach((q, i) => { const e = Math.max(0, t - q.late), fl = e > 0 ? sin(e * 21 + q.ph) : 0.25, d = q.v * e; E.set(e > 0 ? -0.2 : 0, q.a, 0); I.setMatrixAt(i, M.compose(P.set(q.x + sin(q.a) * d, q.y + q.up * e - 0.10 * e * e, q.z + cos(q.a) * d), Q.setFromEuler(E), K.set(1.5, 1.5 * fl, 1.5))); }); I.instanceMatrix.needsUpdate = true; },
         async plays() {
-            const Z = S.Z, E_ = S.E; S.cut("line"); E_.line(); await Z.over(1.0, k => L.at(k * (0.55 + 0.45 * k)));
+            const Z = S.Z, E_ = S.E; S.cut("line"); E_.line(); await Z.over(0.9, k => L.at(k * (0.55 + 0.45 * k)));
             in_.visible = false; for (const o of T) o.visible = false; S.cut("chains"); E_.chains(); await Z.over(0.6, k => C.at(k)); in_.visible = true; for (const o of T) o.visible = true;
-            S.cut("swing"); W.off = 1e-3; E_.pigeons(); await S.wait(0.15); E_.swings(); await Z.over(2.1, k => W.open(soft(k) * 0.9 + 0.1 * k)); S.cut("top"); await S.wait(0.7);
+            S.cut("swing"); W.off = 1e-3; E_.pigeons(); await S.wait(0.15); E_.swings(); await Z.over(1.95, k => W.open(soft(k) * 0.9 + 0.1 * k)); S.cut("top"); await S.wait(0.55);
         },
         update(dt) { if (W.off) W.off += dt; W.birds(W.off); },
         dispose() { s.dispose(); },
