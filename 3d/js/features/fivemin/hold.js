@@ -163,7 +163,7 @@ async function morning(n) {
     glide("bend", 1.9); n.log.push("look"); if (await say("twolights")) return; await wait(0.35); if (gone()) return; if (await say("twopuddles")) return; await wait(0.4); if (gone()) return; glide("hands", 1.5); await wait(0.3); if (gone()) return;
     if (await say("lastcar", "goodseat")) return; await wait(0.1); if (gone()) return;
     // the one picture of the two of them: she gives her the tea, and looks at her, from the slippers up
-    await fade(1, 0.3); if (gone()) return; const T = n.U2 = ALOFT.aloft(S); H.lulu.visible = H.mirel.visible = false; S.tea.visible = false; U.uSun.value.x = 0.80; U.uSun.value.z = 0.60; T.show(true).give(0); T.dawn(1); T.M.feel("proud"); T.L.feel("spent"); T.L.look(T.tea); T.M.look(T.tea); T.day(U.uDay.value); T.post.visible = false; T.tick(0); cut("gives"); lens(0); n.log.push("tea"); await fade(0, 0.4); if (gone()) return;
+    await fade(1, 0.3); if (gone()) return; const T = n.U2 = ALOFT.aloft(S); H.lulu.visible = H.mirel.visible = false; S.tea.visible = false; U.uSun.value.x = U.uSun.value.z = 0.85; T.show(true).give(0); T.dawn(1); T.M.feel("proud"); T.L.feel("spent"); T.L.look(T.tea); T.M.look(T.tea); T.day(U.uDay.value); T.post.visible = false; T.tick(0); cut("gives"); lens(0); n.log.push("tea"); await fade(0, 0.4); if (gone()) return;
     await over(1.3, k => T.give(k)); if (gone()) return; n.E.cup(); T.L.look(T.headOf(T.M)); T.L.feel("smile"); T.upward(0); await wait(0.3); if (gone()) return; await over(1.4, k => T.upward(k)); if (gone()) return; T.M.feel("warm"); n.log.push("up");
     await say("lookwhatcame"); await wait(0.8); if (gone()) return; await fade(1, 0.8, "#ffd2a8");
 }

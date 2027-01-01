@@ -107,7 +107,7 @@ function lens(dt) {
 }
 const _a = new V3();
 /** From outside one looks the other way, and there too the sky is a morning's: its light comes from behind them, beside the picture. */
-const turned = on => { const s = N.U.uSun.value; if (!N.sunAt) N.sunAt = [s.x, s.z]; const [x, z] = on ? [0.80, 0.60] : N.sunAt; s.x = x; s.z = z; };
+const turned = on => { const s = N.U.uSun.value; if (!N.sunAt) N.sunAt = [s.x, s.z]; const [x, z] = on ? [0.85, 0.85] : N.sunAt; s.x = x; s.z = z; };
 /** From outside, through the clean place: the two of them, or one. null: back in. */
 async function out(shot, sec = 0.22) { const n = N; await fade(1, sec, COLOR); if (N !== n) return; n.inside = !shot; n.G.outside(!!shot); n.T.show(!!shot); turned(!!shot); n.S.tiller.visible = false; if (shot) n.shot = shot; lens(0); n.T.tick(0); void fade(0, sec + 0.08, COLOR); }
 
