@@ -61,6 +61,8 @@ module.exports = {
       if (await g(`L3.state`) !== "footRun") await g(`(ctx.foot.start("parked", { noIntro: true }), true)`);
       await t.until(`__lulu3d.ctx.foot.phase === "walk"`, "on foot");
       // (on the avenue where she parked, turned to walk back along the block — away from the welcome sign)
+      // (nobody else on the pavement, like the traffic: a passer-by right behind her brings the camera up to her back for a moment, and the dog beside her is out of the picture)
+      await g(`(ctx.homes.debug.stopCrowd(), true)`);
       // (always the same stretch of it: where she had parked depended on how far she got in the pictures before, up to 150 m apart — once right by the leg of the "next exit" sign)
       const P = await g(`({ x: 0, z: -5946, h: (ctx.foot.facing || 0) + Math.PI })`);
       await stand(P.x, P.z, P.h); await t.frames(110);
