@@ -9,6 +9,8 @@ module.exports = {
     const p = t.page, origin = new URL(p.url()).origin; await p.addInitScript(HOOK); await p.goto(origin + "/3d/index.html?test&shaderlog=0&enable=all,adspend,animals,broadway,campus,coney,farm,gallery,ilstreet,manhattan,market,qtrain,route,stocks,subway,timessq&pets=1&worldkit=1");
     if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && __lulu3d.frames > 10`, "the title", 120000)) return;
     await p.evaluate(async () => { window.__ah = await import("/3d/js/core/ahead.js"); window.__wk = await import("/3d/js/features/interiors/worldkit.js"); window.__fp.tag = () => __lulu3d.state; window.__fp.on = true; }); await p.evaluate(WHO);
+    // (the hardest moment there is: a rocket is on its way up over her street. By the clock one is in the sky in every third or fourth start; else this test would know it only now and then)
+    await t.L(`(C => { const at = 903610; C.force.rest = false; C.force.end = "go"; C.force.t = () => (__lulu3d.state === "title" ? at : at + (__lulu3d.frames - window.__press) / 60); })(__lulu3d.ctx.space.clock)`);
     if (!await t.until(`__lulu3d.ctx.town.standing.some(b => b.ready) && window.__ah.aheadLeft() === 0 && window.__wk.WORLD.scene > 0`, "all of it has gone over", 240000)) return;
     const w = await t.L(`({ W: window.__wk.WORLD, A: window.__ah.AHEAD })`); await t.frames(20); const U = await p.evaluate(() => window.__undrawn());
     const at = await p.evaluate(() => { const n = window.__fp.frames.length; window.__press = __lulu3d.frames; document.querySelector("#screenCard #play").click(); return n; }); await t.frames(150);
