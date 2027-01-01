@@ -42,7 +42,7 @@ export const coneyOn = () => SWITCH.on && !dina();
 export const here = () => !!(ctx.town && ctx.town.active && ctx.town.def && ctx.town.def.id === TOWN);
 export const tier = () => (ctx.gfx && ctx.gfx.tier) || "medium";
 
-export const C = { root: null, built: new Map(), defs: [], pieces: [], parts: [], far: [], force: {}, wasShut: null, t: 0, err: null, ahead: false, steps: null, sent: false, log: [] };          // (ahead: it stands, or goes up, while she's still in the Q; log: a piece, its ms, its longest slice)
+export const C = { root: null, built: new Map(), defs: [], pieces: [], parts: [], far: [], force: {}, wasShut: null, t: 0, err: null, ahead: false, steps: null, sent: false, log: [] };          // (ahead: it stands, or goes up, while she's still in the Q; log: a piece, its ms, its longest slice, which one, of how many)
 export const shut = () => (C.force.shut != null ? !!C.force.shut : holyNow());
 /** The hour of day: the sky's, as at every shop and on her 📱 (core/daytime.js); with no game day running the real one. */
 export const hour = () => { if (C.force.hour != null) return C.force.hour; const g = hourNow(); if (g != null) return g; const d = ctx.worldDate ? ctx.worldDate() : new Date(); return d.getHours() + d.getMinutes() / 60; };
@@ -147,9 +147,9 @@ function begin() {
 }
 /** What `make` builds, in one go; a build written in slices (function*, a `yield` every few ms of work) goes a slice at a time while she's still in the Q. */
 function pieces(name, make, then, lost = () => { }) {
-    const job = { name, it: null, most: 0, ms: 0 }, over = v => { C.log.push([name, +job.ms.toFixed(1), +job.most.toFixed(1)]); then(v); };
+    const job = { name, it: null, most: 0, ms: 0, n: 0, at: 0 }, over = v => { C.log.push([name, +job.ms.toFixed(1), +job.most.toFixed(1), job.at, job.n]); then(v); };
     job.go = ms => {
-        const t0 = performance.now(), end = () => { const t = performance.now() - t0; job.ms += t; job.most = Math.max(job.most, t); };
+        const t0 = performance.now(), end = () => { const t = performance.now() - t0; job.ms += t; job.n++; if (t > job.most) { job.most = t; job.at = job.n; } };
         try { let q = job.it ? null : make(); if (q && q.next) { job.it = q; q = null; } if (!job.it) { end(); over(q); return true; } do q = job.it.next(); while (!q.done && performance.now() - t0 < ms); end(); if (q.done) over(q.value); return q.done; }
         catch (e) { lost(); fail(name, e); return true; }
     };
