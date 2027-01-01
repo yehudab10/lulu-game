@@ -8,7 +8,6 @@ import { ctx } from "../../core/ctx.js";
 import { makeSet } from "../../core/sets.js";
 import { gfx } from "../../core/quality.js";
 import { input, rumble } from "../../input.js";
-import { hammering } from "../fivemin/lap.js";
 import { CAST_, TOP } from "../fivemin/upstairs.js";
 import * as PP from "../fivemin/people.js";
 import { needFullroom, fullroom } from "./fullroom.js";
@@ -42,7 +41,7 @@ export class Edge extends Scene {
     }
     /** a finger on the picture: whichever small house is nearest to it */
     taps() {
-        const el = document.getElementById("scene"), v = new V3(), down = e => { if (this.gone || ctx.paused || (e.target !== el && !(e.target.closest && e.target.closest(".prompt")))) return; if (this.beat !== "off" && hammering(true)) return; let i = null; if (e.target === el && this.shot === "both") { let d = 90; for (let q = 0; q < this.R.n; q++) { smallAt(this.R.at[q], v).y += 0.05; const [x, y] = this.px(v), k = Math.hypot(x - e.clientX, y - e.clientY); if (k < d) { d = k; i = q; } } } this.touch(i); };
+        const el = document.getElementById("scene"), v = new V3(), down = e => { if (this.gone || ctx.paused || (e.target !== el && !(e.target.closest && e.target.closest(".prompt")))) return; let i = null; if (e.target === el && this.shot === "both") { let d = 90; for (let q = 0; q < this.R.n; q++) { smallAt(this.R.at[q], v).y += 0.05; const [x, y] = this.px(v), k = Math.hypot(x - e.clientX, y - e.clientY); if (k < d) { d = k; i = q; } } } this.touch(i); };
         window.addEventListener("pointerdown", down); this.unhand = () => window.removeEventListener("pointerdown", down);
     }
     touch(i = null) { if (this.beat === "off") { this.touched = i ?? this.R.near(0); return; } if (this.asks) { this.pick = i; this.asks.hit = true; } }
