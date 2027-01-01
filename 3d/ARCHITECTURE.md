@@ -390,7 +390,16 @@ The line carries one thing at a time: the scripts → what the title's picture s
   bloom. AUTO guesses from the GPU / device (software GL, old mobile GPUs, consoles / TVs → LOW; phones, tablets,
   integrated GPUs → MEDIUM; else HIGH — `?test` runs keep the desktop guess), then holds 60 fps: the pixel ratio
   slides between the tier's floor and cap, and when the floor isn't enough it steps a tier down for the session
-  (a 30 fps-capped display isn't mistaken for a slow GPU). The `gfx` event fires after a change.
+  and the next ones for two days. **A steady 30 fps** (ci/ipad-smooth) is either a display held there (iOS Low Power Mode) or a chip that
+  misses every second picture (an iPad on MEDIUM draws 2.2–3.1 million pixels, an iPhone 0.7): AUTO tries a smaller picture ONCE for ~3 s
+  (`TRY`). Quicker → it was the chip, the resolution finds its place; not quicker → the system: the full picture is back and stays
+  (`capped30`; one more try at the most, once pictures have come sooner than every 33 ms again).
+  **On a tablet a steady 30 looks no further down than one dot a point** (`SHARP`): under it the picture is mushy on that screen, so if 40 a
+  second and more can't be had there, the sharp picture is back at 30 and stays; a chip that did run quicker before is asked again after
+  2, 4, 8, 16 minutes. Uneven or under 30 goes on down to the level's floor, as on a phone.
+  A climb that fails doubles the wait before the next (60 s … 16 min). What a
+  device held is kept on it (`localStorage.lulu3dPicture`, 14 days; not in `?test`): the title is always at full sharpness, play begins at
+  what was held. Test `gfxpad` (made-up chips; no real iPad was measured). The `gfx` event fires after a change.
 * **Far LODs** (`lod.js`): `farLod(obj)` → past `LOD.dist` the model shows ONE merged vertex-coloured mesh
   (traffic cars, the speed-trap cop); Headlight / LightRed / LightBlue / Neon / Glass parts stay real.
   `updateLods(camera)` runs before each render. Parts a feature adds later are never touched.
