@@ -40,7 +40,7 @@ const BY = {
   9: { hmlunch: 17, hmboard: 113, hmeight: 11, hmsecond: 7, hmcards: 34, hmcorner: 87, hmway: 86, hmmail: 23, hmgold: 34, hmdinner: 117, hmnapkin: 22, hmthursday: 43 },
 };
 /** Said as often as it happens, on purpose. (push, thenleft: 1.12 calls again every so often while she still tries the wrong thing; fivebulb asks for that) */
-const MAY = ["push", "thenleft", "tapefive", "holdit", "doingit", "goright", "goleft", "lonely", "newcar", "weheard", "goon", "kickit", "kicklower"];
+const MAY = ["push", "thenleft", "tapefive", "holdit", "doingit", "goright", "goleft", "lonely", "newcar", "weheard", "goon", "kickit", "kicklower", "makealeft", "makeright", "leftonce", ...require("./way.js").WORDS];
 const PAGE = `(async (who, dev) => { const D = "/3d/js/features/fivemin/", [{ ctx, hook }, { input }, talk, ASK, G, ...M] = await Promise.all([import("/3d/js/core/ctx.js"), import("/3d/js/input.js"), import(D + "talk.js"), import(D + "choice.js"), import(D + "guard.js"), ...["above", "bench", "closet", "comein", "drive", "east", "eighth", "everybody", "hold", "lastrise", "late", "minivan", "overcars", "parking", "puddle", "resting", "ride", "ringbench", "ringhall", "ringstreet", "strings", "them", "thirtyeight", "thirtynine", "townout", "trail", "uptown", "windows", "write", "bigwater", "couch", "dish", "doors", "earring", "garage", "kitchen", "night", "rope", "sealine", "second", "tower"].map(m => import(D + m + ".js"))]);
   const S = ctx.five.S, V = ctx.camera.position.clone().constructor, _v = new V(), _f = new V(), W = window.__odd = { rows: [], on: true, bad: [], cur: null, asked: 0, M };
   addEventListener("unhandledrejection", e => W.bad.push(String(e.reason && e.reason.stack || e.reason).slice(0, 300)));
