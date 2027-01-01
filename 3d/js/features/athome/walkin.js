@@ -94,6 +94,6 @@ registerState("smHere", {
     exit() { if (!N) return; const n = N; N = null; input.stick2d = n.was; document.body.classList.remove("lulu-interior"); const l = document.querySelector("#stickZone span"); if (l && n.lbl != null) l.textContent = n.lbl; n.free_(); ctx.view = null; },
     update(dt, P) { if (N) N.step(dt, P); },
 });
-addTouchButton({ id: "smHere", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && N.hot) });
+addTouchButton({ id: "smHere", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && N.hot && !N.only) });          // (only: a scene that wants nothing but the sign in the picture, and takes a finger anywhere for it)
 // (a finger right on the ✋ in the picture: night.js finds out, and asks here. While she walks about it's a press; where a scene waits for a hand (asks) it has been counted already; and a scene that shows a spot and doesn't listen to the sign itself says `this.signs = true`)
 promptAt.here = () => { if (N && (N.free || N.signs) && N.hot && !N.asks) N.onSign = true; };
