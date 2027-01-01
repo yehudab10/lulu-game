@@ -6,7 +6,7 @@ import { pause } from "../../core/screens.js";
 import { saveSoon } from "../../core/save.js";
 import { gamePage } from "../../core/far.js";
 import { S, facts, begin, again, aside, back, borrow, mark, season, seasonOf, turnTo, FIRST, SOUP, soup, curb } from "./state.js";
-import { Run } from "./run.js";
+import { Run, whereIs } from "./run.js";
 import * as stage from "./stage.js";
 import * as talk from "./talk.js";
 import { tower } from "./tower.js";
@@ -48,7 +48,7 @@ async function over(n) {
 async function joined(n, mine) { let c; try { c = await chapter(n); } catch (e) { if (run === mine) { mark(n, ""); lost(e); } return; } if (run !== mine) return; mark(n, c.beats[0].id); mine.stop(); run = new Run(c, api); stage.world.run = run; run.play(c.beats[0].id, false); }
 /** She had played as far as there was, and since then there's more: she goes on there. */
 async function further() {
-    if (S.ch || !(S.after || S.done.length)) return false; const [n, id] = S.after || [Math.max(...S.done), null]; let b = null; if (id) { const c = await chapter(n), i = c.beats.findIndex(q => q.id === id), last = c.upto ? c.beats.findIndex(q => q.id === c.upto) : c.beats.length - 1; b = i < 0 || i >= last ? null : c.beats[i + 1]; }
+    if (S.ch || !(S.after || S.done.length)) return false; const [n, id] = S.after || [Math.max(...S.done), null]; let b = null; if (id) { const c = await chapter(n), i = whereIs(c, id), next = i < 0 || c.beats[i].id === id ? i + 1 : i /* (that scene is gone: the one in its place she hasn't seen) */, last = c.upto ? whereIs(c, c.upto) : c.beats.length - 1; b = i < 0 || next > last ? null : c.beats[next]; }
     if (S.ch || !b && (n >= OPEN || seasonOf(n + 1) !== seasonOf(n))) return false; S.ch = b ? n : n + 1; S.beat = b ? b.id : ""; S.after = null; saveSoon(); return true;
 }
 const door = () => { location.href = gamePage(new URLSearchParams(location.search).has("storymode") ? "?storymode=1" : ""); };
@@ -63,11 +63,13 @@ registerState("title", Object.assign({}, T0, {
     },
     exit(to) { if (to !== "title") coming = false; document.body.classList.remove("title-mode"); H.hideScreen(); },
 }));
-const midway = () => S.ch > FIRST[season()] || S.ch > 0 && !!S.beat, ended = () => S.done.length > 0 && !midway();
+/** There's more since she was here: that's certain from the numbers alone (where exactly she goes on, further() finds out, and it may have to fetch a chapter for it). */
+const newer = () => { const n = S.after ? S.after[0] : Math.max(0, ...S.done); return !S.ch && n > 0 && n < OPEN && seasonOf(n + 1) === seasonOf(n); };
+const midway = () => S.ch > FIRST[season()] || S.ch > 0 && !!S.beat || newer(), ended = () => S.done.length > 0 && !midway();
 function page() {
     H.hideScreen(); const on_ = midway(), sad = sorry; sorry = false; afresh(); const two = OPEN >= FIRST[2], now = season(), B = [], over1 = now === 1 && S.done.includes(6), other = { label: now === 1 ? "Season two" : "Season one", cls: "alt", action: () => { turnTo(3 - now); further().catch(() => 0).then(() => (S.ch ? onward() : page())); } };
     if (two && over1 && !on_) B.push({ ...other, cls: "" });
-    if (on_) B.push({ label: "Go on", action: () => onward() }); if (on_ && aside()) B.push({ label: "Back to where you were", cls: "alt", action: () => { back(); further().catch(() => 0).then(() => (S.ch ? onward() : page())); } }); if (soup() && OPEN >= SOUP[0]) B.push({ label: "Back to the curb", cls: B.length ? "alt" : "", action: () => { curb(); onward(); } }); B.push({ label: on_ ? "From the beginning" : ended() ? "Play it again" : "Begin", cls: B.length ? "alt" : "", action: () => { again(); onward(); } }); if (two && !B.some(b => b.label === other.label)) B.push(other); B.push({ label: "Back to the game", cls: "ghost", action: door });
+    if (on_) B.push({ label: "Go on", action: () => (S.ch ? onward() : further().catch(() => { sorry = true; }).then(() => (S.ch ? onward() : page()))) }); if (on_ && aside()) B.push({ label: "Back to where you were", cls: "alt", action: () => { back(); further().catch(() => 0).then(() => (S.ch ? onward() : page())); } }); if (soup() && OPEN >= SOUP[0]) B.push({ label: "Back to the curb", cls: B.length ? "alt" : "", action: () => { curb(); onward(); } }); B.push({ label: on_ ? "From the beginning" : ended() ? "Play it again" : "Begin", cls: B.length ? "alt" : "", action: () => { again(); onward(); } }); if (two && !B.some(b => b.label === other.label)) B.push(other); B.push({ label: "Back to the game", cls: "ghost", action: door });
     H.showScreen(`<h2 class="sm-t">Story Mode</h2>${sad ? `<p class="sm-s">The connection dropped. Go on when you're ready.</p>` : ended() ? `<p class="sm-s">${soup() && OPEN >= SOUP[0] ? "There's still soup." : over1 ? "That was season one." : "That's as far as it goes for now."}${two && over1 || soup() ? "" : " When there's more, it goes on from here."}</p>` : ""}`, B, { cls: "sm-title" });
 }
 addMenuItem("pause", { id: "title", order: 90, group: "exit", label: () => `${icon("home")} Story Mode's first page`, action: () => { ctx.paused = false; H.hideScreen(); setState("title"); } });

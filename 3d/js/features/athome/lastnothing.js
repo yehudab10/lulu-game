@@ -17,7 +17,7 @@ import { farEdge } from "./faredge.js";
 import { V3, PI, cl, lerp, soft } from "./stays.js";
 import { tone, noise } from "./sound.js";
 /** Seconds: ✋ at most · it opens · they come in · they sit · in, round and up to the window · what's out there: before the spoon goes, while it goes, after */
-export const T = { door: 4, opens: 0.8, in: 3.9, sits: 2.0, turn: 11, before: 1.6, lies: 4.4, after: 2.6 };
+export const T = { door: 4, opens: 0.8, in: 5.1, sits: 2.0, turn: 11, before: 1.6, lies: 4.4, after: 2.6 };
 /** how late it is in her room, 0 morning … 1 night: the sun's going down */
 const HOUR = 0.86, K = new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("k");
 export const need = () => Promise.all([PP.ready("lulu", "ima", "bubbe"), readyPlatz(), cartReady()]);
@@ -41,6 +41,8 @@ export class Ending {
         const b = spot(side), p = spot(-side), turn = q => Math.atan2(x0 - q.x, -0.42 - q.z + 0.95); put(this.bubbe, b.x, b.z, turn(b)); at(this.boxes[0], b.x, b.z, turn(b)); put(this.platz, p.x, p.z, turn(p)); at(this.chair, p.x, p.z, turn(p)); this.gap = [(b.x + p.x) / 2, z];
         const o = this.pot; o.visible = true; this.bubbe.f.obj.add(o); o.position.set(0, 0.60 / this.bubbe.f.obj.scale.y, 0.27); const c = this.cart.obj, s = S.place(new THREE.Group(), [[b.x + side * 0.62, b.z - 0.25], [b.x + side * 0.1, b.z + 0.85]], 0.30); c.visible = !!s; if (s) { c.position.set(s.x, 0, s.z); c.rotation.y = -side * 0.5; }
     }
+    /** (a cut: nobody's hair is still on its way from where she stood before) */
+    still_() { for (let i = 0; i < 24; i++) { for (const w of this.folk) w.f.update(0.05, { sit: true }); this.S.L.update(0.05, { sit: true }); } }
     /** the way of the lens: [k, x, y, z, how far round (0: into the room … 1: to the window), down, fov] */
     get stops() { const S = this.S, w = S.wide, A = w ? STILL.wide : STILL.up, [gx, gz] = this.gap, W = S.win, s = -this.side, wx = W.x + W.w / 8, fx = (S.life.p.x + this.ima.f.obj.position.x) / 2; return [[0, S.mid, A.y, A.z, 0, A.down, A.fov], [0.28, fx, 1.50, gz + 1.0, 0, 8, w ? 42 : 54], [0.42, fx, 1.42, gz + 0.14, 0.05, 6, w ? 48 : 58], [0.52, gx - s * 0.10, 1.42, gz, 0.27, 2, w ? 48 : 60], [0.64, gx - s * 0.20, 1.40, gz + 0.04, 0.53, 4, w ? 48 : 60], [0.78, gx, 1.62, gz + 0.22, 1, 3, w ? 48 : 60], [0.88, W.x + (wx - W.x) * 0.5, 1.80, 1.35, 1, 5, w ? 44 : 54], [1, wx, 1.86, W.z - 0.18, 1, w ? 8.4 : 8, w ? 29 : 47]]; }
     way(k) {
@@ -52,19 +54,19 @@ export class Ending {
     async plays() {
         const S = this.S, L = S.L, H = S.life; if (this.still) return void await S.wait(1e6);
         // ✋ she opens
-        L.look(new V3(S.doorX, 1.2, -2.6)); await S.hand(() => new V3(H.p.x, 1.02, H.p.z + 0.30), T.door); const seat = { ...H, p: { ...H.p } }; this.stand(); const A = this.home(), X = S.doorX, lens = u => S.eye(c => { c.position.copy(A.p); c.up.set(0, 1, 0); c.lookAt(A.to); c.fov = A.fov * (1 - 0.08 * u); }); lens(0); L.look(this.bubbe.f.B.head);
+        L.look(new V3(S.doorX, 1.2, -2.6)); await S.hand(() => new V3(H.p.x, 0.66, H.p.z + 0.42), T.door); const seat = { ...H, p: { ...H.p } }; this.stand(); const A = this.home(), X = S.doorX, lens = u => S.eye(c => { c.position.copy(A.p); c.up.set(0, 1, 0); c.lookAt(A.to); c.fov = A.fov * (1 - 0.08 * u); }); lens(0); L.look(this.bubbe.f.B.head);
         this.bubbe.f.pose("brings", 0); this.ima.f.pose("brings", 0); this.platz.f.pose("brings", 0); this.pot.visible = true; this.holds = true; const B = this.bubbe.f.obj; B.visible = true; B.position.set(X, 0.004, -3.45); B.rotation.y = 0; noise(0.06, 0.12, 900); tone(196, 0.07, "triangle", 0.10, 150); await S.Z.over(T.opens, k => S.opens(soft(k))); H.mood = "smile";
         // in they come, and nobody waits to be asked
-        const out = [X - 0.75, -1.15]; void this.goes(this.bubbe, [[X, -3.45], [X - 0.05, -2.2], out], 1.05); void S.wait(1.0).then(() => { this.pushes = true; return this.goes(this.ima, [[X + 1.7, -4.05], [X + 0.25, -4.05], [X, -3.4], [X, -2.2]], 1.45); }); void S.wait(1.9).then(() => { this.chair.visible = true; L.look(this.platz.f.B.head); return this.goes(this.platz, [[X - 1.7, -3.6], [X - 0.3, -3.6], [X, -3.2], [X + 0.05, -2.75]], 1.2); }); void S.Z.over(T.in, lens); await S.wait(T.in);
+        void this.goes(this.bubbe, [[X, -3.45], [X - 0.05, -2.2], [X - 0.75, -1.15], [X - 1.05, -0.1]], 1.05); void S.wait(1.0).then(() => { this.pushes = true; return this.goes(this.ima, [[X + 1.7, -4.05], [X + 0.25, -4.05], [X, -3.4], [X - 0.1, -2.1], [X - 0.55, -1.35]], 1.45); }); void S.wait(2.3).then(() => { this.chair.visible = true; L.look(this.platz.f.B.head); return this.goes(this.platz, [[X - 1.7, -3.6], [X - 0.3, -3.6], [X + 0.02, -3.2], [X + 0.05, -2.3]], 1.15).then(() => { if (!this.sat_) this.platz.f.look(new V3(X + 0.05, 0, -1.9)); }); }); void S.Z.over(T.in, lens); await S.wait(T.in);
         // there isn't enough room, and they all sit down; Platz last
-        this.sat_ = true; this.holds = this.pushes = false; S.opens(0); S.eye(null); Object.assign(H, seat, { p: Object.assign(H.p, seat.p) }); S.sits(); L.pose("sit" + S.pose_, 0); L.look(null); this.seated(); const p = this.platz.f, z0 = p.obj.position.z; p.pose("brings", 0); await S.wait(0.35); p.pose("sofa", 0.45); await S.wait(0.30); tone(150, 0.08, "triangle", 0.10, 90); noise(0.05, 0.10, 420); H.mood = "calm"; void z0; await S.wait(T.sits - 0.65);
+        this.sat_ = true; this.holds = this.pushes = false; S.opens(0); S.eye(null); Object.assign(H, seat, { p: Object.assign(H.p, seat.p) }); S.sits(); L.pose("sit" + S.pose_, 0); L.look(null); this.seated(); const p = this.platz.f, z0 = p.obj.position.z; p.pose("brings", 0); this.still_(); await S.wait(0.35); p.pose("sofa", 0.45); await S.wait(0.30); tone(150, 0.08, "triangle", 0.10, 90); noise(0.05, 0.10, 420); H.mood = "calm"; void z0; await S.wait(T.sits - 0.65);
         if (S.calm) this.way(1); else await S.Z.over(T.turn, k => this.way(k));
         S.seen_(); await S.wait(T.before); await S.Z.over(T.lies, k => { this.lies = k; }); this.lies = 1; this.rings = 0; tone(1480, 1.5, "sine", 0.035, 1470); tone(2230, 0.9, "sine", 0.014, 2220); tone(410, 0.22, "triangle", 0.03, 380); await S.wait(T.after);
     }
     every(dt) {
         this.t += dt; if (this.k >= 1) this.out += dt; if (this.rings != null) { this.rings += dt; this.E.rock = Math.exp(-this.rings * 1.5) * Math.sin(this.rings * 5.5); } this.E.lies(this.lies || 0).sun(0.55 * soft((this.k - 0.6) / 0.4) + 0.45 * cl(this.out / 9)).update(this.t);
         for (const w of this.folk) if (w.f.obj.visible) w.f.update(dt, this.sat_ || this.still ? { sit: true } : { walk: w.v });
-        if (this.holds) { const f = this.bubbe.f.obj; f.updateMatrixWorld(true); this.pot.position.copy(f.localToWorld(new V3(0, 0.84 / f.scale.y, 0.30))); this.pot.rotation.y = f.rotation.y; if (this.chair.visible) { const p = this.platz.f.obj; p.updateMatrixWorld(true); this.chair.position.copy(p.localToWorld(new V3(0, 0.50 / p.scale.y, 0.44))); this.chair.rotation.y = p.rotation.y + PI; } }
+        if (this.holds) { const f = this.bubbe.f.obj; f.updateMatrixWorld(true); this.pot.position.copy(f.localToWorld(new V3(0, 0.84 / f.scale.y, 0.30))); this.pot.rotation.y = f.rotation.y; if (this.chair.visible) { const p = this.platz.f.obj; p.updateMatrixWorld(true); this.chair.position.copy(p.localToWorld(new V3(0, 0.16 / p.scale.y, 0.44))); this.chair.rotation.y = p.rotation.y + PI; } }
         if (this.pushes) { const c = this.cart.obj, o = this.ima.f.obj; c.visible = o.visible; const h = o.rotation.y; c.position.set(o.position.x + Math.sin(h) * 0.98, 0, o.position.z + Math.cos(h) * 0.98); c.rotation.y = h; this.cart.tick(dt, this.ima.v, 0); }
     }
     away() { this.S.eye(null); this.cart.dispose(); for (const { f } of this.folk) { f.obj.removeFromParent(); if (f.free) f.free(); if (f.own && f.own.dispose) f.own.dispose(); } }
