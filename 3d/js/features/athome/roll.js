@@ -9,7 +9,7 @@ import { topY } from "../fivemin/footrun.js";
 import { tone, noise } from "./sound.js";
 const V = THREE.Vector3, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = clamp(k); return k * k * (3 - 2 * k); };
 /** from: seconds after she has set off · again: so long after one she didn't get · bites: when, after she has it; the last one is all of it · ahead: how far away the roof may be */
-const TR = { from: 13, again: 3, bites: [1.0, 2.1, 3.2], ahead: [4.2, 15], in: 0.95 };
+const TR = { from: 8, again: 1, bites: [1.0, 2.1, 3.2], ahead: [4.2, 15], in: 0.95 };
 export class Treat {
     constructor({ mesh, gray, set, low }) {
         const p = this.p = PP.guest(8, { a: "#B4685A", d: "#EFE3CB", hair: "#8A5A34" }).wear({ pearls: false }), k = this.k = p.obj.scale.y; void gray; p.obj.traverse(q => { if (q.isMesh) { q.frustumCulled = false; if (low) q.castShadow = false; } }); set.add(p.obj); this.arm = 1;
@@ -20,7 +20,7 @@ export class Treat {
     }
     begin() { this.at = null; this.age = 0; this.up = 0; this.next = TR.from; this.has = 0; this.done = false; this.got = 0; for (const o of [...this.parts, this.roll]) o.visible = false; }
     /** which roof: the one that's next, if there's room at its outer edge and she's still far enough away */
-    picks(N) { const r = N.run, T = r.on; if (!T || !T.line) return; const q = r.ahead().find(o => o.T.line && o.s < 1.2); if (!q) return; const h = q.T, o = h.line.s ? 1 : -1, d = h.w - r.w; if (d < TR.ahead[0] || d > TR.ahead[1] || h.what || (h.bumps || []).some(b => b.x * o > 0)) return; h.what = "roll"; h.keep = 1.35; this.at = h; this.o = o; this.arm = o; this.age = 0; this.took = 0; noise(0.10, 0.10, 500); tone(140, 0.12, "triangle", 0.08, 220); }
+    picks(N) { const r = N.run, T = r.on || r.from; if (!T || !T.line) return; const q = r.ahead().find(o => o.T.line && o.s < 1.2); if (!q) return; const h = q.T, o = h.line.s ? 1 : -1, d = h.w - r.w; if (d < TR.ahead[0] || d > TR.ahead[1] || h.what || (h.bumps || []).some(b => b.x * o > 0)) return; h.what = "roll"; h.keep = 1.35; this.at = h; this.o = o; this.arm = o; this.age = 0; this.took = 0; noise(0.10, 0.10, 500); tone(140, 0.12, "triangle", 0.08, 220); }
     update(dt, N) {
         const r = N.run, L = N.L; if (!this.done && !this.at && N.time > this.next) this.picks(N); const h = this.at; if (h) {
             this.age += dt; const x = h.x + this.o * (h.hw - 0.72), y = topY(h, h.w), w = h.w + TR.in, d = w - r.w, k = ease((this.age - 0.12) / 0.4) * (this.took || d < -0.6 ? 1 - ease((this.late = (this.late || 0) + dt) / 0.6) : 1); if (!(this.took || d < -0.6)) this.late = 0; for (const o of this.parts) o.visible = true; this.lid.position.set(x, y + 0.02, -w); this.flap.position.set(x, y + 0.06, -w - 0.56); this.flap.rotation.x = -lerp(1.5, 0.12, ease(this.age / 0.3)) * (k < 1 && this.late ? 0.3 + 0.7 * k : 1); if (this.late && k < 0.02) { this.flap.rotation.x = -1.5; this.p.obj.visible = false; }

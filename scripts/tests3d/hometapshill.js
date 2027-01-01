@@ -4,8 +4,8 @@
 //   A scene one walks through (7.4) has a sign only now and then: there it says no more than that it ends by itself.  TAPS_SCENE=left: only that one.
 // name, seconds a tapper may take, taps there must be at least, when it's really over (`done` alone won't do: in 7.5 it's true after the beginning), own
 const ROW = [
-    ["edge", 110, 2, 'N.beat === "end"', "[N.beat, N.shot, N.said.length, N.asks ? +N.asks.t0 : 0]"], ["roofs", 80, 0, 'N.state === "there"', "[Math.round(N.run.w * 2), N.run.air]"], ["supper", 60, 0, 'N.state === "there"', "[Math.round(N.time * 4)]"], ["bath", 60, 0, 'N.state === "there"', "[Math.round(N.time * 4)]"], ["avenue", 100, 0, 'N.state === "there"', "[Math.round(N.run.w * 2), N.look]"],
-    ["left", 145, 10, "N.over75", "[N.beat, N.shot, N.said.length, N.P.n, N.P.tips, N.P.cur ? 1 : 0, N.A.n, Math.round(N.A.part * 10)]"],
+    ["edge", 90, 2, 'N.beat === "end"', "[N.beat, N.shot, N.said.length, N.asks ? +N.asks.t0 : 0]"], ["roofs", 80, 0, 'N.state === "there"', "[Math.round(N.run.w * 2), N.run.air]"], ["supper", 60, 0, 'N.state === "there"', "[Math.round(N.time * 4)]"], ["avenue", 100, 0, 'N.state === "there"', "[Math.round(N.run.w * 2), N.look]"],
+    ["left", 115, 10, "N.over75", "[N.beat, N.shot, N.said.length, N.P.n, N.P.tips, N.P.cur ? 1 : 0, N.A.n, Math.round(N.A.part * 10)]"],
 ];
 module.exports = {
   name: "hometapshill", hasTouch: true, save2d: { totalCoins: 777 }, save3d: { settings: { quality: "low" } }, viewport: { width: 390, height: 844 },

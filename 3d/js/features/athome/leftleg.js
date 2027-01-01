@@ -17,7 +17,7 @@ import { cityBus } from "./leftwheels.js";
 import { B75 } from "./leftstart.js";
 const y = z => z * HILL7.slope;
 /** bus: how large the two of them are, and where · man: from where to where he comes · turns: how many quarters · one: how long one takes · alone: so long after the last one it turns by itself · far: how far the leg still has to go in, meters */
-export const A75 = { bus: [1.72, 5.7, -13.5], man: [-21, -6.4], turns: 4, one: 0.62, alone: [3.6, 1.9], far: 0.052 };
+export const A75 = { bus: [1.72, 5.7, -13.5], man: [-17.5, -6.4], turns: 3, one: 0.62, alone: [3.6, 1.9], far: 0.052 };
 const k = B75.big;
 export const SHOTSA = {
     man: { up: [0.9, 5.0, 7.6, 0.1, 1.2, -9, 60], wide: [1.6, 4.3, 7.4, 0.2, 1.4, -9, 42] },
@@ -40,12 +40,12 @@ export class After {
         const S = this.S, B = S.B, M = this.six, w = s => S.wait(s), C = B.C, done = () => S.when(() => !talk.speaking(), 5); Object.assign(S.SHOTS, SHOTSA);
         // ── everybody stands still. And then somebody comes up between the buses
         B.puts("behind"); B.draws = 1; B.out = true; B.collar = 1; B.cw = 1; S.platz.holds({ rule: false }); S.platz.pose("sides", 0); S.O.clear = [8.6, -34, 30]; for (const b of this.buses) b.visible = true; M.obj.visible = true; M.pose("stand", 0); M.feel("puffed"); this.beat = "man"; this.goes = true;
-        C.obj.visible = true; C.people.forEach((p, i) => { p.s0 ??= p.s; p.s = p.s0 * k; const s = i % 2 ? 1 : -1, z = -3.2 - 2.0 * Math.floor(i / 2); C.put(p, s * (2.75 + 0.35 * (i % 3)), z, s > 0 ? -0.5 : 0.5, y(z)); C.set(p, { armL: 0.3, armR: 0.3, stride: 0, lean: 0.06 }, 0.05); }); this.look = null; S.cut("man"); await w(1.2); this.look = M; for (const f of [S.ima, S.platz, B.L]) f.look(M.B.head); await S.when(() => !this.goes, 14); M.pose("puffs", 0.4); await w(1.5);
-        S.cut("leg"); M.pose("leg", 0.55); M.feel("shows"); await w(0.75); await S.say("aleg7"); await w(0.5); S.cut("see"); B.L.look(M.leg); B.L.feel("wonder" in (B.L.def.moods || {}) ? "wonder" : "calm"); S.ima.look(M.leg); S.platz.look(M.leg); S.platz.feel("oh"); await w(1.8);
+        C.obj.visible = true; C.people.forEach((p, i) => { p.s0 ??= p.s; p.s = p.s0 * k; const s = i % 2 ? 1 : -1, z = -3.2 - 2.0 * Math.floor(i / 2); C.put(p, s * (2.75 + 0.35 * (i % 3)), z, s > 0 ? -0.5 : 0.5, y(z)); C.set(p, { armL: 0.3, armR: 0.3, stride: 0, lean: 0.06 }, 0.05); }); this.look = null; S.cut("man"); await w(0.5); this.look = M; for (const f of [S.ima, S.platz, B.L]) f.look(M.B.head); await S.when(() => !this.goes, 14); M.pose("puffs", 0.4); await w(1.0);
+        S.cut("leg"); M.pose("leg", 0.55); M.feel("shows"); await w(0.6); await S.say("aleg7"); await w(0.3); S.cut("see"); B.L.look(M.leg); B.L.feel("wonder" in (B.L.def.moods || {}) ? "wonder" : "calm"); S.ima.look(M.leg); S.platz.look(M.leg); S.platz.feel("oh"); await w(1.3);
         // ── under the table
-        this.beat = "under"; B.draws = 0; B.collar = 0; S.use(this.room, null); S.cut("under"); this.hears_(); await S.when(() => this.n >= A75.turns && this.part === 0, 60); S.E.fits(); rumble(0.7, 0.4, 260); S.shake = 0.012; await w(1.5);
+        this.beat = "under"; B.draws = 0; B.collar = 0; S.use(this.room, null); S.cut("under"); this.hears_(); await S.when(() => this.n >= A75.turns && this.part === 0, 60); S.E.fits(); rumble(0.7, 0.4, 260); S.shake = 0.012; await w(1.2);
         // ── and up in the street it's level. No edge, no lamp, no ring: only the avenue
-        this.unhear(); this.beat = "quiet"; const H = S.O.H; for (const o of [H.rim, H.lamp]) if (o) o.visible = false; S.O.still = true; M.takes(false); M.pose("empty", 0); M.feel("friendly"); M.look(B.L.B.head); for (const f of [S.ima, S.platz, B.L]) f.look(M.B.head); S.use(S.room, null); S.cut("quiet"); S.E.rests(); await w(3.2); M.feel("thinks"); M.look(null); await w(0.7); await S.say("needaleg"); await w(1.0); this.over = true;
+        this.unhear(); this.beat = "quiet"; const H = S.O.H; for (const o of [H.rim, H.lamp]) if (o) o.visible = false; S.O.still = true; M.takes(false); M.pose("empty", 0); M.feel("friendly"); M.look(B.L.B.head); for (const f of [S.ima, S.platz, B.L]) f.look(M.B.head); S.use(S.room, null); S.cut("quiet"); S.E.rests(); await w(2.5); M.feel("thinks"); M.look(null); await w(0.5); await S.say("needaleg"); await w(0.9); this.over = true;
     }
     /** a finger in a circle round the leg, or a tap */
     hears_() {
@@ -56,7 +56,7 @@ export class After {
     /** a quarter of a turn (while one's still going on: the next one right after it) */
     quarter() { this.idle = 0; if (this.beat !== "under" || this.n + (this.part > 0 ? 1 : 0) >= A75.turns) return; if (this.part > 0) { this.more = true; return; } this.part = 0.0001; this.S.E.turns(this.n); rumble(0.3, 0.25, 160); if (!this.n && this.S.o.soon) this.S.o.soon(); }
     update(dt, use) {
-        const M = this.six, S = this.S; if (this.beat === "man") { const d = A75.man[1] - this.z; this.v += (Math.min(2.5, d * 1.2) - this.v) * tau(dt, 4); if (d < 0.06) this.goes = false; else this.z += this.v * dt; }
+        const M = this.six, S = this.S; if (this.beat === "man") { const d = A75.man[1] - this.z; this.v += (Math.min(3.0, d * 1.5) - this.v) * tau(dt, 4); if (d < 0.06) this.goes = false; else this.z += this.v * dt; }
         if (M.obj.visible && this.beat !== "under") { M.obj.position.set(0.1, y(this.z), this.z); M.obj.rotation.y = 0; M.update(dt, { walk: this.goes ? this.v / k : 0 }); const C = S.B.C; C.people.forEach((p, i) => { if (this.look) { const h = Math.atan2(0.1 - p.x, this.z - p.z); p.yaw += Math.atan2(Math.sin(h - p.yaw), Math.cos(h - p.yaw)) * tau(dt, 1.6 + 0.4 * (i % 3)); } }); C.update(dt); }
         if (this.beat !== "under") return; this.idle += dt; if (use) this.quarter(); if (this.idle > A75.alone[this.n ? 1 : 0]) this.quarter();
         if (this.part > 0) { this.part += dt / A75.one; if (this.part >= 1) { this.part = 0; this.n++; if (this.more || (hammering() && this.n < A75.turns)) { this.more = false; this.quarter(); } } }
