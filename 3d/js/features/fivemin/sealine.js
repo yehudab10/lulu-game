@@ -44,7 +44,7 @@ let N = null, asked = null; export const sea = { get on() { return !!N; }, get s
 export const need = (...who) => { X.load("ringcars"); return Promise.all([F.luluReady(), FOLK.ready("getz", ...who), ensureModels(["lulu", "fiveTow", "fiveCart"])]); };
 const goldOf = (D, own) => { const L = [], [a, b] = D.gold || [0, D.end]; for (let s = a, i = 0; s < b; s += LINE.coin, i++) L.push({ x: D.x(-s), z: -s, n: own.length ? own[i % own.length].n : i % 8 }); return L; };
 export function opens(D) {
-    HUD.prompt(""); const low = gfx.tier === "low", X_ = D.x, own = line(facts().wrote, facts().own).coins, coins = goldOf(D, own), S = makeWater({ low, line: { x: X_, end: D.end, coins }, tower: D.tower || [-46, 640], isle: false }), L = F.lulu(), sk = SKINS[ctx.car.skinKey] || SKINS.pink;
+    HUD.prompt(""); const low = gfx.tier === "low", X_ = D.x, own = line(facts().wrote, facts().own).coins, coins = goldOf(D, own), S = makeWater({ low, open: true, line: { x: X_, end: D.end, coins }, tower: D.tower || [-46, 640], isle: false }), L = F.lulu(), sk = SKINS[ctx.car.skinKey] || SKINS.pink;
     const car = new THREE.Group(), body = cloneWithColors(models.lulu, { Body: sk.body, BodyLight: sk.light, BodyDark: sk.dark }); body.traverse(o => { if (/^(Driver|Hair_)/.test(o.name || "")) o.visible = false; }); car.add(body); S.scene.add(car); F.atWheel(L, body);
     // (her tune goes on where it was: the coins lie on the road as long as there's a road)
     const gold = new Gold(Math.max(1, coins.length), (u, v, o) => o.set(u, 0.02, v)); S.scene.add(gold.obj);

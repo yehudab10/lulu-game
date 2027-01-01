@@ -15,8 +15,8 @@ const PAINT = ["#dfe3e6", "#30343c", "#8d949c", "#3e5f86", "#c9ccc8", "#54705a",
 /** The i-th car behind her. 1: the man in the minivan · 100: the bride · none: somebody else draws it (ringcars.js) · hook: its nose hangs on the one before it */
 export const carOf = i => (i === 1 ? { shape: "minivan", col: "#2e6a52" } : i === RING.cars ? { shape: "sedan", col: "#f3efe6", veil: true } : i === WHOSE.getz || i === WHOSE.tow ? { none: true } : i % 17 === 2 && i !== 53 ? { truck: true, col: PAINT[i % 12] } : { shape: KIND[(i * 7 + 3) % 10], col: PAINT[(i * 5 + (i >> 2)) % 12], hook: i > WHOSE.tow && i <= WHOSE.tow + WHOSE.hook });
 
-/** tower: where the lighthouse stands · isle: the rock under it · cars: how many come behind hers (the veil is on the hundredth only) */
-export function makeWater({ low = false, line, tower = SEA.tower, isle: rock = true, cars: many = RING.cars } = {}) {
+/** tower: where the lighthouse stands · isle: the rock under it · cars: how many come behind hers (the veil is on the hundredth only) · open: no cloud from the first picture on (nightsky.js › two) */
+export function makeWater({ low = false, line, tower = SEA.tower, isle: rock = true, cars: many = RING.cars, open = false } = {}) {
     const set = makeSet({ light: "night", sky: "#04060b", fov: 60, shadows: false }), scene = set.scene, cam = set.camera; scene.userData.vignette = false; scene.userData.bloom = { thr: 1.15, knee: 0.4, k: 0.30 }; set.keyLevel = 0; cam.near = 0.1; cam.far = 4200;
     set.hemi.color.set("#4e6796"); set.hemi.groundColor.set("#0c1018"); set.hemi.intensity = 1.0; set.sun.color.set("#c9d6ff"); set.sun.intensity = 0.9; set.sun.position.set(2, 3, 9);
     // (how much further ahead than on a car the lamps are: a truck's would be inside it)
@@ -47,7 +47,7 @@ F=mix(F,min(1.,F*1.15+.10),uClear);/* (a star in it hardly wavers: with the whol
 #endif
 vec3 c=mix(vec3(.0030,.0052,.0085)+vec3(.001,.004,.006)*uClear,sky,F);
 // the moon's road on it: where a small wave could turn it toward whoever looks
-#if CLEAR == 1
+#if CLEAR > 0
 {vec3 h=normalize(V+uMoon);vec2 sl=h.xz/h.y+(n.xz)*.9;float g=exp(-dot(sl*vec2(1.,.55),sl*vec2(1.,.55))*110.);if(g>.004){float sp=vn(q*vec2(1.1,2.6)+vec2(uT*.9,-uT*1.3))*vn(q*vec2(.31,.77)-vec2(uT*.3,uT*.45));c+=vec3(.92,.90,.78)*g*opened(uMoon.y,.5)*mix(.30,smoothstep(.16,.52,sp)*1.5,exp(-D*.0035))*.62;}}
 #endif
 // drops: small rings that open and are gone
@@ -70,9 +70,9 @@ vec3 hz=vec3(.026,.036,.058)*.9;
 #else
 vec3 hz=skyAt(vec3(-V.x,.004,-V.z),.5);
 #endif
-c=mix(c,hz,(1.-exp(-(D-30.)*.0011))*(1.-uUp)*mix(1.,.55,uClear));}gl_FragColor=vec4(c,1.);${END}}` }))); sea.renderOrder = -3; return sea; });
+c=mix(c,hz,(1.-exp(-(D-30.)*.0011))*(1.-uUp)*mix(1.,.55,uClear));}gl_FragColor=vec4(c,1.);${END}}` }))); sea.renderOrder = -3; return sea; }, open);
     // the sky: while it rains nothing, a little less black near the water
-    const turnSky = dome(add, shader, low ? 2 : 3);
+    const turnSky = dome(add, shader, low ? 2 : 3, open);
 
     // ── lamps ── each car: two yellow in front, two red behind; one more for the veil
     const N = many + 1, veiled = many === RING.cars, PN = N * 4 + 4, pos = new Float32Array(PN * 3), dir = new Float32Array(PN * 4), amp = new Float32Array(PN), pg = new THREE.BufferGeometry(), dyn = (a, n) => new THREE.BufferAttribute(a, n).setUsage(THREE.DynamicDrawUsage); pg.setAttribute("position", dyn(pos, 3)); pg.setAttribute("dir", dyn(dir, 4)); pg.setAttribute("amp", dyn(amp, 1));
