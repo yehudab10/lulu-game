@@ -1,5 +1,5 @@
 // Story Mode: a model, Lulu's clothes, a voice, a sound that doesn't come. five/load.js.
-const model = { ch: 6, prev: "behindthem", at: "bigwater", file: /assets\/fivemin\/getz\.glb$/ }, voice = { ch: 4, at: "strings", file: /fivemin\/voice\/[\w-]+\.mp3$/ }, sound = { ch: 5, prev: "light", at: "write", file: /fivemin\/(?!voice)[\w\/-]+\.mp3$/ };
+const model = { ch: 6, prev: "lastrise", at: "bigwater", file: /assets\/fivemin\/getz\.glb$/ }, voice = { ch: 4, at: "strings", file: /fivemin\/voice\/[\w-]+\.mp3$/ }, sound = { ch: 5, prev: "light", at: "write", file: /fivemin\/(?!voice)[\w\/-]+\.mp3$/ };
 module.exports = require("./five/load.js")("fiveload2", [
   { n: "a model, once cut", ...model, how: "cut", times: 1, want: "on" },
   { n: "a model, until loaded again", ...model, how: "503", till: "reload", want: "reload" },

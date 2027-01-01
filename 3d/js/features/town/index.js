@@ -1374,8 +1374,8 @@ ctx.town = {
     /** Add a solid (WORLD {x, z, r, kind}) to the town she's in — or to the one standing at `at` = { town, exitS }
      *  (Lulu's house on its empty lot: ci/hometown). → the collider, or null. */
     addCollider(c, at = null) {
-        const en = at ? entryOf(at.exitS, branchK(TOWNS[at.town], at.exitS)) : null;
-        const T = en ? en.T : S.T;
+        const en = at && at !== "far" ? entryOf(at.exitS, branchK(TOWNS[at.town], at.exitS)) : null;
+        const T = at === "far" ? S.far && S.far.T : en ? en.T : S.T;          // ("far": the stand-alone town being built ahead, prebuildFar)
         return T && T.addCollider ? T.addCollider(Object.assign({ kind: "house", own: true }, c)) : null;      // (own: a feature's, not the town's ring: the mini-map draws the big ones)
     },
     /** In an attached town: where its streets hand over to the cross road out to the highway (world) — the way out. */

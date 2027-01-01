@@ -1,6 +1,7 @@
 // features/fivemin/spoken.js — WHICH RECORDING BELONGS TO WHICH LINE, and what's said in which scene. Only sums and lists: the game (voice.js), the test and the script that makes the recordings
 // (docs/story/sound/make/five-lines.mjs) all ask here, so they can't mean different things.
 import { SAY } from "./lines.js";
+import { wayLines } from "./waylines.js";
 // ── which recording ──
 /** What a line's words are remembered by (five-voice.py takes it from here) */
 export const mark = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
@@ -17,7 +18,7 @@ export const ALSO = {
     nice: ["pressgas", "longway", "swimming", "notroad"], dish: ["catchit"], window: ["imawhere", "imabulb", "imarest", "frgo", "frwhat", "frweather", "cat", "dog", "whatdog", "lookwell"], street: ["frgo", "frwhat", "frweather", "cat", "dog", "whatdog", "lookwell"],
     garage: ["haveit", "haveit2"], road: ["tree"], ride: ["tree", "drovebylight"], alone: ["tree", "backlight"], climb: ["hello", "inthere"], bulb: ["push", "thenleft"], round: ["around"],
     // chapter 2
-    puddle: ["onlywater"], puddledry: ["lonely", "newcar", "weheard"], second: ["goaround"], parking: ["passedagain"],
+    townout: wayLines("mirel", "lulu"), puddle: ["onlywater"], puddledry: ["lonely", "newcar", "weheard"], second: ["goaround"], parking: ["passedagain"],
     // chapter 3 (the bench, the drive, the wedding: tests3d/five/third.js › ASIDE is the same list, read off a game)
     spot: ["spotspot", "youleaving", "leftonce", "achair", "brotherinlaw", "whencoming", "sunday", "hascar", "mydriveway", "justlooking"], gold: ["withcar"], sheets: ["notsheets", "withcar"], chase: ["takingit", "honkathim", "withcar"],
     minutes: ["holdingcake", "slowslow", "staystay", "comeonbus"], ring: ["whoseside", "thedriver", "nobodydances", "imwatching", "badknee", "allrightone", "leftbench", "moreofthis", "everybodyout"], hundred: ["makealeft"], still: ["taketake"], coat: ["tookherhome"],
@@ -31,9 +32,9 @@ export const ALSO = {
     them: ["whendry", "acrossfrom", "hadabulb", "isawit", "thewholetime", "wouldtheycome", "soicame", "dontyoucome", "anybodycansend", "wantthem", "ipromise", "whatsitnow", "itsthursday"],
     write: ["isthatit"],
     // chapter 6
-    everybody: ["youcoming", "rightbehind"], behindthem: ["annoyed"],
-    bagel: ["isthislakewood", "almostlake", "thankslady"], soup: ["longway6", "eatwhile", "thelady", "somebodygot6", "whereto", "justback", "thatsforyou"],
-    promise: ["goesround", "thenstopit", "holdittoo", "howdoiget", "sayhello6", "whatpromised", "themagain", "mgood6", "illbesix", "fiveminutes6", "okfive"],
+    everybody: ["youcoming", "rightbehind"],
+    bagel: ["isthislakewood", "almostlake", "thankslady"], soup: ["eatwhile", "thelady", "somebodygot6", "whereto", "justback"],
+    promise: ["goesround", "holdittoo", "howdoiget", "sayhello6", "whatpromised", "themagain", "fiveminutes6"],
     turnoff: ["undersoon", "towerstood", "gooddriver6", "justyou", "justme", "askednotto", "iknowasked", "somebodywent", "mendelsit", "zaidyno", "itsmendel6", "lettingwetin", "yousaidfive", "iknowisaid", "whohasbunim"],
     thirtynine: ["thatsme38", "yourelate", "didntcall", "soaskme", "forawalk", "maybewalk"],
     comein: ["everynightup", "leftitoff", "yougotold", "thekneesits", "sosayit", "hehadkeys", "itoldhim", "didyouthink", "dontforgive", "theressoup", "fiveminutesin", "comeinsoup", "okaylast"],

@@ -18,6 +18,7 @@ import { LAP_GLSL, BARE, clothH, clothT } from "../../core/lap.js";
 import { ctx } from "../../core/ctx.js";
 import { Groups } from "../../core/groups.js";
 import { cullCopies } from "../../core/instcull.js";
+import { needs } from "../../core/ahead.js";
 
 const PARTS = { Body: 0, Arm_L: 1, Arm_R: 2, Leg_L: 3, Leg_R: 4 };
 /** THE TOWNSPEOPLE'S SWITCH (the crowd here + people spawned one by one, features/lulu/npc.js): ON by default since the
@@ -388,6 +389,16 @@ export class SkinRig {
     dispose() { this.geo.dispose(); this.im.dispose(); if (this.mid) { this.mid.geo.dispose(); this.mid.im.dispose(); } if (this.group.parent) this.group.parent.remove(this.group); }
 }
 
+/** Somebody the size of a die, in the crowd's material: to try its shader with, and to draw it once. */
+function nobody() {
+    const g = new THREE.BoxGeometry(0.1, 0.1, 0.1);
+    g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
+    for (const [nm, size] of [["sp", 3], ["pv", 4]]) g.setAttribute(nm, new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * size), size));
+    for (const [nm, size] of [["iTop", 3], ["iBot", 3], ["iHair", 4], ["iA", 4], ["iB", 4], ["iC", 4]]) g.setAttribute(nm, new THREE.InstancedBufferAttribute(new Float32Array(size), size));
+    return new THREE.InstancedMesh(g, skinMaterial(), 1);
+}
+// (drawn once while the title stands there: it was built there, and the first woman far down the street brought its first draw with her — core/ahead.js)
+needs("play", () => { if (!townSkinWanted()) return null; const im = nobody(); im.receiveShadow = true; return im; });
 // ── does it work HERE? (the coordinator: "detect, don't assume — never a black or missing crowd") ──
 // Compiles the skinned material once on a tiny instanced mesh and asks WebGL whether the program linked; any error →
 // false, and crowd.js builds today's Rig. Cached per renderer.
@@ -397,11 +408,7 @@ export function skinWorks(renderer, camera) {
     works = false;
     try {
         if (!renderer || !renderer.compile) return works;
-        const g = new THREE.BoxGeometry(0.1, 0.1, 0.1);
-        g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
-        for (const [nm, size] of [["sp", 3], ["pv", 4]]) g.setAttribute(nm, new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * size), size));
-        for (const [nm, size] of [["iTop", 3], ["iBot", 3], ["iHair", 4], ["iA", 4], ["iB", 4], ["iC", 4]]) g.setAttribute(nm, new THREE.InstancedBufferAttribute(new Float32Array(size), size));
-        const im = new THREE.InstancedMesh(g, skinMaterial(), 1);
+        const im = nobody(), g = im.geometry;
         im.receiveShadow = true;
         renderer.compile(im, camera || new THREE.PerspectiveCamera(), ctx.scene || new THREE.Scene());      // (in the world's light: the shader the crowd is drawn with, not one more)
         const progs = renderer.properties.get(skinMaterial()).programs;

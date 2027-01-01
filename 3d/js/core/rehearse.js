@@ -31,13 +31,13 @@ export function things(roots) { const a = [], b = [], walk = (o, on) => { on = o
 export const SCREEN = (scene, cam = () => ctx.camera, loose = false) => ({ scene, cam, loose, target: () => null, under: fn => fn() });
 
 export class Rehearsal {
-    constructor(job) { this.lost = lost; this.used = null; this.job = job(this); this.done = this.hurry = this.blind = this.ready = false; this.rest = 0; this.asked = new Set(); this.drawn = new Set(); this.stage = new THREE.Scene(); this.stage.matrixWorldAutoUpdate = false; this.small = new Map(); this.count = { shaders: 0, draws: 0, textures: 0, worst: 0, frames: 0 }; }
+    constructor(job) { this.lost = lost; this.used = null; this.job = job(this); this.done = this.hurry = this.blind = this.ready = false; this.rest = this.made = 0; this.most = Infinity; /* (most: so many draws in one frame, if somebody sets it; else as many as there is time for) */ this.asked = new Set(); this.drawn = new Set(); this.stage = new THREE.Scene(); this.stage.matrixWorldAutoUpdate = false; this.small = new Map(); this.count = { shaders: 0, draws: 0, textures: 0, worst: 0, frames: 0 }; }
     /** Once a frame, before the picture. */
     tick() {
-        if (this.done || !this.job) return; if (this.lost !== lost) { this.lost = lost; this.asked.clear(); this.drawn.clear(); } this.count.frames++; if (this.rest > 0) { this.rest--; return; } const t0 = now(); this.sent = 0;
+        if (this.done || !this.job) return; if (this.lost !== lost) { this.lost = lost; this.asked.clear(); this.drawn.clear(); } this.count.frames++; if (this.rest > 0) { this.rest--; return; } const t0 = now(); this.sent = this.made = 0;
         for (;;) {
             let r; try { r = this.job.next(); } catch (e) { console.error("[rehearse]", e); r = { done: true }; } if (r.done) { this.done = this.ready = true; this.job = null; this.free(); break; }
-            if (typeof r.value === "number") { this.rest = r.value; break; } if (r.value === "frame") break; if (r.value === "hard" && !this.blind) { this.rest = this.hurry ? 0 : PACE.rest; break; } if (now() - t0 > PACE.ms * (this.blind ? 6 : this.hurry ? 3 : 1) || this.sent > PACE.mb * (this.blind ? 8 : 1)) break;
+            if (typeof r.value === "number") { this.rest = r.value; break; } if (r.value === "frame") break; if (r.value === "hard" && !this.blind) { this.rest = this.hurry ? 0 : PACE.rest; break; } if (now() - t0 > PACE.ms * (this.blind ? 6 : this.hurry ? 3 : 1) || this.sent > PACE.mb * (this.blind ? 8 : 1) || this.made >= this.most) break;
         }
         this.count.worst = Math.max(this.count.worst, now() - t0);
     }
@@ -68,7 +68,7 @@ export class Rehearsal {
         const r = ctx.renderer, to = into(V); let i = 0;
         for (const o of list) {
             if (++i % 150 === 0) yield; if (!o.geometry || !o.geometry.attributes.position || o.isInstancedMesh && !o.count) continue; const M = mats(o, V); if (!M.length) continue; let fresh = all, hard = false; for (const m of M) { const k = [to, m.id, m.type, m.side, m.blending, m.transparent, m.depthWrite, kind(o)].join("|"); if (!this.drawn.has(k)) { this.drawn.add(k); fresh = hard = true; } } if (!fresh || !there(o, V)) continue; yield* this.textures([o], V); if (!there(o, V)) continue;
-            const n = r.info.memory.geometries; this.one(o, V); this.count.draws++; if (r.info.memory.geometries > n) { const g = o.geometry; let b = size(g.index) + size(o.instanceMatrix) + size(o.instanceColor); for (const k in g.attributes) b += size(g.attributes[k]); this.sent += b / 1048576; } yield hard ? "hard" : undefined;          // (a kind for the first time: the driver may finish its shader now)
+            const n = r.info.memory.geometries; const c = r.info.render.calls; this.one(o, V); this.count.draws++; this.made += r.info.render.calls - c; if (r.info.memory.geometries > n) { const g = o.geometry; let b = size(g.index) + size(o.instanceMatrix) + size(o.instanceColor); for (const k in g.attributes) b += size(g.attributes[k]); this.sent += b / 1048576; } yield hard ? "hard" : undefined;          // (a kind for the first time: the driver may finish its shader now)
         }
     }
     /** What V draws into; for a picture of its own a small one of the same kind. */
