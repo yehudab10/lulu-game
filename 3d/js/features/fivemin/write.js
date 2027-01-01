@@ -19,7 +19,7 @@ import { fade } from "./stage.js";
 import { promptAt } from "./night.js";
 import * as P from "./props.js";
 import * as ROW from "./row.js";
-import { GRID, STEPS, HIGH, LOW, ringing } from "./coinnotes.js";
+import { GRID, HIGH, LOW, ringing } from "./coinnotes.js";
 import { slippers } from "./slippers.js";
 import { makeShore } from "./shore.js";
 import { FIRST, LANES, ROW as THREE8, own } from "./line.js";
@@ -48,9 +48,8 @@ function voice() {
         /** over a coin that lies there already: it rings again */
         again(n, late) { if (N.t - (N.at2 || -1) < GRID * 1.9) return; N.at2 = N.t; play(HIGH(n), 0.34, Math.max(0, Math.ceil((N.t + late) / GRID) * GRID - N.t), 0); },
         soft(n) { play(HIGH(n), 0.13, 0, 0.3); if (N) N.heard.push([N.t, HIGH(n), 0.13]); },
-        /** the first eight: one step higher each time, as in town */
-        row(i) { const m = HIGH(i + 1); play(m, 0.72, 0, 0); if (N) N.heard.push([N.t, m, 0.72]); }, own(i) { const m = HIGH(i + 2); play(m, 0.62, 0, 0.1); play(m - 12, 0.2, 0.02, 0.1); if (N) N.heard.push([N.t, m, 0.62]); },
-        squeak: k => K.squeak(k), creak: () => K.creak(), jam: () => K.jam(), kick(k) { K.kick(k); for (let i = 0; i < 5; i++) play(68 + STEPS[i * 3 % 5] + 12, 0.10 * k, 0.09 + i * 0.045, 0); },
+        /** her own: one step higher each time, as in town */
+        own(i) { const m = HIGH(i + 2); play(m, 0.62, 0, 0.1); play(m - 12, 0.2, 0.02, 0.1); if (N) N.heard.push([N.t, m, 0.62]); },
         sigh: () => K.sigh(), foil() { M.play("foil", { vol: 0.5 }); }, rustle() { M.play("handbag", { vol: 0.35, rate: 1.1 }); }, clasp() { M.play("handbag", { vol: 0.5, rate: 1.5 }); },
         tick(dt) { M.tick(); const p = N.pen; K.update(dt, { v: N.mode === "near" ? N.v || 0 : p.speed, left: p.left / SHEET.cart, high: N.k, beam: wrap(N.a - Math.atan2(-(p.v - LAMP.v), p.u - LAMP.u)) }); }, clank: k => K.land(k), stop() { M.stop(0.8); } };
 }
@@ -99,7 +98,7 @@ export function enter(o = {}) {
     if (!o.free) for (const q of Object.values(slippers(L))) q.traverse(m => { if (m.isMesh) S.set.own(m.geometry, m.material); }); const start = { u: 2.6, v: FIRST[0][1] };
     if (!o.free) for (const [u, v] of FIRST) gold.add(u, v, true); const old = ink.n ? reread(ink, gold) : null, p = old || start; if (o.at === "after" && !ink.n) for (const v of LANES) for (let i = 0; i < THREE8.n; i++) gold.add(THREE8.from + i * SHEET.gap, v, true);
     N = { S, W: makeShore(S), L, M, tip, cart, glow, gold, ink, trail: trail(S.set), rip: ripples(S.set), pen: new Pen({ u: p.u + (old ? 1.2 : 0), v: p.v, left: Math.max(0, SHEET.cart - ink.n), has: gold.L }), free: !!o.free, empty: o.empty || null, open: !o.at || o.at === "write", mode: !o.at || o.at === "write" ? "write" : "near", k: !o.at || o.at === "write" ? 1 : 0, lift: null, t: 0, idle: 0, at: 0, pv: 0, glide: null, wait: 9, turn: null, a: 1.2, heard: [], lulu: [p.u - 1.2, p.v], saved: ink.n, mu: p.u - 3, mv: 0.4, mw: 0, V: voice(), slot: 0, rang: [], strum: 0, waits: [], P: null, cam: null, hers: null, ask: null }; N.first = N.born = true; N.pen.again = (i, late) => { N.gold.ring(i, late); N.V.again(note(N.gold.L[i].v), late); };
-    cart.on = (w, k) => { if (!N) return; if (w === "land") N.V.clank(k); else if (w === "squeak" && N.mode === "near" && !N.runs) N.V.squeak(k); }; ROW.teach(L, M); M.wear({ coat: true, bag: true }); N.hands = hands(); if (o.at === "after") { N.runs = true; ROW.after(N); for (const [u, v] of own(ink.n ? ink.text : "", N.own)) gold.add(u, v, true); } if (!N.free && N.mode === "write" && ink.n) N.touched = true; faces(S.set.camera); setState("smWrite");
+    cart.on = (w, k) => { if (!N) return; if (w === "land") N.V.clank(k); }; ROW.teach(L, M); M.wear({ coat: true, bag: true }); N.hands = hands(); if (o.at === "after") { ROW.after(N); for (const [u, v] of own(ink.n ? ink.text : "", N.own)) gold.add(u, v, true); } if (!N.free && N.mode === "write" && ink.n) N.touched = true; faces(S.set.camera); setState("smWrite");
 }
 const reread = (ink, gold) => { let l = null; for (const c of readAll(ink.text)) { gold.add(c.u, c.v, true); l = c; } return l; };
 let stick0 = false;
