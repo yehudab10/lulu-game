@@ -7,6 +7,8 @@ const DONE = [1, 2, 3, 4, 5, 6], ids = n => { let sec = ""; const out = []; for 
 const YET = [], yet = (() => { let on = false; const out = []; for (const l of fs.readFileSync(path.join(ROOT, "3d/js/features/fivemin/lines.js"), "utf8").split("\n")) { const h = l.match(/^    \/\/ (\d\.\d+)/), i = l.match(/^    ([a-z0-9]+): \[/); if (h) on = YET.includes(h[1]); if (i && on) out.push(i[1]); } return out; })();
 // (written and spoken, but no scene says it yet: 3.2, with Mirel along)
 const UNSAID = ["crooked"];
+// (…and what the second half of chapter 5 said once, before it got shorter: the recordings stay)
+UNSAID.push("everyday5", "youmissed", "yougotall", "tookitagain", "letgoalot", "roaddips", "showingoff", "ifyougotin", "theysawyou", "wheresmirel", "whybuffalo", "parentsthere", "hadananswer", "didntyouyell", "gotdark", "whosupatfour", "bunimwas", "yesisaw", "onehour", "youcame", "whynotme");
 // (chapter 4's windows play these two as sounds, by the hundred: sound.js)
 const WINDOWS = ["tapefive", "imbackhere"];
 // ── season 2 (features/athome/lines.js, voices.js, assets/athome/voice): the same rules, chapter by chapter; scenes that stand, but whose lines aren't recorded yet, are in YET2 ──

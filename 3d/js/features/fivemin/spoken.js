@@ -26,9 +26,9 @@ export const ALSO = {
     closet: ["holdit", "draft", "tantefraidy", "youpulled", "inwindows", "atape", "soundedme", "soundslike", "retired", "holdthis", "whatsitfor", "stays37", "ifletgo", "then38", "sugar", "ourroad", "itstops", "busturned", "abagel", "anoval", "whybend", "thetrucks", "thebusdid", "getout", "lighton", "sixtyyears", "whosethese", "tookanumber", "nonames", "and38", "bunim38", "haveaseat", "andtheclock", "atfive", "herwriting", "myglasses", "stringback", "luluno", "inmycar", "howlook", "comesee", "ofcoursecome", "justsaid", "draftagain"],
     // chapter 5
     trail: ["kickit", "kicklower"], east: ["goon"],
-    above: ["bubbebynine", "ohokay", "justrows", "wrongwithrows", "givehimlight", "everyday5", "youmissed", "yougotall", "saidhello", "droveoverit"],
-    hold: ["keepitthere", "backinfivethen", "thoughtsotoo", "tookitagain", "iletgo", "letgoalot", "thatsfivenow", "twolights", "twopuddles", "roaddips", "lastcar", "showingoff", "ifyougotin", "goodseat", "lookwhatcame"],
-    them: ["whendry", "acrossfrom", "theysawyou", "wheresmirel", "whybuffalo", "parentsthere", "hadananswer", "didntyouyell", "gotdark", "whosupatfour", "bunimwas", "yesisaw", "hadabulb", "isawit", "thewholetime", "wouldtheycome", "onehour", "soicame", "youcame", "dontyoucome", "whynotme", "anybodycansend", "wantthem", "ipromise", "whatsitnow", "itsthursday"],
+    above: ["bubbebynine", "ohokay", "justrows", "wrongwithrows", "givehimlight", "saidhello", "droveoverit"],
+    hold: ["keepitthere", "backinfivethen", "thoughtsotoo", "iletgo", "thatsfivenow", "twolights", "twopuddles", "lastcar", "goodseat", "lookwhatcame"],
+    them: ["whendry", "acrossfrom", "hadabulb", "isawit", "thewholetime", "wouldtheycome", "soicame", "dontyoucome", "anybodycansend", "wantthem", "ipromise", "whatsitnow", "itsthursday"],
     write: ["isthatit"],
     // chapter 6
     everybody: ["youcoming", "rightbehind"], behindthem: ["annoyed"],

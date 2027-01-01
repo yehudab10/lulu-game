@@ -33,7 +33,7 @@ const BY = {
   2: { townout: 166, ima: 70, puddle: 61, puddleold: 55, puddledry: 105, doors: 24, fraidy: 33, leibish2: 35, glasses: 28, second: 62, parking: 72 },
   3: { bench: 40, answer: 16, five: 321, spot: 62, gold: 23, sheets: 10, chase: 5, getz: 61, minutes: 121, ring: 88, hundred: 118, chain: 130 },
   4: { uptown: 42, steps: 67, strings: 36, windows: 115, closet: 234, bunim: 109, resting: 49, sheresting: 69, earring: 274, couch: 72 },
-  5: { trail: 123, east: 100, light: 82, ride: 97, row: 74, write: 35, wrote: 31, above: 89, hold: 239, them: 162 },
+  5: { trail: 123, east: 100, light: 82, ride: 97, row: 74, write: 35, wrote: 31, above: 46, hold: 72, them: 54 },
   6: { everybody: 26, behindthem: 17, lastrise: 14, promise: 53, bigwater: 155, bagel: 58, movie: 20, ramp: 35, soup: 52, turnoff: 229, whohas: 48, whodrive: 22, thirtynine: 87, avenuek: 25, comein: 194 },
   7: { hmlamp: 25, hmpaper: 26, hmlobby: 50, hmlift: 46, hmempty: 65, hmcouch: 39, hmcupboard: 28, hmwall: 40, hmhook: 129, hmrooms: 192, hmsign: 34 },
   8: { hmbell: 29, hmseats: 70, hmglasses: 25, hmtow: 136, hmforty: 50, hmbutton: 115, hmcar: 41 },
