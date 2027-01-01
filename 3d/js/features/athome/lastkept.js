@@ -48,21 +48,21 @@ export class Ending {
     /** close to the last room of her hall, through the open front */
     inside(c) { const S = this.S, x = this.W.H.room(S.flat.plan.n), w = S.wide; c.position.set(x + (w ? -0.5 : 0.1), w ? 1.95 : 2.05, w ? 8.4 : 12.2); c.near = 0.2; c.far = 6e4; c.fov = w ? 30 : 42; c.lookAt(x + (w ? -0.1 : 0.05), 1.12, 0.6); c.updateProjectionMatrix(); c.updateMatrixWorld(); }
     async plays() {
-        const S = this.S, W = this.W, E = this.E, D = this.D, over = (s, f) => S.Z.over(s, f); if (this.pic >= 0) { this.still(this.pic); return new Promise(() => { }); }
+        this.at = "back"; const S = this.S, W = this.W, E = this.E, D = this.D, over = (s, f) => S.Z.over(s, f); if (this.pic >= 0) { this.still(this.pic); return new Promise(() => { }); }
         // back, back, back
-        W.show(true); W.sees(W.v(AT.house[0], TOP + 0.33, AT.house[1])); S.eye(c => this.goes(c, this.k)); W.L.pose("back", 0); W.away(S.wide ? 1 : 0); await over(T.back, k => { this.k = k; if (S.wide) W.away(1 - soft(cl((k - 0.78) / 0.2))); if (k > 0.80 && !this.leans) { this.leans = true; W.L.pose("cheek", 0.9); } }); this.shot("she"); await S.wait(T.sees);
+        W.show(true); W.sees(W.v(AT.house[0], TOP + 0.33, AT.house[1])); S.eye(c => this.goes(c, this.k)); W.L.pose("back", 0); W.away(S.wide ? 1 : 0); await over(T.back, k => { this.k = k; if (k > 0.80 && !this.leans) { this.leans = true; if (S.wide) over(1.9, q => W.away(1 - soft(q))); W.L.pose("cheek", 0.9); } }); this.shot("she"); this.at = "she"; await S.wait(T.sees);
         S.bell(0.35); W.L.pose("listens", 0.4); W.sees(W.v(AT.house[0], TOP + 0.04, AT.house[1] + 0.1)); await S.wait(T.hears);
         // one finger on the small door
-        W.show(true, true); this.shot("door"); this.finger(0); await S.hand(() => W.v(AT.house[0] + 0.012, TOP + 0.030, AT.house[1] + 0.075), T.first); await over(T.door, k => this.finger(k)); W.tip(null);
-        S.looks(D); D.cut("door"); await over(T.opens, k => { D.k.opens = soft(k); }); await S.wait(0.5); D.k.up = 1; await S.wait(0.5); D.cut("up"); await S.wait(T.up); D.k.up = 0; D.cut("door"); await over(T.goes, k => { D.k.x = k; }); S.looks(null);
-        E.show(true); E.i_ = 0; E.comes(0); S.eye(c => this.inside(c)); await S.wait(T.table); E.ima.pose("walk", 0.2); await over(T.sits, k => E.comes(k)); await S.wait(T.eat);
+        W.show(true, true); this.shot("door"); this.at = "door"; this.finger(0); await S.hand(() => W.v(AT.house[0] + 0.012, TOP + 0.030, AT.house[1] + 0.075), T.first); await over(T.door, k => this.finger(k)); W.tip(null);
+        S.looks(D); D.cut("door"); this.at = "street"; await over(T.opens, k => { D.k.opens = soft(k); }); await S.wait(0.5); D.k.up = 1; await S.wait(0.5); D.cut("up"); this.at = "up"; await S.wait(T.up); D.k.up = 0; D.cut("door"); this.at = "street"; await over(T.goes, k => { D.k.x = k; }); S.looks(null);
+        E.show(true); this.at = "hall"; E.comes(0); S.eye(c => this.inside(c)); await S.wait(T.table); E.ima.pose("potwalk9", 0.2); await over(T.sits, k => E.comes(k)); await S.wait(T.eat);
         await S.hand(() => E.post, T.asks); await over(T.push, k => this.pushes(k)); await S.wait(T.stays); await over(0.6, k => this.leaves(k)); W.tip(null);
         // half a sandwich
-        W.show(true); W.sees(W.v(AT.house[0] + 0.1, TOP + 0.33, AT.house[1])); W.L.pose("listens", 0.1); this.shot("last"); await S.hand(() => W.v(AT.bread[0], TOP + 0.05, AT.bread[1]), T.wrap); await over(0.7, k => W.unwraps(k)); W.L.pose("eats", 0.5); await S.wait(0.35); this.eats = true; S.seen_(); await S.wait(T.eats);
+        W.show(true); W.sees(W.v(AT.house[0] + 0.1, TOP + 0.33, AT.house[1])); W.L.pose("listens", 0.1); this.shot("last"); this.at = "bread"; await S.hand(() => W.v(AT.bread[0], TOP + 0.05, AT.bread[1]), T.wrap); await over(0.7, k => W.unwraps(k)); W.L.pose("eats", 0.5); await S.wait(0.35); this.eats = true; this.at = "eats"; S.seen_(); await S.wait(T.eats);
         // and while she's eating, the light in her room gets a little warmer, and nearer: as if somebody had pushed a lamp up to her as well. She stops, and looks up
-        over(T.light, k => W.nearer(k)); await S.wait(T.light * 0.55); this.stops = true; await S.wait(T.stops); this.looksup(0.45); await S.wait(T.looks); this.night = new Night(); S.looks(this.night); await S.wait(T.dark);
+        this.at = "near"; over(T.light, k => W.nearer(k)); await S.wait(T.light * 0.55); this.stops = true; await S.wait(T.stops); this.looksup(0.45); await S.wait(T.looks); this.at = "dark"; this.night = new Night(); S.looks(this.night); await S.wait(T.dark);
     }
-    looksup(s) { const W = this.W, c = this.S.set.camera; this.up = true; W.L.pose("up", s); W.sees(c.position.clone().add(new V3(0, 0.12 * K, 0))); }
+    looksup(s) { const W = this.W, c = this.S.set.camera; this.up = true; W.L.pose("up", s); W.sees(c.position.clone().add(new V3(0.10 * K, 0.55 * K, 0))); }
     finger(k) { const W = this.W, a = AT.house, e = soft(cl(k * 2.4)), o = soft(cl((k - 0.45) / 0.5)); W.H.enter(o); W.touches(W.v(a[0] + 0.0005 + 0.05 * (1 - e) - 0.004 * o, TOP + 0.016 + 0.05 * (1 - e), a[1] + 0.071 + 0.05 * (1 - e) + 0.010 * o)); }
     pushes(k) { const E = this.E, a = cl(k / 0.35), b = cl((k - 0.35) / 0.65); E.lamp(b); this.W.pokes(E.post.clone().add(OFF).add(new V3(3.4, 0.9, 2.4).multiplyScalar(1 - soft(a)))); this.fing = true; }
     leaves(k) { this.W.pokes(this.E.post.clone().add(OFF).add(new V3(3.4, 0.9, 2.4).multiplyScalar(soft(k)))); }

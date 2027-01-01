@@ -1,0 +1,24 @@
+// 7.9 B, "kept" (3d/js/features/athome/lastkept.js; docs/next/home/cold.md), from the bell on, on a weak phone: once with somebody pressing all the time, once with nobody there, and at the small sizes and sideways.
+//   Every way it's the same pictures in the same order and it ends by itself; nobody says a word; the ✋ is inside the picture whenever it's there; nobody's face comes too near the lens, and no picture's heavier than it may be. (That it hangs in the whole: homelast.js)
+const TRI = 125000, DRAWS = 90, SEEN = "back she door street up street hall bread eats near dark";
+module.exports = {
+  name: "homelastkept", hasTouch: true, save2d: { totalCoins: 777 }, save3d: { settings: { quality: "low" } }, viewport: { width: 390, height: 844 },
+  async run(t) {
+    const p = t.page, origin = new URL(p.url()).origin, J = JSON.stringify, g = c => t.game(c);
+    const opens = async what => { await p.goto(`${origin}/3d/storymode.html?test&storymode=1&athome=lastpicture&ending=kept&from=bell`); if (!await t.until("window.__lulu3d && !!__lulu3d.ctx.athome && !!__lulu3d.ctx.athome.now && !!__lulu3d.ctx.athome.now.end_", what + " opens", 170000)) return false; return g(`(() => { const N = window.__N = ctx.athome.now; window.__u = N.update.bind(N); N.update = () => { }; return 1; })()`); };
+    const plays = every => g(`(async () => { const N = window.__N, D = 1 / 30, R = ctx.renderer.info, E = N.end_, V = N.stands.p.clone(), out = { cuts: [], secs: 0, n: 0, pressed: 0, bad: [], near: {}, heavy: [], top: [0, 0] }; let was = "", tap = 0, asked = null, t0 = -1, since = 9;
+      for (let i = 0; i < 120 * 30; i++) { let P = {}; if (${every} && (tap += D) >= ${every}) { tap = 0; P = { interact: true }; } const A = N.asks; window.__u(D, P); for (let k = 0; k < 8; k++) await 0; if (N.part === "ending" && t0 < 0) t0 = i; if (t0 < 0) continue; if (N.part === "card") break; out.secs += D; since += D;
+        const S = N.seen, C = S ? S.camera : N.set.camera; if (E.at && E.at !== was) { was = E.at; out.cuts.push(was); since = 0; }
+        if (A && A !== asked) { asked = A; out.first ??= out.secs; const w = A.where, v = (typeof w === "function" ? w() : w).clone().project(C), x = (v.x + 1) / 2 * innerWidth, y = (1 - v.y) / 2 * innerHeight; out.n++; if (v.z > 1 || x < 22 || x > innerWidth - 22 || y < 22 || y > innerHeight - 22) out.bad.push([was, Math.round(x), Math.round(y)]); }
+        if (Math.abs(since - 0.1) < D / 2 || i % 20 === 7) { if (!S && E.W.G.visible && E.W.big.visible) { E.W.L.B.head.getWorldPosition(V); const d = V.distanceTo(C.position) / 76; V.project(C); if (d < 0.6 && V.z < 1 && Math.abs(V.x) < 1 && Math.abs(V.y) < 1) out.near[was] = +d.toFixed(2); } ctx.drawPicture(S ? S.set.scene : N.set.scene, C); const a = R.render.triangles, b = R.render.calls; out.top = [Math.max(out.top[0], a), Math.max(out.top[1], b)]; if (a > ${TRI} || b > ${DRAWS}) out.heavy.push([was, +out.secs.toFixed(1), a, b]); }
+        if (i % 90 === 0) await new Promise(r => setTimeout(r, 0)); }
+      return Object.assign(out, { part: N.part, saw: !!N.saw, couch: N.L.obj.visible, said: document.querySelector("#smTalk.on") ? 1 : 0 }); })()`);
+    const saw = {}, judge = (name, r) => {
+      if (!r || !r.cuts) return t.check(name + ": it plays", false, J(r)); console.log(`    ${name}: ${r.secs.toFixed(0)} s from the bell to the card, the first sign after ${(r.first || 0).toFixed(1)} s, at most ${r.top[0]} triangles, ${r.top[1]} draws`);
+      t.check(`${name}: it gets to the card by itself, and the last picture's been seen`, r.part === "card" && r.saw, J([r.part, r.saw])); t.check(`${name}: every picture, in order`, r.cuts.join(" ") === SEEN, r.cuts.join(" ")); t.check(`${name}: 50 seconds at most, something for the hands within ten`, r.secs <= 50 && r.first <= 10, J([r.secs, r.first])); t.check(`${name}: the couch stays empty, nobody says a word`, !r.couch && !r.said, J([r.couch, r.said]));
+      t.check(`${name}: the sign's inside the picture, all three times`, r.n === 3 && !r.bad.length, J([r.n, r.bad])); t.check(`${name}: her face no nearer to the lens than 0.6 m`, !Object.keys(r.near).length, J(r.near)); t.check(`${name}: no picture over ${TRI} triangles or ${DRAWS} draws`, !r.heavy.length && r.top[0] > 20000, J(r.heavy.slice(0, 8))); };
+    for (const [name, every] of [["pressed", 0.3], ["nobody", 0]]) { if (!await opens(name)) continue; const r = saw[name] = await plays(every); judge(name, r); }
+    if (saw.pressed && saw.nobody) t.check("whoever presses gets on sooner", saw.pressed.secs < saw.nobody.secs - 4, J([saw.pressed.secs, saw.nobody.secs]));
+    for (const [w, h] of [[320, 640], [360, 740], [844, 390], [640, 320]]) { await p.setViewportSize({ width: w, height: h }); if (await opens(`${w} x ${h}`)) judge(`${w} x ${h}`, await plays(0.9)); }
+  },
+};
