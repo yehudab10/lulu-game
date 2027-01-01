@@ -203,7 +203,7 @@ export const ACT = {
     /** It comes down again, there where the last of it lies. */
     async wrDown() {
         if (!N || N.mode === "near") return; const n = N, A = ROW.place(N.ink.n ? N.ink.text : ""), gone = () => N !== n; done(); const half = N.G ? N.G.along / 2 : 15; if (Math.abs(A.e - N.pen.u) > 34) { await fade(1, 0.45); if (gone()) return; Object.assign(N.pen, { u: A.cart[0] - 3, v: A.cart[1] }); N.lulu = [A.cart[0] - 4.5, A.cart[1]]; N.mu = A.mirel[0] - 3; N.mv = A.mirel[1]; N.at = Math.min(A.e, SHEET.len + 4 - half); void fade(0, 0.6); }
-        N.leave = A.cart; N.glide = null; N.mu = Math.max(N.mu, A.e - 14); await ROW_wait(5, () => Math.hypot(N.pen.u - A.cart[0], N.pen.v - A.cart[1]) < 0.4 && N.pen.idle); if (gone()) return; const k = N.h; N.leave = N.off = null; N.pen.path = []; N.pen.i = 0; N.pen.speed = 0;
+        N.leave = A.cart; N.glide = null; N.mu = Math.max(N.mu, A.e - 11); await ROW_wait(5, () => Math.hypot(N.pen.u - A.cart[0], N.pen.v - A.cart[1]) < 0.4 && N.pen.idle); if (gone()) return; const k = N.h; N.leave = N.off = null; N.pen.path = []; N.pen.i = 0; N.pen.speed = 0;
         N.P = { lulu: ROW.person(N.lulu[0], N.lulu[1], k), mirel: ROW.person(N.mu, N.mv + (N.ms || 0), 0) }; N.tip.quaternion.identity(); N.mode = "near"; N.L.hand = N.L.hand2 = null; ROW.after(N, true); for (const [u, v] of own(N.ink.n ? N.ink.text : "", N.own)) N.gold.add(u, v, true); void ROW.settle(N); await lift(0, LIFT.down);
     },
     /** The light comes round, and everything is white. */

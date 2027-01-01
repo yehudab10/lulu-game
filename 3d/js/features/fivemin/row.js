@@ -106,13 +106,14 @@ export function after(N, here = false) {
     const A = N.A = place(N.ink.n ? N.ink.text : ""); Object.assign(N, { waits: [], gave: 0, giving: 0, own: had(), quiet: 0 }); if (N.own) facts().own = N.own; N.L.look(null); N.M.look(null); N.follow = () => [A.e, 0];
     if (!here) { N.pen.u = A.cart[0]; N.pen.v = A.cart[1]; N.h = 0.25; N.P = { lulu: person(...A.lulu, 0.5), mirel: person(...A.mirel, -0.35) }; } N.F = [A.e, 0]; N.shot = "end"; N.cam = null;
 }
-export function settle(N) { const A = N.A; N.L.pose("stand", 0.3); return Promise.all([go(N, "lulu", ...A.lulu, 0.5, ROW.run), go(N, "mirel", ...A.mirel, -0.35, 1.9)]); }
+export function settle(N) { const A = N.A; N.L.pose("stand", 0.3); return Promise.all([go(N, "lulu", ...A.lulu, 0.5, ROW.run), go(N, "mirel", ...A.mirel, -0.35, 3.0)]); }
 /** What lies in her palms goes with them. */
 const PALM = new V3(0, 0.031, 0.070);
 function hold(N) { N.tip.updateMatrixWorld(true); for (const [s, o] of [["l", 1], ["r", -1]]) { const q = N.things[s]; _a.set(0.066 * o - 0.016 * o, 0.90, 0.225).add(PALM).applyMatrix4(N.M.obj.matrixWorld); q.position.copy(_a); N.M.obj.getWorldQuaternion(_q); q.quaternion.copy(_q); q.scale.setScalar(N.thingK ?? 1); } }
 export const ACT = {
     async wrPockets(N) {
-        N.M.look(null); N.M.pose("wr_dig", 0.4); N.V.rustle(); await wait(N, 0.9); N.things = pockets(facts().came === "late" || !facts().came); N.thingK = 0; N.S.set.scene.add(N.things.g); N.M.pose("wr_show", 0.4); N.L.look(N.things.g.children[0]); await wait(N, 0.42); N.thingK = 1; N.F = [N.P.mirel.u, N.P.mirel.v]; unwatch(N.S.set.camera); shot(N, "palm", 0); N.V.foil(); await wait(N, 2.7);
+        const m = N.P.mirel; await when(N, () => !m.to, 1.2);       // (whoever has written a long way has left her behind: she hurries; and if she still isn't there, she is when the picture changes)
+        N.M.look(null); N.M.pose("wr_dig", 0.4); N.V.rustle(); await wait(N, 0.9); N.things = pockets(facts().came === "late" || !facts().came); N.thingK = 0; N.S.set.scene.add(N.things.g); N.M.pose("wr_show", 0.4); N.L.look(N.things.g.children[0]); await wait(N, 0.42); N.thingK = 1; if (m.to) { [m.u, m.v] = N.A.mirel; m.h = -0.35; m.to = null; m.w = 0; N.M.pose("wr_show", 0); } N.F = [N.P.mirel.u, N.P.mirel.v]; unwatch(N.S.set.camera); shot(N, "palm", 0); N.V.foil(); await wait(N, 2.7);
         shot(N, "end", 0); N.F = [N.A.e, 0]; void wait(N, 0.06).then(() => faces(N.S.set.camera)); await wait(N, 0.45); N.thingK = 0; N.M.pose("wr_dig", 0.35); await wait(N, 0.35); N.M.pose("stand", 0.4); N.M.look(null); N.L.look(null); emptied(N);
     },
     /** Her purse. Nobody says a word about it. */
