@@ -15,8 +15,8 @@ import { Hand } from "./hand.js";
 import { key } from "./lobbythings.js";
 import { pic } from "./front.js";
 import { tone, noise } from "./sound.js";
-/** Seconds nobody touches anything: he points · he does it himself */
-export const T = { points: 7, does: 5.5 };
+/** Seconds nobody touches anything: he points · he does it himself. And whoever does touch: after so many wrong ones he points, after so many more he does it; looks, all: seconds in front of the board altogether, when nothing has come of it (a hand that only taps beside them) */
+export const T = { points: 7, does: 5.5, tries: 2, more: 2, looks: 16, all: 30 };
 /** The board: its middle in the room, how far apart the switches are, the brass numbers between every three of them, how far the mailboxes roll aside */
 const B = { at: [-6.395, 1.42, -0.42], dx: 0.108, dy: 0.100, num: 0.070, rows: 14, roll: 3.10 }, COLS = LETTERS.length, W = COLS * B.dx + 5 * B.num, H = B.rows * B.dy, OUT = 2.1;
 const colX = c => -W / 2 + B.num * (1 + Math.floor(c / 3)) + (c + 0.5) * B.dx, rowY = r => -H / 2 + (r + 0.5) * B.dy;
@@ -84,9 +84,9 @@ export class Cupboard extends Indoors {
     /** The letters fall out where it was */
     fell(k) { this.mails.forEach((m, i) => { if (m.t < 0 && k > 0.16 + i * 0.16) { m.t = 0; m.o.visible = true; m.x = -6.30; m.z = -1.55 + k * B.roll * 0.5 + i * 0.1; } }); }
     async picks() {
-        const { L, K } = this; this.home(); this.cut("board"); this.mode = "board"; this.idle = 0; let hinted = false; this.done_ = null;
+        const { L, K } = this; this.home(); this.cut("board"); this.mode = "board"; this.idle = 0; let hinted = 0; const t0 = this.t; this.done_ = null;
         for (;;) {
-            const hint = () => !this.busy && (this.idle > (hinted ? T.does : T.points) || this.flips >= (hinted ? 13 : 6)); /* (nor does he watch for ever how somebody tries them all) */ await this.when(() => this.done_ || hint(), 1e6); if (this.done_) break; const o = this.own_; if (!hinted) { hinted = true; await this.points(); } else { await this.kflips(this.i(o.c, o.r), true); break; }
+            const n = this.flips, hint = () => !this.busy && (this.idle > (hinted ? T.does : T.points) || this.flips >= (hinted ? n + T.more : T.tries) || this.t - t0 > (hinted ? T.all : T.looks)); /* (nor does he watch for ever how somebody tries them all) */ await this.when(() => this.done_ || hint(), 1e6); if (this.done_) break; const o = this.own_; if (!hinted) { hinted = 1; await this.points(); } else { await this.kflips(this.i(o.c, o.r), true); break; }
         }
         // far up, something heavy
         this.mode = "film"; K.f.look(null); await this.wait(1.0); this.clack(); this.home(true); this.cut("hears"); L.f.look(new V3(-5.9, 5, 0.4)); K.f.look(new V3(-5.9, 5, -0.9)); L.f.feel("wonder"); K.f.feel("flat"); await this.wait(1.35); K.f.look(L.f.B.head); await this.say("pianos"); L.f.look(K.f.B.head); await this.wait(0.7); this.end();
