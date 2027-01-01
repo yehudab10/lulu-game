@@ -17,7 +17,7 @@ import { cityBus } from "./leftwheels.js";
 import { B75 } from "./leftstart.js";
 const y = z => z * HILL7.slope;
 /** bus: how large the two of them are, and where · man: from where to where he comes · turns: how many quarters · one: how long one takes · alone: so long after the last one it turns by itself · far: how far the leg still has to go in, meters */
-export const A75 = { bus: [1.72, 5.7, -13.5], man: [-17.5, -6.4], turns: 3, one: 0.62, alone: [3.6, 1.9], far: 0.052 };
+export const A75 = { bus: [1.72, 5.7, -13.5], man: [-15.6, -6.4], turns: 3, one: 0.62, alone: [3.6, 1.9], far: 0.052 };
 const k = B75.big;
 export const SHOTSA = {
     man: { up: [0.9, 5.0, 7.6, 0.1, 1.2, -9, 60], wide: [1.6, 4.3, 7.4, 0.2, 1.4, -9, 42] },
