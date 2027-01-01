@@ -68,4 +68,4 @@ async function work() {
 }
 /** (after everybody who gets the frame ready) */
 const ready = () => { if (!armed || ctx.view && ctx.view.hold) return; armed = closed = false; if (stop()) work(); };
-hook("prerender", ready, 1e6); hook("prerenderView", ready, 1e6);
+hook("prerender", ready, -1e6); hook("prerenderView", ready, -1e6);      // (the highest number comes first)

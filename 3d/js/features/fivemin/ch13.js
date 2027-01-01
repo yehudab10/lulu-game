@@ -35,7 +35,7 @@ async function play(id) {
     const [scene, o] = OF[id], mine = ends.find(k => WAYS[k] === id); if (standsIn(id)) console.info(`[story] 7.8: this would have been "${which()}" (${own()} isn't there yet)`); else if (mine) went(mine); soon(id);
     const r = await C.play(scene, { ...o, soon: () => early(id), card: id === first, know, knows, ending: which(), used: id === "hctable" && back() ? knows("ending") : "", at: k => { if (INSIDE[k]) mark(13, INSIDE[k]); } }); if (id === "hctable") went(r); if (after(id) === "hcdark" && back()) { know("ending", which()); know("curb", ""); }
 }
-let over = null; const place = (id, [file, name, nr, ahead]) => { let M = null, A = null; return { need: async () => { hear(nr); M = await file(); A = ahead ? await ahead() : null; await M.PLACES[name].need(); }, make(w) { over = new Promise(then => M.opens({ then, from: "" })); soon(id); if (A) A.done(); return M.PLACES[name].make(w); } }; };
+let over = null; const place = (id, [file, name, nr, ahead]) => { let M = null, A = null; return { lamps: ahead ? -1 : 0, need: async () => { hear(nr); M = await file(); A = ahead ? await ahead() : null; await M.PLACES[name].need(); }, make(w) { over = new Promise(then => M.opens({ then, from: "" })); soon(id); if (A) A.done(); return M.PLACES[name].make(w); } }; };
 /** hcon_<beat>: is that the one after this? (run.js asks when a beat is over, not when the chapter is fetched) */
 const ALL = [...ROW, ...Object.values(WAYS), LAST, "hcdark"], goes = ALL.map(id => ["if", "hcto_" + id, [["beat", id]]]);
 export const COND = Object.fromEntries(ALL.map(id => ["hcto_" + id, () => after(S.beat) === id])), PLACES = Object.fromEntries(Object.entries(OUT).map(([id, q]) => [id, place(id, q)])), ACT = { hccold: play, hcstreet: () => over };
