@@ -127,7 +127,7 @@ const _a = new V3(), _b = new V3();
 function tick(dt, Pr) {
     const n = N; n.t += dt; const use = !!(Pr && (Pr.interact || Pr.confirm)), tapped = n.tap; n.tap = false; if (n.want && (use || tapped)) n.hit = true; const on = holding(n.phase) || n.phase === "letting"; THUMBS.stick(on ? "soft" : "off");
     if (on) { if (use || tapped) nudge(); steer(dt); } wind(dt); if (N !== n) return; light(dt); if (n.phase === "letting" && n.lt > 0.5) hold(false); else if (!n.holds && n.phase !== "done") { n.armA = lerp(n.armA, n.th, tau(dt, 9)); if (Math.abs(n.armA - n.th) < 0.03) hold(true); } drive(dt); arms(dt);
-    if (n.shut >= 1 && n.phase !== "done") { n.since = (n.since || 0) + dt; if (n.phase === "empty" && n.since > HOLD.five && n.two > 0.6) { n.phase = "done"; n.kind = n.fetched ? "again" : "five"; n.held = true; n.log.push(n.kind); } }
+    if (n.shut >= 1 && n.phase !== "done") { n.since = (n.since || 0) + dt; if (n.phase === "empty" && n.since > HOLD.five && n.two > 0.9 && n.still > 2.2) { n.phase = "done"; n.kind = n.fetched ? "again" : "five"; n.held = true; n.log.push(n.kind); } }
     const U = n.S.U; n.W.update({ t: n.t, wind: 0.12 + n.wind * 0.8, windZ: 0, calm: n.calm }); U.uWind.value.x += (-2 - U.uWind.value.x) * (n.gust ? 0 : tau(dt, 0.8)); lens(dt); n.S.update(dt, n.t); if (n.U2) { n.U2.day(U.uDay.value); n.U2.tick(dt); }
     for (const q of [...n.w]) { q.t += dt; const r = q.fn(dt); if (r || q.t >= q.max) { n.w.splice(n.w.indexOf(q), 1); q.res(!!r); } }
 }
