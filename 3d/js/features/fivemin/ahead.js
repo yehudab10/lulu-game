@@ -2,10 +2,11 @@
 // one of each kind of thing it's drawn with has its shader built and is drawn once where nobody sees it, a little a frame (core/ahead.js). Whoever presses sooner waits for nothing: what isn't
 // there is made behind the curtain, as for every other scene (core/curtain.js).
 //   soon(who)     who() → that beat's `from` (index.js › hers)
-//   A place or a day can hand over more than the people: `export function* ahead() { yield [mesh | person, its pictures, shared] }` (day.js). shared: its shape belongs to somebody else
+//   A place with lamps of its own says how many: PLACES[…].lamps (uptown.js, trail.js)
+//   A day can hand over more than the people: `export function* ahead() { yield [mesh | person, its pictures, shared] }` (day.js). shared: its shape belongs to somebody else
 import * as THREE from "three";
 import { ctx, on } from "../../core/ctx.js";
-import { rehearse, stopAhead, worldView, shadowsOf, drawAll } from "../../core/ahead.js";
+import { rehearse, stopAhead, worldView, shadowsOf, shadowDraws, drawAll } from "../../core/ahead.js";
 import { things } from "../../core/rehearse.js";
 import { keep } from "../../core/kept.js";
 import { CURTAIN } from "../../core/curtain.js";
@@ -32,13 +33,15 @@ const dressed = o => { let ok = true; o.traverse(x => { if (x.isMesh && !(x.geom
 function* both(more) { for (const o of skyAndWeather()) yield [o]; yield* more(); }
 function* people() { for (const p of [PP.mirel(), PP.lulu()]) yield [p]; }
 function* act(q, f) {
-    const V = worldView();
+    const n = stage.lampsOf(f), lamps = n ? Array.from({ length: n }, () => new THREE.PointLight("#ffffff", 0)) : undefined, V = worldView(lamps);
     for (const [x, pictures, shared] of both(f.day ? day.ahead : people)) {
         const o = x.obj || x; for (let i = 0; x.obj && !dressed(o) && i < 90; i++) yield "frame"; const L = things([o]);
         yield* q.shaders(L, V); yield* drawAll(q, L, V); AHEAD.drawn += L.length;
-        if (x.obj) { yield* shadowsOf(q, L); if (x.free) x.free(); for (const m of L) { if (m.skeleton) m.skeleton.dispose(); if (!m.geometry.userData.kept) m.geometry.dispose(); } continue; } if (o.parent) continue;          // (the sky, the weather: the ones it will use)
+        if (x.obj) { yield* shadowsOf(q, L, undefined, undefined, lamps); if (x.free) x.free(); for (const m of L) { if (m.skeleton) m.skeleton.dispose(); if (!m.geometry.userData.kept) m.geometry.dispose(); } continue; } if (o.parent) continue;          // (the sky, the weather: the ones it will use)
         for (const m of L) { if (!shared) m.geometry.dispose(); if (m.isInstancedMesh) m.dispose(); for (const t of [].concat(m.material)) { if (t.isShaderMaterial) STAY.add(keep(t, "ahead")); else if (!t.userData.kept && !/^Merged/.test(t.name)) t.dispose(); } } if (pictures) pictures.dispose();
     }
+    // (a lamp of its own over that place: then every shader out there is another one, the street's as well)
+    if (n) { const P = ctx.renderer.properties, L = things([ctx.scene]).filter(o => [].concat(o.material).some(m => m && P.get(m).currentProgram)); yield* q.shaders(L, V); yield* drawAll(q, L, V); yield* shadowDraws(q, undefined, undefined, lamps); AHEAD.drawn += L.length; }
     AHEAD.over = true; had = f;
 }
 on("state", ({ to }) => { if (to !== "title") { turn++; stopAhead("story"); } });

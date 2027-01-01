@@ -22,7 +22,7 @@ let lost = 0; if (typeof document !== "undefined") document.addEventListener("we
 /** Still part of it? (what has gone meanwhile isn't sent to the card again) · V.loose: it isn't in there yet */
 const there = (o, V) => { if (V.loose) return true; for (; o; o = o.parent) if (o === V.scene) return true; return false; };
 /** (the same thing drawn into another kind of target is another shader) */
-const into = V => { const t = V.target(); return t ? t.type + "/" + t.samples + "|" : "|"; };
+const into = V => { const t = V.target(); return (t ? t.type + "/" + t.samples : "") + (V.lamps ? "+" + V.lamps.length : "") + "|"; };
 /** Does the browser build shaders beside the game? (If not, each holds up the frame that asks for it: then rather in the dark, before a scene comes up.) */
 export const beside = () => !!ctx.renderer && ctx.renderer.extensions.has("KHR_parallel_shader_compile");
 /** Everything under these that can be drawn, what's visible now first. */
@@ -49,7 +49,7 @@ export class Rehearsal {
         const r = ctx.renderer, L = r.info.programs, to = into(V), all = []; let i = 0;
         for (const o of list) for (const m of mats(o, V)) {
             const k = to + m.id + kind(o); if (this.asked.has(k)) { if (++i % 150 === 0) yield; continue; } if (!there(o, V)) continue; this.asked.add(k); const one = Array.isArray(o.material) ? Object.create(o, { material: { value: m } }) : o, n = L.length, was = r.getRenderTarget();
-            V.under(() => { const t = this.target(V); try { if (t) r.setRenderTarget(t); r.compile({ traverse: f => f(one), traverseVisible() { } }, V.cam(), V.scene); } finally { r.setRenderTarget(was); } });
+            V.under(() => { const t = this.target(V); try { if (t) r.setRenderTarget(t); r.compile({ traverse: f => f(one), traverseVisible(f) { if (V.lamps) V.lamps.forEach(f); } }, V.cam(), V.scene); } finally { r.setRenderTarget(was); } });
             if (L.length > n) { this.ready = false; if (this.blind) { all.push(...L.slice(n)); yield; } else yield* this.built(L.slice(n)); } else yield;
         }
         if (all.length) yield* this.built(all);
@@ -76,7 +76,7 @@ export class Rehearsal {
         this.used = V; const hooks = o.userData.detail ? [o.onBeforeRender, o.onAfterRender] : null; if (hooks) o.onBeforeRender = o.onAfterRender = nothing;          // (town/detail.js draws only the pieces in view: here maybe none)
         const r = ctx.renderer, S = this.stage, sm = r.shadowMap, g = o.geometry, d = g.drawRange, was = { t: r.getRenderTarget(), au: sm.autoUpdate, nu: sm.needsUpdate, info: r.info.autoReset, clear: r.autoClear, kids: o.children, cull: o.frustumCulled, vis: o.visible, mask: o.layers.mask, n: d.count }, cam = V.cam();
         V.under(() => {
-            const L = []; V.scene.traverseVisible(x => { if (x.isLight) L.push(x); }); S.fog = V.scene.fog; S.environment = V.scene.environment; S.environmentIntensity = V.scene.environmentIntensity; S.environmentRotation = V.scene.environmentRotation; const T = this.target(V), pic = T || (ctx.drawTarget && ctx.drawTarget()) || null, own = T && T.width === 4;
+            const L = []; V.scene.traverseVisible(x => { if (x.isLight) L.push(x); }); if (V.lamps) L.push(...V.lamps); S.fog = V.scene.fog; S.environment = V.scene.environment; S.environmentIntensity = V.scene.environmentIntensity; S.environmentRotation = V.scene.environmentRotation; const T = this.target(V), pic = T || (ctx.drawTarget && ctx.drawTarget()) || null, own = T && T.width === 4;
             const lights = L.map(l => [l, l.children]); for (const [l] of lights) l.children = NONE; S.children = [o, ...L]; o.children = NONE; o.visible = true; o.frustumCulled = false; o.layers.mask = cam.layers.mask; if (!o.isBatchedMesh) d.count = Math.min(d.count, 3);
             let sc = null; r.info.autoReset = sm.autoUpdate = sm.needsUpdate = r.autoClear = false;
             try {

@@ -162,6 +162,8 @@ const placeOff = () => { if (W.place) { const p = W.place; W.place = null; p.dis
 /** Which sounds are fetched while she is where: the place itself and the one after it; everything else is let go. */
 const HEARD = { day: ["day", "home"], home: ["home", "road"], road: ["road", "tower"], rope: ["tower", "lamp"], lamp: ["lamp", "road"], town: ["town"], none: [] };
 export function fetchSounds(at) { for (const k in X.NEEDS) if (HEARD[at].includes(k)) X.load(k); else X.free(k); }
+/** How many lamps of its own a place puts into the world. */
+export const lampsOf = f => (f.place && PLACES[f.place] && PLACES[f.place].lamps) || 0;
 /** What a beat needs before it can begin. (quietly: ahead.js, while the first page stands there) */
 export async function needs(f, quietly = false) { const more = { pauses: [1200], quietly }; if (f.day) await ensureModels(["journey_beachhouse", "npcKid", "npcMan"]).catch(() => { /* then nobody lives there */ }); await again(cast, more); if (f.set) await again(() => (SETS[f.set] || night).need(), more); if (f.place) await again(() => PLACES[f.place].need(), more); }
 export async function setup(f) {

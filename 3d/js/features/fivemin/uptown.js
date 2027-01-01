@@ -158,7 +158,7 @@ export const ACT = {
     upin: () => fade(1, 0.45),
 };
 export const COND = { upfront: () => facts().came !== "late", upat: () => !N || N.phase === "kerb", updid: () => !N || !!N.free || !!N.gone, upgone: () => !N || !!N.inside };
-const place = at => ({ need, make: W => make(W, { at }) });
+const place = at => ({ need, lamps: 1, make: W => make(W, { at }) });
 export const PLACES = { updrive: place(), uphall: place("hall") };
 export const BEATS = [
     { id: "uptown", cut: true, from: { place: "updrive", mirel: "car" }, steps: [["go", "upcard"], ["if", "upfront", [["until", "upred"], "confetti"]], ["until", "upat"]] },

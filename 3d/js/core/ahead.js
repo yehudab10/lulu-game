@@ -22,8 +22,8 @@ const ASIDE = 4, OPEN = 20;
 const last = { frame: -1, calls: 0, triangles: 0 };
 const queue = [];               // { root, job, q }
 
-/** The world as it is drawn, for things that may not stand in it yet. */
-export const worldView = () => SCREEN(ctx.scene, () => ctx.camera, true);
+/** The world as it is drawn, for things that may not stand in it yet. lamps: with these in it as well (a shader is made for a number of them). */
+export const worldView = lamps => Object.assign(SCREEN(ctx.scene, () => ctx.camera, true), { lamps });
 /** q.draws, for a crowd nobody stands in yet too (count 0: its first member would bring the first draw with it). */
 export function* drawAll(q, L, V, all = false) {
     for (const o of L) {
@@ -37,16 +37,16 @@ export function* drawAll(q, L, V, all = false) {
     }
 }
 /** The sun's own look at it, which makes the shadows. */
-const sunView = (scene = ctx.scene, cam = ctx.camera) => ({ scene, cam: () => cam, loose: true, target: () => ({ type: THREE.UnsignedByteType, samples: 0 }), under: fn => { const f = scene.fog; scene.fog = null; try { fn(); } finally { scene.fog = f; } } });
+const sunView = (scene = ctx.scene, cam = ctx.camera, lamps) => ({ scene, lamps, cam: () => cam, loose: true, target: () => ({ type: THREE.UnsignedByteType, samples: 0 }), under: fn => { const f = scene.fog; scene.fog = null; try { fn(); } finally { scene.fog = f; } } });
 /** The shadows of these: a face with its many looks has a shader of its own there too. */
-export function* shadowsOf(q, L, scene, cam) {
-    if (!ctx.renderer.shadowMap.enabled) return; const M = [], V = sunView(scene, cam);
+export function* shadowsOf(q, L, scene, cam, lamps) {
+    if (!ctx.renderer.shadowMap.enabled) return; const M = [], V = sunView(scene, cam, lamps);
     try { const S = L.filter(o => o.isMesh && o.castShadow).map(o => { const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.BackSide }), c = new o.constructor(o.geometry, m); M.push(m); if (o.skeleton) { c.bindMode = o.bindMode; c.bind(o.skeleton, o.bindMatrix); } return c; }); yield* q.shaders(S, V); yield* q.draws(S, V); } finally { for (const m of M) m.dispose(); }
 }
 /** What the sun's pass draws with (core/warm.js › warmShadows has built them), drawn once: things, crowds, baked shadows, Lulu. */
-export function* shadowDraws(q, scene, cam) {
+export function* shadowDraws(q, scene, cam, lamps) {
     if (!ctx.renderer.shadowMap.enabled) return;
-    const V = sunView(scene, cam);
+    const V = sunView(scene, cam, lamps);
     for (const side of [THREE.BackSide, THREE.DoubleSide]) {
         const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side }), g = new THREE.BufferGeometry(), at = (n, k, C = Float32Array) => g.setAttribute(n, new THREE.BufferAttribute(new C(3 * k), k)); at("position", 3);
         const crowd = new THREE.InstancedMesh(g, m, 1), many = new THREE.BatchedMesh(1, 3, 0, m); many.addInstance(many.addGeometry(g)); const dyed = new THREE.InstancedMesh(g, m, 1); dyed.setColorAt(0, new THREE.Color()); const L = [new THREE.Mesh(g, m), crowd, dyed, many]; let bones = null;
