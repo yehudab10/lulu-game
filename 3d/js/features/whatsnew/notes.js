@@ -21,6 +21,8 @@ export const NOTES = [
     { id: "story-flip-smooth", date: "2027-01-01", kind: "small", emoji: "🙃", title: "Upside down without a hiccup",
       text: "In the story, the street turns over in one go now. It gets itself ready while you drive through the puddles." },
     // ── 2026-12-31 ──
+    { id: "story-sooner", date: "2027-01-01", kind: "small", emoji: "🎡", title: "The story picks up the pace",
+      text: "Story Mode's last chapter gets to the good part sooner. Same people, less back and forth, and a new view of the town near the end." },
     { id: "story-down-the-hall", date: "2026-12-31", kind: "small", emoji: "🌙", title: "The story goes down the hall",
       text: "Season two has a fifth chapter. Somebody needs help with the furniture and won't say what she likes. Go on takes you straight there." },
     { id: "story-hand", date: "2026-12-31", kind: "small", emoji: "✋", title: "Tap the hand itself",
