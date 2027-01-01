@@ -13,6 +13,7 @@ import * as thumbs from "./thumbs.js";
 import { facts } from "./state.js";
 import { moveSign } from "./night.js";
 import { Homeward } from "./homeward.js";
+import { Wayword } from "./wayword.js";
 import { lot, LOT } from "./lot.js";
 import { cue } from "./night.js";
 import { hear } from "./ears.js";
@@ -33,7 +34,7 @@ const at = (x, z, y = 0, o = new THREE.Vector3()) => E.lot.g.localToWorld(o.set(
 function put([name, along, dir]) { D().place(name, along, 1.6, 6, dir); if (ctx.cam) ctx.cam.snap(); }
 async function go() {
     await fade(1, 0.6); if (!T) return; const L = lot(); if (!L) { facts().out = 2; T.home2.off(); fade(0, 0.8); return; }
-    E = { lot: L, phase: "drive", t: 0, pt: 0, cuts: 0, idle: 2.5, self: false, way: null, home: new Homeward("E 8th St", E8.along), shots: {}, k: 0, light: 0, beam: new THREE.Vector3(), lx: 0, lz: 0, spd: 0, hands: 0, cam: new THREE.Vector3(), look: new THREE.Vector3(), puddle: puddle(), torch: torch(), beam2: beams() };
+    E = { lot: L, phase: "drive", t: 0, pt: 0, cuts: 0, way: null, home: new Homeward("E 8th St", E8.along), shots: {}, k: 0, light: 0, beam: new THREE.Vector3(), lx: 0, lz: 0, spd: 0, hands: 0, cam: new THREE.Vector3(), look: new THREE.Vector3(), puddle: puddle(), torch: torch(), beam2: beams() }; E.ww = new Wayword({ home: E.home, first: E8.idle }); E.ww.idle = 2.5;
     L.g.add(E.puddle.m, E.torch.g, E.beam2.m); T.L.g.visible = false; put(E8.from); fade(0, 0.9);
 }
 /** What the rain left in front of the door: the night sky, thin enough that one sees the asphalt through it, with the headlights lying in it. In the morning it's bigger. */
@@ -70,8 +71,8 @@ function rolling(ctl, dt) {
 /** The hands on the wheel, while there's a street. → true: that was all of it */
 export function controls(ctl, dt) {
     if (!E) return false; const c = ctx.car; if (E.phase === "in") { rolling(ctl, dt); return true; } if (E.phase !== "drive") { Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0, boost: false }); c.vx = c.vz = 0; return true; }
-    if (ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1) { E.idle = 0; if (E.self && E.cuts < 3) { E.self = false; E.home.off(); } } else if ((E.idle += dt) > E8.idle) E.self = true; if (E.self) { E.home.drive(ctl, dt, E8.self); return true; }
-    ctl.boost = false; E.home.steer(ctl, dt); if (c.speed > E8.top) { ctl.throttle = 0; if (c.speed > E8.top + 1) ctl.brake = Math.max(ctl.brake, 0.3); } return true;
+    const own = E.ww.tick(ctl, dt); E.ww.shows(T.W.mirel); if (own || E.cuts >= 3) { E.home.drive(ctl, dt, E8.self); return true; }
+    ctl.boost = false; E.ww.assist(ctl, dt); if (c.speed > E8.top) { ctl.throttle = 0; if (c.speed > E8.top + 1) ctl.brake = Math.max(ctl.brake, 0.3); } return true;
 }
 
 // ── the two of them, on foot ──
@@ -164,7 +165,7 @@ function done() { if (!E) return; const e = E; unwatch(ctx.camera); if (e.out) l
 export function dispose() { if (T && T.W.mirel) P.foot(T.W.mirel.obj, false); done(); T = null; }
 export const now = () => E;
 export const COND = {
-    freshout: () => been() < 1, beforelot: () => been() < 2, e8left: () => !E || E.on8 || E.phase === "drive" && !E.cut && (() => { const l = D().local(ctx.car.pos.x, ctx.car.pos.z); return l.x < -132 && Math.abs(l.z - 45) < 8; })(), e8on: () => !E || E.phase !== "drive" || E.on8 && !E.cut, e8here: () => !E || E.phase === "car" && E.pt > 0.7,
+    freshout: () => been() < 1, beforelot: () => been() < 2, e8on: () => !E || E.phase !== "drive" || E.on8 && !E.cut, e8here: () => !E || E.phase === "car" && E.pt > 0.7,
     e8kitchen: () => !E || E.mat === "kitchen" && E.mt > 0.25, e8room: () => !E || E.mat === "room" && E.mt > 0.3, e8intub: () => !E || (E.tub || 0) > 0.7, e8tub: () => !!E && (E.tub || 0) > 0.7,
     /** She has gone back to the car; so has Lulu, or she has been called. */
     e8met: () => !E || E.phase === "back" && E.pt > 3.6 && (!E.used || COND.e8door() || !!E.called && E.t - E.callT > 3),
