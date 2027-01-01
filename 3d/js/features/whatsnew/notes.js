@@ -18,6 +18,8 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2027-01-01 ──
+    { id: "story-fish-store", date: "2027-01-01", kind: "small", emoji: "🐟", title: "Down to the fish store",
+      text: "In the story, the drive through the puddles knows where it's going now. Ask for the fish store, and look at the road. Under it, too." },
     { id: "play-sooner", date: "2027-01-01", kind: "small", emoji: "▶️", title: "PLAY means now",
       text: "Press PLAY and you're off. The town gets itself ready while you're still looking at the title." },
     { id: "story-flip-smooth", date: "2027-01-01", kind: "small", emoji: "🙃", title: "Upside down without a hiccup",
