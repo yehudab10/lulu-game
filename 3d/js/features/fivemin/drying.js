@@ -92,7 +92,7 @@ export function controls(ctl, dt) {
 /** At the kerb, until the lesson begins. side: from across the street and a little behind (straight from the side the one is in front of the other), the whole car and the red door over their heads. faces: from over the hood, a cut, at the line `at`. Both are always on the move, a little: nobody has to do anything here for a good while.
  *  from, to: metres ahead of the car, to its right (minus: left), up, and how wide it is (times the picture's own); look: the same three. tall: held upright. */
 const KERB = {
-    side: { sec: 15, wide: { from: [-3.6, -6.3, 2.0, 0.84], to: [-2.5, -5.5, 1.8, 0.72], look: [0, 1.2, 1.35] }, tall: { from: [-3.2, -6.9, 2.1, 1.02], to: [-2.2, -6.2, 1.9, 0.94], look: [0.1, 0.9, 1.5] } },
+    side: { sec: 15, wide: { from: [-3.6, -6.3, 2.0, 0.84], to: [-2.5, -5.5, 1.8, 0.72], look: [0, 1.2, 1.35] }, tall: { from: [-4.1, -6.6, 2.1, 1.02], to: [-3.1, -5.9, 1.9, 0.96], look: [0.1, 0.9, 1.5] } },
     faces: { at: "tellwho", sec: 15, wide: { from: [3.5, -1.5, 1.75, 0.62], to: [3.0, -0.3, 1.65, 0.56], look: [-0.1, 0.05, 1.28] }, tall: { from: [3.7, -1.3, 1.8, 0.74], to: [3.2, -0.2, 1.7, 0.7], look: [-0.1, -0.06, 1.2] } },
 };
 function kerb(cam, dt) {
