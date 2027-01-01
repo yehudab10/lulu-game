@@ -143,6 +143,8 @@ async function body(t, guests) {
   t.check("I'm her lookout (my objective line says so)", await Hp.until(`!!${LK}.W.watch && ${LK}.W.watch.uid === ${GU} && !!document.querySelector(".lookout-chip")`, "host: watching, the line on screen", 20000));
   if (!await A.until(`(l => !!l && l.uid === ${HU})(ctx.partners.lookout())`, "guest: knows who's keeping watch", 20000)) return;
   // (the friend's line blinks: the watch isn't over for it, and the time at the post goes on counting)
+  // (she hears of him the moment his word comes; since when he's at his post she writes down on her next step: wait for that, it was read before)
+  if (!await A.until(`${LK}.W.since.get(${HU}) != null`, "guest: since when he's been there", 20000)) return;
   { const s0 = await A.game(`${LK}.W.since.get(${HU})`); await A.game(`(ctx.party._debug.blink(), true)`); await Hp.frames(50); await g(`(ctx.party._debug.blink(), true)`); await all(p => p.frames(60)); await A.until(`(l => !!l && l.uid === ${HU})(ctx.partners.lookout())`, "guest: he's there again", 20000);
     t.check("both lines blink: he goes on keeping watch, his time at the post too", await g(`!!${LK}.W.watch && ${LK}.W.watch.uid === ${GU}`) && s0 != null && await A.game(`${LK}.W.since.get(${HU})`) === s0, JSON.stringify([s0, await A.game(`${LK}.W.since.get(${HU})`)])); }
   // ── 💰 THE LOOKOUT'S CUT: out of her pay, never on top; my own daily cap ──
