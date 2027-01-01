@@ -135,8 +135,8 @@ function houses(h, { at, to = 100, red }) {
     const L = outOf(at), B = new THREE.Matrix4(), T_ = (x, z, r) => h.base.copy(L).multiply(B.makeTranslation(x, 0, z)).multiply(new THREE.Matrix4().makeRotationY(r)), w = HOUSE.w, from = red + HOUSE.door * 2.05, n0 = -Math.floor((from - w / 2 - 19) / w); let i = 0;
     for (let n = n0; from + n * w < to; n++, i++) { T_(from + n * w, -HOUSE.front, 0); home(h, n ? i + 1 : 2, n ? {} : { wall: "#f4e7cb", door: "#e01f26", panel: "#b3141b", frame: "#fffaf0", flip: true, big: [1.5, 2.5], glow: 0.45 }); } for (let x = 19 + w / 2; x < to; x += w, i++) { T_(x, HOUSE.front, Math.PI); home(h, i + 3); }
     for (const k of [-1, 0, 1]) { T_(to + 9, k * 10.8, -Math.PI / 2); shop(h, 10.7, { word: ["TAILOR", "ICE", "FRUIT"][k + 1], ...LOOK[["TAILOR", "ICE", "FRUIT"][k + 1]], seed: 70 + k, floors: 3 }); }
-    T_(0, 0, 0); for (let x = 26, k = 0; x < to; x += 15.2, k++) for (const s of [-1, 1]) { const q = x + (s > 0 ? 6 : 0); if (s < 0 && q > 20 && q < red + 6) continue; tree(h, q, s * (HOUSE.kerb + 0.9), k + (s > 0 ? 1 : 0)); }
-    h.kind = -4; for (const [x, s, c, d] of [[33, 1, "#5c9aa3", 1], [72, 1, "#7fae7a", 1], [84, -1, "#e4b64b", 1]]) auto(h, x, s * (HOUSE.kerb - 1.05), c, d); h.kind = -1;
+    T_(0, 0, 0); for (let x = 26, k = 0; x < to; x += 15.2, k++) for (const s of [-1, 1]) { const q = x + (s > 0 ? 6 : 0); if (q > 20 && q < (s < 0 ? red + 6 : 45)) continue; tree(h, q, s * (HOUSE.kerb + 0.9), k + (s > 0 ? 1 : 0)); }
+    h.kind = -4; for (const [x, s, c, d] of [[72, 1, "#7fae7a", 1], [84, -1, "#e4b64b", 1]]) auto(h, x, s * (HOUSE.kerb - 1.05), c, d); h.kind = -1;
     for (const [x, z, n, a] of [[40, 7.2, 3, 2.6], [41, 7.6, 6, 0.4], [66, -7.4, 8, 1.2], [78, 7.1, 11, 4]]) somebody(h, x, z, n, { h: a }); h.base.identity();
 }
 /** rows: { side, at: where the first begins, shops: [[word, width], …] }; movers: words that get a mesh of their own. → { root, still, movers: { WORD: mesh }, … } */
