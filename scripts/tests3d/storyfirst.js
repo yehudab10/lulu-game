@@ -28,7 +28,7 @@ module.exports = {
     // 2. she presses at once: nothing waits for what isn't ready, the curtain does it
     if (!await page(0, false)) return; const G = await press(); if (!G) return; const C = await t.L("window.__cu.CURTAIN"), sum = C.log.reduce((n, l) => n + l.shaders, 0), worst = G.reduce((m, f) => f.prog > m.prog ? f : m);
     console.log("    pressed at once:", JSON.stringify(C.log), "· most built in one:", line(worst, G[0].f)); t.check("pressed at once: what's missing is built behind the curtain, and no picture builds many", C.times >= 1 && C.late === 0 && worst.prog <= 12, JSON.stringify(C.log) + " " + line(worst, G[0].f));
-    t.check("…nobody goes on with the page's work", await t.L("window.__q.aheadLeft() === 0 || !window.__ah.AHEAD.loaded"), JSON.stringify(await t.L("window.__ah.AHEAD"))); t.check("…and the game isn't held any more", await t.L("!__lulu3d.ctx.hold && !window.__cu.waiting()"));
+    t.check("…the page's own work has stopped with it", await t.L("!window.__ah.AHEAD.over"), JSON.stringify(await t.L("window.__ah.AHEAD"))); t.check("…and the game isn't held any more", await t.L("!__lulu3d.ctx.hold && !window.__cu.waiting()"));
 
     // 3. "Go on": her own chapter, a place with a lamp of its own
     if (!await page(4, true)) return; const B = await t.L("window.__ah.AHEAD"); if (!await press()) return; const D = await t.L("window.__cu.CURTAIN"), n = D.log.reduce((k, l) => k + l.shaders, 0);

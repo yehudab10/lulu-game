@@ -4,6 +4,7 @@
 // 2–4 s on a tablet in which nothing at all went on, not even the sound's own timers. The black covers the whole picture anyway, so:
 //   still()    the game stands still from now on (ctx.hold: no game time, no step, no draw: exactly what a frame that takes seconds does, and no clock notices).
 //              → { breath(), go() }: `await breath()` between two heavy things, go() at the end
+//   shut()     it's all black: nothing is drawn until behind() or open()
 //   behind()   the scene is complete: its next frame is got ready as ever and not drawn; then the game stands still while everything in view goes to the
 //              graphics card a few ms at a time (core/rehearse.js); then it goes on, and the first picture is an ordinary one
 // Nobody waits longer than before: the same work, and the shaders are built side by side. Never longer than MAX; what isn't there by then is made at its first draw.
@@ -20,19 +21,21 @@ const Q = typeof location !== "undefined" ? new URLSearchParams(location.search)
 export const CURTAIN = { on: Q !== "0" && (!TC.on || Q === "1"), times: 0, frames: 0, worst: 0, ms: 0, late: 0, log: [] };
 const frame = () => new Promise(r => { let did = 0; const go = () => { if (!did++) r(); }; requestAnimationFrame(go); setTimeout(go, 120); });      // (a page in the background draws no frames)
 const usable = () => CURTAIN.on && !ctx.skipping && !!ctx.rawRender && !!ctx.renderer;
-let armed = false, mine = 0;
+let armed = false, closed = false, mine = 0;
 const stop = () => { if (ctx.hold) return false; ctx.hold = mine = { curtain: 1 }; return true; }, free = () => { if (mine && ctx.hold === mine) ctx.hold = null; mine = 0; };
 /** The game stands still until go(). Somebody else has stopped it already (an ad), or it's off: then everything goes on at once, as ever. */
 export function still() {
     if (!usable() || !stop()) return { breath: null, go() { } }; const me = mine;
     return { breath: () => frame(), go() { if (mine === me) free(); } };
 }
+/** It's all black now, and for a while: what nobody sees isn't drawn (between two scenes the street was, for a frame or two, with a lamp gone and every shader anew for it). Until behind() or open(). */
+export function shut() { if (usable()) closed = true; }
 /** From the next frame on: not drawn before it's all there. (Only while nobody can see the picture!) */
 export function behind() { if (usable()) armed = true; }
 /** It's being seen again, or it has gone: nothing to wait for. */
-export function open() { armed = false; }
+export function open() { armed = closed = false; }
 export const waiting = () => armed || !!mine;
-veil(() => armed);
+veil(() => armed || closed);
 
 // ── what's in view, onto the card ──
 let HAD = new Set(), SENT = new WeakSet(); if (typeof document !== "undefined") document.addEventListener("webglcontextrestored", () => { HAD = new Set(); SENT = new WeakSet(); }, true);
@@ -64,5 +67,5 @@ async function work() {
     finally { for (const s of M) gl.deleteSync(s); free(); log.shaders = q.count.shaders; log.draws = q.count.draws; log.ms = Math.round(now() - t0); log.worst = Math.round(log.worst); CURTAIN.times++; CURTAIN.frames += log.frames; CURTAIN.ms += log.ms; CURTAIN.worst = Math.max(CURTAIN.worst, log.worst); CURTAIN.log.push(log); if (CURTAIN.log.length > 60) CURTAIN.log.shift(); }
 }
 /** (after everybody who gets the frame ready) */
-const ready = () => { if (!armed || ctx.view && ctx.view.hold) return; armed = false; if (stop()) work(); };
+const ready = () => { if (!armed || ctx.view && ctx.view.hold) return; armed = closed = false; if (stop()) work(); };
 hook("prerender", ready, 1e6); hook("prerenderView", ready, 1e6);
