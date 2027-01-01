@@ -69,21 +69,21 @@ const HOWTO = { touch: "Hold anywhere, slide to aim, let go", pad: "Stick: aim Â
 const H = { group: null, game: null }, LX = i => (i - 2) * 2.3;
 export const skee = {
     debug: H, plot: "skee", models: ["npcMan", "npcKid", "npcWoman"],
-    build(group) {
-        H.group = group; H.lit = hut(group, 13, "#2C7DB8", "#1E88E5", SKEE.name, "FIRST FISH HOME WINS", "#0B2E50");
+    *build(group) {          // (a yield every few ms of work: coney/index.js â€º pieces)
+        H.group = group; H.lit = hut(group, 13, "#2C7DB8", "#1E88E5", SKEE.name, "FIRST FISH HOME WINS", "#0B2E50"); yield;
         const k = new Kit(), wall = new Kit(), col = SKEE.cols;
         for (let i = 0; i < 5; i++) {
             const x = LX(i); k.box(1.7, 0.1, 3.6, "#D7B27A", x, 1.12, 1.0, { rx: 0.09 }); for (const s of [-1, 1]) k.box(0.1, 0.24, 3.7, col[i], x + s * 0.88, 1.2, 1.0, { rx: 0.09 }); k.box(1.86, 0.42, 0.12, col[i], x, 1.42, -0.86); k.box(1.7, 0.9, 3.4, "#0B2E50", x, 0.5, 0.95);
             const hole = (v, dx, r, c) => { const z = 2.55 - v * 3.3, y = 1.03 + v * 0.3; k.cyl(r + 0.05, r + 0.05, 0.03, c, x + dx, y + 0.115, z, { rx: 0.09 }, 18); k.cyl(r, r, 0.035, "#1A1110", x + dx, y + 0.12, z, { rx: 0.09 }, 18); };
             hole(0.46, 0, 0.24, "#FFFFFF"); hole(0.655, 0, 0.18, "#FFD54F"); hole(0.83, 0, 0.12, "#FF5252"); hole(0.7, 0.42, 0.12, "#FFFFFF"); hole(0.7, -0.42, 0.12, "#FFFFFF");
             // her herring's own swim lane up on the wall
-            wall.box(11.6, 0.42, 0.1, i % 2 ? "#2A7FB8" : "#3391CC", 0, 3.72 - i * 0.46, -3.0); wall.box(0.12, 0.42, 0.12, "#FFFFFF", 5.3, 3.72 - i * 0.46, -2.98); wall.box(0.24, 0.42, 0.12, col[i], -5.75, 3.72 - i * 0.46, -2.97);
+            wall.box(11.6, 0.42, 0.1, i % 2 ? "#2A7FB8" : "#3391CC", 0, 3.72 - i * 0.46, -3.0); wall.box(0.12, 0.42, 0.12, "#FFFFFF", 5.3, 3.72 - i * 0.46, -2.98); wall.box(0.24, 0.42, 0.12, col[i], -5.75, 3.72 - i * 0.46, -2.97); yield;
         }
-        k.box(12, 2.6, 0.1, "#0B2E50", 0, 2.8, -3.1); group.add(k.build("dash")); H.wall = wall.build("dash_lanes"); group.add(H.wall);
+        k.box(12, 2.6, 0.1, "#0B2E50", 0, 2.8, -3.1); group.add(k.build("dash")); yield; H.wall = wall.build("dash_lanes"); group.add(H.wall); yield;
         const f = new Kit(); f.ball(0.2, "#FFFFFF", 0, 0, 0, { sx: 1.9, sz: 0.5 }, 12); f.cone(0.18, 0.26, "#FFFFFF", -0.42, 0, 0, { rz: -Math.PI / 2, sz: 0.4 }, 4); f.ball(0.045, "#111111", 0.24, 0.05, 0.08, {}, 6); f.box(0.14, 0.13, 0.05, "#263238", 0.12, 0.22, 0); f.box(0.24, 0.03, 0.08, "#263238", 0.12, 0.16, 0);
         H.fish = one(f, "herrings", 5); for (let i = 0; i < 5; i++) H.fish.setColorAt(i, C.set(col[i])); group.add(H.fish);
-        const b = new Kit(); b.ball(0.085, "#FFFFFF", 0, 0, 0, {}, 12); H.balls = one(b, "dashballs", 10); group.add(H.balls);
-        H.host = person(group, SKEE.host, 5.4, 4.0, -0.4); H.riv = SKEE.rivals.map((d, i) => person(group, d, LX(i ? 3 : 1), 4.0, Math.PI));
+        const b = new Kit(); b.ball(0.085, "#FFFFFF", 0, 0, 0, {}, 12); H.balls = one(b, "dashballs", 10); group.add(H.balls); yield;
+        H.riv = []; H.host = person(group, SKEE.host, 5.4, 4.0, -0.4); for (const [i, d] of SKEE.rivals.entries()) { yield; H.riv.push(person(group, d, LX(i ? 3 : 1), 4.0, Math.PI)); }
         H.x = [0, 0, 0, 0, 0]; H.fly = []; H.with = []; H.was = {}; K.clock("dash", R.ROUND, () => !!H.game, group, 16);
     },
     update(dt, t) {
@@ -150,15 +150,15 @@ skee.solids = hutSolids(13); skee.actions = [{ id: "skee", x: 0, z: 5.4, r: 4.2,
 const B = { group: null, game: null }, neck = i => { const c = i % RINGS.cols, r = Math.floor(i / RINGS.cols); return [(c - 2) * 0.95, 1.5 + r * 0.42, 0.6 - r * 1.15]; };
 export const rings = {
     debug: B, plot: "rings", models: ["npcWoman"],
-    build(group) {
-        B.group = group; B.lit = hut(group, 9, "#D9764F", "#F4511E", RINGS.name, "IT'S HARDER THAN BREAKFAST", "#5D1F12");
+    *build(group) {
+        B.group = group; B.lit = hut(group, 9, "#D9764F", "#F4511E", RINGS.name, "IT'S HARDER THAN BREAKFAST", "#5D1F12"); yield;
         const k = new Kit(); for (let r = 0; r < RINGS.rows; r++) { const [, y, z] = neck(r * 5); k.box(5.4, y - 0.72, 0.95, r % 2 ? "#FFF3DC" : "#F4B183", 0, (y - 0.72) / 2, z); }
         const b = new Kit(); b.cyl(0.14, 0.14, 0.38, "#FFFFFF", 0, -0.52, 0, {}, 12); b.cyl(0.05, 0.14, 0.18, "#FFFFFF", 0, -0.24, 0, {}, 12); b.cyl(0.05, 0.05, 0.24, "#CFD8DC", 0, -0.04, 0, {}, 8); b.box(0.09, 0.05, 0.18, "#90A4AE", 0, 0.08, 0.03);
-        const n = RINGS.cols * RINGS.rows; B.bottles = one(b, "bottles", n); for (let i = 0; i < n; i++) { const p = neck(i); put(B.bottles, i, ...p); B.bottles.setColorAt(i, C.set("#7FC8E8")); } group.add(B.bottles);
+        const n = RINGS.cols * RINGS.rows; B.bottles = one(b, "bottles", n); for (let i = 0; i < n; i++) { const p = neck(i); put(B.bottles, i, ...p); B.bottles.setColorAt(i, C.set("#7FC8E8")); } group.add(B.bottles); yield;
         const g = new Kit(); g.torus(0.15, 0.062, "#C98B3A", 0, 0, 0, { rx: Math.PI / 2 }, Math.PI * 2, 18); for (let i = 0; i < 14; i++) { const a = i * 2.4; g.ball(0.014, "#FFF3DC", Math.cos(a) * 0.15, 0.058, Math.sin(a) * 0.15, {}, 4); } B.bagels = one(g, "bagels", 12); group.add(B.bagels);
         // a basket of bagels + the ribbon that shows the breeze
         k.cyl(0.42, 0.32, 0.3, "#8D6E63", -2.9, 1.16, 3.0, {}, 14); k.cyl(0.03, 0.03, 1.5, "#FFF3DC", 3.4, 1.75, 2.9, {}, 6); group.add(k.build("tiers"));
-        const rb = new Kit(); rb.box(0.9, 0.16, 0.02, "#FFD54F", 0.45, 0, 0); rb.cone(0.1, 0.2, "#FFD54F", 0.98, 0, 0, { rz: -Math.PI / 2 }, 4); B.ribbon = rb.build("ribbon"); B.ribbon.position.set(3.4, 2.4, 2.9); group.add(B.ribbon);
+        const rb = new Kit(); rb.box(0.9, 0.16, 0.02, "#FFD54F", 0.45, 0, 0); rb.cone(0.1, 0.2, "#FFD54F", 0.98, 0, 0, { rz: -Math.PI / 2 }, 4); B.ribbon = rb.build("ribbon"); B.ribbon.position.set(3.4, 2.4, 2.9); group.add(B.ribbon); yield;
         B.host = person(group, RINGS.host, -3.5, 1.4, 0.7, 0.1); B.on = []; B.was = {}; B.w = 0.1; B.seed = 1;
     },
     update(dt, t) {
@@ -211,11 +211,11 @@ const F = { group: null, game: null }, spot = i => [(i % 4 - 1.5) * 1.75, i < 4 
 const owned = p => p.kind !== "carry" && prizeOwned(p, null), off = p => (p.kind === "carry" ? !(ctx.houseitems && ctx.houseitems.add) : prizeOff(p));
 export const fink = {
     debug: F, plot: "prizes", models: ["npcMan"],
-    build(group) {
-        F.group = group; F.lit = hut(group, 9, "#8C63B8", "#8E24AA", STAND.name, "TICKETS ONLY", "#2A1640");
+    *build(group) {
+        F.group = group; F.lit = hut(group, 9, "#8C63B8", "#8E24AA", STAND.name, "TICKETS ONLY", "#2A1640"); yield;
         const k = new Kit(); for (const y of [2.35, 1.25]) { k.box(7.4, 0.08, 0.7, "#B98B58", 0, y - 0.04, -1.2); k.box(7.4, 0.05, 0.05, "#FFD54F", 0, y - 0.02, -0.84); } k.box(7.4, 3, 0.1, "#2A1640", 0, 2.1, -1.6);
-        PRIZES.forEach((p, i) => LOOK[p.look](k, ...spot(i))); group.add(k.build("junk"));
-        F.tags = PRIZES.map((p, i) => { const s = spot(i), m = K.sign(1.0, 0.26, 256, () => { }); m.position.set(s[0], s[1] - 0.2, -0.8); group.add(m); return m; }); F.key = "";
+        PRIZES.forEach((p, i) => LOOK[p.look](k, ...spot(i))); yield; group.add(k.build("junk")); yield;
+        F.tags = PRIZES.map((p, i) => { const s = spot(i), m = K.sign(1.0, 0.26, 256, () => { }); m.position.set(s[0], s[1] - 0.2, -0.8); group.add(m); return m; }); F.key = ""; yield;
         const f = new Kit(); for (const [w, h, x, y] of [[1.5, 0.05, 0, 0.98], [1.5, 0.05, 0, -0.02], [0.05, 1, -0.73, 0.48], [0.05, 1, 0.73, 0.48]]) f.box(w, h, 0.05, "#FFE14F", x, y, 0, { m: "glow" }); F.frame = f.build("pointer"); F.frame.visible = false; group.add(F.frame);
         F.host = person(group, STAND.host, 3.6, 1.6, -0.5, 0.1);
     },
