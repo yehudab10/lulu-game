@@ -17,7 +17,7 @@ import { at } from "./sheet.js";
 import { balance, buy, ledger } from "./purse.js";
 const V3 = THREE.Vector3, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r);
 /** walk, run: their feet · lay: how long she's down for one coin (s) · quiet: so long after the last one it was the last (s); none: so long until Mirel says something, when there is none; nobody: when she has none to give */
-export const ROW = { walk: 1.15, run: 3.4, lay: 0.42, quiet: 1.8, none: 5.5, nobody: 1.6 };
+export const ROW = { walk: 1.15, run: 3.4, lay: 0.42, quiet: 1.8, none: 5, nobody: 1.6 };
 
 // ── how they stand ──
 const L0 = { spine: [0.02, 0, 0], chest: [0.03, 0, 0], neck: [0.02, 0, 0], head: [-0.03, 0, 0] }, AT_IT = { L: { h: [0.17, 0.98, 0.26], e: [1, -0.4, -0.5], f: [-0.2, 0, 1], p: [0, -1, 0], g: 0.8 }, R: { h: [-0.17, 0.98, 0.26], e: [-1, -0.4, -0.5], f: [0.2, 0, 1], p: [0, -1, 0], g: 0.8 } };
@@ -112,8 +112,8 @@ const PALM = new V3(0, 0.031, 0.070);
 function hold(N) { N.tip.updateMatrixWorld(true); for (const [s, o] of [["l", 1], ["r", -1]]) { const q = N.things[s]; _a.set(0.066 * o - 0.016 * o, 0.90, 0.225).add(PALM).applyMatrix4(N.M.obj.matrixWorld); q.position.copy(_a); N.M.obj.getWorldQuaternion(_q); q.quaternion.copy(_q); q.scale.setScalar(N.thingK ?? 1); } }
 export const ACT = {
     async wrPockets(N) {
-        N.M.look(null); N.M.pose("wr_dig", 0.4); N.V.rustle(); await wait(N, 1.15); N.things = pockets(facts().came === "late" || !facts().came); N.thingK = 0; N.S.set.scene.add(N.things.g); N.M.pose("wr_show", 0.4); N.L.look(N.things.g.children[0]); await wait(N, 0.42); N.thingK = 1; N.F = [N.P.mirel.u, N.P.mirel.v]; unwatch(N.S.set.camera); shot(N, "palm", 0); N.V.foil(); await wait(N, 3.3);
-        shot(N, "end", 0); N.F = [N.A.e, 0]; void wait(N, 0.06).then(() => faces(N.S.set.camera)); await wait(N, 0.7); N.thingK = 0; N.M.pose("wr_dig", 0.35); await wait(N, 0.55); N.M.pose("stand", 0.4); N.M.look(null); N.L.look(null); emptied(N);
+        N.M.look(null); N.M.pose("wr_dig", 0.4); N.V.rustle(); await wait(N, 0.9); N.things = pockets(facts().came === "late" || !facts().came); N.thingK = 0; N.S.set.scene.add(N.things.g); N.M.pose("wr_show", 0.4); N.L.look(N.things.g.children[0]); await wait(N, 0.42); N.thingK = 1; N.F = [N.P.mirel.u, N.P.mirel.v]; unwatch(N.S.set.camera); shot(N, "palm", 0); N.V.foil(); await wait(N, 2.7);
+        shot(N, "end", 0); N.F = [N.A.e, 0]; void wait(N, 0.06).then(() => faces(N.S.set.camera)); await wait(N, 0.45); N.thingK = 0; N.M.pose("wr_dig", 0.35); await wait(N, 0.35); N.M.pose("stand", 0.4); N.M.look(null); N.L.look(null); emptied(N);
     },
     /** Her purse. Nobody says a word about it. */
     async wrPurse(N) { N.quiet = 0; N.can = () => N.own < 8 && balance() >= 1; if (!N.can()) { N.none = true; N.due = ROW.nobody + 2.6; return; } N.purse = purse(); N.L.socket("handL").add(N.purse); N.purse.position.set(-0.012, -0.075, 0.045); N.purse.scale.setScalar(1.45); N.L.pose("wr_purse", 0.45); N.V.clasp(); await wait(N, 0.35); ask(N, v => { N.L.socket("handL").getWorldPosition(v); return v; }, () => { N.giving++; N.unpaid = (N.unpaid || 0) + 1; N.quiet = 0; if (N.own + N.giving >= 8 || balance() - N.unpaid < 1) unask(N); void give(N); }, { stay: true, after: 0.6, dy: 74 }); },
