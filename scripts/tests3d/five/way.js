@@ -32,6 +32,7 @@ const PLAYER = `(async o => { const { ctx, hook } = await import("/3d/js/core/ct
     input.throttle = gas; input.brake = brake; input.steer = steer; if (Math.abs(steer) > 0.1) Z.free = 0; else Z.free = (Z.free || 0) + dt; Z.mine = Z.free < 1; if (Z.t - Z.at > 2) { Z.at = Z.t; Z.rows.push([Z.t.toFixed(0), p.x.toFixed(0), p.z.toFixed(0), p.h.toFixed(1), "v" + v.toFixed(1), Z.going ? Z.going.k : "", Z.off > 0 ? "off" : "", o.self && o.self() ? "SELF" : ""].join(" ")); }
   }, 2000); })`;
 
+/** (alone: so long at most for somebody who does nothing. Just under 80 with an empty road; she lets others go first) */
 /** The drives. ready / self / done: in the page, M = the scenes' modules. most: seconds at the most for somebody who does what she's told. */
 const DRIVES = {
   east8: { ch: 2, beat: "townout", facts: { out: 1 }, ready: "M.eighth.now() && M.eighth.now().phase === 'drive' && !M.eighth.now().cut", ww: "M.eighth.now().ww", self: "(e => (e.ww ? e.ww.net : e.self) || e.cuts >= 3)(M.eighth.now())", done: "M.eighth.now() && M.eighth.now().phase !== 'drive'", most: 60 },
@@ -39,7 +40,7 @@ const DRIVES = {
   parkway: { ch: 2, beat: "parking", facts: {}, ready: "M.parking.now() && !M.parking.now().film", ww: "M.parking.now().ww", self: "M.parking.now().self", done: "Math.abs(M.parking.at().x + 233.5) < 3 && M.parking.at().z > -40", most: 70 },
   spot: { ch: 3, beat: "spot", facts: { came: "with" }, ready: "M.drive.now() && M.drive.now().phase === 'look'", ww: "M.drive.now().ww", self: "M.drive.now().self", done: "M.drive.now().phase !== 'look'", most: 110, top: 12.7 },
   alone: { ch: 3, beat: "spot", facts: {}, ready: "M.drive.now() && M.drive.now().phase === 'look'", ww: "M.drive.now().ww", self: "M.drive.now().self", done: "M.drive.now().phase !== 'look'", most: 110, top: 12.7 },
-  cake: { ch: 3, beat: "minutes", facts: { cake: "four" }, ready: "M.drive.now() && M.drive.now().phase === 'cake'", ww: "M.drive.now().ww", self: "M.drive.now().self", done: "!M.drive.now() || M.drive.now().phase !== 'cake'", most: 110, top: 11, net: 70 },
+  cake: { ch: 3, beat: "minutes", facts: { cake: "four" }, ready: "M.drive.now() && M.drive.now().phase === 'cake'", ww: "M.drive.now().ww", self: "M.drive.now().self", done: "!M.drive.now() || M.drive.now().phase !== 'cake'", most: 110, top: 11, net: 70, alone: 90 },
 };
 /** One player in one drive. → what came of it, and the checks: she's there, the car never drove by itself, and every word was true where it was said */
 /** Every line that only says the way (they may come again). */
@@ -58,5 +59,5 @@ module.exports = { PLAYER, DRIVES, WORDS, async play(t, key, who, { seed = 7, sh
   const lies = W.filter(l => l.node && l.right != null).map(l => { const x = l.fx * l.b[1] - l.fz * l.b[0], ax = l.node[0] - l.x, az = l.node[1] - l.z, on = ax * l.fx + az * l.fz, s = l.far / Math.max(l.v, 1), text = Z.say[l.id].toLowerCase(), hand = /left/.test(text) ? "left" : /right/.test(text) ? "right" : ""; return Math.abs(x) < 0.5 || x > 0 !== l.right || hand !== (l.right ? "right" : "left") || on < 0 || on > (l.node[0] === -250 ? 85 : 75) || s > 9 && l.v > 3 ? `${l.id} at ${l.x.toFixed(0)},${l.z.toFixed(0)}: ${on.toFixed(0)} m on, turn ${x.toFixed(2)}` : ""; }).filter(Boolean);
   t.check(`${name}: every direction is true where it's said`, (W.length > 0 || who === "none") && !lies.length, `${W.length} words; ${lies.join(" · ")}`); const twice = W.filter((l, i) => i && W[i - 1].id === l.id).map(l => l.id), nag = W.filter((l, i) => i && l.t - W[i - 1].t < 1.5).map(l => l.id); t.check(`${name}: never the same words twice running, never one on top of the other`, !twice.length && !nag.length, twice.concat(nag).join());
   if (who === "back") t.check(`${name}: backing up the wrong way, she hears of it`, Z.turned > 0 && Z.turned < 9, `${Z.turned} s`);
-  t.check(`${name}: she's there${who === "told" ? " in time" : ""}`, Z.done, `${Z.t.toFixed(0)} s`); if (who !== "none") t.check(`${name}: and the car never drove by itself${who === "told" ? ", corners neither" : ""}`, (Z.self < 0.5 || who === "wrong" && Z.t > (S.net || 1e9)) && (who !== "told" || Z.took < (S.took || 1.5)), `${Z.self.toFixed(1)} s, corners ${Z.took.toFixed(1)} s`); return Z;
+  t.check(`${name}: she's there${who === "told" || who === "none" && S.alone ? " in time" : ""}`, Z.done && (who !== "none" || Z.t < (S.alone || 1e9)), `${Z.t.toFixed(0)} s`); if (who !== "none") t.check(`${name}: and the car never drove by itself${who === "told" ? ", corners neither" : ""}`, (Z.self < 0.5 || who === "wrong" && Z.t > (S.net || 1e9)) && (who !== "told" || Z.took < (S.took || 1.5)), `${Z.self.toFixed(1)} s, corners ${Z.took.toFixed(1)} s`); return Z;
 } };
