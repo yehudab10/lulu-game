@@ -33,7 +33,6 @@ import { ensureModels } from "../../models.js";
 import { freeTree } from "../../core/kept.js";
 import { holyNow } from "../storefronts/hours.js";
 import { hourNow } from "../../core/daytime.js";
-import { AHEAD, sendAhead, stopAhead } from "../../core/ahead.js";
 import { SWITCH, NAME, TOWN } from "./data.js";
 import { ORIGIN, PLOTS, SPOTS, plotOf, plotToTown, toWorld, toLocal } from "./layout.js";
 
@@ -42,7 +41,7 @@ export const coneyOn = () => SWITCH.on && !dina();
 export const here = () => !!(ctx.town && ctx.town.active && ctx.town.def && ctx.town.def.id === TOWN);
 export const tier = () => (ctx.gfx && ctx.gfx.tier) || "medium";
 
-export const C = { root: null, built: new Map(), defs: [], pieces: [], parts: [], far: [], force: {}, wasShut: null, t: 0, err: null, ahead: false, steps: null, log: [] };          // (ahead: it stands, or goes up, while she's still in the Q; log: ms a piece)
+export const C = { root: null, built: new Map(), defs: [], pieces: [], parts: [], far: [], force: {}, wasShut: null, t: 0, err: null };
 export const shut = () => (C.force.shut != null ? !!C.force.shut : holyNow());
 /** The hour of day: the sky's, as at every shop and on her 📱 (core/daytime.js); with no game day running the real one. */
 export const hour = () => { if (C.force.hour != null) return C.force.hour; const g = hourNow(); if (g != null) return g; const d = ctx.worldDate ? ctx.worldDate() : new Date(); return d.getHours() + d.getMinutes() / 60; };
@@ -53,7 +52,7 @@ export const winter = () => { const m = month(); return m >= 10 || m <= 2; };
 /** LOW: a small thing at town-local (x, z) that nobody can make out from r metres isn't drawn from there (→ the object). */
 export function farOff(o, x, z, r) { if (tier() === "low") C.far.push({ o, x, z, r }); return o; }
 /** A collider at town-local (x, z). */
-export function solid(x, z, r, kind = "wall", tall = false) { const w = toWorld(x, z); return ctx.town && ctx.town.addCollider ? ctx.town.addCollider({ x: w.x, z: w.z, r, kind, tall }, C.ahead ? "far" : null) : null; }          // (tall: a wall for the lens too, however small its circles)
+export function solid(x, z, r, kind = "wall", tall = false) { const w = toWorld(x, z); return ctx.town && ctx.town.addCollider ? ctx.town.addCollider({ x: w.x, z: w.z, r, kind, tall }) : null; }          // (tall: a wall for the lens too, however small its circles)
 /** Her place in the town's frame, on foot in Coney Island — else null. */
 export function herLocal() { const p = here() && ctx.foot && ctx.foot.active && ctx.foot.pos; return p ? toLocal(p.x, p.z) : null; }
 
@@ -73,7 +72,7 @@ function kitOf(def, plot, group) {
 }
 async function raise(def) {
     const plot = plotOf(def.plot);
-    if (!plot || !(here() || C.ahead) || C.built.has(def.id)) return;
+    if (!plot || !here() || C.built.has(def.id)) return;
     const group = new THREE.Group();
     group.name = "Coney_" + def.id; group.position.set(plot.x, 0, plot.z); group.rotation.y = plot.h;
     const E = { def, plot, group, kit: kitOf(def, plot, group), ready: false };
@@ -81,12 +80,12 @@ async function raise(def) {
     try {
         if (def.models && def.models.length) await ensureModels(def.models);
         if (C.built.get(def.id) !== E || !C.root) return;            // (she left while the models came in)
-        const t0 = performance.now(); def.build(group, plot, E.kit); C.log.push([def.id, +(performance.now() - t0).toFixed(1)]);
+        def.build(group, plot, E.kit);
         C.root.add(group);
         group.updateMatrixWorld(true);
         E.ready = true;
         if (def.shut) def.shut(shut(), E.kit);
-    } catch (e) { E.err = true; fail(def.id, e); }
+    } catch (e) { fail(def.id, e); }
 }
 function lower(E) {
     if (!E) return;
@@ -100,7 +99,7 @@ function addAttraction(def) {
     if (!def || !def.id || !plotOf(def.plot) || typeof def.build !== "function") { console.warn("[coney] addAttraction: id, a plot of layout.js and build() are needed", def && def.id); return () => { }; }
     if (C.defs.some(d => d.id === def.id || d.plot === def.plot)) { console.warn("[coney] that plot or id is taken:", def.id, def.plot); return () => { }; }
     C.defs.push(def);
-    if (C.steps) C.steps.push(def); else if (C.root) raise(def);
+    if (here() && C.root) raise(def);
     return () => { const i = C.defs.indexOf(def); if (i >= 0) C.defs.splice(i, 1); lower(C.built.get(def.id)); };
 }
 // ── ONE ✋ spot for all their actions: the nearest offered one in reach ──
@@ -129,54 +128,33 @@ export function addPiece(name, build) { C.pieces.push({ name, build }); }
 
 on("town:enter", e => {
     if (!e || e.town !== TOWN || !ctx.scene) return;
-    if (!C.ahead) begin();
-    while (C.steps) step();          // (what the ride was too short for; all of it when she didn't come by the Q)
-    C.ahead = false; ctx.scene.add(C.root); C.root.updateMatrixWorld(true); quiet(true);
-    emit("coney:built", { root: C.root });
-});
-function begin() {
     down();
     const g = C.root = new THREE.Group();
     g.name = "ConeyIsland"; g.position.set(ORIGIN.x, 0, ORIGIN.z);
-    C.wasShut = shut(); C.t = 0; C.log.length = 0;
-    // (in the order she sees them, out of the terminal's doors)
-    const far = d => { const p = plotOf(d.plot); return p ? Math.hypot(p.x - SPOTS.station.x, p.z - SPOTS.station.z) : 0; };
-    C.steps = [...C.pieces, ...C.defs.slice().sort((a, b) => far(a) - far(b))];
-}
-/** One piece of the place, or one attraction. */
-function step() {
-    const p = C.steps.shift(), t0 = performance.now(); if (!C.steps.length) C.steps = null; if (!p) return;
-    if (p.id) { if (C.defs.includes(p)) raise(p); return; }
-    try { C.parts.push(Object.assign({ name: p.name }, p.build(C.root) || {})); } catch (err) { fail(p.name, err); }
-    C.log.push([p.name, +(performance.now() - t0).toFixed(1)]);
-}
-// ── AHEAD (ci/ipad-smooth): all of it went up in the frame she arrived in (half a second, ten shaders, 21 MB). While she sits in the Q it goes up beside
-// the ground it stands on (ctx.town.prebuildFar: ride.js), a piece a frame, and to the graphics card a little a frame (core/ahead.js). If she never gets
-// there, it's let go; if she comes another way, it goes up as she arrives, as before. ?ahead=0 = always so.
-function ride() {
-    const Q = ctx.coney.debug.Q, F = Q && Q.to === "coney" && AHEAD.on && coneyOn() ? ctx.town.far() : null;
-    if (!F || F.id !== TOWN || !F.ready || here()) { if (C.ahead && !here()) { down(); if (F || (ctx.town.far() || {}).id === TOWN) ctx.town.dropFar(); } return; }          // (its walls stand in that ground)
-    if (!C.ahead) { begin(); C.ahead = true; }
-    if (C.steps) { step(); if (!C.steps) { C.root.updateMatrixWorld(true); const g = C.root; sendAhead(g, () => [...C.built.values()].some(E => !E.ready && !E.err)); } }
-}
+    ctx.scene.add(g);
+    C.wasShut = shut(); C.t = 0; quiet(true);
+    for (const p of C.pieces) { try { C.parts.push(Object.assign({ name: p.name }, p.build(g) || {})); } catch (err) { fail(p.name, err); } }
+    g.updateMatrixWorld(true);
+    for (const d of C.defs) raise(d);
+    emit("coney:built", { root: g });
+});
 // The highway's own things stay on the highway: a run's SCORE and the walk's "Find a car to borrow" (she came by the Q).
 css("coney-hud", `body.in-coney .pill.score, body.in-coney .foot-goal { display: none !important; }`);
 function quiet(on) { document.body.classList.toggle("in-coney", on); const F = on && ctx.foot && ctx.foot.debug && ctx.foot.debug.F; if (F && F.goal) F.goal = ""; }
 function down() {
     quiet(false);
     if (!C.root) return;
-    C.steps = null; stopAhead(C.root); if (!C.ahead) emit("coney:gone", {}); C.ahead = false;
+    emit("coney:gone", {});
     for (const E of [...C.built.values()]) lower(E);
     for (const p of C.parts) { try { if (p.dispose) p.dispose(); } catch (e) { fail(p.name, e); } }
     C.parts = []; C.far = [];
     freeTree(C.root); C.root = null;
 }
-on("town:leave", e => { if (!C.ahead && (!e || !e.town || e.town === TOWN)) down(); });
+on("town:leave", e => { if (!e || !e.town || e.town === TOWN) down(); });
 on("title", down);
 
 hook("tick", dt => {
-    if (C.ahead || (ctx.coney.debug.Q && ctx.coney.debug.Q.to)) ride();
-    if (!C.root || C.ahead || !here()) return;
+    if (!C.root || !here()) return;
     dt = dt || 1 / 60; C.t += dt; quiet(true);
     const s = shut();
     if (s !== C.wasShut) {
@@ -200,7 +178,7 @@ ctx.coney = {
     name: NAME, town: TOWN, origin: ORIGIN, spots: SPOTS,
     in: here,
     at: () => (here() ? { origin: Object.assign({}, ORIGIN), toWorld, toLocal } : null),
-    root: () => (C.ahead ? null : C.root),
+    root: () => C.root,
     plots: () => PLOTS.map(p => Object.assign({}, p)),
     plot: id => { const p = plotOf(id); return p ? Object.assign({}, p) : null; },
     toWorld, toLocal, shut, night, winter,

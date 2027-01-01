@@ -488,14 +488,12 @@ The line carries one thing at a time: the scripts → what the title's picture s
     picture and is untouched. `light.shadow.map` is still something with `.texture`, `.width` and `.dispose()`, but its texture is a `sampler2DShadow` now: a shader of your own that reads
     `directionalShadowMap` by hand must call three's `getShadow`. `?shadow=old`. Tests `shadowread`, `shadowread2`; `node scripts/smooth/shadowread.js <out> <place> [tier] [rounds]` = before | after and the frame's ratio.
   * **A place goes to the graphics card before she is there (`core/ahead.js`, on `core/rehearse.js`; ci/ipad-smooth).** Counted, not timed: from ▶ PLAY on
-    no shader is built and none is drawn for the first time (tests `playfirst`, `coneyfirst`; `PLAYFIRST=print` = whose it was). `sendAhead(root)` sends a
+    no shader is built and none is drawn for the first time (test `playfirst`; `PLAYFIRST=print` = whose it was). `sendAhead(root)` sends a
     place's pictures and shapes a little a frame while she's on her way, `stopAhead(root)` before its shapes are freed. `features/interiors/worldkit.js` +
     `worldlist.js` (written by `node scripts/worldkit.js`) = what the open world's shaders are made from, built and drawn unseen while the title stands
     there. **A material of your own in the first street** (`onBeforeCompile`, a ShaderMaterial): `needs("play", () => aMeshWithIt)` beside where it's made.
   * **What isn't in front of her goes up in the next frames (`core/soon.js`).** `town:enter` carries `later` (she drove in, or she starts at home): put your
     thing up with `soon("name", fn)` then, one a frame; at once otherwise. A run that begins at home builds no highway first (`hook("startRoad")`, world/depart.js).
-  * **Coney Island goes up during the ride (`features/coney/index.js` › `ride`).** A piece a frame, in the order she sees them, beside the ground it stands on;
-    `coney:built` still comes the moment she's there. By another way it all goes up as she arrives; never there = let go.
   * **Shaders before first sight (`core/warm.js`).** three.js builds a program the first time it DRAWS a material it
     hasn't seen with these lights / fog, and that frame waits on the GPU: the #1 hitch (▶ PLAY → home ~0.7 s, a room
     ~0.5 s, a town ~0.3 s, unthrottled). `Object3D.add` is watched: whatever was added to a game scene (`userData.warm`:
