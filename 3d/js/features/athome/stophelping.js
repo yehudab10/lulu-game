@@ -1,7 +1,7 @@
 // features/athome/stophelping.js — 7.2, "STOP HELPING!" (chapter 7; docs/next/home/cold.md). GRAY so far. storymode.html?storymode=1&athome=helps
 // Lulu rolls up her sleeves and puts things right on the small house's street, whatever one likes and in any order; and whatever she does there happens to this room, LATE seconds later, and larger (rollroom.js: the floor, the beat, everybody in slippers).
 // THE HANDS   a finger on one of the five things, or the stick from one to the next and the button · whoever's had enough: the wood at the end of the table (always there after the first time), she leans on it · nobody does anything: she straightens her chair, and that alone sets off three rolls.
-//             a tap beside all of them, in the lower two thirds: the one with the hand on it. After the third roll ("Stop helping!") that's the wood.
+//             a tap beside all of them, in the lower two thirds: the one with the hand on it.
 // IT BEGINS as dark as 7.1 ends, and Peg turns the lamp up: that's where the light comes from, and everybody's still here.
 // TWO PICTURES take turns: her hand on the small street, and the room. The whole house only once, at the beginning; after that the lens is near the people, at the right wall, at the left one, in the middle (roll0 … roll2). It never rolls along.
 // Over (o.end): { turned }: the door's where the piano was. The end of the table is down, nobody's hand is on it any more (coldtable.js: tip(1)).
@@ -22,8 +22,8 @@ import { ears72 } from "./rollears.js";
 import "./coldlines.js";
 export const need = () => needRoll();
 export const open = async (o = {}) => { await need(); return new Helps(o); };
-/** seconds. dark: Peg at the switch, before it gets light · turns: how long the lamp takes · first: the whole house, before the first thing · waits: nobody touches anything, then she straightens her chair; later: the same, once something has happened · hand: how long her hand takes to get there · back: after the second wall, till one's at the small street again · leans: from her hands on the edge till it goes down · stands: the last picture */
-export const T72 = { dark: 0.95, turns: 0.5, first: 1.9, waits: 9, later: 7, hand: 0.42, back: 1.15, leans: 0.75, stands: 2.6 };
+/** most: so many things, whichever she likes: after "Stop HELPING!" she only wants to catch her breath (cold.md, 10.2; five took longer than doing nothing) · seconds. dark: Peg at the switch, before it gets light · turns: how long the lamp takes · first: the whole house, before the first thing · waits: nobody touches anything, then she straightens her chair; later: the same, once something has happened · hand: how long her hand takes to get there · back: after the second wall, till one's at the small street again · leans: from her hands on the edge till it goes down · stands: the last picture */
+export const T72 = { most: 3, dark: 0.95, turns: 0.5, first: 1.9, waits: 9, later: 7, hand: 0.42, back: 0.8, leans: 0.75, stands: 2.6 };
 /** The five things, on the table (x, height, z), where a hand has hold of them and which way it goes with them; r: how large a finger may think it is, meters */
 export const THINGS = wide => ({
     book: { at: [-0.34, 0.035, 1.02], pull: [0.05, 0.02, 0.20], grip: [0.55, 0.45, 0.7] }, shop: { at: [0.30, 0.085, 0.03], pull: [0, 0, 0], grip: [0.45, 0.30, 0.7] }, knot: { at: [wide ? 0.62 : 0.36, 0.028, wide ? 1.70 : 1.76], pull: [0.07, 0.01, 0.05], grip: [0.6, 0.5, 0.8] },
@@ -33,7 +33,7 @@ const DIM = 0.12, KNOT = 1.5, ORDER = ["shop", "book", "crumb", "leaf", "knot"],
 export class Helps extends Scene {
     constructor(o) {
         super(o); const s = this.room = makeSet({ light: "indoor", shadows: false, sky: "#1d1512" }), wide = this.wide = isWide(), low = this.low = !gfx.T.shadows; this.L = { v: 0, x: 0, y: 0, z: 0, h: 0, way: [] };
-        const R = this.R = rollRoom({ wide, low }), u = this.u = R.u; s.add(u.obj); u.lights(s); R.light = s.three[0]; this.lean7(); this.E = ears72(); R.on = (k, ...a) => this.hears(k, ...a); this.X = THINGS(wide); this.helped = []; this.n = 0; this.fx = {}; this.props(); this.lamp7(); const h = this.hand_ = new Hand({ size: 1.02, sleeve: 2.6, thin: 0.8 }); h.grip = { g: 0.35, ix: 0.3, th: 0.5 }; s.add(h.g); this.at = new V3(0.30, TOP + 0.3, 1.9);
+        const R = this.R = rollRoom({ wide, low }), u = this.u = R.u; s.add(u.obj); u.lights(s); R.light = s.three[0]; this.lean7(); this.E = ears72(); R.on = (k, ...a) => this.hears(k, ...a); this.X = THINGS(wide); this.helped = []; this.n = 0; this.most = o.most || T72.most; this.fx = {}; this.props(); this.lamp7(); const h = this.hand_ = new Hand({ size: 1.02, sleeve: 2.6, thin: 0.8 }); h.grip = { g: 0.35, ix: 0.3, th: 0.5 }; s.add(h.g); this.at = new V3(0.30, TOP + 0.3, 1.9);
         const c = R.cam[wide ? "wide" : "up"]; this.SHOTS = { ...LENS72, room: { up: c, wide: c }, ...this.near() }; this.use(s, null); u.lamp(DIM); this.show("peg"); this.finger(); this.go(() => this.script());
     }
     // ── the things on the table that aren't part of the board
@@ -63,7 +63,7 @@ export class Helps extends Scene {
     }
     near() {
         const q = this.R.items, c = q.connie, w = this.wide, h = this.herend, both = P => ({ up: P, wide: P }), [px, pz] = this.peg, roll = (x, x2) => ({ up: [x, 7.1, 11.7, x, 0.75, 1.5, 32.5], wide: [x2, 8.0, 16.4, x2, 0.95, 1.7, 12.6] }); return {
-            peg: { up: [px - 0.62, 1.42, pz + 2.10, px - 0.06, 1.12, pz, 46], wide: [px - 0.85, 1.42, pz + 2.10, px - 0.42, 1.20, pz, 34], about: ["PEG"] }, roll0: roll(0.60, 0.35), roll1: roll(-0.78, -0.35), roll2: roll(0, 0),
+            peg: { up: [px - 0.50, 1.42, pz + 2.15, px + 0.10, 1.12, pz, 48], wide: [px - 0.85, 1.42, pz + 2.10, px - 0.42, 1.20, pz, 34], about: ["PEG"] }, roll0: roll(0.60, 0.35), roll1: roll(-0.78, -0.35), roll2: roll(0, 0),
             lulu: { up: [0.02, 1.62, 0.52, 0.09, 1.22, 2.25, 50], wide: [-0.10, 1.55, 0.40, 0.30, 1.16, 2.25, 34] }, connie: both([c.home - 0.42, 1.50, c.z - 1.60, c.home + 0.02, w ? 1.345 : 1.26, c.z, w ? 36 : 45]) /* (the curlers have to be under the words, not behind them) */,
             lean: both(w ? [-0.60, 1.62, 3.9, -1.10, 0.92, 0.1, 36] : [-1.15, 1.72, 4.45, -1.50, 0.90, 0.1, 54]), under: { up: [-0.86, 0.46, 3.55, -0.94, 0.50, 1.6, 44], wide: [-0.72, 0.42, 3.4, -0.80, 0.44, 1.6, 34] },
             above: both(w ? [h[0] + 0.55, 2.55, 1.35, h[0] + 0.75, 0.62, 0.16, 40] : [h[0] + 0.50, 2.65, 1.30, h[0] + 0.52, 0.62, 0.12, 46]) };
@@ -84,7 +84,7 @@ export class Helps extends Scene {
     }
     every(dt, use) {
         this.dt_ = dt; this.rests = (this.rests || 0) + dt; if (this.picks) {
-            const L = this.left; if (!L.includes(this.sel)) this.sel = this.n > 2 ? "lean" : L[0]; const x = input.moveX || 0, y = input.moveY || 0; if (Math.hypot(x, y) > 0.5) { if (!this.held) { this.held = true; this.rests = 0; const [a, b] = this.px(this.place(this.sel, _b)); let best = null, m = 1e9; for (const n of L) if (n !== this.sel) { const [c, d] = this.px(this.place(n, _b)), dx = c - a, dy = d - b, on = dx * x + dy * y, off = Math.abs(dx * y - dy * x); if (on > 6 && on + 2 * off < m) { m = on + 2 * off; best = n; } } if (best) this.sel = best; } } else this.held = false;
+            const L = this.left; if (!L.includes(this.sel)) this.sel = L[0]; const x = input.moveX || 0, y = input.moveY || 0; if (Math.hypot(x, y) > 0.5) { if (!this.held) { this.held = true; this.rests = 0; const [a, b] = this.px(this.place(this.sel, _b)); let best = null, m = 1e9; for (const n of L) if (n !== this.sel) { const [c, d] = this.px(this.place(n, _b)), dx = c - a, dy = d - b, on = dx * x + dy * y, off = Math.abs(dx * y - dy * x); if (on > 6 && on + 2 * off < m) { m = on + 2 * off; best = n; } } if (best) this.sel = best; } } else this.held = false;
             if (use) this.does(this.sel);
         }
         this.spot = this.picks && !this.chose && this.sel ? () => this.place(this.sel, _b).add(_d.set(this.sel === "knot" ? -0.14 : 0, 0.02, this.sel === "knot" || this.sel === "lean" ? 0 : 0.17)) : null; this.R.update(dt); this.moves(dt); this.E.tick(dt);
@@ -106,11 +106,11 @@ export class Helps extends Scene {
     async rolls(id) { const n = this.n++; this.R.does(id, n); const R = this.R; await this.when(() => R.t > LEANS + 2 * BEAT + (n === 1 || n === 2 ? 0.45 : T72.back), 12); if (n === 1) { this.show("lulu"); R.settle(); this.u.who.lulu.p.feel({ sad: 0.75, wide: 0.55, browL: 0.55, browR: 0.55, head: [-0.05, 0, 0.05] }); await this.wait(0.25); this.u.says("lulu"); await this.say("gentle7"); this.u.says(null); await this.wait(0.25); } if (n === 2) { this.show("connie"); R.settle(); this.u.who.connie.p.feel({ mad: 0.45, wide: 0.5, browL: 0.1, browR: 0.1 }); await this.wait(0.2); this.u.says("connie"); await this.say("stophelping"); this.u.says(null); await this.wait(0.45); } }
     async script() {
         const K = this.K, peg = this.u.who.peg.p; await this.wait(T72.dark); this.E.lamp(); await this.slowly(T72.turns, k => { K.turn = soft(k); this.knob.rotation.x = -1.9 * K.turn; this.u.lamp(lerp(DIM, 1, K.turn)); }); peg.look(this.u.who.robe.obj); peg.feel({ smile: 0.7, squint: 0.3, browL: 0.3, browR: 0.3 }); await this.wait(0.4); this.show("room");
-        await this.wait(T72.first); while (this.helped.length < ORDER.length) {
+        await this.wait(T72.first); while (this.helped.length < this.most) {
             this.show("hand"); await this.wait(0.35); const q = await this.choose(); if (q === "lean") break;
             // (nobody's touched anything: she straightens her chair. That's enough)
             if (!q) { this.rolls_(); this.E.chair(); await this.wait(0.55); do { await this.rolls(null); if (this.n < 3) this.rolls_(); } while (this.n < 3); break; }
-            await this.helps(q); if (this.helped.length === ORDER.length) break;
+            await this.helps(q); 
         }
         await this.ends();
     }
