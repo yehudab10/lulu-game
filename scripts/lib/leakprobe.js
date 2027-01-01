@@ -71,6 +71,7 @@ const CEILING = {
   pieces: 180,      // interiors/pieces.js MOST 90 pieces × ≤ 2 meshes
   kits: 6,          // dealers/models.js one of each part
   feet: 3,          // core/feet.js one shape, one paint, one picture for everybody (LOW)
+  ahead: 24,        // interiors/worldkit.js: one of each shader a feature wrote itself, so that it isn't built a second time (core/ahead.js › needs)
   nearcars: 6,      // town/nearcars.js two a town, as many towns as ever stood at once (≤ 3)
   billboards: 3, neon: 4, ads: 7,      // roadevents/roadside.js, journey/env.js, banter/billboards.js MAX_FACES
   shared: 40,       // a feature's one kit for good (its materials, its picture)

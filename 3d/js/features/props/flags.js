@@ -3,6 +3,7 @@
 // shared clock. The hall model (cityhall/models.js) no longer bakes the boxes; these stand exactly where they were.
 import * as THREE from "three";
 import { ctx, on, hook } from "../../core/ctx.js";
+import { needs } from "../../core/ahead.js";
 
 const FL = { group: null, town: null };
 const U = { uT: { value: 0 } };
@@ -23,6 +24,7 @@ transformed.y -= 0.06 * fl * fl;`);
     MATS.set(color, m);
     return m;
 }
+needs("play", () => new THREE.Mesh(GEO, flagMat("#C62828")));
 function build() {
     drop();
     const T = ctx.town, sp = T && T.active && T.spot && T.spot("cityhall");

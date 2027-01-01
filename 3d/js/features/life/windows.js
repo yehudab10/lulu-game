@@ -15,6 +15,7 @@ import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { models } from "../../models.js";
 import { L, hash01, strHash, clamp } from "./common.js";
+import { needs } from "../../core/ahead.js";
 import { FAC } from "../town/facade.js";
 
 export const WIN = {
@@ -184,6 +185,7 @@ function ensureMesh() {
     ctx.scene.add(WN.mesh);
     return WN.mesh;
 }
+needs("play", ensureMesh);
 
 const byD = (a, b) => a._d - b._d;
 const tmp = [];

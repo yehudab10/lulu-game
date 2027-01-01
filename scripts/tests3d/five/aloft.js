@@ -1,4 +1,4 @@
-// Story Mode, chapter 5, the second half around "hold it still": from above (features/fivemin/above.js) and the six panes (them.js). `run(t, part, scene)`: part: idle: nobody touches anything · thumb: upright, a finger that pushes, pinches, turns the light and rubs · pad: a controller
+// Story Mode, chapter 5, the second half around "hold it still": from above (features/fivemin/above.js) and the three panes (them.js). `run(t, part, scene)`: part: idle: nobody touches anything · thumb: upright, a finger that pushes, pinches, turns the light and rubs · pad: a controller
 // scene: "above" | "them" | "all": from the end of 5.5 (its last beat) through 5.6 and 5.7 to the white picture, in one go.
 // In each: nothing nearer to the lens than 0.6 m, what's said is what was done, and whoever does nothing: somebody else does it.
 module.exports = async function run(t, part, scene) {
@@ -25,15 +25,15 @@ module.exports = async function run(t, part, scene) {
   const first = scene === "them" ? "them" : "above"; await g(`(${F}.talk.log.length = 0, ${F}.begin(5), Object.assign(${F}.facts(), { came: "late", missed: 3, crossed: "honked", crate: ${idle ? 1 : 0}, wrote: ${idle ? `""` : "window.__ink"}, own: 5 }), ${F}.play("${scene === "all" ? "wrote" : first}"))`); if (!await t.until(first === "above" ? `!!window.__A.now()` : `!!window.__T.now()`, "she's in the lamp room", 150000)) return;
   const said = async () => (await g(`${F}.talk.log`)).join(" ");
   if (first === "above") {
-    for (const w of ["whole", "comes", "beam"]) if (!await has(w, 200)) return; if (part === "thumb") { const z = await t.L(`({ a: window.__z.d0, b: window.__z.d1 })`); t.check("two fingers bring it nearer", z.b < z.a * 0.95, `${z.a} ${z.b}`); }
-    if (!await has(idle ? "herself" : "does", 90)) return; for (const w of ["ride", "second", "truck", "watch", "honk"]) if (!await has(w, 200)) return; const s = await said(); t.check("rows are rows, and writing is writing", idle ? s.includes("justrows wrongwithrows") : s.includes("bubbebynine ohokay"), s);
+    const day = () => t.L(`window.__A.now() && window.__A.now().S.U.uDay.value`), d0 = await day(); for (const w of ["whole", "comes", "beam"]) if (!await has(w, 200)) return; { const d = await day(); t.check("the sun is coming up while one is up there", d > d0 + 0.2, `${d0} ${d}`); } if (part === "thumb") { const z = await t.L(`({ a: window.__z.d0, b: window.__z.d1 })`); t.check("two fingers bring it nearer", z.b < z.a * 0.95, `${z.a} ${z.b}`); }
+    if (!await has(idle ? "herself" : "does", 90)) return; for (const w of ["ride", "sun", "second", "honk"]) if (!await has(w, 200)) return; const s = await said(); t.check("rows are rows, and writing is writing", idle ? s.includes("justrows wrongwithrows") : s.includes("bubbebynine ohokay"), s);
     if (!await t.until(`__lulu3d.ctx.five.talk.log.length && !window.__A.now()`, "it's over", 200000)) return;
-    { const s = await said(); t.check("and what she says about Tuesday", s.includes("givehimlight everyday5 youmissed saidhello droveoverit"), s); }
+    { const s = await said(); t.check("and how she said hello", s.includes("givehimlight saidhello droveoverit"), s); }
   }
-  if (scene === "all") { if (!await t.until(`__lulu3d.ctx.five.talk.log.includes("lookwhatcame")`, "the five minutes are over", 900000)) return; if (!await t.until(`!!window.__T.now()`, "the morning after", 90000)) return; }
+  if (scene === "all") { if (!await t.until(`__lulu3d.ctx.five.talk.log.includes("lookwhatcame")`, "the five minutes are over", 400000)) return; if (!await t.until(`!!window.__T.now()`, "the morning after", 90000)) return; }
   if (scene !== "above") {
-    for (let i = 1; i <= 5; i++) if (!await has("clean" + i, 200, "b")) return; if (!await has("hand", 200, "b")) return; if (!await has(idle ? "shetakes" : "does", 60, "b")) return; if (!await has("clean6", 120, "b")) return; if (!await has("water", 60, "b")) return; if (!await has("white", 90, "b")) return;
-    const s = await said(); t.check("she says all of it, in this order", s.includes(`whendry acrossfrom theysawyou wheresmirel whybuffalo parentsthere hadananswer didntyouyell gotdark whosupatfour bunimwas yesisaw hadabulb ${idle ? "isawit" : "thewholetime"} wouldtheycome onehour soicame youcame dontyoucome whynotme anybodycansend wantthem ipromise whatsitnow itsthursday`), s);
+    for (let i = 1; i <= 2; i++) if (!await has("clean" + i, 200, "b")) return; if (!await has("hand", 200, "b")) return; if (!await has(idle ? "shetakes" : "does", 60, "b")) return; if (!await has("clean3", 120, "b")) return; if (!await has("water", 60, "b")) return; if (!await has("white", 90, "b")) return;
+    const s = await said(); t.check("she says all of it, in this order", s.includes(`whendry acrossfrom hadabulb ${idle ? "isawit" : "thewholetime"} wouldtheycome soicame dontyoucome anybodycansend wantthem ipromise whatsitnow itsthursday`), s);
     if (!await t.until(`!window.__T.now()`, "the chapter's end", 60000)) return;
   }
   const z = await t.L(`window.__z`); t.check("nothing nearer to the lens than 0.6 m", z.near >= 0.59, `${z.near.toFixed(2)} ${z.who}`);

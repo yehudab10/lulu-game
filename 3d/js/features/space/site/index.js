@@ -38,8 +38,10 @@ function news(A) {
     if (A.phase !== E.phase || f.n !== E.n || (f.id || null) !== E.id) { const fresh = t - was < 5 && t >= was; if ((A.phase === "wake" || (A.phase === "count" && E.phase === "idle")) && E.phase !== "wake") emit("space:launch", { n: f.n, t0: f.t0, end: f.end, crewed: !!f.crewed }); if (A.phase === "scrubbed" && E.phase !== "scrubbed" && fresh) { const w = SCRUBS[Math.floor(f.why * SCRUBS.length)]; emit("space:scrub", { why: w[1], who: w[0], n: f.n }); } E.phase = A.phase; E.n = f.n; E.id = f.id || null; }
     if (A.phase === "idle" || A.phase === "scrubbed") return; if (hit(0)) emit("space:zero", { n: f.n, t0: f.t0, end: f.end, crewed: !!f.crewed }); if (hit(T.down)) emit("space:booster", { end: f.end, n: f.n });
 }
+/** A rocket in the air, or one that goes up within minutes, is in the sky over her own street: on the title it's fetched and built, or the first seconds after ▶ PLAY wait for it. */
+function soonUp() { const now = performance.now(); if (coming || now < again || !SWITCH.on) return; again = now + 1000; const A = clock.at(clock.now()); if (!A.rest && A.flight.end !== "scrub" && A.t > -240 && A.t < 178) load(); }
 function frameTick(dt, cam) {
-    if (!cam || !ctx.world || !ctx.world.highway) return; if (!live() || !roadMode() || ctx.state === "title") { if (M) M.frameTick(dt, cam); E.phase = "idle"; E.t = -1e9; return; }
+    if (!cam || !ctx.world || !ctx.world.highway) return; if (!live() || !roadMode() || ctx.state === "title") { if (M) M.frameTick(dt, cam); else if (ctx.state === "title") soonUp(); E.phase = "idle"; E.t = -1e9; return; }
     const A = clock.at(clock.now()); news(A); if (M) M.frameTick(dt, cam); else if (!coming && performance.now() > again && wanted(A)) { R.why = { off: Math.round(along(ctx.car.s)), t: Math.round(A.t), state: ctx.state }; load(); }
 }
 function reset() { if (M) M.all(); E.phase = "idle"; E.t = -1e9; }
