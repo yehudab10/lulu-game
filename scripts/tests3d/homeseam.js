@@ -2,7 +2,7 @@
 //   SEAM=hchelps,hcavenue: only from these · SEAM=…  FRAMES=1: every frame that's long or asks for something
 const { HOOK, line, busy } = require("../lib/frameprobe.js");
 const ROW = (process.env.SEAM || "hchelps,hcedge,hcroofs,hcsupper,hcavenue,hcleft").split(","), NEXT = { hchelps: "hcedge", hcedge: "hcroofs", hcroofs: "hcsupper", hcsupper: "hcavenue", hcavenue: "hcleft", hcleft: "hcsoup" }, IS = { hcedge: "Edge", hcroofs: "Slide", hcsupper: "Supper", hcavenue: "Slide", hcleft: "Left", hcsoup: "ColdSoup" };
-module.exports = { name: "homeseam", fast: false, hasTouch: true, save2d: { totalCoins: 777 }, save3d: { settings: { quality: "low" } }, viewport: { width: 195, height: 422 }, async run(t) {
+module.exports = { name: "homeseam", fast: false, hasTouch: true, save2d: { totalCoins: 777 }, save3d: { settings: { quality: process.env.LOOK || "low" } }, viewport: { width: 195, height: 422 }, async run(t) {
     const p = t.page, origin = new URL(p.url()).origin; await p.addInitScript(HOOK);
     for (const from of ROW) {
         await p.goto(`${origin}/3d/storymode.html?test&storymode=1&open=13`); if (!await t.until("window.__lulu3d && __lulu3d.state === 'title' && __lulu3d.ctx.five", "the title", 200000)) return;
