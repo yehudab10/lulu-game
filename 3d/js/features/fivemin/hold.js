@@ -42,7 +42,7 @@ const SHOT = {
 };
 
 export function enter() {
-    HUD.prompt(""); const low = !!ctx.gfx && ctx.gfx.tier === "low", S = makeHold({ dawn: true, low }), H = {}; for (const k of ["lulu", "young", "mirel"]) { H[k] = HANDS.hand(k, S.set); H[k].visible = false; }
+    HUD.prompt(""); const low = !!ctx.gfx && ctx.gfx.tier === "low", S = makeHold({ dawn: true, sun: 0.21, low }), H = {}; for (const k of ["lulu", "young", "mirel"]) { H[k] = HANDS.hand(k, S.set); H[k].visible = false; }
     const arm = new THREE.Group(); arm.position.copy(S.tiller.position); S.room.add(arm); arm.add(H.lulu, H.young, H.mirel); const W = X.storm("hold"), L = X.lamp(W);
     N = { S, H, arm, W, L, E: X.hold(W, L), low, t: 0, w: [], log: [], shot: "", c: new V3(), l: new V3(), fov: 60, from: null, phase: "before", th: 0, goal: 0, rate: 7, armA: 0, holds: true, touch: 0, lastTouch: -9, brace: 0, off: 0, gust: null, next: 1e9, side: 1, cars: [], out: 0, through: 0, total: 0, fetched: false, two: 0, still: 0, calm: 0.5, beam: 1, want: false, tap: false, f: { on: false }, res: null, wind: 0 };
     S.U.uWind.value.set(-2, -27, 1); S.U.uDawn.value = 1; sunAt(FIRST); S.lay(written()); A.setMusic(null); cut("out"); arms(0); lens(0); setState("smHold"); void play(N);

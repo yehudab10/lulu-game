@@ -32,14 +32,13 @@ export const wide = r => 4.7 + r * 0.021;
 export const LIGHT = `uniform float uTh,uBeam,uEnd,uWider;float lying(vec2 q){float r=length(q),a=atan(q.x,-q.y)-uTh;a=mod(a+3.14159,6.28318)-3.14159;float l=a*r/((4.7+r*.021)*uWider);return uBeam*exp(-l*l*l*l*.9)*smoothstep(10.,30.,r)*(1.-smoothstep(246.,300.,r))*(.72+uEnd*smoothstep(90.,240.,r));}
 `;
 
-/** THE SUN COMING UP over the sea (chapter 5 only: `dawn`; everybody else's shaders stay what they were). uDawn: how much of the day's light is a sunrise's · uSun: where the sun is (x, z: over the sea, ahead on the left; y: how high, metres on 1) */
-const SUNAT = [-0.80, -0.60];
+/** THE SUN COMING UP over the sea (chapter 5 only: `dawn`; everybody else's shaders stay what they were). uDawn: how much of the day's light is a sunrise's · uSun: where the sun is (x, z: over the sea, ahead on the left; y: how high, metres on 1; `sun`: how far to the left of the road it comes up, rad) */
 const DAWN = `uniform float uDawn;uniform vec3 uSun;
-vec3 dawning(vec3 d,float up){float k=.5+.5*dot(d.xz/(length(d.xz)+1e-4),vec2(${SUNAT[0].toFixed(2)},${SUNAT[1].toFixed(2)})),q=k*k*k;vec3 c=mix(mix(vec3(.26,.19,.27),vec3(.92,.29,.055),q),mix(vec3(.13,.14,.26),vec3(.52,.20,.18),q),smoothstep(0.,.17,up));c=mix(c,vec3(.050,.085,.19),smoothstep(.07,.60,up));float s=max(0.,dot(d,normalize(uSun)));float s2=s*s,s4=s2*s2,s16=s4*s4*s4*s4;return c+vec3(.75,.27,.05)*s16*s16*.55;}
+vec3 dawning(vec3 d,float up){float k=.5+.5*dot(d.xz/(length(d.xz)+1e-4),uSun.xz),q=k*k*k;vec3 c=mix(mix(vec3(.26,.19,.27),vec3(.92,.29,.055),q),mix(vec3(.13,.14,.26),vec3(.52,.20,.18),q),smoothstep(0.,.17,up));c=mix(c,vec3(.050,.085,.19),smoothstep(.07,.60,up));float s=max(0.,dot(d,normalize(uSun)));float s2=s*s,s4=s2*s2,s16=s4*s4*s4*s4;return c+vec3(.75,.27,.05)*s16*s16*.55;}
 `;
-export function makeHold({ low = false, where = place, dawn = false } = {}) {
+export function makeHold({ low = false, where = place, dawn = false, sun = 0.93 } = {}) {
     const set = makeSet({ light: "night", sky: "#04070f", fov: 60, shadows: false }), scene = set.scene; scene.userData.vignette = false; set.keyLevel = 0; set.camera.near = 0.08; set.camera.far = 1400;
-    const U = { uT: { value: 0 }, uTh: { value: 0 }, uBeam: { value: 1 }, uWet: { value: 0 }, uRoad: { value: ROAD.half }, uDay: { value: 0 }, uPale: { value: 0 }, uStars: { value: 1 }, uGust: { value: new THREE.Vector4(-900, 1, 0, 0) }, uTwo: { value: 0 }, uTwoAt: { value: new THREE.Vector2(0, ROAD.two[0]) }, uEnd: { value: 0.4 }, uWider: { value: 1 }, uRound: { value: 0 }, uHigh: { value: 0 }, uFlood: { value: 0 }, uFlash: { value: 0 }, uCam: { value: new V3() }, uWind: { value: new V3(-3, -26, 2) }, uFall: { value: new V3() }, uPx: { value: 1000 }, uMin: { value: 2 }, uDawn: { value: 0 }, uSun: { value: new V3(SUNAT[0], -0.05, SUNAT[1]) } };
+    const U = { uT: { value: 0 }, uTh: { value: 0 }, uBeam: { value: 1 }, uWet: { value: 0 }, uRoad: { value: ROAD.half }, uDay: { value: 0 }, uPale: { value: 0 }, uStars: { value: 1 }, uGust: { value: new THREE.Vector4(-900, 1, 0, 0) }, uTwo: { value: 0 }, uTwoAt: { value: new THREE.Vector2(0, ROAD.two[0]) }, uEnd: { value: 0.4 }, uWider: { value: 1 }, uRound: { value: 0 }, uHigh: { value: 0 }, uFlood: { value: 0 }, uFlash: { value: 0 }, uCam: { value: new V3() }, uWind: { value: new V3(-3, -26, 2) }, uFall: { value: new V3() }, uPx: { value: 1000 }, uMin: { value: 2 }, uDawn: { value: 0 }, uSun: { value: new V3(-Math.sin(sun), -0.05, -Math.cos(sun)) } };
     const S_ = {};
     const shader = o => new THREE.ShaderMaterial(Object.assign({ uniforms: U, defines: dawn ? { OCT: low ? 2 : 4, DAWN: 1 } : { OCT: low ? 2 : 4 }, fog: false }, o));
     const add = (m, p = scene) => { m.traverse(o => { if (o.isMesh || o.isPoints || o.isLineSegments) { set.own(o.geometry, o.material); o.frustumCulled = false; } }); p.add(m); return m; };
@@ -48,7 +47,7 @@ export function makeHold({ low = false, where = place, dawn = false } = {}) {
     const SKY = `${dawn ? DAWN : ""}vec3 heaven(vec3 d){float up=max(d.y,0.);vec3 n=mix(vec3(.010,.014,.026),vec3(.004,.006,.013),smoothstep(0.,.4,up));n=mix(n,vec3(.0060,.0078,.0125)+.0045*exp(-up*9.),uWet);n+=uPale*(vec3(.030,.038,.052)+vec3(.05,.052,.058)*exp(-up*7.));
 vec3 m=mix(vec3(.60,.56,.56),vec3(.27,.34,.43),smoothstep(0.,.42,up))+vec3(.30,.14,.05)*exp(-up*11.)*smoothstep(-.9,.7,d.x);
 #ifdef DAWN
-if(uDawn>0.){vec3 s=dawning(d,up);float k=.5+.5*dot(d.xz/(length(d.xz)+1e-4),vec2(${SUNAT[0].toFixed(2)},${SUNAT[1].toFixed(2)}));m=mix(m,s,uDawn);k*=k;n+=uDawn*(vec3(.52,.135,.018)*exp(-up*19.)*k*k+vec3(.030,.020,.045)*exp(-up*4.)*k);}
+if(uDawn>0.){vec3 s=dawning(d,up);float k=.5+.5*dot(d.xz/(length(d.xz)+1e-4),uSun.xz);m=mix(m,s,uDawn);k*=k;n+=uDawn*(vec3(.52,.135,.018)*exp(-up*19.)*k*k+vec3(.030,.020,.045)*exp(-up*4.)*k);}
 #endif
 return mix(n,m,uDay);}
 `;
@@ -100,10 +99,10 @@ col+=uHigh*(1.-uDay)*(col*1.3+mix(mix(vec3(.004,.009,.014)*(.6+.9*g1),vec3(.012,
 if(uDawn>0.){float w=uDawn*uDay,k=(1.-on),sea=k*(1.-land);
 // (everything lies in its light: the road pink, the grass warm, and over the sea a street of sparks to where it comes from)
 col*=mix(vec3(1.),mix(vec3(1.32,1.02,.74),mix(vec3(1.02,.90,1.06),vec3(1.85,1.08,.98),on),max(on,sea)),w);col+=w*on*vec3(.075,.028,.030)*(.7+.5*tar);
-float az=dot(normalize(q),vec2(${SUNAT[0].toFixed(2)},${SUNAT[1].toFixed(2)}));float sp=smoothstep(.60,.86,g2*.62+g3*.50),st=smoothstep(.35,1.,az);
-col+=sea*w*(vec3(.16,.070,.055)*(.35+.9*g1)*(.35+.65*st)+vec3(1.15,.44,.13)*sp*(.05+.95*st*st*st)*mix(1.,.55,uHigh)+vec3(.12,.045,.03)*uHigh);
+float az=dot(normalize(q),uSun.xz);float sp=smoothstep(.60,.86,g2*.62+g3*.50),st=smoothstep(.35,1.,az);
+col+=sea*w*(vec3(.16,.070,.055)*(.35+.9*g1)*(.35+.65*st)+vec3(1.15,.44,.13)*sp*(.05+.95*st*st*st)*mix(1.,.55,uHigh)+vec3(.30,.105,.060)*uHigh*(.55+.9*g1)*(.6+.5*g2));
 // the tower's long shadow
-vec2 sh=vec2(dot(q,-vec2(${SUNAT[0].toFixed(2)},${SUNAT[1].toFixed(2)})),dot(q,vec2(${SUNAT[1].toFixed(2)},${(-SUNAT[0]).toFixed(2)})));col*=1.-.42*w*(1.-uWet)*step(0.,sh.x)*(1.-smoothstep(3.0,3.9+sh.x*.01,abs(sh.y)))*(1.-smoothstep(90.,170.,sh.x));}
+vec2 sh=vec2(-dot(q,uSun.xz),dot(q,vec2(uSun.z,-uSun.x)));col*=1.-.42*w*(1.-uWet)*step(0.,sh.x)*(1.-smoothstep(3.0,3.9+sh.x*.01,abs(sh.y)))*(1.-smoothstep(90.,170.,sh.x));}
 #endif
 float far=smoothstep(260.,900.,D)*(1.-uHigh);col=mix(col,heaven(normalize(vec3(-V.x,.004,-V.z)))*mix(1.,.94,uDay),far*mix(.9,.8,uDay));gl_FragColor=vec4(col,1.);${END}}` })));
 

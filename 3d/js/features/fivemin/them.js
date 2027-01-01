@@ -28,7 +28,7 @@ export const TH = { done: 0.66, idle: 2.6, stroke: [0.85, 1.9], rag: 0.150, hand
 const VIEWS = [
     [[0.4, 27.4, 0.4], [451, 14, 395], [9.4, 5.6]],                          // Midwood
     [[0, 27.4, 0.5], [HER.win[0] + 0.02, 1.62, HER.win[2]], [4.7, 3.1]],      // her window
-    [[-2.6, 27.4, -2.6], [-74, 0, -92], [60, 42]],                            // the sea, the road along it, and the sun
+    [[-0.3, 27.4, -3.0], [-9.5, 0, -74], [58, 40]],                            // the sea, the road along it, and the sun
 ];
 /** The morning's light: how light, how high the sun, when it begins and at the end · COLOR: what the pictures go out and come in through */
 const SUN = [[0.80, 0.055], [1, 0.115]], COLOR = "#ffd9b4";
@@ -36,7 +36,7 @@ let N = null; export const now = () => N;
 export const need = () => { fetchSounds("lamp"); X.load("them"); return Promise.all([ALOFT.need(), HANDS.need()]); };
 
 export function enter() {
-    HUD.prompt(""); const low = !!ctx.gfx && ctx.gfx.tier === "low", S = makeHold({ dawn: true, low, where: placeRound }), T = ALOFT.aloft(S), H = house(S), W = X.storm("lamp"), U = S.U; S.set.camera.far = 2600; U.uRound.value = 1; U.uBeam.value = 0; U.uDawn.value = 1; U.uDay.value = SUN[0][0]; U.uSun.value.y = SUN[0][1]; U.uStars.value = 0; S.lay(lines(facts().wrote, facts().own)); S.tiller.visible = false; T.post.visible = false; T.show(false); S.tiller.visible = false; H.roof.visible = true; midwood(S); T.dawn(1); H.bulb(true);
+    HUD.prompt(""); const low = !!ctx.gfx && ctx.gfx.tier === "low", S = makeHold({ dawn: true, sun: 0.30, low, where: placeRound }), T = ALOFT.aloft(S), H = house(S), W = X.storm("lamp"), U = S.U; S.set.camera.far = 2600; U.uRound.value = 1; U.uBeam.value = 0; U.uDawn.value = 1; U.uDay.value = SUN[0][0]; U.uSun.value.y = SUN[0][1]; U.uStars.value = 0; S.lay(lines(facts().wrote, facts().own)); S.tiller.visible = false; T.post.visible = false; T.show(false); S.tiller.visible = false; H.roof.visible = true; midwood(S); T.dawn(1); H.bulb(true);
     const G = saltpane(S), rags = {}; for (const who of ["lulu", "mirel"]) rags[who] = rag(who, S);
     N = { S, T, H, W, G, U, low, rags, Z: waits(), t: 0, log: [], i: 0, inside: true, on: false, rise: 0, want: false, hit: false, tap: false, f: { on: false }, last: 0, stroke: null, hers: null, pose: { lulu: [0.16, -0.36], mirel: [-0.16, -0.30] }, share: 0, squeak: 0, still: false, shot: "two" };
     G.see(...view(0)); A.setMusic(null); lens(0); setState("smThem"); void play(N);
