@@ -26,13 +26,13 @@ export function swing(S, { low }) {
         set: s, F, hinge, off: 0, t: 0, a: 0, L, C, inside: in_, open(k) { W.a = SWING * k; hinge.rotation.y = -W.a; glow.intensity = 260 * cl(k * 2); return W; },
         birds(t) { rows.forEach((q, i) => { const e = Math.max(0, t - q.late), fl = e > 0 ? sin(e * 21 + q.ph) : 0.25, d = q.v * e; E.set(e > 0 ? -0.2 : 0, q.a, 0); I.setMatrixAt(i, M.compose(P.set(q.x + sin(q.a) * d, q.y + q.up * e - 0.10 * e * e, q.z + cos(q.a) * d), Q.setFromEuler(E), K.set(1.5, 1.5 * fl, 1.5))); }); I.instanceMatrix.needsUpdate = true; },
         async plays() {
-            const Z = S.Z, E_ = S.E; S.cut("line"); await S.wait(0.5); E_.line(); await Z.over(3.4, k => L.at(k * (0.55 + 0.45 * k)));
-            in_.visible = false; for (const o of T) o.visible = false; S.cut("chains"); await S.wait(0.25); E_.chains(); await Z.over(1.7, k => C.at(k)); await S.wait(0.45); in_.visible = true; for (const o of T) o.visible = true;
-            S.cut("swing"); await S.wait(0.45); W.off = 1e-3; E_.pigeons(); await S.wait(0.55); E_.swings(); await Z.over(6.6, k => W.open(soft(k) * 0.9 + 0.1 * k)); S.cut("top"); await S.wait(2.9);
+            const Z = S.Z, E_ = S.E; S.cut("line"); E_.line(); await Z.over(0.9, k => L.at(k * (0.55 + 0.45 * k)));
+            in_.visible = false; for (const o of T) o.visible = false; S.cut("chains"); E_.chains(); await Z.over(0.6, k => C.at(k)); in_.visible = true; for (const o of T) o.visible = true;
+            S.cut("swing"); W.off = 1e-3; E_.pigeons(); await S.wait(0.15); E_.swings(); await Z.over(1.95, k => W.open(soft(k) * 0.9 + 0.1 * k)); S.cut("top"); await S.wait(0.55);
         },
         update(dt) { if (W.off) W.off += dt; W.birds(W.off); },
         dispose() { s.dispose(); },
     };
-    Object.assign(S.SHOTS, { line: { up: [4, 2.6, 52, 0, 19.5, 0, 60], wide: [9, 2.6, 47, 0, 18, 0, 56] }, chains: { up: [1.2, 24.5, -11.5, 0.6, 24.3, 0, 52], wide: [1.2, 24.5, -10, 0.6, 24.3, 0, 46], to: { up: [1.2, 26.5, -12.5, 0.6, 26.3, 0, 52], wide: [1.2, 26, -11, 0.6, 25.8, 0, 46] }, sec: 3 }, swing: { up: [15, 3.0, 54, -2.5, 20.5, 2, 62], wide: [18, 3.0, 47, -4, 18.5, 2, 58], to: { up: [13, 12, 50, -1.5, 23, 0, 58], wide: [15, 10, 44, -4, 20.5, 0, 54] }, sec: 8 }, top: { up: [5.5, 40.5, 19, 0.6, 40.2, 0, 44], wide: [6, 41, 15, 0.4, 41, 0, 34], to: { up: [2.2, 41.6, 12.5, 0.2, 41.4, 0, 42], wide: [2.4, 41.8, 10, 0.1, 41.7, 0, 32] }, sec: 3.4 } });
+    Object.assign(S.SHOTS, { line: { up: [4, 2.6, 52, 0, 19.5, 0, 60], wide: [9, 2.6, 47, 0, 18, 0, 56] }, chains: { up: [1.2, 24.5, -11.5, 0.6, 24.3, 0, 52], wide: [1.2, 24.5, -10, 0.6, 24.3, 0, 46], to: { up: [1.2, 26.5, -12.5, 0.6, 26.3, 0, 52], wide: [1.2, 26, -11, 0.6, 25.8, 0, 46] }, sec: 1.4 }, swing: { up: [15, 3.0, 54, -2.5, 20.5, 2, 62], wide: [18, 3.0, 47, -4, 18.5, 2, 58], to: { up: [13, 12, 50, -1.5, 23, 0, 58], wide: [15, 10, 44, -4, 20.5, 0, 54] }, sec: 2.8 }, top: { up: [5.5, 40.5, 19, 0.6, 40.2, 0, 44], wide: [6, 41, 15, 0.4, 41, 0, 34], to: { up: [2.2, 41.6, 12.5, 0.2, 41.4, 0, 42], wide: [2.4, 41.8, 10, 0.1, 41.7, 0, 32] }, sec: 1.6 } });
     W.birds(0); return W;
 }
