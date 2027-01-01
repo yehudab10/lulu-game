@@ -1,6 +1,7 @@
 // features/athome/lasttold.js — 7.9 A, AFTER "told" (docs/next/home/cold.md; what it hangs in: lastpicture.js). Nobody says a word.
 // On the shelf a plant as big as a clove, with a seat belt. She looks up. And now the lens does what it has never done: it comes in, past the lamp, turns round, and there's the fourth wall, and in it a big window. Down there, across the street, a small gray car with its light on.
-// Four minutes past: it signals and goes. Dark, light, evening, and there it is again. Five past. Dark, light, evening. Six past, and the light in it goes out. Behind us the bell rings. ✋ She opens. Somebody small, with a pot.
+// Four minutes past: it signals and goes. Dark, light, evening, and there it is again; and now Lulu's at the window, and she has stood the lamp next to her. ✋ The little chain: the light goes off and on, once. Down there somebody's face goes dark and light. Five past; it goes.
+// Dark, light, evening. ✋ Off and on. And the car's door opens. Behind us the bell rings. ✋ She opens. Somebody small, with a pot.
 import * as THREE from "three";
 import { gfx } from "../../core/quality.js";
 import { readyPlatz, thing, platz } from "../fivemin/platz.js";
@@ -8,11 +9,12 @@ import { readyCar } from "../fivemin/platzcar.js";
 import { FarStreet } from "./farstreet.js";
 import { V3, PI, cl, lerp, soft } from "./stays.js";
 import { pot } from "./lobbythings.js";
+import { Kit } from "../decor/props.js";
 import { tone, noise } from "./sound.js";
 /** Seconds. She looks up · in it goes · round it goes · the window · out through it, closer and closer
- *  the first evening, all of it: she in there, looking up · the clock · off she drives · a day.   The second, three quick cuts: the clock · she · off, and a shorter day
- *  the third: the clock · she · the door, one shoe on the road, the pot · the door's shut, the light's out · the window · round again · ✋ the door, at most · it opens · she'd nearly gone again · she comes in */
-export const T = { up: 0.8, goes: 2.5, turn: 1.9, window: 0.8, near: 1.9, she: 2.3, clock: 1.6, off: 2.6, day: 2.2, clock2: 0.8, she2: 0.9, off2: 1.0, day2: 1.6, clock3: 1.0, she3: 1.2, shoe: 2.0, shut: 1.5, dark: 0.5, back: 2.0, door: 5, opens: 1.2, nearly: 2.4, in: 2.2 };
+ *  the first evening, all of it: she in there, looking up · the clock · off she drives · a day.   The second: ✋ the lamp's chain, at most · it's dark · she sees it come on again · the clock · off, and a shorter day
+ *  the third: ✋ the chain, at most · dark · she sees it · the door, one shoe on the road, the pot · the door's shut, the light's out · the window · round again · ✋ the door, at most · it opens · she'd nearly gone again · she comes in */
+export const T = { up: 0.8, goes: 2.5, turn: 1.9, window: 0.8, near: 1.9, she: 2.3, clock: 1.6, off: 2.2, day: 2.2, chain: 3.2, out: 0.4, she2: 1.3, clock2: 0.8, off2: 1.0, day2: 1.6, chain2: 2.8, she3: 1.4, shoe: 2.0, shut: 1.5, dark: 0.5, back: 2.0, door: 5, opens: 1.2, nearly: 2.4, in: 2.2 };
 const DOWN = -21, ACROSS = 78, FAR = 3.4 + ACROSS;
 export const need = () => Promise.all([readyPlatz("all"), readyCar()]);
 /** the sky over there, 0 night … 0.5 day … 1 evening */
@@ -53,7 +55,7 @@ export class Ending {
         const [d0, d1, e] = between(DAY, k), d = this.day = lerp(d0[1], d1[1], e); for (const [m, col] of this.mats) m.color.copy(col).multiplyScalar(m.isMeshBasicMaterial ? 1 - 0.80 * d : 1 + 0.7 * d); if (this.wet) this.wet.material.opacity = 1 - 0.85 * d; if (this.night) this.night.set(b[2]).lerp(c.set(a[2]), 1 - q); this.S.dusk = d > 0.002 ? 1 - d * 0.95 : 1;
     }
     /** a day goes by: dark, light, evening. The gray car's gone when it gets light, and in the evening it's there */
-    async days(secs) { this.gone = true; await this.S.Z.over(secs, k => { this.light(k); if (k > 0.74 && this.gone) this.comes(); }); this.light(1); }
+    async days(secs, then) { this.gone = true; await this.S.Z.over(secs, k => { this.light(k); if (k > 0.74 && this.gone) { this.comes(); if (then) then(); } }); this.light(1); }
     comes() { this.gone = false; this.k = 0; this.drives = false; this.park(0); this.F.car.obj.visible = true; this.lit(1); }
     /** it pulls out and goes, k metres along */
     park(m) { const F = this.F, o = F.E.obj; o.position.set(m, -0.19, ACROSS - 2.4 * soft(m / 9)); o.rotation.y = PI / 2 + 0.22 * Math.sin(PI * cl(m / 9)); for (const q of [F.star, F.lit]) q.position.x = m; F.star.position.z = o.position.z - 0.9; F.lit.position.z = o.position.z; F.car.steer = m > 0 && m < 9 ? Math.cos(PI * m / 9) * 0.5 : 0; F.p.steer = -F.car.steer; }
@@ -95,17 +97,42 @@ export class Ending {
     lamps(k) { for (const o of this.spots) o.intensity = k; }
     tock() { tone(1900, 0.03, "square", 0.02, 1500); noise(0.02, 0.05, 2600); }
     /** a day goes by outside her window */
-    async day_(secs) { this.far(); this.zoom(0.42); await this.days(secs); }
+    async day_(secs, then) { this.far(); this.zoom(0.42); await this.days(secs, then); }
+    // ── the lamp ──
+    /** She has carried it over to the window: it, and she beside it, and between the two of them, far down, the gray car. (Whoever has no lamp that stands on the floor has the disco ball: that hangs there then) */
+    brings() {
+        const S = this.S, T = this.lamp = [S.lamp_, ...S.lampsOf()].find(q => q && q.kind === "lamp" && q.body && q.it.how === "floor") || S.lamp_, x = this.pane, z = S.win.z - 0.42, at = { x: x + 0.34, z }; this.beside = [x - 0.36, z - 0.12];
+        if (T) { const b = T.body; this.was_ = { x: T.p.x, z: T.p.z, on: T.on }; if (b) { b.x = at.x; b.z = at.z; b.vx = b.vz = 0; } T.p.x = at.x; T.p.z = at.z; if (T.aim) { T.aim.x = at.x; T.aim.z = at.z; } T.on = true; }
+        const high = this.high = T && T.kind === "lamp" ? T.it.h * 0.80 : 1.62, c = this.chain = new THREE.Group(), k = new Kit(); k.cyl(0.0045, 0.0045, high - 1.10, "#D9B25C", 0, (high - 1.10) / 2, 0, { m: "shiny" }, 6); k.ball(0.022, "#D9B25C", 0, 0, 0, { m: "shiny" }); const m = k.build("Chain", { shadow: false }); m.traverse(o => o.geometry && S.R.own(o.geometry)); c.add(m); c.position.set(at.x - 0.13, 1.10, at.z - 0.10); S.set.add(c); this.pull = 0;
+        // (what stands in the way of this one picture isn't in it)
+        this.hid = S.things.filter(q => q !== T && q.g.visible && !q.flat && !q.wall && (Math.abs(q.p.x - x) < 0.55 + Math.max(q.box.max.x, q.box.max.z) && q.p.z > -2.6 && (q.box.max.y > 1.0 || q.hang) || Math.hypot(q.p.x - x, q.p.z - z) < 0.75 + Math.max(q.box.max.x, q.box.max.z)));
+    }
+    /** the picture of it: over her shoulder and down */
+    atlamp() {
+        const S = this.S, H = S.life, w = S.wide; if (!this.chain) this.brings(); S.sat_ = null; S.pose_ = ""; Object.assign(H, { on_: null, next: null, path: [], phase: "still", sat: 0, leaving: false, lying: false, flat_: false, wait: 1e9 }); H.p.x = this.beside[0]; H.p.z = this.beside[1]; H.h = 0.25; S.L.pose("stand", 0); S.L.look(this.car_()); S.life.mood = "calm"; for (const q of this.hid) q.g.visible = false; this.inroom = true; this.pull = 0; this.F.star.visible = true;
+        const at = new V3(this.pane, 2.22, S.win.z - 4.9); this.lens(at, new V3(this.pane, w ? 1.28 : 1.10, S.win.z), w ? 24 : 33);
+    }
+    /** ✋ The chain: off. (On it goes again in the next picture, which is the one from down there.) Whoever does nothing: she does it herself */
+    async pulls(most, day) {
+        const S = this.S, c = this.chain, hit = S.hand(() => c.getWorldPosition(new V3()), most); void S.Z.over(0.35, k => { this.tug = soft(k); }); S.L.look(c.position.clone()); await hit; await day; await S.Z.over(0.10, k => { this.pull = k; }); this.switch_(false); this.pulled = (this.pulled || 0) + 1; S.L.look(this.car_()); await S.wait(T.out); this.tug = 0; S.L.hand = null; this.inroom = false; for (const q of this.hid) q.g.visible = true;
+    }
+    switch_(on) { const T = this.lamp; if (T) T.on = on; this.dim = on ? 1 : 0; tone(on ? 1250 : 900, 0.025, "square", 0.05); noise(0.02, 0.08, 2600); }
+    /** an evening with the lamp in it: the day goes by, and the last bit of it is already the room */
+    async signs(day, most) { let go; const there = new Promise(q => { go = q; }), d = this.day_(day, () => { this.atlamp(); go(); }); await there; await this.pulls(most, d); }
+    /** down there: her face is dark, and then it isn't */
+    async sees(mood, secs) { this.face = 0; this.she("think"); await this.S.wait(0.28); this.switch_(true); await this.S.Z.over(0.12, k => { this.face = k; }); this.F.p.feel("oh"); await this.S.wait(0.55); this.F.p.feel(mood); await this.S.wait(secs - 0.95); this.face = null; }
+    /** the lamp's back where it stood */
+    puts() { const T = this.lamp, w = this.was_; if (!this.chain) return; this.chain.visible = false; if (T && w) { if (T.body) { T.body.x = w.x; T.body.z = w.z; } T.p.x = w.x; T.p.z = w.z; if (T.aim) { T.aim.x = w.x; T.aim.z = w.z; } T.on = w.on; } this.dim = 1; }
     async plays() {
         const S = this.S, F = this.F; S.L.look(new V3(S.life.p.x, 1.6, 4)); S.L.feel && S.L.feel("calm"); await S.wait(T.up); await this.inside(); await S.wait(T.window); await S.Z.over(T.near, k => this.zoom(k));
         // the first evening: she looks up at the window, she looks at the clock, she goes
-        this.she("think"); await S.wait(T.she); this.clock(3.9); await S.wait(0.7); this.clock(4); this.tock(); await S.wait(T.clock - 0.7); this.far(); this.zoom(1); await this.off(T.off, 0.8, true); await this.day_(T.day);
-        // the second, one minute longer
-        this.clock(5); this.tock(); await S.wait(T.clock2); this.she("think"); await S.wait(T.she2); this.she("level"); await this.off(T.off2, 0.1); await this.day_(T.day2);
-        // the third
-        this.clock(6); this.tock(); await S.wait(T.clock3); this.she("think"); await S.wait(T.she3 * 0.6); F.p.feel("held"); await S.wait(T.she3 * 0.4); await this.gets_(); this.far(); F.star.visible = false; this.zoom(1); await S.wait(T.dark); this.out = true;
+        this.she("think"); await S.wait(T.she); this.clock(3.9); await S.wait(0.7); this.clock(4); this.tock(); await S.wait(T.clock - 0.7); this.far(); this.zoom(1); await this.off(T.off, 0.8, true);
+        // the second: the lamp, off and on. She sees it. But it's five past
+        await this.signs(T.day, T.chain); await this.sees("level", T.she2); this.clock(5); this.tock(); await S.wait(T.clock2); this.she("level"); await this.off(T.off2, 0.1);
+        // the third: off and on. She doesn't look at the clock any more
+        await this.signs(T.day2, T.chain2); await this.sees("held", T.she3); await this.gets_(); this.far(); F.star.visible = false; this.zoom(1); await S.wait(T.dark); this.out = true;
         // and behind us the bell
-        S.bell(0.9); this.stands(); const home = this.home(), back = T.back; await S.Z.over(0.7, k => this.zoom(1 - k)); if (S.calm) this.lens(home.p, home.to, home.fov); else { const a = this.at, q0 = S.set.camera.quaternion.clone(), e0 = new THREE.Euler().setFromQuaternion(q0, "YXZ"), c = new THREE.PerspectiveCamera(); c.position.copy(home.p); c.lookAt(home.to); const e1 = new THREE.Euler().setFromQuaternion(c.quaternion, "YXZ"), e = new THREE.Euler(0, 0, 0, "YXZ"), y1 = e1.y + (e1.y < e0.y ? 2 * PI : 0), y = y1 - e0.y > 4.5 ? y1 - 2 * PI : y1; let k = 0; S.eye(m => { const q = soft(k); m.position.lerpVectors(a, home.p, q); m.quaternion.setFromEuler(e.set(lerp(e0.x, e1.x, q), lerp(e0.y, y, q), 0)); m.fov = lerp(this.f1, home.fov, q); }); await S.Z.over(back, u => { k = u; }); }
+        S.bell(0.9); this.puts(); this.stands(); const home = this.home(), back = T.back; await S.Z.over(0.7, k => this.zoom(1 - k)); if (S.calm) this.lens(home.p, home.to, home.fov); else { const a = this.at, q0 = S.set.camera.quaternion.clone(), e0 = new THREE.Euler().setFromQuaternion(q0, "YXZ"), c = new THREE.PerspectiveCamera(); c.position.copy(home.p); c.lookAt(home.to); const e1 = new THREE.Euler().setFromQuaternion(c.quaternion, "YXZ"), e = new THREE.Euler(0, 0, 0, "YXZ"), y1 = e1.y + (e1.y < e0.y ? 2 * PI : 0), y = y1 - e0.y > 4.5 ? y1 - 2 * PI : y1; let k = 0; S.eye(m => { const q = soft(k); m.position.lerpVectors(a, home.p, q); m.quaternion.setFromEuler(e.set(lerp(e0.x, e1.x, q), lerp(e0.y, y, q), 0)); m.fov = lerp(this.f1, home.fov, q); }); await S.Z.over(back, u => { k = u; }); }
         this.lens(home.p, home.to, home.fov); F.g.visible = this.sky.visible = false; const knob = () => new V3(S.doorX + 0.39, 1.10, -2.66); S.L.look(knob()); await S.hand(knob, T.door);
         // she opens. Somebody small, with a pot
         this.hand = 0; await S.Z.over(0.4, k => { this.hand = soft(k); }); noise(0.06, 0.12, 900); tone(196, 0.07, "triangle", 0.10, 150); const p = this.P; this.pz = -3.62; this.here = true; this.ry = 1.25; p.look(null); p.feel("level"); await S.Z.over(T.opens, k => { S.opens(soft(k)); S.hallLight.position.z = -3.19; this.hand = 1 - soft(cl(k * 2.5 - 0.6)); }); this.hand = null; S.L.look(p.B.head); S.life.mood = "calm";
@@ -121,6 +148,11 @@ export class Ending {
     folk(dt) {
         const S = this.S, p = this.P, L = S.L, W = this.where || this.here && { x: S.doorX - 0.02, y: 0.004, z: this.pz, ry: this.ry || 0 }; p.obj.visible = this.pot.visible = !!W; if (W) { p.obj.position.set(W.x, W.y, W.z); p.obj.rotation.y = W.ry; p.obj.updateMatrixWorld(true); const a = this.turnd || 0; this.pot.position.copy(p.obj.localToWorld(new V3(0, 0.70, 0.30))); this.pot.rotation.y = W.ry - 0.5 + a; this.holds(p, this.pot, 0.160, 0.10, a * 0.5); p.update(dt, { walk: this.walk || 0 }); }
         if (this.hand > 0) { const a = 1.75 * S.ajar_, x = S.doorX - 0.48 + 0.87 * Math.cos(a), z = -2.72 + 0.87 * Math.sin(a); L.hand = { x, y: 1.0, z: z + 0.10, w: this.hand, left: false }; L.reachOut(); }
+        // (at the window: her left hand on the chain, the elbow low)
+        if (this.chain) this.chain.position.y = 1.10 - 0.055 * (this.pull || 0); if (this.inroom && this.tug > 0) { const c = this.chain.position; L.hand = { x: c.x - 0.02, y: c.y, z: c.z - 0.03, w: this.tug, left: true }; L.reachOut(); }
+        if (this.inroom) { const d = this.dim == null ? 1 : this.dim, T = this.lamp, good = T && T.kind === "lamp"; this.dk = (this.dk ?? 1) + (d - (this.dk ?? 1)) * (1 - Math.exp(-dt * 22)); S.set.hemi.intensity *= lerp(0.45, 1, this.dk); S.set.sun.intensity *= lerp(0.5, 1, this.dk); if (T) for (const l of S.lights) if (good && Math.abs(l.position.x - T.p.x) < 0.3) l.position.z = T.p.z - 0.40; }
+        // her lamp, as it falls on a face down there
+        if (this.close && this.face != null) S.hallLight.intensity = lerp(1.5, 26, this.face);
     }
     /** both palms on it, left and right */
     holds(p, pot, r, y, a = 0) { p.obj.updateWorldMatrix(true, false); const m = p.obj.worldToLocal(pot.getWorldPosition(new V3())); for (const [k, g] of [["hand", 1], ["hand2", -1]]) { const h = p.obj.localToWorld(new V3(m.x + r * g * Math.cos(a), m.y + y, m.z - r * g * Math.sin(a))); p[k] = { x: h.x, y: h.y, z: h.z, w: 1, left: g > 0, g: 0.4 }; } }
