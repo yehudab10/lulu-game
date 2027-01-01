@@ -4,6 +4,18 @@
 
 **Start here:** this page → `BRIEF.md` (season 1) → `../home/BRIEF.md` and `../home/the-four.md` (season 2) → "Where every piece stands" below. The agents of the old session can't be woken from another account; everything they made is on the branches named here.
 
+## 2027-01-01, 06:45 UTC: where things stand
+
+Landing by themselves when green (scripts in /home/user/w/scratch: landgen.sh, landafter.sh), in this order:
+1. ci/next-k (811ba7869, run 53098116823): PLAY without the long wait (edc93a586 + note). Independent of the others.
+2. ci/next-m (c81d09b89, run 53100186771): chapter 6, last third (4710d7ae7 + note). Played to the end by the coordinator: clean.
+3. ci/next-n (6061edc6c, run 53100972361): chapter 5, second half (653f73eb5) merged onto next-m.
+Then: chapter 6 first half e375ae147, joined by a3ffcb on ci/story-faster-2 (based on ci/next-n); cart + gold ride (a2b5a6, ci/faster-gold); Coney in pieces (a7d51c, ci/ipad-smooth).
+The flip's reason (afc81a, ci/story-flip): the FISH picture is accepted; still three pictures and a green fivepuddle. Lands with or after 2.6 of ci/story-hints (ab7f3a).
+
+Season 2, chapter 7: ci/home-ends 4e259cb98 joins 7.1 to 7.9 (run 53098493705). To be joined next: ending A ceacc5a39 (accepted), 7.9 B (ci/home-lastkept, accepted in gray), the seams between the scenes (ci/home-left, second commit). Chapter 6: ci/home-turn. Both land together, never 6 without 7.
+Disk: about 7 GB free; builders clean their own folders in /home/user/w/scratch.
+
 ## STATE 2026-12-31, 22:15 UTC (read this first; what's further down is older)
 
 **OWNER, newest (their sister has played season 1 to the end, the owner watched):** (a) in the drives one doesn't know where to go, and the best way turns out to be to touch nothing; natural hints instead, Mirel giving directions that are TRUE; (b) the last two chapters too slow and repetitive (rain, coins, driving back and forth), "figure out something else maybe, or make it more fast-paced"; (c) too much talking there; (d) the world flip looks great but has no reason. "Fix season 1, and keep this in mind for season 2." Chapters 1 to 4, the water, the wedding: good.
