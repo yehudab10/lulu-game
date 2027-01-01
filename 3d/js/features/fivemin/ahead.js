@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { ctx, on } from "../../core/ctx.js";
 import { rehearse, stopAhead, worldView, shadowsOf, shadowDraws, drawAll } from "../../core/ahead.js";
 import { things } from "../../core/rehearse.js";
-import { keep, SHADERS } from "../../core/kept.js";
+import { keep } from "../../core/kept.js";
 import { CURTAIN } from "../../core/curtain.js";
 import * as stage from "./stage.js";
 import * as day from "./day.js";
@@ -16,14 +16,16 @@ import * as PP from "./people.js";
 import { skyAndWeather } from "../atmos/index.js";
 
 export const AHEAD = { from: null, loaded: 0, drawn: 0, over: false, WAIT: 900 };
-let turn = 0, had = null, gone = 0; const STAY = new Set();          // (a shader of one's own is found again only as long as somebody has a material with it)
+let turn = 0, had = null, left = false; const STAY = new Set();          // (a shader of one's own is found again only as long as somebody has a material with it)
 document.addEventListener("webglcontextrestored", () => { had = null; });
 const here = mine => mine === turn && ctx.state === "title";
 export function soon(who) {
     if (!CURTAIN.on) return; const mine = ++turn; stopAhead("story"); AHEAD.over = false;
+    // (she has been away: what was kept for that beat has done its work, and what's over has let its shaders go: core/kept.js › lighten. If it's the same beat again, it's made again)
+    if (left) { left = false; had = null; for (const m of STAY) { keep(m, null); m.dispose(); } STAY.clear(); }
     setTimeout(async () => {
         try {
-            if (!here(mine) || navigator.onLine === false) return; const f = await who(); if (!here(mine)) return; if (f === had && gone === SHADERS.dropped) { /* (all of it is still there: no shader has been let go since, core/kept.js › lighten) */ AHEAD.over = true; return; } await stage.needs(f, true); AHEAD.from = f; AHEAD.loaded++; if (!here(mine)) return;
+            if (!here(mine) || navigator.onLine === false) return; const f = await who(); if (!here(mine)) return; if (f === had) { AHEAD.over = true; return; } await stage.needs(f, true); AHEAD.from = f; AHEAD.loaded++; if (!here(mine)) return;
             if (!f.set && stage.lampsOf(f) >= 0) rehearse("story", q => act(q, f), "now"); else AHEAD.over = true;          // (a room has lamps of its own, and a shader is made for a number of lamps: that one's are made behind the curtain)
         } catch (e) { /* (then it comes when she presses, and whoever waits for it then hears about it) */ }
     }, AHEAD.WAIT);
@@ -42,6 +44,6 @@ function* act(q, f) {
     }
     // (a lamp of its own over that place: then every shader out there is another one, the street's as well)
     if (n) { const P = ctx.renderer.properties, L = things([ctx.scene]).filter(o => [].concat(o.material).some(m => m && P.get(m).currentProgram)); yield* q.shaders(L, V); yield* drawAll(q, L, V); yield* shadowDraws(q, undefined, undefined, lamps); AHEAD.drawn += L.length; }
-    AHEAD.over = true; had = f; gone = SHADERS.dropped;
+    AHEAD.over = true; had = f;
 }
-on("state", ({ to }) => { if (to !== "title") { turn++; stopAhead("story"); } });
+on("state", ({ to }) => { if (to !== "title") { left = true; turn++; stopAhead("story"); } });

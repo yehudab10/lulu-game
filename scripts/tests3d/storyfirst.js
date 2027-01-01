@@ -18,12 +18,17 @@ module.exports = {
     await p.addInitScript(HOOK); await p.evaluate(() => { for (const k of Object.keys(localStorage)) if (/storymode/.test(k)) localStorage.removeItem(k); });
 
     // 1. a new player: the beginning
-    if (!await page(0, true)) return; const T = await p.evaluate(() => window.__fp.frames), A = await t.L("({ A: window.__ah.AHEAD, Q: window.__q.AHEAD })"), m0 = await mem(); await t.shot("storyfirst-page"); const F = await press(); if (!F) return;
+    if (!await page(0, true)) return; const T = await p.evaluate(() => window.__fp.frames), A = await t.L("({ A: window.__ah.AHEAD, Q: window.__q.AHEAD })"), m0 = await mem(); await t.shot("storyfirst-page");
+    // (her first shot looks back at the two of them: the gold along their edge has to belong to the lens that draws them, in every picture. fivemin/coast.js › light)
+    await p.evaluate(async () => { const { hook, ctx } = await import("/3d/js/core/ctx.js"), R = window.__rim = { n: 0, wrong: 0 }; let u = null; hook("prerender", () => { if (ctx.state === "title" || ctx.view) return; if (!u) { ctx.car.obj.traverse(o => { if (!u && o.isMesh) for (const m of [].concat(o.material)) { const q = m.userData.smRim && ctx.renderer.properties.get(m).uniforms; if (q && q.uRimSun) u = q.uRimSun.value; } }); if (!u) return; }
+      const c = ctx.camera, k = ctx.car; if ((c.position.x - k.pos.x) * Math.sin(k.h) + (c.position.z - k.pos.z) * Math.cos(k.h) < 1) return; c.updateMatrixWorld(); R.n++; if (ctx.lights.sunOffset.clone().transformDirection(c.matrixWorldInverse).dot(u) < 0.9) R.wrong++; }, -1e5); });
+    const F = await press(); if (!F) return;
     const cu = await t.L("window.__cu.CURTAIN"), q = await look(p); if (process.env.STORYFIRST === "print" || q.built.length || q.first.length) for (const w of q.all) console.log("    " + w.slice(0, 260));
     console.log("    the page:", JSON.stringify(A), "most built in one", Math.max(...T.map(f => f.prog)), "· curtain", JSON.stringify(cu.log), "· programs/shapes/pictures", m0.join(), "->", (await mem()).join());
     t.check("one chapter was got ready, and no other was fetched for it", A.A.loaded === 1 && A.A.drawn > 20 && files.every(c => c === "ch1"), files.join() + " " + JSON.stringify(A.A));
     t.check("from the press on no shader is built for what she sees", q.built.length === 0 && cu.log.reduce((n, l) => n + l.shaders, 0) === 0, q.say(q.built) + " " + JSON.stringify(cu.log));
     t.check("…and hardly one is drawn for the first time", q.first.length <= 2, q.say(q.first)); await t.shot("storyfirst-one");
+    await t.until(`${X}.S.t > 4.5`, "the first shot", 120000); const rim = await t.L("window.__rim"); t.check("in every picture of her first shot the gold belongs to the lens that draws it", rim.n > 10 && rim.wrong === 0, JSON.stringify(rim));
 
     // 2. she presses at once: nothing waits for what isn't ready, the curtain does it
     if (!await page(0, false)) return; const G = await press(); if (!G) return; const C = await t.L("window.__cu.CURTAIN"), sum = C.log.reduce((n, l) => n + l.shaders, 0), worst = G.reduce((m, f) => f.prog > m.prog ? f : m);
