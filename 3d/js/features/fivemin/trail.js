@@ -38,7 +38,7 @@ const PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp 
 export const TR = { from: [34, 143.6], to: [-226, 143.6], room: [3.3, 0.9], car: [91.2, 195], cross: [5, -80, -165], wet: 0.8 };
 /** 5.1. out: the last steps from the car, past the lens and into the picture · opens: so long the first picture (s) · coins: where the first lies, and how far to the next · street: how far she may go · comes: Mirel's way round the corner · stands: the cart, waiting [x, z, h]
  *  seconds: until Mirel comes to somebody who stands still, until she puts Lulu's hands on it · near: that close to the cart, and they meet (m) */
-export const ONE = { out: [[89.7, 190.2], [87.0, 186.5], [86.7, 185.5]], opens: 2.7, coins: [86.6, 183.6, -3.9], street: [80.6, 91.6, 144, 200], comes: [[77.5, 147.9], [79, 147.9], [83.6, 148.2]], stands: [83.6, 148.2, PI / 2], still: 6, first: 1, waits: 9, corner: 79, hurries: 4.8, take: 7, near: 5.2 };
+export const ONE = { out: [[88.6, 188.7], [87.0, 186.5], [86.7, 185.5]], opens: 2.7, coins: [86.6, 183.6, -3.9], street: [80.6, 91.6, 144, 200], comes: [[77.5, 147.9], [79, 147.9], [83.6, 148.2]], stands: [83.6, 148.2, PI / 2], still: 6, first: 1, waits: 9, corner: 79, hurries: 4.8, take: 7, near: 5.2 };
 /** 5.3. from, to: along Avenue K, on the bank's side · says: how far along she begins (m) · turn: metres to a squeak here · slow, helps, foots: how fast Mirel pushes when nobody does, how long she waits before that, and before she kicks it herself (s) */
 export const TWO = { from: [3, 143.3], to: [-135, 143.3], says: 2.1, turn: 1.1, slow: 2.3, helps: 2.4, foots: 7.6 };
 let N = null;
