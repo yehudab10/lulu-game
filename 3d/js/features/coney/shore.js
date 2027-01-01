@@ -4,7 +4,7 @@
 import * as THREE from "three";
 import { ctx, on } from "../../core/ctx.js";
 import { save3d } from "../../core/save.js";
-import { makeSea } from "../../core/sea.js";
+import { makeSea, paintSea } from "../../core/sea.js";
 import { models } from "../../models.js";
 import * as H from "../../hud.js";
 import { Merger } from "../town/kit.js";
@@ -80,7 +80,7 @@ function* build(root) {          // (a yield every few ms of work, for when it g
     flat(2400, SAND.z1 - SAND.z0 + 8, 0, (SAND.z0 + SAND.z1) / 2 + 3.5, 0.04, S.sand, "Coney_sand");      // (…and on under the first of the water)
     yield;
     // (one sheet: the water, its foam and the sand it has wetted. The lamps along the pier stand in it after dark)
-    S.sea = makeSea({ x0: -2000, x1: 2000, shore: SEA.z0, y: 0.06, low, colors: w ? ["#7FA9A6", "#3F7488", "#2C536C"] : ["#58CCC0", "#1C80AE", "#175A8E"], blocks: [[PIER.x0, PIER.x1, 90, PIER.z1], [WALK.x0 - 7.4, WALK.x0 - 4.6, 78, 190], [WALK.x1 + 4.6, WALK.x1 + 7.4, 78, 190]], lamps: { x: [PIER.x0 + 0.5, PIER.x1 - 0.5], z0: PIER.z0 + 16, z1: PIER.z1, step: 26, y: 3.7 } });
+    yield* paintSea(); S.sea = makeSea({ x0: -2000, x1: 2000, shore: SEA.z0, y: 0.06, low, colors: w ? ["#7FA9A6", "#3F7488", "#2C536C"] : ["#58CCC0", "#1C80AE", "#175A8E"], blocks: [[PIER.x0, PIER.x1, 90, PIER.z1], [WALK.x0 - 7.4, WALK.x0 - 4.6, 78, 190], [WALK.x1 + 4.6, WALK.x1 + 7.4, 78, 190]], lamps: { x: [PIER.x0 + 0.5, PIER.x1 - 0.5], z0: PIER.z0 + 16, z1: PIER.z1, step: 26, y: 3.7 } });
     S.sea.mesh.name = "Coney_sea"; root.add(S.sea.mesh);
     for (let i = 0; i < 1560; i++) R();          // (the umbrellas and the rocks stand where they always stood: the old sea's two pictures took so many turns of the dice)
 
