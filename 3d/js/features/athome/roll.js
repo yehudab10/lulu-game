@@ -9,7 +9,7 @@ import { topY } from "../fivemin/footrun.js";
 import { tone, noise } from "./sound.js";
 const V = THREE.Vector3, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = clamp(k); return k * k * (3 - 2 * k); };
 /** from: seconds after she has set off · again: so long after one she didn't get · bites: when, after she has it; the last one is all of it · ahead: how far away the roof may be */
-const TR = { from: 13, again: 3, bites: [1.0, 2.1, 3.2], ahead: [4.2, 15], in: 0.95 };
+const TR = { from: 10, again: 3, bites: [1.0, 2.1, 3.2], ahead: [4.2, 15], in: 0.95 };
 export class Treat {
     constructor({ mesh, gray, set, low }) {
         const p = this.p = PP.guest(8, { a: "#B4685A", d: "#EFE3CB", hair: "#8A5A34" }).wear({ pearls: false }), k = this.k = p.obj.scale.y; void gray; p.obj.traverse(q => { if (q.isMesh) { q.frustumCulled = false; if (low) q.castShadow = false; } }); set.add(p.obj); this.arm = 1;

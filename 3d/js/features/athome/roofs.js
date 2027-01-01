@@ -1,4 +1,4 @@
-// features/athome/roofs.js — WHAT ONE REMEMBERS OF THE ROOFS (season 2, chapter 7; docs/next/home/cold.md 7.4): every third house has something on it, and it does something when she comes; and what gets loose up there comes rolling past her, more of it the longer it goes on.
+// features/athome/roofs.js — WHAT ONE REMEMBERS OF THE ROOFS (season 2, chapter 7; docs/next/home/cold.md 7.4): every other house has something on it, and it does something when she comes; and what gets loose up there comes rolling past her, more of it the longer it goes on.
 //     const q = new Roofs({ many, gray, set, low, man, fx })     many(geometry, material, n): an instanced mesh, in the picture · man: somebody who can sit (people.js)
 //     q.begin()     q.give(house)     every frame: q.update(dt, { lines, run, time, worse })     worse: 0 … 1, how bad it is by now
 //     house: { x, w, y, base, hw, hl, vw, line: { s } } (../fivemin/footrun.js, slide.js). What stands at the outer edge takes some of its width: house.keep.
@@ -13,7 +13,7 @@ const V = THREE.Vector3, PI = Math.PI, clamp = (x, a = 0, b = 1) => Math.min(b, 
 /** On the row she's on, one after the other; beside her, what one sees from far away. KEEP: meters it takes at the outer edge */
 const WHAT = ["pool", "man", "wash", "coop", "boards", "tank"], ASIDE = ["tank", "wash", "coop"], KEEP = { coop: 1.5, tank: 1.7, man: 1.05 };
 /** What comes loose, seconds after she has set off. There's one shoe. */
-export const LOOSE = [[13, "pot"], [19, "shoe"], [24, "cart"], [28, "pot"], [31, "pot"], [35, "cart"], [38, "pot"]];
+export const LOOSE = [[8, "pot"], [12, "shoe"], [16, "cart"], [19, "pot"], [22, "pot"], [25, "cart"], [28, "pot"]];
 const SND = {
     sheet: () => noise(0.16, 0.06, 1700), splash: () => { noise(0.35, 0.13, 1300); tone(420, 0.16, "sine", 0.06, 210); tone(610, 0.12, "sine", 0.04, 300, 0.07); }, birds: () => { for (let i = 0; i < 9; i++) noise(0.045, 0.05, 900 + (i % 3) * 260, i * 0.07); }, feet: () => tone(190, 0.09, "triangle", 0.05, 250),
     boing: () => { for (let i = 0; i < 6; i++) tone(150 - i * 5, 0.07, "triangle", 0.11 * (1 - i / 7), 118 - i * 4, i * 0.075); }, glug: () => { for (let i = 0; i < 3; i++) tone(120 + i * 26, 0.13, "sine", 0.11, 84, i * 0.16); },
@@ -48,7 +48,7 @@ export class Roofs {
         this.begin();
     }
     begin() { this.n = this.n2 = 0; this.loose = []; this.next = 0; this.t = 0; }
-    give(h, hers) { h.keep = 0; h.what = null; h.did = 0; h.at = null; if (h.off) return; if (!h.line.houses.length) { h.line.due = true; return; } if (h.i % 3 === (h.line.s ? 2 : 1)) h.line.due = true; const s = h.line.s ? 1 : -1; if (!h.line.due || (h.bumps || []).some(b => b.x * s > 0)) return;          /* (not where a chimney stands) */ h.line.due = false; h.what = hers ? WHAT[this.n++ % WHAT.length] : ASIDE[this.n2++ % ASIDE.length]; h.keep = KEEP[h.what] || 0; }
+    give(h, hers) { h.keep = 0; h.what = null; h.did = 0; h.at = null; if (h.off) return; if (!h.line.houses.length) { h.line.due = true; return; } if (h.i % 2 === (h.line.s ? 0 : 1)) h.line.due = true; const s = h.line.s ? 1 : -1; if (!h.line.due || (h.bumps || []).some(b => b.x * s > 0)) return;          /* (not where a chimney stands) */ h.line.due = false; h.what = hers ? WHAT[this.n++ % WHAT.length] : ASIDE[this.n2++ % ASIDE.length]; h.keep = KEEP[h.what] || 0; }
     put(k, x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) { const m = this.m[k]; if (this.c[k] >= many_[k]) return; m.setMatrixAt(this.c[k]++, this.M.compose(this.p.set(x, y, z), this.Q.setFromEuler(this.E.set(rx, ry, rz, "YXZ")), this.s.set(sx, sy, sz))); }
     update(dt, { lines, run: r, time, worse, hang }) {
         this.t += dt; this.c = Object.fromEntries(Object.keys(SHAPES).map(k => [k, 0])); let him = null; const [hx, hz] = hang, t = time;

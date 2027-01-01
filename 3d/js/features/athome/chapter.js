@@ -110,7 +110,7 @@ export const SCENES = {
     edge: walks(() => import("./edge.js"), null, "edge73"),
     // (7.5: the pen, and twelve rows)
     left: walks(() => import("./left.js"), null, "left75"),
-    // (7.4: uphill, all four stretches)
+    // (7.4: uphill, the three stretches; bath, somebody's bathroom, isn't in the row any more: it was the same once more. It still opens under its own address)
     roofs: { ears: "hillrun", need: async () => (await import("./slide.js")).needSlide(), open: async o => HOT(new (await import("./slide.js")).Slide({ ...o, part: "roofs" })) }, supper: { ears: "hillsupper", need: async () => (await import("./supper.js")).needSupper(), open: async o => HOT(new (await import("./supper.js")).Supper(o)) },
     bath: { ears: "hillbath", need: async () => { await import("./bath.js"); await (await import("./supper.js")).needSupper("hillbath"); }, open: async o => HOT(new (await import("./bath.js")).Bath(o)) }, avenue: { ears: "hillrun", need: async () => (await import("./slide.js")).needSlide(), open: async o => HOT(new (await import("./slide.js")).Slide({ ...o, part: "avenue" })) },
     /* 7.8 C: whoever went to the cold table with Ima's pot in their head (fivemin/ch13.js: "nothing") */ nothing: { walk: true, ears: "usingthis", need: async () => (await import("./usingthis.js")).need(), open: async o => (await import("./usingthis.js")).open(o) },
@@ -123,7 +123,7 @@ export const ORDER = ["lamp", "paper", "lobby", "empty", "couch", "cupboard", "h
 /** Chapter 2 */
 export const ORDER2 = ["evening", "newbutton"];
 /** Uphill (7.4) */
-export const UPHILL = ["edge", "roofs", "supper", "bath", "avenue"];
+export const UPHILL = ["edge", "roofs", "supper", "avenue"];
 /** Which row a scene stands in: chapter 1, the evening of 3.6 (the way in, and dinner), 6.5, or uphill */
 export const rowOf = id => [ORDER, ["dinnerway", "dinner"], ["rolls", "line"], ["onlylamp", "lamproom"], UPHILL].find(r => r.includes(id)) || [id];
 ctx.athome = { play, which, get now() { return now(); } };

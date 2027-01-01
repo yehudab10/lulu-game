@@ -29,14 +29,14 @@ import "./coldlines.js";
 const ease = k => (k = cl(k), k * k * (3 - 2 * k)), HALF = 0.5, PARTS = ["push", "finger", "mine", "off", "runs"];
 export const need = () => needFullroom();
 export const open = async (o = {}) => { await need(); return warm(new Edge(o)); };
-/** Seconds. turn: they all turn round · sea, bow: how long it takes · edge: before anything slides · waits: nobody does anything, and she does · mine: how long her finger stays at most · free: so long without a touch; all: after so long in any case */
-export const T73 = { turn: 1.7, sea: 6.2, bow: 3.4, edge: 2.8, waits: 5, mine: 6.5, free: 4, all: 20 };
+/** Seconds. turn: they all turn round · sea, bow: how long it takes, falls: the bow begins while the sea's still going · edge: before anything slides · waits: nobody does anything, and she does · mine: how long her finger stays at most · free: so long without a touch; all: after so long in any case */
+export const T73 = { turn: 1.0, sea: 4.2, falls: 2.4, bow: 2.6, edge: 1.5, waits: 5, mine: 6.5, free: 4, all: 20 };
 /** which numbers of the row have somebody in their kitchen; who's pushed back up first */
 const LADY = 1, FIRST = 0, HIS = 4;
 export class Edge extends Scene {
     constructor(o) {
         super(o); const s = this.room = makeSet({ light: "indoor", shadows: gfx.T.shadows, sky: "#2a1c14" }), low = this.low = !gfx.T.shadows, wide = isWide(), own = x => { s.own(x); return x; }; this.L = { v: 0, x: 0, y: 0, z: 0, h: 0, way: [] }; this.calm = !!calmly(); s.scene.fog = new THREE.Fog(HILL7.haze, 14, 118); s.camera.far = Math.max(s.camera.far, 400); s.camera.updateProjectionMatrix();
-        const D = this.D = { tips: {}, reach: {}, want: {} }, u = this.u = fullroom({ wide, apart: true }); layout73(u, D); s.add(u.obj); u.lights(s); u.dummies(false); const B = this.B = bigBoard({ wide, low, light: true }); u.board.add(B.obj); const C = this.C = coldtable(u, B, { low, sea: 0 }).tip(1); if (B.parts.cars) B.parts.cars.visible = false; const O = this.O = edgeView({ low, own }); O.calm = this.calm; O.k = 0; O.sea(0).bow(0); u.view.add(O.g); const S = this.S_ = smallRow({ own }); C.on.add(S.g); this.R = new Row({ first: -1.2 }); this.W = new Late(this.R, HALF); this.R.k = 0; this.lamp = 0; this.lamps = []; u.obj.updateMatrixWorld(true);
+        const D = this.D = { tips: {}, reach: {}, want: {} }, u = this.u = fullroom({ wide, apart: true }); layout73(u, D); s.add(u.obj); u.lights(s); u.dummies(false); const B = this.B = bigBoard({ wide, low, light: true }); u.board.add(B.obj); const C = this.C = coldtable(u, B, { low, sea: 0 }).tip(1); if (B.parts.cars) B.parts.cars.visible = false; const O = this.O = edgeView({ low, own }); O.calm = this.calm; O.k = 0; O.sea(0).bow(0); u.view.add(O.g); const S = this.S_ = smallRow({ own }); C.on.add(S.g); this.R = new Row({ first: this.o.from ? -1.2 : -0.35 }) /* (so the lady's kitchen comes by when the edge has been seen, not seven seconds later) */; this.W = new Late(this.R, HALF); this.R.k = 0; this.lamp = 0; this.lamps = []; u.obj.updateMatrixWorld(true);
         const hand = who => { const h = new Hand({ who, size: 0.92, sleeve: 1.3, thin: 0.8 }); h.grip = { g: 0.86, ix: 0.04, th: 0.7 }; s.add(h.g); h.g.visible = false; return { h, at: new V3(0.9, TOP + 0.4, 1.5 + LAST), to: null, k: 0 }; }; this.mine = hand(undefined); this.hers = hand(() => { const p = CAST_.mother(); p.free ||= () => p.obj.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); return p; });
         this.E = ears73(); this.SHOTS = { ...SHOTS73 }; this.beat = "turn"; this.touches = 0; this.log = []; this.use(s, null); u.scene("turn73"); u.update(1 / 30); this.cut("turn"); this.taps(); this.go(() => this.plays());
     }
@@ -57,35 +57,35 @@ export class Edge extends Scene {
         if (!from) {
             E.rumble(); await this.wait(T73.turn);
             // the sea goes home; the bow leans, comes undone, and lies down; and behind them there it stands
-            this.beat = "sea"; this.shows("win73"); this.cut("win"); E.sea(); await this.wait(0.4); await this.over_(T73.sea, k => O.sea(k)); this.beat = "bow"; E.bow(); await this.over_(T73.bow, k => O.bow(k)); this.beat = "edge"; await this.wait(T73.edge);
+            this.beat = "sea"; this.shows("win73"); this.cut("win"); E.sea(); await this.wait(0.2); { const t0 = this.t, whole = T73.falls + T73.bow; await this.when(() => { const q = this.t - t0; O.sea(q / T73.sea); if (q >= T73.falls) { if (this.beat === "sea") { this.beat = "bow"; E.bow(); } O.bow((q - T73.falls) / T73.bow); } return q >= whole; }, whole + 5); } /* (the bow comes undone while the sea is still on its way: the two belong together, and it's ten seconds sooner that she may do something) */ this.beat = "edge"; await this.wait(T73.edge);
             // and all of it begins to slide. A lady at her kitchen window goes by, and gives her a look
-            this.beat = "slides"; await this.over_(1.6, k => { O.k = R.k = ease(k); E.slides(ease(k)); }); await this.when(() => this.W.at[LADY] > -1.05, 14); O.lady.look = this.set.camera.position; await this.wait(2.2);
+            this.beat = "slides"; await this.over_(1.4, k => { O.k = R.k = ease(k); E.slides(ease(k)); }); await this.when(() => this.W.at[LADY] > -1.05, 14); O.lady.look = this.set.camera.position; await this.wait(1.4);
         } else { O.sea(1).bow(1); O.k = R.k = 1; E.slides(1); for (let i = 0; i < 270; i++) { R.step(1 / 30); this.W.step(1 / 30); } }
         if (does("push")) {
             // ✋ whoever pushes one back up now: it comes back, and three others with it, faster
-            this.beat = "push"; this.shows("both73"); this.cut("both"); await this.wait(0.5); this.pick = null; const by = await this.hand(this.spotAt(FIRST), T73.waits), i = this.pick ?? FIRST; this.log.push(["push", by, i]); this.puts(this.mine, i); await this.wait(0.35); R.pushes(i); rumble(0.3, 0.2, 90); await this.wait(0.55); this.lifts(this.mine); await this.wait(2.3);
+            this.beat = "push"; this.shows("both73"); this.cut("both"); await this.wait(0.3); this.pick = null; const by = await this.hand(this.spotAt(FIRST), T73.waits), i = this.pick ?? FIRST; this.log.push(["push", by, i]); this.puts(this.mine, i); await this.wait(0.35); R.pushes(i); rumble(0.3, 0.2, 90); await this.wait(0.55); this.lifts(this.mine); await this.wait(1.5);
         }
         if (does("finger")) {
             // the young woman has only one hand free
-            this.beat = "finger"; if (this.shot !== "both") { this.shows("both73"); this.cut("both"); } await this.when(() => R.at[LADY] > -0.16, 9); this.puts(this.hers, LADY); await this.when(() => R.at[LADY] > -0.02, 3); this.holds(LADY); await this.wait(HALF + 1.3);
-            this.beat = "lady"; O.lady.look = null; this.cut(this.sees("lady")); await this.wait(0.7); O.lady.does("down"); await this.wait(2.7);
-            this.beat = "icing"; this.shows("mother73"); this.cut("mother"); await this.wait(1.3); this.u.says("lulu"); await this.say("foryoutoo"); this.u.says(null); { const f = this.u.who.mother.p; f.feel({ wide: 0.75, ache: 0.55, browL: 1, browR: 0.6, press: 0.35 }); f.look(new V3(0.27, 1.42, 1.9 + LAST)); } await this.over_(0.45, k => { D.wonders = k; }); await this.wait(1.0); D.wonders = 0; O.lady.does("holds"); this.shows("both73"); this.cut("both"); await this.wait(0.5); this.lifts(this.hers); this.holds(LADY, false); await this.wait(2.0);
+            this.beat = "finger"; if (this.shot !== "both") { this.shows("both73"); this.cut("both"); } await this.when(() => R.at[LADY] > -0.16, 9); this.puts(this.hers, LADY); await this.when(() => R.at[LADY] > -0.02, 3); this.holds(LADY); await this.wait(HALF + 0.9);
+            this.beat = "lady"; O.lady.look = null; this.cut(this.sees("lady")); await this.wait(0.4); O.lady.does("down"); await this.wait(2.2);
+            this.beat = "icing"; this.shows("mother73"); this.cut("mother"); await this.wait(0.9); this.u.says("lulu"); await this.say("foryoutoo"); this.u.says(null); { const f = this.u.who.mother.p; f.feel({ wide: 0.75, ache: 0.55, browL: 1, browR: 0.6, press: 0.35 }); f.look(new V3(0.27, 1.42, 1.9 + LAST)); } await this.over_(0.45, k => { D.wonders = k; }); await this.wait(0.8); D.wonders = 0; O.lady.does("holds"); this.shows("both73"); this.cut("both"); await this.wait(0.4); this.lifts(this.hers); this.holds(LADY, false); await this.wait(1.1);
             // and then there are fingers everywhere, one here, one there
-            this.beat = "fingers"; this.shows("fingers73"); const six = R.near(3.55); this.track = { six }; this.cut("six"); await this.wait(0.35); D.want.six = 1; await this.when(() => R.at[six] > 3.70, 2); this.holds(six); await this.wait(1.5); this.holds(six, false); D.want.six = 0; await this.wait(0.4);
-            D.tips.tree1 = new V3(0.032, TOP + 0.075 + rise(0.03), 1.055 + LAST); D.tips.tree2 = new V3(0.100, TOP + 0.080 + rise(0.1), 1.055 + LAST); D.want.tree1 = D.want.tree2 = 1; this.cut("trees"); await this.wait(2.2); D.want.tree1 = D.want.tree2 = 0;
-            const q = R.near(-3.2); this.track = { robe: q }; this.cut("robe"); D.want.robe = 1; await this.wait(0.7); R.pushes(q); await this.wait(1.5); D.want.robe = 0; await this.wait(0.7); this.track = null; this.shows("pocket73"); this.cut("robe"); await this.wait(1.0);
+            this.beat = "fingers"; this.shows("fingers73"); const six = R.near(3.55); this.track = { six }; this.cut("six"); await this.wait(0.35); D.want.six = 1; await this.when(() => R.at[six] > 3.70, 2); this.holds(six); await this.wait(1.1); this.holds(six, false); D.want.six = 0; await this.wait(0.3);
+            D.tips.tree1 = new V3(0.032, TOP + 0.075 + rise(0.03), 1.055 + LAST); D.tips.tree2 = new V3(0.100, TOP + 0.080 + rise(0.1), 1.055 + LAST); D.want.tree1 = D.want.tree2 = 1; this.cut("trees"); await this.wait(1.6); D.want.tree1 = D.want.tree2 = 0;
+            const q = R.near(-3.2); this.track = { robe: q }; this.cut("robe"); D.want.robe = 1; await this.wait(0.5); R.pushes(q); await this.wait(1.4); D.want.robe = 0; await this.wait(0.5); this.track = null; this.shows("pocket73"); this.cut("robe"); await this.wait(0.9);
         }
         if (does("mine")) {
             // ✋ Lulu does it, too. It holds; and she leaves it there
             this.beat = "mine"; this.shows("both73"); this.cut("both"); let i = this.man = R.at[HIS] > 0.2 || R.at[HIS] < -3 ? R.near(-0.6) : HIS; await this.when(() => R.at[i] > -0.55, 14); this.pick = null; const by = await this.hand(this.spotAt(i), T73.waits); this.log.push(["mine", by, i]); i = this.man = this.pick ?? i; this.puts(this.mine, i); await this.wait(0.3); this.holds(i); rumble(0.25, 0.1, 50); await this.wait(HALF + 0.5);
-            this.beat = "man"; this.cut(this.sees("man")); await this.wait(0.4); O.man.does("down"); await this.wait(1.9); this.beat = "leaves"; this.cut("both"); const t0 = this.t; this.lampAt = this.t + 1.6; await this.when(() => R.stuck >= 3 && this.t - t0 > 2.5, T73.mine); await this.wait(0.6);
+            this.beat = "man"; this.cut(this.sees("man")); await this.wait(0.3); O.man.does("down"); await this.wait(1.6); this.beat = "leaves"; this.cut("both"); const t0 = this.t; this.lampAt = this.t + 1.6; await this.when(() => R.stuck >= 3 && this.t - t0 > 2.5, T73.mine); await this.wait(0.4);
             this.beat = "peg"; this.shows("peg73"); this.cut("peg"); await this.wait(0.3); this.u.says("peg"); await this.say("takehandsoff"); this.u.says(null); await this.wait(0.25);
         } else { this.man = R.near(0); this.puts(this.mine, this.man); this.R.holds(this.man); }
         // ✋ LET GO. Nothing else: not touching anything
         if (does("off")) { this.beat = "off"; this.shows("both73"); this.cut("both"); this.still = this.off = 0; this.mineOn = this.man; await this.when(() => this.still >= T73.free || this.off >= T73.all); this.log.push(["off", +this.off.toFixed(1), this.touches]); }
-        for (const i of [...R.held]) R.holds(i, false); this.lifts(this.mine); this.beat = "empty"; this.shows("empty73"); this.cut("empty"); E.slides(0.45); await this.wait(2.6);
+        for (const i of [...R.held]) R.holds(i, false); this.lifts(this.mine); this.beat = "empty"; this.shows("empty73"); this.cut("empty"); E.slides(0.45); await this.wait(2.0);
         // it's quieter. It doesn't stop. And down there there's somebody who isn't sliding
-        this.beat = "dot"; this.shows("win73"); O.dot(1); this.cut("win"); await this.wait(0.5); this.cut("dot", 2.6); await this.wait(4.0); await this.runs();
+        this.beat = "dot"; this.shows("win73"); O.dot(1); this.cut("win"); await this.wait(0.4); this.cut("dot", 2.2); await this.wait(3.0); await this.runs();
     }
     /** a kitchen out there, from the window (in the room's meters) */
     sees(n) { const v = this.O.g.localToWorld(this.O.at(n, new V3())), P = isWide() ? [v.x + 0.10, v.y + 0.10, v.z + 1.75, v.x + 0.06, v.y - 0.02, v.z, 34] : [v.x + 0.06, v.y + 0.12, v.z + 1.75, v.x, v.y - 0.04, v.z, 42]; this.SHOTS[n] = { up: P, wide: P }; return n; }
