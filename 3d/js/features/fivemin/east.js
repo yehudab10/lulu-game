@@ -25,8 +25,8 @@ import { film } from "./uptown.js";
 import { Eye, Clock, wrap, tau, handsOn } from "./trailkit.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, _v = new THREE.Vector3();
 /** The set's metres (dish.js). lane: where the cart goes · doors: where the first of the eight is, and how far to the next; wide, front: a house, and where it stands (x) · secs: so long each picture · goes: how fast they walk
- *  stops: the cart, before her house · step: where the ninth lies, and how high; there: she stands at it · door: she stands at that · porch, high: from here on she's up on it · up: how long her hand stays there; rings: so long after the cart rang (s) */
-export const EA = { lane: -1.15, doors: [84, 4.2], wide: 4.2, front: -5.7, secs: [2.0, 1.15, 1.05, 0.95, 0.9, 0.85, 0.8, 1.1], goes: 1.3, turn: 1.8, stops: 51.6, step: [-3.72, 0.40, 53.02], there: [-3.55, 52.38], door: [-9.52, 52.82], porch: -6.55, high: 0.36, up: 5.5, rings: 1.3 };
+ *  way: over the grass and up on her porch (high): comein.js, the end of chapter 6, walks along it · stops: the cart, before her house · step: where the ninth lies, and how high; there: she stands at it · door: she stands at that · porch, high: from here on she's up on it · up: how long her hand stays there; rings: so long after the cart rang (s) */
+export const EA = { lane: -1.15, doors: [84, 4.2], wide: 4.2, front: -5.7, secs: [2.0, 1.15, 1.05, 0.95, 0.9, 0.85, 0.8, 1.1], goes: 1.3, turn: 1.8, stops: 51.6, step: [-3.72, 0.40, 53.02], there: [-3.55, 52.38], door: [-9.52, 52.82], way: [[-4.4, 51.5], [-6.0, 50.9], [-7.4, 51.3], [-9.5, 52.0]], porch: -6.55, high: 0.36, up: 5.5, rings: 1.3 };
 let N = null; export const now = () => N;
 export const need = () => { fetchHome(); return Promise.all([D.need(), FOLK.ready("lulu", "mirel"), X.load("write"), X.load("push"), cartReady()]); };
 /** EIGHT FRONT DOORS, one next to the other: brick, a stoop, a door of its own colour, and beside it what lives there: a scooter, a plant, boots, a broom, milk. One shape. */
