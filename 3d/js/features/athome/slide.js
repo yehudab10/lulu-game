@@ -129,7 +129,7 @@ export class Slide {
         return {
             step: T => SND.step(T.car ? 2 : T.k === undefined ? 3 : T.k), hop: () => { SND.hop(); this.air(); }, jump: () => { this.did = (this.did || 0) + 1; if (this.run.from === this.ground) this.jumped = true; SND.jump(); rumble(0.1, 0.3, 60); this.air(); }, bump: () => { SND.bump(); rumble(0.3, 0.3, 80); this.air(); },
             land: (T, v, own) => {
-                if (T.car) { const c = T; c.sag = 0.12; } if (own && v > 0.5 && T.line && T !== this.run.from) this.run.slow = Math.max(this.run.slow, T4.good);
+                if (T.car) { const c = T; c.sag = 0.12; } if (own && v > 0.5 && T.line && T !== this.run.from && !this.run.R.aims) this.run.slow = Math.max(this.run.slow, T4.good);
                 if (v > 0.5) { SND.land(T.k === undefined ? 1 : T.k, v); this.puff(v); rumble(clamp(v * 0.05), 0.1, 70); } if (!T.bow && !T.ground && !T.car && !T.yard && v > 0.5) { SND.note(TUNE[this.tune % TUNE.length], own); this.tune = own || this.run.alone ? this.tune + 1 : this.tune; } this.L.pose(this.has ? "athomePot" : "stand", 0.10); this.foot = -(this.foot || 1);
             },
             soft: T => { this.miss++; SND.soft(); rumble(0.4, 0.2, 140); this.L.pose("crouch", 0.10); if (T.loose) { this.chairT = T; this.chair.visible = true; this.chairAge = 0; } }, up: () => { SND.up(); this.air(); },
