@@ -1,6 +1,6 @@
 // features/fivemin/minivan.js — 5.6 INSIDE HIS CAR (chapter 5, docs/next/five/trail.md), state "smRide". From above (above.js) one sees where he drives; here one sees him.
-//   need() · ride({ wrote, own, crossed, quit }) → a promise of { u }: how far he is. It begins and ends in black. quit(): somebody left the story in the middle of it.
-// Nobody says anything. He drives over what lies there, and it rings: the road, the coins and the light are 5.5's (sheet.js, shore.js), his way is everybody's (line.js).
+//   need() · ride({ wrote, own, crossed, sun, quit }) → a promise of { u }: how far he is. It begins and ends in black. quit(): somebody left the story in the middle of it.
+// The sun is coming up while he drives (`sun`: how far it is by now). Nobody says anything. He drives over what lies there, and it rings: the road, the coins and the light are 5.5's (sheet.js, shore.js), his way is everybody's (line.js).
 // The car: x to his left, y up, z ahead, the middle of the car on 0. He sits in it as he is, half a metre off the ground.
 import * as THREE from "three";
 import { ctx, registerState, setState } from "../../core/ctx.js";
@@ -42,7 +42,7 @@ const shake = (S, t, k) => { const q = Math.max(0, sin(t * 17)) * (0.55 + 0.45 *
 const HIM = {
     name: "His", still: "doze", seat: "doze", mood: "gone", eager: 1.1, step: { stride: 0.7, lift: 0.04, bob: 0, sway: 0, roll: 0 }, style: { d: "#2c3347", hair: "#4a2f1e", skin: "#fdeadd" },
     moods: {
-        gone: { heavy: 0.92, sad: 0.35, frown: 0.18, head: [0.04, 0, 0] }, start: { wide: 0.9, browL: 0.8, browR: 0.8, open: 0.18, head: [-0.03, 0, 0] }, asks: { wide: 0.45, browL: 0.95, browR: 0.30, sad: 0.25, open: 0.12, head: [0.02, 0, 0.04] }, sees: { wide: 0.65, browL: 0.7, browR: 0.7, sad: 0.35, open: 0.30, smile: 0.15 },
+        gone: { heavy: 0.92, sad: 0.35, frown: 0.18, head: [0.04, 0, 0] }, start: { wide: 0.9, browL: 0.8, browR: 0.8, open: 0.18, head: [-0.03, 0, 0] }, sees: { wide: 0.65, browL: 0.7, browR: 0.7, sad: 0.35, open: 0.30, smile: 0.15 },
         smile: { smile: 0.80, browL: 0.6, browR: 0.6, squint: 0.15, sad: 0.2 }, laugh: { laugh: 0.85, browL: 0.7, browR: 0.7, squint: 0.35 }, loud: { laugh: 1, browL: 0.8, browR: 0.8, squint: 0.55, blink: 0.25, head: [-0.10, 0, 0.03] },
     },
     poses: {
@@ -51,8 +51,6 @@ const HIM = {
         // both hands, bolt upright
         up: { ...TWO, spine: [0.02, 0, 0], chest: [0.02, 0, 0], neck: [0.05, 0, 0], head: [-0.06, 0, 0] },
         peer: { ...TWO, hips: [0, -0.268, 0.030], spine: [0.10, 0, 0], chest: [0.08, 0, 0], neck: [0.08, 0, 0], head: [-0.16, 0, 0] },
-        // who was that? One arm over the other seat
-        back: { ...SIT, turn: [0, -0.16, 0], spine: [-0.02, -0.34, 0.03], chest: [-0.02, -0.44, 0.04], neck: [0, -0.24, 0], head: [0.04, -0.12, 0.04], L: held(1, -0.9), R: { h: [-0.470, 1.010, -0.130], e: [-1, -0.7, 0.4], f: [-0.55, -0.10, -0.80], p: [-0.10, -0.98, 0.05], g: 0.25 }, live(S, t, p) { S.L = held(1, -0.9 - (p.steer || 0)); } },
         drive: TWO,
         laugh: { ...TWO, spine: [-0.02, 0, 0], chest: [0.02, 0, 0], head: [-0.07, 0, 0.03], live(S, t, p) { steer(S, p); shake(S, t, 1); } },
         loud: { ...TWO, spine: [-0.06, 0, 0], chest: [-0.05, 0, 0], neck: [-0.05, 0, 0], head: [-0.16, 0, 0.05], live(S, t, p) { steer(S, p); shake(S, t, 1.9); S.head[2] += 0.05 * sin(t * 2.1); } },
@@ -106,7 +104,7 @@ function car(S) {
     // the instruments: two small dials and a clock, they light his shirt from below
     const lit = (w, h, c, k, x, y, z, rx) => { const m = add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide }))); m.position.set(x, y, z); m.rotation.set(rx, PI, 0); return m; }; lit(0.30, 0.055, "#7fd3e8", 0.55, SEAT.x, 1.098, 0.602, -0.25); lit(0.07, 0.020, "#ffb14a", 0.9, 0, 0.990, 0.578, -0.2);
     const dial = new THREE.PointLight("#8fd4ee", 0.10, 1.6, 2); dial.position.set(SEAT.x, 1.10, 0.50); const gold = new THREE.PointLight("#ffb04a", 0, 5, 1.6); gold.position.set(0.15, 1.18, 1.25); const road = new THREE.PointLight("#a9b9e6", 0.80, 4, 1.4); road.position.set(-0.10, 1.35, 1.10); g.add(dial, gold, road);
-    const back = new THREE.Object3D(); back.position.set(-0.45, 1.30, -4); g.add(back); return { g, turn, cup, gold, back };
+    return { g, turn, cup, gold };
 }
 
 // ───────────── THE LENS ─────────────
@@ -134,7 +132,7 @@ registerState("smRide", {
     update(dt) { if (N) tick(dt); },
 });
 export function ride(o = {}) {
-    if (N) close(!N.over); HUD.prompt(""); const S = makeSheet(), L = lines(o.wrote, o.own).filter(c => c.stroke !== -1).sort((a, b) => a.u - b.u), any = read(o.wrote || "").length > 0, his = any ? L : L.filter(c => c.stroke === -2), W = X.mouth(), cam = S.set.camera; cam.near = 0.05; S.U.uNear.value = 1; S.set.hemi.intensity = 0.85; S.set.sun.intensity = 0.35;
+    if (N) close(!N.over); HUD.prompt(""); const S = makeSheet(), L = lines(o.wrote, o.own).filter(c => c.stroke !== -1).sort((a, b) => a.u - b.u), any = read(o.wrote || "").length > 0, his = any ? L : L.filter(c => c.stroke === -2), W = X.mouth(), cam = S.set.camera; cam.near = 0.05; S.U.uNear.value = 1; S.set.hemi.intensity = 0.85; S.set.sun.intensity = 0.35; if (o.sun) { S.U.uDawn.value = 0.95; S.U.uSun.value.y = o.sun[1] + 0.03; S.set.hemi.color.set("#ffc2ae"); S.set.hemi.groundColor.set("#5a4250"); S.set.hemi.intensity = 1.25; S.set.sun.color.set("#ff9a52"); S.set.sun.intensity = 3.4; S.set.sun.position.set(60, 16, -80); }
     const shore = makeShore(S), gold = new Gold(L.length + 8); for (const c of L) c.i = gold.add(c.u, c.v, true); S.set.scene.add(gold.obj); S.set.own(...gold.obj.children.flatMap(m => [m.geometry, m.material]));
     const mine = L.filter(c => c.stroke === -2), end = L.filter(c => c.stroke !== -2 && (any || c.u < 20)).at(-1), first = L[0].u;
     N = { S, L, o, any, W, shore, gold, mine, first, end: end ? end.u : first, way: his.length ? road(his) : null, car: car(S), him: him(S), Z: waits(), t: 0, from: any ? cl(L[0].v, -5, 5) : RIDE.lane, u: first - 1.5 - RIDE.doze * 2.6, v: RIDE.doze, want: RIDE.doze, on: null, next: 0, dings: 0, ding: 9, flash: 0, steer: 0, yaw: PI / 2, shot: "doze", in: 0, log: ["doze"], over: false, born: true };
@@ -159,21 +157,20 @@ function tick(dt) {
 // ───────────── WHAT HAPPENS ─────────────
 async function play(n) {
     const gone = () => N !== n, { Z, him: H } = n, { wait, when } = Z, laugh = (take, vol) => n.W.play("his-laugh", { take, vol });
-    await 0; if (gone()) return; void fade(0, 0.7); await when(() => n.dings > 0, 5); if (gone()) return;
+    await 0; if (gone()) return; void fade(0, 0.4); await when(() => n.dings > 0, 3); if (gone()) return;
     // ding
-    n.want = RIDE.slow; await wait(0.12); if (gone()) return; H.feel("start"); H.pose("up", 0.28); n.log.push("up"); await wait(1.05); if (gone()) return;
-    // in front of him, in the light, somebody has written all over the road
-    cut("behind"); H.pose("peer", 0.5); await wait(1.5); if (gone()) return; H.feel("asks"); H.pose("back", 0.55); H.look(n.car.back); n.log.push("back"); await wait(1.45); if (gone()) return; H.look(null); H.pose("up", 0.45); H.feel("sees"); await wait(0.45); if (gone()) return;
-    if (!n.way) { n.want = 3; await when(() => n.dings > 5, 3); if (gone()) return; cut("face"); H.pose("up", 0.4); await when(() => n.dings > 7, 3); if (gone()) return; await wait(0.7); if (gone()) return; H.feel("smile"); laugh(1, 0.35); await wait(1.7); if (gone()) return; return over(n); }
+    n.want = RIDE.slow; await wait(0.12); if (gone()) return; H.feel("start"); H.pose("up", 0.28); n.log.push("up"); await wait(0.65); if (gone()) return;
+    // in front of him, in the first light, somebody has written all over the road
+    cut("behind"); H.pose("peer", 0.4); H.feel("sees"); await wait(1.35); if (gone()) return; H.pose("up", 0.45);
+    if (!n.way) { n.want = 3; await when(() => n.dings > 4, 2.2); if (gone()) return; cut("face"); H.pose("up", 0.4); await wait(0.6); if (gone()) return; H.feel("smile"); laugh(1, 0.35); await wait(1.4); if (gone()) return; return over(n); }
     // and he follows it
-    n.on = n.u; H.pose("drive", 0.5); n.log.push("follows"); const own0 = n.mine.length ? n.mine[0].u : 1e9, to = n.mine.length ? own0 - 3 : n.end; n.soon = cl((to - n.u) * 0.6, 6, 13); n.want = cl((to - n.u) / 8.5, RIDE.least, RIDE.fast); await wait(1.0); if (gone()) return; await when(() => n.u > to, 1.4); if (gone()) return;
-    cut("face"); H.pose("up", 0.7); await wait(0.5); if (gone()) return; H.feel("smile"); laugh(1, 0.4); await wait(0.8); if (gone()) return; await when(() => n.u > to, 0.4); if (gone()) return; H.feel("laugh"); H.pose("laugh", 0.5); laugh(2, 0.7); n.log.push("laughs"); await when(() => n.u > to + 2, 2.4); if (gone()) return;
-    if (n.u < to - 4) { cut("road"); await when(() => n.u > to, 3.6); if (gone()) return; }
+    n.on = n.u; H.pose("drive", 0.5); n.log.push("follows"); const own0 = n.mine.length ? n.mine[0].u : 1e9, to = n.mine.length ? own0 - 3 : n.end; n.soon = cl((to - n.u) * 0.6, 6, 13); n.want = cl((to - n.u) / 6, RIDE.least, RIDE.fast); await when(() => n.u > to, 2.2); if (gone()) return;
+    cut("face"); H.pose("up", 0.5); await wait(0.25); if (gone()) return; H.feel("laugh"); H.pose("laugh", 0.5); laugh(2, 0.7); n.log.push("laughs"); await when(() => n.u > to + 2, 1.6); if (gone()) return;
     // the last ones aren't from a cart: they're Lulu's (however much lies before them: with the cut he's there)
-    if (n.mine.length) { if (n.u < own0 - 5) jump(own0 - 5); n.want = 4; cut("close"); await when(() => n.next < n.L.length ? n.L[n.next].u > own0 + 1 : true, 3); if (gone()) return; H.feel("loud"); H.pose("loud", 0.35); laugh(3, 1.2); n.log.push("loud"); await when(() => n.next >= n.L.length, 4); if (gone()) return; await wait(1.5); if (gone()) return; }
-    else { cut("close"); await wait(2.2); if (gone()) return; }
+    if (n.mine.length) { if (n.u < own0 - 4) jump(own0 - 4); n.want = 4.5; cut("close"); await when(() => n.next < n.L.length ? n.L[n.next].u > own0 + 1 : true, 2); if (gone()) return; H.feel("loud"); H.pose("loud", 0.35); laugh(3, 1.2); n.log.push("loud"); await when(() => n.next >= n.L.length, 2); if (gone()) return; await wait(0.7); if (gone()) return; }
+    else { cut("close"); await wait(1.2); if (gone()) return; }
     return over(n);
 }
 /** further on, between two pictures */
 function jump(u) { const n = N; n.u = u; n.on = Math.min(n.on, u - 14); while (n.next < n.L.length && n.L[n.next].u <= u + 1.5) n.next++; n.yaw = Math.atan2(1, -(vAt(u + 1.6) - vAt(u - 0.4)) / 2); n.steer = 0; place(0); n.log.push("jump"); }
-async function over(n) { await fade(1, 0.45); if (N !== n) return; n.over = true; n.log.push("over"); n.res({ u: n.u }); }
+async function over(n) { await fade(1, 0.3); if (N !== n) return; n.over = true; n.log.push("over"); n.res({ u: n.u }); }

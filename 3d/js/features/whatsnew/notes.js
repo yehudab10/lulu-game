@@ -20,6 +20,10 @@ export const NOTES = [
     // ── 2027-01-01 ──
     { id: "story-flip-smooth", date: "2027-01-01", kind: "small", emoji: "🙃", title: "Upside down without a hiccup",
       text: "In the story, the street turns over in one go now. It gets itself ready while you drive through the puddles." },
+    { id: "story-sooner", date: "2027-01-01", kind: "small", emoji: "🎡", title: "The story picks up the pace",
+      text: "Story Mode's last chapter gets to the good part sooner. Same people, less back and forth, and a new view of the town near the end." },
+    { id: "story-long-night", date: "2027-01-01", kind: "small", emoji: "🌅", title: "The long night got shorter",
+      text: "The end of Story Mode's fifth chapter moves along now. Keep your hand on things up there: it goes quicker when you help." },
     // ── 2026-12-31 ──
     { id: "story-sooner", date: "2027-01-01", kind: "small", emoji: "🎡", title: "The story picks up the pace",
       text: "Story Mode's last chapter gets to the good part sooner. Same people, less back and forth, and a new view of the town near the end." },

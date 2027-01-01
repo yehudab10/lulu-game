@@ -11,6 +11,8 @@ const UNSAID = ["crooked",
     "annoyed", "longway6", "thatsforyou", "thenstopit", "mgood6", "illbesix", "okfive",
     "tillwind", "thestove", "everybodydry", "whosaidit", "didiwanttea", "didyougetit", "nonever", "dontlookatme", "itsfriday", "justbunim", "mystore", "greenhat", "stillhaveit",
     "youreup", "doesntsqueak", "ifsheknocks", "righthere", "likeanidiot", "ifalight", "ettieno", "walkedhome6", "askedwhere", "whatbuying", "rolls", "worthit", "yesworth", "wellgood", "bubbeknows", "onlysaying", "areyoucold", "otherone", "itsticks", "youpushit", "howitopens", "leaveitin", "soupatfour", "sitdoesnt"];
+// (…and what the second half of chapter 5 said once, before it got shorter: the recordings stay)
+UNSAID.push("everyday5", "youmissed", "yougotall", "tookitagain", "letgoalot", "roaddips", "showingoff", "ifyougotin", "theysawyou", "wheresmirel", "whybuffalo", "parentsthere", "hadananswer", "didntyouyell", "gotdark", "whosupatfour", "bunimwas", "yesisaw", "onehour", "youcame", "whynotme");
 // (chapter 4's windows play these two as sounds, by the hundred: sound.js)
 const WINDOWS = ["tapefive", "imbackhere"];
 // ── season 2 (features/athome/lines.js, voices.js, assets/athome/voice): the same rules, chapter by chapter; scenes that stand, but whose lines aren't recorded yet, are in YET2 ──
