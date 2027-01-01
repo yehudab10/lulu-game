@@ -37,11 +37,15 @@ export const SND = {
     jump: () => { tone(300, 0.14, "triangle", 0.08, 620); noise(0.09, 0.05, 1500); }, land: () => { tone(120, 0.14, "sine", 0.26, 60); noise(0.06, 0.12, 700); for (let i = 0; i < 3; i++) tone(1900 + i * 420, 0.04, "triangle", 0.03, 0, i * 0.03); }, belly: () => { noise(0.7, 0.09, 900); tone(240, 0.6, "sine", 0.05, 120); }, step: () => { tone(150, 0.05, "triangle", 0.05, 100); noise(0.03, 0.035, 1600); }, tip: () => tone(88, 0.55, "triangle", 0.06, 128), out: () => { tone(196, 0.9, "triangle", 0.14); tone(294, 0.9, "triangle", 0.09, 0, 0.09); },
 };
 export class Supper {
-    constructor({ calm = null, end = null, K = T5 } = {}) {
+    constructor(o = {}) { this.o = o; const job = this.makes(o); if (o.held) this.making = job; else { while (!job.next().done); this.starts(); } }
+    /** (made in pieces while she's still on the roofs: chapter.js › early) */
+    starts() { if (this.o.end) this.end = this.o.end; this.o.held = false; this.there = true; opens(this.K.ears); this.keys(); this.update(0.001, null); }
+    *makes({ calm = null, end = null, K = T5 } = {}) {
         this.K = K; const low = !gfx.T.shadows, H = K.room; this.calm = calm === null ? calmly() : calm; this.end = end; const later = [], P = this.H = new Hill(x => { later.push(x); return x; }), set = this.set = makeSet({ light: "dusk", sky: P.top, shadows: !low }), own = x => set.own(x); for (const x of later) own(x); this.cam = set.camera; this.cam.near = 0.15; this.cam.far = 200;
         set.hemi.color.set("#F2DEC4"); set.hemi.groundColor.set("#C2A88C"); set.hemi.intensity = 1.5; set.sun.color.set("#FFDFB0"); set.sun.intensity = 1.5; set.sun.position.set(-3, 9, 6);
         const gray = own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88 })); gray.onBeforeCompile = q => { q.fragmentShader = q.fragmentShader.replace("#include <emissivemap_fragment>", "totalEmissiveRadiance += vColor * 0.35 * step(1.3, vColor.r);"); };
         const mesh = (g, m = gray, to = set) => { const o = new THREE.Mesh(own(g), m); o.frustumCulled = false; to.add(o); return o; }, many = (g, n, to) => { const o = new THREE.InstancedMesh(own(g), gray, n); o.frustumCulled = false; o.instanceMatrix.setUsage(THREE.DynamicDrawUsage); to.add(o); return o; };
+        yield "hard";
         // the house: a front, a hall, the kitchen
         const [w, h, z0, z1] = H, L = z0 - z1, m = (z0 + z1) / 2, { wall, dado, trim, tiles, tile } = K.look, W = [];
         W.push(...front(K));
@@ -49,6 +53,7 @@ export class Supper {
         W.push([0, 3.1, z1, 2.4, h - 3.1, 0.14, wall], [0, 3.1, z1 + 0.09, 2.5, 0.16, 0.12, trim], [0, h, m, w * 2 + 0.2, 0.1, L, "#E4D9C4"]);
         this.walls(W, w, h);
         const house = mesh(shape(W)); house.receiveShadow = !low;
+        yield "hard";
         // the windows in the long walls: outside, the town goes by
         { const c = document.createElement("canvas"); c.width = 512; c.height = 64; const g = c.getContext("2d"); g.fillStyle = "#3A2E48"; g.fillRect(0, 0, 512, 64); for (let i = 0; i < 9; i++) { const x = i * 57, y = 14 + (i * 7) % 5 * 4; g.fillStyle = ["#5A4250", "#4A3C54", "#6A4A4C"][i % 3]; g.fillRect(x, y, 50, 64); g.fillStyle = "#F0B45C"; for (let u = 0; u < 3; u++) for (let v = 0; v < 2; v++) if ((i * 5 + u * 3 + v * 7) % 4) g.fillRect(x + 7 + u * 14, y + 8 + v * 17, 8, 10); } const t = this.town = own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.set(0.22, 1); const mt = own(new THREE.MeshBasicMaterial({ map: t })); for (const s of [-1, 1]) for (const z of K.win) { const q = new THREE.PlaneGeometry(1.9, 1.35); q.rotateY(-s * PI / 2); q.translate(s * (w - 0.055), 2.0, z); if (s > 0) { const u = q.attributes.uv; for (let i = 0; i < 4; i++) u.setX(i, 1 - u.getX(i)); } mesh(q, mt); mesh(shape([[s * (w - 0.05), 1.25, z, 0.1, 0.08, 2.1, trim], [s * (w - 0.05), 2.68, z, 0.1, 0.08, 2.1, trim], [s * (w - 0.05), 1.3, z - 1, 0.1, 1.42, 0.08, trim], [s * (w - 0.05), 1.3, z + 1, 0.1, 1.42, 0.08, trim], [s * (w - 0.05), 1.3, z, 0.08, 1.42, 0.05, trim]])); } }
         // the floor (tiles, waxed), the street outside, a landing at the back
@@ -56,15 +61,15 @@ export class Supper {
         mesh(shape([[0, -0.1, z0 / 2 + 0.05, 2.9, 0.1, -z0 + 0.2, "#7A5238"], [0, -0.095, z0 / 2, 1.3, 0.1, -z0 - 0.6, "#8C3F3A"], [0, -0.12, z1 - 1.4, 2.8, 0.12, 2.8, "#4A4A50"], ...[-1, 1].flatMap(s => [[s * 1.38, 0, z1 - 1.4, 0.05, 1.0, 0.05, "#33333A"], [s * 1.38, 0, z1 - 2.7, 0.05, 1.0, 0.05, "#33333A"], [s * 1.38, 0.96, z1 - 1.4, 0.06, 0.05, 2.7, "#33333A"]])]));
         const pt = this.pave = own(paving()); pt.repeat.set(1, 60 / 6); const pg = new THREE.PlaneGeometry(48, 60); pg.rotateX(-PI / 2); this.floor = mesh(pg, own(new THREE.MeshStandardMaterial({ map: pt, roughness: 0.95 }))); this.floor.position.set(0, -0.32, 30);
         this.far = 62; const hg = new THREE.PlaneGeometry(this.far * 5.6, this.far * 2.8); { const u = hg.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) * 2 - 0.5); } this.hill = mesh(hg, P.mat); this.hill.renderOrder = -5;
-        const T = this.T = new THREE.Group(); set.add(T); this.furnish({ mesh, many, gray, low, T, own, w, h, z0, z1 });
+        const T = this.T = new THREE.Group(); set.add(T); yield "hard"; this.furnish({ mesh, many, gray, low, T, own, w, h, z0, z1 }); yield "hard";
         this.lamps = this.K.lamps.map((z, i) => { const o = mesh(shape([[0, -0.45, 0, 0.025, 0.45, 0.025, "#33271E"], ["c", 0, -0.62, 0, 0.32, 0.18, "#D9A441", 1.1], ["o", 0, -0.64, 0, 0.12, "#FFE9B0", 2.2]])); o.position.set(0, h + ((this.K.short || [])[i] || 0), z); return o; });
         // oranges: they show which way the floor goes, before the table does
         this.fruit = many(shape(this.K.loose || [["o", 0, 0, 0, 0.095, "#E8892E"], [0, 0.085, 0, 0.03, 0.03, 0.03, "#4F7A3C"]]), 11, set); this.fruits = Array.from({ length: 11 }, (_, i) => ({ x0: -3 + (i * 37 % 60) / 10, z0: this.K.room[2] - 1.6 - i * (this.K.room[2] - this.K.room[3] - 2.2) / 11, r: 0 }));
         // who's standing up there in the street
         this.post = mesh(sketch());
         // she
-        const Q = this.L = F.lulu(); set.add(Q.obj); hangs(Q); Q.def = { ...Q.def, step: { ...(Q.def.step || { stride: 0.62, lift: 0.05, bob: 0.012, sway: 0.02, roll: 0.03 }), stride: 1.0, lift: 0.08, bob: 0.02 } }; const P0 = Q.def.poses; P0.athomeFlat = { ...P0.stand, stiff: true, live: S => { S.turn = [0, 0, 0]; S.spine = [0, 0, 0]; S.head = [-0.75, 0, 0]; S.fL = [0.08, 0.06, -0.06, 0, 0.5]; S.fR = [-0.08, 0.02, -0.02, 0, 0.5]; for (const [s, g] of [["L", 1], ["R", -1]]) S[s] = { h: [g * 0.20, 1.72, 0.10], e: [g, -0.2, -0.2], g: 0.1 }; } }; P0.athomeSurf = { ...P0.stand, stiff: true, live: S => { S.turn = [0.05, 0, 0]; S.spine = [0.16, 0, 0]; S.head = [-0.1, 0, 0]; S.fL = [0.17, 0.10, 0.12, 0.2, 0]; S.fR = [-0.17, 0.10, -0.12, -0.2, 0]; for (const [s, g] of [["L", 1], ["R", -1]]) S[s] = { h: [g * 0.55, 1.10 + 0.10 * Math.sin((this.time || 0) * 9 + g), 0.08], e: [g, -0.4, -0.3], g: 0.12 }; } };
-        this.M = new THREE.Matrix4(); opens(this.K.ears); this.keys(); this.begin(); this.update(0.001, null);
+        yield "hard"; const Q = this.L = F.lulu(); set.add(Q.obj); hangs(Q); Q.def = { ...Q.def, step: { ...(Q.def.step || { stride: 0.62, lift: 0.05, bob: 0.012, sway: 0.02, roll: 0.03 }), stride: 1.0, lift: 0.08, bob: 0.02 } }; const P0 = Q.def.poses; P0.athomeFlat = { ...P0.stand, stiff: true, live: S => { S.turn = [0, 0, 0]; S.spine = [0, 0, 0]; S.head = [-0.75, 0, 0]; S.fL = [0.08, 0.06, -0.06, 0, 0.5]; S.fR = [-0.08, 0.02, -0.02, 0, 0.5]; for (const [s, g] of [["L", 1], ["R", -1]]) S[s] = { h: [g * 0.20, 1.72, 0.10], e: [g, -0.2, -0.2], g: 0.1 }; } }; P0.athomeSurf = { ...P0.stand, stiff: true, live: S => { S.turn = [0.05, 0, 0]; S.spine = [0.16, 0, 0]; S.head = [-0.1, 0, 0]; S.fL = [0.17, 0.10, 0.12, 0.2, 0]; S.fR = [-0.17, 0.10, -0.12, -0.2, 0]; for (const [s, g] of [["L", 1], ["R", -1]]) S[s] = { h: [g * 0.55, 1.10 + 0.10 * Math.sin((this.time || 0) * 9 + g), 0.08], e: [g, -0.4, -0.3], g: 0.12 }; } };
+        this.M = new THREE.Matrix4(); this.begin();
     }
     /** What's on the walls and stays there: shelves with cups, a clock */
     walls(W, w) { for (const [s, z] of [[-1, -8.4], [1, -11.4], [-1, -14.6], [1, -16.8]]) { W.push([s * (w - 0.18), 2.0, z, 0.34, 0.06, 1.5, "#8A5C3A"]); for (let i = 0; i < 4; i++) W.push([s * (w - 0.18), 2.06, z - 0.55 + i * 0.36, 0.17, 0.17 + (i % 2) * 0.07, 0.17, ["#D4644C", "#E8DFC8", "#5F8C86", "#D9A441"][i]]); } W.push([w - 0.06, 2.45, -7.4, 0.08, 0.5, 0.5, "#F4EDDD"], [w - 0.11, 2.68, -7.4, 0.03, 0.03, 0.2, "#33271E"]); }
@@ -152,5 +157,5 @@ export class Supper {
         { const q = this.L.B.head.getWorldPosition(a); this.min = Math.min(this.min, q.distanceTo(C.position) - 0.24); for (const p of this.six || [this.man]) this.min = Math.min(this.min, p.B.head.getWorldPosition(a).distanceTo(C.position) - 0.2); }
     }
     get stats() { return { state: this.state, secs: this.secs, log: this.log.join(" "), min: this.min }; }
-    free() { this.unkey(); if (promptAt.q === this.sign) promptAt.q = null; shuts(); talk.hush(); HUD.prompt(""); this.L.free(); for (const p of this.six || [this.man]) p.obj.removeFromParent(); this.set.dispose(); }
+    free() { if (this.there) { this.unkey(); if (promptAt.q === this.sign) promptAt.q = null; shuts(); talk.hush(); HUD.prompt(""); } this.L.free(); for (const p of this.six || [this.man]) p.obj.removeFromParent(); this.set.dispose(); }
 }
