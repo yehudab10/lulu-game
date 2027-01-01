@@ -4,7 +4,7 @@
 name: Story voices
 on:
   push:
-    branches: [ci/hints-voices]
+    branches: [ci/flip-voices]
     paths: [3d/docs/story/sound/make/five-github.json]
 permissions:
   contents: read

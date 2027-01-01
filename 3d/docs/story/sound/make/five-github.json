@@ -1,491 +1,175 @@
 {
-"machines": 5,
-"seeds": 6,
+"machines": 4,
+"seeds": 8,
 "batch": 4,
 "jobs": [
 {
-"name": "wwnextl.1sufuts",
+"name": "redsteps.l8naod",
 "voice": "m5a",
-"text": "The next left.",
-"line": "The next left.",
+"text": "Fraidy. Red door, four steps. You can't miss it.",
+"line": "Fraidy. Red door, four steps. You can't miss it.",
 "who": "mirel",
-"said": "The next left."
+"said": "Fraidy. Red door, four steps. You can't miss it."
 },
 {
-"name": "wwnextl.1sufuts+1",
+"name": "redsteps.l8naod+1",
 "voice": "m5a",
-"text": "The next left.",
-"line": "The next left.",
+"text": "Fraidy. Red door, four steps. You can't miss it.",
+"line": "Fraidy. Red door, four steps. You can't miss it.",
 "who": "mirel",
-"said": "Not this one. The next left. After the tree.",
+"said": "You know who. Fraidy. Red door, four steps. You can't miss it.",
 "part": [
-"Not this one. ",
-"The next left."
+"You know who. ",
+"Fraidy. Red door, four steps. You can't miss it."
 ]
 },
 {
-"name": "wwnextr.16ag5uv",
-"voice": "m5a",
-"text": "The next right.",
-"line": "The next right.",
-"who": "mirel",
-"said": "The next right."
+"name": "onright.az7op",
+"voice": "l5b",
+"text": "The phone store's on the right.",
+"line": "The phone store's on the right.",
+"who": "lulu",
+"said": "The phone store's on the right."
 },
 {
-"name": "wwnextr.16ag5uv+1",
-"voice": "m5a",
-"text": "The next right.",
-"line": "The next right.",
-"who": "mirel",
-"said": "Not this one. The next right. After the tree.",
+"name": "onright.az7op+1",
+"voice": "l5b",
+"text": "The phone store's on the right.",
+"line": "The phone store's on the right.",
+"who": "lulu",
+"said": "Wait, look. The phone store's on the right.",
 "part": [
-"Not this one. ",
-"The next right."
+"Wait, look. ",
+"The phone store's on the right."
 ]
 },
 {
-"name": "wwcornerl.ou22wv",
-"voice": "m5a",
-"text": "Left, at the corner.",
-"line": "Left, at the corner.",
-"who": "mirel",
-"said": "Left, at the corner."
+"name": "onright.az7op+2",
+"voice": "l5b",
+"text": "The phone store's on the right.",
+"line": "The phone store's on the right.",
+"who": "lulu",
+"said": "The phone store's on the RIGHT."
 },
 {
-"name": "wwcornerr.1icda22",
+"name": "thousand.uhfujd",
 "voice": "m5a",
-"text": "Right, at the corner.",
-"line": "Right, at the corner.",
+"text": "A left. I've made it a thousand times.",
+"line": "A left. I've made it a thousand times.",
 "who": "mirel",
-"said": "Right, at the corner."
+"said": "A left. I've made it a thousand times."
 },
 {
-"name": "wwandl.19ab99w",
+"name": "thousand.uhfujd+1",
 "voice": "m5a",
-"text": "And a left.",
-"line": "And a left.",
+"text": "A left. I've made it a thousand times.",
+"line": "A left. I've made it a thousand times.",
 "who": "mirel",
-"said": "And a left."
-},
-{
-"name": "wwandl.19ab99w+1",
-"voice": "m5a",
-"text": "And a left.",
-"line": "And a left.",
-"who": "mirel",
-"said": "Good. And a left. Then we'll see.",
+"said": "No. A left. I've made it a thousand times.",
 "part": [
-"Good. ",
-"And a left."
+"No. ",
+"A left. I've made it a thousand times."
 ]
 },
 {
-"name": "wwandr.ed8sub",
+"name": "whenwet.1jlk074",
 "voice": "m5a",
-"text": "And a right.",
-"line": "And a right.",
+"text": "There it is. You only see it when it's wet.",
+"line": "There it is. You only see it when it's wet.",
 "who": "mirel",
-"said": "And a right."
+"said": "There it is. You only see it when it's wet."
 },
 {
-"name": "wwandr.ed8sub+1",
+"name": "whenwet.1jlk074+1",
 "voice": "m5a",
-"text": "And a right.",
-"line": "And a right.",
+"text": "There it is. You only see it when it's wet.",
+"line": "There it is. You only see it when it's wet.",
 "who": "mirel",
-"said": "Good. And a right. Then we'll see.",
+"said": "Look down. There it is. You only see it when it's wet.",
 "part": [
-"Good. ",
-"And a right."
+"Look down. ",
+"There it is. You only see it when it's wet."
 ]
 },
 {
-"name": "wwstraight.1h0tbzf",
+"name": "hercorner.g34ccg",
 "voice": "m5a",
-"text": "Straight.",
-"line": "Straight.",
+"text": "It goes right past her corner. Stay behind it.",
+"line": "It goes right past her corner. Stay behind it.",
 "who": "mirel",
-"said": "Straight."
+"said": "It goes right past her corner. Stay behind it."
 },
 {
-"name": "wwstraight.1h0tbzf+1",
+"name": "hercorner.g34ccg+1",
 "voice": "m5a",
-"text": "Straight.",
-"line": "Straight.",
+"text": "It goes right past her corner. Stay behind it.",
+"line": "It goes right past her corner. Stay behind it.",
 "who": "mirel",
-"said": "Not yet, dear. Straight.",
+"said": "Go on. It goes right past her corner. Stay behind it.",
 "part": [
-"Not yet, dear. ",
-"Straight."
+"Go on. ",
+"It goes right past her corner. Stay behind it."
 ]
 },
 {
-"name": "wwgoing.1ertft8",
+"name": "nowleft.u0xedw",
 "voice": "m5a",
-"text": "Keep going.",
-"line": "Keep going.",
+"text": "Fish store. Now make a left.",
+"line": "Fish store. Now make a left.",
 "who": "mirel",
-"said": "Keep going."
+"said": "Fish store. Now make a left."
 },
 {
-"name": "wwgoing.1ertft8+1",
+"name": "nowleft.u0xedw+1",
 "voice": "m5a",
-"text": "Keep going.",
-"line": "Keep going.",
+"text": "Fish store. Now make a left.",
+"line": "Fish store. Now make a left.",
 "who": "mirel",
-"said": "It isn't this one. Keep going.",
+"said": "There. Fish store. Now make a left.",
 "part": [
-"It isn't this one. ",
-"Keep going."
+"There. ",
+"Fish store. Now make a left."
 ]
 },
 {
-"name": "wwtellyou.t16p4l",
-"voice": "m5a",
-"text": "Straight. I'll tell you when.",
-"line": "Straight. I'll tell you when.",
-"who": "mirel",
-"said": "Straight. I'll tell you when."
+"name": "itisleft.mw75i",
+"voice": "l5b",
+"text": "It IS a left.",
+"line": "It IS a left.",
+"who": "lulu",
+"said": "It IS a left."
 },
 {
-"name": "wwthatwas.1u3xkdt",
-"voice": "m5a",
-"text": "That was it. Go around the block.",
-"line": "That was it. Go around the block.",
-"who": "mirel",
-"said": "That was it. Go around the block."
+"name": "itisleft.mw75i+1",
+"voice": "l5b",
+"text": "It IS a left.",
+"line": "It IS a left.",
+"who": "lulu",
+"said": "It IS a left!"
 },
 {
-"name": "wwtheyalldo.vc9xjv",
-"voice": "m5a",
-"text": "You passed it. They all do.",
-"line": "You passed it. They all do.",
-"who": "mirel",
-"said": "You passed it. They all do."
-},
-{
-"name": "wwthatturn.1lng9i5",
-"voice": "m5a",
-"text": "That was the turn.",
-"line": "That was the turn.",
-"who": "mirel",
-"said": "That was the turn."
-},
-{
-"name": "wwnotthis.1srkltp",
-"voice": "m5a",
-"text": "Not this street.",
-"line": "Not this street.",
-"who": "mirel",
-"said": "Not this street."
-},
-{
-"name": "wwotherone.sbmjsp",
-"voice": "m5a",
-"text": "Not this one. The other one.",
-"line": "Not this one. The other one.",
-"who": "mirel",
-"said": "Not this one. The other one."
-},
-{
-"name": "wwotherway.1t181x",
-"voice": "m5a",
-"text": "The other way.",
-"line": "The other way.",
-"who": "mirel",
-"said": "The other way."
-},
-{
-"name": "wwotherway.1t181x+1",
-"voice": "m5a",
-"text": "The other way.",
-"line": "The other way.",
-"who": "mirel",
-"said": "Where are you going? The other way.",
+"name": "itisleft.mw75i+2",
+"voice": "l5b",
+"text": "It IS a left.",
+"line": "It IS a left.",
+"who": "lulu",
+"said": "Oh. Look at that. It IS a left.",
 "part": [
-"Where are you going? ",
-"The other way."
+"Oh. Look at that. ",
+"It IS a left."
 ]
 },
 {
-"name": "wwfromthere.1ku64qh",
-"voice": "m5a",
-"text": "We just came from there.",
-"line": "We just came from there.",
-"who": "mirel",
-"said": "We just came from there."
-},
-{
-"name": "wwnohurry.r5hg02",
-"voice": "m5a",
-"text": "Turn around. I'm in no hurry.",
-"line": "Turn around. I'm in no hurry.",
-"who": "mirel",
-"said": "Turn around. I'm in no hurry."
-},
-{
-"name": "wwhere.lueict",
-"voice": "m5a",
-"text": "Here. Stop here.",
-"line": "Here. Stop here.",
-"who": "mirel",
-"said": "Here. Stop here."
-},
-{
-"name": "wwheregood.l93knx",
-"voice": "m5a",
-"text": "Here is good, thank you.",
-"line": "Here is good, thank you.",
-"who": "mirel",
-"said": "Here is good, thank you."
-},
-{
-"name": "wwcango.5nm3xg",
-"voice": "m5a",
-"text": "You can go. Nobody's coming.",
-"line": "You can go. Nobody's coming.",
-"who": "mirel",
-"said": "You can go. Nobody's coming."
-},
-{
-"name": "wwtocornerl.31ndva",
-"voice": "m5a",
-"text": "To the corner, then left.",
-"line": "To the corner, then left.",
-"who": "mirel",
-"said": "To the corner, then left."
-},
-{
-"name": "wwtocornerr.2wt7np",
-"voice": "m5a",
-"text": "To the corner, then right.",
-"line": "To the corner, then right.",
-"who": "mirel",
-"said": "To the corner, then right."
-},
-{
-"name": "lwleftthink.199hrlq",
+"name": "itisleft.mw75i+3",
 "voice": "l5b",
-"text": "Left here. I think. Yes.",
-"line": "Left here. I think. Yes.",
+"text": "It IS a left.",
+"line": "It IS a left.",
 "who": "lulu",
-"said": "Left here. I think. Yes."
-},
-{
-"name": "lwokayleft.1h336aa",
-"voice": "l5b",
-"text": "Okay, left.",
-"line": "Okay, left.",
-"who": "lulu",
-"said": "Okay, left."
-},
-{
-"name": "lwokayleft.1h336aa+1",
-"voice": "l5b",
-"text": "Okay, left.",
-"line": "Okay, left.",
-"who": "lulu",
-"said": "I know this street. Okay, left.",
+"said": "You were right. It is a LEFT.",
 "part": [
-"I know this street. ",
-"Okay, left."
+"You were right. ",
+"It is a LEFT."
 ]
-},
-{
-"name": "lwaleft.19yuyfs",
-"voice": "l5b",
-"text": "It's a left.",
-"line": "It's a left.",
-"who": "lulu",
-"said": "It's a left."
-},
-{
-"name": "lwaleft.19yuyfs+1",
-"voice": "l5b",
-"text": "It's a left.",
-"line": "It's a left.",
-"who": "lulu",
-"said": "Wait, wait. It's a left.",
-"part": [
-"Wait, wait. ",
-"It's a left."
-]
-},
-{
-"name": "lwrightknow.dx4ecu",
-"voice": "l5b",
-"text": "Right here. I know this corner.",
-"line": "Right here. I know this corner.",
-"who": "lulu",
-"said": "Right here. I know this corner."
-},
-{
-"name": "lwokayright.17tu16x",
-"voice": "l5b",
-"text": "Okay, right.",
-"line": "Okay, right.",
-"who": "lulu",
-"said": "Okay, right."
-},
-{
-"name": "lwokayright.17tu16x+1",
-"voice": "l5b",
-"text": "Okay, right.",
-"line": "Okay, right.",
-"who": "lulu",
-"said": "I know this street. Okay, right.",
-"part": [
-"I know this street. ",
-"Okay, right."
-]
-},
-{
-"name": "lwaright.dhvecv",
-"voice": "l5b",
-"text": "It's a right.",
-"line": "It's a right.",
-"who": "lulu",
-"said": "It's a right."
-},
-{
-"name": "lwaright.dhvecv+1",
-"voice": "l5b",
-"text": "It's a right.",
-"line": "It's a right.",
-"who": "lulu",
-"said": "Wait, wait. It's a right.",
-"part": [
-"Wait, wait. ",
-"It's a right."
-]
-},
-{
-"name": "lwstraight.k2lytg",
-"voice": "l5b",
-"text": "Straight. Straight is good.",
-"line": "Straight. Straight is good.",
-"who": "lulu",
-"said": "Straight. Straight is good."
-},
-{
-"name": "lwnotyet.1hi8555",
-"voice": "l5b",
-"text": "Not yet. Keep going.",
-"line": "Not yet. Keep going.",
-"who": "lulu",
-"said": "Not yet. Keep going."
-},
-{
-"name": "lwmyturn.mjb822",
-"voice": "l5b",
-"text": "That was my turn.",
-"line": "That was my turn.",
-"who": "lulu",
-"said": "That was my turn."
-},
-{
-"name": "lwblock.1cb6y3e",
-"voice": "l5b",
-"text": "Okay. Around the block.",
-"line": "Okay. Around the block.",
-"who": "lulu",
-"said": "Okay. Around the block."
-},
-{
-"name": "lwnotstreet.1fbu02g",
-"voice": "l5b",
-"text": "No. Not this street.",
-"line": "No. Not this street.",
-"who": "lulu",
-"said": "No. Not this street."
-},
-{
-"name": "lwotherway.e0tx51",
-"voice": "l5b",
-"text": "No. Other way.",
-"line": "No. Other way.",
-"who": "lulu",
-"said": "No. Other way."
-},
-{
-"name": "lwjusthere.o4qv6d",
-"voice": "l5b",
-"text": "I was just here.",
-"line": "I was just here.",
-"who": "lulu",
-"said": "I was just here."
-},
-{
-"name": "awleft3.xaz9i6",
-"voice": "q5",
-"text": "Left, left, left.",
-"line": "Left, left, left.",
-"who": "accordion",
-"said": "Left, left, left."
-},
-{
-"name": "awslowleft.60bad",
-"voice": "q5",
-"text": "Left. Slowly left.",
-"line": "Left. Slowly left.",
-"who": "accordion",
-"said": "Left. Slowly left."
-},
-{
-"name": "awright3.19f81c9",
-"voice": "q5",
-"text": "Right, right, right.",
-"line": "Right, right, right.",
-"who": "accordion",
-"said": "Right, right, right."
-},
-{
-"name": "awslowright.1e6243n",
-"voice": "q5",
-"text": "Right. Slowly right.",
-"line": "Right. Slowly right.",
-"who": "accordion",
-"said": "Right. Slowly right."
-},
-{
-"name": "awstraight3.11npuff",
-"voice": "q5",
-"text": "Straight, straight, straight.",
-"line": "Straight, straight, straight.",
-"who": "accordion",
-"said": "Straight, straight, straight."
-},
-{
-"name": "awno3.18y5xlx",
-"voice": "q5",
-"text": "No, no, no. That was it.",
-"line": "No, no, no. That was it.",
-"who": "accordion",
-"said": "No, no, no. That was it."
-},
-{
-"name": "awnotthis.16579dy",
-"voice": "q5",
-"text": "No, no. Not this one.",
-"line": "No, no. Not this one.",
-"who": "accordion",
-"said": "No, no. Not this one."
-},
-{
-"name": "awback3.1lmuht4",
-"voice": "q5",
-"text": "Back, back, back.",
-"line": "Back, back, back.",
-"who": "accordion",
-"said": "Back, back, back."
-},
-{
-"name": "awthere3.1o8e2d5",
-"voice": "q5",
-"text": "There, there, there.",
-"line": "There, there, there.",
-"who": "accordion",
-"said": "There, there, there."
 }
 ],
 "castmachines": 0,

@@ -3590,6 +3590,51 @@
     "It's a right.",
     "Wait, wait. [It's a right.]"
    ]
+  },
+  "redsteps": {
+   "try": [
+    "Fraidy. Red door, four steps. You can't miss it.",
+    "You know who. [Fraidy. Red door, four steps. You can't miss it.]"
+   ]
+  },
+  "onright": {
+   "try": [
+    "The phone store's on the right.",
+    "Wait, look. [The phone store's on the right.]",
+    "The phone store's on the RIGHT."
+   ]
+  },
+  "thousand": {
+   "try": [
+    "A left. I've made it a thousand times.",
+    "No. [A left. I've made it a thousand times.]"
+   ]
+  },
+  "whenwet": {
+   "try": [
+    "There it is. You only see it when it's wet.",
+    "Look down. [There it is. You only see it when it's wet.]"
+   ]
+  },
+  "hercorner": {
+   "try": [
+    "It goes right past her corner. Stay behind it.",
+    "Go on. [It goes right past her corner. Stay behind it.]"
+   ]
+  },
+  "nowleft": {
+   "try": [
+    "Fish store. Now make a left.",
+    "There. [Fish store. Now make a left.]"
+   ]
+  },
+  "itisleft": {
+   "try": [
+    "It IS a left.",
+    "It IS a left!",
+    "Oh. Look at that. [It IS a left.]",
+    "You were right. [It is a LEFT.]"
+   ]
   }
  }
 }
