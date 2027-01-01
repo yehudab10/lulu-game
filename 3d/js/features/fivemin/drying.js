@@ -23,7 +23,7 @@ const CARS = [["sedan", "E 15th St", 96, 1], ["town_carsvc", "Avenue K", -60, 1]
 const VOICES = [["beep", 330, 0.6, 3, "newcar"], ["beep", 208, 0.6, 4, "lonely"], ["train", 262, 0.8, 1, "weheard"], ["duck", 262, 0.7, 2, null], ["beep", 262, 0.5, 0, null], ["train", 330, 1.1, 5, null]];
 
 export function begin(T_) {
-    T = T_; D = T.dry = { t: 0, k: 1, vk: 0, idle: 0, self: false, cars: [], lesson: false, answers: 0, heard: 0, wait: null, van: null, look: 0, lookAt: null, goal: { street: puddle.side62().street, along: puddle.side62().zero + puddle.side62().dir * (T.fr.door.along - WAY.before) }, near: 1, pre, q: [], left: 1e9 }; D.off = on("honk", honked); room(); for (const c of CARS.slice(1)) drive(...c);
+    T = T_; D = T.dry = { log0: talk.log.length, shot: "", st: 0, t: 0, k: 1, vk: 0, idle: 0, self: false, cars: [], lesson: false, answers: 0, heard: 0, wait: null, van: null, look: 0, lookAt: null, goal: { street: puddle.side62().street, along: puddle.side62().zero + puddle.side62().dir * (T.fr.door.along - WAY.before) }, near: 1, pre, q: [], left: 1e9 }; D.off = on("honk", honked); room(); for (const c of CARS.slice(1)) drive(...c);
 }
 function drive(kind, st, along, dir) { const s = street(st), p = streetPoint(s, along, 0, {}), w = toWorld(p.x, p.z, {}); try { const c = ctx.town.addDriver(kind, { at: { x: w.x, z: w.z, dir }, speed: 5, cruise: 6.5 }); if (c) D.cars.push(c); return c; } catch (e) { console.error("[story] driver", e); } return null; }
 /** What the morning needs, while she's still over there (core/rehearse.js): the cars that will be on the road, taken from the shelf, shown to the graphics card, and back on the shelf. */
@@ -89,12 +89,23 @@ export function controls(ctl, dt) {
     const p = me(), r = road(p); if (!r) { Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0 }); return; }
     const d = r.d * r.dir, a = Math.asin(cl((-r.st.uz * r.dir) * p.fx + (r.st.ux * r.dir) * p.fz, -1, 1)), want = 3.4, top = cl(D.left * 0.55, 0, 6); Object.assign(ctl, { steer: cl((cl((want - d) * 0.34, -0.3, 0.3) * cl((D.left - 1) / 2.5) - a) * 2.6, -1, 1), throttle: c.speed < top ? 0.35 : 0, brake: D.left < 0.6 ? 1 : c.speed > top + 0.4 ? 0.45 : 0, hold: D.left < 0.6, fine: false, analog: true, boost: false, handbrake: false });
 }
+/** At the kerb, until the lesson begins. side: from across the street and a little behind (straight from the side the one is in front of the other), the whole car and the red door over their heads. faces: from over the hood, a cut, at the line `at`. Both are always on the move, a little: nobody has to do anything here for a good while.
+ *  from, to: metres ahead of the car, to its right (minus: left), up, and how wide it is (times the picture's own); look: the same three. tall: held upright. */
+const KERB = {
+    side: { sec: 15, wide: { from: [-3.6, -6.3, 2.0, 0.84], to: [-2.5, -5.5, 1.8, 0.72], look: [0, 1.2, 1.35] }, tall: { from: [-4.1, -6.6, 2.1, 1.02], to: [-3.1, -5.9, 1.9, 0.96], look: [0.1, 0.9, 1.5] } },
+    faces: { at: "tellwho", sec: 15, wide: { from: [3.5, -1.5, 1.75, 0.62], to: [3.0, -0.3, 1.65, 0.56], look: [-0.1, 0.05, 1.28] }, tall: { from: [3.7, -1.3, 1.8, 0.74], to: [3.2, -0.2, 1.7, 0.7], look: [-0.1, -0.06, 1.2] } },
+};
+function kerb(cam, dt) {
+    const on = D.stopped && !D.vanOn && !D.lesson, was = D.shot; D.shot = !on ? "" : was === "faces" || talk.log.indexOf(KERB.faces.at, D.log0) >= 0 ? "faces" : "side"; if (D.shot !== was) { D.st = 0; if (was === "faces" || D.shot === "faces") D.ck = D.shot ? 1 : 0; }      // (from the faces there's only a cut: the way back would go through the two of them)
+    if (!ctx.paused) { D.st += dt; D.ck = lerp(D.ck || 0, on ? 1 : 0, 1 - Math.exp(-dt * 1.4)); } if (D.ck < 0.004) return;
+    const K = KERB[D.shot || "side"], q = K[cam.aspect < 1 ? "tall" : "wide"], u = ease(cl(D.st / K.sec)), at = i => lerp(q.from[i], q.to[i], u), c = ctx.car.pos, h = ctx.car.h, fx = Math.sin(h), fz = Math.cos(h), put = (v, f, r, y) => v.set(c.x + fx * f - fz * r, y, c.z + fz * f + fx * r), k = ease(D.ck);
+    M.lookAt(put(V2, at(0), at(1), at(2)), put(V, ...q.look), UP); Q.setFromRotationMatrix(M); cam.position.lerp(V2, k); cam.quaternion.slerp(Q, k); cam.fov *= lerp(1, at(3), k); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+}
 /** The picture turns a little toward what they're looking at; she goes on driving. */
 function pre(cam, dt = 0.016) {
     // the van: seen past Mirel's shoulder, from the seat behind her, so to speak
     if (D.vk > 0.004 && D.van) { const c = ctx.car.pos, h = ctx.car.h, fx = Math.sin(h), fz = Math.cos(h), k = ease(D.vk), up = cam.aspect < 1, b = up ? -2.5 : -2.2, r = up ? 1.15 : 1.45; V2.set(c.x + fx * b - fz * r, 1.78, c.z + fz * b + fx * r); V.set(D.van.wx, 1.2, D.van.wz); M.lookAt(V2, V, UP); Q.setFromRotationMatrix(M); if (!up) Q.multiply(Q2.setFromAxisAngle(UP, 0.1)); cam.position.lerp(V2, k); cam.quaternion.slerp(Q, k); cam.updateMatrixWorld(); }
-    // at the kerb, until the lesson begins: from across the street, the two of them in the car and the red door behind them
-    D.ck = lerp(D.ck || 0, D.stopped && !D.vanOn && !D.lesson ? 1 : 0, 1 - Math.exp(-dt * 1.4)); if (D.ck > 0.004) { const k = ease(D.ck), up = cam.aspect < 1, c = ctx.car.pos, h = ctx.car.h, fx = Math.sin(h), fz = Math.cos(h), b = up ? -7.4 : -6.4, r = up ? -5.8 : -5.6, q = T.fr.door; V2.set(c.x + fx * b - fz * r, up ? 2.3 : 2.0, c.z + fz * b + fx * r); V.set(q.along, 1.9, q.side).applyMatrix4(T.here.matrixWorld).lerp(V3.set(c.x, 1.0, c.z), up ? 0.62 : 0.42); M.lookAt(V2, V, UP); Q.setFromRotationMatrix(M); cam.position.lerp(V2, k); cam.quaternion.slerp(Q, k); cam.fov *= lerp(1, up ? 0.88 : 0.72, k); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); }
+    kerb(cam, dt);
     if (D.look < 0.004 || !D.eye) return; const k = D.look * (cam.aspect < 1 ? 0.72 : 0.5); M.lookAt(V.setFromMatrixPosition(cam.matrixWorld), V2.set(D.eye.x, D.eye.y, D.eye.z), UP); Q.setFromRotationMatrix(M); cam.quaternion.slerp(Q, k); cam.updateMatrixWorld();
 }
 export function dispose() { if (!D) return; const d = D; vanOff(); D = null; T = null; if (d.off) d.off(); A.sfxHorn(false); if (d.flash) d.flash.free(); for (const c of d.cars) { if (ctx.traffic.cars.includes(c)) ctx.traffic.remove(c); } }
