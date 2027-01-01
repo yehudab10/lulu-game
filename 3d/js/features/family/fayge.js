@@ -18,6 +18,7 @@ import { spawnPerson } from "../../core/people.js";
 import { say, choose } from "../../core/dialog.js";
 import * as H from "../../hud.js";
 import { keep } from "../../core/kept.js";
+import { soonOnce } from "../../core/soon.js";
 import { when } from "../homes/life.js";
 import { SCENES } from "./scenes.js";
 import { ID, FAYGE, dayOf, PLACE_NAME, NOTE, KNOCK, SISTER, FAYGE_TALK, ASH_TALK, CHANI, CHANI_REPLY, JOBS, SONGS, PLAYGROUP_AMBIENT } from "./data.js";
@@ -310,7 +311,7 @@ function spawnAt(where) {
 function herPos() { return (ctx.foot && ctx.foot.active && ctx.foot.pos) || (ctx.car && ctx.car.pos) || null; }
 function tick(dt) {
     if (!live()) { if (F.fay || F.set) { dropSet(); } return; }
-    if (!F.set && F.host) buildSet();
+    if (!F.set && F.host) { soonOnce("fayge", () => { if (!F.set && F.host) buildSet(); }); return; }
     F.t += dt;
     const d = now(), want = ["playgroup", "makolet", "bakery", "clothes", "ima", "walk"].includes(d.where) ? d.where : "";
     const me = herPos();

@@ -80,17 +80,19 @@ export function frontsOf(T) {
     const L = T.fronts.filter(f => f.key === "town_mw_store" && f.x > BLOCK.x0 && f.x < BLOCK.x1 && (Math.abs(f.z - BLOCK.south) < 1 || Math.abs(f.z - BLOCK.north) < 1)).sort((a, b) => a.z - b.z || a.x - b.x);
     return L.map((f, i) => { const look = LOOKS[(i * 1 + (f.z > BLOCK.z ? 2 : 0)) % LOOKS.length], state = f.st && f.st.state; return { f, i, look, south: f.z < BLOCK.z, room: roomOf(f.name, state), name: f.name, sub: f.sub, state }; });
 }
-const near = (x, z, f, hw, z0, z1) => { const dx = x - f.x, dz = z - f.z, c = Math.cos(f.rot), s = Math.sin(f.rot), lx = dx * c - dz * s, lz = dx * s + dz * c; return Math.abs(lx) < hw && lz > z0 && lz < z1; };
-/** Is this point part of something the block replaces? — what cut.js takes away: the fronts + the pizza shop, their awnings and signs, the kerb cars, the lamps, the kerb. */
+/** Is this point part of something the block replaces? — what cut.js takes away: the fronts + the pizza shop, their awnings and signs, the kerb cars, the lamps, the kerb.
+ *  (asked for half a million corners: each thing's turn is worked out once; .box = the ground they all stand on, cut.js asks that first) */
 export function insideFronts(plan) {
-    return (x, y, z) => {
-        if (y < -0.05) return false;
-        for (const { f } of plan.fronts) if (near(x, z, f, 5.19, -6.7, 8.2)) return true;
-        if (plan.pizza && near(x, z, plan.pizza, 6.2, -6.7, 8.2)) return true;
-        for (const c of plan.cars) if (near(x, z, c.home, 1.25, -2.8, 2.8)) return true;
-        for (const l of plan.lamps) if (near(x, z, l, 0.6, -0.5, 2.7)) return true;
-        return y < 0.2 && x > -71.3 && x < -0.2 && (Math.abs(z - 239.32) < 0.13 || Math.abs(z - 250.68) < 0.13);
-    };
+    const A = [], add = (f, hw, z0, z1) => A.push([f.x, f.z, Math.cos(f.rot), Math.sin(f.rot), hw, z0, z1]);
+    for (const { f } of plan.fronts) add(f, 5.19, -6.7, 8.2);
+    if (plan.pizza) add(plan.pizza, 6.2, -6.7, 8.2);
+    for (const c of plan.cars) add(c.home, 1.25, -2.8, 2.8);
+    for (const l of plan.lamps) add(l, 0.6, -0.5, 2.7);
+    const near = (x, z) => { for (const q of A) { const dx = x - q[0], dz = z - q[1], lx = dx * q[2] - dz * q[3]; if (lx >= q[4] || lx <= -q[4]) continue; const lz = dx * q[3] + dz * q[2]; if (lz > q[5] && lz < q[6]) return true; } return false; };
+    const inside = (x, y, z) => { if (y < -0.05) return false; return near(x, z) || (y < 0.2 && x > -71.3 && x < -0.2 && (Math.abs(z - 239.32) < 0.13 || Math.abs(z - 250.68) < 0.13)); };
+    const box = [-71.3, -0.2, 239.32 - 0.13, 250.68 + 0.13];
+    for (const [x, z, , , hw, z0, z1] of A) { const r = Math.hypot(hw, Math.max(-z0, z1)); box[0] = Math.min(box[0], x - r); box[1] = Math.max(box[1], x + r); box[2] = Math.min(box[2], z - r); box[3] = Math.max(box[3], z + r); }
+    inside.box = box; return inside;
 }
 export function planOf(T) {
     const pz = T.spots.pizza, cars = T.pcars.filter(p => p.shape && p.x > BLOCK.x0 && p.x < 2 && Math.abs(p.z - BLOCK.z) < 8).map(pc => ({ pc, home: { x: pc.x, z: pc.z, rot: pc.rot } }));

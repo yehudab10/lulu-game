@@ -7,6 +7,7 @@ import { nearTemplate } from "../town/carshape.js";
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { ctx, on } from "../../core/ctx.js";
+import { needs } from "../../core/ahead.js";
 import { packSheet } from "../../core/packtex.js";
 import { models, registerModels, ensureModels } from "../../models.js";
 import { canvasTex, facingRoad } from "../../world.js";
@@ -48,6 +49,7 @@ function mats() {
 }
 /** The props' merged looks (life.js lights the windows / lamps at night). */
 export function lookMats() { return mats().look; }
+needs("play", () => { mats(); });          // (their pictures, painted while the title stands there: she sees them from the first moment on)
 
 // ── the sign atlas: every lot sign + every rest area's name, drawn once ──
 let AT = null;
