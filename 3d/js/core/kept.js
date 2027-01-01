@@ -44,13 +44,19 @@ export function holdShaders(renderer) {
         if (at === undefined) { NEWP.push(p); if (/^\d/.test(p.cacheKey)) HELD.set(p, -1); else { p.usedTimes++; HELD.set(p, 0); } }
         else if (at >= 0) { if (p.usedTimes > 1) { if (at) HELD.set(p, 0); } else { idle++; if (!at) HELD.set(p, tick); } }
     }
-    SHADERS.idle = idle;
-    while (idle > SHADERS.idleMax) {
+    SHADERS.idle = idle; upTo(list, SHADERS.idleMax);
+}
+/** Of those nobody uses, the longest idle go until only so many are left */
+function upTo(list, most) {
+    while (SHADERS.idle > most) {
         let old = null; for (const p of list) { const at = HELD.get(p); if (at > 0 && p.usedTimes === 1 && (!old || at < HELD.get(old))) old = p; }
         if (!old) break;
-        HELD.delete(old); old.usedTimes = 0; list.splice(list.indexOf(old), 1); old.destroy(); SHADERS.dropped++; SHADERS.idle = --idle;
+        HELD.delete(old); old.usedTimes = 0; list.splice(list.indexOf(old), 1); old.destroy(); SHADERS.dropped++; SHADERS.idle--;
     }
 }
+/** A STORY never goes back into a scene that's over (the open world goes back through the same door): what was compiled for those goes, except the `most` used last, which the next scene often has too.
+ *  Only where nobody sees it: in the dark between two scenes (athome/chapter.js, fivemin/index.js). → how many went */
+export function lighten(renderer, most = 40) { const list = renderer && renderer.info.programs; if (!list || !SHADERS.on) return 0; holdShaders(renderer); const was = SHADERS.dropped; upTo(list, most); return SHADERS.dropped - was; }
 /** Take `root` out of the scene and free every geometry, instance buffer, material and texture under it — except what a
  *  cache keeps (keep() above: the model library, a feature's shared kit marked "shared", a mesh with userData.shared). */
 export function freeTree(root) {
