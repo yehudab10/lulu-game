@@ -36,7 +36,7 @@ import * as WHOHAS from "./whohas.js";
  *  hello: so long till she honks by herself · lift: how high a foot comes out of the water */
 export const WAY = { v: 0.62, gap: 1.02, lead: 1.6, slide: 4.2, off: 1.5, hello: 7, lift: 0.075 };
 /** Where the three stretches begin (z of whoever goes first), and how far each one goes. */
-export const LEG = { set: [-8.6, 9], half: [-92.5, 9], on: [-96.3, 9], end: [-196.9, 2.8] };
+export const LEG = { set: [-8.6, 9], half: [-92.5, 9], on: [-96.3, 9], end: [-198.0, 1.7] };
 const V = THREE.Vector3, PI = Math.PI, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = cl(k); return k * k * (3 - 2 * k); }, tau = (dt, r) => 1 - Math.exp(-dt * r), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), _a = new V(), _b = new V(), _q = new THREE.Quaternion(), _p = new THREE.Quaternion(), _m = new THREE.Matrix4(), UP = new V(0, 1, 0);
 let N = null; export const rope = { get on() { return !!N; }, get st() { return N; } };
 Object.assign(X.NEEDS, { rope: ["rain-roof", "rain-ground", "rain-her", "sea-storm", "wind-low", "engine-off", "splash", "wave-road", "gust", "knock", "window", "stair", "front-door", "lamp-off", "lamp-hum", "door-shut", "hook", "motor", "motor-catch", "timer-ring", "handbag", "cart-wet"], promise: ["cart-wet", "rain-roof", "rain-ground", "rain-her", "sea-storm", "wind-low", "timer-wind", "handbag", "step-her"] });
@@ -145,7 +145,7 @@ async function play(n, from) {
     }
     if (!skip("end")) { order(later); march(LEG.end[0]); cut("toward"); await leg(LEG.end); }
     if (!skip("door")) {
-        n.phase = "door"; const spot = { zaidy: [-0.98, -200.12], bubbe: [0.35, -199.70], leibish: [-1.86, -199.30], bathrobe: [-1.40, -198.45], fraidy: [-0.38, -198.35] }; if (skip("end")) { order(later); march(LEG.end[0] - 2.8); } for (const p of n.five) { const [x, z] = spot[p.key]; p.march = p.holds = false; void walkTo(p, [{ x, z, y: 0, h: PI + (x + 0.98) * 0.25 }], 0.8); } W.leibish.head = false; n.dropped = [-0.62, n.lead]; cut("step");
+        n.phase = "door"; const spot = { zaidy: [-0.98, -200.12], bubbe: [0.35, -199.70], leibish: [-1.86, -199.30], bathrobe: [-1.40, -198.45], fraidy: [-0.38, -198.35] }; if (skip("end")) { order(later); march(LEG.end[0] - LEG.end[1]); } for (const p of n.five) { const [x, z] = spot[p.key]; p.march = p.holds = false; void walkTo(p, [{ x, z, y: 0, h: PI + (x + 0.98) * 0.25 }], 0.8); } W.leibish.head = false; n.dropped = [-0.62, n.lead]; cut("step");
         const z = W.zaidy; await when(() => !z.path.length && z.turn === undefined, 3); z.f.pose("knock", 0.4); await wait(0.45); for (let i = 0; i < 3; i++) { n.M.play("knock", { vol: 0.7, take: 1 + i }); await wait(0.36); } await wait(0.5); cut("him"); z.f.feel("almost"); await wait(0.6); z.f.feel("sorry"); await says("itsmendel6", z); z.f.pose("waits", 0.8); await z.f.silence(1.2);
         // above them the light goes: off the road, out over the sea; a small crack; dark
         cut("up"); n.beam.goes = true; await wait(2.3); n.M.play("lens-cracks", { vol: 0.7, hz: 7000 }); await wait(0.5); n.beam.dark = true; await wait(0.9); cut("wait"); for (let i = 0; i < 7; i++) { n.M.play("stair", { vol: 0.10 + 0.06 * i, hz: 900 + i * 330, take: 1 + i % 5 }); await wait(i < 4 ? 0.36 : 0.46); }
@@ -224,7 +224,7 @@ const SHOT = {
     out: { t: [[1.35, 1.40, -3.1], [-3.35, 0.86, -5.75], 55], w: [[1.7, 1.25, -3.2], [-2.5, 0.92, -6.2], 38], k: 0.8 },
     front: { rel: 1, t: [[1.0, 1.95, -3.9], [-0.02, 0.66, 1.4], 48], w: [[1.7, 1.15, -3.4], [-0.25, 0.88, 1.9], 38], go: 0.85 },
     back: { rel: 1, t: [[1.05, 2.05, -3.7], [-0.02, 0.92, 3.4], 44], w: [[1.25, 1.45, -3.0], [-0.1, 1.0, 5.0], 34] },
-    toward: { rel: 1, t: [[0.95, 2.6, 11.4], [-0.35, 1.15, -6.0], 36], w: [[1.5, 1.45, 7.2], [-0.2, 1.25, -6.0], 32], go: 0.8 },
+    toward: { rel: 1, t: [[2.6, 2.5, 11.0], [-0.55, 1.15, -6.0], 37], w: [[1.5, 1.45, 7.2], [-0.2, 1.25, -6.0], 32], go: 0.8 },
     step: { t: [[1.35, 1.45, -196.4], [-0.9, 0.95, -200.6], 48], w: [[1.6, 1.35, -196.6], [-0.7, 1.02, -200.6], 36] },
     him: { t: [[0.62, 1.36, -200.80], [-0.98, 1.20, -200.20], 40], w: [[0.62, 1.34, -200.80], [-0.92, 1.24, -200.12], 28], k: 0.6 },
     up: { t: [[2.1, 0.75, -194.4], [-1.6, 13.5, -207], 62], w: [[2.6, 0.75, -192.2], [-2.5, 11.5, -207], 52] },

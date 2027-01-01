@@ -230,6 +230,15 @@ I've checked who reads what:
 | 5 | **The door and the town's lights** | 100 s, and the new thing | fivedoor1-6, fivelast1-3 |
 | 6 | **The ride with the gold**, `row`, `wrote` | 85 s, and the new thing | fiveride, fivewrite1-3, fivepurse, fivecoins |
 
+*Measured (seconds; taps | nothing; before = nothing touched, 12/31):*
+
+| Scene | before | taps | nothing |
+|---|---|---|---|
+| `turnoff`, the rope (B) | 290 and 40 | 114 | 136 |
+| `turnoff`, she drives (A), gas down | 290 and 40 | 79 | — |
+| `thirtynine` | 90 and 28 and 30 | 42 | 49 |
+| `comein` | 230 | 125 | 132 |
+
 With every slice also `stubborn`, `mem`, `leave`, `voice` and `whole` of the chapter it touches.
 
 ## 10. Unsure
