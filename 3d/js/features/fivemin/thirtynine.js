@@ -135,7 +135,7 @@ async function play(n, from) {
         W.lulu.look = eyes("mirel"); void goes(W.lulu, [[0.92, 1.95, -2.4]], 0.7); m.look = eyes("bunim"); m.f.feel("calm"); cut("she"); await wait(0.6); await says("yourelate", "mirel"); await wait(0.35); if (!on()) return; cut("oh"); await wait(0.25); await says("didntcall", "bunim"); await wait(0.5); if (!on()) return;
     }
     // ── so ask me ── both of them. The others have found something very interesting on the wall
-    const V1 = { judge: [2.25, -0.98, 1.6], feldstein: [2.2, -1.56, 1.55], leibish: [2.3, -2.15, 1.7], bathrobe: [1.72, -1.90, 1.5], fraidy: [1.72, -1.24, 1.6], malka: [2.2, -0.36, 1.75], bubby: [1.62, -2.45, 1.5], lulu: [1.62, -0.55, 1.45] }; set(V1); for (const k in V1) W[k].look = new V(3.02, 1.75, W[k].z + 0.1);
+    const V1 = { judge: [2.25, -0.98, 1.6], feldstein: [2.2, -1.56, 1.55], leibish: [2.3, -2.15, 1.7], bathrobe: [1.72, -1.90, 1.5], fraidy: [1.72, -1.24, 1.6], malka: [2.2, -0.36, 1.75], bubby: [1.62, -2.45, 1.5], lulu: [1.76, -0.66, 1.45] }; set(V1); for (const k in V1) W[k].look = new V(3.02, 1.75, W[k].z + 0.1);
     put(b, -0.46, 1.62, 1.40); b.sits = b.own = false; b.f.hat("hands"); b.f.pose("hathands", 0); b.look = eyes("mirel"); put(m, 0.19, 1.98, -2.45); m.look = eyes("bunim"); for (const k of ["bubbe", "zaidy"]) W[k].f.obj.visible = false; n.quiet = true;
     b.f.feel("ashamed"); m.f.feel("calm"); cut("ask"); await wait(0.7); if (!on()) return; await says("soaskme", "mirel"); await wait(0.7); if (!on()) return; b.f.feel("hopes"); n.log.push("asks"); await says("forawalk", "bunim"); await wait(0.6); if (!on()) return;
     cut("maybe"); m.f.feel("soft"); await wait(0.7); await says("maybewalk", "mirel"); await wait(0.3); if (!on()) return;
