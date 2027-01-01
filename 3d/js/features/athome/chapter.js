@@ -20,6 +20,9 @@ import * as W from "./walkin.js";
 import { hear } from "./voices.js";
 import * as thumbs from "../fivemin/thumbs.js";
 import { again } from "../fivemin/loading.js";
+import { hook } from "../../core/ctx.js";
+import { Rehearsal, things } from "../../core/rehearse.js";
+import { feetFrame } from "../../core/feet.js";
 
 // ── a picture that stands still ──
 let N = null, next = null;
@@ -37,6 +40,21 @@ export function show(s, walk) { HUD.hideScreen(); if (walk) W.show(s); else { ne
 
 // ── one after the other ──
 let turn = 0, on = null, ice = 0; export const seams = [];      // (seams: what each cut was like, in a row; the test reads it)
+// ── THE NEXT ONE IS MADE WHILE THIS ONE'S STILL PLAYING, a little a frame ── (SCENES[id].make: a scene that can be made in pieces and waits: walkin.js › made, starts. after: {which one it comes after: so many seconds of that one}.) So there's no cut at which the picture stands still.
+// (Only where neither of them writes on the whole game's materials, and both are small: then there are two of them in the memory for a few seconds.)
+let next_ = null, wants = "";
+function early() {
+    const N = now(); if (next_) { if (!next_.q.done) next_.q.tick(); return; } const q = SCENES[wants]; if (!q || !on || !N || N.over || !((N.t ?? N.time ?? 0) > (q.after[on.id] ?? Infinity))) return;
+    const s = q.make({ held: true }); next_ = { id: wants, s, q: new Rehearsal(function* (r) {
+        if (s.making) yield* s.making; s.making = null; const S = s.set.scene, cam = s.set.camera, V = { scene: S, cam: () => cam, target: () => ctx.drawTarget(), under: f => f() }; S.updateMatrixWorld(true); { const v = ctx.view; ctx.view = { scene: S, camera: cam }; try { feetFrame([]); } finally { ctx.view = v; } } yield "frame";
+        const l = things([S]); yield "frame"; yield* r.shaders(l, V); yield* r.draws(l, V, true);
+    }) };
+}
+hook("prerenderView", early, 9000);
+/** Whoever was being made and isn't wanted any more (she has gone to the first page) */
+function drop() { const n = next_; next_ = null; wants = ""; if (!n) return; n.q.end(); try { if (n.s.making) while (!n.s.making.next().done); n.s.free_(); } catch (e) { console.error("[story] next", e); } }
+/** It's there, and if it isn't quite ready yet: the rest at once, while the last picture stands */
+async function finished(n, mine) { n.q.hurry = n.q.blind = true; while (!n.q.done && mine === turn) { n.q.tick(); if (!n.q.done) await new Promise(r => requestAnimationFrame(r)); } }
 const heard = new Set(), never = () => new Promise(() => { });
 /** Which one it is, now */
 export const which = () => (on && now() ? on.id : "");
@@ -44,14 +62,19 @@ export const which = () => (on && now() ? on.id : "");
 export const wait = () => { fade(1, 0); setState("smHold"); };
 /** It opens. → { id, end: resolves when it's over } as soon as one sees it */
 export async function begin(id, o = {}) {
-    const mine = turn, q = SCENES[id]; await again(() => q.need()); if (mine !== turn) return never(); hear(NR[id] === "1.7" && o.from === "fish" ? "1.8" : NR[id]); const first = !now() || !!(on && SCENES[on.id] && SCENES[on.id].dark), t0 = performance.now(), cut = { from: on ? on.id : "", to: id, saying: talk.speaking() || "" }; seams.push(cut); if (first) fade(1, 0); else ice = freeze(); on = null; setState("smHold");
+    const mine = turn, q = SCENES[id]; await again(() => q.need()); if (mine !== turn) return never(); hear(NR[id] === "1.7" && o.from === "fish" ? "1.8" : NR[id]);
+    if (next_ && next_.id === id && on) {
+        const n = next_, cut = { from: on.id, to: id, saying: talk.speaking() || "", early: n.q.done, count: n.q.count }, t0 = performance.now(); next_ = null; wants = ""; seams.push(cut); if (!n.q.done) { ice = freeze(); on = null; setState("smHold"); await finished(n, mine); if (mine !== turn) { n.s.free_(); return never(); } } else setState("smHold");
+        let res; const end = new Promise(r => { res = r; }), me = { id, end }; n.s.o = { ...n.s.o, ...o, end: res, then: res }; on = me; n.s.starts(); show(n.s, q.walk); cut.ms = Math.round(performance.now() - t0); if (ice) melt(ice, { ms: 0 }); ice = 0; return me;
+    }
+    if (next_ || wants === id) drop(); const first = !now() || !!(on && SCENES[on.id] && SCENES[on.id].dark), t0 = performance.now(), cut = { from: on ? on.id : "", to: id, saying: talk.speaking() || "" }; seams.push(cut); if (first) fade(1, 0); else ice = freeze(); on = null; setState("smHold");
     let res, s; const end = new Promise(r => { res = r; }), me = { id, end }; try { s = await q.open({ ...o, end: res, then: res }); } catch (e) { if (mine === turn) { melt(ice, { ms: 0 }); ice = 0; } throw e; } if (mine !== turn) { (s.free_ || s.free).call(s); return never(); }
     if (s.chRoom) s.chHands = () => { on = { id: "rooms", end: s.chRoom }; res(); }; on = me; show(s, q.walk); cut.ms = Math.round(performance.now() - t0); if (ice) melt(ice, { ms: 0 }); ice = 0; if (first) fade(0, 0.9); return me;
 }
 /** It plays, until it's over. (Her room, when the hook has just closed the wall before it: it's there already) */
 export async function play(id, o = {}) { const q = on && on.id === id ? on : await begin(id, o); return q.end; }
-export function soon(id) { const q = SCENES[id]; if (!q) return; const mine = turn, ears = () => { if (!q.ears || !SOUND.NEEDS[q.ears] || heard.has(q.ears) || mine !== turn) return; heard.add(q.ears); SOUND.load(q.ears); }; setTimeout(() => { if (mine !== turn) return; q.need().then(ears).catch(e => console.warn("[story] next", id, e)); ears(); }, 1500);          /* (a list of sounds that comes with the scene itself is only known once the scene is there) */ }
-export function stop() { turn++; on = null; if (ice) melt(ice, { ms: 0 }); ice = 0; for (const k of heard) SOUND.free(k); heard.clear(); }
+export function soon(id) { const q = SCENES[id]; if (!q) return; const mine = turn, ears = () => { if (!q.ears || !SOUND.NEEDS[q.ears] || heard.has(q.ears) || mine !== turn) return; heard.add(q.ears); SOUND.load(q.ears); }; setTimeout(() => { if (mine !== turn) return; q.need().then(() => { ears(); if (q.make && mine === turn) wants = id; }).catch(e => console.warn("[story] next", id, e)); ears(); }, 1500);          /* (a list of sounds that comes with the scene itself is only known once the scene is there) */ }
+export function stop() { turn++; drop(); on = null; if (ice) melt(ice, { ms: 0 }); ice = 0; for (const k of heard) SOUND.free(k); heard.clear(); }
 
 // ── her apartment ──
 const FLAT = () => import("../fivemin/flat.js"), THINGS = () => import("../fivemin/things.js"), KNOW = () => import("../fivemin/know.js");
@@ -68,6 +91,8 @@ export async function hers(o = {}) {
 
 // ── the scenes ──
 const walks = (file, need, ears = "") => ({ walk: true, ears, need: async () => { const M = await file(); await (need ? need(M) : M.need()); }, open: async o => (await file()).open(o) });
+/** …one that can be made while another is still playing (early). after: { that one: after so many of its seconds } */
+const ahead = (file, ears, after) => { let M = null; return { walk: true, ears, after, need: async () => { const m = await file(); await m.need(); M = m; }, open: async o => (await file()).open(o), make: o => M.make(o) }; };
 const indoors = who => async () => { const I = await import("./indoors.js"); await I.need(...who); };
 const room = file => ({ need: async () => Promise.all([(await file()).need(), still()]), open: async o => (await file()).open(o) });          // (her own room, in chapter 3: stays.js)
 /** (its shaders, before it begins: slideshape.js) */
@@ -107,9 +132,9 @@ export const SCENES = {
     cleartable: { walk: true, ears: "clearatable", need: async () => (await import("./clearatable.js")).need(), open: async o => HOT(await (await import("./clearatable.js")).open({ floor: +new URLSearchParams(location.search).get("at") || 0, used: new URLSearchParams(location.search).get("used") || "", ...o })) },
     helps: { walk: true, ears: "stophelping", need: async () => (await import("./stophelping.js")).need(), open: async o => HOT(await (await import("./stophelping.js")).open(o)) },
     // (7.3: the edge)
-    edge: walks(() => import("./edge.js"), null, "edge73"),
+    edge: ahead(() => import("./edge.js"), "edge73", { helps: 24 }),
     // (7.5: the pen, and twelve rows)
-    left: walks(() => import("./left.js"), null, "left75"),
+    left: ahead(() => import("./left.js"), "left75", { avenue: 30 }),
     // (7.4: uphill, the three stretches; bath, somebody's bathroom, isn't in the row any more: it was the same once more. It still opens under its own address)
     roofs: { ears: "hillrun", need: async () => (await import("./slide.js")).needSlide(), open: async o => HOT(new (await import("./slide.js")).Slide({ ...o, part: "roofs" })) }, supper: { ears: "hillsupper", need: async () => (await import("./supper.js")).needSupper(), open: async o => HOT(new (await import("./supper.js")).Supper(o)) },
     bath: { ears: "hillbath", need: async () => { await import("./bath.js"); await (await import("./supper.js")).needSupper("hillbath"); }, open: async o => HOT(new (await import("./bath.js")).Bath(o)) }, avenue: { ears: "hillrun", need: async () => (await import("./slide.js")).needSlide(), open: async o => HOT(new (await import("./slide.js")).Slide({ ...o, part: "avenue" })) },
