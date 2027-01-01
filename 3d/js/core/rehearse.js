@@ -58,7 +58,7 @@ export class Rehearsal {
     *built(P) { for (const p of P) { this.count.shaders++; do yield "frame"; while (p.program && !p.isReady()); if (p.program) { p.getUniforms(); p.getAttributes(); } yield "hard"; } }
     /** Their pictures, one at a time. */
     *textures(list, V) {
-        const r = ctx.renderer, send = function* (x) { if (!x || !x.isTexture || x.isRenderTargetTexture || !x.image || x.image.complete === false || r.properties.get(x).__version === x.version || !x.version) return; r.initTexture(x); this.count.textures++; yield "frame"; }.bind(this), seen = new Set();
+        const r = ctx.renderer, send = function* (x) { if (!x || !x.isTexture || x.isRenderTargetTexture || !x.image || x.image.complete === false || r.properties.get(x).__version === x.version || !x.version) return; r.initTexture(x); this.count.textures++; this.sent += (x.image.width * x.image.height * 4 || 0) / 1048576; yield this.blind ? undefined : "frame"; /* (in the dark: as many as there is time for) */ }.bind(this), seen = new Set();
         for (const o of list) for (const m of mats(o, V)) { if (seen.has(m)) continue; seen.add(m); for (const k in m) yield* send(m[k]); if (m.uniforms) for (const k in m.uniforms) yield* send(m.uniforms[k].value); yield; }
     }
     /** Each kind of thing drawn once where nobody sees it. all: every single one, for its shape's sake. */

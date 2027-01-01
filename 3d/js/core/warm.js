@@ -156,9 +156,13 @@ export function holdPicture(ms) { if (FINISH && !OFF && ms > 0) hold = { until: 
 export const pictureHeld = () => !!hold;
 /** The canvas has to change its shape: the next frame is drawn, whatever isn't built yet. */
 export function dropPicture() { hold = null; }
+/** fn() true = nobody can see the picture, and what's in it isn't on the card yet (core/curtain.js): the frame is got ready and not drawn. */
+let closed = null;
+export function veil(fn) { closed = fn; }
 /** The start of a frame's draw, after warmPass: may it be drawn? */
 export function mayDraw(renderer) {
     if (FINISH) finish(renderer);
+    if (closed && closed()) return false;
     if (!hold) return true;
     // (two clear looks in a row: the frame's own new things have just been asked for)
     hold.clear = open.length || NEWP.length ? 0 : hold.clear + 1;
