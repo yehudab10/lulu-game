@@ -3,10 +3,12 @@
 import * as THREE from "three";
 import { Bag, board, words } from "../works/parts.js";
 import { seeThrough } from "../../core/seethrough.js";
+import { needs } from "../../core/ahead.js";
 import { keep } from "../../core/kept.js";
 const STAIR = new Map();
 /** A shared material that opens along the line of sight (made once, kept like the ones it comes from). */
 const stairMat = m => { if (!STAIR.has(m)) STAIR.set(m, keep(seeThrough(m.clone(), { all: true }), "shared")); return STAIR.get(m); };
+needs("play", () => { const b = new Bag(); b.box(1, 1, 1, "#4B4F59", 0, 0, 0); let q = null; b.build("ahead", { shadow: true }).traverse(o => { if (o.isMesh) q = o; }); q.removeFromParent(); q.material = stairMat(q.material); return q; });
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 export const HELI = { floor: 0.92, seatZ: 0.62, seatX: 0.52, rotorY: 3.36, rotorR: 5.1, doorX: 1.55 };

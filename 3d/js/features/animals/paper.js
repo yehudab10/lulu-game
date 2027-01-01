@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { ctx } from "../../core/ctx.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { solidProps, offHer } from "../town/props.js";
+import { needs } from "../../core/ahead.js";
 import { POSTERS, L } from "./data.js";
 
 const P = { town: "", mesh: null, at: [], eaten: new Map(), t: 0 };      // eaten: key → time it's back
@@ -30,6 +31,9 @@ function poster() {
     TEX = new THREE.CanvasTexture(c); TEX.colorSpace = THREE.SRGBColorSpace; TEX.anisotropy = 4;
     return TEX;
 }
+const paint = T => new THREE.MeshLambertMaterial({ map: T, emissive: 0xffffff, emissiveMap: T, emissiveIntensity: 0.22 });
+// (its shader is built while the title stands there, on a dot: the poster itself is drawn when it's wanted, with the page's own letters)
+needs("play", () => { const c = document.createElement("canvas"); c.width = c.height = 2; const T = new THREE.CanvasTexture(c); T.colorSpace = THREE.SRGBColorSpace; const m = new THREE.InstancedMesh(new THREE.PlaneGeometry(), paint(T), 1); m.setMatrixAt(0, _o.matrix); m.userData.once = [T]; return m; });
 const place = (i, on) => { const a = P.at[i]; _o.position.set(a.x + a.nx * 0.03, POSTERS.y, a.z + a.nz * 0.03); _o.rotation.set(0, Math.atan2(a.nx, a.nz), a.tilt); _o.scale.setScalar(on ? 1 : 0.0001); _o.updateMatrix(); P.mesh.setMatrixAt(i, _o.matrix); P.mesh.instanceMatrix.needsUpdate = true; };
 // (the shops' own walls are 1.7 m behind it, or a bay window sticks out there: each poster has a board of its own on two legs. It hung in the air, and she walked through it)
 const wood = () => { const box = (w, h, d, x, y, z) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); return g; }, W = POSTERS.w + 0.1, H = POSTERS.h + 0.1, L0 = [box(W, H, 0.04, 0, POSTERS.y, -0.03), ...[-1, 1].map(k => box(0.07, POSTERS.y + H / 2 + 0.06, 0.07, k * W / 2, (POSTERS.y + H / 2 + 0.06) / 2, -0.04))], g = mergeGeometries(L0, false); L0.forEach(q => q.dispose()); return g; };
@@ -46,7 +50,7 @@ export function tick(on) {
         if (key) {
             const every = Math.max(1, Math.floor(st.length / POSTERS.n));
             for (let i = 3; i < st.length && P.at.length < POSTERS.n; i += every) { const s = st[i], side = i % 2 ? 1 : -1; P.at.push({ x: s.door.x + s.ux * 3.7 * side, z: s.door.z + s.uz * 3.7 * side, nx: s.nx, nz: s.nz, tilt: ((i * 37) % 9 - 4) * 0.014, i }); }
-            P.mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(POSTERS.w, POSTERS.h), new THREE.MeshLambertMaterial({ map: poster(), emissive: 0xffffff, emissiveMap: poster(), emissiveIntensity: 0.22 }), P.at.length);
+            P.mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(POSTERS.w, POSTERS.h), paint(poster()), P.at.length);
             P.mesh.name = "LostGoatPosters"; ctx.scene.add(P.mesh);
             P.at.forEach((_, i) => place(i, true)); P.mesh.computeBoundingSphere();
             const B = P.boards = new THREE.InstancedMesh(wood(), new THREE.MeshLambertMaterial({ color: "#A47B4F" }), P.at.length); B.name = "LostGoatBoards"; B.castShadow = B.receiveShadow = true;

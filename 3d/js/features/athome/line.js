@@ -40,7 +40,7 @@ LENS.joke = { up: [0.02, 1.56, 0.85, -0.10, 0.90, -1.85, 41], wide: [0.22, 1.46,
 /** THE SECONDS. hydrant: so long at the most until the strip's turn · of the strip, as long as it's being played with: Connie · the man in the apron · turns: then he gets his place at last (enough: she's played with it, and has let go of it), last: so long that takes at the most, and then it knocks · quiet: from the moment the broom's gone to the first word */
 /** where the hydrant stands while the man in the apron looks at it (and how much further on is the one it belongs to) */
 const LOOKED = { up: [-2.6, -4.4], wide: [-2.0, -5.0] };
-export const T65 = { come: 1.1, hydrant: 38, connie: 9, laugh: 3.4, apron: 18, turns: 32, enough: 20, lets: 4.5, last: 29, bends: 7, takes: 6, quiet: 2.6 };
+export const T65 = { come: 1.1, hydrant: 38, connie: 9, laugh: 3.4, apron: 18, turns: 32, enough: 20, lets: 4.5, last: 29, bends: 7, takes: 6, quiet: 1.6 };
 /** the lamps of 6.4, except the ones that would stand in front of the bakery */ const LIGHTS = POSTS.filter(x => Math.abs(x) > 3);
 /** the bow, over the bakery and not in front of it, as it was down in the street a moment ago: where its crossing is, and how large it still is from here */
 const HANGS = { up: [0.15, 1.95], wide: [0.15, 1.80], s: 0.7 }, BOW = w => { const S = STANDS[w ? "wide" : "up"], [x, y] = HANGS[w ? "wide" : "up"], k = HANGS.s; return { at: [x - S.at[0] * k, y - S.at[1] * k, S.at[2] * (1 - k)], s: k }; };
@@ -103,19 +103,19 @@ export class Line extends Scene {
     }
     /** nobody laughs, nobody knocks. She looks at it */
     async hers() {
-        const u = this.u, W = isWide(), F = this.F_; if (this.beat !== "quiet") { this.E.quiet(); this.beat = "quiet"; this.t0 = this.t; } this.use(this.room, null); this.shows("hers65", "content"); for (const n in u.who) if (n !== "lulu" && u.who[n].obj.visible) u.who[n].p.feel(LOOKS.quiet); u.gaze(u.who.lulu.obj.position.clone().setY(1.2), 0, { hers: false }); F.shows("holds"); this.cut("looks"); await this.wait(1.15);
+        const u = this.u, W = isWide(), F = this.F_; if (this.beat !== "quiet") { this.E.quiet(); this.beat = "quiet"; this.t0 = this.t; } this.use(this.room, null); this.shows("hers65", "content"); for (const n in u.who) if (n !== "lulu" && u.who[n].obj.visible) u.who[n].p.feel(LOOKS.quiet); u.gaze(u.who.lulu.obj.position.clone().setY(1.2), 0, { hers: false }); F.shows("holds"); this.cut("looks"); await this.wait(0.9);
         // her pocket, from near: there's a pen in it already
-        { const q = F.at(new V3()), e = [q.x - 0.42, q.y + 0.34, q.z + 1.20]; this.SHOTS.pocket = { up: [...e, q.x + 0.02, q.y + 0.07, q.z, 21], wide: [...e, q.x + 0.02, q.y + 0.05, q.z, 16] }; } void this.every_(0.62, k => F.puts(k)); this.cut("pocket"); await this.wait(0.72); F.shows("pocket"); noise(0.05, 0.05, 1500); void this.every_(0.5, k => F.outs(k)); await this.wait(1.15);
+        { const q = F.at(new V3()), e = [q.x - 0.42, q.y + 0.34, q.z + 1.20]; this.SHOTS.pocket = { up: [...e, q.x + 0.02, q.y + 0.07, q.z, 21], wide: [...e, q.x + 0.02, q.y + 0.05, q.z, 16] }; } void this.every_(0.62, k => F.puts(k)); this.cut("pocket"); await this.wait(0.62); F.shows("pocket"); noise(0.05, 0.05, 1500); void this.every_(0.5, k => F.outs(k)); await this.wait(0.85);
         u.who.lulu.p.look(new V3(0.7, 1.3, 4)); this.cut("hers"); await this.when(() => this.t - this.t0 >= T65.quiet + 1.6, 4); u.who.winston.p.feel(LOOKS.kind); u.says("winston"); u.who.lulu.p.look(u.who.winston.p.B.head.getWorldPosition(new V3())); await this.say("thatishers"); u.says(null); await this.wait(0.35); u.who.lulu.p.look(new V3(0.6, 1.0, 3.4)); u.says("lulu"); await this.say("giveitback"); u.says(null); await this.wait(0.55);
         // the bell; nobody turns round for it
-        this.Q.ring(); this.E.bell(); await this.wait(1.9);
+        this.Q.ring(); this.E.bell(); await this.wait(1.4);
     }
     /** plates are put on plates. Six of them are at the coats at once */
     async leaves() {
-        const u = this.u; this.beat = "leave"; for (let i = 0; i < 3; i++) { this.E.plate(i); if (i === 1) u.who.lulu.p.look(new V3(2.4, 1.0, 0.6)); await this.wait(0.62 + 0.10 * i); } this.F_.shows(""); this.P_.m.visible = true; this.shows("leave65"); for (const n of SIX) u.who[n].p.feel({ smile: 0.2, browL: 0.3, browR: 0.3, press: 0.2 }); u.gaze(new V3((u.L.door[0] + u.L.door[1]) / 2, 1.2, -4), 0); this.cut("leave"); this.E.plate(3); await this.wait(0.7); this.E.plate(4); this.E.nights();
-        const out = u.L.leave65.out; ["stoveman", "win1", "robe", "curls", "arm", "win2"].forEach((n, i) => { const w = u.who[n]; u.goes(n, [out[0], out[1]], { v: 0.85 + 0.05 * (i % 3), wait: 0.35 + i * 0.72 }); void this.when(() => w.z < BACK - 0.95, 12).then(() => { w.obj.visible = false; }); }); u.says(["robe", "win1"]); await this.wait(2.2); u.says(null); await this.when(() => SIX.every(n => !u.who[n].obj.visible), 8); await this.wait(0.9);
+        const u = this.u; this.beat = "leave"; for (let i = 0; i < 3; i++) { this.E.plate(i); if (i === 1) u.who.lulu.p.look(new V3(2.4, 1.0, 0.6)); await this.wait(0.42 + 0.08 * i); } this.F_.shows(""); this.P_.m.visible = true; this.shows("leave65"); for (const n of SIX) u.who[n].p.feel({ smile: 0.2, browL: 0.3, browR: 0.3, press: 0.2 }); u.gaze(new V3((u.L.door[0] + u.L.door[1]) / 2, 1.2, -4), 0); this.cut("leave"); this.E.plate(3); await this.wait(0.45); this.E.plate(4); this.E.nights();
+        const out = u.L.leave65.out; ["stoveman", "win1", "robe", "curls", "arm", "win2"].forEach((n, i) => { const w = u.who[n]; u.goes(n, [out[0], out[1]], { v: 1.0 + 0.05 * (i % 3), wait: 0.2 + i * 0.50 }); void this.when(() => w.z < BACK - 0.95, 12).then(() => { w.obj.visible = false; }); }); u.says(["robe", "win1"]); await this.wait(2.2); u.says(null); await this.when(() => SIX.every(n => !u.who[n].obj.visible), 8); await this.wait(0.4);
         // and in the house on the table: somebody stood there
-        const X = this.X_; Object.assign(this.SHOTS, X.SHOTS); this.use(X.set, null); this.cut("windows"); await this.wait(0.9); await this.wait(3.3);
+        const X = this.X_; Object.assign(this.SHOTS, X.SHOTS); this.use(X.set, null); this.cut("windows"); await this.wait(2.8);
     }
     /** k runs from 0 to 1 in s seconds */ async every_(s, f) { const t0 = this.t; this.run_ = { t0, s, f }; await this.wait(s); f(1); this.run_ = null; }
     every(dt, use) {

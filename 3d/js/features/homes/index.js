@@ -22,6 +22,7 @@
 //         homesKnocks, homesGuest, homesCholent, homesSouvenirs, homesScatters, homesGossip, homesChats, homesLemonade
 //  Random content (the crowd, ambient sound) is gated by ctx.enabled("homes").
 // ─────────────────────────────────────────────────────────────────────────
+import { soon } from "../../core/soon.js";
 import { exitPay, SAFES, setDoors as safeDoors } from "./safes.js";
 import { makeLock, voice } from "../foot/lockplay.js";
 import { streetOn as safeStreetOn, streetOff as safeStreetOff, STREET as SAFE_STREET } from "./safes-street.js";
@@ -182,15 +183,16 @@ const crowdKey = () => HS.town + "|" + crowdHomes().map(h => h.key || h.id).join
 needAtHome(CROWD_MODELS);       // (a slow line: the people of her street are there when she walks out, not a minute later)
 
 // ── town in / out ────────────────────────────────────────────────────────
-on("town:enter", () => {
+on("town:enter", e => {
     buildDoors();
-    if (ctx.enabled("safes")) try { safeStreetOn(); } catch (e) { console.error("[homes] safes' street", e); }       // (🔐 the stickers + the van)
+    const safes = () => { try { safeStreetOn(); } catch (err) { console.error("[homes] safes' street", err); } };       // (🔐 the stickers + the van)
+    if (ctx.enabled("safes")) { if (e && e.later) soon("safes", safes); else safes(); }
     ensureModels(["copPerson"]).catch(() => { });      // (a foot chase from a house: the cop on foot)
     if (!ctx.enabled("homes")) return;
     const id = HS.town, visit = (HS.visit = (HS.visit || 0) + 1);
     ensureModels(CROWD_MODELS).then(() => {
         if (!ctx.town || !ctx.town.active || ctx.town.id !== id || HS.visit !== visit) return;
-        startCrowd(null, ctx.town.def, crowdHomes(), { drives: ctx.town.drives || [] });
+        startCrowd(null, ctx.town.def, crowdHomes(), { drives: ctx.town.drives || [], later: !!(e && e.later) });
         crowdActor();
     }).catch(e => console.warn("[homes] crowd models", e));
 });

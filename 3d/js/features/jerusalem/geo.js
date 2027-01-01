@@ -2,6 +2,7 @@
 // tables, the walls, the Old City): parts in the town's LOCAL frame, each with a vertex colour, merged into ONE mesh per
 // material (`solid` / `glow`). A few draw calls for a whole district; nothing per frame.
 import * as THREE from "three";
+import { needs } from "../../core/ahead.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 const RAW = typeof location !== "undefined" && new URLSearchParams(location.search).get("sift") === "0";      // (?sift=0: everything, to compare)
 import { watch } from "../town/detail.js";
@@ -163,6 +164,8 @@ export function mats() {
     };
     return MATS;
 }
+// (the street's little scenes at home stand in it too — features/hands — within the first seconds: its shader is built while the title stands there, core/ahead.js)
+needs("play", () => { const P = new Parts(); P.box(1, 1, 1, 0, 0, 0, "#ffffff"); return P.build(new THREE.Group(), mats())[0]; });
 /** Dispose the meshes a build() made (their geometries; the materials are shared). */
 export function drop(group) {
     if (!group) return;

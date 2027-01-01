@@ -15,6 +15,7 @@
 // No toasts, no banners, nothing random: she's only where she lives, and only when the player walks up.
 import * as THREE from "three";
 import { ctx, on, emit, addActor } from "../../core/ctx.js";
+import { soonOnce } from "../../core/soon.js";
 import { saveSoon } from "../../core/save.js";
 import { models, ensureModels } from "../../models.js";
 import { spawnPerson } from "../../core/people.js";
@@ -232,7 +233,7 @@ on("town:enter", () => {
     A.home = findHome();
     if (ctx.homes && ctx.homes.refresh) ctx.homes.refresh();
     ensureModels(["avigailPerson"]).catch(() => { });
-    if (!A.on) { A.on = true; addActor({ foot: true, update: dt => { A.t += dt; try { if (live() && (A.t % 2 < dt || !A.marquee)) drawMarquee(); if (!live() && A.marquee) dropMarquee(); } catch (e) { console.error("[family] marquee", e); } return A.on; }, dispose() { A.on = false; } }); }
+    if (!A.on) { A.on = true; addActor({ foot: true, update: dt => { A.t += dt; try { if (live() && !A.marquee) soonOnce("marquee", () => { if (live() && !A.marquee) drawMarquee(); }); else if (live() && A.t % 2 < dt) drawMarquee(); if (!live() && A.marquee) dropMarquee(); } catch (e) { console.error("[family] marquee", e); } return A.on; }, dispose() { A.on = false; } }); }
 });
 on("town:leave", () => { dropMarquee(); A.home = null; });
 on("run:start", () => { A.ride.pending = false; A.ride.rode = false; });

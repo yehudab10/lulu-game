@@ -9,6 +9,7 @@ import { cullCopies } from "../../core/instcull.js";
 import { ctx, on, emit } from "../../core/ctx.js";
 import { L, hash01, strHash, rand, clamp, stats, soundsOn, homeWorld, countSound } from "./common.js";
 import { play } from "./sounds.js";
+import { needs } from "../../core/ahead.js";
 import { P as PS, ensureSites, streetPt } from "./puddles.js";
 
 export const PIG = {
@@ -112,6 +113,7 @@ function ensureMesh() {
     ctx.scene.add(PG.mesh);
     return PG.mesh;
 }
+needs("play", ensureMesh);
 
 // ── the flocks (built once per town placement) ───────────────────────────
 function bird(f, x, y, z, yaw, k) {

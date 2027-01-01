@@ -105,7 +105,7 @@ export class Ending {
     brings() {
         const S = this.S, T = this.lamp = [S.lamp_, ...S.lampsOf()].find(q => q && q.kind === "lamp" && q.body && q.it.how === "floor") || S.lamp_, x = this.pane, z = S.win.z - 0.42, at = { x: x + 0.34, z }; this.beside = [x - 0.36, z - 0.12];
         if (T) { const b = T.body; this.was_ = { x: T.p.x, z: T.p.z, on: T.on }; if (b) { b.x = at.x; b.z = at.z; b.vx = b.vz = 0; } T.p.x = at.x; T.p.z = at.z; if (T.aim) { T.aim.x = at.x; T.aim.z = at.z; } T.on = true; }
-        const c = this.chain; c.position.set(at.x - 0.13, HANGS, at.z - 0.10); this.inset = true; this.pull = 0;
+        const c = this.chain; c.position.set(at.x - 0.13, HANGS, at.z - 0.10); this.inset = true; c.scale.y = T && T.kind !== "lamp" ? 1.80 : 1;          /* (the ball hangs higher than a lamp's shade) */ this.pull = 0;
         // (what stands in the way of this one picture isn't in it)
         this.hid = S.things.filter(q => q !== T && q.g.visible && !q.flat && !q.wall && (Math.abs(q.p.x - x) < 0.55 + Math.max(q.box.max.x, q.box.max.z) && q.p.z > -2.6 && (q.box.max.y > 1.0 || q.hang) || Math.hypot(q.p.x - x, q.p.z - z) < 0.75 + Math.max(q.box.max.x, q.box.max.z)));
     }
@@ -124,7 +124,7 @@ export class Ending {
     /** down there: her face is dark, and then it isn't */
     async sees(mood, secs) { this.face = 0; this.she("think"); await this.S.wait(0.34); this.switch_(true); await this.S.Z.over(0.12, k => { this.face = k; }); this.F.p.feel("oh"); await this.S.wait(0.55); this.F.p.feel(mood); await this.S.wait(secs - 1.01); this.face = null; }
     /** the lamp's back where it stood */
-    puts() { const T = this.lamp, w = this.was_; if (!this.inset) return; this.put_ = true; this.chain.visible = false; this.S.L.obj.visible = true; if (T && w) { T.g.visible = true; if (T.body) { T.body.x = w.x; T.body.z = w.z; } T.p.x = w.x; T.p.z = w.z; if (T.aim) { T.aim.x = w.x; T.aim.z = w.z; } T.on = w.on; } this.dim = 1; }
+    puts() { const T = this.lamp, w = this.was_; if (!this.inset) return; this.put_ = true; if (this.ball) this.ball.emissiveIntensity = 0.22; this.chain.visible = false; this.S.L.obj.visible = true; if (T && w) { T.g.visible = true; if (T.body) { T.body.x = w.x; T.body.z = w.z; } T.p.x = w.x; T.p.z = w.z; if (T.aim) { T.aim.x = w.x; T.aim.z = w.z; } T.on = w.on; } this.dim = 1; }
     async plays() {
         const S = this.S, F = this.F; S.L.look(new V3(S.life.p.x, 1.6, 4)); S.L.feel && S.L.feel("calm"); await S.wait(T.up); await this.inside(); await S.wait(T.window); await S.Z.over(T.near, k => this.zoom(k));
         // the first evening: she looks up at the window, she looks at the clock, she goes
@@ -153,7 +153,10 @@ export class Ending {
         // (at the window: her left hand on the chain, the elbow low)
         if (this.inset) this.chain.position.y = HANGS - 0.055 * (this.pull || 0); if (this.inroom && this.tug > 0) { const c = this.chain.position; L.hand = { x: c.x - 0.02, y: c.y, z: c.z - 0.03, w: this.tug, left: true }; L.reachOut(); }
         if (this.inset && !this.put_) { S.L.obj.visible = !!this.inroom; if (this.lamp) this.lamp.g.visible = !!this.inroom; this.chain.visible = !!this.inroom; }          /* (in the pictures of the street nobody stands before the lens) */
-        if (this.inroom) { const d = this.dim == null ? 1 : this.dim, T = this.lamp, good = T && T.kind === "lamp"; this.dk = (this.dk ?? 1) + (d - (this.dk ?? 1)) * (1 - Math.exp(-dt * 22)); S.set.hemi.intensity *= lerp(0.45, 1, this.dk); S.set.sun.intensity *= lerp(0.5, 1, this.dk); if (T) for (const l of S.lights) if (good && Math.abs(l.position.x - T.p.x) < 0.3) l.position.z = T.p.z - 0.40; }
+        if (this.inroom) { const d = this.dim == null ? 1 : this.dim, T = this.lamp, good = T && T.kind === "lamp"; this.dk = (this.dk ?? 1) + (d - (this.dk ?? 1)) * (1 - Math.exp(-dt * 22)); S.set.hemi.intensity *= lerp(0.45, 1, this.dk); S.set.sun.intensity *= lerp(0.5, 1, this.dk); if (T) for (const l of S.lights) if (good && Math.abs(l.position.x - T.p.x) < 0.3) l.position.z = T.p.z - 0.40;
+            // (the ball has no light of its own: here it gets a warm one, and shines)
+            if (T && !good) { const l = S.lights[0]; l.color.set("#FFD0A0"); l.position.set(T.p.x, 1.45, T.p.z - 0.45); l.intensity = 7 * this.dk; if (T.piece) T.piece.obj.traverse(o => { if (o.material && o.material.emissive && o.material.metalness > 0.5) { this.ball = o.material; o.material.emissiveIntensity = lerp(0.05, 0.9, this.dk); } }); }
+        }
         // her lamp, as it falls on a face down there
         if (this.close && this.face != null) S.hallLight.intensity = lerp(1.5, 26, this.face);
     }

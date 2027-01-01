@@ -1,4 +1,4 @@
-// features/athome/slide.js — UPHILL (season 2, chapter 7; docs/next/home/cold.md 7.4): the town slides toward her, and she runs uphill over it (../fivemin/footrun.js). Two of the four stretches are here; between them are somebody's dinner and somebody's bathroom (supper.js, bath.js).
+// features/athome/slide.js — UPHILL (season 2, chapter 7; docs/next/home/cold.md 7.4): the town slides toward her, and she runs uphill over it (../fivemin/footrun.js). Two of the four stretches are here; between them is somebody's dinner (supper.js).
 //     new Slide({ part: "roofs", end })      from roof to roof (roofs.js: what's on them); a lady hands her a roll in passing; then a house comes straight at her, with its door open
 //     new Slide({ part: "avenue", end })     the bow, unrolled across the town: a ribbon of road with trees and cars on it, going up and down; from its crest, once, a look back. Then the long street: her own pots, and somebody who's getting bigger. The last yards (collar.js)
 // NOTHING HERE IS A SLOPE. The ground is flat and the houses stand upright on it. What makes it a hill: the picture at the back is painted as one (hill.js), the lens is a little off level (T4.tilt, never more than 4 degrees),
@@ -7,7 +7,8 @@ import { hangs } from "./hairspoon.js";
 import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
 import { gfx } from "../../core/quality.js";
-import { input, rumble } from "../../input.js";
+import { input, rumble, glyph } from "../../input.js";
+import { promptAt } from "../fivemin/night.js";
 import * as HUD from "../../hud.js";
 import * as F from "../fivemin/neighbors.js";
 import * as PP from "../fivemin/people.js";
@@ -30,12 +31,12 @@ const V = THREE.Vector3, RAD = Math.PI / 180, clamp = (x, a = 0, b = 1) => Math.
  *  far: so far away Ima is until the look back · tilt: off level at most; up: of it, always; sway: of it, slowly from side to side; steer: when one steers · hang: how askew things hang, to the side and toward us
  *  dip: per meter she's below the roofs, by how much the lens comes closer and goes higher (or the roof she jumped from hides her) · lens: behind her, above her feet, the field of view (top to bottom), upright / lying down */
 export const T4 = {
-    hush: 1.0, worse: [3, 42, 0.22],          // (before it begins: one second in which nothing moves and nothing is heard · from when to when it gets worse, and how bad it is at first: how far off level, how askew things hang, how loud it is. Never how fast)
-    slide: 2.2, drift: 0.35, dip: [1.4, 0.45], house: 36, back: 3, turn: 0.5, high: [[17, 16, 66, -4.5], [17, 12, 56, -3.5]], town: [9, 13], street: 96, far: 110, pots: [44, 92, 128, 158], tilt: 4, up: 1.4, sway: 1.9, steer: 1.3, hang: [11, 8], lens: [[6.4, 3.3, 66], [6.2, 2.5, 46]],
-    drag: 15, tap: [14, 0.30], flick: 34, end: 7.0, dark: [0.76, 0.94],          // (dark: how far up the lights have gone out, on the ribbon and at the end)
+    hush: 1.0, worse: [3, 31, 0.22],          // (before it begins: one second in which nothing moves and nothing is heard · from when to when it gets worse, and how bad it is at first: how far off level, how askew things hang, how loud it is. Never how fast)
+    slide: 2.2, drift: 0.35, dip: [1.4, 0.45], house: 22, back: 3, turn: 0.5, high: [[17, 16, 66, -4.5], [17, 12, 56, -3.5]], town: [9, 13], street: 50, far: 110, pots: [44, 92, 128, 158], tilt: 4, up: 1.4, sway: 1.9, steer: 1.3, hang: [11, 8], lens: [[6.4, 3.3, 66], [6.2, 2.5, 46]],
+    drag: 15, tap: [14, 0.30], flick: 34, end: 7.0, dark: [0.76, 0.94], shows: [5, 7, 6.5], good: 1.5, idle: [0.84, 3.2], rolls: [14, 2],          // (dark: how far up the lights have gone out, on the ribbon and at the end · shows: the ✋ at the edge of a roof, until she has jumped so many times herself, over so many gaps at most, and from how far away · good: whoever jumps from roof to roof herself lands running: so much faster for a moment; idle: whoever does nothing at all only jogs, after so many seconds · rolls: the ✋ on a pot that comes, from how far away, and on how many of them at most, if she doesn't jump)
 };
 /** THE RIBBON: its length, meters; its crest; where it comes down; what stands on it: [how far along, which side, its color] */
-const BOW = { long: 150, crest: 88, down: 124, cars: [[21, 1, "#C9A25E"], [37, -1, "#A9BCC4"], [50, 1, "#C08A80"], [66, -1, "#8FA38C"], [76, 1, "#B9B2C4"], [121, -1, "#C9A25E"]] };
+const BOW = { long: 130, crest: 71, down: 105, cars: [[19, 1, "#C9A25E"], [33, -1, "#A9BCC4"], [45, 1, "#C08A80"], [58, -1, "#8FA38C"], [101, -1, "#C9A25E"]] };
 /** What she runs over. lines: where the two lines are · kinds: W across, D along · list: [kind, gap before it, to the side, up], again and again, each line begins somewhere else in it */
 const TOWN = {
     lines: [-2.95, 2.95], high: 7, slide: T4.slide, drift: T4.drift, float: 0.22, rules: { floor: 5.0, deep: 1.75, wide: 4.9, help: 4 },
@@ -84,7 +85,7 @@ export class Slide {
         const HOLD = { L: { h: [0.50, 0.94, 0.14], e: [0.9, 0.3, -0.8], f: [-0.35, -0.55, 0.6], p: [-0.95, -0.1, -0.2], g: 0.35, th: 0.2 } }; P0.athomePot = { ...P0.stand, spine: [0.02, 0, -0.05], ...HOLD }; if (this.av) this.collar = new Collar(this, { mesh, gray, R, low }); opens("hillrun"); this.keys(); this.begin(); this.update(0.001, null);
     }
     /** THE RIBBON OF ROAD, s meters along it: over the roofs, waves that run through it as through a carpet somebody's shaking out, a crest, down to the street */
-    ride(s, t = this.time) { return 7 * (1 - ease((s - BOW.down) / 25)) + 4.2 * Math.exp(-(((s - BOW.crest) / 17) ** 2)) + 0.85 * ease(s / 14) * (1 - ease((s - 112) / 14)) * Math.sin(s * 0.21 - t * 1.25); }
+    ride(s, t = this.time) { return 7 * (1 - ease((s - BOW.down) / 25)) + 4.2 * Math.exp(-(((s - BOW.crest) / 17) ** 2)) + 0.85 * ease(s / 14) * (1 - ease((s - BOW.down + 12) / 14)) * Math.sin(s * 0.21 - t * 1.25); }
     road() {
         const P = [], K = [], I = [], C = new THREE.Color(), N = this.roadN = 75, X = this.roadX = [-4.7, -4.65, -3.4, -3.39, -2.75, -2.74, -0.07, -0.06, 0.06, 0.07, 2.74, 2.75, 3.39, 3.4, 4.65, 4.7], c = ["#6A5A50", "#75866A", "#75866A", "#C9C2B6", "#C9C2B6", "#77777A", "#77777A", "#E8D9A8", "#E8D9A8", "#77777A", "#77777A", "#C9C2B6", "#C9C2B6", "#75866A", "#75866A", "#6A5A50"]; for (let i = 0; i <= N; i++) X.forEach((x, j) => { P.push(x, 0, -(i / N - 0.5) * BOW.long); C.set(c[j]); K.push(C.r, C.g, C.b); if (i && j) { const q = i * X.length + j, r = q - X.length; I.push(r - 1, r, q - 1, q - 1, r, q); } });
         const g = new THREE.BufferGeometry(); for (const [n, a] of [["position", P], ["normal", P.map((_, i) => +(i % 3 === 1))], ["color", K]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, 3)); g.attributes.position.setUsage(THREE.DynamicDrawUsage); g.attributes.normal.setUsage(THREE.DynamicDrawUsage); g.setIndex(I); return g;
@@ -104,7 +105,7 @@ export class Slide {
             const L = BOW.long; this.bow = { x: 0, w: L / 2 - 5, hw: 3.2, hl: L / 2, y: k => this.ride(k * L), vx: 0, vw: -G.slide, rail: true, bow: true }; this.ground = { x: 0, w: L - 7 + 200, hw: 3.6, hl: 200, y: 0, vx: 0, vw: -G.slide, rail: true, ground: true, bumps: [] };
             this.cars = BOW.cars.map(([s_, d]) => ({ x: d * 1.85, hw: 0.88, hl: 2.05, s: s_, car: true, wall: d, vx: 0, vw: -G.slide, w: 0, y: k => this.ride(s_ + (k - 0.5) * 4.1) + 1.40 })); this.bow.bumps = this.cars.map(c => ({ x: c.x, w: c.s - L / 2 - 2.05 + 0.85, r: 0.85, h: 1.0 })); this.postW = (L - 5) * (G.rules.speed || 6.4) ** -1 * (6.4 - G.slide) + T4.street; this.pot = T4.pots.map((d, i) => ({ w: L + d, x: [0.4, -0.9, 1.1, -0.3][i], ph: i * 2, r: 0 })); this.pots.forEach(o => { o.visible = false; });
         }
-        if (this.treat) this.treat.begin(); if (this.collar) this.collar.begin(); for (const l of this.lines) { let w = l.s ? -6 : -10; for (let k = 0; k < this.half; k++) w = this.next(l, w).end; } const r = this.run = new Runner({ tops: () => this.tops, rules: { ...G.rules, wide: this.av ? 2.75 : G.rules.wide }, on: this.told() }); this.settle(); this.list(); if (this.av) { r.put(this.bow, 0.03); r.w = 0; r.from = this.bow; r.on = null; r.y += 2.8; r.vy = -1.5; r.vw = r.R.speed - G.slide; } else r.put(this.lines[0].houses[0], 0.9); this.camW = r.w; this.camX = r.x * 0.7; this.camY = r.y; this.chairT = null; this.chair.visible = false; if (this.door) this.door.visible = false; this.set.camera.fov = 0; this.L.obj.rotation.set(0, Math.PI, 0); this.L.pose(this.av ? "athomeAir" : "stand", 0); this.post.visible = true;
+        if (this.treat) this.treat.begin(); if (this.collar) this.collar.begin(); for (const l of this.lines) { let w = l.s ? -6 : -10; for (let k = 0; k < this.half; k++) w = this.next(l, w).end; } const r = this.run = new Runner({ tops: () => this.tops, rules: { ...G.rules, wide: this.av ? 2.75 : G.rules.wide }, on: this.told() }); this.settle(); this.list(); if (this.av) { r.put(this.bow, 0.03); r.w = 0; r.from = this.bow; r.on = null; r.y += 2.8; r.vy = -1.5; r.vw = r.R.speed - G.slide; } else r.put(this.lines[0].houses[0], 0.9); this.camW = r.w; this.camX = r.x * 0.7; this.camY = r.y; this.chairT = null; this.chair.visible = false; if (this.door) this.door.visible = false; this.set.camera.fov = 0; this.L.obj.rotation.set(0, Math.PI, 0); this.did = this.gaps = 0; this.jumped = false; this.tapped = -9; this.edge_ = null; this.L.pose(this.av ? "athomeAir" : "stand", 0); this.post.visible = true;
     }
     next(l, end) {
         const G = this.G, [k, gap, dx, dy] = G.list[l.i++ % G.list.length], K = G.kinds[k], street = !!(this.bow || this.yard); const h = l.pool && l.pool.pop() || {}; Object.assign(h, { k, line: l, i: l.i, hw: K.W / 2, hl: K.D / 2, x0: street ? Math.sign(G.lines[l.s]) * 9 : G.lines[l.s] + dx, y: G.y || G.high + dy, base: G.y ? 0 : G.high + dy, vw: l.v, vx: 0, bumps: K.bumps, ledge: G.awning, off: street, wall: l.s ? 1 : -1, ph: (l.i * 2.4) % 6.28 }); h.x = h.x0; h.w = end + (street ? 3 : gap) + K.D / 2; if (this.bow && h.w < this.bow.w + BOW.long / 2 - 4) h.x = h.x0 = Math.sign(h.x0) * 7.9; h.end = h.w + h.hl; if (this.roofs_) this.roofs_.give(h, (this.run && this.run.x > 0 ? 1 : 0) === l.s); l.houses.push(h); return h;
@@ -126,9 +127,9 @@ export class Slide {
     take(p) { p.held = true; this.has = p; this.L.pose("athomePot", 0.18); heard("pot-bounce", { vol: 0.9, take: 1 }); rumble(0.3, 0.2, 90); }
     told() {
         return {
-            step: T => SND.step(T.car ? 2 : T.k === undefined ? 3 : T.k), hop: () => { SND.hop(); this.air(); }, jump: () => { SND.jump(); rumble(0.1, 0.3, 60); this.air(); }, bump: () => { SND.bump(); rumble(0.3, 0.3, 80); this.air(); },
+            step: T => SND.step(T.car ? 2 : T.k === undefined ? 3 : T.k), hop: () => { SND.hop(); this.air(); }, jump: () => { this.did = (this.did || 0) + 1; if (this.run.from === this.ground) this.jumped = true; SND.jump(); rumble(0.1, 0.3, 60); this.air(); }, bump: () => { SND.bump(); rumble(0.3, 0.3, 80); this.air(); },
             land: (T, v, own) => {
-                if (T.car) { const c = T; c.sag = 0.12; }
+                if (T.car) { const c = T; c.sag = 0.12; } if (own && v > 0.5 && T.line && T !== this.run.from && !this.run.R.aims) this.run.slow = Math.max(this.run.slow, T4.good);
                 if (v > 0.5) { SND.land(T.k === undefined ? 1 : T.k, v); this.puff(v); rumble(clamp(v * 0.05), 0.1, 70); } if (!T.bow && !T.ground && !T.car && !T.yard && v > 0.5) { SND.note(TUNE[this.tune % TUNE.length], own); this.tune = own || this.run.alone ? this.tune + 1 : this.tune; } this.L.pose(this.has ? "athomePot" : "stand", 0.10); this.foot = -(this.foot || 1);
             },
             soft: T => { this.miss++; SND.soft(); rumble(0.4, 0.2, 140); this.L.pose("crouch", 0.10); if (T.loose) { this.chairT = T; this.chair.visible = true; this.chairAge = 0; } }, up: () => { SND.up(); this.air(); },
@@ -143,7 +144,7 @@ export class Slide {
         for (const [n, f] of [["pointerdown", d], ["pointermove", m], ["pointerup", u], ["pointercancel", u]]) el.addEventListener(n, f); this.unkey = () => { for (const [n, f] of [["pointerdown", d], ["pointermove", m], ["pointerup", u], ["pointercancel", u]]) el.removeEventListener(n, f); };
     }
     update(dt, P) {
-        dt = Math.min(dt, 0.05); this.t += dt; this.time += dt; const r = this.run, I = this.in, jump = I.jump || !!(P && input.device !== "touch" && (P.confirm || P.interact || P.jump || P.up)), nudge = I.nudge, steer = Math.abs(input.moveX) > 0.12 ? input.moveX : 0; I.jump = false; I.nudge = 0;
+        dt = Math.min(dt, 0.05); this.t += dt; this.time += dt; const r = this.run, I = this.in, jump = this.shown(r) || I.jump || !!(P && input.device !== "touch" && (P.confirm || P.interact || P.jump || P.up)), nudge = I.nudge, steer = Math.abs(input.moveX) > 0.12 ? input.moveX : 0; I.jump = false; I.nudge = 0;
         // (the first step: everything holds its breath, and so does she. Whoever presses now has pressed)
         if (this.hush > 0) { this.hush -= dt; this.time -= dt; if (jump) this.early = true; if (this.hush <= 0) { SND.off(); rumble(0.5, 0.2, 260); if (this.early) this.in.jump = true; } this.steering = 0; street(0, this.hush > 0 ? 0 : 1); this.person(dt, true); this.draw(0); this.lens(dt); return; }
         { const [a, b, w0] = T4.worse; this.worse = this.av ? 0.82 + 0.18 * ease(this.time / 30) : w0 + (0.82 - w0) * ease((this.time - a) / (b - a)); } for (const c of this.cars) if (c.sag) c.sag *= Math.exp(-dt * 5);
@@ -151,10 +152,16 @@ export class Slide {
             // (beside a car nobody walks into it)
             if (r.on === this.bow && this.bow) for (const c of this.cars) if (r.w > c.w - 2.4 && r.w < c.w + 2.3) { const e = c.x - c.wall * 1.24; r.aim = c.wall > 0 ? Math.min(r.aim ?? r.x, e) : Math.max(r.aim ?? r.x, e); }
             if (this.yard && this.yard.w - 6.2 - r.w < 9) r.R.wide = Math.max(2.9, r.R.wide - dt * 4);
-            r.update(dt, { steer, nudge, jump }); if (this.yard && r.w > this.yard.w - 6.4) { const m = 0.40 + 0.38 * Math.max(0, this.yard.w + 6.2 - r.w - 3.2); r.aim = clamp(r.aim ?? r.x, -m, m); r.x += (clamp(r.x, -m, m) - r.x) * (1 - Math.exp(-dt * 10)); }          // (the door is in the middle)
+            if (jump) { r.R.aims = this.time - (this.tapped ?? -9) < 0.8; this.tapped = this.time; } /* (whoever hammers away comes down on something) */ if (r.idle > T4.idle[1] && r.on) r.slow = Math.min(r.slow, T4.idle[0]); r.update(dt, { steer, nudge, jump }); if (this.yard && r.w > this.yard.w - 6.4) { const m = 0.40 + 0.38 * Math.max(0, this.yard.w + 6.2 - r.w - 3.2); r.aim = clamp(r.aim ?? r.x, -m, m); r.x += (clamp(r.x, -m, m) - r.x) * (1 - Math.exp(-dt * 10)); }          // (the door is in the middle)
             if (this.treat) this.treat.update(dt, this); if (this.yard && r.w > this.yard.w + 6.2 - 2.6) this.arrive(); else if (this.postW !== null && this.postW - r.w < T4.end && r.on === this.ground) { this.state = "slips"; if (this.has) { const p = this.has; p.held = false; p.gone = true; p.w = r.w + 0.4; p.x = r.x + 0.2; this.has = null; } this.collar.starts(); }
         } else if (this.state === "slips") { this.collar.update(dt, jump); if (this.collar.over) this.arrive(); }
         this.steering = steer + clamp(r.vx / r.R.side, -1, 1) * 0.7; if (this.state !== "slips" && !this.collar?.on) this.person(dt); this.draw(dt); this.lens(dt); this.fx.update(dt); this.beat(dt); street(this.worse || 0, this.collar?.on ? this.collar.loud : this.look > 0 ? 0.33 : this.yard && r.on === this.yard ? 0.75 : 1);
+    }
+    /** ✋ The first jumps: the sign stands at the far edge of the roof she's on and comes toward her, until she has done it a few times. Whoever doesn't want to isn't asked for long (T4.shows). → whether a finger was right on it */
+    shown(r) {
+        const q = this.sign || (this.sign = { hit: false }), hit = q.hit, T = r.on, [most, gaps, far] = T4.shows; q.hit = false; let to = null; if (!this.av && !(this.hush > 0) && this.state === "run" && T && T.line && this.did < most && this.gaps <= gaps) { const left = T.w + T.hl - r.w, n = r.ahead(T)[0]; if (left < far && n && n.T.line && n.g > 0.8) { to = T; if (this.edge_ !== T) { this.edge_ = T; this.gaps++; } } }
+        let pot = null; if (this.av && this.state === "run" && r.on === this.ground && !this.has && !this.jumped) { const [from, many] = T4.rolls; pot = this.pot.find(p => !p.held && !p.gone && p.w - r.w < from && p.w - r.w > 0.4) || null; if (pot && pot !== this.edge_) { this.edge_ = pot; this.gaps++; } if (this.gaps > many) pot = null; }
+        if (pot) { const v = this.sv || (this.sv = new V()); v.set(pot.x, 0.8, -pot.w); promptAt.q = q; promptAt(glyph("interact"), v, this.cam, 0); this.asks = true; } else if (to && this.gaps <= gaps) { const v = this.sv || (this.sv = new V()); v.set(clamp(r.x, T.x - T.hw + 0.5, T.x + T.hw - 0.5), T.y + 0.55, -(T.w + T.hl - 0.3)); promptAt.q = q; promptAt(glyph("interact"), v, this.cam, 0); this.asks = true; } else if (this.asks) { this.asks = false; if (promptAt.q === q) promptAt.q = null; HUD.prompt(""); } return hit;
     }
     /** That's it, for this stretch: whoever comes next takes it from here */
     arrive() { if (this.state === "there") return; this.state = "there"; this.secs = this.time; const f = this.end; if (f) { this.end = null; f(); } }
@@ -193,5 +200,5 @@ export class Slide {
     /** (evening; looking back it's lighter: there hangs the lamp) */
     light(b) { if (this.lit === b) return; this.lit = b; const { hemi: h, sun: s } = this.set; h.color.set(b ? "#C9D0E8" : "#7C82B8"); h.groundColor.set(b ? "#A08C80" : "#4A3A44"); h.intensity = b ? 1.5 : 1.15; s.color.set(b ? "#FFC796" : "#FFB878"); s.intensity = b ? 2.3 : 2.5; }
     get stats() { const r = this.run; return { state: this.state, secs: this.secs, miss: this.miss, count: r.count, d: this.postW === null ? null : this.postW - r.w, tilt: this.off, min: this.min, boxes: this.n }; }
-    free() { this.unkey(); shuts(); if (this.collar) this.collar.free(); if (this.treat) this.treat.free(); HUD.prompt(""); this.L.free(); if (this.roofs_) this.roofs_.free(); this.set.dispose(); }
+    free() { this.unkey(); if (promptAt.q === this.sign) promptAt.q = null; shuts(); if (this.collar) this.collar.free(); if (this.treat) this.treat.free(); HUD.prompt(""); this.L.free(); if (this.roofs_) this.roofs_.free(); this.set.dispose(); }
 }

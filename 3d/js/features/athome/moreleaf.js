@@ -5,7 +5,7 @@
 //     pull    ✋ the front half toward us          bow     out in the window the big bow lies down          leaf    ✋ in it goes. THE SAME MOVE AS IN 6.2 (seascene.js › MOVES: as far, as fast, the same sound); only the directions are others
 //     clack   in the middle of a ring, and the ring breaks off. Half a second later the row across the way parts (longstreet.js)
 //     hers    TEN SECONDS that belong to nobody but her, and nothing makes them shorter: blossoms, the houses' tune, a bite of cake, her feet up. Nothing in it is odd
-//     window  the long street, the dot. It's walking
+//     window  ✋ her plate, and she gets up with it: the long street, the dot. It's walking
 // THERE'S NO WAY THROUGH HERE ON WHICH THE LEAF WASN'T DONE: whatever a hand does or doesn't, after WAITS she does it by herself, without looking.
 import * as THREE from "three";
 import { input, rumble } from "../../input.js";
@@ -33,7 +33,7 @@ export const LENS68 = { table: { up: [0.10, 1.95, 2.60, -0.12, 0.86, -0.55, 60],
 /** the two moves: which way on the screen (x to the right, y down); everything else is 6.2's. waits: seconds nobody does anything before she does it */
 export const MOVES68 = { pull: { ...MOVES.pull, way: [0, 1], waits: 6 }, leaf: { ...MOVES.leaf, way: [-1, 0], waits: 4 } };
 /** seconds. every: from one bell to the next · opens: from the clack till the row begins to part, how long that takes · HERS: from the clack to her first step toward the window · there: how long that takes · look: how long one looks · after: how long one still sees the avenue once the bow lies in it */
-export const T68 = { every: 4, opens: 0.5, parts: 2.2, hers: 10, there: 2.6, look: 23.5, enough: 14, after: 1.4 };
+export const T68 = { every: 4, opens: 0.5, parts: 2.2, hers: 10, there: 2.4, plate: 4.5, look: 20.6, enough: 14, after: 1.4 };
 /** what the dot does, from the moment the lens is at the window: [from second, what]. In between she goes on walking, always as fast */
 export const PACE = 1.60, DOT = { stops: 9.4, arm: 9.9, number: 11.2, nods: 12.3, up: 13.5, goes: 15.2 };
 export class MoreLeaf extends Seven {
@@ -98,13 +98,17 @@ export class MoreLeaf extends Seven {
     }
     async hers() {
         const at = s => this.when(() => this.t - this.t0 >= s); await at(0.6); this.cut("hers", 3); await at(1.0); this.E8.wind(1); await at(4.2); this.feet.visible = true; this.E8.feet(); this.said_.push("feet"); await at(6.4); this.said_.push("bites"); this.bites = 0; await at(6.95); this.piece.visible = false; this.rest_.visible = true; this.E8.bite(); rumble(0.25, 0.15, 50); await at(T68.hers);
-        // she gets up and goes to the window, with her plate
-        this.beat = "goes"; this.gone8 = this.t - this.t0; this.said_.push("goes"); this.E8.feet(); this.feet.visible = false; this.cake.visible = false; this.E8.puts(); this.St.near(true); this.cut("win", T68.there); await this.wait(T68.there); this.beat = "street"; this.t1 = this.t; 
+        this.gone8 = this.t - this.t0;
+        // ✋ her plate: she gets up and goes to the window with it. (The ten seconds are over by then. Whoever leaves it stands there a little longer, and then she does it)
+        { const v = new V3(); await this.hand(() => v.copy(this.cake.position).setY(TOP + 0.06), T68.plate); } this.said_.push("plate");
+        this.beat = "goes"; this.said_.push("goes"); this.E8.feet(); this.feet.visible = false; this.cake.visible = false; this.E8.puts(); this.St.near(true); this.cut("win", T68.there); await this.wait(T68.there); this.beat = "street"; this.t1 = this.t; 
         await this.when(() => this.t - this.t1 >= T68.look); this.beat = "end"; this.done = true; this.said_.push("end"); if (this.o.end) this.o.end();
     }
+    /** SHE STANDS, and one goes in to her until one sees her face: the pot from one arm to the other, a number, up the street, and on she goes. (Then back to where one was: she's no nearer) */
+    nears() { const m = this.St.her && this.St.her.mesh; if (!m) return; m.updateWorldMatrix(true, false); const v = m.localToWorld(new V3(0, 1.26, 0.1)), P = this.SHOTS.dot[this.wide ? "wide" : "up"], a = [P[0], P[1], P[2], v.x, v.y, v.z]; this.SHOTS.her = { up: [...a, 3.4], wide: [...a, 2.7] }; this.cut("her"); this.said_.push("nears"); }
     outside8(dt) {
         const S = this.St, q = this.t0 == null ? -1 : this.t - this.t0 - T68.opens; if (q > 0 && S.k < 1) S.opens(q / T68.parts); const s = this.t1 == null ? -1 : this.t - this.t1, D = DOT, r = (a, b) => cl((s - a) / b); if (S.k >= 1) { const stands = s > D.stops && s < D.goes; S.walks(stands ? 0 : PACE, s >= 0); if (stands) { S.arm(s > D.arm ? -1 : 1); if (s < D.number) S.is("holds"); else if (s < D.nods) S.is("holds", "number", ease(r(D.number, 0.45))); else if (s < D.up) S.is("number", "nods", 0.8 * Math.sin(PI * r(D.nods, 0.8))); else if (s < D.goes - 0.5) S.is("number", "upstreet", ease(r(D.up, 0.6))); else S.is("upstreet", "holds", ease(r(D.goes - 0.5, 0.5))); } } S.update(dt);
-        if (s >= 0 && this.shot === "win") { this.cut("dot", 9); } if (this.birds) this.birds.visible = false; /* (from the table she's behind the sill or a few points wide) */ if (this.bubbe) this.bubbe.visible = this.beat === "goes" && this.st > 0.8 || this.beat === "street" && this.shot === "win" || this.beat === "street" && this.wide && this.st < 5;
+        if (s >= 0 && this.shot === "win") { this.cut("dot", 9); } if (this.shot === "dot" && s > D.stops + 0.35 && s < D.goes) this.nears(); else if (this.shot === "her" && s > D.goes + 1.3) this.cut("dot"); if (this.birds) this.birds.visible = false; /* (from the table she's behind the sill or a few points wide) */ if (this.bubbe) this.bubbe.visible = this.beat === "goes" && this.st > 0.8 || this.beat === "street" && this.shot === "win" || this.beat === "street" && this.wide && s < 5;
     }
     every(dt, use) {
         const T = this.Lf, m = this.move, x = input.moveX || 0, y = -(input.moveY || 0); this.since += dt; this.belled += dt; this.rests += dt; if (Math.hypot(x, y) < 0.2) this.let_ = true;

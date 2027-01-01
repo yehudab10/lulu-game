@@ -6,12 +6,12 @@ import { S, mark } from "./state.js";
 import { knows, know } from "./know.js";
 import { world as W } from "./stage.js";
 /** THE CHAPTER, as it goes. A beat whose scene isn't there yet is left out by itself: whoever brings one writes its line into athome/chapter.js › SCENES, under the name it has here in OF (or into OUT, if it's out in the town), and nothing else here. */
-const ROW = ["hceye", "hchelps", "hcedge", "hcroofs", "hcsupper", "hcbath", "hcavenue", "hcleft", "hcsoup", "hctable"], LAST = "hclast";
+const ROW = ["hceye", "hchelps", "hcedge", "hcroofs", "hcsupper", "hcavenue", "hcleft", "hcsoup", "hctable"], LAST = "hclast";
 /** What she did in 7.7 → the beat it goes on with */
 export const WAYS = { told: "hctold", kept: "hckept", nothing: "hcnothing" };
 /** beat → [what chapter.js calls the scene, what it's opened with] */
 const OF = {
-    /* 7.1 */ hceye: ["eye"], /* 7.2 */ hchelps: ["helps"], /* 7.3 */ hcedge: ["edge"], /* 7.4: over the roofs, through somebody's supper, a bathroom, the avenue and the look back */ hcroofs: ["roofs"], hcsupper: ["supper"], hcbath: ["bath"], hcavenue: ["avenue"], /* 7.5 */ hcleft: ["left"],
+    /* 7.1 */ hceye: ["eye"], /* 7.2 */ hchelps: ["helps"], /* 7.3 */ hcedge: ["edge"], /* 7.4: over the roofs, through somebody's supper, the avenue and the look back */ hcroofs: ["roofs"], hcsupper: ["supper"], hcavenue: ["avenue"], /* 7.5 */ hcleft: ["left"],
     /* 7.7. It ends (o.end) with "told", "kept" or "nothing". o.used: "" or what she did the time before; that thing looks a little used */ hctable: ["cleartable"], /* 7.8 */ hctold: ["told"], hckept: ["kept"], hcnothing: ["nothing"], /* 7.9. o.ending: which of them */ hclast: ["lastpicture"],
 };
 /** Out in the town: beat → [its file, what the file calls it, whose lines are needed there] (ch10.js › OUT) */
