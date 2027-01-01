@@ -9,6 +9,7 @@
 //   • a water bowl by the door, and the store's place on the 📱 Map (ctx.pins; found by walking past, like every shop)
 // Cheap: the woodwork is ONE merged mesh, the sign + both painted back walls ONE canvas, the glass one quad pair; the
 // animals are built and moved only while the camera is within TUNE.near of the door.
+import { soon } from "../../../core/soon.js";
 import * as THREE from "three";
 import { ctx, on, emit, setState } from "../../../core/ctx.js";
 import { models } from "../../../models.js";
@@ -330,7 +331,7 @@ export function tick(dt) {
     }
 }
 
-on("town:enter", () => { FS.town = null; claimTown(); });
+on("town:enter", e => { FS.town = null; if (e && e.later) soon("petshop", claimTown); else claimTown(); });
 on("town:built", () => { FS.town = null; claimTown(); });
 on("town:leave", () => drop());
 on("title", () => drop());

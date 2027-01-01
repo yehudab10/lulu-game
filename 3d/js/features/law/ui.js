@@ -267,6 +267,8 @@ const keepClear = () => {
 /** Call every frame from the scene that owns the bubbles. */
 export function updateBubbles(camera) {
     const now = performance.now(), W = window.innerWidth, Hh = window.innerHeight;
+    const clear = live.size ? keepClear() : [];          // (all of it asked once, before anything is moved: asked bubble by bubble, the page was laid out anew for each)
+    for (const b of live.values()) { b.bw = b.el.offsetWidth || 0; b.bh = b.el.offsetHeight || 0; }
     const placed = [];          // (the newest first: two in the cell talk at once and the one's words lay across the other's)
     for (const [k, b] of [...live].sort((p, q) => q[1].n - p[1].n)) {
         if (now > b.until) { b.el.remove(); live.delete(k); continue; }
@@ -276,11 +278,12 @@ export function updateBubbles(camera) {
         b.el.style.display = "";
         // (ci/polish5: kept on screen by its OWN half-width — a fixed 90 px shoved a small "❓" well in from a corner, its
         //  tail pointing at nobody)
-        const bw = b.el.offsetWidth || 0, bh = b.el.offsetHeight || 0, sx = (_v.x + 1) / 2 * W, sy = (1 - _v.y) / 2 * Hh, m = bw ? Math.min(bw / 2 + 8, W / 2) : 90;
+        if (!b.bw) { b.bw = b.el.offsetWidth || 0; b.bh = b.el.offsetHeight || 0; }          // (it was out of sight)
+        const bw = b.bw, bh = b.bh, sx = (_v.x + 1) / 2 * W, sy = (1 - _v.y) / 2 * Hh, m = bw ? Math.min(bw / 2 + 8, W / 2) : 90;
         const x = Math.max(m, Math.min(W - m, sx));
         let y = Math.max(60, Math.min(Hh - 20, sy));
         // (ci/artpass2: a bubble never sits on the plaque / its bar / the header — it slides down under them)
-        for (const r of keepClear()) if (x + bw / 2 > r.left && x - bw / 2 < r.right && y > r.top && y - bh < r.bottom) y = Math.max(y, r.bottom + bh + 12);
+        for (const r of clear) if (x + bw / 2 > r.left && x - bw / 2 < r.right && y > r.top && y - bh < r.bottom) y = Math.max(y, r.bottom + bh + 12);
         // (ci/polish1: + the one safe area every world bubble keeps to — hud.js › bubbleSpot)
         const sp = bw ? H.bubbleSpot(x, Math.min(Hh - 20, y), bw, bh, 9) : { x, y: Math.min(Hh - 20, y) };
         // (an older line goes above the newer one; no room up there, it waits unseen till that is gone)

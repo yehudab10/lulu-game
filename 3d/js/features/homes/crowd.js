@@ -29,7 +29,8 @@ import { buildTour, bikeAt } from "../town/life.js";
 import { PED, CROWD, TOPS, BOTTOMS, HAIRS, SHEITELS } from "./data.js";
 import { idleAt, hn } from "../../core/idles.js";
 import { SMALLTALK, SMALLTALK_LATE, SMALLTALK_KIDS } from "../memory/talk-data.js";
-import { AV, spawnAvenue, avenueAt, avenueTick } from "./avenue.js";
+import { soon } from "../../core/soon.js";
+import { AV, rowsOf, spawnAvenue, avenueAt, avenueTick } from "./avenue.js";
 
 export const CROWD_MODELS = ["npcMan", "npcWoman", "npcKid", "town_bochur", "town_ebike", "homesMail", "homesDelivery", "homesDog", "homesStreet"];
 const PERSON = ["Body", "Arm_L", "Arm_R", "Leg_L", "Leg_R"];
@@ -183,11 +184,15 @@ export function startCrowd(T, def, homes, opts = {}) {
         // 🛍️ the shopping streets' own people, by the hour (avenue.js)
         if (cfg.avenue) try {
             const key = sharedTown() ? sharedRng : () => R;
-            spawnAvenue({ town: def.id, rng: key, scale, add: (look, type, AR) => {
+            const ave = (rows, only) => spawnAvenue({ rows, only, town: def.id, rng: key, scale, add: (look, type, AR) => {
                 if (!C.rigs[look]) return null;
                 const p = basePed({ kind: "walker", type, look, colors: colorsFor(look, AR), st: PL.STREETS[0], along: 0, dir: 1, side: 1, lat: 0, want: 0, rnd: AR(), lastNode: null, base: 1.2, errand: true });
                 C.peds.push(p); return p;
             } });
+            // (she has just started at home or driven in: Kings Highway is streets away, and its people took as long as all the others together. A row a frame, after them)
+            // (online each row has its own dice: whoever drives in and whoever is put down here get the same people)
+            const g = C.group, row = (L, i) => { if (C.group !== g) return; if (sharedTown() && !party) sharedSeeded(def.id + ":avenue:" + i, () => ave(L, i)); else ave(L, i); C.stats.peds = C.peds.length; };
+            if (!opts.later || party) { const L = rowsOf(); L.forEach((_, i) => row(L, i)); } else soon("avenue", () => { if (C.group !== g) return; const L = rowsOf(); L.forEach((_, i) => soon("avenue:" + i, () => row(L, i))); });
         } catch (e) { console.error("[homes] avenue", e); }
         // porches, lawns, driveways
         const pm = Object.entries(cfg.porchMix), pmW = pm.reduce((a, [, w]) => a + w, 0);

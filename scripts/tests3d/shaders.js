@@ -33,6 +33,13 @@ module.exports = {
     t.check("a soft cut and a face in a dialogue build no shader of their own", copies.cut === 0 && copies.face === 0, JSON.stringify(copies));
     t.check("…and the face is a picture", copies.colors > 12, String(copies.colors));
 
+    // the little sky in the cars' paint is made again every 15 s (HIGH: 2 s): never a shader with it (three throws its box and the box's shader away each time)
+    const sky = await t.L(`(async () => { const G = await import("./js/core/gfx.js"), gl = __lulu3d.renderer.getContext(), P = Object.getPrototypeOf(gl), link = P.linkProgram; let n = 0, made = 0; const was = G.skyEnvTexture();
+      const quiet = async () => { for (let i = 0, still = 0; i < 400 && still < 12; i++) { const k = __lulu3d.renderer.info.programs.length; await new Promise(r => setTimeout(r, 60)); still = __lulu3d.renderer.info.programs.length === k ? still + 1 : 0; } }; await quiet();
+      P.linkProgram = function (p) { n++; return link.call(this, p); }; let last = G.skyEnvTexture();
+      try { for (let i = 0; i < 3; i++) { G.skyAgain(); for (let k = 0; k < 200 && G.skyEnvTexture() === last; k++) await new Promise(r => setTimeout(r, 50)); if (G.skyEnvTexture() !== last) made++; last = G.skyEnvTexture(); } } finally { P.linkProgram = link; } return { made, n }; })()`);
+    t.check("the sky in the cars' paint is made again without building a shader", sky.made === 3 && sky.n === 0, JSON.stringify(sky));
+
     // a new material, off to the side: asked for in one frame, finished in a later one, before anybody has drawn it
     const S0 = await t.game(`ctx.picture.stats()`);
     await t.L(`(async () => { const THREE = await import("three"), ctx = window.__lulu3d.ctx; window.__tw = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ color: "#f0f" })); __tw.material.onBeforeCompile = () => { }; __tw.material.customProgramCacheKey = () => "shaders-test"; __tw.visible = false; ctx.scene.add(__tw); window.__d0 = __lulu3d.renderer.info.render.frame; ctx.picture.hold(60000); })()`);

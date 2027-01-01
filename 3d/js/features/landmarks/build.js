@@ -2,6 +2,7 @@
 // wind farm's blades). Built in world metres from the road's own curve, so a bridge bends with its road.
 import * as THREE from "three";
 import { Builder as Roadside } from "../highwaylook/props.js";
+import { needs } from "../../core/ahead.js";
 import { TUNNEL as TN, RIVER as RV, VIADUCT as VD, TRAIN as TR } from "./data.js";
 
 /** The roadside's builder + free triangles / quads / grids. */
@@ -76,6 +77,7 @@ export function water() {
     m.customProgramCacheKey = () => "landmark-water";
     return m;
 }
+needs("play", () => new THREE.Mesh(new THREE.PlaneGeometry(), water()));
 
 function mesh(B, mat, name, cast = true) {
     const g = B.geometry(), m = new THREE.Mesh(g, mat);

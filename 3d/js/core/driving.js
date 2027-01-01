@@ -52,11 +52,14 @@ export function resetRun(opts = {}) {
     car.showDriver(true);
     car.obj.visible = true;
     G.lastS = G.startS = G.trafS0 = s0;
-    world.prebuild(s0);
+    // (a run that begins at home begins in her town: the highway's first 800 m were built for it in that one frame, 110 ms, and thrown away by the next.
+    //  features/world/depart.js says so; if she ends up on the road after all, it's built then)
+    const road = vetoHooks("startRoad", G, opts); if (!road) world.prebuild(s0);
     world.resetCoins();
     if (ctx.cam) ctx.cam.snap();
     H.setHearts(G.hearts, G.maxHearts);
     runHooks("runStart", G, opts);
+    if (road && !(ctx.town && ctx.town.active)) world.prebuild(ctx.car.s);
 }
 
 /** Reset and start the 3-2-1 countdown. opts.mode = "cruise" | "story" | … */
