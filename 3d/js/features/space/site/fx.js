@@ -1,5 +1,6 @@
 // features/space/site/fx.js: ☁️ what is soft: the noise, the clouds of mist and dust, the fire. No game state; every one of them is a pure function of the seconds it is given,
 // so somebody who arrives in the middle sees the same picture as the one who was there from the start.
+import { needs } from "../../../core/ahead.js";
 import * as THREE from "three";
 
 // ── the noise: one small tile for all of it (R: soft, G: finer, B: stretched) ──
@@ -161,3 +162,5 @@ export function sparks(p, n = 46) {
     const g = new THREE.BufferGeometry(), a = new Float32Array(n * 3).map((_, i) => (i * 0.7548776662 + 0.31 * (i % 3)) % 1); g.setAttribute("position", new THREE.BufferAttribute(a, 3)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(...p), 6); const u = { uT: { value: 0 }, uP: { value: new THREE.Vector3(...p) } };
     const m = new THREE.ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, name: "SpaceSparks", vertexShader: "uniform float uT; uniform vec3 uP; varying float vK; void main() { float life = 0.55 + 0.5 * position.y, t = mod(uT + position.x * 7.0, life), on = step(0.35, fract(uT * 0.13)) * step(0.2, fract(uT * 0.9 + 0.1)); vec3 v = vec3(-2.2 - 2.6 * position.z, 1.2 + 2.4 * position.x, (position.y - 0.5) * 2.4), q = uP + v * t; q.y = uP.y + v.y * t - 4.9 * t * t; q.y = q.y < 0.06 ? 0.06 + (0.06 - q.y) * 0.25 : q.y; vK = on * (1.0 - t / life); vec4 e = modelViewMatrix * vec4(q, 1.0); gl_Position = projectionMatrix * e; gl_PointSize = clamp(46.0 / max(1.0, -e.z), 1.2, 7.0) * on; }", fragmentShader: "varying float vK; void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0 || vK < 0.01) discard; gl_FragColor = vec4(mix(vec3(1.6, 0.45, 0.08), vec3(2.2, 1.7, 0.9), vK) * (1.0 - r) * vK, 1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}" }), mesh = new THREE.Points(g, m); mesh.name = "Space_sparks"; mesh.visible = false; mesh.renderOrder = 5; return { mesh, set(on, t) { mesh.visible = on; if (on) u.uT.value = t % 600; }, dispose() { mesh.removeFromParent(); g.dispose(); m.dispose(); } };
 }
+// (a rocket on its way up is in the sky over her street: its three shaders are built while the title stands there, core/ahead.js)
+needs("play", () => puffs([{ p: [0, 0, 0] }, { p: [0, 1, 0] }]).mesh); needs("play", () => { const p = puffs([{ p: [0, 0, 0] }, { p: [0, 1, 0] }]); return ribbon([{ p: [0, 0, 0], birth: 0, w: 1 }, { p: [0, 1, 0], birth: 0, w: 1 }], p.u).mesh; }); needs("play", () => glow().mesh);

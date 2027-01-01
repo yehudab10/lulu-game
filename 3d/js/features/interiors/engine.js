@@ -38,6 +38,7 @@ import { oneDraw } from "./onedraw.js";
 import { onePieces } from "./pieces.js";
 import { slicing, sliced, dice, runSteps, holdView, askShaders, toCard } from "./slices.js";
 import { evenLamps, lampCame, kitMore } from "./roomkit.js";
+import "./worldkit.js";
 export { sliced };
 
 // Lazy models: every set, the props, and the new cast. Nothing here is needed to drive.

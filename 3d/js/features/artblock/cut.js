@@ -3,20 +3,22 @@
 import * as THREE from "three";
 import { reindexed } from "../town/detail.js";
 /** meshes: merged town meshes (town-local). inside(x, y, z) → true (all three corners) = take it away.
- *  A generator (yields every ~30k triangles) → [{ mesh, was, now }]. */
+ *  `inside.box` [x0, x1, z0, z1], if it has one: the ground everything it takes away stands on, asked first (nearly every triangle of the town is
+ *  somewhere else). A generator (yields every ~2k triangles: ~1 ms; at 30k each was 70–130 ms of ONE frame whenever Midwood came up) → [{ mesh, was, now }]. */
 export function* cutSteps(meshes, box, inside) {
-    const out = []; let n = 0;
+    const out = [], [x0, x1, z0, z1] = inside.box || [-1e9, 1e9, -1e9, 1e9]; let n = 0;
     for (const mesh of meshes) {
         const g = mesh.geometry; if (!g || !g.index || mesh.isInstancedMesh) continue;
         if (!g.boundingBox) g.computeBoundingBox();
         if (!g.boundingBox.intersectsBox(box)) continue;
-        const P = g.attributes.position, I0 = g.index.array, I = g.userData.real ? I0.subarray(0, g.userData.real) : I0, keep = [];      // (real: town/detail.js keeps lighter lists behind the block's own)
+        const P = g.attributes.position, I0 = g.index.array, I = g.userData.real ? I0.subarray(0, g.userData.real) : I0, keep = new I0.constructor(I.length); let K = 0;      // (real: town/detail.js keeps lighter lists behind the block's own)
         for (let t = 0; t < I.length; t += 3) {
             const a = I[t], b = I[t + 1], c = I[t + 2];
-            if (!(inside(P.getX(a), P.getY(a), P.getZ(a)) && inside(P.getX(b), P.getY(b), P.getZ(b)) && inside(P.getX(c), P.getY(c), P.getZ(c)))) keep.push(a, b, c);
-            if (++n % 30000 === 0) yield;
+            const ax = P.getX(a), az = P.getZ(a);
+            if (!(ax >= x0 && ax <= x1 && az >= z0 && az <= z1 && inside(ax, P.getY(a), az) && inside(P.getX(b), P.getY(b), P.getZ(b)) && inside(P.getX(c), P.getY(c), P.getZ(c)))) { keep[K++] = a; keep[K++] = b; keep[K++] = c; }
+            if (++n % 2000 === 0) yield;
         }
-        if (keep.length < I.length) out.push({ mesh, was: I === I0 ? g.index : new THREE.BufferAttribute(I.slice(), 1), now: new THREE.BufferAttribute(I.constructor.from(keep), 1), empty: !keep.length, took: (I.length - keep.length) / 3 });
+        if (K < I.length) out.push({ mesh, was: I === I0 ? g.index : new THREE.BufferAttribute(I.slice(), 1), now: new THREE.BufferAttribute(keep.slice(0, K), 1), empty: !K, took: (I.length - K) / 3 });
     }
     return out;
 }
