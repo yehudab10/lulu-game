@@ -18,6 +18,20 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2026-12-31 ──
+    { id: "story-down-the-hall", date: "2026-12-31", kind: "small", emoji: "🌙", title: "The story goes down the hall",
+      text: "Season two has a fifth chapter. Somebody needs help with the furniture and won't say what she likes. Go on takes you straight there." },
+    { id: "ipad-smooth", date: "2026-12-31", kind: "small", emoji: "📱", title: "Smoother on an iPad",
+      text: "On a big screen the game now finds the picture your iPad can keep up with, and remembers it for the next time you play." },
+    { id: "story-turns-round", date: "2026-12-31", kind: "small", emoji: "🚗", title: "Wrong turns in the story",
+      text: "Turned off the way in Story Mode? Step on the gas and the car turns round by itself and takes you back. Reverse works there, too." },
+    { id: "pet-aboard", date: "2026-12-31", kind: "small", emoji: "🐈", title: "Your pet comes aboard",
+      text: "On the yacht at Coney Island your pet walks the plank with you now, up every stair. It thinks the ship is its own." },
+    { id: "one-song", date: "2026-12-31", kind: "small", emoji: "🎵", title: "One song at a time",
+      text: "Hop in the car, walk into a shop, change the station: the old song steps aside before the new one starts." },
+    { id: "coney-sea", date: "2026-12-31", kind: "small", emoji: "🌊", title: "The sea at Coney Island", where: "midwood:coneyQ",
+      text: "The waves roll in, leave their foam on the sand and run out again. See it when the sun goes down. Bring a sweater." },
+    { id: "heard-that", date: "2026-12-31", kind: "small", emoji: "🔔", title: "Did you hear that?",
+      text: "People used to skip the good part of some lines. Now a clank clanks, a jingle jingles, and a man who tips his hat tips it." },
     { id: "story-slow-drive", date: "2026-12-31", kind: "small", emoji: "🌙", title: "The story takes a drive",
       text: "Season two has a fourth chapter. You drive, and there's no hurry at all. Go on takes you straight there." },
     { id: "story-thursday", date: "2026-12-31", kind: "small", emoji: "🌙", title: "One more story chapter",

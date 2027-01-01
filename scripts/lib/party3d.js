@@ -33,10 +33,10 @@ async function waitOn(page, code, ms = 90000) {
 /** Wait about `n` frames of `page` (a real-time sleep can be 0 frames or 300 on a CI runner). */
 async function framesOn(page, n) {
   if ((n | 0) > 0 && await FW.framesGate(page, n)) return true;
-  const f0 = await page.evaluate(`window.__lulu3d ? __lulu3d.frames : 0`).catch(() => 0);
+  const f0 = await evalT(page, `window.__lulu3d ? __lulu3d.frames : 0`, 0);
   const cap = Date.now() + Math.max(60000, n * 2000);
   while (Date.now() < cap) {
-    const f = await page.evaluate(`window.__lulu3d ? __lulu3d.frames : 0`).catch(() => 0);
+    const f = await evalT(page, `window.__lulu3d ? __lulu3d.frames : 0`, 0);
     if (f - f0 >= n) return true;
     await sleep(60);
   }
@@ -119,7 +119,7 @@ async function guestPage(t, label, save2d, query, viewport = { width: 640, heigh
     frames: n => framesOn(page, n),
     async until(code, what, ms = 90000) {
       if (await waitOn(page, code, ms)) return true;
-      t.check(`${label}: ${what}`, false, "timed out in " + await page.evaluate(`window.__lulu3d && (__lulu3d.state + " @ frame " + __lulu3d.frames)`).catch(() => "?"));
+      t.check(`${label}: ${what}`, false, "timed out in " + await evalT(page, `window.__lulu3d && (__lulu3d.state + " @ frame " + __lulu3d.frames)`, "? (the page says nothing)", 20000));
       return false;
     },
   };
@@ -136,4 +136,9 @@ function hostPage(t) {
     },
   };
 }
-module.exports = { waitOn, framesOn, clockSettled, sleep, startRelay, guestPage, hostPage, setWallCap };
+/** How loud friend `uid` (none = the only one) is on page P, the loudest moment of `ms` (stop: enough once it's above that). Listened to here, every 20 ms: the pretended microphone
+ *  beeps for 60 ms every half second, and the game's own gauge looks at 43 ms every 100 ms, so it can fall beside the beep each time (measured: two starts in ten never hear it).
+ *  A voice doesn't come by the clock, a beep does. */
+const loudest = (P, uid, ms, stop = 1e9) => P.L(`new Promise(r => { let m = 0; const buf = new Float32Array(2048), end = Date.now() + ${ms}, t = setInterval(() => { const C = __lulu3d.ctx.voice._c(), Q = C && ${uid ? `C.V.peers.get(${JSON.stringify(uid)})` : `[...C.V.peers.values()][0]`};
+  if (Q && Q.an) { Q.an.getFloatTimeDomainData(buf); let s = 0; for (const x of buf) s += x * x; m = Math.max(m, Math.sqrt(s / buf.length)); } if (m > ${stop} || Date.now() > end) { clearInterval(t); r(m); } }, 20); })`);
+module.exports = { loudest, waitOn, framesOn, clockSettled, sleep, startRelay, guestPage, hostPage, setWallCap };

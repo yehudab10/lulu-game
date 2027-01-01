@@ -118,8 +118,10 @@ export const skee = {
         if (!K.pay(SKEE.cost)) { K.say(H.host.obj, pick(L.broke)); return; }
         const code = (n, s) => (n & 15) * 125 + lane * 25 + Math.min(SKEE.goal, s);
         play(H, "skee", LX(lane), 4.15, tall => [LX(lane) * 0.9, tall ? 3.0 : 2.75, 5.9, LX(lane) * (tall ? 0.6 : 0.55), tall ? 1.75 : 2.15, -2, tall ? 82 : 52], (G, dt, P, me) => {
-            const r = R.round(K.now("dash"));
-            if (G.lane == null) { G.lane = lane; G.score = 0; G.n = r.phase === "lobby" && r.t > 1 ? r.n : r.n + 1; }
+            // (two friends at the counter wait for the same bell: each had her own clock from walking up alone, it stood still while she waited, and they raced two different races side by side)
+            const moved = !G.raced && K.join("dash"), r = R.round(K.now("dash"));
+            if (G.lane == null) { G.lane = lane; G.score = 0; } if (G.n == null || moved) { G.n = r.phase === "lobby" && r.t > 1 ? r.n : r.n + 1; G.hur = false; }
+            if (r.n === G.n && r.phase === "race") G.raced = true;
             // two at one lane (they walked up in the same second): one of them takes the next one along
             if ((r.n < G.n || r.phase === "lobby") && K.yields(H.with.find(q => q.lane === lane))) { const i = free(); if (i != null) { G.lane = lane = i; G.x = LX(i); } }
             if (r.n < G.n) { const w = R.ROUND - (K.now("dash") % R.ROUND); K.hurry("dash", dt * 9); cells([["next race in", Math.ceil(w)]], SKEE.cols[lane]); K.show(code(G.n, 0)); return false; }          // (alone she never waits a race out)

@@ -128,6 +128,8 @@ export const now = id => base() + (CLK.off[id] || 0);
 export const alone = id => { base(); const O = CLK.of[id]; return CLK.kind === "own" || !O || !othersAt(O.group, 0, 0, O.r).length; };
 /** Move ride `id` on by s seconds — only while she's alone at it. */
 export function hurry(id, s) { if (!(s > 0) || !alone(id)) return false; CLK.off[id] = (CLK.off[id] || 0) + s; return true; }
+/** Somebody else is there now and nothing she'd see has begun yet: ride `id` is on everybody's clock at once → true when that moved it. */
+export function join(id) { if (!CLK.off[id] || alone(id)) return false; CLK.off[id] = 0; return true; }
 /** Put ride `id` at second s of its round (a plan nobody else sees). */
 export function off(id, s) { base(); const O = CLK.of[id]; if (O) CLK.off[id] = s - base(); }
 export function tickClock(dt) {

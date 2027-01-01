@@ -19,7 +19,7 @@ import * as COAT from "./coat.js";
 import { lamps } from "./lamps.js";
 import { wipers } from "./wipers.js";
 import { Walker } from "./drwalk.js";
-import { Homeward } from "./homeward.js";
+import { Homeward, turnBack } from "./homeward.js";
 import { cue, promptAt } from "./night.js";
 import { fetchHome } from "./ears.js";
 import { facts } from "./state.js";
@@ -33,6 +33,7 @@ export const CT = { x: 128.25, long: 4.9, foot: { take: 5.2, by: [128.1, -60.9],
 /** (foot: how far from the car before she has taken the coat along · where she stands for that · seconds on the avenue, at the most · where the mall begins again · this near the bench she's there · standing about this long, she walks on by herself) */
 /** The story's own name. */
 export const TITLE = ["BACK IN", "FIVE MINUTES"];
+const EDGE = [-300, -340, 226, 330];      // (the town, as far as this goes)
 let N = null; export const now = () => N;
 const root = () => K.now().town.root, face = f => f.B.head;
 
@@ -47,7 +48,7 @@ export const need = () => Promise.all([B.need(), COAT.need(), fetchHome("late")]
 /** o.at: "bench": the car stands by the bench already, they've begun to talk */
 export function make(W, o = {}) {
     const there = o.at === "bench", p = K.make(W, { sky: "night", weather: ["rain", 0.62], night: true, clear: pc => Math.abs(pc.z + 59.6) < 1 && pc.x > 106 && pc.x < 141, ...o, at: there ? ["Ocean Pkwy", 0, 0, 0, 1] : ["Avenue M", CT.car[0], CT.car[1] + 55, 0, -1] });
-    const T = K.now(), M = W.mirel || (mirelTo("wait"), W.mirel); mirelTo("none"); W.mode = "none"; N = { T, M, L: T.lulu, t: 0, phase: there ? "bench" : "out", at: 0, home: new Homeward("Avenue M", -150), idle: 0, x: canopy(), lamps: lamps(T.town.root, T.spot), wipe: wipers(), bub: null }; root().add(N.x); T.radio = null; T.toot = T.ans = null; T.moved = () => N && N.lamps.at(T.at_);
+    const T = K.now(), M = W.mirel || (mirelTo("wait"), W.mirel); mirelTo("none"); W.mode = "none"; N = { T, M, L: T.lulu, t: 0, phase: there ? "bench" : "out", at: 0, home: new Homeward("Avenue M", -150, n => n.x > EDGE[0] && n.z > EDGE[1] && n.x < EDGE[2] && n.z < EDGE[3]), idle: 0, x: canopy(), lamps: lamps(T.town.root, T.spot), wipe: wipers(), bub: null }; root().add(N.x); T.radio = null; T.toot = T.ans = null; T.moved = () => N && N.lamps.at(T.at_);
     T.spot.her.obj.visible = false; T.spot.red.visible = true; M.wear({ coat: false, bag: true, bakery: true }); M.soaked(true); F.knit(M); coins(T.spot.g);
     N.L.confetti(true); COAT.seat({ squashed: true, coin: true, wet: there }); T.guest = { tick, look, controls, dispose };
     if (there) { const c = ctx.car, q = noseIn(1); c.place(wx(q.x, q.z), wz(q.x, q.z), wH(q.h)); c.syncObject && c.syncObject(); arrive(true); } else { out(); film(true); if (ctx.cam) ctx.cam.snap(); } lightAt(0); return p;
@@ -124,7 +125,7 @@ function controls(ctl, dt) {
     if (N.self) { if (!bend && !on && (Math.abs(p.z + 55) > 6 || Math.cos(p.h + Math.PI / 2) < 0.2)) N.home.drive(ctl, dt, 8); else K.follow(ctl, p, Math.min(top, bend || on ? 7.6 : 10)); if (N.near && p.z > g - 9) input.pressed.interact = true; return true; }
     if (on || bend && Math.sin(p.h) < 0.3 && ctl.steer > -0.6 && !N.past) { N.lean = lerp(N.lean || 0, ctl.steer, tau(dt, 4)); K.follow(ctl, p, null, -N.lean * 0.32 * (on ? 1 : 0)); if (ctl.brake > 0 && c.vF < 0.4) { ctl.brake = 1; ctl.hold = true; } }
     if (c.speed > top) { ctl.throttle = 0; if (c.speed > top + 1) ctl.brake = Math.max(ctl.brake, 0.4); }
-    const f = toLocal(c.pos.x + Math.sin(c.h) * Math.sign(c.vF || 1), c.pos.z + Math.cos(c.h) * Math.sign(c.vF || 1), _n), X = [-300, -340, 226, 330]; if (p.x < X[0] ? f.x < p.x : p.x > X[2] ? f.x > p.x : p.z < X[1] ? f.z < p.z : p.z > X[3] ? f.z > p.z : false) { ctl.throttle = 0; ctl.brake = Math.max(ctl.brake, 1); ctl.hold = true; } return true;      // (the town's edge)
+    const X = EDGE; turnBack(N.home, ctl, dt, (dx, dz) => p.x < X[0] ? dx < -0.05 : p.x > X[2] ? dx > 0.05 : p.z < X[1] ? dz < -0.05 : p.z > X[3] ? dz > 0.05 : false); return true;      // (the town's edge)
 }
 addTouchButton({ id: "smPull", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && (N.near || N.phase === "out" && !N.walks && !N.take && N.at > 0.9 && nearCar())) });
 

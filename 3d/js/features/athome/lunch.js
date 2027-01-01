@@ -50,7 +50,7 @@ export class Lunch extends Scene {
         if (this.o.card) { if (!this.carded && this.t > 0.15) { this.carded = true; card.chapter("3 · UP"); } card.tick(dt); }
         this.H.update(dt); this.F_.update(dt); if (this.t > (this.ring_ || 0)) { this.ring_ = this.t + (this.loud ? 0.35 : 0.9) + Math.random() * 0.5; SND.buzz(Math.floor(Math.random() * 36)); }
         // the cord, from the board into her hand
-        const on = this.F_.plug.visible; this.cord.visible = on; if (on) { const a = this.F_.tip(new V3()), S = this.H.S, b = S.g.localToWorld(new V3(-S.w / 2 + 0.06, -S.h - 0.03, 0.10)), m = a.clone().add(b).multiplyScalar(0.5); m.y = Math.min(a.y, b.y) - 0.10; if (!this.was || this.was.distanceTo(a) > 0.002) { this.was = a.clone(); this.cord.geometry.dispose(); this.cord.geometry = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, m, b), 20, 0.0055, 6); } }
+        const on = this.F_.plug.visible; this.cord.visible = on; if (on) { const a = this.F_.tip(new V3()), S = this.H.S, b = S.g.localToWorld(new V3(-S.w / 2 + 0.06, -S.h - 0.03, 0.10)), m = a.clone().add(b).multiplyScalar(0.5); m.y = Math.min(a.y, b.y) - 0.10; if (!this.tip0 || this.tip0.distanceTo(a) > 0.002) { this.tip0 = a.clone(); this.cord.geometry.dispose(); this.cord.geometry = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, m, b), 20, 0.0055, 6); } }
     }
     away() { this.unhand(); if (this.o.card) card.clear(); this.cord.geometry.dispose(); this.H.free(); this.F_.free(); this.room.dispose(); }
 }

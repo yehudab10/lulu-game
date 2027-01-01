@@ -16,11 +16,13 @@ const HTTP = `http://127.0.0.1:${PORT}`;
 const Q = `&enable=multiplayer,party,openworld,foot,atmos,phone,friends&mpurl=${encodeURIComponent(URL)}`;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const POPS = `[...document.querySelectorAll(".toast, #banner:not(.hidden), #frChip, #owChip")].filter(e => e.offsetParent !== null).map(e => e.textContent).join(" | ")`;
-const okName = require("../lib/okname.js");
+const okName = require("../lib/okname.js"), FW = require("../lib/fastwait.js");
 
 async function phone(t, label, store, skewMs = 0) {
   const browser = t.page.context().browser();
-  const page = await browser.newPage({ viewport: { width: 640, height: 360 } });
+  // (now and then one of the eight pages never answers: the file stood still for twenty minutes and nobody knew at what. So each step has an end, and it says which page, at what, and where its code is)
+  const ends = async (p, what, ms = 90000) => { let tm = 0; try { return await Promise.race([p, new Promise((_, no) => { tm = setTimeout(() => FW.silent(page, what).finally(() => no(new Error(`${label}: no answer in ${ms / 1000} s to ${what.slice(0, 260)}`))), ms); })]); } finally { clearTimeout(tm); } };
+  let page = null; page = await ends(browser.newPage({ viewport: { width: 640, height: 360 } }), "a new page"); await ends(FW.watch(page, label), "listening in");
   const errors = [];
   page.on("pageerror", e => errors.push(String(e && e.stack || e)));
   page.on("console", m => { const x = m.text(); if (m.type() === "error" && !/fonts\.g|ERR_|Failed to load resource|net::/.test(x)) errors.push(x); });
@@ -32,19 +34,20 @@ async function phone(t, label, store, skewMs = 0) {
     sessionStorage.setItem("__seeded", "1");
   }, { store: store || { luluSaveV2: JSON.stringify({ totalCoins: 0, ownedSkins: ["pink"], selectedSkin: "pink", mpName: "Latke Legend" }) } });
   const base = t.page.url().split("/3d/")[0];
-  await page.goto(`${base}/3d/?test${Q}&shabbosDate=2026-11-16T15:00&seasonDate=2026-11-16T12:00`);
+  await ends(page.goto(`${base}/3d/?test${Q}&shabbosDate=2026-11-16T15:00&seasonDate=2026-11-16T12:00`), "the game's address");
+  const ask = code => ends(page.evaluate(code), code);
   const P = {
     label, page, errors,
-    L: code => page.evaluate(code),
-    game: code => page.evaluate(`(() => { const L3 = window.__lulu3d, ctx = L3.ctx; return (${code}); })()`),
+    L: ask,
+    game: code => ask(`(() => { const L3 = window.__lulu3d, ctx = L3.ctx; return (${code}); })()`),
     frames: n => framesOn(page, n),
     async until(code, what, ms = 90000) {
       if (await waitOn(page, `(() => { try { return !!(${code}); } catch (e) { return false; } })()`, ms)) return true;
-      t.check(`${label}: ${what}`, false, "timed out in " + await page.evaluate(`window.__lulu3d && (__lulu3d.state + " @ frame " + __lulu3d.frames)`).catch(() => "?"));
+      t.check(`${label}: ${what}`, false, "timed out in " + await ask(`window.__lulu3d && (__lulu3d.state + " @ frame " + __lulu3d.frames)`).catch(() => "?"));
       return false;
     },
-    storage: () => page.evaluate(`import("./js/core/save.js").then(m => { m.saveNow(); return { luluSaveV2: localStorage.getItem("luluSaveV2"), lulu3dSave: localStorage.getItem("lulu3dSave") }; })`),
-    async close() { const s = await P.storage(); await page.close(); return s; },
+    storage: () => ask(`import("./js/core/save.js").then(m => { m.saveNow(); return { luluSaveV2: localStorage.getItem("luluSaveV2"), lulu3dSave: localStorage.getItem("lulu3dSave") }; })`),
+    async close() { const s = await P.storage(); await ends(page.close(), "closing"); return s; },
   };
   await P.until(`window.__lulu3d && __lulu3d.state === "title"`, "boots to the title");
   await P.until(`ctx.accounts.on`, "account up");
@@ -135,6 +138,9 @@ module.exports = {
       t.check("an unblock made offline: lifted on the server too, and not back on her list", await B.until(`!(${blocksOnServer}.some(b => b.f === ${JSON.stringify(idC)})) && !ctx.friends.blocked.some(b => b.f === ${JSON.stringify(idC)})`, "the block is gone", 20000)); await sleep(600);
       await cut(B); await B.game(`(ctx.friends.block(${JSON.stringify(idC)}, ""), true)`); await sleep(1200); await back(B);
       t.check("a block made offline reaches the server", await B.until(`${blocksOnServer}.some(b => b.f === ${JSON.stringify(idC)})`, "the block is up", 20000)); t.check("…and stays on her list", await B.game(`ctx.friends.blocked.some(b => b.f === ${JSON.stringify(idC)})`));
+      // (a page that's done is closed. They all stayed open: while one waits, the test clock lets the others run flat out, and five of them kept the graphics process so busy with drawing
+      //  that a new page's first shader never got its turn: it stood at its start for as long as anybody waited)
+      await close(C);
 
       // ── WHO ──
       await A.game(`ctx.friends.setWho("nobody")`);
@@ -152,6 +158,7 @@ module.exports = {
       t.check("…and from B after its next hello", await B.until(`ctx.accounts.hello(true).then(() => 0) && !ctx.friends.list.some(f => f.f === ${JSON.stringify(idA)})`, "B drops A", 30000));
       await A.game(`ctx.accounts.hello(true)`); await sleep(600);
       t.check("…and doesn't come back on A", !await inList(A, idB));
+      await close(A); await close(B);
 
       // ── LIVE: both are PLAYING when they add each other (the owner, 2026-12-15: "we were able to add each other as
       //    friends but then it showed as if we're offline to each other") — nobody reopens 👯, nobody waits 5 minutes ──
@@ -197,7 +204,7 @@ module.exports = {
     } catch (e) {
       t.check("accountsfriends threw", false, String(e && e.stack || e).slice(0, 500));
     } finally {
-      for (const g of pages) { t.check(`${g.label}: no page errors`, g.errors.length === 0, g.errors.slice(0, 3).join(" | ").slice(0, 600)); try { await g.page.close(); } catch (e) { } }
+      for (const g of pages) { t.check(`${g.label}: no page errors`, g.errors.length === 0, g.errors.slice(0, 3).join(" | ").slice(0, 600)); try { await Promise.race([g.page.close(), new Promise(r => setTimeout(r, 20000))]); } catch (e) { } }
       relay.kill();
     }
   },

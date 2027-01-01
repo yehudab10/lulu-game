@@ -39,6 +39,7 @@ const POSES = {
 };
 const PARKS = { lamp: 1.1, cloth: 2.2, corner: 3.9, takes: 4.9, unwrap: 5.8, cut: 7.9, away: 10.2, up: 12.6, stays: 13.9, end: 20 }, TWO = { ...PARKS, second: 10.2, gives: 12.3, up: 14.4, stays: 15.7, end: 21.8 }; delete TWO.away;
 const CAMS = wide => wide ? { in: { at: [-0.10, 1.52, 1.10], to: [0.33, 0.86, 0.02], fov: 46 }, front: { at: [0.33, 1.45, 2.5], to: [0.33, 1.02, 0.1], fov: 30 }, seat: { at: [0.02, 1.46, 0.98], to: [0.06, 0.80, 0.06], fov: 56 } } : { in: { at: [0.20, 1.50, 1.22], to: [0.33, 0.84, 0.04], fov: 62 }, front: { at: [0.33, 1.45, 2.5], to: [0.33, 1.10, 0.1], fov: 44 }, seat: { at: [0.06, 1.66, 1.12], to: [0.10, 0.76, 0.10], fov: 74 } };
+export { POSES as WHEEL };          // (what she does at the wheel, on her lap: they read p.eve)
 export function evening(p, car, o = {}) {
     Object.assign(p.def.poses, POSES); const S = p.eve = { cloth: 0, takes: 0, l: 0, r: 0, cut: 0, away: 0, shut: 0, high: 0, go: 0, to: null }, two = !!o.two, plan = two ? TWO : PARKS, second = two ? mat() : null, from = o.from ?? 40, v = o.speed ?? 3.4, lane = o.lane ?? 2.3, side = car.driver, obj = new THREE.Group(); obj.name = "Evening"; obj.add(car.obj); car.obj.position.set(0, 0, 0); car.obj.rotation.set(0, 0, 0);
     p.in(car, "driver"); p.holds({ pen: 0, book: 0, rule: false }).coat(0).pose("eveCloth", 0); for (let i = 0; i < 4; i++) p.update(1 / 30, { sit: true });

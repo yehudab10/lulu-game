@@ -30,14 +30,18 @@ module.exports = {
       await t.L(`import("three").then(T => { const m = new T.MeshPhongMaterial({ color: "#123456", flatShading: true, vertexColors: true, dithering: true, alphaToCoverage: true });
         const g = new T.BoxGeometry(1, 1, 1); g.setAttribute("color", new T.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
         const o = window.__nolagBox = new T.Mesh(g, m); o.visible = false; o.position.copy(__lulu3d.ctx.camera.position); o.position.y -= 50; __lulu3d.ctx.scene.add(o);
-        const r = __lulu3d.renderer; window.__links = 0;
-        if (!window.__linkWrap) { window.__linkWrap = true; const gl = r.getContext(), o2 = gl.linkProgram; gl.linkProgram = function () { window.__links++; return o2.apply(this, arguments); }; } return true; })`);
+        o.onAfterRender = () => { window.__shown = (window.__shown || 0) + 1; };
+        if (!window.__links) { const L = window.__links = [], gl = __lulu3d.renderer.getContext(), o2 = gl.linkProgram; gl.linkProgram = function (p) { L.push({ p, f: __lulu3d.frames, by: String(new Error().stack).split("\\n").filter(l => /\\/js\\//.test(l)).slice(0, 3).map(l => l.trim().replace(/^.*\\/js\\//, "").replace(/\\)$/, "")).join(" < ") }); return o2.apply(this, arguments); }; } return true; })`);
       await t.frames(3);
       // now in front of the camera, visible: the draw that shows it links nothing new
-      await t.L(`(() => { const C = __lulu3d.ctx, o = window.__nolagBox; o.visible = true; o.frustumCulled = false; const dir = C.camera.getWorldDirection(o.position.clone()); o.position.copy(C.camera.position).addScaledVector(dir, 4); window.__links = 0; window.__f0 = __lulu3d.frames; return true; })()`);
+      await t.L(`(() => { const C = __lulu3d.ctx, o = window.__nolagBox; o.visible = true; o.frustumCulled = false; const dir = C.camera.getWorldDirection(o.position.clone()); o.position.copy(C.camera.position).addScaledVector(dir, 4); window.__at = window.__links.length; window.__shown = 0; return true; })()`);
       await t.frames(2);
-      const links = await t.L(`window.__links`);
-      t.check("a mesh added a frame before it shows: no shader compiled in the frame that draws it", links === 0, `${links} programs linked`);
+      // (the mesh's own programs: what three.js keeps for its material. Others may be asked for in the same frame, by the world going on: they are named, and don't count)
+      const q = await t.L(`(() => { const o = window.__nolagBox, r = __lulu3d.renderer, P = r.properties.get(o.material).programs, own = new Set(P ? [...P.values()].map(x => x.program) : []), before = window.__links.slice(0, window.__at), now = window.__links.slice(window.__at);
+        const name = e => { const x = r.info.programs.find(y => y.program === e.p); return (x ? x.name || x.type : "gone") + " by " + e.by; };
+        return { own: own.size, shown: window.__shown, before: before.filter(e => own.has(e.p)).length, now: now.filter(e => own.has(e.p)).map(name), others: now.filter(e => !own.has(e.p)).map(name) }; })()`);
+      t.check("a mesh added a frame before it shows: its shader was asked for before…", q.own > 0 && q.before === q.own, JSON.stringify(q));
+      t.check("…and it was drawn with no shader of its own compiled in the frame that draws it", q.shown > 0 && q.now.length === 0, `${q.now.length} of its own linked ${q.now.join(" · ")}${q.others.length ? ` (others': ${q.others.join(" · ")})` : ""}`);
       await t.L(`(() => { const o = window.__nolagBox; o.removeFromParent(); o.geometry.dispose(); o.material.dispose(); return true; })()`);
       // the same for a set (a room): its scene carries userData.warm
       const setWarm = await t.L(`import("./js/core/sets.js").then(m => { const s = m.makeSet({ light: "indoor", room: true }); const ok = s.scene.userData.warm === true; s.dispose(); return ok; })`);

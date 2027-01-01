@@ -27,7 +27,7 @@ import { ctx, on, hook } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { autoDrive } from "../../core/driving.js";
 import { S, quality, QMUL, worldVisible, say, said, smooth, clamp } from "./common.js";
-import { skyTick, skyVisuals, skyHide, skyRestore, skyKeep, skyInfo, TIMES, phaseName } from "./sky.js";
+import { skyTick, skyVisuals, skyHide, skyRestore, skyKeep, skyInfo, TIMES, phaseName, skyShell } from "./sky.js";
 import { lightsBoot, lightsFirst, lightsLevel, lightsTick, lightsHide, lightsInfo, syncLamps, addLamps } from "./lights.js";
 import { weatherBoot, weatherTick, weatherVisuals, weatherHide, weatherInfo, weatherReset, startWeather, strike, W } from "./weather.js";
 import { lifeTick, lifeClear, lifeHide, lifeShow, lifeInfo, spawnFlock, spawnPlane, spawnBalloon } from "./life.js";
@@ -221,6 +221,8 @@ ctx.atmos = {
     /** A roof out of doors that stands there for good (the shuk's lane, a barn, a tunnel): fn(the lens's position) → is it under it?
      *  Asked only while something falls. */
     shelter(fn) { S.shelters.push(fn); },
+    /** The sun, the moon + the evening's glow as drawn (uniforms, only to read; null before the first sky). */
+    get shell() { return skyShell(); },
     /** How wet the road is 0..1 (core/gfx.js puts the sky in a wet road). */
     get wet() { return S.wet; }, get snowCover() { return S.snowCover; },
     /** Inside a road tunnel 0..1 (features/landmarks): the sun dims, the headlights come on. */
