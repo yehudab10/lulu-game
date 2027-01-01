@@ -8,7 +8,7 @@ import { RING } from "./waterpath.js";
 import { bagel as makeBagel, crumbs, rings, BAGEL } from "./bagelset.js";
 const V = THREE.Vector3, PI = Math.PI, _a = new V(), _b = new V();
 /** z: where it comes to lie · halt: how far before it she stands (m) · from: how far to the left it comes from, over how many seconds, and when · turn: how long it takes to go round once · by itself: how near she drives to it before she brakes, how long till she goes on */
-export const BGL = { z: -108, halt: 17, from: 50, secs: 6.4, at: 0.2, turn: 3.6, brakes: 13, goes: 2.6 };
+export const BGL = { z: -108, halt: 17, from: 50, secs: 6.4, at: 0.2, turn: 3.6, brakes: 13, goes: 5 };
 /** Tuvia: how far to the left of the road he drives, z from the bagel · from one to the next: the truck, then the four */
 const WAY = z => lerp(-5.0, -8.6, ease((26 - z) / 20)) + 2.0 * ease((2 - z) / 9) - 34 * ease((-26 - z) / 70), GAPS = [0, 7.6, 13.4, 19.2, 25.0], HALT = 34.6;
 

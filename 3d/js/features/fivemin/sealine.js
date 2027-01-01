@@ -89,7 +89,7 @@ function tick(dt, Pr) {
     { const z = me.z, x = D.x, len = Math.min(46, Math.max(4, (N.reach ?? 1e9) + z * -1 - N.s)); S.light(x(z - 7), z - 7, x(z - len), z - len, 2.0, 0.62 * N.lit, 0); }
     view(dt); S.U.uMe.value.set(me.x, me.z, me.h, me.y < 0.02 ? cl(me.v / 5) : 0); S.U.uGo.value = -me.z; { const [a, b] = D.gold || [0, D.end]; S.U.uLit.value.set(a, Math.min(b, N.s + 62), N.glows ?? 1, N.s); } N.folk.place(N, dt); S.put(Q); if (D.draws) D.draws(N, dt); N.folk.update(dt, N); if (N.folk.C.squeak) N.M.play("cart-wet", { rate: 0.95 + 0.15 * cl(me.v / 12), vol: (N.lone ? 0.24 : 0.34) * N.ears * (1 - (N.still || 0)) * cl(9 / far(me), 0.15, 1) }); S.update(dt); N.gold.tick(dt); sounds(dt);
     const L = N; for (const r of [...L.w]) { r.t += dt; if (r.t >= r.max || r.fn()) { L.w.splice(L.w.indexOf(r), 1); r.res(); } }
-    thumbs.pedals(!!N.free || N.pedal); thumbs.stick(N.free || N.stick ? "on" : "soft"); if (N.near && !ctx.paused) { const p = N.near === true ? _a.set(me.x, me.y + 1.9, me.z) : N.near; promptAt(glyph("interact"), p, S.cam, 60); } else HUD.prompt("");
+    thumbs.one(); thumbs.pedals(!!N.free || N.pedal); thumbs.stick(N.free || N.stick ? "on" : "soft"); if (N.near && !ctx.paused) { const p = N.near === true ? _a.set(me.x, me.y + 1.9, me.z) : N.near; promptAt(glyph("interact"), p, S.cam, 60); } else HUD.prompt("");
 }
 /** Somebody s metres up the road, `side` to its left. */
 export function place(o, s, side = 0) { const D = N.D, z = -s, dx = D.x(z - 1) - D.x(z + 1), h = Math.atan2(dx, -2); o.h = h; o.x = D.x(z) + Math.cos(h) * side; o.z = z - Math.sin(h) * side; const y = D.y; o.y = y ? y(z) : 0; o.tilt = y ? Math.atan((y(z - 1.2) - y(z + 1.2)) / 2.4) : 0; return o; }

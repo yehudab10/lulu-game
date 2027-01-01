@@ -132,7 +132,7 @@ addTouchButton({ id: "smOutHand", emoji: "✋", label: "\u00a0", action: "intera
 function tick(dt, Pr) {
     const hand = !!(Pr.interact || Pr.confirm); N.t += dt; N.st += dt; for (const r of [...N.w]) { r.t += dt; const y = r.fn(); if (y || r.t >= r.max) { N.w.splice(N.w.indexOf(r), 1); r.res(!!y); } }
     if (N.turnTo != null && !N.sat) { const o = N.L.obj; o.rotation.y += wrap(N.turnTo - o.rotation.y) * tau(dt, 6); } if (N.phase === "noon") { if (N.noon) noon(dt); } else street(dt, hand); N.M.tick(); if (N.free) { talk.tick(dt); CARD.tick(dt); }      // (in the story run.js and stage.js do)
-    thumbs.pedals(false); thumbs.stick("soft"); if (N.want && !ctx.paused) promptAt(glyph("interact"), _a.set(N.me.x, 0.62, N.me.z), N.S.set.camera, 40); else HUD.prompt("");
+    thumbs.one(); thumbs.pedals(false); thumbs.stick("soft"); if (N.want && !ctx.paused) promptAt(glyph("interact"), _a.set(N.me.x, 0.62, N.me.z), N.S.set.camera, 40); else HUD.prompt("");
 }
 export const COND = {}, ACT = { /** The scene plays itself, to its end. */ outover: () => new Promise(res => { const n = N; if (!n || n.over) res(); else n.empty = res; }) }, PLACES = {}, SETS = { everybody: { need, enter: () => enter() } };
 export const BEATS = [{ id: "everybody", cut: true, from: { set: "everybody", mirel: "none" }, steps: [["do", "outover"]] }];

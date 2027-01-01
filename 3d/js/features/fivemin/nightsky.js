@@ -41,9 +41,7 @@ ${NOISE}${SKY}
 void main(){vec3 d=normalize(p);float u=max(d.y,0.),n=CLEAR==2?.5:fbm(d.xz/(u+.18)*1.2+uT*.01);vec3 c=skyAt(d,n);
 #if CLEAR > 0
 {float o=CLEAR==2?1.:opened(u,n);if(o>.01&&d.y>-.01){vec3 s=vec3(.86,.93,1.)*stars(d,760.)*1.7;
-#if OCT > 2
 s+=vec3(.62,.74,1.)*field(vec3(d.z,d.y,-d.x),620.,31.)*.55;
-#endif
 c+=s*o*smoothstep(-.01,.06,u)*(.8+.2*sin(uT*2.+p.x));}vec3 e=d-uMoon;float r=length(e);if(r<.023)c=mix(c,vec3(.86,.82,.70)*(1.06-.30*vn(d.xy*74.)-.10*vn(d.yz*190.)),(1.-smoothstep(.0215,.0228,r))*o);}
 #endif
 gl_FragColor=vec4(c,1.);${END}}` }))); m.renderOrder = -5; return m; }, open);
