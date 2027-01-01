@@ -78,7 +78,7 @@ export const BEATS = [{ id: "ride", cut: true, from: { set: "ride", mirel: "none
     0.3, "istandback", ["do", "rdfirstone"], ["until", "rdmore"], ["do", "rdtail"], 2.7, ["do", "rdahead"], ["until", "rdstood"], "nobodyhere", 0.2, "itsred", ["until", "rdclick"], ["do", "rdclicks"], ["do", "rdgreen"], ["until", "rddone"], 0.5, "zigzags", ["do", "rdhigh"], 0.9, "whatdidthink", 1.6 ] },
     // 5.5: they've climbed out, there where it stopped. Nobody pushes and nobody kicks; behind them everything they've written
     { id: "row", from: { set: "rideEnd", mirel: "none" }, steps: [
-        ["do", "rdstand"], 0.7, ["do", "rdcam", "mirel"], "envelopes", 0.2, ["do", "rdcam", "stand"], "nobodyknocked", 0.3, ["do", "rdcam", "mirel"], "turnedaround", 0.2, ["do", "rdcam", "lulu"], 0.2, "thatwasme5", 0.3, ["do", "rdcam", "both2"], "likedacurve", 0.5, ["do", "rdgo"], 0.2, "whateveryoulike", 0.2, ["do", "rdout"] ] }];
+        ["do", "rdstand"], 0.7, ["do", "rdcam", "mirel"], "envelopes", 0.2, ["do", "rdcam", "stand"], "nobodyknocked", 0.3, ["do", "rdcam", "her"], "turnedaround", 0.2, ["do", "rdcam", "lulu"], 0.2, "thatwasme5", 0.3, ["do", "rdcam", "both2"], "likedacurve", 0.5, ["do", "rdgo"], 0.2, "whateveryoulike", 0.2, ["do", "rdout"] ] }];
 
 // ── who leans, and what the cart does with it (lean: + to the right, d: + to the left) ──
 function leaning(dt) {
@@ -135,7 +135,7 @@ function tick(dt) {
 const VIEW = {
     tail: { t: [[1.5, 1.15, 5.2], [-0.1, 1.2, -2.5], 60], w: [[1.9, 0.95, 4.4], [-0.2, 1.05, -2.5], 48] },
     up: { t: [[0.35, 2.05, -3.9], [-0.55, 2.85, 9.0], 54], w: [[1.6, 1.8, -3.6], [-0.9, 2.5, 9.0], 40] }, both: { t: [[1.25, 1.75, 3.3], [0.0, 1.16, -0.25], 46], w: [[1.3, 1.6, 3.0], [0, 1.2, -0.25], 36] },
-    stand: { t: [[0.35, 2.55, 6.1], [-0.02, 0.98, -3.0], 57], w: [[0.9, 2.1, 5.0], [0.05, 1.0, -3.0], 42] }, both2: { t: [[-0.25, 1.95, 5.1], [-0.02, 1.10, -1.2], 55], w: [[-0.5, 1.7, 4.1], [0.05, 1.05, -1.2], 36] }, mirel: { t: [[-0.35, 1.30, 2.75], [0.72, 1.16, -0.05], 39], w: [[0.0, 1.20, 2.25], [0.72, 1.17, -0.05], 30] }, lulu: { t: [[0.25, 1.45, 2.5], [-0.80, 1.36, -0.20], 38], w: [[0.0, 1.42, 2.15], [-0.72, 1.33, -0.20], 29] }, ahead: { t: [[0.0, 2.45, -5.0], [0.0, 0.85, 7.0], 54], w: [[0.9, 1.9, -3.9], [-0.2, 0.85, 7.0], 42] },
+    stand: { t: [[0.35, 2.55, 6.1], [-0.02, 0.98, -3.0], 57], w: [[0.9, 2.1, 5.0], [0.05, 1.0, -3.0], 42] }, both2: { t: [[-0.25, 1.95, 5.1], [-0.02, 1.10, -1.2], 55], w: [[-0.5, 1.7, 4.1], [0.05, 1.05, -1.2], 36] }, mirel: { t: [[-0.35, 1.30, 2.75], [0.72, 1.16, -0.05], 39], w: [[0.0, 1.20, 2.25], [0.72, 1.17, -0.05], 30] }, /* (over Lulu's shoulder: to her) */ her: { t: [[-2.05, 1.62, 0.32], [0.80, 1.08, 0.02], 46], w: [[-2.2, 1.56, 0.66], [0.62, 1.14, 0.02], 29] }, lulu: { t: [[0.25, 1.45, 2.5], [-0.80, 1.36, -0.20], 38], w: [[0.0, 1.42, 2.15], [-0.72, 1.33, -0.20], 29] }, ahead: { t: [[0.0, 2.45, -5.0], [0.0, 0.85, 7.0], 54], w: [[0.9, 1.9, -3.9], [-0.2, 0.85, 7.0], 42] },
     light: { t: [[2.0, 2.35, 4.9], [-0.35, 0.95, -2.0], 52], w: [[2.5, 2.1, 4.9], [-0.45, 0.85, -2.0], 50] }, air: { t: [[3.6, 0.75, 3.5], [0, 1.72, -0.3], 58], w: [[3.4, 0.8, 3.1], [0, 1.55, -0.3], 48] }, back: { t: [[0.6, 2.9, 5.6], [0.1, 0.9, -2.6], 52], w: [[1.3, 2.4, 5.0], [0.3, 1.0, -3.0], 42] },
 };
 /** From behind, high enough to see the curves they've still got room for; and for faces, from in front. */
