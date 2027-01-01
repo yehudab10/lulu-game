@@ -14,6 +14,7 @@ import { hideTagged } from "../town/kit.js";
 import { PL, street, streetCoords, streetPoint, toLocal, toWorld } from "../town/plan.js";
 import { Homeward } from "./homeward.js";
 import { ensureModels } from "../../models.js";
+import { playHorn } from "../garage/sound.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k);
 /** dir, zero: she comes down it from Ocean Avenue, and x = 0 is where it's `zero` on the plan (so that East 15th crosses at 6, where it did); deep: how far to the right of the middle the water goes at the corner (into the mouth of the side street). */
 export const WET = { street: "Avenue J", dir: -1, zero: 11, from: -240, to: 170, wide: 5.55, deep: 17, cell: 0.4, y: 0.1, rings: 8, start: -150, speed: 9, top: 13, corner: 6, ask: 15, self: 25 };      // (ask, self: standing still so long (s), and Mirel says something; and the car goes)
@@ -155,8 +156,8 @@ function tick(dt) {
     const see = T.low ? 70 : 105, ox = side.old62().x; if (today) for (const b of T.o.bits) b.visible = Math.abs(b.userData.mid - ox) < see; T.sh.tick(t); T.wave.tick(t); T.ringT += dt; if (T.ringT > 0.16 && v > 0.8 && T.M.at(W_.x, W_.z) > 0.48) { T.ringT = 0; const s = T.ring % 2 ? 1 : -1; ringAt(W_.x - fx * 1.2 - fz * s * 0.8, W_.z - fz * 1.2 + fx * s * 0.8, cl(v / 9, 0.2, 1)); }
     // the one high, slow splash: there's a whole piece of the street standing in it
     if (!T.waved && today && !T.dry && W_.x > -96 && v > 4) { T.waved = 1; hear("puddle.high", 0.4); for (let i = 0; i < 30; i++) { const k = i / 29, e = Math.sin(Math.PI * (0.14 + 0.72 * k)); T.wave.throw_(1, W_.x + 6 + k * 3, W_.z + 0.5 + k * (T.tall ? 3.4 : 6.5), 0.62, 0.1, 7.4 * (0.35 + 0.65 * e) * (0.92 + 0.16 * hash(i, 5)), t + k * 0.35, 0.3); } T.wave.last = t + 0.35; T.wave.end(1, t + 0.36); }
-    if (!T.dry && ctx.traffic && ctx.traffic.cars.length > (T.bus ? 1 : 0)) for (const q of [...ctx.traffic.cars]) if (q !== T.bus) ctx.traffic.remove(q);
-    trams(dt); bus(dt); idle(dt); side.tick(dt); T.w.u.flood.value = O.go && O.go.way === "in" ? ease(cl(O.go.t / 0.3)) : O.side === "between" ? 1 : lerp(T.w.u.flood.value, 0, 1 - Math.exp(-dt * 3)); T.w.u.stir.value = O.stir; T.w.mesh.visible = O.side !== "old" && T.k > 0.01; if (T.dry) dry.tick(dt); T.ears.update({ t, k: cl(v / 13), wet: O.go ? 0.6 : today ? (T.in0 ? 0.5 : 0) + (T.in1 ? 0.5 : 0) : T.M.at(W_.x - O.off, W_.z) > 0.6 ? 0.45 : 0 }); if (T.W.mirel && !T.W.mirel.knitted) knit(T.W.mirel);
+    if (!T.dry && ctx.traffic && ctx.traffic.cars.length > (T.bus ? 1 : 0) + (T.corner && T.corner.c ? 1 : 0)) for (const q of [...ctx.traffic.cars]) if (q !== T.bus && !(T.corner && T.corner.c === q)) ctx.traffic.remove(q);
+    trams(dt); bus(dt); truck(dt); idle(dt); side.tick(dt); T.w.u.flood.value = O.go && O.go.way === "in" ? ease(cl(O.go.t / 0.3)) : O.side === "between" ? 1 : lerp(T.w.u.flood.value, 0, 1 - Math.exp(-dt * 3)); T.w.u.stir.value = O.stir; T.w.mesh.visible = O.side !== "old" && T.k > 0.01; if (T.dry) dry.tick(dt); T.ears.update({ t, k: cl(v / 13), wet: O.go ? 0.6 : today ? (T.in0 ? 0.5 : 0) + (T.in1 ? 0.5 : 0) : T.M.at(W_.x - O.off, W_.z) > 0.6 ? 0.45 : 0 }); if (T.W.mirel && !T.W.mirel.knitted) knit(T.W.mirel);
     T.lulu.steer = c.steerVal || 0; T.lulu.look(null); T.lulu.update(dt, { sit: true, talk: T.W.says === "lulu", wind: v * 0.4 });
 }
 const ringAt = (x, z, k) => T.w.u.ring.value[T.ring++ % WET.rings].set(x, z, T.t, k);
@@ -178,7 +179,7 @@ function controls(ctl, dt) {
     if (!T) return; const O = side.now(); if (O.go || O.side !== "today") return side.controls(ctl, dt); if (T.dry) return dry.controls(ctl, dt);
     if (ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1) { if (T.self) T.home2.off(); T.self = false; } if (T.self) { if (T.home2.there) { T.home2 = new Homeward(WET.street, plan(T.w_.x > 50 ? -140 : 160)); } return T.home2.drive(ctl, dt, 7.5); }
     const x = T.w_.x, top = T.fish && !T.fished ? 2.4 : T.tram || T.tramGone ? 7 : x > SLOW.from && x < WET.corner && !T.fished ? SLOW.v : T.wave.mesh.visible ? 7.5 : WET.top;      // (under the railway bridge at a walk: coming out of its shade one sees the corner. And from the bell on slowly: something goes by under her, and it wants to be seen)
-     if (ctx.car.speed > top) { ctl.throttle = 0; if (ctx.car.speed > top + 1) ctl.brake = Math.max(ctl.brake, 0.35); } ctl.boost = false; T.ahead.steer(ctl, dt);
+     if (ctx.car.speed > top) { ctl.throttle = 0; if (ctx.car.speed > top + 1) ctl.brake = Math.max(ctl.brake, 0.35); } ctl.boost = false; if (T.corner && T.corner.back) { const w = T.w_; ctl.steer = cl(((1.4 - w.z) * 0.14 - w.a) * 2.4, -1, 1); ctl.fine = false; ctl.analog = true; if (ctx.car.speed > 3) { ctl.throttle = 0; ctl.brake = Math.max(ctl.brake, 0.3); } return; } T.ahead.steer(ctl, dt);
 }
 
 // ── the two pictures ──
@@ -203,7 +204,7 @@ hook("prerender", (dt, cam) => {
     for (const i of [on && 0, up && 1]) if (i !== false) { if (T.rt[i].width !== w || T.rt[i].height !== h) T.rt[i].setSize(w, h); picture(cam, i); }
     for (const [u, i] of [[T.w.u, 0], [T.sh.u, 1], [T.wave.u, 1]]) { u.pic.value = T.rt[i].texture; u.res.value.copy(T.size); if (T.low) u.soft.value.set(0.28 / w, 0.72 / h, 0.72 / w, -0.28 / h); }
 }, -200);
-export function dispose() { if (!T) return; const t = T; T = null; for (const pc of t.gone) { pc.gone = false; hideTagged(pc.tag, false); for (const c of pc.cols) c.off = false; } if (ctx.foot) ctx.foot.stay = false; t.lulu.free(); t.W.mirel = null; t.ears.stop(); t.here.removeFromParent(); side.dispose(); if (t.dry) dry.dispose(); if (t.bus) busOff(t); for (const m of [t.w.mesh, t.sh.mesh, t.wave.mesh]) { m.geometry.dispose(); m.material.dispose(); } t.M.t.dispose(); t.o.dispose(); for (const r of t.rt) r.dispose(); t.town.coinMesh.visible = true; }
+export function dispose() { if (!T) return; const t = T; T = null; for (const pc of t.gone) { pc.gone = false; hideTagged(pc.tag, false); for (const c of pc.cols) c.off = false; } if (ctx.foot) ctx.foot.stay = false; t.lulu.free(); t.W.mirel = null; t.ears.stop(); t.here.removeFromParent(); side.dispose(); if (t.dry) dry.dispose(); if (t.bus) busOff(t); truckOff(t); for (const m of [t.w.mesh, t.sh.mesh, t.wave.mesh]) { m.geometry.dispose(); m.material.dispose(); } t.M.t.dispose(); t.o.dispose(); for (const r of t.rt) r.dispose(); t.town.coinMesh.visible = true; }
 
 // ── the bus ── (whoever keeps out of the water gets it from the side)
 function busOn() {
@@ -216,6 +217,14 @@ function bus(dt) {
     for (T.bw += v * dt; T.bw > 0.5; T.bw -= 0.5) if (T.bx > T.w_.x - 24 && T.bx < T.w_.x + 14) { const n = hash(Math.floor(T.t * 40), 7); T.wave.throw_(1, T.bx - T.bw, -0.55, 0.25, 0.97, 4.6 * (0.8 + 0.4 * n), T.t, 0.3); }
 }
 function busOff(t) { if (t.bus && ctx.traffic.cars.includes(t.bus)) ctx.traffic.remove(t.bus); t.bus = null; }
+/** Whoever makes the right today: East 15th is one way, and somebody is coming up it. He stands there and leans on his horn until she's back on the avenue. */
+const TRUCK = { from: 46, stand: 20, v: 9 };
+function truck(dt) {
+    const w = T.w_, c = T.corner; if (!c) { if (T.dry || side.now().side !== "today" || side.now().go || !(w.z > 3.1 && w.a > 0.22 && Math.abs(w.x - WET.corner) < 13)) return; const q = T.corner = { z: TRUCK.from, v: TRUCK.v, back: true, c: null }; try { q.c = ctx.traffic.add("truck", ctx.car.s, 0, 1, 8, { ai: () => {}, keep: true, noNearMiss: true, data: { streetsHold: true } }); q.c.free = true; } catch (e) { console.error("[story] truck", e); } return; }
+    c.v = Math.min(TRUCK.v, Math.sqrt(Math.max(0, c.z - TRUCK.stand) * 9)); c.z -= c.v * dt; if (c.z < TRUCK.from - 9 && !c.rang) { c.rang = 1; playHorn("beep", 185); } if (c.back && w.z < 2.4 && Math.abs(w.a) < 0.2) c.back = false; if (!c.c) return;
+    const p = _bv.set(WET.corner, 0, c.z).applyMatrix4(T.here.matrixWorld), x = p.x, z = p.z, u = _bv.set(0, 0, -1).transformDirection(T.here.matrixWorld); Object.assign(c.c, { x, z, h: Math.atan2(u.x, u.z), speed: c.v }); c.c.obj.visible = true; ctx.traffic.place(c.c, dt); if (w.x > WET.corner + 45 || side.now().side !== "today") truckOff(T);
+}
+function truckOff(t) { if (t.corner && t.corner.c) { if (ctx.traffic.cars.includes(t.corner.c)) ctx.traffic.remove(t.corner.c); t.corner.c = null; } }
 const busBy = () => !T.bus || T.t - T.busT > 6 || T.bx > T.w_.x + 3;
 
 /** Which street the side street is. */
@@ -228,5 +237,5 @@ export const COND = { pdcorner: () => !!T && T.w_.x > -33, pdfish: () => !!T && 
 export const ACT = { /** The picture goes down to the water. */
     pdlook: () => { if (T) T.fish = T.t; }, pdlooked: () => { if (T) T.fished = T.t; }, pdbell: () => { if (!T) return; hear("puddle.bell"); T.fished = T.fished || T.t; T.tram = { x: T.w_.x - 19 }; },
     pdtip: () => { if (T.splashed) { hear("puddle.high", -0.6); for (let i = 0; i < 30; i++) { const k = i / 29; T.wave.throw_(0, T.w_.x - 4 + k * 9, T.w_.z - 1.4, 0.35, 0.55, 6.4 * (0.5 + 0.5 * Math.sin(Math.PI * k)), T.t + k * 0.2, 0.3); } T.wave.last = T.t + 0.2; T.wave.end(0, T.t + 0.21); } T.self = false; return side.tip("in"); },
-    pdsay: () => { const O = O_(); if (O) O.said = true; }, pdarm: () => side.arm(), pdback: () => side.tip("back", () => { if (T.bus) busOff(T); dry.begin(T); }), ...dry.ACT };
+    pdsay: () => { const O = O_(); if (O) O.said = true; }, pdarm: () => side.arm(), pdback: () => side.tip("back", () => { if (T.bus) busOff(T); truckOff(T); dry.begin(T); }), ...dry.ACT };
 export const now = () => T;

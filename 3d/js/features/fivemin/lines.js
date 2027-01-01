@@ -244,7 +244,6 @@ export const SAY = {
     weheard: ["mirel", "All right, lady, we heard you."],
     knowhim: ["lulu", "Do you know him?"],
     knowno: ["mirel", "No."],
-    makeright: ["mirel", "Make a right."],
     tentofive: ["lulu", "It always says that. Ten to five. And thirty-seven."],
     nobodyfixed: ["mirel", "Nobody fixed it?"],
     somebodycalled: ["lulu", "I think everybody figures somebody called."],
