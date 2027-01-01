@@ -8,7 +8,8 @@ import { hangs } from "./hairspoon.js";
 import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
 import { gfx } from "../../core/quality.js";
-import { input, rumble } from "../../input.js";
+import { input, rumble, glyph } from "../../input.js";
+import { promptAt } from "../fivemin/night.js";
 import * as HUD from "../../hud.js";
 import * as F from "../fivemin/neighbors.js";
 import * as PP from "../fivemin/people.js";
@@ -93,7 +94,7 @@ export class Supper {
     along(i) { return this.K.room[2] - this.K.pass[clamp(i, 0, this.K.pass.length - 1)] * this.K.speed[2] - this.K.near; }
     update(dt, P) {
         street(0.35, this.z < this.K.room[2] + 5 && this.z > this.K.room[3] ? 0.30 : 0.80);          // (in there one hears it through the walls)
-        dt = Math.min(dt, 0.05); this.time += dt; const I = this.in, jump = I.jump || !!(P && input.device !== "touch" && (P.confirm || P.interact || P.jump || P.up)), nudge = I.nudge, steer = Math.abs(input.moveX) > 0.12 ? input.moveX : 0; I.jump = false; I.nudge = 0;
+        dt = Math.min(dt, 0.05); this.time += dt; const I = this.in, jump = this.shown() || I.jump || !!(P && input.device !== "touch" && (P.confirm || P.interact || P.jump || P.up)), nudge = I.nudge, steer = Math.abs(input.moveX) > 0.12 ? input.moveX : 0; I.jump = false; I.nudge = 0;
         const [w, , z0, z1] = this.K.room, t = this.tk, S = this.K.speed, was = this.tx || 0; if (this.state === "run") { const v = this.z > 1.5 ? S[0] : this.z > z0 ? S[1] : t < this.K.pass[this.K.pass.length - 1] + 0.9 ? S[2] : S[3]; this.v = (this.v || v) + (v - (this.v || v)) * (1 - Math.exp(-dt * 7)); if (this.z < z0 && this.z > z1) { /* (on the wax the clock is the room's, not her feet's) */ } this.z -= v * dt; }
         // the table, whatever else there is, the tipping
         const A = this.at(t), next = this.K.pass.findIndex((p, i) => t < p + this.K.cross[i] / 2), s = next < 0 ? 0 : next % 2 ? 1 : -1, tip = next < 0 ? 0 : ease((t - (this.K.pass[next] - this.K.cross[next] / 2 - this.K.tips)) / this.K.tips); const lean = next < 0 ? 0 : -s * tip; this.roll += (lean - this.roll) * (1 - Math.exp(-dt * 3.2)); if (tip > 0.05 && next >= 0) this.once("tip" + next, () => { SND.tip(); SND.lamp(); }); this.tx = A.x; this.tn = A.n;
@@ -106,12 +107,16 @@ export class Supper {
     }
     /** What else goes from wall to wall, and when */
     slips(slip) { slip(1, 3.4, this.box, 0.05); slip(2, 3.2, this.ice, 0.10); }
+    /** ✋ The first table that comes: up onto it. Whoever has done that once knows, and whoever doesn't goes under it */
+    shown() {
+        const q = this.sign || (this.sign = { hit: false }), hit = q.hit, t = this.tk, K = this.K, i = K.pass.findIndex((p, n) => t < p + K.cross[n] / 2), wait = i < 0 ? 9 : K.pass[i] - t, on = this.state === "run" && this.mode === "run" && !this.done_.leapt && i >= 0 && i < 2 && wait < 1.15 && wait > 0.25 - K.cross[i] / 2 && this.z > K.room[3] && this.z < K.room[2]; q.hit = false; if (on) { promptAt.q = q; promptAt(glyph("interact"), (this.sv || (this.sv = new V())).set(clamp(this.tx, -1.2, 1.2), K.top + 0.35, this.tz), this.cam, 0); this.asks = true; } else if (this.asks) { this.asks = false; if (promptAt.q === q) promptAt.q = null; HUD.prompt(""); } return hit;
+    }
     // ── she ──
     her(dt, t, A, { jump, steer, nudge }) {
         const L = this.L, o = L.obj, [w, , z0, z1] = this.K.room, tx = this.tx, inside = this.z < z0 && this.z > z1; if (this.state === "there") { this.held += dt; void jump; }
         const most = this.z > z0 ? 0.55 : inside ? 1.5 : 0.7; this.aim = clamp(this.aim + nudge + steer * 3.4 * dt, -most, most); if (this.mode !== "ride" && this.mode !== "leap") this.x += (this.aim - this.x) * (1 - Math.exp(-dt * 8)); const near = Math.abs(tx - this.x), i = this.K.pass.findIndex((p, n) => t < p + this.K.cross[n] / 2), wait = i < 0 ? 9 : this.K.pass[i] - t, comes = i >= 0 && inside && wait < 0.95 && wait > -this.K.cross[i] / 2 + 0.25;
         if (this.mode === "run") {
-            if (jump && comes) { this.mode = "leap"; this.k = 0; this.x0 = this.x; this.y0 = this.y; SND.jump(); L.pose("stand", 0.05); }
+            if (jump && comes) { this.done_.leapt = 1; this.mode = "leap"; this.k = 0; this.x0 = this.x; this.y0 = this.y; SND.jump(); L.pose("stand", 0.05); }
             else if (A.on && near < 1.55 && this.y < 0.35) this.meets(L);
             else if (A.on && near < 1.2) { this.mode = "ride"; this.lands(); } else if (jump && this.y <= 0) { this.vy = 4.7; SND.jump(); }
             if (this.mode === "run") { this.vy -= 15 * dt; this.y = Math.max(this.z < z1 - 2.6 ? -4 : 0, this.y + this.vy * dt); if (this.y <= 0 && this.z > z1 - 2.6) this.vy = 0; }
@@ -147,5 +152,5 @@ export class Supper {
         { const q = this.L.B.head.getWorldPosition(a); this.min = Math.min(this.min, q.distanceTo(C.position) - 0.24); for (const p of this.six || [this.man]) this.min = Math.min(this.min, p.B.head.getWorldPosition(a).distanceTo(C.position) - 0.2); }
     }
     get stats() { return { state: this.state, secs: this.secs, log: this.log.join(" "), min: this.min }; }
-    free() { this.unkey(); shuts(); talk.hush(); HUD.prompt(""); this.L.free(); for (const p of this.six || [this.man]) p.obj.removeFromParent(); this.set.dispose(); }
+    free() { this.unkey(); if (promptAt.q === this.sign) promptAt.q = null; shuts(); talk.hush(); HUD.prompt(""); this.L.free(); for (const p of this.six || [this.man]) p.obj.removeFromParent(); this.set.dispose(); }
 }
