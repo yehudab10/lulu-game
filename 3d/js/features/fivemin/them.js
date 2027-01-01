@@ -2,7 +2,7 @@
 // The morning: the sun is just up, and it has salt on all the panes to shine into. Two rags, three panes, three or four strokes each, and behind each there's something: the town, tiny and pink · her own window · the sea, and it's coming.
 // A finger rubs, the stick does, ✋ or a tap on the glass is one stroke across. Whoever stops: Mirel goes on wiping, and goes on talking. What she really means is said from outside, through the place that's clean.
 // Then her hand, and it's wet. Whoever doesn't take it: she takes Lulu's. The last pane looks out over the road to where the sun is.
-import { works, hammering } from "./lap.js";
+import { works } from "./lap.js";
 import * as THREE from "three";
 import { ctx, registerState, setState } from "../../core/ctx.js";
 import { input, rumble, addTouchButton } from "../../input.js";
@@ -50,7 +50,7 @@ registerState("smThem", {
 });
 addTouchButton({ id: "thHand", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && (N.want || N.on)) });
 const free = e => !(e.target && e.target.closest && e.target.closest("button,.btn,#touch [id^=tx_]")) && !ctx.paused;
-const FINGER = [["pointerdown", e => { if (!N || !free(e) || hammering(true)) return; N.tap = true; N.f = { on: true, id: e.pointerId, x: e.clientX, y: e.clientY, far: 0, t: N.t, new: true }; }], ["pointermove", e => { const f = N && N.f; if (f && f.on && f.id === e.pointerId) { f.far += Math.hypot(e.clientX - f.x, e.clientY - f.y); f.x = e.clientX; f.y = e.clientY; } }], ["pointerup", e => { const f = N && N.f; if (!f || f.id !== e.pointerId) return; if (f.on && f.new) N.dab = true; f.on = false; }], ["pointercancel", e => { if (N && N.f.id === e.pointerId) N.f.on = false; }]];
+const FINGER = [["pointerdown", e => { if (!N || !free(e)) return; N.tap = true; N.f = { on: true, id: e.pointerId, x: e.clientX, y: e.clientY, far: 0, t: N.t, new: true }; }], ["pointermove", e => { const f = N && N.f; if (f && f.on && f.id === e.pointerId) { f.far += Math.hypot(e.clientX - f.x, e.clientY - f.y); f.x = e.clientX; f.y = e.clientY; } }], ["pointerup", e => { const f = N && N.f; if (!f || f.id !== e.pointerId) return; if (f.on && f.new) N.dab = true; f.on = false; }], ["pointercancel", e => { if (N && N.f.id === e.pointerId) N.f.on = false; }]];
 
 /** A dish towel, checked all over, with a narrow hem: hers red, Mirel's yellow. */
 function towel(who, S) {
