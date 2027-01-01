@@ -8,7 +8,7 @@ module.exports = (name, beats, tier) => ({
     execSync(`git fetch -q --depth=1 origin ${require("./cost.json").old} && git archive FETCH_HEAD 3d | tar -x -C ${D}`, { cwd: ROOT, shell: "/bin/bash", maxBuffer: 1e9 });
     const sv = http.createServer((r, s) => { const f = path.join(D, decodeURIComponent(new URL(r.url, "http://x").pathname)); fs.readFile(f, (e, b) => { s.writeHead(e ? 404 : 200, { "content-type": T[path.extname(f)] || "application/octet-stream" }); s.end(e ? "" : b); }); }); await new Promise(r => sv.listen(0, r));
     const here = new URL(p.url()).origin, there = `http://localhost:${sv.address().port}`, rows = {};
-    for (const [who, origin, list] of [["before", there, beats[0]], ["after", here, beats[1]]]) {
+    for (const [who, origin, list] of [["before", there, beats[0]], ["after", here, beats[1]], ["before2", there, beats[0]]]) {
       await p.goto(origin + "/3d/storymode.html?test&storymode=1"); await p.evaluate(q => localStorage.setItem("lulu3dSave", JSON.stringify({ settings: { quality: q } })), tier); await p.goto(origin + "/3d/storymode.html?test&storymode=1&again"); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && ${X}`, who + ": the story's page", 120000)) return;
       for (const b of list) {
         await t.game(`(${X}.open = 6, ${X}.begin(6), Object.assign(${X}.facts(), { came: "with", went: "them", crossed: "honked", waited: "again" }), ${X}.play("${b}"), 0)`); if (!await t.until(`${X}.S.beat === "${b}" && ${X}.S.t > 1`, `${who} ${b}: begins`, 120000)) continue; const L = [];
