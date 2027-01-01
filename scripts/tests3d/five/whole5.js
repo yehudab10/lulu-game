@@ -3,7 +3,7 @@
 // Every scene comes by itself, once; no line twice; and it begins exactly as it does out of nothing. Pictures of every seam: the last of the one, and the first of the next, a second in and five later.
 const SEE = require("./witness.js"), HAND = require("./thumb5.js"), { differ, stayed } = require("./third.js"), WAY = ["couch", "trail", "east", "light", "ride", "row", "write", "wrote", "above", "hold", "them"];
 /** Close to the end of each: a line that's been said. */
-const LATE = { couch: ["closewindow"], trail: ["neverasked"], east: ["inthehall"], light: ["imworking"], ride: ["zigzags"], row: ["whateveryoulike"], wrote: ["iknowtheyare", "thatsthat"], above: ["droveoverit"], hold: ["lookwhatcame"], them: ["itsthursday"] }, MAY = ["goon", "kickit", "kicklower"];
+const LATE = { couch: ["closewindow"], trail: ["havework"], east: ["everalight"], light: ["getin"], ride: ["zigzags"], row: ["whateveryoulike"], wrote: ["iknowtheyare", "thatsthat"], above: ["droveoverit"], hold: ["lookwhatcame"], them: ["itsthursday"] }, MAY = ["goon", "kickit", "kicklower"];
 const factsAt = how => (how === "with" ? { came: "with", cake: "six", ticket: 1, earring: "bubbe", missed: 3, crossed: "honked", crate: 1 } : { came: "late", crossed: "honked", cake: "four", ticket: 1, missed: 3 });
 module.exports = (name, how, first, last, o = {}) => ({
   name, ...(o.real ? { fast: "real" } : {}), save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: process.env.FIVE_LOOK || o.look || "low" } }, hasTouch: true, viewport: o.wide ? { width: 844, height: 390 } : { width: 390, height: 844 },
