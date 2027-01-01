@@ -16,7 +16,7 @@ import { dressed } from "../fivemin/upstairs.js";
 import { Roofs } from "./roofs.js";
 import { Particles } from "../interiors/fx.js";
 import { Runner, topY } from "../fivemin/footrun.js";
-import { shape, block, paving, front, inside, sketch, calmly } from "./slideshape.js";
+import { doorlight, shape, block, paving, front, inside, sketch, calmly } from "./slideshape.js";
 import { T5 } from "./supper.js";
 import { Collar, needCollar } from "./collar.js";
 import { Treat } from "./roll.js";
@@ -76,7 +76,7 @@ export class Slide {
             const m = this.autos = many(carShape(), gray, BOW.cars.length), c = new THREE.Color(); BOW.cars.forEach((q, i) => m.setColorAt(i, c.set(q[2]))); m.castShadow = !low;
         } else {
             const L = 12.4, W = [...front(T5), ...inside(T5)]; W.push([0, -0.32, L / 2, 6.7, 0.3, L, "#A79F94"], [0, -0.335, L / 2, 7.4, 0.3, L, "#66785C"], [0, -9, L / 2, 7.3, 8.66, L - 0.2, "#8E8078"], [0, -0.09, L + 0.02, 7.5, 0.09, 0.05, "#A9C6F2", 3.4]); for (const s of [-1, 1]) { for (let i = 0; i < 5; i++) W.push([s * 3.45, -0.05, 2.1 + i * 2.25, 0.62, 0.72, 1.7, i % 2 ? "#66785C" : "#728466"]); } for (let i = 1; i < 8; i++) W.push([0, -0.018, i * 1.55, 6.5, 0.02, 0.05, "#8B8378"]);
-            const g = this.door = mesh(shape(W)); g.visible = false; g.receiveShadow = !low; this.treat = new Treat({ mesh, gray, set, low });
+            const g = this.door = mesh(shape(W)); g.visible = false; g.receiveShadow = !low; g.add(doorlight(R.own)); /* (from the kitchen, through the open door, on the last of the roofs) */ this.treat = new Treat({ mesh, gray, set, low });
         }
         yield "hard";
         // Ima as one sees her from far away; what comes rolling: they're her own, from her stove; what catches her; a soft spot under her

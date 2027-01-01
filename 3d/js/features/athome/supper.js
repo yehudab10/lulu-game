@@ -15,7 +15,7 @@ import * as F from "../fivemin/neighbors.js";
 import * as PP from "../fivemin/people.js";
 import { dressed, hand, REST } from "../fivemin/upstairs.js";
 import * as talk from "../fivemin/talk.js";
-import { shape, paving, front, sketch, calmly } from "./slideshape.js";
+import { doorlight, shape, paving, front, sketch, calmly } from "./slideshape.js";
 import { Hill } from "./hill.js";
 import { isWide } from "./still.js";
 import { tone, noise } from "./sound.js";
@@ -24,7 +24,7 @@ const V = THREE.Vector3, RAD = Math.PI / 180, PI = Math.PI, clamp = (x, a = 0, b
 /** Meters, seconds. speed: outside (the house comes, too), in the hall, on the wax, out at the back · pass: when the table meets her, counted from the kitchen's door; cross: how long it takes from wall to wall; tips: so long before that the room tips · lean: degrees · wall: how far out the table stands
  *  from: she comes from the slide, a step before the door (down: so high above the ground; from the house before this one) · dark: how far up the hill the lights have gone out
  *  room: half its width, its height, where the kitchen begins and ends · near: the middle of the table is that far ahead of her: so she goes under its near end, and nobody sits between her and the lens · lens: behind her, above her, field of view, upright / lying down */
-/* (warm: from where to where it gets as light as it is in there) */ export const T5 = { ears: "hillsupper", warm: [2.0, -5.5], dark: 0.66, from: 2.6, out: -24.5, speed: [8.4, 6.2, 1.3, 4.6], pass: [2.0, 5.6, 9.0], cross: [1.5, 1.25, 1.05], tips: 0.75, lean: 3.4, wall: 2.3, room: [3.8, 3.7, -5, -19], top: 0.95, near: 1.35, lens: [[4.7, 2.5, 64], [4.9, 2.1, 46]], lamps: [-7.6, -11.8, -16], win: [-9.9, -13], look: { wall: "#CDBB9C", dado: "#7F9A8C", trim: "#EFE6D3", out: "#A8705A", tiles: ["#D9CBB0", "#8E5B4C"], tile: 1.5 } };
+/* (warm: from where to where it gets as light as it is in there) */ export const T5 = { ears: "hillsupper", warm: [1.6, -7.0], dark: 0.66, from: 2.6, out: -24.5, speed: [8.4, 6.2, 1.3, 4.6], pass: [2.0, 5.6, 9.0], cross: [1.5, 1.25, 1.05], tips: 0.75, lean: 3.4, wall: 2.3, room: [3.8, 3.7, -5, -19], top: 0.95, near: 1.35, lens: [[4.7, 2.5, 64], [4.9, 2.1, 46]], lamps: [-7.6, -11.8, -16], win: [-9.9, -13], look: { wall: "#CDBB9C", dado: "#7F9A8C", trim: "#EFE6D3", out: "#A8705A", tiles: ["#D9CBB0", "#8E5B4C"], tile: 1.5 } };
 const SEAT = 0.63, SEATS = [[-1, -0.95], [-1, 0], [-1, 0.95], [1, -0.95], [1, 0], [1, 0.95]];
 /** Six at table, and nobody one has met: three of them can say it, a different one each time */
 const FAMILY = [
@@ -59,7 +59,7 @@ export class Supper {
         // the floor (tiles, waxed), the street outside, a landing at the back
         { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); g.fillStyle = tiles[0]; g.fillRect(0, 0, 64, 64); g.fillStyle = tiles[1]; g.fillRect(0, 0, 32, 32); g.fillRect(32, 32, 32, 32); const t = own(new THREE.CanvasTexture(c)); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(w * 2 / tile, L / tile); t.anisotropy = 4; const q = new THREE.PlaneGeometry(w * 2, L); q.rotateX(-PI / 2); q.translate(0, 0, m); mesh(q, own(new THREE.MeshStandardMaterial({ map: t, roughness: 0.34 }))).receiveShadow = !low; }
         mesh(shape([[0, -0.1, z0 / 2 + 0.05, 2.9, 0.1, -z0 + 0.2, "#7A5238"], [0, -0.095, z0 / 2, 1.3, 0.1, -z0 - 0.6, "#8C3F3A"], [0, -0.12, z1 - 1.4, 2.8, 0.12, 2.8, "#4A4A50"], ...[-1, 1].flatMap(s => [[s * 1.38, 0, z1 - 1.4, 0.05, 1.0, 0.05, "#33333A"], [s * 1.38, 0, z1 - 2.7, 0.05, 1.0, 0.05, "#33333A"], [s * 1.38, 0.96, z1 - 1.4, 0.06, 0.05, 2.7, "#33333A"]])]));
-        const pt = this.pave = own(paving()); pt.repeat.set(1, 60 / 6); const pg = new THREE.PlaneGeometry(48, 60); pg.rotateX(-PI / 2); this.floor = mesh(pg, own(new THREE.MeshStandardMaterial({ map: pt, roughness: 0.95 }))); this.floor.position.set(0, -0.32, 30);
+        const pt = this.pave = own(paving()); pt.repeat.set(1, 60 / 6); const pg = new THREE.PlaneGeometry(48, 60); pg.rotateX(-PI / 2); this.floor = mesh(pg, own(new THREE.MeshStandardMaterial({ map: pt, roughness: 0.95 }))); this.floor.position.set(0, -0.32, 30); { const l = doorlight(own); l.position.y = -0.31; set.add(l); }
         this.far = 62; const hg = new THREE.PlaneGeometry(this.far * 5.6, this.far * 2.8); { const u = hg.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) * 2 - 0.5); } this.hill = mesh(hg, P.mat); this.hill.renderOrder = -5;
         const T = this.T = new THREE.Group(); set.add(T); yield "hard"; this.furnish({ mesh, many, gray, low, T, own, w, h, z0, z1 }); yield "hard";
         this.lamps = this.K.lamps.map((z, i) => { const o = mesh(shape([[0, -0.45, 0, 0.025, 0.45, 0.025, "#33271E"], ["c", 0, -0.62, 0, 0.32, 0.18, "#D9A441", 1.1], ["o", 0, -0.64, 0, 0.12, "#FFE9B0", 2.2]])); o.position.set(0, h + ((this.K.short || [])[i] || 0), z); return o; });
@@ -96,7 +96,7 @@ export class Supper {
     /** The table at the time t in the kitchen: where, and which pass it's on (from the wall on the side `s` to the other) */
     at(t) { const W = this.K.wall; let x = -W, n = -1, on = false; this.K.pass.forEach((p, i) => { const c = this.K.cross[i], a = t - (p - c / 2), s = i % 2 ? 1 : -1; if (a > 0) { const k = clamp(a / c); x = lerp(s * W, -s * W, k * k * (2.2 - 1.2 * k)); on = k < 1; n = i; } }); return { x, n, on }; }
     /** outside it's the evening she came from, over the roofs; the nearer she gets to the kitchen, the warmer it is */
-    warms() { const { hemi: h, sun: s } = this.set, k = ease((T5.warm[0] - this.z) / (T5.warm[0] - T5.warm[1])), W = this.warm_ || (this.warm_ = [["#7C82B8", "#F2DEC4"], ["#4A3A44", "#C2A88C"], ["#FFB878", "#FFDFB0"]].map(q => q.map(c => new THREE.Color(c)))); h.color.lerpColors(...W[0], k); h.groundColor.lerpColors(...W[1], k); s.color.lerpColors(...W[2], k); h.intensity = lerp(0.85, 1.5, k); s.intensity = lerp(0.5, 1.5, k); }
+    warms() { const { hemi: h, sun: s } = this.set, k = ease((T5.warm[0] - this.z) / (T5.warm[0] - T5.warm[1])), W = this.warm_ || (this.warm_ = [["#7C82B8", "#F2DEC4"], ["#4A3A44", "#C2A88C"], ["#FFB878", "#FFDFB0"]].map(q => q.map(c => new THREE.Color(c)))); h.color.lerpColors(...W[0], k); h.groundColor.lerpColors(...W[1], k); s.color.lerpColors(...W[2], k); h.intensity = lerp(0.62, 1.5, k); s.intensity = lerp(0.42, 1.5, k); }
     /** … and along the room: it's where she'll be when it comes */
     along(i) { return this.K.room[2] - this.K.pass[clamp(i, 0, this.K.pass.length - 1)] * this.K.speed[2] - this.K.near; }
     update(dt, P) {
