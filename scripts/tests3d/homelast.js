@@ -20,7 +20,7 @@ module.exports = {
         }
         // what it looks like, both ways up (nobody looks at these but us)
         const pics = async (way, w, h, L) => { if (!await open(w, h, `pictures, ${way} ${w}`, `&ending=${way}`)) return; for (const at of L) { await g(plays(false, `N.t >= ${at}`)); await t.frames(2); await t.shot(`${way}-${w}-${at}`); } };
-        for (const [w, h] of [[390, 844], [844, 390]]) { await pics("told", w, h, [3.4, 7.4, 8.6, 14.8, 16.6, 17.2, 19.8, 21.4, 24, 26, 27.2, 28.1, 29.5, 31, 31.35, 31.6, 32.2, 33.3, 34.2, 35, 37, 38.6, 39, 39.4, 40.2, 41, 42, 43, 51, 54, 56, 60, 63, 66]); await pics("nothing", w, h, [50, 54, 57, 60]]); await pics("kept", w, h, [0.8, 1.8, 2.8, 3.8, 5, 6, 8, 10]); }
+        for (const [w, h] of [[390, 844], [844, 390]]) { await pics("told", w, h, [3.4, 7.4, 8.6, 14.8, 16.6, 17.2, 19.8, 21.4, 24, 26, 27.2, 28.1, 29.5, 31, 31.35, 31.6, 32.2, 33.3, 34.2, 35, 37, 38.6, 39, 39.4, 40.2, 41, 42, 43, 51, 54, 56, 60, 63, 66]); await pics("nothing", w, h, [50, 54, 57, 60]); await pics("kept", w, h, [0.8, 1.8, 2.8, 3.8, 5, 6, 8, 10]); }
         // she closes the page when the last picture has been seen, before the title: they're hers. Earlier than that: they aren't yet
         if (!await open(390, 844, "broken off", "&ending=told&from=bell")) return; await forget(); await g(plays(false, "N.part === 'ending' && N.t > 20")); t.check("broken off in the middle: she has nothing yet", !await gifts(), J(await gifts())); const B = await g(plays(false, "N.saw")); t.check("broken off after the last picture, before the title: all four are hers", B.way2 === "ending" && (await gifts() || []).length === 4, J([B, await gifts()]));
         // no storage at all: no sentence, and it goes on all the same
