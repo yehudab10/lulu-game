@@ -22,7 +22,7 @@ const both = (up, wide, more) => ({ up, wide: wide || up, ...more });
 export const SHOTS65 = {
     low: both([12.5, 0.30, 3.05, 9.3, 1.02, 2.62, 60], [12.4, 0.32, 3.10, 9.2, 0.98, 2.94, 42], { to: both([12.35, 0.38, 3.05, 9.3, 1.16, 2.62, 60], [12.3, 0.40, 3.10, 9.2, 1.08, 2.94, 42]), sec: 4 }),
     miss: both([0.42, 1.50, 4.35, 0.16, 1.16, 0.9, 47], [0.70, 1.46, 4.05, 0.62, 1.16, 0.9, 36]),
-    /* (past him into her face: from the other side it's the back of her head that turns pink) */ pink: both([1.75, 1.50, 3.05, 0.12, 1.10, 1.15, 59], [1.70, 1.46, 2.95, 0.15, 1.20, 1.15, 41]),
+    /* (past him into her face: from the other side it's the back of her head that turns pink) */ pink: both([1.75, 1.50, 3.05, 0.12, 1.10, 1.15, 59], [1.70, 1.46, 2.95, 0.27, 1.20, 1.10, 41]),
     home: both([6.6, 1.05, 7.55, 1.5, 1.08, 6.75, 50], [6.8, 1.02, 7.75, 1.5, 0.98, 6.45, 36]),
 };
 /** where her cheeks are, from the bone of her head */
