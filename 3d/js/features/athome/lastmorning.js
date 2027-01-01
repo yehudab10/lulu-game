@@ -21,8 +21,10 @@ const Y = RUNG * Math.cos(LEAN), Z = RUNG * Math.sin(LEAN), TAN = Math.tan(LEAN)
 export class Morning extends Scene {
     constructor(S) {
         super({}); this.S = S; this.kept = S.way === "kept"; const s = this.street = makeSet({ light: "day", shadows: gfx.T.shadows }), own = this.own = x => { s.own(x); return x; }; s.camera.far = 400; s.hemi.color.set("#DDE6F4"); s.hemi.groundColor.set("#9A8676"); s.hemi.intensity = 1.25; s.sun.color.set("#FFDDB0"); s.sun.intensity = 2.3; s.sun.position.set(16, 9, 22); s.sun.target.position.set(1.5, 0, 6); s.sun.target.updateMatrixWorld(); Object.assign(s.sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 60 }); s.sun.shadow.camera.updateProjectionMatrix(); s.keyLevel = 0;
-        const F = this.front = new Front(own, s, { low: gfx.tier === "low" }); F.opens(0); s.scene.background = own(pic(16, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#A9C6E4"); g.addColorStop(0.6, "#DCE4E8"); g.addColorStop(1, "#F8E3C6"); x.fillStyle = g; x.fillRect(0, 0, w, h); })); this.sign(); this.lobby();
+        const F = this.front = new Front(own, s, { low: gfx.tier === "low" }); F.opens(0); if (F.pink) F.pink.visible = false;          /* (it's for people who come over: this morning nobody's in it) */ s.scene.background = own(pic(16, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#A9C6E4"); g.addColorStop(0.6, "#DCE4E8"); g.addColorStop(1, "#F8E3C6"); x.fillStyle = g; x.fillRect(0, 0, w, h); })); this.sign(); this.lobby();
         const p = this.P = this.person("platz", platz(), s), D = p.f.def.poses; p.f.coat(0); p.f.holds({ pen: 0, book: 0, rule: false }); p.f.obj.traverse(q => { if (q.isMesh) q.castShadow = true; }); const RAIL = [0, 1, TAN], y = 0.98, z = 0.11 + (y + 0.0125) * TAN; D.ladder9 = { ...D.stand, L: grips("L", [WIDE, y, z], RAIL, [-0.75, 0.1, -0.45], 1, { e: [1, -1, -0.3] }), R: grips("R", [-WIDE, y, z], RAIL, [0.75, 0.1, -0.45], 1, { e: [-1, -1, -0.3] }) }; p.steps = () => noise(0.04, 0.05, 900);
+        // (the ruler in both hands, close before her eye, her elbows down: never one long arm)
+        D.rule9 = { ...D.rule, chest: [0.02, 0, 0], head: [-0.05, 0, 0.05], L: { h: [0.105, 1.085, 0.265], e: [1, -1, -0.3], f: [-0.90, 0.35, 0.15], p: [-0.10, 0.05, -0.99], g: 0.80, ix: 0.75, th: 0.8 }, R: { ...D.rule.R, h: [-0.105, 1.085, 0.265], e: [-1, -1, -0.3] } };
         if (!this.kept) { const l = this.lad = PP.ladder(); l.position.set(FOOT[0], 0, FOOT[1]); s.scene.add(l); this.rung(3); p.pose("ladder9", 0); } else p.put(-3.4, 7.3, PI / 2); this.shots(); this.use(s, null); this.cut(this.kept ? "comes" : "down");
     }
     get camera() { return this.set.camera; }
@@ -46,9 +48,9 @@ export class Morning extends Scene {
     }
     shots() {
         const [px, py, pz] = SPOT; this.SHOTS = {
-            down: { up: [1.75, 2.15, 13.6, 1.62, 1.72, 7.6, 33], wide: [2.3, 2.1, 13.2, 1.0, 1.72, 7.6, 25], to: { up: [1.65, 2.1, 13.2, 1.56, 1.70, 7.6, 32], wide: [2.1, 2.05, 12.9, 0.95, 1.70, 7.6, 25] }, sec: 5 },
-            comes: { up: [1.45, 2.15, 13.6, 1.46, 1.72, 7.6, 33], wide: [1.6, 2.1, 13.2, 0.75, 1.72, 7.6, 25], to: { up: [1.45, 2.1, 13.2, 1.46, 1.72, 7.6, 32], wide: [1.5, 2.05, 12.9, 0.8, 1.72, 7.6, 25] }, sec: 6 },
-            plate: { up: [px - 0.25, py - 0.10, pz + 3.1, px - 0.06, py - 0.05, pz, 27], wide: [px - 0.6, py - 0.10, pz + 3.1, px - 0.35, py - 0.02, pz, 19] },
+            down: { up: [1.80, 2.05, 13.6, 1.66, 1.42, 7.6, 43], wide: [2.3, 2.1, 13.2, 1.0, 1.72, 7.6, 25], to: { up: [1.72, 2.0, 13.3, 1.64, 1.40, 7.6, 43], wide: [2.1, 2.05, 12.9, 0.95, 1.70, 7.6, 25] }, sec: 5 },
+            comes: { up: [1.72, 2.05, 13.6, 1.62, 1.42, 7.6, 43], wide: [1.6, 2.1, 13.2, 0.75, 1.72, 7.6, 25], to: { up: [1.66, 2.0, 13.3, 1.62, 1.40, 7.6, 43], wide: [1.5, 2.05, 12.9, 0.8, 1.72, 7.6, 25] }, sec: 6 },
+            plate: { up: [px - 0.25, py - 0.10, pz + 3.1, px - 0.01, py - 0.05, pz, 44], wide: [px - 0.6, py - 0.10, pz + 3.1, px - 0.35, py - 0.02, pz, 19] },
             paper: { up: [0.10, 1.60, 1.75, 0, 1.55, 0, 44], wide: [0.20, 1.58, 1.9, 0, 1.56, 0, 36], to: { up: [0.02, 1.58, 1.62, 0, 1.55, 0, 44], wide: [0.06, 1.57, 1.76, 0, 1.56, 0, 36] }, sec: 3 },
         };
     }
@@ -57,10 +59,10 @@ export class Morning extends Scene {
         if (!this.kept) {
             f.look(eye); f.feel("busy"); await this.wait(T.first); f.look(null); for (let n = 3; n > 0; n--) { await this.Z.over(T.down / 3 * 0.8, k => this.rung(n - soft(k))); tone(300 - n * 20, 0.05, "triangle", 0.05, 220); await this.wait(T.down / 3 * 0.2); } p.pose("stand", 0.25); await p.go([[1.62, 6.95], SHE], 1.35, 1.30);
         } else { f.feel("level"); await p.go([[SHE[0] - 0.9, SHE[1]], SHE], 1.7, 1.30); }
-        f.look(eye); f.holds({ rule: true }); p.pose("rule", 0.25); f.feel("aim"); noise(0.03, 0.03, 2400); await this.wait(T.aim);
+        f.look(eye); f.holds({ rule: true }); p.pose("rule9", 0.25); f.feel("aim"); noise(0.03, 0.03, 2400); await this.wait(T.aim);
         if (this.kept) { p.pose("stand", 0.35); f.feel("content"); await this.wait(0.45); f.look(new V3(-0.6, 33, 0)); f.feel("think"); await this.wait(T.up); f.look(null); f.holds({ rule: false }); f.feel("level"); this.cut("plate"); p.go([[4.4, 7.2]], 1.3); }
         else { f.feel("content"); f.holds({ rule: false }); p.pose("stand", 0.3); f.look(null); await this.wait(T.nod); this.cut("plate"); p.go([[-2.4, 7.0]], 1.3); }
-        await this.wait(T.plate); this.use(this.hall, null); this.set.show(); this.cut("paper"); await this.wait(T.lobby);
+        await this.wait(T.plate); this.use(this.hall, null); this.set.show(); this.cut("paper"); this.lens(0); await this.wait(T.lobby);
     }
     /** (not free(): that word is Scene's, whether she may walk) */
     drops() { if (this.gone) return; if (this.lad) this.lad.removeFromParent(); this.free_(); this.hall.dispose(); this.street.dispose(); }

@@ -1,0 +1,14 @@
+// 7.9 and the four gifts, across two devices (3d/js/features/athome/lastpicture.js, fivemin/door.js › give; five/carry.js): the end played on one device → the sentence · a second time → the title only · the save code brought to another device, and the end played there again → the title only, four gifts and not one more, not a coin moved
+const carry = require("./five/carry");
+const END = `(async () => { const N = L3.ctx.athome.now, W = []; for (let i = 0; i < 30 * 60 && !N.over; i++) { N.update(1 / 30, {}); for (let j = 0; j < 8; j++) await null; const w = document.getElementById("ahEnd"); if (w) for (const s of w.children) if (!W.includes(s.textContent)) W.push(s.textContent); if (i % 30 === 0) await new Promise(q => setTimeout(q, 0)); } return { over: !!N.over, words: W, booked: N.booked }; })()`;
+module.exports = {
+    name: "homelasttwice", save3d: { settings: { quality: "low" } }, viewport: { width: 480, height: 300 },
+    async run(t) {
+        const { J, origin, device, LEDGER, done } = await carry(t), TITLE = "MAKE YOURSELF AT HOME.", LINE = "The spot out front is yours in the regular game, too. So's the lamp.";
+        const end = async (P, w) => { await P.p.goto(`${origin}/3d/storymode.html?test&storymode=1&athome=lastpicture&from=card&ending=${w}`, { timeout: 180000, waitUntil: "domcontentloaded" }); await P.until(`L3 && L3.state === "athome" && ctx.athome.now && ctx.athome.now.part`, "the last picture"); return P.L(END); }, gifts = async P => ((await P.disk(LEDGER)) || {}).gifts || [];
+        const one = await device("the first device"), A = await one.tab(); await A.game(); const c0 = await A.coins(), first = await end(A, "told"); t.check("the first time: the title, and the sentence", first.over && J(first.words) === J([TITLE, LINE]), J(first)); const g1 = await gifts(A); t.check("…and the four things are written down", g1.length === 4, J(g1));
+        const again = await end(A, "kept"); t.check("the second time, another ending: the title, and nothing else", again.over && J(again.words) === J([TITLE]) && (await gifts(A)).length === 4, J(again)); await A.game(); t.check("not a coin moved", await A.coins() === c0, [c0, await A.coins()].join()); const code = await A.code(false); await one.shut();
+        const two = await device("the second device"), B = await two.tab(); await B.game(); t.check("the second device takes the code", await B.load(code) !== false); t.check("…and the four things came along", J((await gifts(B)).slice().sort()) === J(g1.slice().sort()), J(await gifts(B))); const c1 = await B.coins(), there = await end(B, "nothing"); t.check("the end played again over there: the title, and nothing else", there.over && J(there.words) === J([TITLE]), J(there));
+        await B.game(); t.check("…still four, and not a coin more", (await gifts(B)).length === 4 && await B.coins() === c1, J([await gifts(B), c1, await B.coins()])); await two.shut(); await done();
+    },
+};
