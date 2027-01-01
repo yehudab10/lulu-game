@@ -34,7 +34,7 @@ export class Door {
         p.look(up > 0.5 ? this.camera.position : new V3(0.7, 1.45, 0.3)); p.update(dt, { walk: x > 0 && x < 1 ? 0.9 : 0 }); this.E.update(dt);
         const S = this.shot === "up" ? (w ? { at: [0.9, 13.5, 8.6], to: [0.10, 0.9, 2.75], f: 16 } : { at: [0.9, 13.5, 8.2], to: [0.10, 0.85, 2.7], f: 22 }) : w ? { at: [-3.3, 1.55, 4.7], to: [0.30, 1.35, 1.6], f: 40 } : { at: [-2.5, 1.60, 7.0], to: [0.10, 1.42, 1.6], f: 42 }; c.position.set(...S.at); c.lookAt(...S.to); c.fov = S.f; c.updateProjectionMatrix(); c.updateMatrixWorld();
     }
-    drops() { if (this.gone) return; this.gone = true; letsGo(this.p); this.set.dispose(); }
+    drops() { if (this.gone) return; this.gone = true; letsGo(this.p); this.set.scene.traverse(o => { if (o.geometry && !o.geometry.userData.kept) o.geometry.dispose(); }); this.set.dispose(); }
 }
 // ── the last room of her hall
 export function endofhall(S, W) {
