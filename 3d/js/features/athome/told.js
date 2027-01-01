@@ -1,7 +1,7 @@
 // features/athome/told.js — 7.8 A, "THE BIG ONE." (chapter 7; docs/next/home/cold.md): for whoever kept everybody's things apart. storymode.html?storymode=1&athome=told  (&from=swing | hands | home | avenue | page | peg: it begins there)
 // Lobby. The big one. (toldcall.js) → the front of the Parkway Arms swings open over the trees (swing.js) → "That's my HOUSE!", and Lulu hands them out (handing.js) → everybody goes home, from above (nighthome.js) → Avenue L (avenuel.js) → Platz reads to the last line, and puts on her shoes (lastpage.js) → Peg doesn't understand.
 // THE HANDS   the receiver · the big one · three times: whatever one points at on the board, somebody's there for · the one window that's still dark · one notch · and once, one may go along with Platz. Whoever does nothing sees it all the same, a second or two later each time, with the first three given away by themselves.
-// 75 SECONDS, AT MOST, whoever does nothing too (scripts/tests3d/hometold.js).
+// 88 SECONDS for whoever presses, 95 for whoever does nothing, at most (scripts/tests3d/hometold.js).
 // ONE PART AFTER THE OTHER, and never two of them there at once: the next one's built in the dark between two pictures, the last one's thrown away first (part). Over (o.end): "told".
 import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
@@ -40,13 +40,13 @@ export class Told extends Scene {
     late(dt) { if (this.now_ && this.now_.update) this.now_.update(dt); this.E.tick(); }
     away() { this.E.stop(); if (this.now_) this.now_.dispose(); this.now_ = null; this.dark.dispose(); }
 }
-/** nighthome.js's own clock, and how much of it one sees: [from, to, how fast]. Out of the door a moment, past the three stoops a little quickly, and up in one go */ const WARP = [[5.0, TN.doors, 1], [6.75, 12.3, 1.6], [TN.rise, TN.up, 4.7], [TN.up, 1e9, 3]];
+/** nighthome.js's own clock, and how much of it one sees: [from, to, how fast]. Out of the door a moment, past the three stoops a little quickly, and up in one go */ const WARP = [[5.0, TN.doors, 1], [6.75, 12.3, 1.6], [TN.rise, TN.up, 2.33], [TN.up, 1e9, 3]];
 /** Everybody goes home. The lens has a way of its own (T.lens), and stands still for the last windows; one stays dark, and somebody's light has stopped in front of it */
 function goinghome(S, { low }) {
     const s = makeSet({ light: "night", shadows: false, sky: "#1a2444" }), own = x => { s.own(x); return x; }; s.keyLevel = 0; s.hemi.intensity = 0; s.sun.intensity = 0; night(s.scene); s.camera.far = 4200; const T = nightTown(own, { low }); s.scene.add(T.obj); let t = WARP[0][0], last = 0, seen = -1; const E = S.E;
     const eye = () => { const c = T.lens(t, isWide()); return [c.at.x, c.at.y, c.at.z, c.to.x, c.to.y, c.to.z, c.fov]; }; S.SHOTS.above = { up: eye, wide: eye };
     return {
-        set: s, T, async plays() { S.use(s); s.camera.near = 0.5; s.camera.updateProjectionMatrix(); S.cut("above"); E.many(0.55); await S.when(() => t >= TN.up + 1.2, 30); /* one window's still dark down there */ const H = T.LASTONE, v = H && new THREE.Vector3(H.x, 4, H.z); await S.hand(() => v, 1.3); },
+        set: s, T, get t() { return t; }, async plays() { S.use(s); s.camera.near = 0.5; s.camera.updateProjectionMatrix(); S.cut("above"); E.many(0.55); await S.when(() => t >= TN.up + 0.9, 30); /* one window's still dark down there */ const H = T.LASTONE, v = H && new THREE.Vector3(H.x, 4, H.z); await S.hand(() => v, 1.3); },
         update(dt) { const q = WARP.find(w => t < w[1]) || WARP[WARP.length - 1]; t = Math.max(t, q[0]) + dt * q[2]; T.at(t, dt); const h = innerHeight; if (h !== last) T.size(last = h); E.many(0.55 * Math.max(0.12, 1 - t / 20)); DOORS.forEach(([, at], i) => { if (seen < i * 2 && t > at - 1.1) { seen = i * 2; E.near(i); } if (seen < i * 2 + 1 && t > at + 1.5) { seen = i * 2 + 1; E.window(i); } }); },
         dispose() { T.dispose(); s.dispose(); },
     };

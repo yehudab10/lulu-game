@@ -17,7 +17,7 @@ import { farEdge } from "./faredge.js";
 import { V3, PI, cl, lerp, soft } from "./stays.js";
 import { tone, noise } from "./sound.js";
 /** Seconds: ✋ at most · it opens · they come in · they sit · in, round and up to the window · what's out there: before the spoon goes, while it goes, after */
-export const T = { door: 4, opens: 0.8, in: 5.1, sits: 2.0, turn: 11, before: 1.6, lies: 4.4, after: 2.6 };
+export const T = { door: 6, opens: 0.8, in: 5.1, sits: 2.0, turn: 11, before: 1.6, lies: 4.4, after: 2.6 };
 /** how late it is in her room, 0 morning … 1 night: the sun's going down */
 const HOUR = 0.86, K = new URLSearchParams(typeof location !== "undefined" ? location.search : "").get("k");
 export const need = () => Promise.all([PP.ready("lulu", "ima", "bubbe"), readyPlatz(), cartReady()]);

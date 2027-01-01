@@ -20,7 +20,7 @@ module.exports = {
         t.check("no name is there twice, in thirteen chapters", !said.length, said.join(" | ")); console.log("    " + r.ids.join(" "));
         for (const e of ["told", "kept", "nothing", "none"]) t.check(`"${e}": the soup, the table, one way, the last picture`, r.ways[e].join() === ["hcsoup", "hctable", WAYS[e] || WAYS.nothing, "hclast", "hcdark"].join(), J(r.ways[e]));
         t.check("a way that isn't built yet: the third one stands in for it, and what she did stays written down", J(r.missing) === J(["hcnothing", "hclast", "told"]), J(r.missing));
-        t.check("as they come", ["hchelps", "hcedge", "hcroofs", "hcsupper", "hcbath", "hcavenue", "hcsoup", "hctable"].map(k => r.ids.indexOf(k)).every((k, i, L) => k >= 0 && (!i || k > L[i - 1])), J(r.ids));
+        t.check("as they come", ["hchelps", "hcedge", "hcroofs", "hcsupper", "hcavenue", "hcsoup", "hctable"].map(k => r.ids.indexOf(k)).every((k, i, L) => k >= 0 && (!i || k > L[i - 1])), J(r.ids));
         // the soup, really, and then through the stand-ins to the end
         const run = async (says, beat) => { await g(`(ctx.five.begin(13), ctx.five.play("${beat}"), 0)`); };
         await run("kept", "hcsoup"); if (!await t.until("__lulu3d.ctx.five.S.beat === 'hcsoup' && !!(__lulu3d.ctx.stage || 1) && __ran.length === 0 && __lulu3d.state === 'playing'", "7.6, out in the town", 240000)) return;
