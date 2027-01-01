@@ -42,7 +42,7 @@ const shake = (S, t, k) => { const q = Math.max(0, sin(t * 17)) * (0.55 + 0.45 *
 const HIM = {
     name: "His", still: "doze", seat: "doze", mood: "gone", eager: 1.1, step: { stride: 0.7, lift: 0.04, bob: 0, sway: 0, roll: 0 }, style: { d: "#2c3347", hair: "#4a2f1e", skin: "#fdeadd" },
     moods: {
-        gone: { heavy: 0.92, sad: 0.35, frown: 0.18, head: [0.04, 0, 0] }, start: { wide: 0.9, browL: 0.8, browR: 0.8, open: 0.18, head: [-0.03, 0, 0] }, asks: { wide: 0.45, browL: 0.95, browR: 0.30, sad: 0.25, open: 0.12, head: [0.02, 0, 0.04] }, sees: { wide: 0.65, browL: 0.7, browR: 0.7, sad: 0.35, open: 0.30, smile: 0.15 },
+        gone: { heavy: 0.92, sad: 0.35, frown: 0.18, head: [0.04, 0, 0] }, start: { wide: 0.9, browL: 0.8, browR: 0.8, open: 0.18, head: [-0.03, 0, 0] }, sees: { wide: 0.65, browL: 0.7, browR: 0.7, sad: 0.35, open: 0.30, smile: 0.15 },
         smile: { smile: 0.80, browL: 0.6, browR: 0.6, squint: 0.15, sad: 0.2 }, laugh: { laugh: 0.85, browL: 0.7, browR: 0.7, squint: 0.35 }, loud: { laugh: 1, browL: 0.8, browR: 0.8, squint: 0.55, blink: 0.25, head: [-0.10, 0, 0.03] },
     },
     poses: {
@@ -51,8 +51,6 @@ const HIM = {
         // both hands, bolt upright
         up: { ...TWO, spine: [0.02, 0, 0], chest: [0.02, 0, 0], neck: [0.05, 0, 0], head: [-0.06, 0, 0] },
         peer: { ...TWO, hips: [0, -0.268, 0.030], spine: [0.10, 0, 0], chest: [0.08, 0, 0], neck: [0.08, 0, 0], head: [-0.16, 0, 0] },
-        // who was that? One arm over the other seat
-        back: { ...SIT, turn: [0, -0.16, 0], spine: [-0.02, -0.34, 0.03], chest: [-0.02, -0.44, 0.04], neck: [0, -0.24, 0], head: [0.04, -0.12, 0.04], L: held(1, -0.9), R: { h: [-0.470, 1.010, -0.130], e: [-1, -0.7, 0.4], f: [-0.55, -0.10, -0.80], p: [-0.10, -0.98, 0.05], g: 0.25 }, live(S, t, p) { S.L = held(1, -0.9 - (p.steer || 0)); } },
         drive: TWO,
         laugh: { ...TWO, spine: [-0.02, 0, 0], chest: [0.02, 0, 0], head: [-0.07, 0, 0.03], live(S, t, p) { steer(S, p); shake(S, t, 1); } },
         loud: { ...TWO, spine: [-0.06, 0, 0], chest: [-0.05, 0, 0], neck: [-0.05, 0, 0], head: [-0.16, 0, 0.05], live(S, t, p) { steer(S, p); shake(S, t, 1.9); S.head[2] += 0.05 * sin(t * 2.1); } },
@@ -106,7 +104,7 @@ function car(S) {
     // the instruments: two small dials and a clock, they light his shirt from below
     const lit = (w, h, c, k, x, y, z, rx) => { const m = add(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide }))); m.position.set(x, y, z); m.rotation.set(rx, PI, 0); return m; }; lit(0.30, 0.055, "#7fd3e8", 0.55, SEAT.x, 1.098, 0.602, -0.25); lit(0.07, 0.020, "#ffb14a", 0.9, 0, 0.990, 0.578, -0.2);
     const dial = new THREE.PointLight("#8fd4ee", 0.10, 1.6, 2); dial.position.set(SEAT.x, 1.10, 0.50); const gold = new THREE.PointLight("#ffb04a", 0, 5, 1.6); gold.position.set(0.15, 1.18, 1.25); const road = new THREE.PointLight("#a9b9e6", 0.80, 4, 1.4); road.position.set(-0.10, 1.35, 1.10); g.add(dial, gold, road);
-    const back = new THREE.Object3D(); back.position.set(-0.45, 1.30, -4); g.add(back); return { g, turn, cup, gold, back };
+    return { g, turn, cup, gold };
 }
 
 // ───────────── THE LENS ─────────────

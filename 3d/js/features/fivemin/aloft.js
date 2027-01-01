@@ -9,8 +9,6 @@ import { slippers } from "./slippers.js";
 import * as P from "./props.js";
 import { faces } from "./guard.js";
 const V3 = THREE.Vector3, PI = Math.PI, TAU = PI * 2, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-/** Where her hand is when she wipes her nose, from the middle of her head (m) */
-export const DAB = [0.02, 0.115, 0.26];
 /** Where they stand (metres from the middle of the lamp), how high the step is, how far each is turned to the other one. */
 export const STAND = { x: 0.33, z: -1.42, step: 0.85, turn: 0.42 };
 export const need = () => FOLK.ready("lulu", "mirel");
@@ -30,7 +28,7 @@ export function aloft(S) {
     const front = new THREE.PointLight("#ffd9a6", 0, 7, 1.3), cool = new THREE.PointLight("#9db7e6", 0, 7, 1.3); front.position.set(0.3, Y + 1.75, -2.9); cool.position.set(-1.6, Y + 1.5, -2.5); root.add(front, cool);
     // the motor's switch: a brass post between them, with a lever on it
     const post = new THREE.Group(), lever = new THREE.Group(); post.position.set(-0.03, Y, -1.74); post.add(P.cyl(0.05, 0.08, 0.05, S.iron, 0, 0.025, 0, 18), P.cyl(0.022, 0.026, 0.84, S.brass, 0, 0.45, 0, 14), P.box(0.13, 0.10, 0.09, S.iron, 0, 0.90, 0)); lever.position.y = 0.94; lever.add(P.cyl(0.009, 0.011, 0.15, S.brass, 0, 0.075, 0, 10), P.cyl(0.026, 0.026, 0.052, "#a92f27", 0, 0.165, 0, 14)); lever.rotation.x = -0.6; post.add(lever); root.add(own(post));
-    const tea = own(glassOf()), a = new V3(), b = new V3(), q = new V3(), look = new V3(); tea.visible = false; root.add(tea); let teaK = -1, day = 0, dawn = 0, cloth = null;
+    const tea = own(glassOf()), a = new V3(), b = new V3(), q = new V3(), look = new V3(); tea.visible = false; root.add(tea); let teaK = -1, day = 0, dawn = 0;
     const at = (f, x, y, z, o = new V3()) => f.obj.localToWorld(o.set(x, y, z)), headOf = f => f.B.head.getWorldPosition(new V3());
     const U = {
         root, L, M, lamp, tea, post, headOf,
@@ -40,13 +38,6 @@ export function aloft(S) {
         dawn(k) { dawn = k; },
         /** k: 0 she holds it, 1 Lulu has it; null: there's none */
         give(k) { teaK = k == null ? -1 : k; tea.visible = k != null; if (k == null) L.hand = L.hand2 = M.hand = M.hand2 = null; },
-        /** the lever goes over (0 the motor runs, 1 it stands) · her hand goes to it (0 … 1; −1: it's hers again) */
-        switchOff(k) { lever.rotation.x = -0.6 + 1.2 * k; },
-        reach(k) { if (k < 0) { M.hand = null; return; } root.updateWorldMatrix(true, true); lever.children[1].getWorldPosition(a); M.hand = { x: a.x, y: a.y + 0.03, z: a.z, w: k, left: false, g: 0.7 }; },
-        /** Mirel waves, high enough to be seen beside her curls · null: no more */
-        waves(t) { if (t == null) { M.hand = null; return; } root.updateWorldMatrix(true, true); at(M, -0.25 - Math.sin(t * 9) * 0.055, 1.36, 0.34, q); M.hand = { x: q.x, y: q.y, z: q.z, w: 1, left: false, g: 0.05 }; },
-        /** Something crumpled in Mirel's right hand (null: nothing). k: 0 before her chest … 1 a corner of it at her nose */
-        dabs(k, thing) { if (!thing) { M.hand = null; if (cloth) cloth.removeFromParent(); return; } if (cloth !== thing) { cloth = thing; M.socket("propR").add(cloth); } root.updateWorldMatrix(true, true); at(M, -0.13, 0.80, 0.24, q); M.obj.worldToLocal(look.copy(headOf(M))); at(M, look.x - DAB[0], look.y + DAB[1], look.z + DAB[2], a); q.lerp(a, k); q.z -= Math.sin(k * PI) * 0.06; M.hand = { x: q.x, y: q.y, z: q.z, w: 1, left: false, g: 0.75 }; },
         /** a: Mirel holds out her hand · b: Lulu's is in it (she: Mirel's goes and gets it) · −1: they're their own again */
         hold(a, b = 0, she = false) { M.obj.position.x = -STAND.x + 0.10 * Math.max(0, b) * (a > 0 ? 1 : 0); if (a < 0) { M.hand = L.hand2 = null; return; } root.updateWorldMatrix(true, true); at(M, -0.17, 0.78, 0.30, q); at(L, 0.24, 0.80, 0.20, look); q.lerp(look, she ? 0.30 + 0.62 * b : 0.45 + 0.47 * b); M.hand = { x: q.x, y: q.y, z: q.z, w: a, left: false, g: 0.12 + 0.35 * b }; L.hand2 = b > 0.01 ? { x: q.x - 0.045, y: q.y + 0.020, z: q.z - 0.065, w: b, left: true, g: 0.45 } : null; },
         /** Mirel looks at her from the slippers (0) up to her face (1) */
