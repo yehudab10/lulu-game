@@ -5,7 +5,7 @@ const L = require("./ten.js");
 /** Seconds. (LONGER: where a hand may make it longer, and why) */
 const MOST = {
   7: { hmlamp: 32, hmpaper: 32, hmlobby: 55, hmlift: 52, hmempty: 70, hmcouch: 44, hmcupboard: 44, hmwall: 45, hmhook: 136, hmrooms: 165, hmsign: 39 },
-  8: { hmbell: 35, hmseats: 100, hmglasses: 38, hmtow: 148, hmforty: 55, hmbutton: 146, hmcar: 46 },
+  8: { hmbell: 35, hmseats: 100, hmglasses: 38, hmtow: 134, hmforty: 55, hmbutton: 146, hmcar: 46 },
   9: { hmlunch: 31, hmboard: 130, hmeight: 16, hmsecond: 24, hmcards: 39, hmcorner: 92, hmway: 92, hmmail: 28, hmgold: 39, hmdinner: 110, hmnapkin: 27, hmthursday: 56 },
   10: { hmfour: 74, hmgray: 78, hmcarspot: 82, hmdouble: 45, hmsandwich: 134, hmthatone: 64, hmacross: 99, hmscrews: 76, hmterrace: 90, hmnomops: 55 },
   11: { hmcake: 52, hmyoursfirst: 39, hmnine: 130, hmbelow: 117, hmshoes: 108, hmlastbutton: 39, hmsmall: 101, hmyours: 59, hmback: 121, hmpast: 52, hmevery: 89 },

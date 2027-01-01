@@ -20,6 +20,8 @@ export const NOTES = [
     // ── 2027-01-01 ──
     { id: "story-season-two", date: "2027-01-01", kind: "big", emoji: "🌙", title: "Season two, to the end",
       text: "Season two goes all the way to its end now. How it ends is up to you, and afterwards you can go back. Go on takes you straight there." },
+    { id: "story-less-waiting", date: "2027-01-01", kind: "small", emoji: "⏱️", title: "Season two waits less",
+      text: "Season two of Story Mode moves along quicker. Play with everything you like: no scene gets stuck on it anymore." },
     { id: "story-spot-spot", date: "2027-01-01", kind: "small", emoji: "🅿️", title: "Spot, spot, spot",
       text: "Looking for a parking spot in Story Mode goes quicker now. Not sure where to turn? Listen to whoever's in the car." },
     { id: "story-fish-store", date: "2027-01-01", kind: "small", emoji: "🐟", title: "Down to the fish store",
