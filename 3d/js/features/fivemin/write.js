@@ -1,6 +1,6 @@
 // features/fivemin/write.js — WRITING: the highway from above, and one thumb. Where the thumb goes, Lulu comes running after it with the cart, and it leaves gold; near the sea it rings high,
 // near the land low, and at every eighth coin the cart hops: that's the beat. Nothing is asked, nothing is counted on the screen, nothing can go wrong.
-// Before it a straight row, down on the road, and after it a handful more (row.js); then the picture goes up and comes down again, and it's one place all the time.
+// After it the picture comes down again to the two of them, and there are a handful more (row.js). What they say to each other before it: ride.js.
 // (state "smWrite"; the numbers: wrote.js, the picture: sheet.js and shore.js, the cart: cart.js)
 import { works, hammering } from "./lap.js";
 import * as THREE from "three";
@@ -19,7 +19,7 @@ import { fade } from "./stage.js";
 import { promptAt } from "./night.js";
 import * as P from "./props.js";
 import * as ROW from "./row.js";
-import { GRID, STEPS, HIGH, LOW, ringing } from "./coinnotes.js";
+import { GRID, HIGH, LOW, ringing } from "./coinnotes.js";
 import { slippers } from "./slippers.js";
 import { makeShore } from "./shore.js";
 import { FIRST, LANES, ROW as THREE8, own } from "./line.js";
@@ -27,8 +27,8 @@ import { faces } from "./guard.js";
 import { makeCart, cartReady, HANDLE } from "./cart.js";
 import { Ink, Pen, note, read as readAll, SHEET } from "./wrote.js";
 import { Gold, LAMP, VIEW, at, hang, makeSheet, under } from "./sheet.js";
-/** up, down: how long the picture takes (s) · coin: how big the gold is from close by (1: as big as from above) · alone: with nobody writing for so long, Mirel lays a row (s), and how fast (m/s) · still: she has written, and stands so long: is that it? (s); yes: nobody answers that either (s) · end: the cart is empty, and that has been heard (s) · wait: at the very end the light comes round, after so long at the latest (s) */
-export const LIFT = { up: 4.8, down: 4.6, coin: 0.4, alone: 15, hers: 2.9, still: 12, yes: 14, end: 2.4, wait: 6 };
+/** down: how long the picture takes on its way down to them (s) · coin: how big the gold is from close by (1: as big as from above) · alone: with nobody writing for so long, Mirel lays a row (s), and how fast (m/s) · still: she has written, and stands so long: is that it? (s; twice as long the second time, and so on); yes: nobody answers that either (s) · end: the cart is empty, and that has been heard (s) · wait: at the very end the light comes round, after so long at the latest (s) */
+export const LIFT = { down: 2.8, coin: 0.4, alone: 8, hers: 2.9, still: 8, yes: 7, end: 1.6, wait: 2.6 };
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r);
 /** big: how much bigger than life Lulu and the cart are from up here · her: how much Mirel is, and lean: how far she's tipped toward the lens (rad), or one would see nothing but her hair · Lulu behind the cart (m) · the sheet moves on: when less than this much of it is empty (0…1), so long after the thumb is up (s), so far (what was written last lies there, 0…1; the phone sideways, upright), how fast · side: one sees this much more of the sea's side (m; sideways, upright) ·
  *  edge: with the thumb this near the edge the paper comes along (0…1), so fast (m/s) · two: a second finger within so long is a hand that pushes (s) · stick: how fast with a stick or keys (m/s) */
@@ -48,9 +48,8 @@ function voice() {
         /** over a coin that lies there already: it rings again */
         again(n, late) { if (N.t - (N.at2 || -1) < GRID * 1.9) return; N.at2 = N.t; play(HIGH(n), 0.34, Math.max(0, Math.ceil((N.t + late) / GRID) * GRID - N.t), 0); },
         soft(n) { play(HIGH(n), 0.13, 0, 0.3); if (N) N.heard.push([N.t, HIGH(n), 0.13]); },
-        /** the first eight: one step higher each time, as in town */
-        row(i) { const m = HIGH(i + 1); play(m, 0.72, 0, 0); if (N) N.heard.push([N.t, m, 0.72]); }, own(i) { const m = HIGH(i + 2); play(m, 0.62, 0, 0.1); play(m - 12, 0.2, 0.02, 0.1); if (N) N.heard.push([N.t, m, 0.62]); },
-        squeak: k => K.squeak(k), creak: () => K.creak(), jam: () => K.jam(), kick(k) { K.kick(k); for (let i = 0; i < 5; i++) play(68 + STEPS[i * 3 % 5] + 12, 0.10 * k, 0.09 + i * 0.045, 0); },
+        /** her own: one step higher each time, as in town */
+        own(i) { const m = HIGH(i + 2); play(m, 0.62, 0, 0.1); play(m - 12, 0.2, 0.02, 0.1); if (N) N.heard.push([N.t, m, 0.62]); },
         sigh: () => K.sigh(), foil() { M.play("foil", { vol: 0.5 }); }, rustle() { M.play("handbag", { vol: 0.35, rate: 1.1 }); }, clasp() { M.play("handbag", { vol: 0.5, rate: 1.5 }); },
         tick(dt) { M.tick(); const p = N.pen; K.update(dt, { v: N.mode === "near" ? N.v || 0 : p.speed, left: p.left / SHEET.cart, high: N.k, beam: wrap(N.a - Math.atan2(-(p.v - LAMP.v), p.u - LAMP.u)) }); }, clank: k => K.land(k), stop() { M.stop(0.8); } };
 }
@@ -93,13 +92,13 @@ function oneTap(u, v) {
 }
 
 // ── there ──
-/** o: { at: "row" (before it) | "write" | "after", free: true (nothing is kept, and nothing was there), empty(): the cart is empty, and it has been quiet for a while } */
+/** o: { at: "write" | "after", free: true (nothing is kept, and nothing was there), empty(): the cart is empty, and it has been quiet for a while } */
 export function enter(o = {}) {
-    if (N) { N.free = true; close(); } HUD.prompt(""); const S = makeSheet(), f = facts(), ink = new Ink(o.free || o.at === "row" ? "" : f.wrote), L = FOLK.lulu(), M = FOLK.mirel(), cart = makeCart(), gold = new Gold(SHEET.cart + 60); const tip = new THREE.Group(); tip.add(M.obj); S.set.scene.add(gold.obj, cart.obj, L.obj, tip); for (const q of [L.obj, M.obj]) P.foot(q); const glow = new THREE.PointLight("#ffb54a", 0, 5.5, 1.6); glow.name = "smGlow"; glow.position.set(0, 1.35, 0.1); cart.obj.add(glow);          // (the gold lights their faces, as on the way here; from above there's nobody to light)
+    if (N) { N.free = true; close(); } HUD.prompt(""); const S = makeSheet(), f = facts(), ink = new Ink(o.free ? "" : f.wrote), L = FOLK.lulu(), M = FOLK.mirel(), cart = makeCart(), gold = new Gold(SHEET.cart + 60); const tip = new THREE.Group(); tip.add(M.obj); S.set.scene.add(gold.obj, cart.obj, L.obj, tip); for (const q of [L.obj, M.obj]) P.foot(q); const glow = new THREE.PointLight("#ffb54a", 0, 5.5, 1.6); glow.name = "smGlow"; const face = new THREE.PointLight("#ffe0a8", 0, 9, 1.6); face.name = "smFaceLight"; S.set.scene.add(face); glow.position.set(0, 1.35, 0.1); cart.obj.add(glow);          // (the gold lights their faces, as on the way here; from above there's nobody to light)
     if (!o.free) for (const q of Object.values(slippers(L))) q.traverse(m => { if (m.isMesh) S.set.own(m.geometry, m.material); }); const start = { u: 2.6, v: FIRST[0][1] };
-    if (!o.free && o.at !== "row") for (const [u, v] of FIRST) gold.add(u, v, true); const old = ink.n ? reread(ink, gold) : null, p = old || start; if (o.at === "after" && !ink.n) for (const v of LANES) for (let i = 0; i < THREE8.n; i++) gold.add(THREE8.from + i * SHEET.gap, v, true);
-    N = { S, W: makeShore(S), L, M, tip, cart, glow, gold, ink, trail: trail(S.set), rip: ripples(S.set), pen: new Pen({ u: p.u + (old ? 1.2 : 0), v: p.v, left: Math.max(0, SHEET.cart - ink.n), has: gold.L }), free: !!o.free, empty: o.empty || null, open: !o.at || o.at === "write", mode: !o.at || o.at === "write" ? "write" : "near", k: !o.at || o.at === "write" ? 1 : 0, lift: null, t: 0, idle: 0, at: 0, pv: 0, glide: null, wait: 9, turn: null, a: o.at === "row" ? 1.9 : 1.2, heard: [], lulu: [p.u - 1.2, p.v], saved: ink.n, mu: p.u - 3, mv: 0.4, mw: 0, V: voice(), slot: 0, rang: [], strum: 0, waits: [], P: null, cam: null, hers: null, ask: null }; N.first = N.born = true; N.pen.again = (i, late) => { N.gold.ring(i, late); N.V.again(note(N.gold.L[i].v), late); };
-    cart.on = (w, k) => { if (!N) return; if (w === "land") N.V.clank(k); else if (w === "squeak" && N.mode === "near" && !N.runs) N.V.squeak(k); }; ROW.teach(L, M); M.wear({ coat: true, bag: true }); N.hands = hands(); if (o.at === "row") ROW.before(N); if (o.at === "after") { N.runs = true; ROW.after(N); for (const [u, v] of own(ink.n ? ink.text : "", N.own)) gold.add(u, v, true); } if (!N.free && N.mode === "write" && ink.n) N.touched = true; faces(S.set.camera); setState("smWrite");
+    if (!o.free) for (const [u, v] of FIRST) gold.add(u, v, true); const old = ink.n ? reread(ink, gold) : null, p = old || start; if (o.at === "after" && !ink.n) for (const v of LANES) for (let i = 0; i < THREE8.n; i++) gold.add(THREE8.from + i * SHEET.gap, v, true);
+    N = { S, W: makeShore(S), L, M, tip, cart, glow, face, gold, ink, trail: trail(S.set), rip: ripples(S.set), pen: new Pen({ u: p.u + (old ? 1.2 : 0), v: p.v, left: Math.max(0, SHEET.cart - ink.n), has: gold.L }), free: !!o.free, empty: o.empty || null, open: !o.at || o.at === "write", mode: !o.at || o.at === "write" ? "write" : "near", k: !o.at || o.at === "write" ? 1 : 0, lift: null, t: 0, idle: 0, at: 0, pv: 0, glide: null, wait: 9, turn: null, a: 1.2, heard: [], lulu: [p.u - 1.2, p.v], saved: ink.n, mu: p.u - 3, mv: 0.4, mw: 0, V: voice(), slot: 0, rang: [], strum: 0, waits: [], P: null, cam: null, hers: null, ask: null }; N.first = N.born = true; N.pen.again = (i, late) => { N.gold.ring(i, late); N.V.again(note(N.gold.L[i].v), late); };
+    cart.on = (w, k) => { if (!N) return; if (w === "land") N.V.clank(k); }; ROW.teach(L, M); M.wear({ coat: true, bag: true }); N.hands = hands(); if (o.at === "after") { ROW.after(N); for (const [u, v] of own(ink.n ? ink.text : "", N.own)) gold.add(u, v, true); } if (!N.free && N.mode === "write" && ink.n) N.touched = true; faces(S.set.camera); setState("smWrite");
 }
 const reread = (ink, gold) => { let l = null; for (const c of readAll(ink.text)) { gold.add(c.u, c.v, true); l = c; } return l; };
 let stick0 = false;
@@ -127,7 +126,7 @@ const size = k => { N.L.obj.scale.setScalar(lerp(1, WR.big, k)); N.cart.obj.scal
 function tick(dt, Pr) {
     N.t += dt; const S = N.S, cam = S.set.camera, tall = cam.aspect < 1 ? 1 : 0; ROW.clock(N, dt); if (!N) return; if (N.turn == null) N.turn = tall; N.turn += (tall - N.turn) * (Math.abs(tall - N.turn) < 0.002 ? 1 : tau(dt, 7));
     if (N.lift) { const l = N.lift; l.t += dt; const q = cl(l.t / l.s); N.k = l.to ? ease(q) : 1 - ease(q); if (q >= 1) { N.lift = null; l.res(); } } size(N.k); N.quiet = (N.quiet || 0) + dt;
-    N.glow.intensity = 5 * (1 - N.k) * (0.4 + 0.6 * N.pen.left / SHEET.cart);
+    N.glow.intensity = 5 * (1 - N.k) * (0.4 + 0.6 * N.pen.left / SHEET.cart); { const F = N.F || [N.pen.u, N.pen.v]; N.face.position.set(F[0] + 2.7, 2.0, -(F[1] + 0.25)); N.face.intensity = 4.2 * (1 - N.k) * (N.shot === "palm" ? 0.4 : 1); }      /* (so that one sees their faces down there) */
     if (N.mode === "near") { N.near = false; ROW.near(N, dt, Pr); } else { N.near = false; above(dt, Pr); } if (!N) return;
     // the lamp goes round, and all the gold flashes
     { const a = N.a; N.a -= Math.PI * 2 / LAMP.every * dt * homing(dt); if (N.k > 0.5) strum(a, N.a); } S.U.uA.value = N.a; S.U.uNear.value = 1 - N.k; N.gold.beam(N.a, 1); N.gold.tick(dt); S.tick(dt); N.rip.tick(dt); N.trail.tick(dt, N.pen); lens(dt); N.W.tick(dt, N.a, cam, N.k, N.F || [N.pen.u, N.pen.v]); N.V.tick(dt);
@@ -135,7 +134,7 @@ function tick(dt, Pr) {
 /** After the last coin the lamp is already on its way: a little faster than usual, if it would come too late for the white at the end. N.due: so many seconds until everything has been said. → how much faster (1: as ever) */
 function homing(dt) {
     if (N.due == null) return N.hurry = 1; N.due = Math.max(0, N.due - dt); const c = N.S.set.camera.position, w = Math.PI * 2 / LAMP.every, t = ((N.a - Math.atan2(-(-c.z - LAMP.v), c.x - LAMP.u)) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) / w; const left = t < N.due - 0.2 ? t + LAMP.every : t;
-    return N.hurry = lerp(N.hurry || 1, cl(left / (N.due + LIFT.wait * 0.45), 1, 1.7), tau(dt, 2.5));
+    return N.hurry = lerp(N.hurry || 1, cl(left / (N.due + LIFT.wait * 0.45), 1, 2.4), tau(dt, 2.5));
 }
 /** The lens: above the paper, down by the two of them, or on its way from one to the other: straight up, and looking down more and more. */
 const _p0 = new THREE.Vector3(), _d0 = new THREE.Vector3(), _d1 = new THREE.Vector3(), _l1 = new THREE.Vector3(), _u1 = new THREE.Vector3();
@@ -146,7 +145,7 @@ function lens(dt) {
         _d0.lerp(_d1, q).normalize(); _l1.lerpVectors(c.l, _l1, k * k); cam.up.set(0, 1, 0).lerp(_u1, q).normalize(); cam.position.copy(_l1).addScaledVector(_d0, W); cam.lookAt(_l1); cam.fov = f;
     } else { cam.up.set(0, 1, 0); cam.position.copy(c.p); cam.lookAt(c.l); cam.fov = c.f; } cam.updateProjectionMatrix(); cam.updateMatrixWorld();
 }
-/** The picture goes up (1) or comes down (0). */
+/** The picture comes down. */
 const lift = (to, s) => new Promise(res => { N.lift = { to, s, t: 0, res }; });
 function above(dt, P) {
     N.idle += dt; const S = N.S, cam = S.set.camera, pen = N.pen, big = lerp(1, WR.big, N.k); thumbs.stick("off"); thumbs.pedals(false);
@@ -183,7 +182,7 @@ function above(dt, P) {
 function nobody(dt) {
     const pen = N.pen; if (N.k < 1 || N.ask || N.done) { if (N.ask) asking(dt); return; } if (N.drained != null) { if (N.t - N.drained > LIFT.end) done(); return; }
     if (!N.open) return; if (!N.ink.n) { if (N.idle > LIFT.alone && pen.idle && !N.herL) { const R = N.lulu; N.hers = { i: 0, k: 0, s: 0 }; N.herL = []; N.herR = [R[0], R[1]]; N.L.pose("stand", 0.3); } else if (N.herL && !N.hers && N.idle > LIFT.alone) done(); return; }
-    if (pen.u > SHEET.len - 1.2 && pen.idle && N.idle > 2.5) return done(); if (pen.idle && N.idle > LIFT.still && talk.idle()) N.ask = { t: 0 };
+    if (pen.u > SHEET.len - 1.2 && pen.idle && N.idle > 2.5) return done(); if (pen.idle && N.idle > LIFT.still * (1 + (N.asked || 0)) && talk.idle()) { N.asked = (N.asked || 0) + 1; N.ask = { t: 0 }; }
 }
 function rows(dt) {
     const H = N.hers, pen = N.pen, dir = H.i % 2 ? -1 : 1, v = LANES[H.i], n = THREE8.n, g = SHEET.gap, u = i => THREE8.from + (dir > 0 ? i : n - 1 - i) * g; if (H.i >= LANES.length) { H.wait = (H.wait || 0) + dt; pen.speed = lerp(pen.speed, 0, tau(dt, 6)); if (H.wait > 1.6) { N.M.pose("stand", 0.3); N.hers = null; N.lulu = [N.lulu[0], N.lulu[1]]; N.idle = 0; done(); } return; }
@@ -193,7 +192,7 @@ function rows(dt) {
 /** Now it's Lulu's. She runs over; whatever Mirel has laid stays and counts as written, as soon as there's something more. */
 function takes() { const R = N.lulu; N.hers = null; N.M.hand = N.M.hand2 = null; N.M.pose("stand", 0.3); N.L.look(null); N.back = [R[0], R[1]]; N.pen.speed = 0; N.pen.gold = false; N.idle = 0; N.touched = true; if (N.herL && !N.herL.length) N.herL = null; N.pen.has = N.gold.L.map(c => [c.u, c.v]); }
 /** Mirel comes over and looks into the cart. */
-function asking(dt) { const A = N.ask; A.t += dt; if (!A.said) { if (A.there || A.t > 5) { A.said = true; A.t = 0; void talk.say("isthatit"); } } else if (A.t > LIFT.yes) done(); }
+function asking(dt) { const A = N.ask; A.t += dt; if (!A.said) { if (A.there || A.t > 2.5) { A.said = true; A.t = 0; void talk.say("isthatit"); } } else if (A.t > LIFT.yes) done(); }
 function unasked() { N.ask = null; N.idle = 0; HUD.prompt(""); talk.drop("isthatit"); }
 function done() { if (N.done) return; N.ask = null; HUD.prompt(""); N.done = true; N.open = false; if (N.pen.down) N.pen.lift(); N.byStick = false; keep(true); }
 
@@ -201,15 +200,10 @@ function done() { if (N.done) return; N.ask = null; HUD.prompt(""); N.done = tru
 const near = q => (...a) => (N ? q(N, ...a) : undefined);
 export const ACT = {
     ...Object.fromEntries(Object.entries(ROW.ACT).map(([k, f]) => [k, near(f)])),
-    /** The picture goes up, and it's a sheet of paper. */
-    async wrUp() {
-        if (!N || N.mode === "write") return; const p = N.pen; N.near = false; N.want = null; HUD.prompt(""); N.runs = true; N.cart.jam(false); N.P.lulu.to = N.P.mirel.to = null; N.L.pose("stand", 0.3); N.L.look(null); N.lulu = [N.P.lulu.u, N.P.lulu.v]; N.mu = N.P.mirel.u; N.mv = N.P.mirel.v; N.ms = N.mw = N.mx = 0; p.h = N.h; p.speed = 0; p.has = N.gold.L.map(c => [c.u, c.v]); N.F = [p.u, p.v]; N.mode = "write"; N.first = true; N.idle = 0; N.open = false; N.cam0 = null;
-        const n = N; void lift(1, LIFT.up); await ROW_wait(LIFT.up * 0.8); if (N !== n) return; N.open = true; N.idle = 0;
-    },
     /** It comes down again, there where the last of it lies. */
     async wrDown() {
         if (!N || N.mode === "near") return; const n = N, A = ROW.place(N.ink.n ? N.ink.text : ""), gone = () => N !== n; done(); const half = N.G ? N.G.along / 2 : 15; if (Math.abs(A.e - N.pen.u) > 34) { await fade(1, 0.45); if (gone()) return; Object.assign(N.pen, { u: A.cart[0] - 3, v: A.cart[1] }); N.lulu = [A.cart[0] - 4.5, A.cart[1]]; N.mu = A.mirel[0] - 3; N.mv = A.mirel[1]; N.at = Math.min(A.e, SHEET.len + 4 - half); void fade(0, 0.6); }
-        N.leave = A.cart; N.glide = null; N.mu = Math.max(N.mu, A.e - 14); await ROW_wait(5, () => Math.hypot(N.pen.u - A.cart[0], N.pen.v - A.cart[1]) < 0.4 && N.pen.idle); if (gone()) return; const k = N.h; N.leave = N.off = null; N.pen.path = []; N.pen.i = 0; N.pen.speed = 0;
+        N.leave = A.cart; N.glide = null; N.mu = Math.max(N.mu, A.e - 11); await ROW_wait(5, () => Math.hypot(N.pen.u - A.cart[0], N.pen.v - A.cart[1]) < 0.4 && N.pen.idle); if (gone()) return; const k = N.h; N.leave = N.off = null; N.pen.path = []; N.pen.i = 0; N.pen.speed = 0;
         N.P = { lulu: ROW.person(N.lulu[0], N.lulu[1], k), mirel: ROW.person(N.mu, N.mv + (N.ms || 0), 0) }; N.tip.quaternion.identity(); N.mode = "near"; N.L.hand = N.L.hand2 = null; ROW.after(N, true); for (const [u, v] of own(N.ink.n ? N.ink.text : "", N.own)) N.gold.add(u, v, true); void ROW.settle(N); await lift(0, LIFT.down);
     },
     /** The light comes round, and everything is white. */
@@ -217,12 +211,8 @@ export const ACT = {
 };
 const ROW_wait = (s, fn = () => false) => new Promise(res => N.waits.push({ fn, max: s, t: 0, res }));
 export const COND = { ...Object.fromEntries(Object.entries(ROW.COND).map(([k, f]) => [k, () => !!N && !!f(N)])), wrDone: () => !!N && !!N.done };
-export const PLACES = {}, SETS = { wrRow: { need, enter: () => enter({ at: "row" }) }, wrWrite: { need, enter: () => enter({ at: "write" }) }, wrAfter: { need, enter: () => enter({ at: "after" }) } };
+export const PLACES = {}, SETS = { wrWrite: { need, enter: () => enter({ at: "write" }) }, wrAfter: { need, enter: () => enter({ at: "after" }) } };
 export const BEATS = [
-    { id: "row", cut: true, from: { set: "wrRow" }, steps: [
-        ["until", "wrGoes", [[7, ["do", "wrPush"]]]], 0.9, "alwaysacurve", 0.7, "wasrows", 0.35, ["do", "wrFace"], 0.25, "envelopes", 0.25, ["do", "wrBoth"], 0.15, "whodid", 0.3, "nobodyknocked",
-        ["until", "wrFree", [[16, ["do", "wrKick"]]]], 0.6, "turnedaround", 0.3, ["do", "wrFace"], 0.2, "allbyherself", 0.7, ["do", "wrHerFace"], 0.2, "thatwasme5", 0.5, ["do", "wrBoth"], 0.3, "likedacurve", 0.9,
-        ["do", "wrTwice"], "nowitruns", 0.6, "whateveryoulike", 0.5] },
-    { id: "write", from: { set: "wrWrite" }, steps: [["do", "wrUp"], ["until", "wrDone"]] },
-    { id: "wrote", from: { set: "wrAfter" }, steps: [["do", "wrDown"], 0.6, ["do", "wrPockets"], 0.4, ["do", "wrPurse"], ["until", "wrGiven"], ["do", "wrTurn"], ["if", "wrHers", ["thoseareyours", 0.5, "iknowtheyare"], ["thatsthat"]], 0.5, ["do", "wrAway"]] },
+    { id: "write", cut: true, from: { set: "wrWrite" }, steps: [["until", "wrDone"]] },
+    { id: "wrote", from: { set: "wrAfter" }, steps: [["do", "wrDown"], ["do", "wrPockets"], ["do", "wrPurse"], ["until", "wrGiven"], ["do", "wrTurn"], ["if", "wrHers", ["thoseareyours", 0.3, "iknowtheyare"], ["thatsthat"]], 0.2, ["do", "wrAway"]] },
 ];

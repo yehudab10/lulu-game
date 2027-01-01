@@ -5,8 +5,8 @@ import { wayLines } from "./waylines.js";
 // ── which recording ──
 /** What a line's words are remembered by (five-voice.py takes it from here) */
 export const mark = t => { let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
-/** A line with a number in it has a recording for each: missed-0 … missed-8, minutesleft-40 … -57, youmissed-1 … -8 (outside of that it's only on the strip) */
-export const COUNTS = { missed: 8, minutesleft: 57, youmissed: 8 }, FROM = { minutesleft: 40, youmissed: 1 };
+/** A line with a number in it has a recording for each: missed-0 … missed-8, minutesleft-40 … -57 (outside of that it's only on the strip) */
+export const COUNTS = { missed: 8, minutesleft: 57 }, FROM = { minutesleft: 40 };
 const nums = id => Array.from({ length: COUNTS[id] + 1 - (FROM[id] || 0) }, (_, i) => i + (FROM[id] || 0));
 export const keyOf = (id, n = 0) => (id in COUNTS ? `${id}-${Math.max(FROM[id] || 0, Math.min(COUNTS[id], n))}` : id);
 /** Everything that is spoken: [{ key, who, text }]. Not the moving lips. */
