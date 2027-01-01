@@ -4,6 +4,7 @@
 //     home   a Homeward, or () => one (a scene may change where it goes)          who    "mirel" | "lulu" (alone: she says it to herself); or () => one
 //     first  seconds until the car goes by itself for somebody who has never touched the wheel here (as it always was in that scene)
 //     stop   true: she's told where to stop, too                                  quiet  () => true: not now
+//     before so many metres sooner than where the wheel would turn (a wide road, a scene that stops the car before it)
 //     firstly { left: id }: the first time that's to be said, in a line of the scene's own
 //   in controls(ctl, dt):   if (W.tick(ctl, dt)) return home.drive(ctl, dt);      true: nobody's hands on it any more, it goes by itself
 //                           W.assist(ctl, dt);                                    the gas is hers, the wheel at rest. Never steered: it keeps to the whole way, corners and all. Has steered: it keeps her lane, and the corners are hers
@@ -29,8 +30,8 @@ export function under(p, turned = 0.6) {
     return best;
 }
 export class Wayword {
-    constructor({ home, who = "mirel", first = 24, stop = false, quiet = null, firstly = {} }) {
-        this.firstly = { ...firstly };
+    constructor({ home, who = "mirel", first = 24, stop = false, quiet = null, firstly = {}, before = 0 }) {
+        this.firstly = { ...firstly }; this.before = before;
         this.home_ = typeof home === "function" ? home : () => home; this.who_ = typeof who === "function" ? who : () => who; this.first = first; this.stop = stop; this.quiet = quiet || (() => false);
         this.t = 0; this.idle = 0; this.touched = false; this.net = false; this.log = []; this.used = {}; this.last = -99; this.lastId = ""; this.turned = false; this.turns = 0; this.at = null; this.point = null; this.cur = null; this.rest = this.k = 0; this.awayT = 0; this.hinted = 0; this.leg = 0; this.head = new Headway(); this.led = false; this.force = 0; this.rounds = 0; this.toldAt = {};
     }
@@ -61,7 +62,7 @@ export class Wayword {
         const g = this.see(dt); if (!g) return this.net; const { p, ahead } = g; this.p = p; this.s = g.s; this.spoken(dt, v);
         if (given() || this.idle > (this.touched ? Math.max(WW.net, this.first) : this.first)) this.net = true;
         if (this.head.tick(dt, g.left) > WW.lost && !this.led) this.led = true;
-        const next = ahead[0], far = next ? next.s - g.s : 1e9, lead = cl(v * WW.lead, WW.near, WW.most), since = this.t - this.last, turn = () => !!next && next.turn && c.vF > -0.5 && (this.stands > WW.stands ? far < 30 && far > -3 && !(this.t - this.toldAt[key(next)] < WW.gap) : v > 1.2 && far < lead && far > Math.max(2.5, v * WW.least) && !(this.t - this.toldAt[key(next)] < WW.gap * 3)) && since > WW.soon && this.say(next.right ? "right" : "left", { node: next });
+        const next = ahead[0], far = next ? next.s - g.s : 1e9, lead = cl(v * WW.lead, WW.near, WW.most), since = this.t - this.last, turn = () => !!next && next.turn && c.vF > -0.5 && (this.stands > WW.stands ? far < 30 && far > -3 && !(this.t - this.toldAt[key(next)] < WW.gap) : v > 1.2 && far - this.before < lead && far - this.before > Math.max(2.5, v * WW.least) && !(this.t - this.toldAt[key(next)] < WW.gap * 3)) && since > WW.soon && this.say(next.right ? "right" : "left", { node: next });
         if (this.net) { this.at = this.owes = null; this.awayT = 0; if (!this.cur && !talk.speaking()) turn(); return true; }          // (she says it to a car that knows, too: so one sees that her word and the road are the same)
         this.stands = v < 0.8 && hands ? (this.stands || 0) + dt : 0; this.crossing(p, next, v);          // (she stands there with her foot on the gas: which way, once more)
         if (this.cur || talk.speaking()) return false;

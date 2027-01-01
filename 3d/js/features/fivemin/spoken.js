@@ -18,7 +18,7 @@ export const ALSO = {
     nice: ["pressgas", "longway", "swimming", "notroad"], dish: ["catchit"], window: ["imawhere", "imabulb", "imarest", "frgo", "frwhat", "frweather", "cat", "dog", "whatdog", "lookwell"], street: ["frgo", "frwhat", "frweather", "cat", "dog", "whatdog", "lookwell"],
     garage: ["haveit", "haveit2"], road: ["tree"], ride: ["tree", "drovebylight"], alone: ["tree", "backlight"], climb: ["hello", "inthere"], bulb: ["push", "thenleft"], round: ["around"],
     // chapter 2
-    townout: wayLines("mirel", "lulu"), puddle: ["onlywater"], puddledry: ["lonely", "newcar", "weheard"], second: ["goaround"], parking: ["passedagain"],
+    townout: wayLines("mirel", "lulu"), puddle: ["onlywater"], puddledry: ["lonely", "newcar", "weheard"], second: ["goaround"], parking: [...wayLines("mirel"), "passedagain"],
     // chapter 3 (the bench, the drive, the wedding: tests3d/five/third.js › ASIDE is the same list, read off a game)
     spot: ["spotspot", "youleaving", "leftonce", "achair", "brotherinlaw", "whencoming", "sunday", "hascar", "mydriveway", "justlooking"], gold: ["withcar"], sheets: ["notsheets", "withcar"], chase: ["takingit", "honkathim", "withcar"],
     minutes: ["holdingcake", "slowslow", "staystay", "comeonbus"], ring: ["whoseside", "thedriver", "nobodydances", "imwatching", "badknee", "allrightone", "leftbench", "moreofthis", "everybodyout"], hundred: ["makealeft"], still: ["taketake"], coat: ["tookherhome"],
