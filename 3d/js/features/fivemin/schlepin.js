@@ -1,18 +1,18 @@
 // features/fivemin/schlepin.js — THE SCHLEP-IN STANDS IN THE SEA (chapter 6.3, after the bagel; on sealine.js): the drive-in from the side of the highway, up to its screen in black water, and the picture is still running (landmarks/quiet.js › frameOf: the same movie). The water has it once more, upside down.
 // The line drives right through the chase: behind every car the picture breaks, and comes together again. Then, above and below: INTERMISSION.
-// To do: ✋ drive in. Whoever does nothing is there in a moment anyway.
+// Nothing to do here: they drive right through it. A look.
 import * as THREE from "three";
-import { opens, need as all, when, wait, cut, hand, fade, X, LINE, cl, lerp, ease, tau, sea } from "./sealine.js";
+import { opens, need as all, when, wait, cut, fade, X, LINE, cl, lerp, ease, tau, sea } from "./sealine.js";
 import { frameOf, DRIVEIN } from "../landmarks/quiet.js";
 import { END, NOISE } from "./storm.js";
 import { WATER, HIT } from "./bagelset.js";
 import * as P from "./props.js";
 const V = THREE.Vector3, PI = Math.PI;
-/** z: where the road is nearest to it · at: the middle of the screen from there [x, z], low: how high its lower edge is · n: which way it looks · slows: how fast they go while they look, waits: till they drive in by themselves · hush: when the noise goes away (s) · movie: from … to (s), and from where the word is */
-export const FILM = { z: -120, at: [26, -16], low: 1.3, n: [-0.80, 0.60], slows: 3.4, waits: 5, movie: [4.3, 13.4, 13.5, 18], hush: 1.7 };
+/** z: where the road is nearest to it · at: the middle of the screen from there [x, z], low: how high its lower edge is · n: which way it looks · hush: when the noise goes away (s) · movie: from … to (s), and from where the word is */
+export const FILM = { z: -120, at: [26, -16], low: 1.3, n: [-0.80, 0.60], movie: [4.3, 13.4, 13.5, 18], hush: 0.8 };
 const cam = (d, h, s = 0) => [FILM.at[0] + FILM.n[0] * d + FILM.n[1] * s, h, FILM.at[1] + FILM.n[1] * d - FILM.n[0] * s];
 const SHOT = {
-    sees: { rel: "car", t: [[-1.5, 3.5, -7.8], [4.6, 2.4, 14], 58], w: [[-1.0, 2.7, -7.2], [3.6, 2.4, 14], 44], go: { secs: 5, late: 1.0, t: [[-1.7, 3.3, -7.4], [7.0, 2.9, 14], 56], w: [[-1.2, 2.5, -6.8], [5.6, 2.8, 14], 42] } },
+    sees: { rel: "car", t: [[-1.5, 3.5, -7.8], [4.6, 2.4, 14], 58], w: [[-1.0, 2.7, -7.2], [3.6, 2.4, 14], 44], go: { secs: 2.8, late: 0.3, t: [[-1.7, 3.3, -7.4], [7.0, 2.9, 14], 56], w: [[-1.2, 2.5, -6.8], [5.6, 2.8, 14], 42] } },
     in: { rel: "car", t: [[-2.3, 1.75, 4.6], [0.15, 0.95, -0.6], 46], w: [[-2.6, 1.45, 4.0], [0.5, 1.05, -0.4], 36] },
     across: { rel: "at", t: [cam(92, 14.0), [11, 1.0, -4.5], 35], w: [cam(80, 11.0), [10, 2.6, -4], 25], drift: [-0.12, 0, -0.16] },
     word: { rel: "at", t: [cam(84, 13.0), [15.5, 1.2, -8], 33], w: [cam(74, 10.0), [14.5, 2.0, -7.4], 26], drift: [0.12, 0, -0.09] },
@@ -22,7 +22,7 @@ export const need = () => { X.load("schlep"); return all(); };
 const CARS = 12;
 
 const DEF = {
-    id: "schlep", SHOT, end: 420, from: 42, tower: [-60, 900], gold: [0, 60],
+    id: "schlep", SHOT, end: 420, from: 60, tower: [-60, 900], gold: [0, 60],
     x: z => { const d = z - FILM.z; return -13 * (1 - Math.cos(cl(d, -140, 200) / 82)); },
     make(N) {
         const S = N.S, [cx, dz] = FILM.at, cz = FILM.z + dz, h = Math.atan2(...FILM.n), D = DRIVEIN, G = new THREE.Group(); G.position.set(cx, 0, cz); G.rotation.y = h; N.scene.add(G); N.at.set(0, 0, FILM.z);
@@ -53,12 +53,11 @@ float hole=1.-torn*.62*smoothstep(.35,.62,e*.5+g*.5);c=c*in_.x*in_.y*F*hole+c*fo
     lights(N) { const s = N.set.sun, near = cl(1.35 - Math.hypot(N.me.x - FILM.at[0], N.me.z - FILM.z - FILM.at[1]) / 90), wob = 0.88 + 0.12 * Math.sin(N.t * 9.3) * Math.sin(N.t * 5.1); s.color.copy(N.film.col); if (!/across|word/.test(N.shot)) { s.position.set(FILM.at[0] - N.me.x, 9, FILM.z + FILM.at[1] - N.me.z); s.intensity = 2.3 * near * wob; N.set.hemi.intensity = 1.25; } else { s.position.set(-FILM.n[0], 0.7, -FILM.n[1]); s.intensity = 1.7 * wob; N.set.hemi.intensity = 0.55; } },
 };
 const COL = new THREE.Color();
-export const enter = () => { const N = opens(DEF); N.ears = N.rain = 1; };
+export const enter = () => { const N = opens(DEF); N.ears = 1; };
 
 export async function movie() {
-    const N = sea.st, alive = () => sea.st === N; N.eyes = new V(FILM.at[0], FILM.low + 6, FILM.z + FILM.at[1]); cut("sees"); N.want = FILM.slows; N.hard = 1.5; await wait(3.4); if (!alive()) return;
-    N.pedal = "gas"; await hand("in", FILM.waits); if (!alive()) return; N.pedal = null; N.want = LINE.v; await when(() => N.me.z < FILM.z + 33, 6); cut("in"); await when(() => N.me.z < FILM.z + 14, 5); if (!alive()) return;
-    N.whole = true; N.film.t = 9.02; cut("across"); await when(() => N.film.t > 13.3, 8); if (!alive()) return; N.film.word = true; N.film.t = FILM.movie[2] + 0.01; await wait(1.2); cut("word"); await wait(3.6); void fade(1, 1.1); await wait(1.15);
+    const N = sea.st, alive = () => sea.st === N; N.eyes = new V(FILM.at[0], FILM.low + 6, FILM.z + FILM.at[1]); cut("sees"); await when(() => N.me.z < FILM.z + 33, 6); cut("in"); await when(() => N.me.z < FILM.z + 14, 5); if (!alive()) return;
+    N.whole = true; N.film.t = 9.02; cut("across"); await when(() => N.film.t > 13.0, 8); if (!alive()) return; N.film.word = true; N.film.t = FILM.movie[2] + 0.01; await wait(0.5); cut("word"); await wait(2.3); void fade(1, 0.9); await wait(0.95);
 }
 export const COND = {}, PLACES = {}, SETS = { schlep: { need, enter } }, ACT = { bgmovie: movie };
 export const BEATS = [{ id: "movie", cut: true, from: { set: "schlep", mirel: "none" }, steps: [["do", "bgmovie"]] }];
