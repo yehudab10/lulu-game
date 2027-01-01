@@ -55,7 +55,7 @@ export class Ending {
     leaves(k) { this.W.pokes(this.E.post.clone().add(new V3(3.4, 0.9, 2.4).multiplyScalar(soft(k)))); }
     /** one of its pictures: 0 her room · 1 … 2 the way back · 3 she · 4 the small door · 5 Ima and the door · 6 she looks up · 7 two cloths, the lamp's too far away · 8 pushed nearer · 9 half a sandwich */
     still(n) {
-        const S = this.S, W = this.W, E = this.E, D = this.D; S.dark(0); S.looks(null); E.show(false); W.tip(null); W.show(false); this.eats = false; if (n === 0) return S.eye(null); W.show(true, n === 4 || n === 7 || n === 8); W.sees(W.v(AT.house[0], TOP + 0.33, AT.house[1]));
+        const S = this.S, W = this.W, E = this.E, D = this.D; S.dark(0); { const e = document.getElementById("smVeil"); if (e) e.style.display = "none"; } S.looks(null); E.show(false); W.tip(null); W.show(false); this.eats = false; if (n === 0) return S.eye(null); W.show(true, n === 4 || n === 7 || n === 8); W.sees(W.v(AT.house[0], TOP + 0.33, AT.house[1]));
         if (n < 3) S.eye(c => this.goes(c, [0, 0.45, 0.75][n])); else if (n === 3) this.shot("she"); else if (n === 4) { this.shot("door"); this.finger(0.78); } else if (n === 5 || n === 6) { S.looks(D); D.k.opens = 1; D.k.up = n === 6 ? 1 : 0; D.cut(n === 6 ? "up" : "door"); }
         else if (n < 9) { E.show(true); E.comes(1); E.ima.pose("sits9", 0); E.sat = true; if (n === 8) this.pushes(1); S.eye(c => this.inside(c)); } else { E.show(true); E.lamp(1); E.show(true); W.L.pose("eats", 0); this.eats = true; this.shot("last"); }
     }
