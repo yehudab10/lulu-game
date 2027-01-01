@@ -17,20 +17,28 @@ const beat = (x, t) => TAU * RUN.turns / LOOP * t + 1.7 * Math.sin(x * 0.023) + 
 export const edgeAt = (x, t, k = 1) => RUN.mid - RUN.by * k * Math.sin(beat(x, t));
 
 // ── the picture: r, g two soft noises (the water's skin) · b a net of thin lines (foam) · a a finer noise. Nothing shows where it ends. ──
-function picture() {
+let DOTS = null;
+/** Its dots, worked out once for every sea there is (≈ 60 ms on a slow machine): `yield* paintSea()` before makeSea spreads that out. */
+export function* paintSea() {
+    if (DOTS) return;
     const d = new Uint8Array(N * N * 4), f = new Float32Array(N * N), rnd = s => () => (s = (s * 16807 + 11) % 2147483647) / 2147483647, sm = t => t * t * (3 - 2 * t);
-    const soft = (c, seed, cells) => {
+    const soft = function* (c, seed, cells) {
         f.fill(0); let amp = 1, all = 0; const R = rnd(seed);
-        for (const n of cells) { const g = Array.from({ length: n * n }, R); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = x * n / N, v = y * n / N, i = Math.floor(u), j = Math.floor(v), a = sm(u - i), b = sm(v - j), at = (p, q) => g[(q % n) * n + p % n]; f[y * N + x] += amp * ((at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b); } all += amp; amp *= 0.5; }
+        for (const n of cells) { const g = Array.from({ length: n * n }, R); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = x * n / N, v = y * n / N, i = Math.floor(u), j = Math.floor(v), a = sm(u - i), b = sm(v - j), at = (p, q) => g[(q % n) * n + p % n]; f[y * N + x] += amp * ((at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b); } all += amp; amp *= 0.5; yield; }
         for (let i = 0; i < N * N; i++) d[i * 4 + c] = Math.max(0, Math.min(255, ((f[i] / all - 0.5) * 1.45 + 0.5) * 255));
     };
-    soft(0, 11, [5, 11, 23]); soft(1, 77, [6, 13, 27]); soft(3, 501, [13, 29]);
+    yield* soft(0, 11, [5, 11, 23]); yield* soft(1, 77, [6, 13, 27]); yield* soft(3, 501, [13, 29]);
     const n = 9, R = rnd(909), P = Array.from({ length: n * n }, () => [R(), R()]);
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
         const u = x * n / N, v = y * n / N, i = Math.floor(u), j = Math.floor(v); let a = 9, b = 9;
         for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const c = P[((j + q + n) % n) * n + (i + p + n) % n], l = Math.hypot(i + p + c[0] - u, j + q + c[1] - v); if (l < a) { b = a; a = l; } else if (l < b) b = l; }
         d[(y * N + x) * 4 + 2] = 255 * Math.max(0, 1 - (b - a) * 1.7);
+        if (x === N - 1 && y % 24 === 23) yield;
     }
+    DOTS = d;
+}
+function picture() {
+    if (!DOTS) for (const _ of paintSea()); const d = DOTS;
     const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.name = "sea"; t.needsUpdate = true;
     return t;
 }

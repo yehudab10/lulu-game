@@ -80,6 +80,9 @@ const MIREL = {
         // a knock that isn't one: the hand is up, and stays up
         knock: { ...BACK, ...FEET, L: ON_ARM, R: { h: [-0.19, 1.06, 0.255], e: [-1, -0.9, 0], f: [0.10, 0.85, 0.40], p: [0.25, -0.35, 0.85], g: 0.85, th: 0.6 }, head: [-0.12, 0, 0] },
         sit: { ...SEAT, ...ON_BAG },
+        // which way: her whole arm, high enough to be seen over the seat from behind (wayword.js); her head goes along
+        wayR: { ...SEAT, ...ON_BAG, spine: [0.02, -0.10, -0.12], head: [-0.04, -0.8, 0], R: { h: [-0.55, 1.35, 0], e: [-0.6, -0.6, -0.5], f: [-0.9, 0.4, 0], p: [0, -1, 0], g: 0.92, ix: 0, th: 0.6 }, live(S, t) { const k = Math.exp(-t * 1.3) * sin(t * 9); S.R.h[0] -= 0.05 * k; S.R.h[1] += 0.02 * k; } },
+        wayL: { ...SEAT, ...ON_BAG, spine: [0.02, 0, 0.22], chest: [0.05, 0, 0.12], head: [-0.04, 0.8, 0.1], L: { h: [0.45, 1.45, 0], e: [1, -0.2, -0.4], f: [0.6, 0.8, 0], p: [0, -1, 0], g: 0.92, ix: 0, th: 0.6 }, live(S, t) { const k = Math.exp(-t * 1.3) * sin(t * 9); S.L.h[0] += 0.05 * k; S.L.h[1] += 0.02 * k; } },
         lookSit: { ...SEAT, ...ON_BAG, head: [0.02, -0.62, 0.05] },
         // the windshield from the inside, with her sleeve
         wipe: { ...SEAT, ...ON_BAG, spine: [0.14, 0, 0], chest: [0.16, 0.10, 0], R: { h: [-0.06, 0.84, 0.36], e: [-1, -0.6, -0.1], f: [0.1, 0.8, 0.5], p: [0, -0.4, 0.95], g: 0.7 }, live(S, t) { const a = t * 6.5; S.R.h[0] += 0.075 * cos(a); S.R.h[1] += 0.045 * sin(a); S.chest[1] += 0.05 * cos(a); } },

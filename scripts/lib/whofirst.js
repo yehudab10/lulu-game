@@ -12,8 +12,10 @@ module.exports.WHO = () => {
   for (const f of ["drawArrays", "drawElements", "drawArraysInstanced", "drawElementsInstanced"]) { const o = P[f]; P[f] = function (...a) { const n = C().fresh, q = o.apply(this, a); drawn.add(cur); if (C().fresh > n && window.__press) W.push({ f: __lulu3d.frames, k: "first", p: cur, kit: kit(), o: now ? path(now) : "?" }); return q; }; }
   /** Built, but never drawn yet: with whom they belong to. */
   window.__undrawn = () => { const by = new Map(); __lulu3d.ctx.scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) { const q = r.properties.get(m).programs; if (q) for (const x of q.values()) if (!by.has(x.program)) by.set(x.program, path(o)); } }); return r.info.programs.filter(p => !drawn.has(p.program)).map(p => `${p.name || p.type} · ${by.get(p.program) || "?"} · ${like(p)}`); };
+  /** Nobody gave it a name: what its shader is fed with says enough. */
+  const tell = p => { try { const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); return "? (" + Array.from({ length: n }, (_, i) => gl.getActiveUniform(p, i).name).filter(x => !/Matrix|^fog|^camera/.test(x)).slice(0, 8).join(" ") + ")"; } catch (e) { return "?"; } };
   window.__whoList = at => { const by = new Map(); __lulu3d.ctx.scene.traverse(o => { if (o.material) for (const m of [].concat(o.material)) { const q = r.properties.get(m).programs; if (q) for (const x of q.values()) if (!by.has(x.program)) by.set(x.program, path(o)); } });
-    return W.filter(e => e.f >= at).map(e => { const p = r.info.programs.find(x => x.program === e.p); return `${e.f - at} ${e.kit ? "(kit) " : ""}${e.k} ${p ? p.name || p.type : "gone"} · ${e.o || by.get(e.p) || "?"} · ${e.by || ""} · ${p ? like(p) : ""}`; }); };
+    return W.filter(e => e.f >= at).map(e => { const p = r.info.programs.find(x => x.program === e.p); return `${e.f - at} ${e.kit ? "(kit) " : ""}${e.k} ${p ? p.name || p.type : "gone"} · ${(e.o !== "?" && e.o) || by.get(e.p) || tell(e.p)} · ${e.by || ""} · ${p ? like(p) : ""}`; }); };
 };
 /** The lines from that frame on, and the ones that belong to what she sees. (features/interiors/roomkit.js asks for the shaders of the ROOMS from the start on, one every few
  *  frames, beside the game, and draws them only while nobody would see a long frame: "(kit)") */

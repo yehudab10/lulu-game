@@ -654,12 +654,12 @@ export function couch() {
     };
 }
 
-// ───────────────────────── chapter 6 · 6.3, the bagel and the ramp ─────────────────────────
+// ───────────────────────── chapter 6 · 6.3, the bagel ─────────────────────────
 Object.assign(LOOPS, { "bagel-drifts": 8 }); Object.assign(TAKES, { brakes: 5, "chain-hook": 2, crumb: 3 });
-NEEDS.bagelsound = ["brakes", "bagel-drifts", "chain-up", "chain-hook", "chain-tight", "crumb"]; NEEDS.rampsound = ["tires-out"];
+NEEDS.bagelsound = ["brakes", "bagel-drifts", "chain-up", "chain-hook", "chain-tight", "crumb"];
 // 6.4, a bowl of soup. soup-street goes round: forty people in slippers in a dark street, with bowls. soup-hug 1: a child on her neck, 2 and 3: neighbors · soup-wall: the bowl on the wall · soup-grip: up there, a hand closes round the brass
 LOOPS["soup-street"] = 14; Object.assign(TAKES, { "soup-hug": 3, "soup-sip": 5, "soup-step": 5 });
-NEEDS.soupsound = ["soup-street", "soup-hug", "soup-wool", "soup-given", "soup-sip", "soup-wall", "soup-crate", "soup-step", "soup-grip"];
+NEEDS.soupsound = ["soup-street", "soup-hug", "soup-wool", "soup-given", "soup-sip", "soup-wall", "soup-step", "soup-grip"];
 /** A hundred cars stop, one after the other, all the way back. When car i (1 …) brakes, s after Lulu: at first one waits for each of them, then they run together. The last one of all hadn't noticed. */
 export const brakesAt = (i, n = 99) => (i >= n ? brakesAt(n - 1, n) + 1.15 : 0.55 + 0.34 * i ** 0.72 + 0.012 * ((i * 7) % 5));
 /** …and what one hears of it (all of it at once, from now on). Whoever is a truck: 4 for that i. → s till it's quiet again */

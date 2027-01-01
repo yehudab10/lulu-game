@@ -28,7 +28,7 @@ module.exports = {
 
       // ── the story itself ──
       await t.until(`window.__lulu3d && __lulu3d.state === "title" && __lulu3d.ctx.five`, "Story Mode's own title", 120000); t.check("it plays from the pack in the bundle", await L(`!!window.__lulu3dPack`)); far.length = 0;
-      await L(`(() => { const b = [...document.querySelectorAll("#screenCard button")].find(q => /^\\s*Begin/.test(q.textContent)); b.click(); return true; })()`); await t.until(`!/^(title|loading)$/.test(__lulu3d.state)`, "chapter 1 begins", 60000); await t.frames(60);
+      await L(`(() => { const b = [...document.querySelectorAll("#screenCard button")].find(q => /^\\s*(Begin|Season one)/.test(q.textContent)); b.click(); return true; })()`); await t.until(`!/^(title|loading)$/.test(__lulu3d.state)`, "chapter 1 begins", 60000); await t.frames(60);
       t.check("its people come from the website", far.some(u => /assets\/fivemin\/.*\.glb$/.test(u)), far.slice(0, 6).join()); t.check("…its sounds, too", far.some(u => /\.mp3$/.test(u)), `${far.length} files`);
       await p.goto(`${APP}${PAGE}?test&pack=1`); await t.until(`window.__lulu3d && __lulu3d.state === "title" && __lulu3d.ctx.five`, "the page again", 120000); far.length = 0; await L(`(() => { const f = __lulu3d.ctx.five; f.begin(7); f.S.done = [1, 2, 3, 4, 5, 6]; f.play("hmlamp"); return true; })()`); await t.until(`!/^(title|loading)$/.test(__lulu3d.state)`, "season two begins", 60000); await t.frames(60);
       t.check("season two has its people and sounds from there, too", far.some(u => /\.(glb|mp3)$/.test(u)), far.slice(0, 6).join()); if (t.shot) await t.shot("in the app");
