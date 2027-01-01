@@ -234,7 +234,13 @@ I've checked who reads what:
 
 | Scene | before | taps | nothing |
 |---|---|---|---|
+| `trail`, `east`, `light` (only ✋) | 320 | 125 | 128 |
+| `trail`, `east`, `light` (with the stick) | 320 | 108 | 140 |
+| `ride`, `row`, `write` (only ✋) | 187 | 121 | 120 |
+| `ride`, `row`, `write` (with the stick) | 187 | 103 | 120 |
+| `wrote` (✋ as often as it's there: 34) | 22 | 15 | 14 |
 | `above`, `hold`, `them` | 490 | 174 | 205 |
+| **Chapter 5, only ✋** | **1,019** | **435** | **467** |
 | `everybody`, `lastrise`, `promise` | | 67 | 74 |
 | `bigwater` | | 61 | 72 |
 | `bagel`, `movie`, `soup` | | 91 | 105 |
@@ -244,7 +250,7 @@ I've checked who reads what:
 | `comein` | 230 | 123 | 130 |
 | **Chapter 6, by the rope** | **1,212** | **498** | **564** |
 
-*The first half of chapter 5 (slices 4 and 6) goes in here once it's measured.*
+*The first half of chapter 5: only ✋ = fivepace10 (local, on gold 90d8e2568) and fivepace11 (run 53168356394, 8f52b56f0); with the stick, `wrote` and the before numbers = what the builder of slices 4 and 6 reported (ride, row, write, wrote from run 53092578072, light from 53082946073, before its last small changes). “Before” there is the plan's number per scene, not measured the same way. The two columns for nothing come from different runs, that's why they differ.*
 
 *Found while joining the halves: the weather. The rain stops in the ring, so it stays dry at the turn-off and at the tower, too: stars, and the moon beside the tower.*
 
