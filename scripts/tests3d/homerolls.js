@@ -36,6 +36,17 @@ module.exports = {
     const all = +(process.env.LINE_PLAYERS || 370), R = { bad: [], least: 1e9, most: 0, near: 9, n: 0, T: {} }; for (let k = 0; k < all; k += 10) { const r = await p.evaluate(players, [k, Math.min(all, k + 10)]); R.n += r.n; R.bad.push(...r.bad); for (const [m, f] of [["least", Math.min], ["most", Math.max], ["near", Math.min]]) R[m] = f(R[m], r[m]); for (const q in r.T) R.T[q] = Math.max(R.T[q] || 0, r.T[q]); }
     const bad = R.bad.length; console.log("    " + J({ ...R, bad: [bad, ...R.bad.slice(0, 6)] })); t.check(`${all} players: every one of them gets home, and has heard all three lines`, bad === 0 && R.n === all, J(R.bad.slice(0, 6))); t.check("nobody takes a minute longer than the quickest", R.most - R.least <= 60, `${R.least.toFixed(0)} … ${R.most.toFixed(0)}`);
     // opened and shut again four times, everything drawn once: what the renderer still has afterwards mustn't grow
-    const left = await p.evaluate(async () => { const { open } = await import("/3d/js/features/athome/forrolls.js"), ctx = __lulu3d.ctx, R = ctx.renderer, out = []; ctx.athome.now.step = () => {}; for (let r = 0; r < 4; r++) { let end = 0; const N = await open({ end: () => { end = 1; } }); let was = ""; for (let i = 0; i < 3600 && !end; i++) { N.step(1 / 30, i % 20 ? {} : { interact: true }); await null; await null; await null; if (N.shot !== was) { was = N.shot; R.render(N.set.scene, N.set.camera); } } (N.free_ || N.free).call(N); await new Promise(q => setTimeout(q, 50)); out.push([R.info.memory.geometries, R.info.memory.textures]); } return out; }); console.log("    geometries, textures: " + J(left)); t.check("nothing stays behind", left[3][0] <= left[1][0] && left[3][1] <= left[1][1], J(left)); t.check("no errors", !t.errors.length, t.errors.slice(0, 3).join(" | "));
+    // (shapes: one by one, those in the scene's own pictures. Between two plays the regular town is drawn, and it has a new one now and then: how many are the town's is in the line it prints)
+    const left = await p.evaluate(async () => {
+      const { open } = await import("/3d/js/features/athome/forrolls.js"), ctx = __lulu3d.ctx, R = ctx.renderer, out = [], known = new Set(), stays = {}; ctx.athome.now.step = () => {};
+      const name = o => { const w = []; for (let q = o; q && w.length < 4; q = q.parent) w.push(q.name || q.type); return w.join(" < "); };
+      for (let r = 0; r < 4; r++) {
+        let end = 0, was = ""; const N = await open({ end: () => { end = 1; } }), seen = new Map();
+        const draw = () => { N.set.scene.traverse(o => { const q = o.geometry; if (!q || seen.has(q)) return; seen.set(q, name(o)); q.addEventListener("dispose", () => seen.delete(q)); }); R.render(N.set.scene, N.set.camera); };
+        for (let i = 0; i < 3600 && !end; i++) { N.step(1 / 30, i % 20 ? {} : { interact: true }); await null; await null; await null; if (N.shot !== was) { was = N.shot; draw(); } }
+        (N.free_ || N.free).call(N); await new Promise(q => setTimeout(q, 50)); for (const [q, w] of seen) if (!known.has(q)) { known.add(q); if (r) stays[w] = (stays[w] || 0) + 1; }
+        const town = new Set(); ctx.scene.traverse(o => { const q = o.geometry; if (q && q._listeners && q._listeners.dispose && q._listeners.dispose.length) town.add(q); }); out.push([R.info.memory.geometries, R.info.memory.textures, town.size]);
+      } return { out, stays }; });
+    console.log("    shapes, pictures, the town's shapes: " + J(left)); t.check("nothing stays behind", !Object.keys(left.stays).length && left.out[3][1] <= left.out[1][1], J(left)); t.check("no errors", !t.errors.length, t.errors.slice(0, 3).join(" | "));
   },
 };
