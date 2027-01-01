@@ -280,6 +280,8 @@ function bindLookDrag() {
     cv.addEventListener("pointercancel", end, { passive: true });
     cv.addEventListener("contextmenu", e => { if (input.foot) e.preventDefault(); });
 }
+/** Something that isn't a button in #touch presses like one: down (true), up again (false). Story Mode's ✋ in the picture (fivemin/night.js). */
+export function pressAs(action, on) { if (on) { touch.edges.add(action); touch.held.add(action); } else touch.held.delete(action); }
 /** Did the last finger / mouse press on the picture turn into a look drag? (moves asks before a tap-the-road roll) */
 export function lookDragged() { return drag.moved >= 6; }
 
