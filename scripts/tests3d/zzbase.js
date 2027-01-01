@@ -4,5 +4,5 @@ const old = async r => { const f = new URL(r.request().url()).pathname.slice(1);
 module.exports = { old, name: "zzbase", byname: true, save2d: { totalCoins: 777 }, save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: { width: 390, height: 844 }, async run(t) {
   await t.page.route(/\/3d\/js\/features\/fivemin\/[a-z0-9]+\.js/, old);
 
-  const n = (process.env.WAY || "east8,home,parkway,spot,alone,cake").split(","); for (const who of (process.env.WHO || "lost,told").split(",")) for (const k of n) for (const seed of who === "lost" ? [7, 11, 23] : [7]) await play(t, k, who, { seed, checks: false, shots: false });
+  const n = (process.env.WAY || "east8,home").split(","); for (const who of (process.env.WHO || "told,once,none,lost").split(",")) for (const k of n) for (const seed of who === "lost" ? [7, 11, 23] : [7]) await play(t, k, who, { seed, checks: false, shots: false });
 } };
