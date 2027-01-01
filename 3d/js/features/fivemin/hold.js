@@ -24,8 +24,8 @@ const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Ma
  *  astray: a hand that keeps the light off the road for so long: while there's somebody to bring through she takes it back and holds it (keeps: how long, every time more: longer), after that it's a hand that has let go
  *  let: so long after a gust nobody answered the light begins to slide · slide: how long it takes · dark: how long it stays dark, and may still be fetched back (letting go takes longer than holding on) · hair: how exactly the light must lie for the two lights to be there
  *  first: the one gust while there are cars comes so long after they've begun · lights: the two are there so long after the water has closed · then: and the one gust after that · five: so long after the water has closed the five minutes are over (s)
- *  cars: how many before the last one · gap, v: from one to the next, how fast · his: how fast the last one drives · intro: so long the hand waits */
-export const HOLD = { lead: 2.0, every: 11, push: 0.088, empty: 0.040, help: 3.6, astray: 6, keeps: 9, longer: 6, let: 2.6, slide: 5, far: 0.46, dark: 4, hair: 0.0125, first: 3.0, lights: 1.4, then: 5, five: 17, cars: 12, gap: 9.6, v: 7.6, his: 13, intro: 5 };
+ *  cars: how many before the last one · gap, v: from one to the next, how fast · door: the last one gets in so long after they've begun, while the others are still on the road · his: how fast he drives · intro: so long the hand waits */
+export const HOLD = { lead: 2.0, every: 11, push: 0.088, empty: 0.040, help: 3.0, astray: 6, keeps: 9, longer: 6, let: 2.6, slide: 5, far: 0.46, dark: 4, hair: 0.0125, first: 4.2, his: 16, door: 2.2, lights: 1.4, then: 5, five: 16, cars: 12, gap: 14.8, v: 12.5, intro: 5 };
 /** How light it is, and how high the sun, when it begins, and in the morning after */
 const FIRST = [0.40, 0.012], AFTER = [0.95, 0.10];
 const HIS = "#2e6a52";
@@ -82,7 +82,7 @@ const click = () => { N.E.back(); rumble(0.2, 0.3, 40); };
 function wind(dt) {
     const n = N, P = n.phase, U = n.S.U, G = n.gust; if (!G) { n.wind = Math.max(0, n.wind - dt * 0.5); U.uGust.value.set(-900, 1, 0, 0); if (holding(P) && Math.abs(n.goal) < 0.01 && (n.next -= dt) <= 0) { n.gust = { t: 0, dir: n.side }; n.side = n.gusts % 3 === 1 ? -n.side : n.side; n.gusts = (n.gusts || 0) + 1; n.E.gust(n.gust.dir); n.log.push("gust"); } return; }
     G.t += dt; const k = G.t / HOLD.lead; U.uGust.value.set(-G.dir * (6 + 118 * (1 - k)), G.dir, ease(G.t / 0.35) * (1 - ease((G.t - HOLD.lead - 0.9) / 0.9)), 0); n.wind = G.t < HOLD.lead ? 0.25 + 0.4 * ease(k) : Math.max(0.2, 1 - (G.t - HOLD.lead) * 0.5); U.uWind.value.x = lerp(U.uWind.value.x, G.dir * (4 + 15 * n.wind), tau(dt, 3));
-    if (!G.hit && G.t >= HOLD.lead) { G.hit = true; if (n.brace > 0) { n.shiver = 1; n.log.push("held"); rumble(0.35, 0.25, 160); } else { n.goal = G.dir * (P === "empty" ? HOLD.empty : HOLD.push * (P === "last" ? 0.8 : 1)); n.rate = 3.4; n.log.push("pushed"); rumble(0.5, 0.35, 220); } }
+    if (!G.hit && G.t >= HOLD.lead) { G.hit = true; if (n.brace > 0) { n.shiver = 1; n.log.push("held"); rumble(0.35, 0.25, 160); } else { n.goal = G.dir * (P === "empty" ? HOLD.empty : HOLD.push); n.rate = 3.4; n.log.push("pushed"); rumble(0.5, 0.35, 220); } }
     if (G.t > HOLD.lead + 1.8) { n.gust = null; n.next = 1e3; }
 }
 function light(dt) {
@@ -104,7 +104,7 @@ function light(dt) {
 
 // ── who is on the road ──
 const carNo = i => ({ i, s: 0, v: HOLD.v, brake: 0, br: 0, seen: 0, lamp: 1, off: Math.sin(i * 2.7) * 0.32, ...looks(i) });
-function string() { const n = N; n.cars = []; n.total = HOLD.cars; for (let i = 0; i < HOLD.cars; i++) { const c = carNo(i); c.s = 224 - i * HOLD.gap; n.cars.push(c); n.out++; } }
+function string() { const n = N; n.cars = []; n.total = HOLD.cars; for (let i = 0; i < HOLD.cars; i++) { const c = carNo(i); c.s = 20 + (HOLD.cars - 1 - i) * HOLD.gap; n.cars.push(c); n.out++; } }
 const lies = s => Math.abs(N.th) * s < wide(s) * 0.86 && N.beam > 0.5;
 function drive(dt) {
     const n = N, L = n.cars; if (!L.length && n.out >= n.total) { n.S.cars(L); return; } const last = L[L.length - 1]; if (n.out < n.total && (!last || last.s > 18 + HOLD.gap)) { const c = carNo(n.out); c.s = 18; if (last) c.s = Math.min(18, last.s - HOLD.gap); L.push(c); n.out++; }
@@ -144,12 +144,12 @@ async function play(n) {
     n.phase = "turn"; n.calm = 0.95; n.W.thunder(1, 0); rumble(0.7, 0.6, 320); void over(0.28, k => { sunAt([FIRST[0] * (1 - k), FIRST[1]]); }); await over(0.40, k => { n.beam = 1 - k; n.wind = 0.8 * k; }); if (gone()) return;
     S.rain.visible = true; U.uDawn.value = 0; sunAt([0, FIRST[1]]); U.uStars.value = 0; H.lulu.visible = false; H.young.visible = true; S.lay(null); U.uWet.value = 1; U.uRoad.value = ROAD.half; string(); await wait(0.45); if (gone()) return; n.L.lit(); await over(0.5, k => { n.beam = k; }); if (gone()) return;
     n.phase = "cars"; n.want = true; n.next = HOLD.first; n.log.push("cars");
-    await when(() => n.cars.length && n.cars[n.cars.length - 1].s > 164 || !n.cars.length); if (gone()) return;
+    await wait(HOLD.door); if (gone()) return;
     // the last car, from right below, the door on the other side only just shut
     n.phase = "last"; n.E.door(); await wait(0.8); if (gone()) return; n.E.leaves(); { const c = carNo(99); Object.assign(c, { s: 24, v: 3, vmax: HOLD.his, last: true, col: HIS, load: -1, off: 0 }); n.cars.push(c); n.total++; n.out++; } await wait(0.9); if (gone()) return; n.log.push("voice"); void talk.say("backinfivethen");
     await when(() => n.through >= n.total); if (gone()) return; n.log.push("allthrough"); n.want = true;
     // and nobody. The water closes, from the sides, without a sound
-    n.phase = "empty"; n.still = -1e3; n.shut = 0; n.gust = null; n.next = 1e3; await wait(1.0); if (gone()) return; n.calm = 0.35; n.E.closes(); await over(5, k => { U.uRoad.value = lerp(ROAD.half, -6, k); U.uEnd.value = 0.4 - 0.62 * k; }); if (gone()) return; n.shut = 1; n.still = 0; n.next = 12; n.log.push("closed");
+    n.phase = "empty"; n.still = -1e3; n.shut = 0; n.gust = null; n.next = 1e3; await wait(0.4); if (gone()) return; n.calm = 0.35; n.E.closes(); await over(4.4, k => { U.uRoad.value = lerp(ROAD.half, -6, k); U.uEnd.value = 0.4 - 0.62 * k; }); if (gone()) return; n.shut = 1; n.still = 0; n.next = 12; n.log.push("closed");
     await when(() => n.phase === "done"); if (gone()) return; n.want = false; facts().waited = n.kind; await morning(n); if (gone()) return; if (n.res) n.res();
 }
 /** Whoever held it sees it get light, in a few seconds, as if they were five minutes; whoever let go: it's as dark as it can be, and out of it the morning comes. And there are two hands on the brass. */
@@ -158,14 +158,14 @@ async function morning(n) {
     U.uWet.value = 0; U.uTwo.value = n.two = 0; S.rain.visible = false; n.cars = []; n.goal = n.th = 0; n.armA = 0; n.holds = true; n.beam = 0.25; H.young.visible = false; H.lulu.visible = H.mirel.visible = true; H.lulu.on(1).position.set(0, 0, -1.435); S.tea.visible = true; U.uEnd.value = 0.4; H.mirel.on(1).position.set(0, 0, -1.565); S.lay(written()); cut("hands"); n.calm = 0.1;
     const from = n.held ? [0.75, 0.05] : [0, -0.03], to = AFTER; sunAt(from); if (n.held) void fade(0, 0.9, "#ffd2a8"); void over(n.held ? 3 : 2.6, k => sunAt([lerp(from[0], to[0], k), lerp(from[1], to[1], k)])); n.E.morning(); n.log.push("morning"); await wait(n.held ? 0.8 : 1.5); if (gone()) return;
     const say = async (...l) => { for (const id of l) { await talk.say(id); if (gone()) return true; } return false; };
-    if (await say({ once: "thoughtsotoo", again: "iletgo", five: "thatsfivenow" }[n.kind])) return; await wait(0.3); if (gone()) return;
+    if (await say({ once: "thoughtsotoo", again: "iletgo", five: "thatsfivenow" }[n.kind])) return; await wait(0.1); if (gone()) return;
     // look
-    glide("bend", 2.6); n.log.push("look"); if (await say("twolights")) return; await wait(0.6); if (gone()) return; if (await say("twopuddles")) return; await wait(0.7); if (gone()) return; glide("hands", 1.8); await wait(0.6); if (gone()) return;
-    if (await say("lastcar", "goodseat")) return; await wait(0.3); if (gone()) return;
+    glide("bend", 1.9); n.log.push("look"); if (await say("twolights")) return; await wait(0.35); if (gone()) return; if (await say("twopuddles")) return; await wait(0.4); if (gone()) return; glide("hands", 1.5); await wait(0.3); if (gone()) return;
+    if (await say("lastcar", "goodseat")) return; await wait(0.1); if (gone()) return;
     // the one picture of the two of them: she gives her the tea, and looks at her, from the slippers up
-    await fade(1, 0.3); if (gone()) return; const T = n.U2 = ALOFT.aloft(S); H.lulu.visible = H.mirel.visible = false; S.tea.visible = false; T.show(true).give(0); T.dawn(1); T.M.feel("proud"); T.L.feel("spent"); T.L.look(T.tea); T.M.look(T.tea); T.day(U.uDay.value); T.post.visible = false; T.tick(0); cut("gives"); lens(0); n.log.push("tea"); await fade(0, 0.4); if (gone()) return;
-    await over(1.3, k => T.give(k)); if (gone()) return; n.E.cup(); T.L.look(T.headOf(T.M)); T.L.feel("smile"); T.upward(0); await wait(0.5); if (gone()) return; await over(1.7, k => T.upward(k)); if (gone()) return; T.M.feel("warm"); n.log.push("up");
-    await say("lookwhatcame"); await wait(1.0); if (gone()) return; await fade(1, 0.8, "#ffd2a8");
+    await fade(1, 0.3); if (gone()) return; const T = n.U2 = ALOFT.aloft(S); H.lulu.visible = H.mirel.visible = false; S.tea.visible = false; U.uSun.value.x = 0.80; U.uSun.value.z = 0.60; T.show(true).give(0); T.dawn(1); T.M.feel("proud"); T.L.feel("spent"); T.L.look(T.tea); T.M.look(T.tea); T.day(U.uDay.value); T.post.visible = false; T.tick(0); cut("gives"); lens(0); n.log.push("tea"); await fade(0, 0.4); if (gone()) return;
+    await over(1.3, k => T.give(k)); if (gone()) return; n.E.cup(); T.L.look(T.headOf(T.M)); T.L.feel("smile"); T.upward(0); await wait(0.3); if (gone()) return; await over(1.4, k => T.upward(k)); if (gone()) return; T.M.feel("warm"); n.log.push("up");
+    await say("lookwhatcame"); await wait(0.8); if (gone()) return; await fade(1, 0.8, "#ffd2a8");
 }
 export const COND = {}, PLACES = {}, SETS = { hold: { need, enter } };
 export const ACT = { hdgo: () => new Promise(res => { if (N) N.res = res; else res(); }) };

@@ -52,7 +52,7 @@ export function aloft(S) {
             }[name];
         },
         tick(dt, o = {}) {
-            if (!root.visible) return; const who = talk.speaking(), night = 1 - day; front.intensity = 2.3 * night + 1.1 * day; front.color.set("#ffd9a6").lerp(_w, day); if (dawn) { front.color.lerp(_red, dawn * day * 0.8); front.intensity *= 1 + 0.9 * dawn * day; } cool.intensity = 0.7 * night + 1.0 * day; glass.emissiveIntensity = 0.9 * night + 0.12; bulb.material.color.set("#ffe9bd").multiplyScalar(0.35 + 0.65 * night);
+            if (!root.visible) return; const who = talk.speaking(), night = 1 - day; front.intensity = 2.3 * night + 1.1 * day; front.color.set("#ffd9a6").lerp(_w, day); if (dawn) { front.color.lerp(_red, dawn * day); front.intensity *= 1 + 1.3 * dawn * day; } cool.intensity = 0.7 * night + 1.0 * day; glass.emissiveIntensity = 0.9 * night + 0.12; bulb.material.color.set("#ffe9bd").multiplyScalar(0.35 + 0.65 * night);
             if (teaK >= 0) {
                 const k = teaK * teaK * (3 - 2 * teaK), g = 0.045, wM = cl(1.25 - teaK * 1.6), wL = cl((teaK - 0.35) * 2.6); at(M, 0.02, 0.86, 0.27, a); at(L, 0.0, 0.92, 0.25, b); q.lerpVectors(a, b, k); q.y += Math.sin(k * PI) * 0.03; tea.position.copy(q); root.worldToLocal(tea.position);
                 for (const [f, w] of [[M, wM], [L, wL]]) { const s = Math.sin(f.obj.rotation.y), c = Math.cos(f.obj.rotation.y), H = (e, left) => ({ x: q.x + c * e, y: q.y + 0.035, z: q.z - s * e, w, left, g: 0.42 }); f.hand = w > 0.01 ? H(-g, false) : null; f.hand2 = w > 0.01 ? H(g, true) : null; }

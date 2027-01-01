@@ -106,8 +106,10 @@ function lens(dt) {
     const [a, b, f] = n.T.shot(n.shot)[c.aspect < 1 ? "t" : "w"]; c.position.set(...a); c.position.x += Math.sin(n.t * 0.5) * 0.005; c.position.y += Math.sin(n.t * 0.83) * 0.003; c.up.set(0, 1, 0); c.lookAt(_a.set(...b)); c.fov = f; c.near = 0.08; c.updateProjectionMatrix();
 }
 const _a = new V3();
+/** From outside one looks the other way, and there too the sky is a morning's: its light comes from behind them, beside the picture. */
+const turned = on => { const s = N.U.uSun.value; if (!N.sunAt) N.sunAt = [s.x, s.z]; const [x, z] = on ? [0.80, 0.60] : N.sunAt; s.x = x; s.z = z; };
 /** From outside, through the clean place: the two of them, or one. null: back in. */
-async function out(shot, sec = 0.22) { const n = N; await fade(1, sec, COLOR); if (N !== n) return; n.inside = !shot; n.G.outside(!!shot); n.T.show(!!shot); n.S.tiller.visible = false; if (shot) n.shot = shot; lens(0); n.T.tick(0); void fade(0, sec + 0.08, COLOR); }
+async function out(shot, sec = 0.22) { const n = N; await fade(1, sec, COLOR); if (N !== n) return; n.inside = !shot; n.G.outside(!!shot); n.T.show(!!shot); turned(!!shot); n.S.tiller.visible = false; if (shot) n.shot = shot; lens(0); n.T.tick(0); void fade(0, sec + 0.08, COLOR); }
 
 function tick(dt, Pr) {
     const n = N, { U, T } = n; n.t += dt; const use = !!(Pr && (Pr.interact || Pr.confirm)), tapped = n.tap; n.tap = false; if (n.want && (use || tapped)) n.hit = true; THUMBS.stick(n.on ? "soft" : "off");
@@ -129,7 +131,7 @@ async function play(n) {
     // two: her window, and what's in it
     await next(1); if (gone()) return; await some(0.4, 6); if (gone()) return; if (await say("hadabulb")) return; await clean(); if (gone()) return; await wait(0.4); if (gone()) return; if (await say(facts().crate ? "isawit" : "thewholetime")) return; await wait(0.3); if (gone()) return;
     // what she really means, through the place that's clean
-    n.on = false; T.M.look(_far); T.L.look(T.headOf(T.M)); T.L.feel("spent"); T.M.feel("sad"); await out("two"); if (gone()) return; if (await say("wouldtheycome")) return; await wait(0.3); if (gone()) return; T.M.look(T.headOf(T.L)); if (await say("soicame")) return; T.M.feel("warm"); await wait(0.6); if (gone()) return;
+    n.on = false; T.M.look(_far); T.L.look(T.headOf(T.M)); T.L.feel("calm"); T.M.feel("warm"); await out("two"); if (gone()) return; if (await say("wouldtheycome")) return; await wait(0.3); if (gone()) return; T.M.look(T.headOf(T.L)); if (await say("soicame")) return; T.L.feel("warm"); await wait(0.6); if (gone()) return;
     if (await say("dontyoucome")) return; await wait(0.3); if (gone()) return; T.L.look(T.headOf(T.M)); if (await say("anybodycansend")) return; await out("mirel", 0.12); if (gone()) return; T.M.look(_lens); await wait(0.3); if (gone()) return; T.M.feel("warm"); if (await say("wantthem")) return; await wait(0.7); if (gone()) return;
     // her hand. It's wet
     await out("hands", 0.12); if (gone()) return; T.M.look(T.headOf(T.L)); T.L.look(T.M.B.handR); T.hold(0, 0); n.log.push("hand"); await over(0.6, k => T.hold(k, 0)); if (gone()) return; n.want = true; n.hit = false; const took = await when(() => n.hit, TH.hand); n.want = false; if (gone()) return; n.log.push(took ? "does" : "shetakes"); await over(took ? 0.45 : 1.0, k => T.hold(1, k, !took)); if (gone()) return; noise(0.05, 0.05, 700); rumble(0.3, 0.2, 90); T.L.look(T.headOf(T.M)); T.L.feel("smile"); T.M.feel("smile"); await wait(0.6); if (gone()) return; n.shot = "two"; if (await say("ipromise")) return; await wait(0.8); if (gone()) return; await out(null); if (gone()) return; T.hold(-1);

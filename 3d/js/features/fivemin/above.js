@@ -22,6 +22,7 @@ import { lines, LIGHT, makeHold, mid, placeRound, ROAD, round, wide } from "./ho
 import { looks, makeCars } from "./holdcars.js";
 import { horn } from "./holdhorn.js";
 import { house } from "./holdhouse.js";
+import { flock } from "./flock.js";
 import * as ALOFT from "./aloft.js";
 import { note, read, SHEET } from "./wrote.js";
 import { road } from "./line.js";
@@ -39,7 +40,7 @@ export const need = () => { fetchSounds("lamp"); X.load("above"); return Promise
 export function enter() {
     HUD.prompt(""); const low = !!ctx.gfx && ctx.gfx.tier === "low", S = makeHold({ dawn: true, low, where: placeRound }), T = ALOFT.aloft(S), H = house(S), W = X.storm("lamp"), L = lines(facts().wrote, facts().own); S.set.camera.far = 2600; S.U.uRound.value = 1; S.U.uDawn.value = 1; S.lay(L); T.show(true);
     N = { S, T, H, W, low, L, way: road(facts().wrote || L), lamp: X.lamp(W), Z: waits(), t: 0, log: [], shot: "two", th: -1.95, om: 2 * PI / AB.every, motor: true, phase: "round", hold: "", cars: [], rang: new Set(), dingT: 0, dings: 0, f: new Map(), touched: -9, air: null, go: null, goal: null, free: { u: 0, v: 0, d: 1, a: 0 }, up: 1, sun: [...AB.sun.room], want: false };
-    N.string = makeCars(S.add, S.shader, { max: 4, light: LIGHT, where, bare: true }); N.dots = dots(S, L); N.dots.visible = false; N.bodies = bodies(S); T.dawn(1); A.setMusic(null); sun(0); lens(0); setState("smAbove"); void play(N);
+    N.string = makeCars(S.add, S.shader, { max: 4, light: LIGHT, where, bare: true }); N.dots = dots(S, L); N.dots.visible = false; N.bodies = bodies(S); N.flock = flock(S, LIGHT); T.dawn(1); A.setMusic(null); sun(0); lens(0); setState("smAbove"); void play(N);
 }
 registerState("smAbove", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
@@ -53,12 +54,12 @@ const dawn = (name, at) => { const n = N, [d, y, sec] = AB.sun[name]; n.rise = {
 function sun(dt) { const n = N, U = n.S.U, R = n.rise; if (R) { R.t += dt; const k = cl(R.t / R.sec); n.sun = [lerp(R.from[0], R.to[0], k), lerp(R.from[1], R.to[1], k)]; if (k >= 1) n.rise = null; } const [d, y] = n.sun; U.uDay.value = d; U.uSun.value.y = y; U.uStars.value = cl(1 - d * 2.6); n.H.day(d); n.T.day(d); if (n.S.gold) n.S.gold.day(d); }
 
 
-/** From up there a coin is three points on the glass: here each has a point of light that never gets smaller than that. */
+/** From up there a coin is three points on the glass: here each has a point of light that never gets smaller than that. uRun: a brighter one runs down the rows, row by row, to whoever is coming (metres from the tower). */
 function dots(S, L) {
-    const g = new THREE.BufferGeometry(), p = []; for (const c of L) { placeRound(c.u, c.v, _a); p.push(_a.x, 0.4, _a.z); } g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
-    return S.add(new THREE.Points(g, S.shader({ transparent: true, depthWrite: false, vertexShader: `uniform float uPx,uMin;varying float vL,vS;
+    const g = new THREE.BufferGeometry(), p = [], s = []; for (const c of L) { placeRound(c.u, c.v, _a); p.push(_a.x, 0.4, _a.z); s.push(ROAD.from + c.u); } g.setAttribute("s", new THREE.Float32BufferAttribute(s, 1)); g.setAttribute("position", new THREE.Float32BufferAttribute(p, 3));
+    return S.add(new THREE.Points(g, S.shader({ uniforms: Object.assign({}, S.U, { uRun: { value: -900 } }), transparent: true, depthWrite: false, vertexShader: `attribute float s;uniform float uPx,uMin,uRun;varying float vL,vS,vR;
 ${LIGHT}
-void main(){vec4 m=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;float w=uPx*1.5/-m.z;vS=1.-smoothstep(9.,26.,w/uMin*2.);gl_PointSize=max(uMin*2.1,w*1.4);vL=lying(position.xz);}`, fragmentShader: `varying float vL,vS;void main(){float r=length(gl_PointCoord-.5)*2.;float a=(1.-smoothstep(.45,1.,r))*vS;vec3 c=mix(vec3(.80,.40,.05),vec3(1.10,.60,.10),clamp(vL,0.,1.));gl_FragColor=vec4(c,a*.95);${END}}` })));
+void main(){vec4 m=viewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;float w=uPx*1.5/-m.z;vS=1.-smoothstep(9.,26.,w/uMin*2.);float r=(s-uRun)/10.;vR=exp(-r*r);gl_PointSize=max(uMin*2.1,w*1.4)*(1.+.45*vR);vL=lying(position.xz);}`, fragmentShader: `varying float vL,vS,vR;void main(){float r=length(gl_PointCoord-.5)*2.;float a=(1.-smoothstep(.45,1.,r))*vS;vec3 c=mix(vec3(.80,.40,.05),vec3(1.10,.60,.10),clamp(vL,0.,1.))+vec3(.75,.50,.20)*vR;gl_FragColor=vec4(c,a*.95);${END}}` })));
 }
 
 // ── who's on the road ──
@@ -85,7 +86,7 @@ function drive(dt) {
         c.v += cl(v - c.v, -9 * dt, 6 * dt); c.s += c.v * dt; c.brake += ((v < c.v - 0.4 || c.v < 0.4 ? 1 : 0) - c.brake) * tau(dt, 12); c.lamp = 1 - ease((c.s - ROAD.bend - 26) / 26);
         if (i < 2 && c.s > ROAD.from - 2) for (let k = 0; k < n.L.length; k++) { const q = n.L[k], id = k + i * 1e4; if (Math.abs(q.u + ROAD.from - c.s - 2) < 0.9 && !n.rang.has(id)) { n.rang.add(id); if (Math.abs(q.v - vAt(c, c.s)) < 2.6) { if (!i) n.dings++; ring(q, i ? 0.22 : 0.62); } } }
     }
-    n.string(L); n.bodies.forEach((m, i) => { const c = L[i]; m.visible = !!c; if (c) { where(c, _a, _b); m.position.copy(_a); m.rotation.y = Math.atan2(-_b.x, -_b.z); } });
+    const big = n.string.grow = 1 + 0.75 * n.high; n.string(L); n.bodies.forEach((m, i) => { const c = L[i]; m.visible = !!c; if (c) { where(c, _a, _b); m.position.copy(_a); m.rotation.y = Math.atan2(-_b.x, -_b.z); m.scale.setScalar(big); } });
 }
 const STEPS = [0, 2, 4, 7, 9];
 /** The coin says its note again, the one it had when it was laid (never two in one breath). */
@@ -142,6 +143,7 @@ function tick(dt, Pr) {
     if (n.cars.length) drive(dt); n.W.update({ t: n.t, wind: 0.10, windZ: 0, calm: 0.16 }); lens(dt); if (n.air) { const y = n.S.set.camera.position.y, h = ease((y - 40) / 160); U.uHigh.value = h; n.dots.visible = h > 0.02; n.H.roof.visible = y > 40; n.high = h; } else n.high = 0;
     // (from up there the beam is a long white plank: softer, so that the gold in it stays gold)
     U.uBeam.value = n.up * (1 - 0.40 * n.high); n.H.glow(n.high); n.H.tick(dt, n.t); n.S.update(dt, n.t); if (n.S.gold && n.high) n.S.gold.beam(n.th - PI / 2, 0.5 - 0.36 * n.high, [0, 0]); n.T.tick(dt); n.Z.tick(dt);
+    if (n.air) n.flock.tick(dt, n.t, n.up > 0.5 ? n.th : 9, n.high); const R = n.dots.material.uniforms.uRun, he = n.cars[0]; if (!he || !n.high) R.value = -900; else { const at = Math.max(he.s, 0); R.value = R.value < at - 24 ? AB.len : R.value - dt * 105; }
 }
 const click = () => { tone(520, 0.05, "triangle", 0.05, 380); noise(0.04, 0.03, 2200); rumble(0.2, 0.3, 40); };
 
