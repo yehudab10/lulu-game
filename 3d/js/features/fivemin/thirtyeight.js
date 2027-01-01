@@ -8,7 +8,6 @@ import * as HUD from "../../hud.js";
 import * as A from "../../audio.js";
 import { tone, noise } from "../interiors/fx.js";
 import { ensureModels } from "../../models.js";
-import { steady } from "./steady.js";
 import * as talk from "./talk.js";
 import { facts } from "./state.js";
 import { ears, fetchHome } from "./ears.js";
@@ -50,7 +49,7 @@ export function enter() {
     HUD.prompt(""); const her = dressed(FOLK.mirel()), S = makeLobby({ back: facts().came === "late", her }), L = F.lulu(), b = FOLK.bunim(), cu = FOLK.cushion(); S.set.scene.add(L.obj, b.obj); S.inn.add(cu); her.feel("calm"); her.pose("sit", 0); cu.position.set(TH.him[0], 0.50, TH.cush); cu.rotation.y = PI + 0.05;
     b.obj.position.set(TH.him[0], 0, TH.him[1]); b.obj.rotation.y = PI; b.pose("puff", 0); b.feel("breath"); S.paper = 1; S.window = 1; S.small = 1; S.n = 37; S.snip = 0.35;
     N = { S, L, b, her, ears: ears("lobby"), t: 0, ht: 0, idle: 0, phase: "hall", way: shortHall(S.set, { low: gfx.tier === "low" }), p: new V3(8.4, 0, -9.2), h: 0, v: 0, step: 0, c: new V3(), l: new V3(), fov: 50, snap: true, glide: 1, done: new Set(), later: [], may: 0, did: 0, busy: false, self: false, auto: false, mood: "calm", bh: PI, bv: 0, bway: null };
-    N.way.g.position.set(HL.small[0], 0, HL.back); N.shot = ""; cut("hall"); lens(0); cue("hall.lampson", () => tone(140, 0.4, "sine", 0.05, 190)); steady(S.set.scene, 6); setState("smBunim");
+    N.way.g.position.set(HL.small[0], 0, HL.back); N.shot = ""; cut("hall"); lens(0); cue("hall.lampson", () => tone(140, 0.4, "sine", 0.05, 190)); setState("smBunim");
 }
 registerState("smBunim", {
     hud: true, touch: true, pausable: true, world: false, driving: false,

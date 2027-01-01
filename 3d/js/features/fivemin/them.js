@@ -2,7 +2,6 @@
 // The morning: the sun is just up, and it has salt on all the panes to shine into. Two rags, three panes, three or four strokes each, and behind each there's something: the town, tiny and pink · her own window · the sea, and it's coming.
 // A finger rubs, the stick does, ✋ or a tap on the glass is one stroke across. Whoever stops: Mirel goes on wiping, and goes on talking. What she really means is said from outside, through the place that's clean.
 // Then her hand, and it's wet. Whoever doesn't take it: she takes Lulu's. The last pane looks out over the road to where the sun is.
-import { steady } from "./steady.js";
 import { works } from "./lap.js";
 import * as THREE from "three";
 import { ctx, registerState, setState } from "../../core/ctx.js";
@@ -40,7 +39,7 @@ export function enter() {
     HUD.prompt(""); const low = !!ctx.gfx && ctx.gfx.tier === "low", S = makeHold({ dawn: true, sun: 0.30, low, where: placeRound }), T = ALOFT.aloft(S), H = house(S), W = X.storm("lamp"), U = S.U; S.set.camera.far = 2600; U.uRound.value = 1; U.uBeam.value = 0; U.uDawn.value = 1; U.uDay.value = SUN[0][0]; U.uSun.value.y = SUN[0][1]; U.uStars.value = 0; S.lay(lines(facts().wrote, facts().own)); S.tiller.visible = false; T.post.visible = false; T.show(false); S.tiller.visible = false; H.roof.visible = true; midwood(S); T.dawn(1); H.bulb(true);
     const G = saltpane(S), rags = {}; for (const who of ["lulu", "mirel"]) rags[who] = rag(who, S);
     N = { S, T, H, W, G, U, low, rags, Z: waits(), t: 0, log: [], i: 0, inside: true, on: false, rise: 0, want: false, hit: false, tap: false, f: { on: false }, last: 0, stroke: null, hers: null, pose: { lulu: [0.16, -0.36], mirel: [-0.16, -0.30] }, share: 0, squeak: 0, still: false, shot: "two" };
-    G.see(...view(0)); A.setMusic(null); lens(0); steady(S.set.scene, 8); setState("smThem"); void play(N);
+    G.see(...view(0)); A.setMusic(null); lens(0); setState("smThem"); void play(N);
 }
 const view = i => [VIEWS[i][0], VIEWS[i][1], VIEWS[i][2]];
 registerState("smThem", {
