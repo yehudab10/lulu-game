@@ -17,6 +17,9 @@
 // NEWEST FIRST. Ids are unique and never reused. Landing something a player would notice? Add ONE entry here (≤ 2 a
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
+    // ── 2027-01-01 ──
+    { id: "story-long-night", date: "2027-01-01", kind: "small", emoji: "🌅", title: "The long night got shorter",
+      text: "The end of Story Mode's fifth chapter moves along now. Keep your hand on things up there: it goes quicker when you help." },
     // ── 2026-12-31 ──
     { id: "story-down-the-hall", date: "2026-12-31", kind: "small", emoji: "🌙", title: "The story goes down the hall",
       text: "Season two has a fifth chapter. Somebody needs help with the furniture and won't say what she likes. Go on takes you straight there." },
