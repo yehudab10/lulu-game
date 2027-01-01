@@ -33,10 +33,10 @@ async function waitOn(page, code, ms = 90000) {
 /** Wait about `n` frames of `page` (a real-time sleep can be 0 frames or 300 on a CI runner). */
 async function framesOn(page, n) {
   if ((n | 0) > 0 && await FW.framesGate(page, n)) return true;
-  const f0 = await page.evaluate(`window.__lulu3d ? __lulu3d.frames : 0`).catch(() => 0);
+  const f0 = await evalT(page, `window.__lulu3d ? __lulu3d.frames : 0`, 0);
   const cap = Date.now() + Math.max(60000, n * 2000);
   while (Date.now() < cap) {
-    const f = await page.evaluate(`window.__lulu3d ? __lulu3d.frames : 0`).catch(() => 0);
+    const f = await evalT(page, `window.__lulu3d ? __lulu3d.frames : 0`, 0);
     if (f - f0 >= n) return true;
     await sleep(60);
   }
@@ -119,7 +119,7 @@ async function guestPage(t, label, save2d, query, viewport = { width: 640, heigh
     frames: n => framesOn(page, n),
     async until(code, what, ms = 90000) {
       if (await waitOn(page, code, ms)) return true;
-      t.check(`${label}: ${what}`, false, "timed out in " + await page.evaluate(`window.__lulu3d && (__lulu3d.state + " @ frame " + __lulu3d.frames)`).catch(() => "?"));
+      t.check(`${label}: ${what}`, false, "timed out in " + await evalT(page, `window.__lulu3d && (__lulu3d.state + " @ frame " + __lulu3d.frames)`, "? (the page says nothing)", 20000));
       return false;
     },
   };
