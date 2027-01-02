@@ -28,8 +28,8 @@ return night;
 float rim=o*(1.-o)*4.;return mix(storm*(1.+uClear*1.2),night,o)+vec3(.085,.105,.140)*rim*rim*(.35+1.6*pow(m,5.))*uClear;
 #endif
 }
-// (k: how closely they stand)
-float field(vec3 d,float sharp,float s){vec2 q=d.xz/(d.y+.42)*s,i=floor(q),f=fract(q)-.5;float h=h1(i+3.7),k=smoothstep(.55,1.,h);if(k<=0.)return 0.;vec2 o=(vec2(h1(i+1.3),h1(i+8.1))-.5)*.72;float r=length(f-o);return k*k*exp(-r*r*sharp)*1.35;}
+// (k: how closely they stand. Divided by d.y + 1, a round spot stays round wherever it is; with .42 every star low over the sea was two and a half times as wide as high, a dash)
+float field(vec3 d,float sharp,float s){vec2 q=d.xz/(d.y+1.)*2.1*s,i=floor(q),f=fract(q)-.5;float h=h1(i+3.7),k=smoothstep(.55,1.,h);if(k<=0.)return 0.;vec2 o=(vec2(h1(i+1.3),h1(i+8.1))-.5)*.72;float r=length(f-o);return k*k*exp(-r*r*sharp)*1.35;}
 float stars(vec3 d,float sharp){return field(d,sharp,17.);}
 `;
 /** TWO OF EACH, the dome and the water (waterset.js), for the phone's sake: 0 while it rains nothing of the clear sky is reckoned · 1 it opens · and, alone, 2 (open: true): where it's open from the first picture on there are no clouds to reckon. Both are there from the start, so that the second is ready when the first star comes. mk(CLEAR: 0 | 1 | 2) → a mesh. Gives back turn(clear): which of them one sees. */
