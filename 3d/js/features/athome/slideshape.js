@@ -49,7 +49,6 @@ export async function warm(s, most = 3) {
     const R = ctx.renderer, S = s.set && s.set.scene, C = s.set && s.set.camera; if (!R || !S || !R.compileAsync) return s;
     try {
         const v = ctx.view; ctx.view = { scene: S, camera: C }; try { feetFrame([]); } finally { ctx.view = v; }
-        if (S.userData.steady) S.userData.steady.look(C);          // (fivemin/steady.js: lamps hung up after it was called don't count from the first picture on. Here it's before that, and with them counted every shader would be one too many, and the right ones missing)
         await Promise.race([R.compileAsync(S, C), new Promise(r => setTimeout(r, most * 1000))]); if (s.gone) return s;
         // (the pictures; and the shapes, by drawing all of it once, in one plain color, onto eight points nobody sees)
         const hid = [], flat = new THREE.MeshBasicMaterial(), T = new THREE.WebGLRenderTarget(8, 8), was = R.getRenderTarget(), sh = R.shadowMap.autoUpdate, bg = S.background; S.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ["map", "emissiveMap", "alphaMap", "normalMap"]) if (m[k] && m[k].image) R.initTexture(m[k]); hid.push([o, o.visible, o.frustumCulled]); o.visible = true; o.frustumCulled = false; });
