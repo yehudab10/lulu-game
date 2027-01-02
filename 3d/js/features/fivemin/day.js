@@ -112,7 +112,8 @@ function tick(dt) {
     // the others keep to the right lane, and nobody comes where the coins lie on the wrong side
     if (ctx.traffic) for (const c of [...ctx.traffic.cars]) { if (c.dir > 0 && c.d < 4 && c.d > 0) c.d = 5.25; if (c.dir < 0 && c.s > 13900 && c.s < 14330 || c.s > 17840 && Math.abs(c.s - s) > 70) ctx.traffic.remove(c); }
     // nothing at all: the car coasts, a minivan honks, Dina says so; after half a minute it drives itself, gently
-    if (D.gas || D.shot < DAY.shot || D.bank.on || D.bank.home) { D.coast = 0; } else if (car.speed < 9 || D.selfT) { D.coast += dt; if (D.coast > 4 && !D.said1 && talk.idle()) { D.said1 = 1; D.ears.van(); talk.say("pressgas"); } if (D.coast > 30 || given()) D.selfT = 1; } if (D.gas) { D.selfT = 0; if (car.speed > 12) D.said1 = 0; }
+    if (D.gas || D.shot < DAY.shot || D.bank.on || D.bank.home) { D.coast = 0; } else if (car.speed < 9 || D.selfT) { D.coast += dt; if (D.coast > 4 && !D.said1 && talk.idle()) { D.said1 = 1; D.ears.van(); if (!D.saidGas) { D.saidGas = 1; talk.say("pressgas"); } }          // (once: after that the horn behind her is enough)
+        if (D.coast > 30 || given()) D.selfT = 1; } if (D.gas) { D.selfT = 0; if (car.speed > 12) D.said1 = 0; }
     // the long way round is long: she comes out where she turned
     const rev = Math.cos(car.h - road().at(s, {}).h) < -0.3 && car.speed > 5; D.back = rev ? D.back + dt : 0; if (D.back > 1.6 && !D.saidLong) { D.saidLong = 1; talk.say("longway"); } if (s < D.maxS - DAY.far && !D.round) { D.round = 1; D.roundTrip(D.maxS - 30, () => { D.round = 0; D.saidLong = 0; D.back = 0; }); }
 }
