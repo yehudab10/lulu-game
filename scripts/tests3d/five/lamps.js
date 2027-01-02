@@ -4,7 +4,7 @@
 // from "a,b,c": just these three (a way through the chapter that isn't the order of its list).
 const PATIENCE = 200 * 30, WALL = 14 * 60000;
 /** Scenes that still change their lamps in the open picture: said, but not red. Whoever mends one takes it off. */
-const KNOWN = ["strings", "windows", "bunim", "bigwater", "turnoff", "thirtynine", "comein", "hmempty", "hmrooms", "hmpast", "htseven", "hcnothing"];
+const KNOWN = ["strings", "windows", "turnoff", "comein", "hmempty", "hmrooms", "hmpast", "htseven", "hcnothing"];
 module.exports = (name, ch, from = "", to = "") => ({
   name, byname: true, save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: "medium" } }, hasTouch: true, viewport: { width: 390, height: 844 },
   async run(t) {
