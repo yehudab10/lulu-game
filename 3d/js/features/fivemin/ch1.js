@@ -27,7 +27,7 @@ export const CH1 = { n: 1, name: "THE BULB", beats: [
         1.6, "thebulb", "biglight", "whygarage", "someplace", ["until", "strapped"], 0.5, "sweaterbag", "wearing", "taketwo", ["go", "tug"], 0.9, "comehome", "knocking", "late", ["until", "drovehome"], ["beat", "road"] ] },
     // 1.5 · the road without coins
     { id: "road", cut: true, from: { car: { s: 18800 }, load: true, mirel: "walk" }, steps: [
-        ["until", "dark", [[14, ["go", "flash"]], [32, ["if", "wrong", ["wrongway"]]]]], "huh",
+        ["until", "dark", [[14, ["go", "flash"]]]], "huh",
         ["until", "met", [[12, ["if", "nobodyyet", ["fiveisaid"]]], [90, ["go", "flash"]]]],
         ["if", "passed", [["go", "arm"], ["beat", "alone"]]] ] },
     { id: "hitch", from: { car: { s: 17548, d: -5.6 }, load: true, mirel: "wait", mirelAt: { s: 17538 } }, steps: [

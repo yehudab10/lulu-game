@@ -6,6 +6,7 @@
 //     S.cut(name, over)               a picture out of S.SHOTS: { up: [x, y, z, x, y, z, fov], wide: […], to: { up, wide }, sec, light }; over: seconds to get there from the last one, 0: a cut
 //     S.follow({ yaw, d, h, … })      behind her; the player walks (S.free = true). S.solid: boxes she goes round
 //     await S.hand(where, most)       ✋ over a point of the room, until it's pressed (true) or `most` seconds are over (false: then the scene goes on by itself)
+//     ONE THING, ONE TAP              where one ✋ is offered, a short tap anywhere in the lower two thirds of the picture is a press on it (ONE, at the end). S.notIt(): this finger meant something of the scene's own, another button for instance
 //     S.say(id)                       a line; S.on[id] = what one does with it
 import * as THREE from "three";
 import { ctx, registerState, setState } from "../../core/ctx.js";
@@ -21,7 +22,7 @@ import { isWide } from "./still.js";
 import "./lines.js";
 export const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, soft = k => (k = cl(k), k * k * (3 - 2 * k)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), tau = (dt, r) => 1 - Math.exp(-dt * r);
 const _a = new V3(), _b = new V3(), _c = new V3();
-let N = null; export const now = () => N;
+let N = null, D = null; export const now = () => N;
 export function show(n) { N = n; setState("smHere"); }
 
 /** Seconds of walking about without anything having come of it */
@@ -60,6 +61,8 @@ export class Scene {
     // ── words, the hand ──
     say(id) { this.said.push(id); const f = this.on[id]; if (f) this.Z.when(() => talk.log[talk.log.length - 1] === id && talk.speaking(), 8).then(ok => { if (ok && !this.gone) f(); }); return talk.say(id); }
     async hand(where, most = 1e9) { const q = this.asks = { where, hit: false }; promptAt.q = q; const ok = await this.when(() => q.hit, most); if (this.asks === q) this.asks = null; return ok; }
+
+    notIt() { D = null; }
 
     // ── the lens ──
     cut(name, over = 0) { const S = this.SHOTS[name]; if (!S) return void console.error("[story] no picture", name); this.F = null; this.shot = name; this.S = S; this.st = 0; this.over = over; this.lo0 = this.lo || 0; if (over) { this.c0 = this.c.clone(); this.l0 = this.l.clone(); this.f0 = this.fov; } else this.snap = true; faces(this.set.camera, ...(S.about || []).map(k => this[k] && this[k].f)); if (S.go) S.go(); }
@@ -100,3 +103,16 @@ registerState("smHere", {
 addTouchButton({ id: "smHere", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && N.hot && !N.only) });          // (only: a scene that wants nothing but the sign in the picture, and takes a finger anywhere for it)
 // (a finger right on the ✋ in the picture: night.js finds out, and asks here. While she walks about it's a press; where a scene waits for a hand (asks) it has been counted already; and a scene that shows a spot and doesn't listen to the sign itself says `this.signs = true`)
 promptAt.here = () => { if (N && (N.free || N.signs) && N.hot && !N.asks) N.onSign = true; };
+/** ONE THING, ONE TAP. Where only one thing can be done, nobody has to hit it: a short tap anywhere in the lower two thirds of the picture does it. Upper third: only the sign, and whatever the scene listens to there itself.
+ *  Where there's a choice the spot counts, as before: those scenes show their signs themselves (spot, without `free`) or take the finger first (their own pointerdown, or S.notIt()).
+ *  low: from here down, in heights of the picture · tap: no longer than this, ms (longer: a thumb that rests) · far: no further than this, px (further: it looks round, or steers) */
+export const ONE = { low: 1 / 3, tap: 450, far: 12 };
+addEventListener("pointerdown", e => {
+    D = null; const S = N; if (!S || ctx.state !== "smHere" || ctx.paused || e.button > 0 || !(S.asks || S.free && S.hot) || e.clientY < innerHeight * ONE.low || !promptAt.shows()) return;
+    const el = e.target; if (!el || !el.closest || !(el.id === "scene" || el.closest("#stickZone"))) return; D = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), S, q: S.asks };          // (the sign itself and the round button: night.js, input.js)
+}, true);
+addEventListener("pointerup", e => {
+    const d = D; if (!d || d.id !== e.pointerId) return; D = null; const S = d.S, q = S.asks; if (S !== N || ctx.paused || performance.now() - d.t > ONE.tap || Math.hypot(e.clientX - d.x, e.clientY - d.y) > ONE.far) return;
+    if (d.q) { if (!d.q.hit && q && q.where === d.q.where) q.hit = true; } else if (!q && S.free && S.hot) S.onSign = true;          // (where: some ask again and again for the same thing. hit: the scene's own finger has been quicker)
+});
+addEventListener("pointercancel", () => { D = null; });

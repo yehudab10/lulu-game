@@ -10,7 +10,7 @@ import { thumbs } from "./thumbs.js";
 import { S } from "./state.js";
 /** patience: seconds · lift: so long nothing is touched, and the hand is gone (taps come one after the other), thumb: the same for a stick, which is either held or it isn't · other: how far a stick has to move to be another hand (from a stick that only drifts: less) · apart: seconds since the last press, and the next one isn't the same tapping any more · place: how far apart two taps are in the same place (px) · ground: how far the lens moves before the picture counts as another one (m) */
 export const LAP = { patience: 12, lift: 1, thumb: 0.3, other: 0.5, ground: 2.5, apart: 3, place: 50 };
-const WAY = /^[lw]w[a-z]/, N = { t: 0, up: 0, hand: null, off: false, at: [], log: 0, beat: "", said: new Set(), v: 0, last: 9, free: 3, held: 0, was: false }, KEYS = ["moveX", "moveY", "steer", "throttle", "brake"];
+const WAY = /^([lw]w[a-z]|aw(slow|not|[a-z]+3$))/, N = { t: 0, up: 0, hand: null, off: false, at: [], log: 0, beat: "", said: new Set(), v: 0, last: 9, free: 3, held: 0, was: false }, KEYS = ["moveX", "moveY", "steer", "throttle", "brake"];
 /** Is her hand in her lap, whatever it does? (Then there's nothing more to wait for.) */
 export const given = () => N.off, state = () => N;
 /** A scene says so while the hand gets somewhere where the lens doesn't move and nobody says anything: a bulb that turns, a pane that gets clean. v: how far it is; so much more (by) is something. Nothing: every time. */

@@ -17,7 +17,7 @@ import { Runner } from "../fivemin/footrun.js";
 import { Evening } from "./evetown.js";
 import { SILL, READS } from "../fivemin/driver.js";
 import { nearCarsMesh, setShapeAt, SHAPES } from "../town/carshape.js";
-import { column, Over, CO, Way, WAY, STREET } from "./towline.js";
+import { column, Over, CO, RUN, Way, WAY, STREET } from "./towline.js";
 import { build, truckParts, hookParts, doors, glows, HINGE, BAR } from "./towtruck.js";
 import { Her } from "./towher.js";
 import "./towlines.js";
@@ -80,7 +80,7 @@ class Tow {
     hand() { const h = this.pend, P = input.pressed || {}, x = input.device === "touch" ? 0 : input.moveX || 0; this.pend = { jump: false, lane: 0 }; if (input.device !== "touch" && (P.confirm || P.interact || P.jump || P.up)) { h.jump = true; P.interact = P.confirm = false; } if (Math.abs(x) > 0.5 && Math.abs(this.sx || 0) <= 0.5) h.lane = Math.sign(x); this.sx = x; return h; }
     // ── the run ──
     begin() {
-        const lead = { x: CO.rows[0], w: -11, hw: 1, hl: 11, y: () => 0, vx: 0, vw: 0, rail: true, kind: "road", part: () => "road" }; this.O = new Over(Runner, this.C, { lead, on: (n, ...a) => this.told(n, ...a) }); this.O.r.put(lead, 0.47); this.O.go = 2.2; this.her.at(this.O.r); this.her.L.pose("stand", 0); this.phase = "run"; this.combo = 0; this.rt = 0;
+        const lead = { x: CO.rows[0], w: -11, hw: 1, hl: 11, y: () => 0, vx: 0, vw: 0, rail: true, kind: "road", part: () => "road" }; this.O = new Over(Runner, this.C, { lead, rolled: RUN.at, on: (n, ...a) => this.told(n, ...a) }); this.O.r.put(lead, 0.47); this.O.go = 2.2; this.her.at(this.O.r); this.her.L.pose("stand", 0); this.phase = "run"; this.combo = 0; this.rt = 0;
     }
     told(n, ...a) {
         const h = this.her, r = this.O ? this.O.r : null, SND = this.snd; if (!r) return;
@@ -154,7 +154,7 @@ async function out() {
     N.live = dt => { v += dt * 0.9; N.roll += v * dt; const t = HERE.way[i]; if (t) { const dx = t[0] - x, dz = t[1] - z, l = Math.hypot(dx, dz), s = Math.min(l, HERE.v * dt); x += dx / l * s; z += dz / l * s; const w = Math.atan2(dx, dz); yaw += Math.atan2(Math.sin(w - yaw), Math.cos(w - yaw)) * (1 - Math.exp(-dt * 9)); if (l < 0.3) i++; } L.obj.position.set(x, x > -230 ? 0.12 : 0.03, z); L.obj.rotation.y = yaw; L.update(dt, { walk: HERE.v, mood: "gasp" }); for (const { p } of N.neighbors) p.update(dt, {}); };
     await wait(1.9); for (const { p, g } of N.neighbors) { p.obj.removeFromParent(); g.removeFromParent(); p.free ? p.free() : p.own && p.own.dispose(); } N.neighbors = null; N.keyAt = null; N.key.distance = 6; N.veil.removeFromParent();
 }
-function run() { N.curb = false; N.alarm = 0; N.live = null; N.lift = N.drop = N.stop = 1; N.roll = 0; N.her.L.obj.visible = N.her.spot.visible = true; N.shot = null; N.begin(); }
+function run() { N.curb = false; N.alarm = 0; N.live = null; N.lift = N.drop = N.stop = 1; N.C = column(SHAPES, RUN.off); N.roll = RUN.at; N.her.L.obj.visible = N.her.spot.visible = true; N.shot = null; N.begin(); }
 /** x to the right, y up, z ahead of something in the column that stands at w → the town's own meters */
 const beside = (w, x, y, z) => { const p = N.way.at(w + N.roll, 0, {}), s = Math.sin(p.h), k = Math.cos(p.h); return [p.x + s * z - k * x, y, p.z + k * z + s * x]; };
 /** The minivan, the first in line. The window's open a crack; on the dashboard something round, in foil. She's at that window, and the lens looks in through the windshield */
