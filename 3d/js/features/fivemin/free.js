@@ -37,11 +37,13 @@ function street(m) {
     const e = streetPoint(st, at, 0, {}), x = e.x - st.uz * dir * LANE, z = e.z + st.ux * dir * LANE; return { x: wx(x, z), z: wz(x, z), h: wH(Math.atan2(st.ux * dir, st.uz * dir)) };
 }
 /** Where it goes on: along the way the scene has for her, else along the road without streets, else along the street, else the nearest lane there is. Never where it stood (walls all round leave a gap in the middle). */
-function place(o, n) {
+export function places(o, n) {
     const c = ctx.car, more = (n - 1) * FREE.on, W = lastWay(), P = [], rail = (R, s) => { const q = R.at(s, {}); P.push({ x: wx(q.x, q.z), z: wz(q.x, q.z), h: wH(q.h) }); };
     if (o.road) for (let i = 0; i < 12; i++) P.push(o.road(5 + i * 4 + more)); else if (W) { const R = W.line.rail; for (let s = W.s + 4 + more; s < Math.min(W.line.end - 2, W.s + 60 + more); s += 3) rail(R, s); for (let s = W.s; s > Math.max(0, W.s - 24); s -= 4) rail(R, s); }
-    if (!o.road) for (let m = 8 + more; m < 60 + more; m += 4) P.push(street(m)); if (!o.road) for (let m = -8; m > -40; m -= 4) P.push(street(m)); const Q = P.filter(p => p && Math.hypot(p.x - c.pos.x, p.z - c.pos.z) > FREE.step * 1.5);
-    return Q.find(clear) || ctx.unstuck && ctx.unstuck.spot("car") || Q[0] || null;
+    if (!o.road) for (let m = 8 + more; m < 60 + more; m += 4) P.push(street(m)); if (!o.road) for (let m = -8; m > -40; m -= 4) P.push(street(m)); return P.filter(p => p && Math.hypot(p.x - c.pos.x, p.z - c.pos.z) > FREE.step * 1.5);
+}
+function place(o, n) {
+    const Q = places(o, n); return Q.find(clear) || ctx.unstuck && ctx.unstuck.spot("car") || Q[0] || null;
 }
 function free(o) {
     const c = ctx.car, T = ctx.traffic, p0 = { x: c.pos.x, z: c.pos.z }, same = N.at && ctx.time - N.at.t < FREE.again && Math.hypot(p0.x - N.at.x, p0.z - N.at.z) < FREE.near + N.n * FREE.on; N.n = same ? N.n + 1 : 1; N.at = { ...p0, t: ctx.time }; N.t = N.wt = N.r = N.rock = N.push = N.out = 0;
