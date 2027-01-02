@@ -24,15 +24,20 @@ export const KIT = { on: Q !== "0", lamps: 8, after: 4, every: 5, at: 0, made: 0
 // (three.js writes the lamp's sums out once for every lamp there is, black or not: 8 black ones cost 20 % of a room's picture here. Without
 //  lamp shadows — the game has none — they are written out one inside the other, so that the first made-up one ends it: those come last, and
 //  their reach is −1. A real loop was as good for the black ones and 40 % slower for the bar's eight real ones.)
-const DEEP = 16;
+// And no pixel works out a lamp that gives it nothing: one it lies out of reach of, or behind whose back it lies (three.js did the whole sum, highlight and all, and then × 0;
+//  for a spotlight and the sun, too, and looked up their shadow). Exactly the same picture, and a fifth to a quarter off a frame with many lamps (6.9 and 5.2 of Story Mode).
+//  (Not for lacquer and cartoon shading: those are lit from behind as well.) Test: scripts/tests3d/lampreach.js.
+const DEEP = 16, RE = "RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );";
+/** The same for the lights three.js goes through in a loop of its own: `info` says what the light is, and then comes the sum. */
+const faced = (s, block, info) => { const i = s.indexOf(block), a = i < 0 ? -1 : s.indexOf(info, i), j = a < 0 ? -1 : s.indexOf(RE, a); return j < 0 ? s : s.slice(0, a + info.length) + " directLight.visible = directLight.visible && FACED( directLight.direction );" + s.slice(a + info.length, j) + "if ( directLight.visible ) " + s.slice(j); };
 if (KIT.on) {
     const C = THREE.ShaderChunk, a = C.lights_fragment_begin, IF = "#if ( NUM_POINT_LIGHTS > 0 )", i = a.indexOf(IF);
     let open = "", shut = "";
     for (let k = 0; k < DEEP; k++) {
-        open += `#if NUM_POINT_LIGHTS > ${k}\n if ( pointLights[ ${k} ].distance >= 0.0 ) { getPointLightInfo( pointLights[ ${k} ], geometryPosition, directLight ); RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );\n#endif\n`;
+        open += `#if NUM_POINT_LIGHTS > ${k}\n if ( pointLights[ ${k} ].distance >= 0.0 ) { lampTo = pointLights[ ${k} ].position - geometryPosition; if ( ( pointLights[ ${k} ].distance == 0.0 || dot( lampTo, lampTo ) < pointLights[ ${k} ].distance * pointLights[ ${k} ].distance ) && FACED( lampTo ) ) { getPointLightInfo( pointLights[ ${k} ], geometryPosition, directLight ); ${RE} }\n#endif\n`;
         shut += `#if NUM_POINT_LIGHTS > ${DEEP - 1 - k}\n }\n#endif\n`;
     }
-    if (i > 0) C.lights_fragment_begin = a.slice(0, i) + `#if ( NUM_POINT_LIGHTS > 0 ) && ( NUM_POINT_LIGHTS <= ${DEEP} ) && defined( RE_Direct ) && !( NUM_POINT_LIGHT_SHADOWS > 0 )\n${open}${shut}#elif ( NUM_POINT_LIGHTS > 0 )` + a.slice(i + IF.length);
+    if (i > 0) C.lights_fragment_begin = "#if defined( USE_CLEARCOAT ) || defined( TOON )\n#define FACED( l ) true\n#else\n#define FACED( l ) ( dot( geometryNormal, l ) > 0.0 )\n#endif\n" + a.slice(0, i) + `#if ( NUM_POINT_LIGHTS > 0 ) && ( NUM_POINT_LIGHTS <= ${DEEP} ) && defined( RE_Direct ) && !( NUM_POINT_LIGHT_SHADOWS > 0 )\nvec3 lampTo;\n${open}${shut}#elif ( NUM_POINT_LIGHTS > 0 )` + faced(faced(a.slice(i + IF.length), "#if ( NUM_SPOT_LIGHTS > 0 )", "getSpotLightInfo( spotLight, geometryPosition, directLight );"), "#if ( NUM_DIR_LIGHTS > 0 )", "getDirectionalLightInfo( directionalLight, directLight );");
 }
 const black = () => { const l = new THREE.PointLight("#000000", 0, -1, 2); l.name = "LampPad"; l.position.set(0, -50, 0); return l; };
 function pad(scene) {
