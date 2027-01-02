@@ -204,7 +204,7 @@ export function start(id) {
         placeBoxes(cur.truck, S.n);
     }
     SH.cur = cur;
-    H.toast(`${S.emoji} ${S.go}`, "gold", { key: "earn:shift", prio: 3 });
+    sfxPop(0.7);          // (the boss's word to go stands in the chip's small line for a moment: a toast for the start and one for the end were four in a minute for two quick shifts)
     emit("earn:shift", { id, phase: "start" });
     return true;
 }
@@ -265,7 +265,7 @@ function chipTick(cur) {
     if (!def || !def.hud) { clearChip(); return; }
     const S = SHIFTS[cur.id], t = target(cur), p = herPos();
     const far = t && p ? Math.hypot(t.x - p.x, t.z - p.z) : null;
-    const txt = `${S.emoji} ${S.name} <span class="ok">${cur.n}/${S.n}</span> ·&nbsp;${fmtT(cur.t)}<small>${t ? `${t.label}${far != null ? ` · ${far > 25 ? Math.round(far) + " m" : "here!"}` : ""}` : ""}</small>`;
+    const txt = `${S.emoji} ${S.name} <span class="ok">${cur.n}/${S.n}</span> ·&nbsp;${fmtT(cur.t)}<small>${S.secs - cur.t < 3.5 ? S.go : t ? `${t.label}${far != null ? ` · ${far > 25 ? Math.round(far) + " m" : "here!"}` : ""}` : ""}</small>`;
     if (!SH.chip) { SH.chip = document.createElement("div"); SH.chip.className = "earn-chip day-chip"; H.hudSlot("left").appendChild(SH.chip); SH.chipText = "";
         H.objective(SH.chip, { prio: H.OBJ.timed, id: "shift", icon: S.emoji, badge: ".ok", at: () => beaconAt("earn:shift") }); }
     if (txt !== SH.chipText) { SH.chipText = txt; SH.chip.innerHTML = txt; }

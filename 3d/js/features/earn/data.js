@@ -77,7 +77,7 @@ export function slope(x, full, unit, keep = SLOPE.keep, floor = SLOPE.floor) {
 }
 
 export const SHIFT = { perDay: 3, perPlace: 1, pay: [125, 175], reach: 3.5, carReach: 7,
-    boxReach: 1.8,        // a box is carried: the truck and the door are 4.7 m apart, and with a door's reach at both a step to the middle did the whole shift by itself, at the top pay
+    boxReach: 1.4,        // a box is carried: the truck and the door are 4.7 m apart, and with a door's reach at both a step to the middle did the whole shift by itself, at the top pay
     callout: 40 };        // walking past within this many metres, the board bounces + glints for a few seconds, once a real day (silent — no bubble)
 export const SHIFTS = {
     pizza: {

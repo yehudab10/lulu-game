@@ -176,8 +176,9 @@ module.exports = {
           // 🗝️ ci/freedom (golden rule 14): the BACK IN 5 window isn't a wall — the next clerk covers it "for the coffee fund"
           { const W0 = await coins();
             await room(`(() => { const h = r.hots.find(h => h.id === "win_" + ["permits", "taxes", "complaints"][${f.closed}]); r.lulu.obj.position.set(h.x, 0, h.z); r.use(h); return true; })()`);
-            let got = false;
+            let got = false; const said = [];
             for (let i = 0; i < 20 && !got; i++) {
+              said.push(await t.L(`(() => { const d = document.getElementById("dialog"), v = [...document.querySelectorAll("#dialog .opt")]; return (__lulu3d.ctx.dialogOpen ? "" : "(shut) ") + d.querySelector(".name").textContent + ": " + d.querySelector(".text").textContent.slice(0, 40) + (v.length ? " [" + v.map(b => (b.style.visibility === "hidden" ? "~" : "") + b.textContent.slice(0, 18)).join(" | ") + "]" : ""); })()`));
               const o = await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").map(b => b.textContent)`);
               const k = o.findIndex(x => /coffee fund/.test(x));
               if (k >= 0) { await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden")[${k}].click()`); await t.frames(3); got = !await t.L(`[...document.querySelectorAll("#dialog .opt")].some(b => /coffee fund/.test(b.textContent))`); if (got) break; continue; }          // (a press in the first moment of a choice is ignored on purpose: press again)
@@ -185,7 +186,7 @@ module.exports = {
               if (await t.L(`!!document.querySelector("#dialog .opt")`)) await t.L(`document.getElementById("dialog").click()`); else if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3);
             }
             await t.frames(6);
-            t.check(`${id} ${label}: the closed window — the next clerk covers it "for the coffee fund" (−5; ${W0} → ${await coins()})`, got && await coins() === W0 - 5);
+            t.check(`${id} ${label}: the closed window — the next clerk covers it "for the coffee fund" (−5; ${W0} → ${await coins()})`, got && await coins() === W0 - 5, got ? "" : said.join(" › "));
             await tapThrough(10); await t.frames(6); await shut(); }
           await walkOut();
           await g(`(ctx.cityhall.debug.force.closed = null, ctx.cityhall.debug.force.mayorOut = false, ctx.cityhall.debug.force.hour = null, ctx.cityhall.parody.PD.force.hour = null, true)`);
