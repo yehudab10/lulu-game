@@ -875,6 +875,27 @@
    "slow": 650,
    "fast": 114
   },
+  "homewide1": {
+   "fast": 1700
+  },
+  "homewide2": {
+   "fast": 1700
+  },
+  "homewide3": {
+   "fast": 1700
+  },
+  "homewide4": {
+   "fast": 1700
+  },
+  "homewide5": {
+   "fast": 1700
+  },
+  "homewide6": {
+   "fast": 1700
+  },
+  "homewide7": {
+   "fast": 1700
+  },
   "hometown": {
    "slow": 761,
    "fast": 114
