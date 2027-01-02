@@ -35,7 +35,7 @@ registerState("athome", {
     update(dt, P) { if (!N) return; N.update(dt, P); if (N.over && N.room_) { const was = N; N = was.room_; N.set.show(); hear(NR.rooms); was.free(); if (N.keep) N.keep(); if (was.chHands) was.chHands(); } if (N.over && N.then_) { const go = N.then_; N.then_ = null; go(); } },
 });
 /** Nothing is drawn: what was there last stays there */
-registerState("smHold", { hud: true, touch: false, pausable: false, world: false, driving: false, enter() { ctx.view = { hold: true }; thumbs.stick("off"); thumbs.pedals(false); }, update() { thumbs.stick("off"); thumbs.pedals(false); }, exit() { ctx.view = null; } });          // (and nothing under the thumbs: there's nowhere to go in a picture that stands still)
+/* (a name of its own: fivemin/hold.js has an "smHold", and whichever of the two was loaded last took the other one's place: 5.7 after a look at season two stayed black for good) */ registerState("smBetween", { hud: true, touch: false, pausable: false, world: false, driving: false, enter() { ctx.view = { hold: true }; thumbs.stick("off"); thumbs.pedals(false); }, update() { thumbs.stick("off"); thumbs.pedals(false); }, exit() { ctx.view = null; } });          // (and nothing under the thumbs: there's nowhere to go in a picture that stands still)
 export const now = () => N || W.now();
 export function show(s, walk) { HUD.hideScreen(); if (walk) W.show(s); else { next = s; setState("athome"); } }
 
@@ -60,15 +60,15 @@ const heard = new Set(), never = () => new Promise(() => { });
 /** Which one it is, now */
 export const which = () => (on && now() ? on.id : "");
 /** Nothing yet, and in a moment something: it's dark until then */
-export const wait = () => { fade(1, 0); setState("smHold"); };
+export const wait = () => { fade(1, 0); setState("smBetween"); };
 /** It opens. → { id, end: resolves when it's over } as soon as one sees it */
 export async function begin(id, o = {}) {
     const mine = turn, q = SCENES[id]; await again(() => q.need()); if (mine !== turn) return never(); hear(NR[id] === "1.7" && o.from === "fish" ? "1.8" : NR[id]);
     if (next_ && next_.id === id && on) {
-        const n = next_, cut = { from: on.id, to: id, saying: talk.speaking() || "", early: n.q.done, count: n.q.count }, t0 = performance.now(); next_ = null; wants = ""; seams.push(cut); if (!n.q.done) { ice = freeze(); on = null; setState("smHold"); await finished(n, mine); if (mine !== turn) { (n.s.free_ || n.s.free).call(n.s); return never(); } } else setState("smHold");
+        const n = next_, cut = { from: on.id, to: id, saying: talk.speaking() || "", early: n.q.done, count: n.q.count }, t0 = performance.now(); next_ = null; wants = ""; seams.push(cut); if (!n.q.done) { ice = freeze(); on = null; setState("smBetween"); await finished(n, mine); if (mine !== turn) { (n.s.free_ || n.s.free).call(n.s); return never(); } } else setState("smBetween");
         let res; const end = new Promise(r => { res = r; }), me = { id, end }; n.s.o = { ...n.s.o, ...o, end: res, then: res }; on = me; n.s.starts(); show(n.s, q.walk); cut.ms = Math.round(performance.now() - t0); if (ice) melt(ice, { ms: 0 }); ice = 0; return me;
     }
-    if (next_ || wants === id) drop(); const first = !now() || !!(on && SCENES[on.id] && SCENES[on.id].dark), t0 = performance.now(), cut = { from: on ? on.id : "", to: id, saying: talk.speaking() || "" }; seams.push(cut); if (first) fade(1, 0); else ice = freeze(); on = null; setState("smHold"); if (first) cut.went = lighten(ctx.renderer);          /* (the shaders of scenes that are over: only in the dark) */
+    if (next_ || wants === id) drop(); const first = !now() || !!(on && SCENES[on.id] && SCENES[on.id].dark), t0 = performance.now(), cut = { from: on ? on.id : "", to: id, saying: talk.speaking() || "" }; seams.push(cut); if (first) fade(1, 0); else ice = freeze(); on = null; setState("smBetween"); if (first) cut.went = lighten(ctx.renderer);          /* (the shaders of scenes that are over: only in the dark) */
     let res, s; const end = new Promise(r => { res = r; }), me = { id, end }; try { s = await q.open({ ...o, end: res, then: res }); } catch (e) { if (mine === turn) { melt(ice, { ms: 0 }); ice = 0; } throw e; } if (mine !== turn) { (s.free_ || s.free).call(s); return never(); }
     if (s.chRoom) s.chHands = () => { on = { id: "rooms", end: s.chRoom }; res(); }; on = me; show(s, q.walk); cut.ms = Math.round(performance.now() - t0); if (ice) melt(ice, { ms: 0 }); ice = 0; if (first) fade(0, 0.9); return me;
 }

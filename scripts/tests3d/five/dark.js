@@ -14,7 +14,7 @@ async function open(t, more = "") {
   await t.page.evaluate(async () => { window.__cu = await import("/3d/js/core/curtain.js"); const look = () => { const v = document.getElementById("smVeil"); if (v && +v.style.opacity >= 0.99) window.__black = true; requestAnimationFrame(look); }; look(); }); return true;
 }
 /** It has been black, the black has gone, and the game goes on */
-const UP = `window.__black && !["title", "smHold"].includes(__lulu3d.state) && ${veil} < 0.02 && !__lulu3d.ctx.hold && __cu.doing() === ""`;
+const UP = `window.__black && !["title", "smBetween"].includes(__lulu3d.state) && ${veil} < 0.02 && !__lulu3d.ctx.hold && __cu.doing() === ""`;
 const begin = (ch, id) => `(window.__black = false, ctx.five.open = ${ch}, ctx.five.begin(${ch}), ctx.five.play(${JSON.stringify(id)}), 0)`;
 module.exports = (name, k, n) => ({
   name, save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: "low" } }, hasTouch: true, viewport: { width: 390, height: 844 },
@@ -25,7 +25,7 @@ module.exports = (name, k, n) => ({
       if (Date.now() - t0 > WALL) { left.push(id); continue; } const e0 = t.errors.length, r0 = Date.now(); await t.game(`(window.__c0 = [__cu.CURTAIN.log.length, __cu.CURTAIN.late], ${begin(ch, id)})`);
       await p.waitForTimeout(0); const up = await t.until(`${X}.S.ch === ${ch} && ${X}.S.t >= 0 && ${X}.run && ${X}.run.beat && ${UP}`, `${ch}:${id} comes up out of the black`, 120000);
       if (!up) { black.push(`${id}: ${await t.L(`[__lulu3d.state, ${X}.S.beat, ${veil}, __cu.doing(), !!__lulu3d.ctx.hold].join()`)}`); if (!await open(t)) return; continue; }
-      const now = await t.L(`${X}.S.beat`); await t.frames(30); const on = await t.L(`[${X}.S.ch, ${X}.S.beat, __lulu3d.state, ${veil}, !!__lulu3d.ctx.hold, __cu.doing()]`), still = on[3] < 0.02 && on[2] !== "title" && on[2] !== "smHold", lum = still ? await t.game(LOOK) : null, c = await t.L("({ log: __cu.CURTAIN.log.slice(-Math.max(1, __cu.CURTAIN.log.length - __c0[0])), late: __cu.CURTAIN.late - __c0[1] })"), ms = c.log.map(l => l.ms); worst = Math.max(worst, ...ms);
+      const now = await t.L(`${X}.S.beat`); await t.frames(30); const on = await t.L(`[${X}.S.ch, ${X}.S.beat, __lulu3d.state, ${veil}, !!__lulu3d.ctx.hold, __cu.doing()]`), still = on[3] < 0.02 && on[2] !== "title" && on[2] !== "smBetween", lum = still ? await t.game(LOOK) : null, c = await t.L("({ log: __cu.CURTAIN.log.slice(-Math.max(1, __cu.CURTAIN.log.length - __c0[0])), late: __cu.CURTAIN.late - __c0[1] })"), ms = c.log.map(l => l.ms); worst = Math.max(worst, ...ms);
       if (c.late) late.push(`${id} (${ms.join(" + ")} ms)`); if (on[4] && !on[5]) held.push(id); if (lum && (lum[0] < 2 || lum[1] < 3)) dim.push(`${id} ${lum}`); if (process.env.SHOTS) await t.shot(`${ch}-${id}`);
       console.log(`    DARK ${ch}:${id}${now !== id ? " → " + now : ""} up after ${Date.now() - r0} ms · got ready in ${c.log.map(l => `${l.ms} ms, ${l.shaders} shaders, ${l.draws} draws${l.left ? ", left" : ""}`).join(" + ") || "-"} · ${lum ? `light ${lum[0]}, ${lum[1]} % of it` : "on its way into the next one: " + on.slice(0, 4).join()}${t.errors.length > e0 ? " · ERRORS " + t.errors.slice(e0, e0 + 2).join(" | ").slice(0, 300) : ""}`);
     }
