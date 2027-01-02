@@ -62,6 +62,9 @@ export function turnBack(home, ctl, dt, past) {
 const _t = {};
 /** How fast the corner is taken, how hard the car slows for it, how far off its line it looks for a new one, how long her hands are off the wheel before it's the car's again (s); so far from where it was stuck it's past it, and so much farther along a row of parked cars every time (m). */
 export const HW = { turn: 5.2, slow: 2.6, lost: 5.5, rest: 0.3, soft: 0.7, brings: 4, clear: 14, along: 6 };
+let last = null, lastT = -9;
+/** The way the scene is on right now, or null (free.js). */
+export const lastWay = () => (last && last.line && ctx.time - lastT < 1 ? last : null);
 export class Homeward {
     /** ok(node): crossings it may use (left out: all of them) */
     constructor(name, along, ok = null, law = false) { this.law = law; this.name = name; this.along = along; this.ok = ok; this.line = null; this.way = null; this.s = 0; this.wait = 0; this.rest = 0; this.brings = 0; this.k = 0; this.off(); }
@@ -69,6 +72,7 @@ export class Homeward {
     off() { this.stuck = 0; this.back = 0; this.tries = 0; this.over = 0; this.there = false; }
     /** Where the car is and where along the line; a new line if she has left the old one, or is past the end of it. */
     find(dt, on) {
+        last = this; lastT = ctx.time;
         const c = ctx.car, p = toLocal(c.pos.x, c.pos.z, {}), n = toLocal(c.pos.x + Math.sin(c.h), c.pos.z + Math.cos(c.h), {}); p.fx = n.x - p.x; p.fz = n.z - p.z; p.h = Math.atan2(p.fx, p.fz); this.wait -= dt; let far = 1e9;
         if (this.line) { const R = this.line.rail; let at = this.s; for (const q of R.P) if (q.s > this.s - 5 && q.s < this.s + 24) { const d = (q.x - p.x) ** 2 + (q.z - p.z) ** 2; if (d < far) { far = d; at = q.s; } } far = Math.sqrt(far); this.s = at; R.at(at, _t); p.turned = Math.cos(_t.h - p.h) < 0.2; }
         if (!this.line || (far > HW.lost || p.turned && !this.back || on && this.s > this.line.end - 1) && this.wait <= 0) { this.wait = 0.8; const past = on && this.line && this.s > this.line.end - 1, W = way(p.x + (past ? p.fx * 3 : 0), p.z + (past ? p.fz * 3 : 0), p.fx, p.fz, this.name, this.along, this.ok, TURN.left + 3 + Math.max(0, c.speed ** 2 - HW.turn ** 2) / (2 * HW.slow), this.law); this.way = W; this.line = lane(W); this.s = 0; if (this.line) this.s = this.line.rail.near(p.x, p.z).s; }

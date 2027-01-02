@@ -21,7 +21,7 @@ export class Bank {
         if (off && q.vn * q.d > 0) { const wet = q.d > 0 ? cl((q.d + q.out - by + 5) / 5) : cl((-q.d - 14) / 16), k = Math.exp(-dt * (0.5 + 5 * wet)); c.vx *= k; c.vz *= k; }
         const hit = edge(LAND, by - 0.6); if (hit > 3 && c.jolt) c.jolt(-q.nx * Math.min(6, hit * 0.4), -q.nz * Math.min(6, hit * 0.4));
         if (off) { this.t += dt; if (!this.on && this.t > 0.5) { this.on = true; this.sea = q.d > 0; ev = "in"; } } else if (Math.abs(q.d) < ROAD - 1.2) { this.on = false; this.t = 0; }
-        this.still = off && c.speed < 1.2 && !this.home ? this.still + dt : 0; return ev;
+        this.still = (off || this.on) && c.speed < 1.2 && !this.home ? this.still + dt : 0; return ev;
     }
     /** Before the car moves. True while it finds its own way back. */
     controls(ctl, dt) {
@@ -33,9 +33,9 @@ export class Bank {
             if (h.t > 0.4 && (mine(ctl.steer, h.st) || mine(ctl.throttle, h.th) || mine(ctl.brake, h.br)) || Math.abs(q.d - 1.75) < 1.1 && up > 0.93 || h.t > 25) { this.home = null; this.rest = 1; this.k = 1; this.d = 1.75; }
             else {
                 if (ctl.steer === 0) h.st = 0; if (ctl.throttle < 0.05) h.th = 0; if (ctl.brake < 0.05) h.br = 0;
-                const a = autoDrive(dt, 1.75, 11), away = q.face * Math.sign(q.d); if (h.back == null) h.back = away > 0.25; if (!h.back && h.t > 1 && c.speed < 0.6) { if ((h.stuck = (h.stuck || 0) + dt) > 0.7) { h.stuck = 0; h.free = 1.3; } } else h.stuck = 0; h.free = Math.max(0, (h.free || 0) - dt);      // (a palm in the way: a little back, and round it)
+                const a = autoDrive(dt, 1.75, 11), away = q.face * Math.sign(q.d); if (h.back == null) h.back = away > 0.25;          // (something in the way, in front or behind: free.js)
                 if (h.back && (away < -0.05 || Math.abs(q.d) < 3)) h.back = false;      // (nose to the water: back first, turning, then off she goes)
-                Object.assign(ctl, { steer: h.back || h.free ? -Math.sign(a.steer || 1) : a.steer, throttle: h.back || h.free ? 0 : Math.max(0.35, a.throttle), brake: h.back || h.free ? (c.vF > -3.4 ? 0.8 : 0) : a.brake, handbrake: false, boost: false, fine: false, analog: true, pull: 0 }); return true;
+                Object.assign(ctl, { steer: h.back ? -Math.sign(a.steer || 1) : a.steer, throttle: h.back ? 0 : Math.max(0.35, a.throttle), brake: h.back ? (c.vF > -3.4 ? 0.8 : 0) : a.brake, handbrake: false, boost: false, fine: false, analog: true, pull: 0 }); return true;
             }
         }
         // the wheel at rest: it follows the bend, in the lane she left it in, and is gone the moment she steers
