@@ -11,10 +11,11 @@ import { street, streetPoint, streetCoords, toLocal, toWorld, PL } from "../town
 import { cloneWithColors, models } from "../../models.js";
 import { playHorn } from "../garage/sound.js";
 import { hear } from "./ears.js";
+import * as thumbs from "./thumbs.js";
 import { things } from "../../core/rehearse.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k), PI = Math.PI;
-/** at: where she comes up if she goes on from here; (metres down the side street); before: so far before the red door is her kerb (m; less than nothing: past it); calls: so long she calls, and then it's the van, whoever has answered (s). */
-export const WAY = { at: 48, before: -1, calls: 20 };
+/** at: where she comes up if she goes on from here; (metres down the side street); before: so far before the red door is her kerb (m; less than nothing: past it); far, on: from farther away than that it's any kerb, so many metres on (m); calls: so long she calls, and then it's the van, whoever has answered (s). */
+export const WAY = { at: 48, before: -1, far: 60, on: 12, calls: 20 };
 let D = null, T = null;
 const V = new THREE.Vector3(), V2 = new THREE.Vector3(), V3 = new THREE.Vector3(), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0);
 /** Who's on the road at half past nine: kind, street, metres along it, which way. The first one comes by while she calls. */
@@ -23,7 +24,7 @@ const CARS = [["sedan", "E 15th St", 96, 1], ["town_carsvc", "Avenue K", -60, 1]
 const VOICES = [["beep", 330, 0.6, 3, "newcar"], ["beep", 208, 0.6, 4, "lonely"], ["train", 262, 0.8, 1, "weheard"], ["duck", 262, 0.7, 2, null], ["beep", 262, 0.5, 0, null], ["train", 330, 1.1, 5, null]];
 
 export function begin(T_) {
-    T = T_; D = T.dry = { log0: talk.log.length, shot: "", st: 0, t: 0, k: 1, vk: 0, idle: 0, self: false, cars: [], lesson: false, answers: 0, heard: 0, wait: null, van: null, look: 0, lookAt: null, goal: { street: puddle.side62().street, along: puddle.side62().zero + puddle.side62().dir * (T.fr.door.along - WAY.before) }, near: 1, pre, q: [], left: 1e9 }; D.off = on("honk", honked); room(); for (const c of CARS.slice(1)) drive(...c);
+    T = T_; D = T.dry = { on: 0, log0: talk.log.length, shot: "", st: 0, t: 0, k: 1, vk: 0, idle: 0, self: false, cars: [], lesson: false, answers: 0, heard: 0, wait: null, van: null, look: 0, lookAt: null, goal: { street: puddle.side62().street, along: puddle.side62().zero + puddle.side62().dir * (T.fr.door.along - WAY.before) }, near: 1, pre, q: [], left: 1e9 }; D.off = on("honk", honked); room(); for (const c of CARS.slice(1)) drive(...c);
 }
 function drive(kind, st, along, dir) { const s = street(st), p = streetPoint(s, along, 0, {}), w = toWorld(p.x, p.z, {}); try { const c = ctx.town.addDriver(kind, { at: { x: w.x, z: w.z, dir }, speed: 5, cruise: 6.5 }); if (c) D.cars.push(c); return c; } catch (e) { console.error("[story] driver", e); } return null; }
 /** What the morning needs, while she's still over there (core/rehearse.js): the cars that will be on the road, taken from the shelf, shown to the graphics card, and back on the shelf. */
@@ -80,13 +81,16 @@ export function tick(dt) {
     // the sun; and what's left of the water
     T.sunny = ease(cl((D.t - 2.4) / 6)); D.k = 1 - 0.62 * ease(cl((D.t - 3.0) / 10));
     answer(dt); van(dt); if (D.lesson && !D.wait && !D.vanOn && D.t - Math.max(D.lastHonk || 0, D.lessonT) > (D.heard ? 9 : 4.5) && D.heard < 1 && talk.idle()) { D.lastHonk = D.t; mirelHonks(); D.q.push([D.t + 2.2, () => { if (!D.wait) ask(); }]); }      // (she does it for her, and waits for the answer)
-    const r = road(p); D.left = r ? (D.goal.along - streetCoords(r.st, p.x, p.z, {}).along) * r.dir : 0; if (c.speed < 0.6 && D.left < 2.5 || D.t > 14) D.stopped = true;
+    const r = road(p); const left = () => (r.st.name === D.goal.street ? (D.goal.along - r.along) * r.dir : -1e9);
+    // (she came from somewhere else, or she's past it: then it's the kerb a little farther on)
+    if (r && !D.stopped) { if (left() < -4 || left() > WAY.far) D.goal = { street: r.st.name, along: r.along + r.dir * Math.min(WAY.on, Math.max(1, r.left - 4)) }; D.left = left(); D.on += dt; if (c.speed < 0.6 && D.left < 2.5 || D.on > 14) D.stopped = true; } if (r) { thumbs.stick("off"); thumbs.pedals("horn"); }
     D.vk = lerp(D.vk, D.vanOn ? 1 : 0, 1 - Math.exp(-dt * 1.3)); D.look = lerp(D.look, D.lookAt ? 1 : 0, 1 - Math.exp(-dt * 1.7)); const w = D.wait; D.lookAt = w && w.o && w.t > w.v[2] - 0.5 && Math.hypot(w.o.x - c.pos.x, w.o.z - c.pos.z) > 7 ? { x: w.o.x, y: 1.0, z: w.o.z } : null; if (D.lookAt) D.eye = D.lookAt;
 }
 /** The kerb in front of the door: the last metres go by themselves, over to the right, and the brake. */
 export function controls(ctl, dt) {
-    if (!D) return; const c = ctx.car; if (D.stopped) { Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0 }); return; }
-    const p = me(), r = road(p); if (!r) { Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0 }); return; }
+    if (!D) return; const c = ctx.car; const p = me(), r = road(p);
+    if (!r) { if (!(ctl.throttle > 0.05 || ctl.brake > 0.05)) { ctl.lost = true; ctl.steer = 0; } return; }      // (nowhere near a street: gas and brake are hers, and with no foot on them the car finds its way out: free.js)
+    if (D.stopped) { Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0 }); return; }
     const d = r.d * r.dir, a = Math.asin(cl((-r.st.uz * r.dir) * p.fx + (r.st.ux * r.dir) * p.fz, -1, 1)), want = 3.4, top = cl(D.left * 0.55, 0, 6); Object.assign(ctl, { steer: cl((cl((want - d) * 0.34, -0.3, 0.3) * cl((D.left - 1) / 2.5) - a) * 2.6, -1, 1), throttle: c.speed < top ? 0.35 : 0, brake: D.left < 0.6 ? 1 : c.speed > top + 0.4 ? 0.45 : 0, hold: D.left < 0.6, fine: false, analog: true, boost: false, handbrake: false });
 }
 /** At the kerb, until the lesson begins. side: from across the street and a little behind (straight from the side the one is in front of the other), the whole car and the red door over their heads. faces: from over the hood, a cut, at the line `at`. Both are always on the move, a little: nobody has to do anything here for a good while.
