@@ -25,7 +25,7 @@ Lessons: a mend of the picture has to be measured in all four shapes (phone, iPa
 **Live: 2028a9bda** (what blows into the street after the flip stays out of the puddles until its shader is there; people under a lamp with a shadow are drawn only for the sides they stand in, `core/lampshade.js`; **roomperf is three files now: roomperf, roomperf2, roomperf3 belong in the list of light tests**; run 53277560361).
 **Live: 26eae8c85** (3.9: `skylight.js`, a light over the roofs for whoever is lost; gas held gets there the second time round; test fiveway10, run 53280377100).
 **Live: 2960302af** (off the street in any drive, the car backs out the way it came: `free.js › backs`; her brake beyond the kerb always backs up; in 2.3 only the horn is drawn while the scene drives, where stick, brake and gas were drawn ~47 s and did nothing. A player could never get into a yard in 2.3: only the test put the car there. Tests fiveyards1-4, fivekerb; run 53291971709).
-**Under way:** nothing; no helper has a job. Next: the nightly run (set for 08:23 UTC, but GitHub started the last two at 16:33 and 16:50): read it and mend what it finds. Accounts: waiting for the owner's yes.
+**Under way:** the full run of 2 January (53318248713 on 2960302af), 19 files red, only fiveodd17 was red the day before too. afc81a: leakstown (a texture lost via shadowread/lampshade, ci/story-leak). ab7f3a: fivefeel7, fivenobody2, fivemore, fiveodd19, fivepace4, fiveodd17 (ci/story-night-5). ad09e6: qa9 + realestate (rent), bunker, useitplay, qa15, webfresh, roadevents, broadwayfriends, qa8, exits, earncalm, calm (ci/night-reds-5). Accounts: waiting for the owner's yes.
 Accounts: still no answer from the owner.
 
 ## 2027-01-02, 00:45 UTC: where things stand
