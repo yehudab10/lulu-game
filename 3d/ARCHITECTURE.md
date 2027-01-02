@@ -504,7 +504,9 @@ The line carries one thing at a time: the scripts → what the title's picture s
     and one draw of each kind go over a few ms at a time, never more than two parts ahead of the graphics card (a fence), and the first picture is an ordinary one. At most 6 s, then it's drawn as it
     is. Used by every scene of Story Mode through `fivemin/stage.js › fade`. Before that its first page has got ready what the button leads to, that one beat only (`fivemin/ahead.js`, through
     `rehearse(key, job, "now")`): a day says with `function* ahead()` what it's drawn with, a place how many lamps of its own it has (`PLACES[…].lamps`: a shader is made for a number of lamps).
-    `?curtain=0` = off; the tests' fast clock has neither, only with `?curtain=1`. Test `storyfirst`. In the open world `core/ahead.js` draws at most 20 things a frame, 4 while another picture is up.
+    `?curtain=0` = off; the tests' fast clock has neither, only with `?curtain=1`. Whoever leaves calls `drop()` (`stage.clear()` does): what was being got ready stops there and
+    holds nobody, and so it does when the graphics card is taken away. Tests `storyfirst`; `storydark1…4` (every scene of every chapter, read from the chapters' own lists: a new one is in it by itself;
+    `ONLY=<beat>`, `SHOTS=1`); `storyhard1…2` (pause, the first page, the background, the card lost, straight on to another scene, each while it's being built and while it's being sent). In the open world `core/ahead.js` draws at most 20 things a frame, 4 while another picture is up.
   * **Shaders before first sight (`core/warm.js`).** three.js builds a program the first time it DRAWS a material it
     hasn't seen with these lights / fog, and that frame waits on the GPU: the #1 hitch (▶ PLAY → home ~0.7 s, a room
     ~0.5 s, a town ~0.3 s, unthrottled). `Object3D.add` is watched: whatever was added to a game scene (`userData.warm`:
