@@ -1,7 +1,7 @@
 // features/fivemin/steady.js — THE NUMBER OF LAMPS IN A SET STAYS THE SAME. three.js writes how many point lamps there are into every shader that has light in it, and counts a lamp at intensity 0 like any other. So where a picture with a lamp in it
 // was switched on in the middle of a scene (the street behind a window, the bus before the house) nearly all of the scene's shaders were built anew in one frame, and the picture stood still for a second and more on an older iPad. And the dark ones cost as much as those that shine.
 // steady(scene, n): the set's own point lamps only say what they'd like (where, which colour, how bright, how far), wherever they hang, hidden or not; the light comes from n real ones, the same n as long as the set stands, and in every frame they go where a lamp shines on something one sees.
-//   n: as many as are ever wanted at once (`now`; test fivelamps*). If there are more after all, the dimmest have to wait.
+//   n: as many as are ever wanted at once (`now`; test fivelamps*), held upright and sideways, on a phone and on an iPad, and one or two to spare: a spare one costs a pixel one comparison. If there are more after all, the dimmest have to wait.
 //   The ones that aren't wanted just now come last and reach −1: there interiors/roomkit.js ends the sum of the lamps, and no pixel is asked about them.
 //   Call it when the set is finished, before its first picture; whatever is hung up later is found too. Lamps with a shadow and spotlights it leaves alone: a spotlight stays in the scene itself, at intensity 0 when it's off.
 import * as THREE from "three";

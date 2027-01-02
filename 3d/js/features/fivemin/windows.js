@@ -31,7 +31,7 @@ export const need = () => { fetchHome("windows"); return FOLK.ready("lulu"); };
 export function enter() {
     HUD.prompt(""); const low = !!ctx.gfx && ctx.gfx.tier === "low", S = hall({ low }), L = FOLK.lulu(), ph = new THREE.Group(); ph.add(P.box(0.070, 0.145, 0.010, "#23262f"), P.box(0.060, 0.128, 0.004, "#bcd4ff", 0, 0, 0.006)); ph.visible = false; S.set.scene.add(L.obj);
     N = { S, L, low, ph, t: 0, ht: 0, phase: "in", p: { x: H.string[0] - SX, z: -0.55 }, h: FWD, v: 0, idle: 0, hand: [0, 0], turn: 0, seen: new Set(), said: new Set(), out: new Set(), lit: 0, back: 0, yaw: FWD, off: { yaw: 0, up: 0 }, cam: new V3(), look: new V3(), snap: true, foot: 0, far: -0.55, log: [], ears: ears("windows"), torch: 0, shake: 0, kind: kind(), knocks: 0, done: new Set(), res: null };
-    L.socket("handL").add(ph); ph.position.set(0, 0.07, 0.03); L.feel("calm"); L.pose("stand", 0); string(); grip(true); S.back.position.z = 0; S.U.uBack.value = 0.02; place(); A.setMusic(null); steady(S.set.scene, 4); setState("smWin");
+    L.socket("handL").add(ph); ph.position.set(0, 0.07, 0.03); L.feel("calm"); L.pose("stand", 0); string(); grip(true); S.back.position.z = 0; S.U.uBack.value = 0.02; place(); A.setMusic(null); steady(S.set.scene, 5); setState("smWin");
 }
 registerState("smWin", {
     hud: true, touch: true, pausable: true, world: false, driving: false,

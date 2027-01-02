@@ -3,7 +3,7 @@
 // `(name, ch, from, to)`: the scenes of a chapter from … to …, one after the other, and nobody touches anything. One that doesn't end by itself in PATIENCE is stepped over, and says so. Nothing is drawn for it (it's counted), so a minute of the story is a few seconds.
 // from "a,b,c": just these three (a way through the chapter that isn't the order of its list).
 const PATIENCE = 200 * 30, WALL = 14 * 60000;
-// shape: how the thing is held. Sideways one sees further to both sides, and more lamps may be wanted at once than upright: every set that has a pool (steady.js) is played again as a phone held sideways (fivelampsw*) and as an iPad (fivelampsp*). A new set with a pool belongs in there, too.
+// shape: how the thing is held. Sideways one sees further to both sides, and more lamps may be wanted at once than upright: every set that has a pool (steady.js) is played again on a phone held sideways (fivelampsw*) and on an iPad, sideways (fivelampsp*) and upright (fivelampsu*: the upright pictures, and it sees further to the sides than a phone). A new set with a pool belongs in there, too.
 /** Scenes that still change their lamps in the open picture: said, but not red. Whoever mends one takes it off. */
 const KNOWN = [];
 module.exports = (name, ch, from = "", to = "", shape = [390, 844]) => ({
