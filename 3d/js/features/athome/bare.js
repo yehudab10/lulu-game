@@ -65,7 +65,7 @@ export class Bare extends Scene {
         super(o); this.from = o.from || Q.get("from") || "door"; const h = FLAT.hers(), id = o.id || Q.get("id") || (h && h.id) || "midwood:9010:3"; this.id = parse(id) && parse(id).front ? id : "midwood:9010:3"; this.apt = parse(this.id); this.lit = [];
         const low = gfx.tier === "low", s = this.room = makeSet({ light: "day", shadows: gfx.T.shadows }), own = this.own = x => { s.own(x); return x; }; s.keyLevel = 0; Object.assign(s.sun.shadow.camera, { near: 5, far: 150, left: -17, right: 17, top: 17, bottom: -17 }); s.sun.shadow.camera.updateProjectionMatrix(); s.sun.shadow.bias = -0.0009; s.sun.shadow.normalBias = 0.04; s.camera.far = 480;
         this.U = { uSun: { value: SUN }, uWin: { value: new THREE.Vector4(0.15 - WIN.w / 2, WIN.w, WIN.y - WIN.h / 2, WIN.y + WIN.h / 2) }, uGap: { value: new THREE.Vector4(0, 0, 2.1, 0) }, uHer: { value: new V3(0, 0, 1) }, uRest: { value: 1 } };          // (uRest: how much of the sun gets into the side rooms)
-        this.rooms(); this.corridor(); this.below(low); this.people(); this.shots(); this.out(false); steady(s.scene, 12); this.use(s, this.walls); this.go(() => this.plays());
+        this.rooms(); this.corridor(); this.below(low); this.people(); this.shots(); this.out(false); steady(s.scene, 3); this.use(s, this.walls); this.go(() => this.plays());
     }
     /** A copy of what it's made of that knows where the sun gets in */
     sunny(root, more = "") {
