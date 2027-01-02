@@ -1,6 +1,8 @@
 // Story Mode, chapter 2.3: she goes over the edge, and nothing stands still (features/fivemin/otherside.js): what the other side needs is on the graphics card before, a little a frame.
 // Counted frame by frame from the water to the sun coming out again (scripts/lib/frameprobe.js); how big the picture is makes no difference to what's counted, so it's small.  FLIP=print: every frame that asks for something, too
 const { HOOK, line, busy } = require("../../lib/frameprobe.js");
+/** Built in the very frame that draws with it: that's the one somebody waits for. (Another one asked for in that frame, for later, isn't.) */
+const atOnce = f => f.prog > 0 && f.names.some(n => n.startsWith("first ") && f.names.includes("built " + n.slice(6, n.lastIndexOf(">"))));
 module.exports = (name, look, view, straight) => ({
   name, fast: false, save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: look } }, viewport: view,
   async run(t) {
@@ -26,9 +28,9 @@ module.exports = (name, look, view, straight) => ({
     // (a reflection of the sky in the car's paint is made anew when the light changes, on MEDIUM and HIGH: 3 MB of room, in every part of the game)
     // (back in today she lands somewhere else in town: the lists of what's near, and the ground's mask, are sent when she's there, 2.5 to 3.9 MB; without the preparation it was 4.4 to 6.1)
     const sum = (a, b, k) => F.slice(a, b).reduce((n, f) => n + f[k], 0); for (const [w, a, b, MB] of [["over the edge", at, at + 145, 1.6], ["and back again", home, home + 200, 4.2]]) { const k = q => most(a, b, q);
-      t.check(w + ": no shader is built that anybody waits for", sum(a, b, "prog") <= 1 && F.slice(a, b).every(f => !(f.prog && f.first)), line(k("prog"), base) + " " + k("prog").names.join(", ").slice(0, 200)); t.check(w + ": hardly one is drawn for the first time", k("first").first <= 2 && sum(a, b, "first") <= 2, sum(a, b, "first") + " · " + line(k("first"), base) + " " + k("first").names.join(", ").slice(0, 200));
+      t.check(w + ": no shader is built that anybody waits for", sum(a, b, "prog") <= 1 && !F.slice(a, b).some(atOnce), line(k("prog"), base) + " " + k("prog").names.join(", ").slice(0, 200)); t.check(w + ": hardly one is drawn for the first time", k("first").first <= 2 && sum(a, b, "first") <= 2, sum(a, b, "first") + " · " + line(k("first"), base) + " " + k("first").names.join(", ").slice(0, 200));
       t.check(w + ": hardly anything is sent", k("mb").mb <= MB, line(k("mb"), base)); t.check(w + ": no room made for a picture", k("rt").rt <= 3.1, line(k("rt"), base)); }
-    { const L = await t.L("window.__late"), own = F.slice(at, home).filter(f => f.prog && f.first); t.check("whatever comes into the street over there is in the puddles as soon as its shader is there, and none is waited for", L.seen > L.at && L.seen - L.at < 400 && !own.length, `after ${L.seen - L.at} frames · ` + own.map(f => line(f, base) + " " + f.names.join(", ").slice(0, 120)).join(" | ")); }
+    { const L = await t.L("window.__late"), own = F.slice(at, home).filter(atOnce); t.check("whatever comes into the street over there is in the puddles as soon as its shader is there, and none is waited for", L.seen > L.at && L.seen - L.at < 400 && !own.length, `after ${L.seen - L.at} frames · ` + own.map(f => line(f, base) + " " + f.names.join(", ").slice(0, 120)).join(" | ")); }
     const calm = most(30, at, "prog"); t.check("on the way there never more than three in one frame, asked for and not waited for", calm.prog <= 3, line(calm, base)); t.check("back in today nothing of it is kept", await t.L("(() => { const o = window.__sd.now(); return !o.rt && !o.folk && !o.over_; })()"));
   },
 });
