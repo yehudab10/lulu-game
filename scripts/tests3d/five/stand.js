@@ -66,8 +66,8 @@ const sand = (name, hands = ["gas", "brake", "left", "right", "nothing", "hammer
   for (const who of only("STAND_WHO", hands)) {
     const bad = []; let n = 0, most = 0; for (const h of [0, 0.8, -0.8, 1.5, -1.5]) for (const at of [0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4, 3.14]) {
       await t.L("(__stand.clear(), 1)"); await t.game(`(() => { const c = ctx.car, hw = ctx.world.highway, s = 12600 + ${n} * 20, p = hw.point(s, 8.5, {}); for (const o of [...ctx.traffic.cars]) ctx.traffic.remove(o); ctx.traffic.config.enabled = false; c.place(p.x, p.z, hw.at(s, {}).h + ${h}); c.s = s; c.d = 8.5; c.vx = c.vz = c.vF = 0; return 1; })()`);
-      await t.L(`(__stand.put("round", { at: ${at}, turn: ${n % 2 ? 1.57 : 0} }), __stand.go(${J(who)}), 1)`);
-      await t.until(`__stand.q.stand > 45 || __stand.q.all > 75 || __stand.q.far > 25 && __stand.q.t > 8`, `${who}, nose ${h}, truck at ${at}`, 200000); const q = await t.L("({ ...__stand.q })"), b = q.most > MAY[who] || q.most10 > MAY[who] + 22; n++; most = Math.max(most, q.most); if (b) bad.push(`${h}/${at} ${q.most.toFixed(0)} s`); say(t, `sand ${who} nose ${h} truck ${at} turned ${n % 2 ? 0 : 1.57}`, q, b);
+      const f0 = await t.L(freed); await t.L(`(__stand.put("round", { at: ${at}, turn: ${n % 2 ? 1.57 : 0} }), __stand.go(${J(who)}), 1)`);
+      await t.until(`__stand.q.stand > 45 || __stand.q.all > 75 || __stand.q.far > 25 && __stand.q.t > 8`, `${who}, nose ${h}, truck at ${at}`, 200000); const q = { ...await t.L("({ ...__stand.q })"), freed: await t.L(freed) - f0 }, b = q.most > MAY[who] || q.most10 > MAY[who] + 22; n++; most = Math.max(most, q.most); if (b) bad.push(`${h}/${at} ${q.most.toFixed(0)} s`); say(t, `sand ${who} nose ${h} truck ${at} turned ${n % 2 ? 0 : 1.57}`, q, b);
     }
     t.check(`the edge of the sand, ${who}: never for good (${n} places)`, !bad.length, `${bad.length} bad, the longest ${most.toFixed(0)} s: ${bad.slice(0, 8).join(", ")}`);
   }

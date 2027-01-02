@@ -12,7 +12,9 @@ import { S } from "./state.js";
 export const LAP = { patience: 12, lift: 1, thumb: 0.3, other: 0.5, ground: 2.5, apart: 3, place: 50 };
 const WAY = /^([lw]w[a-z]|aw(slow|not|[a-z]+3$))/, N = { t: 0, up: 0, hand: null, off: false, at: [], log: 0, beat: "", said: new Set(), v: 0, last: 9, free: 3, held: 0, was: false }, KEYS = ["moveX", "moveY", "steer", "throttle", "brake"];
 /** Is her hand in her lap, whatever it does? (Then there's nothing more to wait for.) */
-export const given = () => N.off, state = () => N;
+export const given = () => N.off || lent > 0, state = () => N;
+/** For so many seconds the car is the scene's, whatever the hands do (free.js: it has just been let go of something). */
+let lent = 0; export const rest = sec => { lent = sec; };
 /** A scene says so while the hand gets somewhere where the lens doesn't move and nobody says anything: a bulb that turns, a pane that gets clean. v: how far it is; so much more (by) is something. Nothing: every time. */
 export const works = (v, by = 0.01) => { if (v == null || Math.abs(v - N.v) > by) { N.v = v ?? N.v; N.t = 0; } };
 /** Has she been tapping on the picture all along, wherever? here: always in the same place. (A tap on nothing is no press, so `given` knows nothing of it.) */
@@ -32,7 +34,7 @@ function news() {
     if (ctx.state === "playing" && ctx.car && ctx.car.speed > 3 || N.at.every(q => q.distanceTo(c) > LAP.ground)) y = true; if (y) { N.at.push(c.clone()); if (N.at.length > 300) N.at.shift(); } return y;
 }
 hook("input", (dt, P) => {
-    if (ctx.paused) return void clear(); if (!S.beat || ctx.state === "smHold" || ctx.state !== "playing" && !/^sm|^athome$/.test(ctx.state)) return void clear();
+    if (ctx.paused) return void clear(); if (lent > 0) { lent -= dt; if (S.beat && ctx.state === "playing") for (const k of KEYS) input[k] = 0; else lent = 0; } if (!S.beat || ctx.state === "smHold" || ctx.state === "smBetween" || ctx.state !== "playing" && !/^sm|^athome$/.test(ctx.state)) return void clear();
     const v = KEYS.map(k => input[k] || 0), press = P.interact || P.confirm || input.interactHeld, stick = v.some(q => Math.abs(q) > 0.2);
     if (stick || press) N.up = 0; else if ((N.up += dt) > (N.thumb ? LAP.thumb : LAP.lift)) clear();
     if (stick) N.held = N.was ? N.held + dt : 0; N.was = stick; if (stick || press) N.thumb = N.held > LAP.lift && v.slice(0, 3).some(q => Math.abs(q) > 0.2);          // (a finger that taps where the stick is pushes it a little each time)

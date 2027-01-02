@@ -52,7 +52,7 @@ function lens(dt) {
 export function enter() {
     HUD.prompt(""); const her = dressed(FOLK.mirel()), S = makeLobby({ back: facts().came === "late", her }), L = F.lulu(); S.set.scene.add(L.obj); her.feel("calm"); her.pose("sit", 0);
     N = { S, L, her, P: panes(S.set, PANES), ears: ears("lobby"), t: 0, ht: 0, idle: 0, phase: "in", p: new V3(0.05, 0, 2.35), h: PI, v: 0, at: 0, face: 0, shake: 0, c: new V3(), l: new V3(), fov: 50, snap: true, done: new Set(), tried: new Set(), log: [], pulls: [], loop: {}, bar: 0, wait: false, auto: false, step: 0 };
-    N.warm = new THREE.PointLight("#ffd9a8", 0, 4, 1.5); S.set.scene.add(N.warm); N.shot = ""; cut("door"); lens(0); steady(S.set.scene, 8); setState("smHall");
+    N.warm = new THREE.PointLight("#ffd9a8", 0, 4, 1.5); S.set.scene.add(N.warm); N.shot = ""; cut("door"); lens(0); steady(S.set.scene, 10); setState("smHall");
 }
 registerState("smHall", {
     hud: true, touch: true, pausable: true, world: false, driving: false,

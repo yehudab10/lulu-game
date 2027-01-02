@@ -14,7 +14,7 @@ import * as CARD from "./card.js";
 import * as NIGHT from "./nightdrive.js";
 import "./guard.js";
 import "./lap.js";
-import { Jam } from "./headway.js";
+import * as FREE from "./free.js";
 import "./spray.js";
 import { letGo } from "./acting.js";
 import { tower, enterTower, down } from "./tower.js";
@@ -125,19 +125,21 @@ function back(dt, c) {
     W.back = v > 4 && v < 90 && c.s > AT.light + 40 && !(W.mirel && /walk|wait|path/.test(W.mode) && c.s < W.ms + 4) ? W.back + dt : 0;
     W.backI = talk.idle() ? W.backI + dt : 0; if (W.back > BACK.after && !W.backT && W.backI > BACK.gap) { talk.say(say[W.backs++ % say.length]); W.backT = BACK.again; }
 }
-const JAM = new Jam();
-hook("controls", (ctl, dt) => {
-    if (!W.on) return; const hands = Math.abs(input.steer) > 0.1 || input.throttle > 0.05 || input.brake > 0.05; if (W.day) { const r = W.day.controls(ctl, dt); JAM.tick(ctl, dt, ctx.car, hands, ctx.traffic, input); return r; } if (W.place) { W.place.controls(ctl, dt); JAM.tick(ctl, dt, ctx.car, hands, ctx.traffic, input); } if (W.hold) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; }
+/** On the highway: so many metres on, in the lane. By day the way they're going, at night towards the light (past it: back), and never into the tree. */
+const along = m => { const c = ctx.car, d = W.day ? 1 : c.s < AT.light - NIGHT.NEAR.light.stop ? 1 : -1, s = W.day ? c.s + m : Math.min(c.s, AT.tree - 30) + d * m, p = road().point(s, d * 1.8, {}); return { x: p.x, z: p.z, h: p.h + (d < 0 ? Math.PI : 0) }; };
+hook("controls", (ctl, dt) => { if (!W.on) return; W.waits = false; wheel(ctl, dt); FREE.tick(ctl, dt, input, { hold: W.hold, wait: W.waits, beat: S.beat, road: W.day || W.road ? along : null }); });
+function wheel(ctl, dt) {
+    if (W.day) return W.day.controls(ctl, dt); if (W.place) W.place.controls(ctl, dt); if (W.hold) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; }
     if (W.road && !W.hold && NIGHT.tree(ctl, dt, AT.tree, () => { const l = facts().mirel === "car" ? ["wwnohurry", "wwotherway"] : ["lwotherway", "wrongway"]; if (talk.idle() && !l.some(q => talk.log.includes(q))) talk.say(l[0]); })) return;      // (a tree is a tree: she turns round)
     if (W.road && !W.hold && NIGHT.home(ctl, dt, AT.light, W.over, () => { if (W.overs < 2) { W.overs = 2; talk.say(facts().mirel === "car" ? "wwnohurry" : "lwotherway"); } })) return;
     // (whoever stops for her and keeps the foot on the brake stands there. The same pedal backs up, so the car left her again, and the story went on without her. Somebody who has gone too far still backs up to her: until they're beside her)
     if (ctl.brake > 0.05 && (S.beat === "road" || S.beat === "hitch") && W.mirel && (W.mode === "walk" || W.mode === "wait")) { const c = ctx.car, q = W.mirel.obj.position, x = q.x - c.pos.x, z = q.z - c.pos.z; if (Math.hypot(x, z) < 60 && x * Math.sin(c.h) + z * Math.cos(c.h) > -3) ctl.hold = true; }
     // (alone: she has driven past her. The car went back there by itself and stood beside her for good, because nobody gets in any more)
-    if (W.road) NIGHT.controls(ctl, dt, { her: S.beat !== "alone" && (W.mode === "walk" || W.mode === "wait") ? W.ms : null, light: AT.light, wait: belt() });
+    if (W.road) NIGHT.controls(ctl, dt, { her: S.beat !== "alone" && (W.mode === "walk" || W.mode === "wait") ? W.ms : null, light: AT.light, wait: (W.waits = belt()) });
     if (W.road) ctl.steer = Math.max(-1, Math.min(1, ctl.steer + W.road.push * GUST.steer));
     if (!W.load) return; W.lag += (ctl.steer - W.lag) * Math.min(1, dt * 3.4); W.tail += (W.lag - W.tail) * Math.min(1, dt * 1.7); ctl.steer = Math.max(-1, Math.min(1, W.lag * 1.12 - W.tail * 0.24)); ctl.throttle *= 0.86; ctl.brake *= 0.82;      // (heavy behind: it answers late and swings on)
     W.load.rotation.z = (W.lag - W.tail) * 0.09; W.load.rotation.x = Math.max(-0.05, Math.min(0.05, (ctx.car.accelLong || 0) * 0.004));
-});
+}
 hook("damage", () => (W.on ? false : undefined), 100);
 hook("prerender", () => {
     if (!W.on) return; const L = ctx.landmarks && ctx.landmarks.debug.LIVE.get("lighthouse"); if (!L) return;
