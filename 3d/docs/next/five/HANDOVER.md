@@ -13,6 +13,7 @@ Waiting to land, in this order:
 3. **ci/story-hints-7** (ab7f3a): the lighthouse in 1.5 (`ride`, `alone`), the lit window in 2.1, the woman at the roadside in 1.5 `road`, the tap on the hand in 2.6 that did nothing for 7 s. From a table of all season 1 drives played with no help.
 4. **ci/story-unstuck** (ad09e6): one clock for all drives (free.js). 5. **ci/story-lastpuddle** (afc81a): the puddle at the green door, chapter 3. 6. **ci/home-small** (a22eae): homeway's 158 to 170 draws, 7.9 C's bright lines on HIGH, 7.9 B from above.
 Lessons: a mend of the picture has to be measured in all four shapes (phone, iPad, each both ways) · a new test has to be seen RED without the mend (fivenames2's first version wasn't) · `livefiles.sh` needs the main from BEFORE the landing, or it compares too little.
+**homelast belongs to every landing that touches light or a set of season 2:** ci/land-lamps7 went live without it, and 7.9 "told" builds 23 shaders at the still picture since then (a7d51c mends it: ci/story-laststill, lands before the faster start, which is ci/story-first-ipad 05a1205b8; its big run 53245994811 was green but for that).
 Accounts: still no answer from the owner.
 
 ## 2027-01-02, 00:45 UTC: where things stand
