@@ -43,7 +43,11 @@ function* act(q, f) {
         for (const m of L) { if (!shared) m.geometry.dispose(); if (m.isInstancedMesh) m.dispose(); for (const t of [].concat(m.material)) { if (t.isShaderMaterial) STAY.add(keep(t, "ahead")); else if (!t.userData.kept && !/^Merged/.test(t.name)) t.dispose(); } } if (pictures) pictures.dispose();
     }
     // (a lamp of its own over that place: then every shader out there is another one, the street's as well)
-    if (n) { const P = ctx.renderer.properties, L = things([ctx.scene]).filter(o => [].concat(o.material).some(m => m && P.get(m).currentProgram)); yield* q.shaders(L, V); yield* drawAll(q, L, V); yield* shadowDraws(q, undefined, undefined, lamps); AHEAD.drawn += L.length; }
+    // (on a slow device half of the street hasn't been drawn yet when this begins: so once more, as long as something has come, four times at most)
+    if (n) {
+        const P = ctx.renderer.properties, seen = new Set(); for (let i = 0; i < 4; i++) { const L = things([ctx.scene]).filter(o => !seen.has(o) && [].concat(o.material).some(m => m && P.get(m).currentProgram)); if (!L.length) break; for (const o of L) seen.add(o); yield* q.shaders(L, V); yield* drawAll(q, L, V); AHEAD.drawn += L.length; yield 30; }
+        yield* shadowDraws(q, undefined, undefined, lamps);
+    }
     AHEAD.over = true; had = f;
 }
 on("state", ({ to }) => { if (to !== "title") { left = true; turn++; stopAhead("story"); } });

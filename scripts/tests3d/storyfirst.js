@@ -1,5 +1,5 @@
 // STORY MODE'S FIRST BUTTON WITHOUT A WAIT (ci/story-first): counted, not timed. What the first picture needs is on the graphics card while the first page stands there (features/fivemin/ahead.js),
-// a little a frame, and only the one chapter's; the rest goes over behind the closed curtain, a little at a time (core/curtain.js).  STORYFIRST=print: everything that is built or drawn first after the press · STORYFIRST=on: only the third part
+// a little a frame, and only the one chapter's; the rest goes over behind the closed curtain, a little at a time (core/curtain.js).  STORYFIRST=print: everything that is built or drawn first after the press · STORYFIRST=on: only the third part · SLOW=5: that one on a page five times as slow
 const { HOOK, line } = require("../lib/frameprobe.js");
 const { WHO, look } = require("../lib/whofirst.js");
 const X = "__lulu3d.ctx.five", UP = `${X}.run && !${X}.run.dead && ${X}.S.t > 0.4 && __lulu3d.state !== "title"`;
@@ -38,6 +38,7 @@ module.exports = {
 
     }
     // 3. "Go on": her own chapter, a place with a lamp of its own
+    if (process.env.SLOW) await (await p.context().newCDPSession(p)).send("Emulation.setCPUThrottlingRate", { rate: +process.env.SLOW });
     if (!await page(4, true)) return; const B = await t.L("window.__ah.AHEAD"); if (!await press()) return; const D = await t.L("window.__cu.CURTAIN"), n = D.log.reduce((k, l) => k + l.shaders, 0);
     console.log("    go on:", JSON.stringify(B), JSON.stringify(D.log)); if (process.env.STORYFIRST === "print" || n > 5) for (const w of (await look(p)).all.filter(w => / built /.test(w))) console.log("      " + w.slice(0, 330)); t.check("\"Go on\" gets her own place ready, lamp and all: hardly a shader is left for the curtain", B.from && !B.from.day && n <= 8, n + " " + JSON.stringify(D.log)); await t.shot("storyfirst-on");
   },
