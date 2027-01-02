@@ -198,7 +198,7 @@ hook("prerender", (dt, cam) => { if (W.on && W.road && ctx.state === "playing") 
 // ── questions ──
 export const COND = {
     ...day.COND, ...night.COND, ...garage.COND, ...dish.COND,
-    moved: () => { if (!W.belt) W.belt = { n: talk.log.length }; return ctx.car.speed > 4 ? W.belt.ok = true : false; }, dark: () => W.t > 0 && ctx.car.s < AT.start - 240,
+    moved: () => { if (!W.belt) W.belt = { n: talk.log.length }; return ctx.car.speed > 1.5 ? W.belt.ok = true : false; }, dark: () => W.t > 0 && ctx.car.s < AT.start - 240,
     /** Nobody at the roadside yet, and not soon either. */
     nobodyyet: () => W.mode === "walk" && ctx.car.s - W.ms > ALONE.from,
     met: () => { const m = W.mirel; if (!m) return true; const d = far(ctx.car.pos, m.obj.position); if (ctx.car.s - W.ms < ALONE.late) talk.drop("fiveisaid"); if (W.mode === "walk" && d < 60 && W.t - W.honk < 0.5) { W.mode = "wait"; facts().honked = 1; } if (d < 24 && ctx.car.speed < 1.6) { if (W.mode === "walk") W.mode = "wait"; return true; } if (ctx.car.s < W.ms - 70) { facts().mirel = "passed"; return true; } return false; },
