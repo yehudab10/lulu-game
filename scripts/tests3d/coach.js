@@ -57,10 +57,10 @@ module.exports = {
     // the budget: the coach + the stop's draw calls (a phone-sized page, the coach at the stop) — before / after
     {
       await t.page.setViewportSize({ width: 390, height: 844 }); await t.frames(6);
-      const calls = () => g(`(ctx.renderer.info.render.calls)`);
-      const vis = on => g(`(() => { for (const I of ctx.coach.debug.CO.inst.values()) if (I.mesh) I.mesh.obj.visible = ${on}; const P = ctx.coach.debug.CO.props; if (P) P.g.visible = ${on}; return true; })()`);
-      await t.frames(3); const withC = await calls();
-      await vis(false); await t.frames(1); await vis(false); const without = await calls(); await vis(true);
+      // (ONE frame drawn twice, with them and without. The fast clock draws every sixth frame only, so the two counts were of two other pictures, seconds of traffic apart, or of
+      //  the same one: 15 draws one night, 1 on another machine)
+      const [withC, without] = await g(`(() => { const C = ctx.coach.debug.CO, show = on => { for (const I of C.inst.values()) if (I.mesh) I.mesh.obj.visible = on; if (C.props) C.props.g.visible = on; }, calls = on => { show(on); L3.drawNow(); return ctx.renderer.info.render.calls; }; const a = calls(true), b = calls(false); show(true); return [a, b]; })()`);
+      t.check("(and they are in the picture that's counted)", withC > without, `${without} → ${withC}`);
       t.check(`the budget: the coach + its stop cost ${withC - without} draw calls on a phone page (≤ 14)`, withC - without <= 14, `${without} → ${withC}`);
       await t.page.setViewportSize({ width: 960, height: 540 }); await t.frames(4);
     }

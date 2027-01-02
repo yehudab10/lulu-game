@@ -80,7 +80,11 @@ function obstacles() {
     _ob.length = 0;
     const car = ctx.car, cx = car.pos.x, cz = car.pos.z, near = (x, z) => Math.abs(x - cx) < 45 && Math.abs(z - cz) < 45;
     const T = ctx.traffic;
-    if (T && T.cars) for (const c of T.cars) if (near(c.x, c.z)) _ob.push(c.x, c.z, c.kind && /bus|sweeper/.test(c.kind) ? 2.6 : 2.15);
+    if (T && T.cars) for (const c of T.cars) if (near(c.x, c.z)) {
+        // (by the circles it's really bumped with, nose and tail — plus half her car and a hand's breadth. One circle round its middle let her turn into the nose of a van
+        //  standing across her way at its stop line: a crash by the autopilot, one drive in three past Ocean Parkway's corner)
+        const S = c.spec, fx = Math.sin(c.h), fz = Math.cos(c.h); for (const o of (S && S.circles) || [0]) _ob.push(c.x + fx * o, c.z + fz * o, ((S && S.r) || 1) + 1.15);
+    }
     if (ctx.town && ctx.town.active && LIFE.on) {
         for (const r of LIFE.people) { const p = r.p && r.p.obj && r.p.obj.position; if (p && near(p.x, p.z)) _ob.push(p.x, p.z, 1.5); }
         for (const g of LIFE.geese) { const p = g.obj && g.obj.position; if (p && near(p.x, p.z)) _ob.push(p.x, p.z, 1.4); }
