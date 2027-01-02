@@ -4,7 +4,18 @@
 
 **Start here:** this page → `BRIEF.md` (season 1) → `../home/BRIEF.md` and `../home/the-four.md` (season 2) → "Where every piece stands" below. The agents of the old session can't be woken from another account; everything they made is on the branches named here.
 
-## 2027-01-02, 00:45 UTC: where things stand (newest)
+## 2027-01-02, 04:25 UTC: where things stand (newest)
+
+Main 26204356f. Live since the entry below: the lamps of chapters 4 to 6 (461fc7def, 7675d3147), Lulu's hair in 1:night, 7.6 and 6.5 shorter (f1cf63f4a), **the clearer drives and season 2's tempo a to d** (368a982a7), **the tree across the night road no longer holds her for good** (722c19f82; probably the owner's "my car wouldn't drive"), 6.5's triangles (aecb03c1d), **5.7 no longer stays black after a look at season two** (da8e079fd; two states were both called "smHold"; test fivenames2), taps on one spot, tempo e (26204356f).
+Waiting to land, in this order:
+1. **ci/land-lamps7 0dd2a8cfd** (run 53244775661): season 2's pools of lamps, 5:east, one lamp to spare everywhere; four shapes played. Lands by itself when green.
+2. **ci/land-first 5844bf998** (ci/story-first-all e8e9f762e + 1.; log gh-first2.log): the faster start, core/curtain.js. Lands only when that run is green AND all 156 scenes are green on MEDIUM, 1180x820 (ci/story-first-ipad, a7d51c). On the tests' fast clock the curtain is OFF: storydark1 to 4 and storyhard1, 2 are what tests it.
+3. **ci/story-hints-7** (ab7f3a): the lighthouse in 1.5 (`ride`, `alone`), the lit window in 2.1, the woman at the roadside in 1.5 `road`, the tap on the hand in 2.6 that did nothing for 7 s. From a table of all season 1 drives played with no help.
+4. **ci/story-unstuck** (ad09e6): one clock for all drives (free.js). 5. **ci/story-lastpuddle** (afc81a): the puddle at the green door, chapter 3. 6. **ci/home-small** (a22eae): homeway's 158 to 170 draws, 7.9 C's bright lines on HIGH, 7.9 B from above.
+Lessons: a mend of the picture has to be measured in all four shapes (phone, iPad, each both ways) · a new test has to be seen RED without the mend (fivenames2's first version wasn't) · `livefiles.sh` needs the main from BEFORE the landing, or it compares too little.
+Accounts: still no answer from the owner.
+
+## 2027-01-02, 00:45 UTC: where things stand
 
 Main d9e397af4. Live since season 2's end: 7.4's light, 6.10's room, 7.1's eye, 7.3 without a stop (4729e9063) · steady.js, the lamps of 1:night and 2:ima (ed533c29b; up to a third less time per frame) · the regular game's reds of the night (autopilot and vans, camera glide, a pet far off on its errand, price tiles).
 Waiting to land, in this order:
