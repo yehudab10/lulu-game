@@ -6,7 +6,7 @@ const PATIENCE = 200 * 30, WALL = 14 * 60000;
 /** Scenes that still change their lamps in the open picture: said, but not red. Whoever mends one takes it off. */
 const KNOWN = ["hmempty", "hmrooms", "hmpast", "htseven", "hcnothing"];
 module.exports = (name, ch, from = "", to = "") => ({
-  name, byname: true, save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: process.env.LOOK || "medium" } }, hasTouch: true, viewport: { width: 390, height: 844 },
+  name, byname: true, save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: process.env.LOOK || "low" } }, hasTouch: true, viewport: { width: 390, height: 844 },
   async run(t) {
     const p = t.page, origin = new URL(p.url()).origin, t0 = Date.now(); await p.goto(origin + "/3d/storymode.html?test&storymode=1"); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && __lulu3d.ctx.five`, "the story's page", 120000)) return;
     const all = await p.evaluate(async n => {
