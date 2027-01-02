@@ -2,7 +2,7 @@
 // It used to depend on what had been played before: the number of recordings stood in the scene that first needed it, and whoever went on from a save asked for a file that doesn't exist and heard nothing.
 //   scripts/guard.js reads the lists as they're written; this looks at what they've become while the game runs, and opens six scenes straight away, each on a page of its own.
 const fs = require("fs"), path = require("path"), ROOT = path.resolve(__dirname, "../.."), TAKES = require("../takes.js"), J = JSON.stringify;
-const PLAY = (ch, id) => ({ q: "", go: `(ctx.five.begin(${ch}), ctx.five.play("${id}"), 0)`, on: `__lulu3d.ctx.five.S.beat === "${id}" && __lulu3d.state !== "title"` }), FULL = pic => ({ q: `&athome=full&pic=${pic}`, on: "!!__lulu3d.ctx.athome && !!__lulu3d.ctx.athome.now" });
+const PLAY = (ch, id) => ({ q: "", go: `(ctx.five.begin(${ch}), ctx.five.play("${id}"), 0)`, on: `__lulu3d.ctx.five.S.beat === "${id}" && __lulu3d.state !== "title"` }), FULL = pic => ({ q: `&athome=fullroom&pic=${pic}`, on: `__lulu3d.state === "smHere" && !!__lulu3d.ctx.athome.now && !!__lulu3d.ctx.athome.now.${pic === "past" ? "P10" : "P11"}` });
 const OPEN = { hckept: { ...PLAY(13, "hckept"), need: "kept" }, hctold: { ...PLAY(13, "hctold"), need: "told" }, hcleft: { ...PLAY(13, "hcleft"), need: "left75" }, forty: { q: "&try=forty", on: "!!__lulu3d.ctx.forty && !!__lulu3d.ctx.forty.now", need: "forty" }, past: { ...FULL("past"), need: "flypast" }, every: { ...FULL("every"), need: "every" } };
 module.exports = {
   name: "soundtakes", viewport: { width: 390, height: 844 }, hasTouch: true, save3d: { settings: { quality: "low" } },
