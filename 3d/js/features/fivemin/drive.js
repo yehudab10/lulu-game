@@ -287,7 +287,7 @@ function past() {
     const t = N.truck; t.past = t.s; t.s = t.rail.len - (DR.stop[1] - PAST.from); t.v = 8.5; N.last.seen = true; talk.quiet(false); film("past");
 }
 /** Over: she has seen it. */
-function shown() { const t = N.truck, w = N.walk; if (t.past != null) t.s = t.past + 8 * PAST.sec; t.show = null; t.leaving = true; N.hold = false; talk.quiet(false); film(null); back(); if (w) { const g = t.g.position; w.way = null; w.L.look(null); if (!N.by && w.x < -170 && w.x > -184 && Math.abs(w.z - 10) < 7) { w.x = -170.2; w.z = 10.4; }          // (a step out onto the street, between two parked cars: from there one sees him drive off)
+function shown() { const t = N.truck, w = N.walk; if (t.past != null) { t.s = t.past + 8 * PAST.sec; const q = t.rail.at(t.s, {}); t.g.position.set(q.x, 0, q.z); t.g.rotation.y = q.h; } t.show = null; t.leaving = true; N.hold = false; talk.quiet(false); film(null); back(); if (w) { const g = t.g.position; w.way = null; w.L.look(null); if (!N.by && w.x < -170 && w.x > -184 && Math.abs(w.z - 10) < 7) { w.x = -170.2; w.z = 10.4; }          // (a step out onto the street, between two parked cars: from there one sees him drive off)
     w.h = w.cy = Math.atan2(g.x - w.x, g.z - w.z); w.fresh = true; w.own = 1.2; }
     else { const z = Math.max(DR.stop[1] - (t.rail.len - t.s), Math.max(46, K.at({}).z) + DR.gap); t.s = t.rail.len - (DR.stop[1] - z); N.seen = true; } }          // (she's in the car already: he's in front of her when we see her again)
 /** How fast he drives. As long as she's on foot she sees him get away, and farther than the middle of the block he doesn't come; there he stands till she has a car. Then he's in front of her, as fast as she is, and she never quite has him. */
