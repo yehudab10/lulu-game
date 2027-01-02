@@ -15,7 +15,7 @@ const N = { x: 1e9, z: 0, t: 0, v: 0, r: 0, rock: 0, way: -1, side: 1, push: 0, 
 /** Every time it had to: { beat, x, z, t, n } */
 export const log = LOG, clock = N;
 /** The story has the car: a picture, or a stop of its own. */
-const theirs = (ctl, o) => o.hold || !thumbs.pedals || B.contains("sm-film") || !!ctx.view || ctl.hold && ctl.brake >= 1 && !ctl.throttle && !ctl.steer;
+const theirs = (ctl, o) => o.hold || !thumbs.pedals || B.contains("sm-film") || ctl.hold && ctl.brake >= 1 && !ctl.throttle && !ctl.steer;
 /** ctl: what the scene has made of it · own: her pedals, as they are · o: { hold: the story holds the car, wait: somebody is about to say that she can drive, beat, road: () => a place on a road without streets: { x, z, h } (i: the how manieth try) } */
 export function tick(ctl, dt, own, o) {
     const c = ctx.car; if (ctx.five && !ctx.five.freed) ctx.five.freed = () => LOG; if (ctx.paused) return; if (!(Math.hypot(c.pos.x - N.x, c.pos.z - N.z) < FREE.step)) { N.x = c.pos.x; N.z = c.pos.z; N.t = 0; }
