@@ -19,8 +19,8 @@ import { blocksSight } from "../town/cops.js";
 import * as e8 from "./eighth.js";
 import { Wayword } from "./wayword.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => k * k * (3 - 2 * k);
-/** Where she comes in (street, metres along it, lane), how long each part is at least and at most (s), how far the light reaches (m). close: so long near her mother's window and still not stopped (she has been past it, or only ever taps the gas): the car stops there. again: that many times as quick when she has been past it once already: then the second time round is home */
-export const OUT = { street: "E 15th St", along: -122, d: 0, speed: 8, top: 10.5, beam: 34, first: 2.6, idle: 24, words: 9, patience: 9, houses: [8, 28, 50], shops: [5, 24, 30], full: 4.2, roll: 12, still: 5, close: 9, again: 4, box: [-318, -262, 218, 292] };
+/** Where she comes in (street, metres along it, lane), how long each part is at least and at most (s), how far the light reaches (m). close: so long near her mother's window and still not stopped (she has been past it, or only ever taps the gas): the car stops there. again: that many times as quick when she has been past it once already: then the second time round is home. lies: so near (m) its light lies across her street, in front of her (upright the window itself is beside the picture until she's level with it): that's when it's said. eases: how gently the car then comes to stand outside (m/s²) */
+export const OUT = { street: "E 15th St", along: -122, d: 0, speed: 8, top: 10.5, beam: 34, first: 2.6, idle: 24, words: 9, patience: 9, houses: [8, 28, 50], shops: [5, 24, 30], full: 4.2, roll: 12, still: 5, close: 9, again: 4, lies: 40, eases: 1.9, box: [-318, -262, 218, 292] };
 let T = null;
 export const need = () => ctx.town.load("midwood");
 const D = () => ctx.town.debug, map = () => D().S.T;
@@ -30,8 +30,8 @@ function last(spot) {
     const g = new THREE.Group(), soft = dot(); g.name = "smLast"; const add = (geo, col, o = {}) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial(Object.assign({ color: col, map: soft, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }, o))); g.add(m); return m; };
     const pane = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.35), new THREE.MeshBasicMaterial({ color: "#ffca7a", fog: false })); const bars = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 1.35), new THREE.MeshBasicMaterial({ color: "#5b3a1e", fog: false })), bar2 = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.07), bars.material); bars.position.z = bar2.position.z = 0.02;
     const win = new THREE.Group(); win.add(pane, bars, bar2); g.add(win); const glow = add(new THREE.PlaneGeometry(9, 9), "#ff9a3c"); glow.position.z = 0.3; win.add(glow);
-    const floor = add(new THREE.PlaneGeometry(19, 30).rotateX(-Math.PI / 2), "#ff9a3c", { polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 }), air = add(new THREE.PlaneGeometry(1, 1), "#ff9d45");
-    return { g, win, pane, glow, floor, air, lit: 1, sky: 0, set(k) { this.lit = k; pane.material.color.set("#ffca7a").multiplyScalar(0.03 + k * 1.5); glow.material.opacity = 0.75 * k; floor.material.opacity = 0.7 * k; }, dispose() { g.removeFromParent(); g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); soft.dispose(); } };
+    const floor = add(new THREE.PlaneGeometry(22, 46).rotateX(-Math.PI / 2), "#ff9a3c", { polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -8 }), air = add(new THREE.PlaneGeometry(1, 1), "#ff9d45");
+    return { g, win, pane, glow, floor, air, lit: 1, sky: 0, set(k) { this.lit = k; pane.material.color.set("#ffca7a").multiplyScalar(0.03 + k * 1.5); glow.material.opacity = 0.75 * k; floor.material.opacity = 0.95 * k; }, dispose() { g.removeFromParent(); g.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } }); soft.dispose(); } };
 }
 function dot() { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"), r = x.createRadialGradient(64, 64, 0, 64, 64, 64); for (const [a, v] of [[0, 1], [0.18, 0.62], [0.42, 0.24], [0.7, 0.06], [1, 0]]) r.addColorStop(a, `rgba(255,255,255,${v})`); x.fillStyle = r; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); }
 
@@ -76,7 +76,7 @@ function parkedOff() { ctx.scene.traverse(o => { if (!o.isMesh || !o.material) r
 /** Nobody is out, nothing drives, no train goes by. */
 function quiet() { const d = D(); for (const p of d.LIFE.people) p.p.obj.visible = false; for (const g of d.LIFE.geese) g.obj.visible = false; for (const b of d.LIFE.bikes) { b.obj.visible = false; } for (const t of map().trains || []) t.obj.visible = false; if (ctx.traffic) for (const c of [...ctx.traffic.cars]) ctx.traffic.remove(c); }
 /** The kitchen's window on the front of the house, toward the street: b = [u0, u1, y0, y1, how far out] of the pane (until the house is there: about where it will be). */
-function window_(b = [-1.7, -0.3, 1.2, 2.6, 4.2]) { const { L, spot: s } = T, y = (b[2] + b[3]) / 2, u = (b[0] + b[1]) / 2, n = b[4] + 0.05, h = Math.atan2(s.nx, s.nz), p = T.face = { x: s.x + s.nx * n + s.ux * u, z: s.z + s.nz * n + s.uz * u }; L.win.scale.set((b[1] - b[0]) / 1.5, (b[3] - b[2]) / 1.35, 1); L.glow.scale.set(1.5 / (b[1] - b[0]), 1.35 / (b[3] - b[2]), 1); L.win.position.set(p.x, y, p.z); L.win.rotation.y = h; L.floor.position.set(p.x + s.nx * 10, 0.09, p.z + s.nz * 10); L.floor.rotation.y = h; L.air.position.set(p.x, 11, p.z); L.set(1); }
+function window_(b = [-1.7, -0.3, 1.2, 2.6, 4.2]) { const { L, spot: s } = T, y = (b[2] + b[3]) / 2, u = (b[0] + b[1]) / 2, n = b[4] + 0.05, h = Math.atan2(s.nx, s.nz), p = T.face = { x: s.x + s.nx * n + s.ux * u, z: s.z + s.nz * n + s.uz * u }; L.win.scale.set((b[1] - b[0]) / 1.5, (b[3] - b[2]) / 1.35, 1); L.glow.scale.set(1.5 / (b[1] - b[0]), 1.35 / (b[3] - b[2]), 1); L.win.position.set(p.x, y, p.z); L.win.rotation.y = h; L.floor.position.set(p.x + s.nx * 16, 0.09, p.z + s.nz * 16); L.floor.rotation.y = h; L.air.position.set(p.x, 11, p.z); L.set(1); }
 /** Her own house stands on its lot as a thing by itself (features/world/home.js): its panes go dark for good, nobody waits on the porch, and one pane downstairs is the one. */
 function house() {
     let H = null; const s = T.spot; ctx.scene.traverse(o => { if (!H && o.name === "WorldHome" && Math.hypot(o.matrixWorld.elements[12] - s.x, o.matrixWorld.elements[14] - s.z) < 30) H = o; }); if (!H) return; for (let p = H; p; p = p.parent) if (p.name === "WorldHome") H = p;      // (…with whoever stands on the porch, next to it in the same group)
@@ -129,7 +129,12 @@ function controls(ctl, dt) {
     T.self = !T.stop && T.ww.tick(ctl, dt); if (T.self) return T.home2.drive(ctl, dt);
     ctl.boost = false; const c = ctx.car, p = dark.local(c.pos.x, c.pos.z), B = OUT.box;
     const out = !T.stop && turnBack(T.home2, ctl, dt, (dx, dz) => p.x < B[0] ? dx < -0.05 : p.x > B[2] ? dx > 0.05 : p.z < B[1] ? dz < -0.05 : p.z > B[3] ? dz > 0.05 : false); if (c.speed > OUT.top) ctl.throttle = 0; if (!T.stop && !out) T.ww.assist(ctl, dt);      // (two in the morning, wet, and somebody beside her who says when to brake)
-    if (T.stop) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; }
+    if (T.stop) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; } else if (!out) outside(ctl, c);
+}
+/** Her mother's window is on, and she's driving toward it on her own street: whoever keeps the gas down comes to stand outside all the same, the first time already. (who turns off before it, or backs away, does so) */
+function outside(ctl, c) {
+    if (T.phase !== "dark" || e8.now() || T.L.sky < 0.3 || T.near > OUT.lies + 8) return; const fx = Math.sin(c.h), fz = Math.cos(c.h), d = (T.face.x - c.pos.x) * fx + (T.face.z - c.pos.z) * fz, far = Math.hypot(T.face.x - c.pos.x - fx * d, T.face.z - c.pos.z - fz * d); if (d < -4 || far > 25 || facing() < 0.26 || Math.abs(fx * T.spot.nx + fz * T.spot.nz) > 0.5 || !T.out && !lies(15)) return; T.out = true;
+    const v = Math.sqrt(2 * OUT.eases * Math.max(0, d - 0.5)); if (c.vF > v) { ctl.throttle = 0; ctl.brake = Math.min(1, Math.max(ctl.brake, 0.12 + (c.vF - v) * 0.35)); if (c.vF < 0.5) ctl.hold = true; }
 }
 /** She has stopped outside: the picture comes round until the two of them sit in front of the window. */
 const _e = new THREE.Vector3(), _m = new THREE.Matrix4(), UP = new THREE.Vector3(0, 1, 0);
@@ -163,9 +168,11 @@ export const COND = {
     /** The first houses have gone out, and she has looked back at them (or it's too late for that: whoever plays with the switch, or has it all behind her, hears nothing about it). While they talk the town waits with coming back on. */
     wentout: () => !!T && (T.flips > 0 || !["houses", "shops"].includes(T.phase) || T.t > OUT.words && T.on && T.off.some(q => q > 0)),
     sawthem: () => { const y = !!T && !T.flips && T.on && COND.beforefull(); if (y) T.words = T.t; return y; }, beforefull: () => !!T && (T.phase === "houses" || T.phase === "shops"),
-    ...e8.COND, alldark: () => !!T && T.phase === "dark" && T.pt > 3.4, sees: () => !!T && T.phase === "dark" && !e8.now() && T.L.sky > 0.3 && (T.near < 25 || T.near < 60 && inView() && facing() > 0.26 && !blocksSight(ctx.car.pos.x, ctx.car.pos.z, T.face.x + T.spot.nx * 3, T.face.z + T.spot.nz * 3)), outhome: () => !!T && T.phase === "dark" && T.near < 27 && (ctx.car.speed < 1.2 || T.close > OUT.close), played: () => !!T && T.phase === "houses" && T.t > 45 && T.flips > 4, playsordark: () => COND.played() || COND.alldark(),
+    ...e8.COND, alldark: () => !!T && T.phase === "dark" && T.pt > 3.4, sees: () => !!T && T.phase === "dark" && !e8.now() && T.L.sky > 0.3 && (T.near < 25 || (T.near < OUT.lies || T.near < 60 && inView()) && facing() > 0.26 && lies(T.near < OUT.lies ? 9 : 3)), outhome: () => !!T && T.phase === "dark" && T.near < 27 && (ctx.car.speed < 1.2 || T.close > OUT.close), played: () => !!T && T.phase === "houses" && T.t > 45 && T.flips > 4, playsordark: () => COND.played() || COND.alldark(),
 };
 /** How squarely one looks at the pane itself, not only at its light on the street (1: right in front of it). */
+/** Nothing stands between her and what falls out of the window, so far (m) in front of it. */
+const lies = far => !blocksSight(ctx.car.pos.x, ctx.car.pos.z, T.face.x + T.spot.nx * far, T.face.z + T.spot.nz * far);
 const facing = () => { const dx = ctx.car.pos.x - T.face.x, dz = ctx.car.pos.z - T.face.z; return (dx * T.spot.nx + dz * T.spot.nz) / (Math.hypot(dx, dz) || 1); };
 function inView() { _v.copy(T.L.win.position).project(ctx.camera); return _v.z < 1 && Math.abs(_v.x) < 0.8 && _v.y < 0.6 && _v.y > -0.6; }
 export const ACT = { ...e8.ACT, tstop: () => { if (T) T.stop = true; }, outsaid: () => { if (T) T.words = 0; } };
