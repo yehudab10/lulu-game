@@ -20,7 +20,7 @@ function hideOld(car) {
     car.driver.traverse(o => { if (o.isMesh && !o.isSkinnedMesh) { o.visible = false; } });
     for (const h of car.hairs || []) h.traverse(o => { if (o.isMesh) o.layers.disableAll(); });          // (others switch a hairdo's node on and off: its layers are ours)
 }
-function leave() { if (D.p) { D.p.obj.removeFromParent(); if (D.p.doll) D.p.doll.free(); freeSkeleton(D.p.obj); } D.p = D.model = null; D.key = ""; }
+function leave() { if (D.p) { D.p.obj.removeFromParent(); freeSkeleton(D.p.obj); } D.p = D.model = null; D.key = ""; }
 function seat(car, st) {
     leave(); if (ctx.time < D.wait) return false; D.wait = ctx.time + 1; let p = null; try { p = spawnPerson(st === "sheitel" ? "luluPerson" : "luluPerson_" + st); } catch (e) { /* (that hairdo's model is still on its way: the little one drives, asked again in a second) */ } if (!p || !p.doll) return false;
     D.p = p; D.model = car.model; D.style = st; p.obj.name = "LuluDriver"; p.obj.position.set(0, 0, 0); p.obj.rotation.set(0, 0, 0); car.driver.add(p.obj); p.groundAt = null; hideOld(car);

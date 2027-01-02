@@ -27,7 +27,9 @@ module.exports = Object.assign({ name: "leakstown", async run(t) {
   probe.flat(t, a, b, "round Midwood");
   // home is built again wherever her Midwood stands now: nobody of the old one stays among the living (each kept a Lulu whose bones were worked out every frame, and her house)
   const alive = () => t.L(`import("./js/features/world/home.js").then(() => __lulu3d.ctx.lulu.info().alive)`), n0 = await alive();
-  for (let i = 0; i < 3; i++) { await t.L(`import("./js/features/world/home.js").then(H => H.relocate(true))`); await t.frames(6); }
+  // (and she has been seen in each: whoever was drawn once has a small picture of her bones on the card, and it goes with her)
+  for (let i = 0; i < 3; i++) { await t.L(`import("./js/features/world/home.js").then(H => { H.relocate(true); const L = H.home.people.lulu.obj; for (let o = L; o; o = o.parent) o.visible = true; L.traverse(o => { o.frustumCulled = false; }); __lulu3d.renderer.render(__lulu3d.ctx.scene, __lulu3d.ctx.camera); L.traverse(o => { if (o.isSkinnedMesh && o.skeleton.boneTexture) window.__bones = (window.__bones || 0) + 1; }); })`); await t.frames(6); }
+  await t.L(`import("./js/features/world/home.js").then(H => { H.relocate(true); })`); await t.frames(6); { const c = await P.snap(); t.check("…and what she was drawn with went with her, each time", c.tex.lost <= b.tex.lost && await t.L("window.__bones >= 3"), `${b.tex.lost} → ${c.tex.lost} pictures nobody has; drawn with bones ${await t.L("window.__bones")}×`); }
   const n1 = await alive(); t.check("home built three times over: no Lulu more among the living", n1 <= n0, `${n0} → ${n1}`);
   // (somebody of the town has the last word as she leaves: a bubble that is over must not hold on to who said it, and so to the whole town)
   await t.L(`Promise.all([import("./js/features/banter/bubbles.js")]).then(([B]) => { const T = __lulu3d.ctx.town.debug.S.T, o = new __lulu3d.ctx.THREE.Object3D(); T.root.add(o); for (let i = 0; i < 5; i++) { const q = o.clone(); T.root.add(q); B.npcBubble("Nu?", q, { dur: 0.3, own: true }); } return true; })`); await t.frames(20);

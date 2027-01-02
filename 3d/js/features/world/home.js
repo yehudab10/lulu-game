@@ -12,6 +12,7 @@
 // once the car is ~900 m away. Colliders live in chunk 0 like any other house.
 import * as THREE from "three";
 import { seeThrough } from "../../core/seethrough.js";
+import { freeSkeleton } from "../lulu/person.js";
 import { ctx, on, emit } from "../../core/ctx.js";
 import { save3d, shared } from "../../core/save.js";
 import { models, cloneWithColors, findNodes, ensureModels, needAtHome, instanced } from "../../models.js";
@@ -406,8 +407,9 @@ function dropHome() {
     g.removeFromParent();
     for (const k of ["houseShadow", "vanShadow"]) { try { if (home[k] && home[k].dispose) home[k].dispose(); } catch (e) { /* (lod's own) */ } home[k] = null; }
     // (the people leave it too: still hanging in a house nobody sees, each Lulu stayed one of the living — her bones and dress worked
-    //  out every frame, with her whole house, one more every time home was built somewhere else)
-    for (const p of Object.values(home.people)) if (p && p.obj) p.obj.removeFromParent();
+    //  out every frame, with her whole house, one more every time home was built somewhere else
+    //  … and their bones are a small picture on the graphics card: nobody had the old one any more, and it stayed there, one every time)
+    for (const p of Object.values(home.people)) if (p && p.obj) { p.obj.removeFromParent(); freeSkeleton(p.obj); }
     home.group = null; home.house = null; home.ready = false; HB.house = null;
     home.people = {}; home.van = null; home.vanPath = null; home.neighbours = [];
     home.decoFor = null; home.extras = []; home.flames = [];
@@ -437,7 +439,7 @@ function makeLulu() {
     const old = home.people.lulu;
     try {
         const p = spawnPerson(key, { colors: s2.luluHair ? { Hair: s2.luluHair } : null });
-        if (old) { p.obj.position.copy(old.obj.position); p.obj.rotation.copy(old.obj.rotation); p.obj.visible = old.obj.visible; old.obj.removeFromParent(); }
+        if (old) { p.obj.position.copy(old.obj.position); p.obj.rotation.copy(old.obj.rotation); p.obj.visible = old.obj.visible; old.obj.removeFromParent(); freeSkeleton(old.obj); }
         else p.obj.visible = false;
         home.group.add(p.obj);
         home.people.lulu = p;
