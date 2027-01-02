@@ -93,6 +93,7 @@ export function seatY(c, base) { const head = ((c.animal.dim.hc && c.animal.dim.
 function hide() { if (W.comp) { W.comp.group.visible = false; W.comp.walkOn(null, false, 0); } W.near = false; }
 
 // ── on foot ──
+const FAR = 60;          // m: no errand takes it this far from her
 const OUT = { clamp: settle, reach, path, wait: null };
 function onFoot(dt, p) {
     const c = W.comp, her = herNow();
@@ -116,6 +117,9 @@ function onFoot(dt, p) {
     park(ctx.scene, "foot");
     const at = ctx.foot.petAt;                                                   // (she's at a ship's wheel, out at sea: it sits by her there)
     if (at) { c.x = at.x; c.y = at.y; c.z = at.z; c.h = at.h; c.v = 0; c.fresh = true; c.state = "sit"; c.animal.set(c.animal.clips.sit ? "sit" : "idle"); c.animal.wag(0.3); c.animal.lookAt(null); c.finish(dt); c.walkOn(null, false, dt); W.near = false; return; }
+    // (she's been set down somewhere else in the middle of its errand — out of a bus, back from being stuck: it's at her side again. It saw the errand through half a
+    //  mile off, and "stay here and guard" posted the goose there. One that's on its way home walks on)
+    if (W.errand && W.errand.kind !== "leave" && Math.hypot(c.x - her.x, c.z - her.z) > FAR) { endErrand(); c.placed = false; }
     look(her, dt); her.y = G.hy;
     if (W.mind && !W.fetch && !W.errand && !c.busy) W.mind(dt, her, c, p, null);
     if (W.fetch) fetchStep(dt, her, p);

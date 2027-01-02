@@ -160,7 +160,9 @@ async function partyRun(t, guests) {
       await t.shot("host-inside");
       // out again (○ / Esc leaves an interior)
       // ○ asks "Head back outside?" → ✕ leaves
-      for (let i = 0; i < 8 && await g(`ctx.state === "interior"`); i++) { await t.tap(1); await t.frames(12); await t.tap(0); await t.frames(30); }
+      // (✕ once the answers are there, and a moment later: the question is being written for 0.35 s, and a press within 0.22 s of its last letter hurries it along, it is no
+      //  answer (core/dialog.js › advance). The blind press came 0.5 s after the question: no answer, the next ○ was "Stay a bit", eight times over, and she never got out)
+      for (let i = 0; i < 8 && await g(`ctx.state === "interior"`); i++) { await t.tap(1); if (await waitOn(t.page, `ctx.dialogOpen && [...document.querySelectorAll("#dialog.open .opt")].some(b => b.style.visibility === "visible")`, 3000)) { await t.frames(12); await t.tap(0); } await t.frames(30); }
       await hostUntil(t, `ctx.state === "footRun"`, "back out on the sidewalk", 120000);
     }
   }
