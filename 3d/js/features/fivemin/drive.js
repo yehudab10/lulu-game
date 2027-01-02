@@ -179,15 +179,8 @@ function lost(dt, me) {
 // ── back to her ──
 /** NOTHING HERE EVER SAYS THAT SHE'S WAITING; BUT SHE ALWAYS ANSWERS. Whoever is at the wheel and stops anywhere near the bench, on either side of the avenue, or honks there and slows down, or backs up to it, is there. (Not: whoever has to stop for the bus; whoever drives by; and nobody's hands.) */
 export const beside = () => !!N && !!N.beside;
-/** Behind the truck, past the parking lot: one look over at what's left of a house. Nobody says anything. */
-function passes(p) {
-    const q = N.last; if (!q || q.seen || N.phase !== "after" || N.walk || N.film) return; const a = q.at.getWorldPosition(_v), c = toLocal(a.x, a.z, _n), dx = c.x - p.x, dz = c.z - p.z, on_ = dx * Math.sin(p.h) + dz * Math.cos(p.h); if (on_ < 7 || on_ > LOOKS[0] || Math.hypot(dx, dz) > LOOKS[1]) return;
-    q.seen = true; const n = N; glance(q.at, 0.1, () => N === n && !N.film && !N.walk, { ...LOOKS.how, near: ctx.camera.aspect < 1 ? 0.9 : 0.82 });
-}
-const LOOKS = Object.assign([16, 30], { how: { sec: 2.0, turn: 0.45, eye: [3.3, 1.0], most: 2.1, at: 0.05, up: 0.1 } });          // (so far ahead along her way, and so far off in all: m; and how: from above the parked cars' roofs, glance.js)
 const BY = { across: 14, before: 26, past: 18, slow: 4.5, sec: 3.5 };
 function comes(dt, p) {
-    passes(p);
     N.beside = false; if (N.w || N.walk || N.rail_ || !["look", "after", "cake"].includes(N.phase)) return; const c = ctx.car, dz = p.z - PK.bench[1], b = N.bus; if (Math.hypot(p.x - PK.bench[0], dz) > 42) N.been = true;
     N.backs = c.vF < -0.4 ? (N.backs || 0) + dt : 0; if (Math.abs(p.x + 243) > BY.across || dz > BY.before || dz < -BY.past || N.self || !(N.been || N.phase === "cake") && Math.abs(dz) > 9) return;
     if (b && !b.away && p.z - b.g.position.z > 0 && p.z - b.g.position.z < 15 && !N.backs) return; const called = N.honked != null && N.t - N.honked < BY.sec;
@@ -288,8 +281,13 @@ function shows() {
     N.shots = { ...SHOTS, hole: { t: [at(-14.5, 0.9, 2.0), at(-3, -0.1, 1.45), 42], w: [at(-13.2, 0.6, 1.9), at(-3, 0, 1.25), 34], to: { t: [at(-9.5, 1.3, 1.9), at(3.5, -0.1, 1.2), 44], w: [at(-9.5, 1.5, 1.8), at(3.5, 0, 1.1), 33] }, sec: 3.8 } };
     N.hold = true; film("hole"); const w = N.walk; if (w && !N.by && w.x < -173.5 && Math.abs(w.z - 10) < 7) w.way = { pts: [[-172.6, Math.max(9.5, Math.min(12, w.z))]], v: 3.4, then: () => { w.h = 0.5; } }; if (w) w.L.look(t.g);
 }
+/** HE DRIVES OFF, and that's how one learns where to: up East 8th, past the parking lot. From across the street, so close that he fills the picture; then he's out of it, and what he has driven past is left: the last puddle before the doorstep, and in it the green door (lastpuddle.js). Lulu is heard meanwhile: "Hey! Your door!" */
+const PAST = { sec: 2.7, from: 92.5 };
+function past() {
+    const t = N.truck; t.past = t.s; t.s = t.rail.len - (DR.stop[1] - PAST.from); t.v = 8.5; N.last.seen = true; talk.quiet(false); film("past");
+}
 /** Over: she has seen it. */
-function shown() { const t = N.truck, w = N.walk; t.show = null; t.leaving = true; N.hold = false; talk.quiet(false); film(null); back(); if (w) { const g = t.g.position; w.way = null; w.L.look(null); if (!N.by && w.x < -170 && w.x > -184 && Math.abs(w.z - 10) < 7) { w.x = -170.2; w.z = 10.4; }          // (a step out onto the street, between two parked cars: from there one sees him drive off)
+function shown() { const t = N.truck, w = N.walk; if (t.past != null) t.s = t.past + 8 * PAST.sec; t.show = null; t.leaving = true; N.hold = false; talk.quiet(false); film(null); back(); if (w) { const g = t.g.position; w.way = null; w.L.look(null); if (!N.by && w.x < -170 && w.x > -184 && Math.abs(w.z - 10) < 7) { w.x = -170.2; w.z = 10.4; }          // (a step out onto the street, between two parked cars: from there one sees him drive off)
     w.h = w.cy = Math.atan2(g.x - w.x, g.z - w.z); w.fresh = true; w.own = 1.2; }
     else { const z = Math.max(DR.stop[1] - (t.rail.len - t.s), Math.max(46, K.at({}).z) + DR.gap); t.s = t.rail.len - (DR.stop[1] - z); N.seen = true; } }          // (she's in the car already: he's in front of her when we see her again)
 /** How fast he drives. As long as she's on foot she sees him get away, and farther than the middle of the block he doesn't come; there he stands till she has a car. Then he's in front of her, as fast as she is, and she never quite has him. */
@@ -313,7 +311,7 @@ function truck(dt, me) {
         if (stop) { t.v = Math.max(0, Math.min(t.v, (ax - 4.2) * 1.8)); if (!t.waits) once("beep", () => cue("drive.beep", () => { })); }          // (somebody on the road: it waits)
         else t.v += cl(v - t.v, -6 * dt, (t.leaving && !N.walk ? 6 : 3.4) * dt); const left = t.rail.len - t.s; if (left < 14) t.v = Math.min(t.v, Math.max(0.5, left * 0.9)); t.s += t.v * dt; t.rail.at(t.s, q); t.g.position.set(q.x, 0, q.z); t.g.rotation.y = q.h; t.wheels(t.v * dt); t.body.rotation.x = 0.004 * Math.sin(t.t * 21) - (t.kick || 0) * 0.055 * Math.sin(t.t * 14); t.body.position.y = 0.09 * (t.kick || 0) * Math.abs(Math.sin(t.t * 11)); t.kick = Math.max(0, (t.kick || 0) - dt * 1.4); if (t.show != null) t.show += dt; if (t.hit) t.since = (t.since || 0) + dt;
         if (t.hole && t.s > t.hole && !t.hit) { t.hit = true; t.since = 0; t.kick = 1; cue("drive.pothole", () => A.sfxBump(0.9)); for (let i = 0; i < 8; i++) after(0.1 + i * 0.13, () => { const h = t.g.rotation.y, g = t.g.position, l = i % 2 ? 0.5 : 0.05, side = [0.9, -0.8, 0.3, -1.3, 1.3, -0.3, 0.6, -1.0][i], k = [-0.5, -1.3, -0.9, -0.2, -0.7, -1.5, -0.3, -1.0][i] + t.v * 0.3; N.coins.fall(g.x - Math.sin(h) * 3.1 + Math.cos(h) * l, g.z - Math.cos(h) * 3.1 - Math.sin(h) * l, 24 + i, [Math.cos(h) * side + Math.sin(h) * k, -Math.sin(h) * side + Math.cos(h) * k], 0.78, 3.2 - (i % 3) * 0.6); }); }
-        if (t.show != null && t.hit && t.since > 2.4) shown();
+        if (t.show != null && t.hit && t.since > (N.last ? 1.7 : 2.4)) { if (N.last && t.past == null) past(); else if (!N.last || t.since > 1.7 + PAST.sec) shown(); }
         if (t.hit || t.leaving) t.door = lerp(t.door, 0.62 + 0.34 * Math.sin(t.t * 3.1) * cl(t.v / 6) + 0.2 * (t.kick || 0), tau(dt, (t.kick || 0) > 0.3 ? 14 : 6)); else if (t.g.visible) t.door = 0.05 + 0.03 * Math.sin(t.t * 9);
         if (left < 0.4 && !t.off) { t.off = true; t.v = 0; cue("drive.cough", () => A.sfxBump(0.4)); smokes(); getzOut(); }
     }
@@ -405,6 +403,7 @@ const SHOTS = {
     dash: { t: [[-166.9, 1.66, 216.4], [-167.1, 1.05, 217.7], 45], w: [[-166.88, 1.55, 216.45], [-167.08, 1.12, 217.7], 34] },
     dashw: { t: [[-166.76, 2.12, 216.5], [-167.02, 1.04, 217.6], 40], w: [[-166.76, 2.12, 216.55], [-167.0, 1.08, 217.6], 33] },          // (with Mirel in the seat: over both their heads)
     load: { t: [[-168.6, 1.75, 212.0], [-166.95, 1.05, 218.6], 58], w: [[-171.0, 1.75, 214.2], [-167.7, 1.0, 218.6], 44] },
+    past: { t: [[-162.6, 2.75, 95.2], [-179.6, 0.1, 92.8], 64], w: [[-162.6, 2.75, 95.6], [-179.6, 0.1, 92.5], 36], to: { t: [[-168.6, 3.2, 93.7], [-179.2, 0.1, 92.8], 54], w: [[-168.6, 3.1, 94.0], [-179.2, 0.1, 92.6], 31] }, sec: 2.7 },          // (the sign by the way in stands to the right of it)
     door: { t: [[109.6, 2.3, -52.6], [117.5, 1.4, -61.5], 60], w: [[111.4, 2.0, -55.2], [119.2, 1.45, -64], 44] },
 };
 function look(dt, cam) { if (!N) return; if (N.film) B.picture(N, dt, cam); else if (N.walk) N.walk.look(dt, cam); N.rows.draw(cam); }
@@ -437,7 +436,7 @@ export const ACT = {
     drflash: async () => { cue("drive.flash", () => { }); await fade(0.85, 0.05, "#fff"); await fade(0, 0.35, "#fff"); }, drwhite: async () => { delete facts().past; delete facts().clock; /* (kept till here: a reload on the way begins where the two of them drove off) */ cue("drive.flash", () => { }); await fade(1, 0.12, "#fff"); },
 };
 export const COND = {
-    drparked: () => !!N && !!N.spot && !!N.spot.in, drwall: () => !!N && (N.walk && N.walk.x > -212 && N.walk.z < 24 || !!N.by || !!N.truck.hit), drhit: () => !!N && !!N.truck.hit && !N.hold, drincar: () => !!N && !N.walk, drcaught: () => !!N && !!N.caught, drarrived: () => !!N && N.phase === "arrive", drfour: () => facts().cake !== "six", drfilm: () => !!N && N.phase === "film", drhas: () => !!N && N.picked > 0, drcoin: () => !!N && (N.picked > 0 || !!N.by || !!N.truck.hit),
+    drparked: () => !!N && !!N.spot && !!N.spot.in, drwall: () => !!N && (N.walk && N.walk.x > -212 && N.walk.z < 24 || !!N.by || !!N.truck.hit), drhit: () => !!N && !!N.truck.hit && (!N.hold || N.film === "past"), drincar: () => !!N && !N.walk, drcaught: () => !!N && !!N.caught, drarrived: () => !!N && N.phase === "arrive", drfour: () => facts().cake !== "six", drfilm: () => !!N && N.phase === "film", drhas: () => !!N && N.picked > 0, drcoin: () => !!N && (N.picked > 0 || !!N.by || !!N.truck.hit),
 };
 // (the door opens with it)
 const open_ = dt => { if (N && N.opening != null && N.kit.door) { N.opening += dt; N.kit.door.opens(1 - Math.pow(1 - cl(N.opening / 0.32), 3)); } }; const cake0 = PHASE.film; PHASE.film = dt => { if (cake0) cake0(dt); open_(dt); };
