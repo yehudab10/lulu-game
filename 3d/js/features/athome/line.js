@@ -11,6 +11,7 @@ import { bigBoard } from "./board.js";
 import { windowView, AFTER } from "./answers.js";
 import { Scene, V3, cl, lerp, tau } from "./walkin.js";
 import { isWide } from "./still.js";
+import { unseen } from "./unseen.js";
 import { Indoors } from "./indoors.js";
 import { Hand } from "./hand.js";
 import { needUpstairs } from "../fivemin/upstairs.js";
@@ -46,13 +47,20 @@ export const T65 = { come: 1.1, hydrant: 22, knows: 12, near: 9, laugh: 3.4, apr
 /** the lamps of 6.4, except the ones that would stand in front of the bakery */ const LIGHTS = POSTS.filter(x => Math.abs(x) > 3);
 /** the bow, over the bakery and not in front of it, as it was down in the street a moment ago: where its crossing is, and how large it still is from here */
 const HANGS = { up: [0.15, 1.95], wide: [0.15, 1.80], s: 0.7 }, BOW = w => { const S = STANDS[w ? "wide" : "up"], [x, y] = HANGS[w ? "wide" : "up"], k = HANGS.s; return { at: [x - S.at[0] * k, y - S.at[1] * k, S.at[2] * (1 - k)], s: k }; };
+/** the boxes the lens never leaves as long as it's in the room: at her pocket, with Lulu beside the table, and otherwise */
+export const EYES = { room: [[-0.95, 1.0, -0.75], [1.95, 2.4, 3.3]], hers: [[0.2, 1.36, 3.64], [0.72, 1.62, 4.04]], pocket: [[-0.05, 1.1, 3.1], [0.42, 1.23, 3.3]] };
 export class Line extends Scene {
     constructor(o) {
         super(o); const wide = isWide(), s = this.room = makeSet({ light: "indoor", shadows: gfx.T.shadows, sky: "#2a1c14" }), low = this.low = !gfx.T.shadows; this.L = { v: 0, x: 0, y: 0, z: 0, h: 0, way: [] }; this.said_ = []; this.jolt = 0; this.touch = 0; this.on_ = "bead";
         this.u = fullroom({ wide, people: !o.toy, apart: true, shades: true }); s.add(this.u.obj); if (!o.toy) { layout65(this.u); hangs(this.u.who.lulu.p, x => (s.own(x), x)); } this.u.lights(s); this.u.scene("empty"); this.u.dummies(false); this.B = bigBoard({ wide, low, light: true, loose: true, clear: [0.02, 0.57, 0.14, 0.26], lamps: LAMPS64.filter(q => q[0] < 0.02) }); this.B.row(1); this.B.shop({ x: -0.62, y: 0, z: 0.90 }); this.B.flag(-0.5, true); this.u.board.add(this.B.obj); this.V = windowView({ wide, low, loose: true, places: { stop: [-8.6, -15.0], bench: [8.4, -15.0] }, lamps: LIGHTS }); this.V.hour(17.2); this.V.shopStands(1, AFTER); this.u.view.add(this.V.obj); this.u.update(1 / 30);
-        this.C = new Corner((n, x) => this.happens(n, x)); this.O = corner(this.V, { low }); this.T = lineBoard({ wide }); this.B.obj.add(this.T.obj); if (!o.bare) { this.Six = sixStays({ u: this.u, B: this.B, V: this.V, wide, low, sea: this.O.water, bow: BOW(wide), posts: LIGHTS, h: 0.55 }); this.O.ground = this.Six.O; }  const h = this.hand_ = new Hand({ size: 1.02, sleeve: 1.3, thin: 0.8 }); h.grip = { g: 0.55, ix: 0.10, th: 0.60 }; s.add(h.g); this.at = new V3(0.60, TOP + 0.16, 0.95); this.SHOTS = { ...LENS, ...SHOTS65 }; this.E = lineears(); this.beat = "play"; this.part = "hydrant"; this.fun = 0; this.S_ = 0; this.D = { roar: 0, hers: 0 }; this.use(s, null); this.cut("line"); this.finger(); this.spot = () => this.sign(); if (o.from === "strip") { this.part = "strip"; this.on_ = "strip"; this.C.comes(); }
+        this.C = new Corner((n, x) => this.happens(n, x)); this.O = corner(this.V, { low }); this.T = lineBoard({ wide }); this.B.obj.add(this.T.obj); if (!o.bare) { this.Six = sixStays({ u: this.u, B: this.B, V: this.V, wide, low, sea: this.O.water, bow: BOW(wide), posts: LIGHTS, h: 0.55, plain: low /* (so far away nobody sees who's at the wheel) */ }); this.O.ground = this.Six.O; } if (low) this.lessens();  const h = this.hand_ = new Hand({ size: 1.02, sleeve: 1.3, thin: 0.8 }); h.grip = { g: 0.55, ix: 0.10, th: 0.60 }; s.add(h.g); this.at = new V3(0.60, TOP + 0.16, 0.95); this.SHOTS = { ...LENS, ...SHOTS65 }; this.E = lineears(); this.beat = "play"; this.part = "hydrant"; this.fun = 0; this.S_ = 0; this.D = { roar: 0, hers: 0 }; this.use(s, null); this.cut("line"); this.finger(); this.spot = () => this.sign(); if (o.from === "strip") { this.part = "strip"; this.on_ = "strip"; this.C.comes(); }
         if (!o.toy) { this.A = apron(this.u); this.F_ = found(this.u); this.P_ = pile(this.u); this.Q = brassBell(this.u, { over: "door" }); this.H_ = broomhouse(); this.X_ = windows(); this.go(() => this.story()); }
     }
+    /** on a weak phone: what the lens can't ever see in here isn't drawn. In the window that's all of the street beyond its edges and every back; on the table the undersides (EYES: it never leaves these boxes, homeline2.js) */
+    lessens() {
+        const { V, B, u } = this, by = (o, l) => l.map(n => o.getObjectByName(n)).filter(Boolean), x = this.u.L.win; u.obj.updateMatrixWorld(true); this.less = [unseen(by(V.obj, ["Street", "Shine", "Bubbe", "ClockShop", "Corner", "BowShadow"]), { views: EYES, hole: [x - WIN / 2, x + WIN / 2, SILL, TOPS, BACK], lift: 1.6 }), unseen(by(u.obj, ["Glued", "Green", "Glow", "Coney", "GluedHalf", "RoomGray", "TableGray"]), { views: EYES, lift: 0.12 })];
+    }
+    cut(name, over) { super.cut(name, over); const at = this.from = { hers: "hers", looks: "hers", pocket: "pocket" }[name] || "room"; if (this.less) this.less.forEach(l => l.sees(at)); }
     place(id) { return this.B.obj.localToWorld(this.Six ? this.Six.on(this.T.at(id, _a)) : this.T.at(id, _a)); }
     /** (the ✋ stands over it, not on it) */ sign() { const v = this.place(this.on_); v.y += 0.045; return v; }
     happens(n, x) {
