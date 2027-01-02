@@ -4,7 +4,7 @@
 // from "a,b,c": just these three (a way through the chapter that isn't the order of its list).
 const PATIENCE = 200 * 30, WALL = 14 * 60000;
 /** Scenes that still change their lamps in the open picture: said, but not red. Whoever mends one takes it off. */
-const KNOWN = ["strings", "windows", "turnoff", "comein", "hmempty", "hmrooms", "hmpast", "htseven", "hcnothing"];
+const KNOWN = ["hmempty", "hmrooms", "hmpast", "htseven", "hcnothing"];
 module.exports = (name, ch, from = "", to = "") => ({
   name, byname: true, save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: "medium" } }, hasTouch: true, viewport: { width: 390, height: 844 },
   async run(t) {
@@ -13,7 +13,8 @@ module.exports = (name, ch, from = "", to = "") => ({
       const [{ ctx, hook }, { dissolving }, { TC }, M] = await Promise.all([import("/3d/js/core/ctx.js"), import("/3d/js/core/transition.js"), import("/3d/js/core/testclock.js"), import(`/3d/js/features/fivemin/ch${n}.js`)]), W = window.__lamps = { bad: [], seen: {}, n: 0 }; let at = null, was = "", who = []; TC.every = 60;
       const look = () => {
         W.n++; const S = ctx.five.S, v = ctx.view, sc = v ? v.scene : ctx.scene, veil = document.getElementById("smVeil"), dark = veil ? +veil.style.opacity : 0; if (!sc || !S.beat || ctx.state === "title") { at = null; return; } const b = W.seen[S.beat] = W.seen[S.beat] || { n: 0, lamps: "" }; b.n++;
-        const c = {}, L = []; sc.traverseVisible(o => { if (!o.isLight || v && v.camera && !o.layers.test(v.camera.layers)) return; const k = o.type.replace("Light", "") + (o.castShadow ? " with a shadow" : ""); c[k] = (c[k] || 0) + 1; L.push(o); }); const now = JSON.stringify(c) + (sc.fog ? " fog" : "") + (ctx.renderer.shadowMap.enabled ? "" : " no shadows"); b.lamps = now; const q = sc.userData.steady; if (q && dark < 0.9 && at === sc) { sc.updateMatrixWorld(); v.camera.updateMatrixWorld(); q.look(v.camera); b.many = b.many || {}; b.many[q.now] = (b.many[q.now] || 0) + 1; b.n_ = q.n; if (q.now > q.n) W.dim = Object.assign(W.dim || {}, { [S.beat]: `${q.now} of ${q.n}` }); }
+        /* (the pool first, as in a real frame: whatever has been hung up since then is in it before anybody counts) */ const q = sc.userData.steady; if (q && dark < 0.9 && at === sc) { sc.updateMatrixWorld(); v.camera.updateMatrixWorld(); q.look(v.camera); b.many = b.many || {}; b.many[q.now] = (b.many[q.now] || 0) + 1; b.n_ = q.n; if (q.now > q.n) W.dim = Object.assign(W.dim || {}, { [S.beat]: `${q.now} of ${q.n}` }); }
+        const c = {}, L = []; sc.traverseVisible(o => { if (!o.isLight || v && v.camera && !o.layers.test(v.camera.layers)) return; const k = o.type.replace("Light", "") + (o.castShadow ? " with a shadow" : ""); c[k] = (c[k] || 0) + 1; L.push(o); }); const now = JSON.stringify(c) + (sc.fog ? " fog" : "") + (ctx.renderer.shadowMap.enabled ? "" : " no shadows"); b.lamps = now;
         const open = dark < 0.9 && !dissolving(); if (open && at === sc && now !== was && W.bad.length < 40) { const say = o => `${o.type}${o.name ? " " + o.name : ""} ${o.color.getHexString()} ${(+o.intensity).toFixed(1)}`; W.bad.push(`${S.beat}, frame ${b.n}, ${Math.round(dark * 100)} % dark: ${was} → ${now}; new: ${L.filter(o => !who.includes(o)).map(say).join(", ") || "-"}; gone: ${who.filter(o => !L.includes(o)).map(say).join(", ") || "-"}`); }
         at = open ? sc : null; was = now; who = L;
       };
