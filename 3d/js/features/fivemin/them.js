@@ -22,6 +22,7 @@ import { saltpane, SALT } from "./saltpane.js";
 import * as HANDS from "./holdhand.js";
 import * as ALOFT from "./aloft.js";
 import * as P from "./props.js";
+import { padSign } from "./night.js";
 const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), tau = (dt, r) => 1 - Math.exp(-dt * r);
 /** done: so much of what one sees is clean, and it's a clean pane · idle: so long nobody wipes, then Mirel does · stroke: how long one ✋ takes, and one of hers (s) · rag: half its width · hand: so long hers waits · now: Mirel's own hand is up for so long, once in so long (s) · stick: how fast the rag goes with it (m/s) */
 export const TH = { done: 0.66, idle: 2.6, stroke: [0.85, 1.9], rag: 0.150, hand: 8, now: [2.0, 11], stick: 1.05 };
@@ -46,7 +47,7 @@ const view = i => [VIEWS[i][0], VIEWS[i][1], VIEWS[i][2]];
 registerState("smThem", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
     enter() { if (!N) return; N.was = input.stick2d; input.stick2d = true; document.body.classList.add("lulu-interior"); for (const [k, f] of FINGER) addEventListener(k, f, true); A.updateEngine(0, 0, 0, 0, false, false); N.S.set.show(); },
-    exit() { if (!N) return; for (const [k, f] of FINGER) removeEventListener(k, f, true); input.stick2d = N.was; document.body.classList.remove("lulu-interior"); const n = N; N = null; n.W.stop(); n.G.dispose(); n.S.dispose(); ctx.view = null; },
+    exit() { if (!N) return; HUD.prompt(""); for (const [k, f] of FINGER) removeEventListener(k, f, true); input.stick2d = N.was; document.body.classList.remove("lulu-interior"); const n = N; N = null; n.W.stop(); n.G.dispose(); n.S.dispose(); ctx.view = null; },
     update(dt, Pr) { if (N) tick(dt, Pr); },
 });
 addTouchButton({ id: "thHand", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && (N.want || N.on)) });
@@ -117,7 +118,9 @@ function tick(dt, Pr) {
     const n = N, { U, T } = n; n.t += dt; const use = !!(Pr && (Pr.interact || Pr.confirm)), tapped = n.tap; n.tap = false; if (n.want && (use || tapped)) n.hit = true; THUMBS.stick(n.on ? "soft" : "off");
     if (n.inside) wiping(dt, use); lay(); n.rise = Math.min(1, n.rise + dt / 45); U.uDay.value = lerp(SUN[0][0], SUN[1][0], n.rise); U.uSun.value.y = lerp(SUN[0][1], SUN[1][1], n.rise); n.T.day(U.uDay.value); n.H.day(U.uDay.value);
     n.W.update({ t: n.t, wind: 0.08, windZ: 0, calm: 0.10 }); if ((n.gull = (n.gull ?? 5) - dt) < 0) { n.gull = 9 + (n.t * 3.7 % 7); n.W.M.play("gull-call", { vol: 0.22, pan: (n.t % 2) - 1 }); }
-    n.G.tick(dt); lens(dt); n.H.tick(dt, n.t); n.S.update(dt, n.t); n.T.tick(dt); n.Z.tick(dt);
+    n.G.tick(dt); lens(dt); n.H.tick(dt, n.t); n.S.update(dt, n.t); n.T.tick(dt);
+    // (her hand; or the cloth, until one has wiped with it: on every pane again)
+    padSign(n, n.want ? T.M.B.handR.getWorldPosition(_a) : n.on && n.inside && !n.did && n.t - n.since > 0.8 ? n.rags.lulu.g.getWorldPosition(_a) : null, n.S.set.camera); n.Z.tick(dt);
 }
 
 // ── what happens ──

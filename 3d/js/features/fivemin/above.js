@@ -27,11 +27,12 @@ import * as ALOFT from "./aloft.js";
 import { note, read, SHEET } from "./wrote.js";
 import { road } from "./line.js";
 import { under } from "./sheet.js";
+import { padSign } from "./night.js";
 const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), tau = (dt, r) => 1 - Math.exp(-dt * r), wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 /** every: seconds for once round · fly: how long the flight takes · see: how long the whole picture is hers before anybody comes · fov, len, at: the lens up there, how much road it has to have in it, what's in the middle (metres from the tower)
  *  stop: where the beam stands when the motor's off (rad; out over the sea) · help: so long she waits, then Mirel moves it · on: so near the road it lies on it (rad) · v: how fast he drives
  *  sun: how light it is, and how high the sun, at each of the moments below (dawn): [day 0 … 1, metres up on one off, how many seconds it takes to get there] */
-export const AB = { every: 10, fly: 7.6, see: 2.2, fov: 34, len: 262, at: 124, stop: -0.80, help: 7, on: 0.045, v: 15, sun: { room: [0.03, -0.09, 0], fly: [0.20, -0.05, 9], look: [0.34, -0.02, 8], beam: [0.40, 0.0, 8], after: [0.62, 0.045, 0], end: [0.86, 0.085, 11] } };
+export const AB = { every: 10, fly: 7.6, see: 2.2, fov: 34, len: 262, at: 124, stop: -0.80, help: 7, sign: 62, on: 0.045, v: 15, sun: { room: [0.03, -0.09, 0], fly: [0.20, -0.05, 9], look: [0.34, -0.02, 8], beam: [0.40, 0.0, 8], after: [0.62, 0.045, 0], end: [0.86, 0.085, 11] } };
 const NEAR = 0.16, FAR = 1.12;
 let N = null; export const now = () => N;
 let RIDE = null; /** m: { need(), ride({ wrote, own, crossed }) → promise } */ export const ridden = m => { RIDE = m; };
@@ -45,7 +46,7 @@ export function enter() {
 registerState("smAbove", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
     enter() { if (!N) return; N.was = input.stick2d; input.stick2d = true; document.body.classList.add("lulu-interior"); for (const [k, f] of FINGER) addEventListener(k, f, true); A.updateEngine(0, 0, 0, 0, false, false); N.S.set.show(); },
-    exit() { if (!N) return; for (const [k, f] of FINGER) removeEventListener(k, f, true); input.stick2d = N.was; document.body.classList.remove("lulu-interior"); if (N.away) return; const n = N; N = null; n.W.stop(); n.S.dispose(); ctx.view = null; },
+    exit() { if (!N) return; HUD.prompt(""); for (const [k, f] of FINGER) removeEventListener(k, f, true); input.stick2d = N.was; document.body.classList.remove("lulu-interior"); if (N.away) return; const n = N; N = null; n.W.stop(); n.S.dispose(); ctx.view = null; },
     update(dt, Pr) { if (N) tick(dt, Pr); },
 });
 addTouchButton({ id: "abHand", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && N.want) });
@@ -141,7 +142,8 @@ function tick(dt, Pr) {
     if (n.goal != null) { n.th += wrap(n.goal - n.th) * tau(dt, n.slow || 5); if (Math.abs(wrap(n.th - n.goal)) < 0.002) { n.th = n.goal; n.goal = null; n.slow = 0; click(); } }
     n.lies = !n.motor && Math.abs(n.th) < AB.on ? (n.lies || 0) + dt : 0; U.uTh.value = n.th; n.lamp.round(dt, n.motor ? 0 : Math.abs(wrap(n.th - was)) / Math.max(dt, 1e-3) * 0.6);
     if (n.cars.length) drive(dt); n.W.update({ t: n.t, wind: 0.10, windZ: 0, calm: 0.16 }); lens(dt); if (n.air) { const y = n.S.set.camera.position.y, h = ease((y - 40) / 160); U.uHigh.value = h; n.dots.visible = h > 0.02; n.H.roof.visible = y > 40; n.high = h; } else n.high = 0;
-    // (from up there the beam is a long white plank: softer, so that the gold in it stays gold)
+    // (on the light, a little way out from the tower)
+    padSign(n, n.want && n.air ? _a.set(Math.sin(n.th) * AB.sign, 0, -Math.cos(n.th) * AB.sign) : null, n.S.set.camera); // (from up there the beam is a long white plank: softer, so that the gold in it stays gold)
     U.uBeam.value = n.up * (1 - 0.40 * n.high); n.H.glow(n.high); n.H.tick(dt, n.t); n.S.update(dt, n.t); if (n.S.gold && n.high) n.S.gold.beam(n.th - PI / 2, 0.5 - 0.36 * n.high, [0, 0]); n.T.tick(dt); n.Z.tick(dt);
     if (n.air) n.flock.tick(dt, n.t, n.up > 0.5 ? n.th : 9, n.high); const R = n.dots.material.uniforms.uRun, he = n.cars[0]; if (!he || !n.high) R.value = -900; else { const at = Math.max(he.s, 0); R.value = R.value < at - 24 ? AB.len : R.value - dt * 105; }
 }
