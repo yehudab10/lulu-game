@@ -10,6 +10,7 @@
 //   6. American spelling in what a player reads (scripts/american.js; `--fix` rewrites it)
 //   5. the pack players load (3d/play/, scripts/pack.js) is made from this very 3d/js (scripts/land.sh builds it first)
 //   4. the iOS build's finishing step dry-runs to the end (scripts/ios-configure-test.sh)
+//   9. Story Mode's sounds: every one a scene asks for is there (scripts/takes.js writes the table of takes)
 // Exit 1 with every problem listed (file:line).
 //   node scripts/guard.js
 const fs = require("fs");
@@ -109,6 +110,9 @@ if (!process.env.LULU_PACK_LATER) { const r = spawnSync(process.execPath, [path.
 
 // 8. two things with one name in one object: the first is never seen again (2026-12-24: twelve of them, one a vet called [object Object])
 { const r = spawnSync(process.execPath, [path.join(ROOT, "scripts", "dupkeys.js")], { encoding: "utf8" }); if (r.status !== 0) bad.push("two things with one name (node scripts/dupkeys.js):\n    " + (r.stdout || r.stderr || "").trim().split("\n").slice(0, 8).join("\n    ")); }
+
+// 9. Story Mode's sounds: the table of takes is what's on disk, every sound a scene asks for has a file, no scene's list is written twice (2026-12-31: five sounds nobody heard who went on from a save)
+for (const b of require("./takes.js").check()) bad.push(b);
 
 const secs = ((Date.now() - t0) / 1000).toFixed(1);
 if (bad.length) {

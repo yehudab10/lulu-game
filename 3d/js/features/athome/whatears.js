@@ -4,7 +4,7 @@ import * as X from "../fivemin/sound.js";
 import { tone, noise } from "./sound.js";
 import { TUNE, BEAT } from "./leafears.js";
 X.NEEDS.forwhat67 = ["board-hum", "ring-night", "hang-up", "platz-breath", "kitchen-far", "plate-soft", "chair-under", "slippers-down-two", "leg-down", "slippers-down-gus", "bulb-click"];
-Object.assign(X.LOOPS, { "board-hum": 8, "platz-breath": 8, "kitchen-far": 12 }); Object.assign(X.TAKES, { "plate-soft": 5 });
+Object.assign(X.LOOPS, { "board-hum": 8, "platz-breath": 8, "kitchen-far": 12 });
 /** how long each of them can be heard on the stairs (the files are longer: 16.1, 10.2 and 22.2 s; they're let go of a flight earlier, softly): the picture stays on the open door that long */
 export const DOWN = { two: ["slippers-down-two", 10.5], leg: ["leg-down", 5.0], gus: ["slippers-down-gus", 8.5] };
 const HUM = 0.42;

@@ -24,7 +24,7 @@ import { Scene, V3, PI, cl, lerp, soft, tau } from "./walkin.js";
 import { isWide } from "./still.js";
 import { Hand } from "./hand.js";
 import "./coldlines.js";
-X.NEEDS.kept = ["lamp-hum", "chair-sits", "creak", "sleeve", "dial-jumps", "floor-ding", "door-opens", "cheer", "good-nights", "slippers-bunch", "slippers", "chair-out", "chair-next-door", "plate-soft", "lamp-notch", "key-hand", "little-door", "laugh", "pat", "paper", "string-letgo", "gold-drawer", "steps-down", "ring-night", "line", "hang-up", "window-on", "key-fob", "brake-soft", "bench", "sea-far"];
+X.NEEDS.kept = ["lamp-hum", "chair-sits", "creak", "sleeve", "dial-jumps", "floor-ding", "door-opens", "cheer", "good-nights", "slippers-bunch", "slippers", "chair-out", "chair-next-door", "plate-soft", "lamp-notch", "key-hand", "little-door", "laugh", "pat", "paper", "string-letgo", "gold-drawer", "steps-down", "ring-night", "line", "hang-up", "window-on", "key-fob", "brake-soft"];
 export const need = () => Promise.all([needFullroom(), readyCrowd(), PP.ready("lulu"), import("./everyevening.js")]);
 export const open = async (o = {}) => { await need(); return new Kept(o, (await import("./everyevening.js")).Duster); };
 /** seconds. All of it: 74 with nobody there. asks: the ✋, then it goes by itself; takes: what somebody holds out to her · the others: how long one looks */
