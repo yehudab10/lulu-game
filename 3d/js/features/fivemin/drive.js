@@ -24,6 +24,7 @@ import { Headway, HEAD } from "./headway.js";
 import { Homeward, route } from "./homeward.js";
 import { Wayword } from "./wayword.js";
 import { lot } from "./lot.js";
+import { lastPuddle } from "./lastpuddle.js";
 import { cue, promptAt } from "./night.js";
 import { fetchHome } from "./ears.js";
 import { facts } from "./state.js";
@@ -83,7 +84,7 @@ function things(at) {
     const early = !at || at === "spot"; if (early) { thing(KIT.chair(), DR.chair[0], DR.chair[1], Math.PI + 0.3); N.win = who("window3", () => FOLK.neighbor(2)); N.win.obj.position.set(...WIN[0]); N.win.obj.rotation.y = WIN[1]; }
     N.man = who("spot"); stand(N.man, DR.man[0], DR.man[1], -Q90 + 0.5); arms(N.man, "stand");
     const w = KIT.wall(3.3); thing(w, -210.3, 15.35, Q90, 0); N.wash = [[-205.6, 15.4, "#f4f1ea", "#dfe9ef"], [-201.4, 14.2, "#f0d9dc", "#f4f1ea"], [-197.4, 12.6, "#f4f1ea", "#e6e0c9"]].map(([x, z, a, b], i) => { const q = KIT.washing(5.4, [[-2.45, -0.72, a], [-0.62, 1.05, b], [1.2, 2.5, a]]); thing(q.g, x, z, Q90 + 0.12 * (i - 1), 0); return q; });
-    N.lot = lot(); if (N.lot) { const c = document.createElement("canvas"); c.width = 256; c.height = 128; const x = c.getContext("2d"); x.fillStyle = "#b5352b"; x.fillRect(0, 0, 256, 128); x.fillStyle = "#fff"; x.textAlign = "center"; x.font = "900 96px Arial, sans-serif"; x.fillText("FULL", 128, 98); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const g = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.75), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 })); m.position.set(0, 1.75, -0.03); m.rotation.y = Math.PI; g.add(m, P.box(1.56, 0.81, 0.04, "#8f2a22", 0, 1.75, 0), P.cyl(0.035, 0.035, 1.5, "#8d8a84", 0, 0.75, 0.02, 8)); thing(g, -172.4, 86.6, 0); }
+    N.lot = lot(); if (N.lot) { N.last = lastPuddle(N.lot); const c = document.createElement("canvas"); c.width = 256; c.height = 128; const x = c.getContext("2d"); x.fillStyle = "#b5352b"; x.fillRect(0, 0, 256, 128); x.fillStyle = "#fff"; x.textAlign = "center"; x.font = "900 96px Arial, sans-serif"; x.fillText("FULL", 128, 98); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const g = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.75), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 })); m.position.set(0, 1.75, -0.03); m.rotation.y = Math.PI; g.add(m, P.box(1.56, 0.81, 0.04, "#8f2a22", 0, 1.75, 0), P.cyl(0.035, 0.035, 1.5, "#8d8a84", 0, 0.75, 0.02, 8)); thing(g, -172.4, 86.6, 0); }
     N.truck = KIT.truck(); N.truck.g.visible = false; root().add(N.truck.g); N.truck.v = 0; N.truck.s = 0;
 }
 /** In the window of the house by the driveway: where she stands, which way she looks. */
@@ -280,8 +281,13 @@ function shows() {
     N.shots = { ...SHOTS, hole: { t: [at(-14.5, 0.9, 2.0), at(-3, -0.1, 1.45), 42], w: [at(-13.2, 0.6, 1.9), at(-3, 0, 1.25), 34], to: { t: [at(-9.5, 1.3, 1.9), at(3.5, -0.1, 1.2), 44], w: [at(-9.5, 1.5, 1.8), at(3.5, 0, 1.1), 33] }, sec: 3.8 } };
     N.hold = true; film("hole"); const w = N.walk; if (w && !N.by && w.x < -173.5 && Math.abs(w.z - 10) < 7) w.way = { pts: [[-172.6, Math.max(9.5, Math.min(12, w.z))]], v: 3.4, then: () => { w.h = 0.5; } }; if (w) w.L.look(t.g);
 }
+/** HE DRIVES OFF, and that's how one learns where to: up East 8th, past the parking lot. From across the street, so close that he fills the picture; then he's out of it, and what he has driven past is left: the last puddle before the doorstep, and in it the green door (lastpuddle.js). Lulu is heard meanwhile: "Hey! Your door!" */
+const PAST = { sec: 2.7, from: 92.5 };
+function past() {
+    const t = N.truck; t.past = t.s; t.s = t.rail.len - (DR.stop[1] - PAST.from); t.v = 8.5; N.last.seen = true; talk.quiet(false); film("past");
+}
 /** Over: she has seen it. */
-function shown() { const t = N.truck, w = N.walk; t.show = null; t.leaving = true; N.hold = false; talk.quiet(false); film(null); back(); if (w) { const g = t.g.position; w.way = null; w.L.look(null); if (!N.by && w.x < -170 && w.x > -184 && Math.abs(w.z - 10) < 7) { w.x = -170.2; w.z = 10.4; }          // (a step out onto the street, between two parked cars: from there one sees him drive off)
+function shown() { const t = N.truck, w = N.walk; if (t.past != null) { t.s = t.past + 8 * PAST.sec; const q = t.rail.at(t.s, {}); t.g.position.set(q.x, 0, q.z); t.g.rotation.y = q.h; } t.show = null; t.leaving = true; N.hold = false; talk.quiet(false); film(null); back(); if (w) { const g = t.g.position; w.way = null; w.L.look(null); if (!N.by && w.x < -170 && w.x > -184 && Math.abs(w.z - 10) < 7) { w.x = -170.2; w.z = 10.4; }          // (a step out onto the street, between two parked cars: from there one sees him drive off)
     w.h = w.cy = Math.atan2(g.x - w.x, g.z - w.z); w.fresh = true; w.own = 1.2; }
     else { const z = Math.max(DR.stop[1] - (t.rail.len - t.s), Math.max(46, K.at({}).z) + DR.gap); t.s = t.rail.len - (DR.stop[1] - z); N.seen = true; } }          // (she's in the car already: he's in front of her when we see her again)
 /** How fast he drives. As long as she's on foot she sees him get away, and farther than the middle of the block he doesn't come; there he stands till she has a car. Then he's in front of her, as fast as she is, and she never quite has him. */
@@ -305,7 +311,7 @@ function truck(dt, me) {
         if (stop) { t.v = Math.max(0, Math.min(t.v, (ax - 4.2) * 1.8)); if (!t.waits) once("beep", () => cue("drive.beep", () => { })); }          // (somebody on the road: it waits)
         else t.v += cl(v - t.v, -6 * dt, (t.leaving && !N.walk ? 6 : 3.4) * dt); const left = t.rail.len - t.s; if (left < 14) t.v = Math.min(t.v, Math.max(0.5, left * 0.9)); t.s += t.v * dt; t.rail.at(t.s, q); t.g.position.set(q.x, 0, q.z); t.g.rotation.y = q.h; t.wheels(t.v * dt); t.body.rotation.x = 0.004 * Math.sin(t.t * 21) - (t.kick || 0) * 0.055 * Math.sin(t.t * 14); t.body.position.y = 0.09 * (t.kick || 0) * Math.abs(Math.sin(t.t * 11)); t.kick = Math.max(0, (t.kick || 0) - dt * 1.4); if (t.show != null) t.show += dt; if (t.hit) t.since = (t.since || 0) + dt;
         if (t.hole && t.s > t.hole && !t.hit) { t.hit = true; t.since = 0; t.kick = 1; cue("drive.pothole", () => A.sfxBump(0.9)); for (let i = 0; i < 8; i++) after(0.1 + i * 0.13, () => { const h = t.g.rotation.y, g = t.g.position, l = i % 2 ? 0.5 : 0.05, side = [0.9, -0.8, 0.3, -1.3, 1.3, -0.3, 0.6, -1.0][i], k = [-0.5, -1.3, -0.9, -0.2, -0.7, -1.5, -0.3, -1.0][i] + t.v * 0.3; N.coins.fall(g.x - Math.sin(h) * 3.1 + Math.cos(h) * l, g.z - Math.cos(h) * 3.1 - Math.sin(h) * l, 24 + i, [Math.cos(h) * side + Math.sin(h) * k, -Math.sin(h) * side + Math.cos(h) * k], 0.78, 3.2 - (i % 3) * 0.6); }); }
-        if (t.show != null && t.hit && t.since > 2.4) shown();
+        if (t.show != null && t.hit && t.since > (N.last ? 1.7 : 2.4)) { if (N.last && t.past == null) past(); else if (!N.last || t.since > 1.7 + PAST.sec) shown(); }
         if (t.hit || t.leaving) t.door = lerp(t.door, 0.62 + 0.34 * Math.sin(t.t * 3.1) * cl(t.v / 6) + 0.2 * (t.kick || 0), tau(dt, (t.kick || 0) > 0.3 ? 14 : 6)); else if (t.g.visible) t.door = 0.05 + 0.03 * Math.sin(t.t * 9);
         if (left < 0.4 && !t.off) { t.off = true; t.v = 0; cue("drive.cough", () => A.sfxBump(0.4)); smokes(); getzOut(); }
     }
@@ -397,12 +403,13 @@ const SHOTS = {
     dash: { t: [[-166.9, 1.66, 216.4], [-167.1, 1.05, 217.7], 45], w: [[-166.88, 1.55, 216.45], [-167.08, 1.12, 217.7], 34] },
     dashw: { t: [[-166.76, 2.12, 216.5], [-167.02, 1.04, 217.6], 40], w: [[-166.76, 2.12, 216.55], [-167.0, 1.08, 217.6], 33] },          // (with Mirel in the seat: over both their heads)
     load: { t: [[-168.6, 1.75, 212.0], [-166.95, 1.05, 218.6], 58], w: [[-171.0, 1.75, 214.2], [-167.7, 1.0, 218.6], 44] },
+    past: { t: [[-162.6, 2.75, 95.2], [-179.6, 1.0, 92.8], 64], w: [[-162.6, 2.75, 95.6], [-179.6, 0.1, 92.5], 36], to: { t: [[-168.6, 3.2, 93.7], [-179.2, 2.75, 92.8], 54], w: [[-168.6, 3.1, 94.0], [-179.2, 0.1, 92.6], 31] }, sec: 2.7 },          // (the sign by the way in stands to the right of it)
     door: { t: [[109.6, 2.3, -52.6], [117.5, 1.4, -61.5], 60], w: [[111.4, 2.0, -55.2], [119.2, 1.45, -64], 44] },
 };
 function look(dt, cam) { if (!N) return; if (N.film) B.picture(N, dt, cam); else if (N.walk) N.walk.look(dt, cam); N.rows.draw(cam); }
 hook("prerender", (dt, cam) => { if (!N || !N.film && !N.walk) return; const w = N.walk, c = cam || ctx.camera, to = N.film || !w ? 0.9 : Math.max(0.9, Math.hypot(c.position.x - wx(w.x, w.z), c.position.z - wz(w.x, w.z)) - 1.6); COIN_U.uCoinNear.value.set(to * 0.5, to); }, -60);          // (a coin close to the lens dissolves, core/coin.js, as far as her CAR goes: that stands round the corner, and here the coins are what one is to see)
 function dispose() {
-    const n = N; if (!n) return; film(null); talk.quiet(false); N = null; H.prompt(""); if (n.walk) n.walk.dispose(); n.rows.dispose(); n.coins.dispose(); for (const f of n.cut || []) f(); for (const pc of n.gone) { pc.gone = false; hideTagged(pc.tag, false); for (const c of pc.cols) c.off = false; } if (n.bus) { n.bus.g.removeFromParent(); } for (const k of ["smBus", "smTruck"]) for (const q of n.T.town[k] || []) q.off = true; if (n.truck) n.truck.dispose(); for (const o of n.things) KIT.drop(o); if (n.lot) n.lot.dispose(); for (const f of [n.man, n.win, n.getz, n.fetch, n.acc && n.acc.f, ...(n.cooks || [])]) free(f); for (const k in n.kit) KIT.drop(n.kit[k]); if (n.co) n.co.dispose(); n.T.spot.her.obj.visible = true; COAT.unseat(); ctx.car.showDriver(true); world.mode = n.w ? world.mode : "none"; const tc = document.getElementById("touch"); if (tc) tc.style.opacity = ""; }
+    const n = N; if (!n) return; film(null); talk.quiet(false); N = null; H.prompt(""); if (n.walk) n.walk.dispose(); n.rows.dispose(); n.coins.dispose(); for (const f of n.cut || []) f(); for (const pc of n.gone) { pc.gone = false; hideTagged(pc.tag, false); for (const c of pc.cols) c.off = false; } if (n.bus) { n.bus.g.removeFromParent(); } for (const k of ["smBus", "smTruck"]) for (const q of n.T.town[k] || []) q.off = true; if (n.truck) n.truck.dispose(); for (const o of n.things) KIT.drop(o); if (n.last) n.last.dispose(); if (n.lot) n.lot.dispose(); for (const f of [n.man, n.win, n.getz, n.fetch, n.acc && n.acc.f, ...(n.cooks || [])]) free(f); for (const k in n.kit) KIT.drop(n.kit[k]); if (n.co) n.co.dispose(); n.T.spot.her.obj.visible = true; COAT.unseat(); ctx.car.showDriver(true); world.mode = n.w ? world.mode : "none"; const tc = document.getElementById("touch"); if (tc) tc.style.opacity = ""; }
 
 // ── for the script ──
 const enter = (id, f) => () => { if (!N) take(id); if (N.setup) N.setup(); N.scene = id; if (DR.sky[id] > N.to) N.to = DR.sky[id]; if (f) return f(); };
@@ -429,7 +436,7 @@ export const ACT = {
     drflash: async () => { cue("drive.flash", () => { }); await fade(0.85, 0.05, "#fff"); await fade(0, 0.35, "#fff"); }, drwhite: async () => { delete facts().past; delete facts().clock; /* (kept till here: a reload on the way begins where the two of them drove off) */ cue("drive.flash", () => { }); await fade(1, 0.12, "#fff"); },
 };
 export const COND = {
-    drparked: () => !!N && !!N.spot && !!N.spot.in, drwall: () => !!N && (N.walk && N.walk.x > -212 && N.walk.z < 24 || !!N.by || !!N.truck.hit), drhit: () => !!N && !!N.truck.hit && !N.hold, drincar: () => !!N && !N.walk, drcaught: () => !!N && !!N.caught, drarrived: () => !!N && N.phase === "arrive", drfour: () => facts().cake !== "six", drfilm: () => !!N && N.phase === "film", drhas: () => !!N && N.picked > 0, drcoin: () => !!N && (N.picked > 0 || !!N.by || !!N.truck.hit),
+    drparked: () => !!N && !!N.spot && !!N.spot.in, drwall: () => !!N && (N.walk && N.walk.x > -212 && N.walk.z < 24 || !!N.by || !!N.truck.hit), drhit: () => !!N && !!N.truck.hit && (!N.hold || N.film === "past"), drincar: () => !!N && !N.walk, drcaught: () => !!N && !!N.caught, drarrived: () => !!N && N.phase === "arrive", drfour: () => facts().cake !== "six", drfilm: () => !!N && N.phase === "film", drhas: () => !!N && N.picked > 0, drcoin: () => !!N && (N.picked > 0 || !!N.by || !!N.truck.hit),
 };
 // (the door opens with it)
 const open_ = dt => { if (N && N.opening != null && N.kit.door) { N.opening += dt; N.kit.door.opens(1 - Math.pow(1 - cl(N.opening / 0.32), 3)); } }; const cake0 = PHASE.film; PHASE.film = dt => { if (cake0) cake0(dt); open_(dt); };
