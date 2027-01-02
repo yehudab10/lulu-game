@@ -1,6 +1,7 @@
 // features/fivemin/strings.js — 4.3 THE STRINGS, in the lobby of City Hall (chapter 4), state "smHall": the room is lobbyset.js. The names of its questions and deeds begin with hl….
 // 4.3: in by the glass door, a number out of the machine, and beside the red 37 five strings. Each does something in another room, and one sees it there (panes.js). ✋ or a finger on the string itself; two at once, quickly: after a while it all falls into a beat, and the scissors
 // wait for the player. After three of them, or a minute, the thick one gives: 38. Then somebody pulls it back. Whoever does nothing takes a number, stands before the strings, and the thick one takes her hand.
+import { steady } from "./steady.js";
 import * as THREE from "three";
 import { ctx, registerState, setState } from "../../core/ctx.js";
 import { input, glyph, rumble, addTouchButton } from "../../input.js";
@@ -51,7 +52,7 @@ function lens(dt) {
 export function enter() {
     HUD.prompt(""); const her = dressed(FOLK.mirel()), S = makeLobby({ back: facts().came === "late", her }), L = F.lulu(); S.set.scene.add(L.obj); her.feel("calm"); her.pose("sit", 0);
     N = { S, L, her, P: panes(S.set, PANES), ears: ears("lobby"), t: 0, ht: 0, idle: 0, phase: "in", p: new V3(0.05, 0, 2.35), h: PI, v: 0, at: 0, face: 0, shake: 0, c: new V3(), l: new V3(), fov: 50, snap: true, done: new Set(), tried: new Set(), log: [], pulls: [], loop: {}, bar: 0, wait: false, auto: false, step: 0 };
-    N.warm = new THREE.PointLight("#ffd9a8", 0, 4, 1.5); S.set.scene.add(N.warm); N.shot = ""; cut("door"); lens(0); setState("smHall");
+    N.warm = new THREE.PointLight("#ffd9a8", 0, 4, 1.5); S.set.scene.add(N.warm); N.shot = ""; cut("door"); lens(0); steady(S.set.scene, 8); setState("smHall");
 }
 registerState("smHall", {
     hud: true, touch: true, pausable: true, world: false, driving: false,

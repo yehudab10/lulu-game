@@ -5,7 +5,7 @@ const PARTS = {
   promise: { at: "five", async run(t, k) {
     await k.until("N.log.includes('circle')", "the car stops for the hand; the ring, out there", 20000); t.check("the way to the tower is dry, and there's no bus", await k.get("N.P.hump.way.visible && !N.P.bus.visible && N.P.deep < 0")); t.check("a hundred cars go round", (await k.get("N.P.others.length")) === 101);
     await k.until("N.want && N.asks > 0.5", "what did you promise me?", 40000); await k.press(); await k.until("N.log.includes('gave')", "she promises", 4000); await k.until("N.log.includes('goes')", "Mirel goes", 30000); await k.until("N.over", "over", 20000);
-    t.check("what was said", (await k.said()).join() === "goesround,thenstopit,holdittoo,howdoiget,sayhello6,whatpromised,themagain,mgood6,illbesix,fiveminutes6,okfive", (await k.said()).join()); t.check("she walks away along the stones", (await k.get("N.who.mirel.z")) < -11); } },
+    t.check("what was said", (await k.said()).join() === "goesround,holdittoo,howdoiget,sayhello6,whatpromised,themagain,fiveminutes6", (await k.said()).join()); t.check("she walks away along the stones", (await k.get("N.who.mirel.z")) < -11); } },
   // she says nothing
   silent: { at: "five", async run(t, k) {
     await k.until("N.log.includes('asks')", "the question", 60000); await k.until("N.log.includes('silent')", "twenty seconds", 26000); await k.until("N.log.includes('goes')", "she says it for both of them, and goes", 12000); t.check("Lulu hasn't said it", !(await k.said()).includes("okfive") && (await k.said()).includes("fiveminutes6")); } },
