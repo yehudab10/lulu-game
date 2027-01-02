@@ -487,6 +487,9 @@ The line carries one thing at a time: the scripts → what the title's picture s
     old one exactly. Same casters, same places, same edges, drawn every frame as before, so bridges, movers, rooms and night need nothing special. Directional lights only. LOW has no shadow
     picture and is untouched. `light.shadow.map` is still something with `.texture`, `.width` and `.dispose()`, but its texture is a `sampler2DShadow` now: a shader of your own that reads
     `directionalShadowMap` by hand must call three's `getShadow`. `?shadow=old`. Tests `shadowread`, `shadowread2`; `node scripts/smooth/shadowread.js <out> <place> [tier] [rounds]` = before | after and the frame's ratio.
+  * **A lamp's shadow (`core/lampshade.js`).** A point lamp with `castShadow` draws everything that casts for each of its six sides; people (`frustumCulled = false`) were drawn for all six.
+    While a lamp's map is drawn they have a ball round their bones (`reach`: as far as the skin can lie from them) and are left out where they don't stand. `roomkit.js` asks whether a lamp
+    reaches a pixel and faces it before its shadow is looked up. Same picture to the last point: `lampreach`. A light that is often black (lightning) can hold its map still with `shadow.autoUpdate`.
   * **A place goes to the graphics card before she is there (`core/ahead.js`, on `core/rehearse.js`; ci/ipad-smooth).** Counted, not timed: from ▶ PLAY on
     no shader is built and none is drawn for the first time (test `playfirst`; `PLAYFIRST=print` = whose it was). `sendAhead(root)` sends a
     place's pictures and shapes a little a frame while she's on her way, `stopAhead(root)` before its shapes are freed. `features/interiors/worldkit.js` +
