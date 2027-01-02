@@ -21,7 +21,7 @@ export const STILL = {
     wide: { y: 2.52, z: 4.9, down: 20, fov: 40, step: 6.2 },
     lean: 7, about: -0.4,          // (how far it leans, and the line it leans round: z)
 };
-export const FEEL = { lift: 0.17, swapPx: 34, roomPx: 58, slidePx: 26, settle: 0.9 };
+export const FEEL = { lift: 0.17, swapPx: 34, roomPx: 58, slidePx: 26, settle: 0.9, her: 0.2 };          // (settle, her: how long a thing stays up once it's let go of, and Lulu: she comes down right away, or somebody who taps her again and again would keep her in the air)
 const V = THREE.Vector3, clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = k => { k = clamp(k); return 1 - (1 - k) ** 3; }, RAD = Math.PI / 180;
 export const isWide = () => innerWidth >= innerHeight;
 /** Puts a camera where the still picture is taken from: x = the middle of what one sees, lean in degrees. */
@@ -73,7 +73,7 @@ export class Still {
     /** where the finger's line meets the floor (or a level h above it) */
     floorAt(h = 0) { let R = this.ray.ray; if (this.frame) { this.frame.updateWorldMatrix(true, false); R = R.clone().applyMatrix4(this.frame.matrixWorld.clone().invert()); } const o = R.origin, d = R.direction; if (d.y > -0.02) return null; return o.clone().addScaledVector(d, (h - o.y) / d.y); }
     /** Up it comes, and wobbles. */
-    lift(T, k = 1) { if (!T) return; const was = T.up; T.up = true; T.rest = FEEL.settle; T.high = k; if (!was) { T.wob = 0.075 * (T.flat ? 0.4 : 1); T.ph = 0; T.vy = 0.6 * this.unit; this.count.pick++; this.snd("up", T); rumble(0.12, 0.25, 70); if (this.on.pick) this.on.pick(T); } }
+    lift(T, k = 1) { if (!T) return; const was = T.up; T.up = true; T.rest = T.person ? FEEL.her : FEEL.settle; T.high = k; if (!was) { T.wob = 0.075 * (T.flat ? 0.4 : 1); T.ph = 0; T.vy = 0.6 * this.unit; this.count.pick++; this.snd("up", T); rumble(0.12, 0.25, 70); if (this.on.pick) this.on.pick(T); } }
     drop(T) { if (T && T.up) { T.up = false; T.vy = 0; } }
     /** Another one takes its place. dir: which way the old one was pushed */
     swap(T, dir) {
@@ -93,7 +93,7 @@ export class Still {
     move(e) {
         const D = this.drag; if (!D || D.id !== e.pointerId || !this.open) return; const dx = e.clientX - D.x0, dy = e.clientY - D.y0; D.x = e.clientX; D.y = e.clientY; D.far = Math.max(D.far, Math.hypot(dx, dy)); const T = D.T;
         if (!T) { this.leanTo = -clamp(dx / 110, -1, 1) * STILL.lean; if (Math.abs(dx) > FEEL.roomPx && !D.done) { D.done = true; this.room(dx < 0 ? 1 : -1); this.leanTo = 0; } return; }
-        T.rest = FEEL.settle; if (T.pull) { if (this.pulled === T) this.at_.copy(this.floorOf(e, D.h)); if (T.pull.low) this.edge(e, D); return; }
+        T.rest = T.person ? FEEL.her : FEEL.settle; if (T.pull) { if (this.pulled === T) this.at_.copy(this.floorOf(e, D.h)); if (T.pull.low) this.edge(e, D); return; }
         // (she stands in front of it: a tap means her, a push means what's behind her)
         if (T.person) { if (this.push !== "free" || D.past || D.far < 10) return; D.past = true; const h = this.pick(D.x0, D.y0, true), o = { clientX: D.x0, clientY: D.y0 }; if (!h.T || !h.T.pull) return; this.drop(T); D.T = h.T; D.h = clamp(this.frame ? this.frame.worldToLocal(h.at.clone()).y : h.at.y, 0, 1.6 * this.unit); if (!h.T.pull.low) this.lift(h.T); this.start(h.T, this.floorOf(o, D.h), h.at); this.at_.copy(this.floorOf(e, D.h)); return; }
         if (this.push === "swap" || T.wall || T.place == null) { const q = dx - (D.used || 0); if (Math.abs(q) > (D.used ? 90 : FEEL.swapPx)) { D.used = dx; this.swap(T, Math.sign(q)); } return; }
