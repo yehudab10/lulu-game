@@ -20,6 +20,8 @@ export const NOTES = [
     // ── 2027-01-01 ──
     { id: "story-two-lanterns", date: "2027-01-02", kind: "small", emoji: "🏮", title: "Two lanterns",
       text: "Story Mode: the lighthouse has two lanterns by the road now. You can't miss the place. Lulu did, twice." },
+    { id: "story-lighter-lamps", date: "2027-01-02", kind: "small", emoji: "💡", title: "Lighter lamps",
+      text: "Same pictures, less work: scenes with many lamps run lighter now. And at night one sees that Lulu's hair is brown." },
     { id: "story-curtain-up", date: "2027-01-02", kind: "small", emoji: "🎬", title: "Curtain up, sooner",
       text: "On with the show. Scenes in Story Mode come up sooner and smoother now. Lulu is still looking for her shoes." },
     { id: "story-door-puddle", date: "2027-01-02", kind: "small", emoji: "🚪", title: "Mind the puddle",
