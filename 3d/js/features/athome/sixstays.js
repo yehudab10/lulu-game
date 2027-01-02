@@ -10,9 +10,9 @@ import { Ground, splits, HOUSE, WALL, LEAF, LAMP, FOOT } from "./ground.js";
 import { BOOK, HILL } from "./doagain.js";
 import { POSTS } from "./hillroom.js";
 const { abs, hypot: hyp, max, min } = Math;
-export function sixStays({ u, B, V, wide, low, sea = null, bow = null, posts: ps = POSTS, h = 1 }) {
+export function sixStays({ u, B, V, wide, low, sea = null, bow = null, posts: ps = POSTS, h = 1, plain = false }) {
     const cuts = [], cut_ = (m, L, f) => cuts.push(splits(m, L, f)), Lf = beachStays(u, B, { low }), T = new Tie(); T.off(); Object.assign(T, { u: 1, C: 1, M: 1, T: 0.6, tied: true }); for (let i = 0; i < 90; i++) { T.idle = 0; T.update(1 / 30); }
-    const K = ribbonLook({ low }); K.obj.position.y = 0.012; u.board.add(K.obj); const W = bigBow(V, { wide, low }); if (bow) { W.obj.position.set(...bow.at); W.obj.scale.setScalar(bow.s); } u.obj.updateMatrixWorld(true); K.update(T.P, 0.01, T.c * T.m, T.t); W.sees(T.P, K, T.c * T.m, T.t);
+    const K = ribbonLook({ low }); K.obj.position.y = 0.012; u.board.add(K.obj); const W = bigBow(V, { wide, low, plain }); if (bow) { W.obj.position.set(...bow.at); W.obj.scale.setScalar(bow.s); } u.obj.updateMatrixWorld(true); K.update(T.P, 0.01, T.c * T.m, T.t); W.sees(T.P, K, T.c * T.m, T.t);
     // ── the two grounds: the same as in 6.4 (doagain.js › grounds), only that nothing closes up here, and nothing blossoms any more
     const G = new Ground(u.board).tall(0.055), O = new Ground(V.st).tall(2.4), near = (l, x, z, r) => { let b = -1, m = r; l.forEach((q, i) => { const d = hyp(q[0] - x, q[1] - z); if (d < m) { m = d; b = i; } }); return b; };
     {
