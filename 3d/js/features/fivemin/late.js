@@ -131,6 +131,7 @@ function controls(ctl, dt) {
     if (N.self && inTheWay(N, ctl, dt)) return true;
     if (N.self) { if (!bend && !on && (Math.abs(p.z + 55) > 6 || Math.cos(p.h + Math.PI / 2) < 0.2)) N.home.drive(ctl, dt, 8); else K.follow(ctl, p, Math.min(top, bend || on ? 7.6 : 10)); if (N.near && p.z > g - 9) input.pressed.interact = true; return true; }
     if (on || bend && Math.sin(p.h) < 0.3 && ctl.steer > -0.6 && !N.past) { N.lean = lerp(N.lean || 0, ctl.steer, tau(dt, 4)); K.follow(ctl, p, null, -N.lean * 0.32 * (on ? 1 : 0)); if (ctl.brake > 0 && c.vF < 0.4) { ctl.brake = 1; ctl.hold = true; } }
+    if (N.near && N.T.passes > 0 && p.z > g - 9) input.pressed.interact = true;      // (driven past it once, and there it is again: this time the car stops there, whatever her foot does)
     if (c.speed > top) { ctl.throttle = 0; if (c.speed > top + 1) ctl.brake = Math.max(ctl.brake, 0.4); }
     const X = EDGE; turnBack(N.home, ctl, dt, (dx, dz) => p.x < X[0] ? dx < -0.05 : p.x > X[2] ? dx > 0.05 : p.z < X[1] ? dz < -0.05 : p.z > X[3] ? dz > 0.05 : false); return true;      // (the town's edge)
 }
