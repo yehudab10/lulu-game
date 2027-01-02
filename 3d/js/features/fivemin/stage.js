@@ -38,6 +38,8 @@ import * as curtain from "../../core/curtain.js";
 export const AT = { light: 15080, d: 40, park: 15066, board: 15520, walk: 17560, start: 18800, tree: 19640 };
 /** "Five minutes, I said.": only while Mirel is this far off (m); one that is still waiting for quiet hands nearer than `late` isn't said any more. */
 const ALONE = { from: 300, late: 220 };
+/** "Here. Stop here.": from so far before the light (m) to so far, or not at all. */
+const STOP = { from: 310, to: 130 };
 const W = { on: false, night: false, load: null, mirel: null, mode: "", lit: false, flash: 6, lag: 0, tail: 0, t: 0, honk: 0, things: [], road: null, day: null };
 export const world = W;
 const _p = {}, _v = new THREE.Vector3(), road = () => ctx.world.highway;
@@ -104,8 +106,9 @@ hook("tick", dt => {
     if (W.road && ctx.state === "playing") {
         const R = W.road, c = ctx.car, m = W.mirel && /walk|wait|path/.test(W.mode) ? W.mirel.obj.position : null, d = m ? far(c.pos, m) : 1e9; R.set.show(); R.update(dt, d < 25 ? m : null); R.find(W.mode === "walk" || W.mode === "wait" ? m : null, d, W.t);
         if (W.mode === "walk") for (const q of [185, 95]) if (d < q && d > q * 0.6 && !W["saw" + q]) { W["saw" + q] = 1; R.strike(0.75, q > 100 ? 0.3 : 0.55); }      // (twice in a flash: something yellow, by the road. The second time it has legs)
-        // (past the light: said as soon as it's behind her, and again only if she really drives on)
-        if (c.s < AT.light - NIGHT.NEAR.light.over && W.run && c.s < (W.over || 1e9) - 600 && talk.idle()) { W.over = c.s; if (facts().mirel === "car") talk.say("drovebylight"); else talk.say("backlight"); } else if (c.s > AT.light - 20) W.over = 0;
+        // (the light: said in time to stop for it. Past it: said as soon as it's behind her, once; whoever drives on all the same hears it once more, and the car turns round: NIGHT.home)
+        if (S.beat === "ride" && !W.here && c.s < AT.light + STOP.from && c.s > AT.light + STOP.to && Math.cos(c.h - hAt(c.s)) < 0 && talk.idle()) { W.here = 1; talk.say("wwhere"); }
+        if (c.s < AT.light - NIGHT.NEAR.light.over && W.run && !W.over) { W.over = c.s; if (!W.overs) { W.overs = 1; talk.say(facts().mirel === "car" ? "drovebylight" : "backlight"); } } else if (c.s > AT.light - 20) W.over = 0;
         if (c.s > AT.tree - 22 && W.run && !W.stop) { W.stop = 1; talk.say("tree"); }
         back(dt, c);
     }
@@ -130,6 +133,7 @@ hook("controls", (ctl, dt) => { if (!W.on) return; W.waits = false; wheel(ctl, d
 function wheel(ctl, dt) {
     if (W.day) return W.day.controls(ctl, dt); if (W.place) W.place.controls(ctl, dt); if (W.hold) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; }
     if (W.road && !W.hold && NIGHT.tree(ctl, dt, AT.tree, () => { const l = facts().mirel === "car" ? ["wwnohurry", "wwotherway"] : ["lwotherway", "wrongway"]; if (talk.idle() && !l.some(q => talk.log.includes(q))) talk.say(l[0]); })) return;      // (a tree is a tree: she turns round)
+    if (W.road && !W.hold && NIGHT.home(ctl, dt, AT.light, W.over, () => { if (W.overs < 2) { W.overs = 2; talk.say(facts().mirel === "car" ? "wwnohurry" : "lwotherway"); } })) return;
     // (whoever stops for her and keeps the foot on the brake stands there. The same pedal backs up, so the car left her again, and the story went on without her. Somebody who has gone too far still backs up to her: until they're beside her)
     if (ctl.brake > 0.05 && (S.beat === "road" || S.beat === "hitch") && W.mirel && (W.mode === "walk" || W.mode === "wait")) { const c = ctx.car, q = W.mirel.obj.position, x = q.x - c.pos.x, z = q.z - c.pos.z; if (Math.hypot(x, z) < 60 && x * Math.sin(c.h) + z * Math.cos(c.h) > -3) ctl.hold = true; }
     // (alone: she has driven past her. The car went back there by itself and stood beside her for good, because nobody gets in any more)
@@ -182,7 +186,7 @@ export async function setup(f) {
     const C = curtain.still(), part = async () => { if (!C.breath) return true; await C.breath(); return W.run === mine; }; try {
     clear(); fade(1, 0); if (C.breath && !await part()) return; W.on = true; W.off = []; W.hold = false; W.lit = !!f.lit; W.night = !f.day; from = f; if (f.day) coast.before();
     try { startRun({ mode: "cruise", s: f.car ? f.car.s : AT.park, quick: true }); } finally { from = null; }
-    if (C.breath && !await part()) return; sky(W.night); if (C.breath && !await part()) return; W.stop = W.saw185 = W.saw95 = W.over = W.back = W.backT = W.backI = W.backs = 0; W.backS = null; W.glare = false; NIGHT.reset(); if (W.night && !f.tower && !f.set && !f.place) { W.road = makeRoad(AT); dress(); W.road.set.show(); } if (f.place) W.place = PLACES[f.place].make(W); if (f.load) loadOn(); if (!f.tower) mirelTo(facts().mirel === "passed" && !f.place ? "none" : f.mirel || "none", f.mirelAt || {});
+    if (C.breath && !await part()) return; sky(W.night); if (C.breath && !await part()) return; W.stop = W.saw185 = W.saw95 = W.over = W.overs = W.here = W.back = W.backT = W.backI = W.backs = 0; W.backS = null; W.glare = false; NIGHT.reset(); if (W.night && !f.tower && !f.set && !f.place) { W.road = makeRoad(AT); dress(); W.road.set.show(); } if (f.place) W.place = PLACES[f.place].make(W); if (f.load) loadOn(); if (!f.tower) mirelTo(facts().mirel === "passed" && !f.place ? "none" : f.mirel || "none", f.mirelAt || {});
     if (C.breath && !await part()) return; if (f.tower) enterTower(f.tower, W); if (f.set) { rainLoop(0); (SETS[f.set] || night).enter(f.set); } } finally { C.go(); } curtain.behind();
     { const p = W.place && W.place.ready && W.place.ready(); if (p) { W.hold = true; await p; if (W.run !== mine) return; W.hold = false; } }      // (still dark: what it needs on the graphics card first)
     if (f.day) { W.lit = true; W.day = day.makeDay(); W.day.D.fadeIn = () => fade(0, 1.6); W.day.D.roundTrip = (s, then) => { fade(1, 0.5, "#ffdf9e").then(() => { if (!W.day) return; carAt(s, 1.75, 1); const c = ctx.car, v = 24; c.vx = Math.sin(c.h) * v; c.vz = Math.cos(c.h) * v; c.vF = v; if (ctx.cam) ctx.cam.snap(); then(); fade(0, 0.9, "#ffdf9e"); }); }; fade(1, 0); curtain.behind(); } else { A.setMusic(null); if (!W.itself) fade(0, 1.1); }
