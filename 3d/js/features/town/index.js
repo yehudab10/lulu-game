@@ -43,7 +43,7 @@ import { facadeTier, FAC } from "./facade.js";
 import { setupNearCars, tickNearCars } from "./nearcars.js";
 import { tickRail, railAt } from "./rail.js";
 import * as SFX from "./sfx.js";
-import { C, spawnDriver, spawnHazard, clearDrivers, randomSpot, tendDrivers, lodDrivers, dropOwnDrivers } from "./cars.js";
+import { C, spawnDriver, spawnHazard, clearDrivers, randomSpot, tendDrivers, lodDrivers, lodFresh, dropOwnDrivers } from "./cars.js";
 import { LIFE, PEOPLE_MODELS, startLife, stopLife, tickLife, luluSay, gossip, honked, crime, patrolSees, talkSpot, grazeAt, bikeAt, buildTour, TALK_HOOKS, talkTo } from "./life.js";
 import { dissolve } from "../../core/transition.js";
 import { sendAhead } from "../../core/ahead.js";
@@ -965,6 +965,7 @@ function cue(e, ph, text = null) {
 
 // (the driving update only runs while she drives: if the state changes while the black is still lifting — a knock-out
 //  on the ramp, a scene — finish lifting it from here, or the screen stays black until she next drives)
+hook("prerender", () => { if (S.active) lodFresh(ctx.camera.position); });      // (a car put on the road in this frame: is it in sight?)
 hook("hud", dt => { const tr = S.trans; if (tr && tr.phase === "in" && ctx.state !== "playing") tickTrans(dt); });
 hook("update", (dt, P, controlsOn) => {
     tickTrans(dt);

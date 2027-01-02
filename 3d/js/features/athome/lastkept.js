@@ -16,6 +16,8 @@ import { V3, PI, cl, lerp, soft } from "./stays.js";
 export const need = () => Promise.all([needEmpty(), PP.ready("lulu", "ima", "homeThings"), readyPlatz("all"), readyOutside(), ensureModels(["lulu"])]);
 /** Seconds. back: the move · sees: it stands · hears: the bell, she looks up · door: her finger · opens, up, goes: Ima · table: two cloths · sits · asks: the ✋ · push · stays: her finger · bread, last */
 export const T = { back: 6.2, sees: 1.1, hears: 0.8, first: 3.2, door: 1.5, opens: 1.5, up: 2.4, goes: 1.6, table: 1.0, sits: 2.8, eat: 1.2, asks: 4, push: 1.2, stays: 1.8, wrap: 3.2, eats: 6.0, light: 1.8, stops: 0.7, looks: 1.5, dark: 0.35 };
+/** so long she looks up; then she turns to the door, and that isn't over yet at the cut: the last of it is her first step */
+const AWAY = 1.55;
 const Q = new URLSearchParams(typeof location !== "undefined" ? location.search : ""), lg = (a, b, k) => Math.exp(lerp(Math.log(a), Math.log(b), k));
 const OFF = new V3(-0.62, -0.10, 0.12);
 /** Her kitchen in one piece, for when it's no larger than a matchbox: thirty things to draw, and then it's one. small(true): that one instead */
@@ -55,7 +57,7 @@ export class Ending {
         S.bell(0.35); W.L.pose("listens", 0.4); W.sees(W.v(AT.house[0], TOP + 0.04, AT.house[1] + 0.1)); await S.wait(T.hears);
         // one finger on the small door
         W.show(true, true); this.shot("door"); this.at = "door"; this.finger(0); await S.hand(() => W.v(AT.house[0] + 0.012, TOP + 0.030, AT.house[1] + 0.075), T.first); await over(T.door, k => this.finger(k)); W.tip(null);
-        S.looks(D); D.cut("door"); this.at = "street"; await over(T.opens, k => { D.k.opens = soft(k); }); await S.wait(0.5); D.k.up = 1; await S.wait(0.5); D.cut("up"); this.at = "up"; await S.wait(T.up); D.k.up = 0; D.cut("door"); this.at = "street"; await over(T.goes, k => { D.k.x = k; }); S.looks(null);
+        S.looks(D); D.cut("door"); this.at = "street"; await over(T.opens, k => { D.k.opens = soft(k); }); await S.wait(0.5); D.k.up = 1; await over(0.5, k => { D.k.turn = 0.5 * k * k; }); D.cut("up"); this.at = "up"; over(0.45, k => { D.k.turn = 1 - 0.5 * (1 - k) * (1 - k); }); await S.wait(AWAY - 0.12); D.k.up = 0; /* (first the eyes, then she) */ await S.wait(0.12); over(1.2, k => { D.k.turn = 1 - soft(k); }); await S.wait(T.up - AWAY); D.cut("door"); this.at = "street"; await over(T.goes, k => { D.k.x = k; }); S.looks(null);
         E.show(true); this.at = "hall"; E.comes(0); S.eye(c => this.inside(c)); await S.wait(T.table); E.ima.pose("potwalk9", 0.2); await over(T.sits, k => E.comes(k)); await S.wait(T.eat);
         await S.hand(() => E.post, T.asks); await over(T.push, k => this.pushes(k)); await S.wait(T.stays); await over(0.6, k => this.leaves(k)); W.tip(null);
         // half a sandwich
@@ -70,7 +72,7 @@ export class Ending {
     /** one of its pictures: 0 her room · 1 … 2 the way back · 3 she · 4 the small door · 5 Ima and the door · 6 she looks up · 7 two cloths, the lamp's too far away · 8 pushed nearer · 9 half a sandwich · 10 somebody's lamp */
     still(n) {
         const S = this.S, W = this.W, E = this.E, D = this.D; S.dark(0); { const e = document.getElementById("smVeil"); if (e) e.style.display = "none"; } this.small(false); S.looks(null); E.show(false); W.tip(null); W.show(false); this.eats = false; if (n === 0) return S.eye(null); W.show(true, n === 4 || n === 7 || n === 8); W.sees(W.v(AT.house[0], TOP + 0.33, AT.house[1]));
-        W.L.pose(n < 3 ? "back" : "cheek", 0); W.unwraps(n > 8 ? 1 : 0); W.away(S.wide && n < 3 ? 1 : 0); W.nearer(n === 10 ? 1 : 0); this.stops = n === 10; this.up = false; if (n < 3) S.eye(c => this.goes(c, [0, 0.45, 0.75][n])); else if (n === 3) this.shot("she"); else if (n === 4) { this.shot("door"); this.finger(0.78); } else if (n === 5 || n === 6) { S.looks(D); D.k.opens = 1; D.k.up = n === 6 ? 1 : 0; D.cut(n === 6 ? "up" : "door"); }
+        W.L.pose(n < 3 ? "back" : "cheek", 0); W.unwraps(n > 8 ? 1 : 0); W.away(S.wide && n < 3 ? 1 : 0); W.nearer(n === 10 ? 1 : 0); this.stops = n === 10; this.up = false; if (n < 3) S.eye(c => this.goes(c, [0, 0.45, 0.75][n])); else if (n === 3) this.shot("she"); else if (n === 4) { this.shot("door"); this.finger(0.78); } else if (n === 5 || n === 6) { S.looks(D); D.k.opens = 1; D.k.up = D.k.turn = n === 6 ? 1 : 0; D.cut(n === 6 ? "up" : "door"); }
         else if (n < 9) { E.show(true); E.comes(1); E.ima.pose("sits9", 0); E.sat = true; if (n === 8) this.pushes(1); S.eye(c => this.inside(c)); } else { E.show(true); E.lamp(1); E.show(true); W.L.pose("eats", 0); this.eats = true; this.shot("last"); if (n === 10) this.looksup(0); }
     }
     /** (her own shadow on the floor: she isn't there) */

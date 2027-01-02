@@ -21,6 +21,7 @@ import { ctx, on } from "../../core/ctx.js";
 import { kindSpec } from "../../traffic.js";
 import { models, ensureModels } from "../../models.js";
 import { flowOf, share, V as FV } from "../town/flow.js";
+import { freshDriver } from "../town/cars.js";
 import { worldClockAt, hourOf, hourNow } from "../../core/daytime.js";
 const ASKED = new Set();   // models asked for once (a loop car waits for its own)
 
@@ -755,6 +756,7 @@ function syncFlow(town, plan, seed, clockFn) {
         c.free = true;
         if (!c.obj.userData.owLean) { c.obj.userData.owLean = true; c.obj.traverse(o => { if (o.isMesh) o.castShadow = /^(Paint)$/.test(o.material.name); }); }
         flowAi(0, c); tr.place(c, 0);
+        freshDriver();
         TT.fcars.set(k.key, c);
     }
 }

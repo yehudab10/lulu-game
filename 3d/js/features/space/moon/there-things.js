@@ -42,8 +42,9 @@ export class Spread {
     /** Off it goes. k 0…1 how hard */
     go(hand, k) { this.hand.copy(hand); this.t = 0; this.v = mix(0.55, 1.75, clamp(k)); }
     step(dt, hand) { if (this.done || this.t < 0) return this.done; if (this.t < 0.42 && hand) this.hand.copy(hand); this.t += dt; this.pose(this.t, 0); if (this.low > 0.999 && this.t > 1) this.lie(); return this.done; }
-    /** It lies there (for good). */
-    lie() { this.t = 60; this.pose(60, 0); this.done = true; const g = this.mesh.geometry; g.computeBoundingSphere(); this.mesh.frustumCulled = true; this.G.cast(this.mesh, false); }
+    /** It lies there (for good). Its shadow is drawn once, with what stands still, and into her square for the sharp edge beside her (`nearHer`, ground-scene.js › shadows). Not `cast(…, false)`: that only takes it off the list,
+     *  it stayed marked and was drawn into the chicken's square as well in every frame, a wide and coarse one: a draw for grey blocks on the ground */
+    lie() { this.t = 60; this.pose(60, 0); this.done = true; const g = this.mesh.geometry; g.computeBoundingSphere(); this.mesh.frustumCulled = true; this.mesh.userData.nearHer = true; this.G.cast(this.mesh, "still"); }
     pose(t, dip) {
         const { G, n, s, at, f } = this, P = this.mesh.geometry.attributes.position, a = P.array, rel = 0.42, tt = Math.max(0, t - rel), H = this.hand, hx = (H.x - at.x) * f[0] + (H.z - at.z) * f[1], open = sm(t / 0.75), near = t < rel ? hx : mix(this.hx ?? hx, this.near, sm(tt / 1.1)); if (t < rel) { this.hx = hx; this.hy = H.y; } const y0 = t < rel ? H.y : (this.hy ?? 0) + this.v * tt - LOW.g / 2 * tt * tt; let d = near, y = 0, down = 0, all = 0; const ds = s / n * mix(0.40, 1, open), rip = 0.11 * Math.exp(-0.75 * t) * sm(t / 0.4);
         for (let j = 0; j <= n; j++) {
