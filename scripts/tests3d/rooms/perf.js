@@ -94,7 +94,7 @@ module.exports = (name, ROOMS, ROUNDS, LOW) => ({
     }
     if (ROUNDS > 1) for (const room of ROOMS) {
       const a = first[room], b = last[room];
-      t.check(`${room}: the 5th visit costs what the 1st did (${a && a.calls} → ${b && b.calls} draws, ± 3)`, !!a && !!b && Math.abs(b.calls - a.calls) <= 3, J({ a, b }) + " " + extra(b, a));
+      t.check(`${room}: the 5th visit costs what the 1st did (${a && a.calls} → ${b && b.calls} draws, ± 3)`, !!a && !!b && Math.abs(b.calls - a.calls) <= 3, J({ a, b }) + (a && b && Math.abs(b.calls - a.calls) <= 3 ? "" : " " + extra(b, a)));
       t.check(`${room}: …and the same triangles (${a && a.tris} → ${b && b.tris}, ± 5 %)`, !!a && !!b && Math.abs(b.tris - a.tris) <= a.tris * 0.05);
     }
     if (ROUNDS > 1) {
@@ -120,7 +120,7 @@ module.exports = (name, ROOMS, ROUNDS, LOW) => ({
     if (LOW && MAINQ === "medium") for (const room of ROOMS) {
       const lo = await visit(room, true), md = first[room];
       console.log("roomperf", room, "low", J(lo));
-      t.check(`${room}: LOW ≤ MEDIUM (${lo && lo.calls} ≤ ${md && md.calls} draws, ${lo && lo.tris} ≤ ${md && md.tris} tris)`, !!lo && !!md && lo.calls <= md.calls && lo.tris <= md.tris, extra(lo, md));
+      t.check(`${room}: LOW ≤ MEDIUM (${lo && lo.calls} ≤ ${md && md.calls} draws, ${lo && lo.tris} ≤ ${md && md.tris} tris)`, !!lo && !!md && lo.calls <= md.calls && lo.tris <= md.tris, lo && md && lo.calls <= md.calls && lo.tris <= md.tris ? "" : extra(lo, md));
     }
     await g(`(delete window.__interiors.force.escape, true)`);
     if (cdp) await cdp.send("Emulation.clearDeviceMetricsOverride");

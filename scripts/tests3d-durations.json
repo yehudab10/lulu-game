@@ -1837,7 +1837,13 @@
    "slow": 244
   },
   "roomperf": {
-   "slow": 302
+   "slow": 200
+  },
+  "roomperf2": {
+   "slow": 200
+  },
+  "roomperf3": {
+   "slow": 200
   },
   "roomsign": {
    "fast": 79
