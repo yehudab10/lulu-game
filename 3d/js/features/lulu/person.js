@@ -748,8 +748,8 @@ function oneSkeleton(template, obj) {
         if (k) o.bind(k, o.bindMatrix); else by.set(s, o.skeleton);
     });
 }
-/** She's gone for good (off the scene): her bone texture goes too (her geometries + materials are shared, they stay). */
-export function freeSkeleton(obj) { if (obj) obj.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); }
+/** She's gone for good (off the scene): her bone texture goes too, and the new Lulu (doll.js) lets go of what she wore (geometries + the old one's materials are shared, they stay). */
+export function freeSkeleton(obj) { if (!obj) return; if (obj.userData.doll) obj.userData.doll.free(); obj.traverse(o => { if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); }); }
 /** A skinned Lulu: cloned with her skeleton, recoloured, given the sockets, dressed, wrapped. */
 export function lookPerson(template, clips, { colors = null, scale = 1, outfit, doll = false } = {}, dresser = null) {          // (doll: the new Lulu, newlulu.js: one mesh that throws its own shadow, a skirt with bones of its own)
     if (!doll) addLap(template);

@@ -34,6 +34,8 @@ addShape.info = {};
 export function geometryOf(L) { const P = new Float32Array(L.n * 3), geo = new THREE.BufferGeometry(), at = (k, a, s, z) => geo.setAttribute(k, new THREE.BufferAttribute(a, s, z)); for (let i = 0; i < L.n; i++) for (let e = 0; e < 3; e++) P[i * 3 + e] = L.P[i * 4 + e] * 2.5 / 32767; at("position", P, 3, false); at("normal", L.N, 4, true); at("uv", L.T, 2, true); at("luTint", L.C, 4, true); at("luKind", L.K, 4, false); at("skinIndex", L.J, 4, false); at("skinWeight", L.W, 4, true); geo.setIndex(new THREE.BufferAttribute(L.I, 1)); geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), 1.3); return geo; }
 const levelOf = (s, l) => (l ? SHAPES.get(s).lods[l - 1] : SHAPES.get(s + ".near").lods[0]);
 let uses = 0;
+/** Does nobody wear this any more? (The dolls are only looked at, not held: one that somebody took off the scene without a word, a whole Lulu with her bones, goes by herself.) */
+const idle = g => { for (const r of g.users) if (!r.deref()) g.users.delete(r); return !g.users.size; };
 /** parts [[shape, hidden bits]] at a level → { geo, users } (shared) */
 function madeUp(parts, lod) {
     const key = lod + "|" + parts.map(([s, h]) => s + (h.length ? "-" + h.join("-") : "")).join("+"); let g = GEO.get(key); if (g) { g.at = ++uses; return g; }
@@ -51,7 +53,7 @@ function madeUp(parts, lod) {
     const geo = new THREE.BufferGeometry(), at = (k, a, s, z) => geo.setAttribute(k, new THREE.BufferAttribute(a, s, z));
     at("position", P, 3, false); at("normal", N, 4, true); at("uv", T, 2, true); at("luTint", C, 4, true); at("luKind", K, 4, false); at("skinIndex", J, 4, false); at("skinWeight", W, 4, true); geo.setIndex(new THREE.BufferAttribute(I, 1)); geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.95, 0), 1.3);
     g = { key, geo, users: new Set(), at: ++uses }; GEO.set(key, g);
-    if (GEO.size > KEEP) for (const x of [...GEO.values()].filter(x => !x.users.size && x !== g).sort((a, b) => a.at - b.at).slice(0, GEO.size - KEEP)) { x.geo.dispose(); GEO.delete(x.key); }
+    if (GEO.size > KEEP) for (const x of [...GEO.values()].filter(x => x !== g && idle(x)).sort((a, b) => a.at - b.at).slice(0, GEO.size - KEEP)) { x.geo.dispose(); GEO.delete(x.key); }
     return g;
 }
 // ── the one material ──
@@ -83,13 +85,13 @@ attribute vec4 luTint; attribute vec4 luKind; uniform vec3 luPal[9]; uniform vec
 }
 /** One Lulu: mesh = the skinned mesh of base.glb's skeleton. */
 export class Doll {
-    constructor(mesh, map, soft = false) { this.mesh = mesh; mesh.material = material(map, soft); this.U = mesh.material.userData.U; this.level = 1; this.g = null; this.look = null; this.n = 0; }
+    constructor(mesh, map, soft = false) { this.mesh = mesh; mesh.material = material(map, soft); this.U = mesh.material.userData.U; this.level = 1; this.g = null; this.look = null; this.n = 0; this.ref = new WeakRef(this); }
     /** Dress her (lookOf's answer). Shapes still on their way: she keeps what she has on until they are here. → a promise when she's dressed */
     wear(look) {
         const t = ++this.n, need = look.parts.map(p => p[0]).filter(s => !has(s, this.level)), l = this.level, go = () => { if (t !== this.n) return; this.look = look; look.pal.forEach((c, i) => this.U.luPal.value[i + 1].set(c)); this.make(); };
         if (!need.length) { go(); return Promise.resolve(); } return loadShapes(need, l).then(go);
     }
-    make() { const g = madeUp(this.look.parts, this.level); if (g === this.g) return; if (this.g) this.g.users.delete(this); g.users.add(this); this.g = g; this.mesh.geometry = this.clay ? this.clay(g.geo) : g.geo; }
+    make() { const g = madeUp(this.look.parts, this.level); if (g === this.g) return; if (this.g) this.g.users.delete(this.ref); g.users.add(this.ref); this.g = g; this.mesh.geometry = this.clay ? this.clay(g.geo) : g.geo; }
     /** (features/drlulu: a face somebody made. fn(the shared geometry) → her own, every time she's drawn from another one; null = her own face again) */
     own(fn) { this.clay = fn; if (this.g) this.mesh.geometry = fn ? fn(this.g.geo) : this.g.geo; }
     /** Nearer or farther. The close-up shapes are fetched when first asked for: until then the middle ones. */
@@ -98,6 +100,6 @@ export class Doll {
         if (!need.length) { this.level = l; this.make(); } else if (this.asked !== L) { this.asked = L; loadShapes(need, l).catch(e => console.warn("[lulu] close up", e)); }
     }
     face(eyes, mouth) { this.U.luFace.value.set(eyes, mouth); }
-    free() { this.n++; if (this.g) this.g.users.delete(this); this.g = null; this.mesh.material.dispose(); }
+    free() { this.n++; if (this.g) this.g.users.delete(this.ref); this.g = null; this.mesh.material.dispose(); }
 }
 export const DEBUG = { SHAPES, GEO };
