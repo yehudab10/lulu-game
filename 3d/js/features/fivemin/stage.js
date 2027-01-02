@@ -14,7 +14,7 @@ import * as CARD from "./card.js";
 import * as NIGHT from "./nightdrive.js";
 import "./guard.js";
 import "./lap.js";
-import { Jam } from "./headway.js";
+import * as FREE from "./free.js";
 import "./spray.js";
 import { letGo } from "./acting.js";
 import { tower, enterTower, down } from "./tower.js";
@@ -122,18 +122,21 @@ function back(dt, c) {
     W.back = v > 4 && v < 90 && c.s > AT.light + 40 && !(W.mirel && /walk|wait|path/.test(W.mode) && c.s < W.ms + 4) ? W.back + dt : 0;
     W.backI = talk.idle() ? W.backI + dt : 0; if (W.back > BACK.after && !W.backT && W.backI > BACK.gap) { talk.say(say[W.backs++ % say.length]); W.backT = BACK.again; }
 }
-const JAM = new Jam();
-hook("controls", (ctl, dt) => {
-    if (!W.on) return; const hands = Math.abs(input.steer) > 0.1 || input.throttle > 0.05 || input.brake > 0.05; if (W.day) { const r = W.day.controls(ctl, dt); JAM.tick(ctl, dt, ctx.car, hands, ctx.traffic, input); return r; } if (W.place) { W.place.controls(ctl, dt); JAM.tick(ctl, dt, ctx.car, hands, ctx.traffic, input); } if (W.hold) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; }
-    if (W.stop) { if (ctx.car.s > AT.tree - 22 && Math.cos(ctx.car.h - hAt(ctx.car.s)) > 0) { ctl.throttle = 0; ctl.brake = Math.max(ctl.brake, 1); ctl.hold = true; } }      // (a tree is a tree: she can turn round)
+/** On the highway: so many metres on, in the lane. By day the way they're going, at night towards the light (past it: back), and never into the tree. */
+const along = m => { const c = ctx.car, d = W.day ? 1 : c.s < AT.light - NIGHT.NEAR.light.stop ? 1 : -1, s = W.day ? c.s + m : Math.min(c.s, AT.tree - 30) + d * m, p = road().point(s, d * 1.8, {}); return { x: p.x, z: p.z, h: p.h + (d < 0 ? Math.PI : 0) }; };
+hook("controls", (ctl, dt) => { if (!W.on) return; W.waits = false; wheel(ctl, dt); FREE.tick(ctl, dt, input, { hold: W.hold, wait: W.waits, beat: S.beat, road: W.day || W.road ? along : null }); });
+function wheel(ctl, dt) {
+    if (W.day) return W.day.controls(ctl, dt); if (W.place) W.place.controls(ctl, dt); if (W.hold) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; }
+    // (a tree is a tree: the brake backs away from it, and the gas turns her round. Both were held there, and whoever pressed anything at all stood before it for good)
+    if (W.stop) { const c = ctx.car, h = hAt(c.s), to = Math.cos(c.h - h); if (c.s > AT.tree - 60 && to > -0.45 && (c.s > AT.tree - 22 || to < 0.9) && !(ctl.brake > 0.05)) { if (c.vF > 1 && c.s > AT.tree - 22 && to > 0.5) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; } else if (ctl.throttle > 0.05) return NIGHT.round(ctl, dt, c, h); else if (c.s > AT.tree - 22 && to > 0) { ctl.brake = 1; ctl.hold = true; } } }
     // (whoever stops for her and keeps the foot on the brake stands there. The same pedal backs up, so the car left her again, and the story went on without her. Somebody who has gone too far still backs up to her: until they're beside her)
     if (ctl.brake > 0.05 && (S.beat === "road" || S.beat === "hitch") && W.mirel && (W.mode === "walk" || W.mode === "wait")) { const c = ctx.car, q = W.mirel.obj.position, x = q.x - c.pos.x, z = q.z - c.pos.z; if (Math.hypot(x, z) < 60 && x * Math.sin(c.h) + z * Math.cos(c.h) > -3) ctl.hold = true; }
     // (alone: she has driven past her. The car went back there by itself and stood beside her for good, because nobody gets in any more)
-    if (W.road) NIGHT.controls(ctl, dt, { her: S.beat !== "alone" && (W.mode === "walk" || W.mode === "wait") ? W.ms : null, light: AT.light, wait: belt() });
+    if (W.road) NIGHT.controls(ctl, dt, { her: S.beat !== "alone" && (W.mode === "walk" || W.mode === "wait") ? W.ms : null, light: AT.light, wait: (W.waits = belt()) });
     if (W.road) ctl.steer = Math.max(-1, Math.min(1, ctl.steer + W.road.push * GUST.steer));
     if (!W.load) return; W.lag += (ctl.steer - W.lag) * Math.min(1, dt * 3.4); W.tail += (W.lag - W.tail) * Math.min(1, dt * 1.7); ctl.steer = Math.max(-1, Math.min(1, W.lag * 1.12 - W.tail * 0.24)); ctl.throttle *= 0.86; ctl.brake *= 0.82;      // (heavy behind: it answers late and swings on)
     W.load.rotation.z = (W.lag - W.tail) * 0.09; W.load.rotation.x = Math.max(-0.05, Math.min(0.05, (ctx.car.accelLong || 0) * 0.004));
-});
+}
 hook("damage", () => (W.on ? false : undefined), 100);
 hook("prerender", () => {
     if (!W.on) return; const L = ctx.landmarks && ctx.landmarks.debug.LIVE.get("lighthouse"); if (!L) return;

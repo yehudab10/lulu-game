@@ -1,0 +1,43 @@
+// features/fivemin/free.js — WHATEVER HOLDS HER, THE CAR NEVER STANDS THERE FOR GOOD. One place for every drive of the story (stage.js calls it last, after the scene has had its hands on the wheel), and one clock that nobody else sets back: only three metres of road do.
+//     somebody across the way   the car drives by itself and gets nowhere: a little back, or a little forward, with the wheel over, and again. Her own gas against something: her brake backs her out of it
+//     FREE.sec seconds of that  it's let go: whoever stands around there goes, and behind a soft cut the car is on its lane again, looking the right way, rolling; for a moment the scene drives (lap.js), then it's hers again. The next time near there: farther on
+// What counts: her foot on the gas · the scene at the wheel · a hand that has led nowhere for so long that it counts as none. What doesn't: a picture of the story's (no pedals), a foot on the brake that stops the car (until lap.js lets go of it), nobody there at all (every scene has its own patience for that).
+// (There were four of these, each with a clock of its own: bank.js backed up for 1.3 s every 0.7 s, which set back the three seconds after which the car in the way would have gone, and with somebody behind her she backed against him for good.)
+import { ctx } from "../../core/ctx.js";
+import { wx, wz, wH } from "../town/plan.js";
+import { thumbs } from "./thumbs.js";
+import { given, rest } from "./lap.js";
+import { lastWay } from "./homeward.js";
+/** step: so far is somewhere else (m) · sec: so long it may stand although it should go, held: the same where the scene itself stops it in front of something (a bus that moves after eleven seconds) · rocks: so long against something before it tries the other way, back: for so long (s) · push: so long her own gas leads nowhere until the brake backs her out, out: for so long (s) · round: whoever is that near goes (m)
+ *  again: within so many seconds and metres it's the same trouble, on: and then so much farther (m) · roll: how fast it goes on (m/s), lends: so long the scene drives (s) · taps: whoever only taps the gas is on it for so long (s) */
+export const FREE = { step: 3, sec: 8, held: 14, rocks: 1.2, back: 1.4, push: 1, out: 3, round: 10, again: 60, near: 45, on: 14, roll: 4.5, lends: 1.6, taps: 1.5 };
+const N = { x: 1e9, z: 0, t: 0, v: 0, r: 0, rock: 0, way: -1, side: 1, push: 0, out: 0, gas: 0, n: 0, at: null }, LOG = [], B = document.body.classList;
+/** Every time it had to: { beat, x, z, t, n } */
+export const log = LOG, clock = N;
+/** The story has the car: a picture, or a stop of its own. */
+const theirs = (ctl, o) => o.hold || !thumbs.pedals || B.contains("sm-film") || !!ctx.view || ctl.hold && ctl.brake >= 1 && !ctl.throttle && !ctl.steer;
+/** ctl: what the scene has made of it · own: her pedals, as they are · o: { hold: the story holds the car, wait: somebody is about to say that she can drive, beat, road: () => a place on a road without streets: { x, z, h } (i: the how manieth try) } */
+export function tick(ctl, dt, own, o) {
+    const c = ctx.car; if (ctx.five && !ctx.five.freed) ctx.five.freed = () => LOG; if (ctx.paused) return; if (!(Math.hypot(c.pos.x - N.x, c.pos.z - N.z) < FREE.step)) { N.x = c.pos.x; N.z = c.pos.z; N.t = 0; }
+    if (theirs(ctl, o)) { N.r = N.rock = N.push = N.out = 0; return; }
+    const gas = own.throttle > 0.05, hands = gas || own.brake > 0.05 || Math.abs(own.steer) > 0.1, v = c.speed, goes = ctl.throttle > 0.2 ? 1 : ctl.brake > 0.2 && !ctl.hold ? -1 : 0;
+    N.gas = gas ? FREE.taps : N.gas - dt; if (N.gas > 0 || goes || given() && !ctl.hold && !o.wait) { if ((N.t += dt) > (ctl.hold && !ctl.throttle ? FREE.held : FREE.sec)) return free(o); }
+    // her own hands, and the car stands against something: some scenes only ever let the brake stop it
+    if (hands) { N.r = N.rock = 0; N.push = gas && goes > 0 && v < 0.5 ? N.push + dt : gas ? 0 : N.push; if (N.push > FREE.push) { N.push = 0; N.out = FREE.out; } if (N.out > 0) { N.out -= dt; if (own.brake > 0.05 && !gas && ctl.brake > 0.05) ctl.hold = false; } return; } N.push = 0;
+    // nobody's: the other way for a little, the wheel over, now to this side and now to that
+    if (N.rock > 0) { N.rock -= dt; Object.assign(ctl, N.way < 0 ? { throttle: 0, brake: 0.7 } : { throttle: 0.45, brake: 0 }, { steer: N.side, hold: false, handbrake: false, fine: false, analog: true, boost: false, pull: 0 }); return; }
+    N.r = goes && v < 0.5 ? N.r + dt : 0; if (N.r > FREE.rocks) { N.r = 0; N.rock = FREE.back; N.way = -goes; N.side = Math.abs(ctl.steer) > 0.15 ? -Math.sign(ctl.steer) * goes : -N.side; }
+}
+const clear = p => !ctx.unstuck || !ctx.unstuck.normal(p.x, p.z, "car");
+/** Where it goes on: along the way the scene has for her, else along the road without streets, else the nearest lane there is. */
+function place(o, n) {
+    const more = (n - 1) * FREE.on, W = lastWay(), P = []; if (o.road) for (let i = 0; i < 12; i++) P.push(o.road(5 + i * 4 + more)); else if (W) { const R = W.line.rail; for (let s = W.s + 4 + more; s < Math.min(W.line.end - 2, W.s + 60 + more); s += 3) { const q = R.at(s, {}); P.push({ x: wx(q.x, q.z), z: wz(q.x, q.z), h: wH(q.h) }); } for (let s = W.s; s > Math.max(0, W.s - 24); s -= 4) { const q = R.at(s, {}); P.push({ x: wx(q.x, q.z), z: wz(q.x, q.z), h: wH(q.h) }); } }
+    return P.find(clear) || ctx.unstuck && ctx.unstuck.spot("car") || P[0] || null;
+}
+function free(o) {
+    const c = ctx.car, T = ctx.traffic, p0 = { x: c.pos.x, z: c.pos.z }, same = N.at && ctx.time - N.at.t < FREE.again && Math.hypot(p0.x - N.at.x, p0.z - N.at.z) < FREE.near + N.n * FREE.on; N.n = same ? N.n + 1 : 1; N.at = { ...p0, t: ctx.time }; N.t = N.r = N.rock = N.push = N.out = 0;
+    // (first whoever stands around her, or the place beside him wouldn't be free)
+    const goes = q => { for (const k of T ? [...T.cars] : []) if (Math.hypot(k.x - q.x, k.z - q.z) < FREE.round && (k.hit || k.speed < 2 || q !== p0)) T.remove(k); };
+    const go = () => { goes(p0); const to = place(o, N.n); LOG.push({ beat: o.beat, x: p0.x, z: p0.z, t: ctx.time, n: N.n, to: to && [to.x, to.z] }); if (!to) return; goes(to); c.place(to.x, to.z, to.h); c.vx = Math.sin(to.h) * FREE.roll; c.vz = Math.cos(to.h) * FREE.roll; c.vF = FREE.roll; c.pitch = c.roll = 0; if (c.syncObject) c.syncObject(); if (ctx.cam) ctx.cam.snap(); N.x = c.pos.x; N.z = c.pos.z; rest(FREE.lends); };
+    if (ctx.dissolve) ctx.dissolve(go); else go();
+}

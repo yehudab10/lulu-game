@@ -5,8 +5,8 @@
 // hands: "gas", "brake", "left", "right" (the wheel only), "nothing", "hammering" (one key after the other)
 // STAND_WHO=<hand,…>, STAND_KIND=<kind,…>, STAND_BEAT=<beat,…>: only these; STAND_ALL=1 prints every trial, not only the bad ones
 const J = JSON.stringify, only = (e, l) => (process.env[e] ? process.env[e].split(",") : l);
-/** Seconds the car may stand: something is pressed that should move it · the brake or the wheel alone (12 s of the same hand, and it counts as a hand in her lap: lap.js) · nothing at all: what the scene waits before it drives by itself (26 s at the most, nightdrive.js), and then the same again */
-const MAY = { gas: 16, hammering: 16, brake: 24, left: 24, right: 24, nothing: 38 };
+/** Seconds the car may stand: something is pressed that should move it · the brake alone (12 s of the same hand, and it counts as a hand in her lap: lap.js) · nothing at all, or the wheel without the gas: what the scene waits before it drives by itself (30 s at the most, day.js), and then the same again */
+const MAY = { gas: 16, hammering: 16, brake: 24, left: 42, right: 42, nothing: 42 };
 const FACTS = { 1: {}, 2: {}, 3: {}, 4: { came: "late", crossed: "honked", cake: "four" }, 5: { came: "late", crossed: "honked", cake: "four", ticket: 1, missed: 3 }, 6: { came: "with", cake: "six", ticket: 1, earring: "bubbe", missed: 3, crossed: "honked", crate: 1, waited: "again" } };
 const PAGE = `Promise.all(["core/ctx.js", "features/fivemin/lap.js", "features/fivemin/stage.js"].map(f => import("/3d/js/" + f))).then(([{ ctx, hook }, lap, st]) => {
   const ALL = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "KeyE"], Z = window.__stand = { q: null, keys: {}, solid: [], trucks: [], t: 0, mine: 0, ctl: {} }, B = document.body.classList;
