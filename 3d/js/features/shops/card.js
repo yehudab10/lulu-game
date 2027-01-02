@@ -234,6 +234,8 @@ setInterval(() => {
     const coins = C.card.querySelector(".dp-coins");
     if (coins) coins.innerHTML = `💰 <b>${fmt(wallet.coins)}</b>`;
 }, 300);
+// (the phone turned: at once. For up to a third of a second the price stuck out of its tile)
+window.addEventListener("resize", () => { if (C.open && C.card) askFit(); });
 /** "Buy · 5 💰?" is wider than a small tile on a phone: it broke in two lines over the thing's name. Too wide → without the coin. */
 function askFit() {
     for (const em of C.card.querySelectorAll(".dp-opt em.tight")) em.classList.remove("tight");

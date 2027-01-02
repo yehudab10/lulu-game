@@ -91,7 +91,11 @@ function make(friends, second = false) {
   };
   const rest = async (t, A, B, { drawn, both, name, guests }) => {
     for (const P of [A, B]) await P.L(`__lulu3d.ctx.coney.go({ x: ${P === A ? 55 : 57}, z: 77, h: Math.PI })`); await A.frames(20); await B.frames(20);
-    t.check("their clocks for the wheel agree", await (async () => { for (let i = 0; i < 60; i++) { const q = await Promise.all([A, B].map(P => P.game(`${D}.K.clockInfo.off.wheel`))); if (q.every(x => Math.abs(x) < 0.05)) return true; await A.frames(20); } return false; })());
+    // (a wheel that was on her own clock runs 1.4 times as fast till it's back on everybody's — coneypark/kit.js › tickClock: up to 66 s for one round of 96 s. The
+    //  wait was 40 s whatever it had to make up, so every third offset was too much for it: they get what each offset needs, and a second)
+    const wheels = () => Promise.all([A, B].map(P => P.game(`${D}.K.clockInfo.off.wheel`))), w0 = await wheels(), per = await A.game(`${D}.K.clockInfo.of.wheel.per`);
+    const need = Math.max(...w0.map(x => { const r = ((x % per) + per) % per; return !r ? 0 : r < 4 ? r / 0.6 : (per - r) / 1.4; })) + 1;
+    t.check("their clocks for the wheel agree", await (async () => { for (let i = 0; i <= Math.ceil(need * 30 / 20); i++) { const q = await wheels(); if (q.every(x => Math.abs(x) < 0.05)) return true; await A.frames(20); } return false; })(), JSON.stringify({ w0, need: +need.toFixed(1), now: await wheels() }));
     // (they get in TOGETHER: both at the gate, both the moment the wheel has just stopped. Each walking up on their own, a page at 3
     //  frames a second got there after the wheel had moved on, and sat in the next car: 6 m apart, as it should be then)
     const go = 2 + Math.max(...await Promise.all([A, B].map(P => P.L(`import("./js/features/coneypark/wheel.js").then(W => { const D = __lulu3d.ctx.coneypark.debug, g = W.debug.S.group, v = __lulu3d.ctx.foot.person.obj.position.clone().set(0, 0, 2 + 1.7).applyMatrix4(g.matrixWorld), F = __lulu3d.ctx.foot.debug.F;
