@@ -39,7 +39,7 @@ const st = { mode: save3d.cam || 0, shift: 0, shiftOn: false, yaw: 0, lookYaw: 0
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _axis = new THREE.Vector3();
 // a running blend (cam.blend): the pose the picture is leaving, and how far along it is
 const BLEND_MAX = 70;
-const bl = { clip: 1e9, on: false, fresh: false, arc: 0, ab: null, sg: 0, t: 0, dur: 0.6, pos: new THREE.Vector3(), quat: new THREE.Quaternion(), fov: 60, focus: null, look0: new THREE.Vector3(), fo0: new THREE.Vector3() };
+const bl = { clip: 1e9, soft: false, on: false, fresh: false, arc: 0, ab: null, sg: 0, t: 0, dur: 0.6, pos: new THREE.Vector3(), quat: new THREE.Quaternion(), fov: 60, focus: null, look0: new THREE.Vector3(), fo0: new THREE.Vector3() };
 const ease = k => k * k * (3 - 2 * k);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -445,7 +445,7 @@ function applyBlend(dt) {
         // (round her the short way if that's clear of walls — checked once, against where the rig stands now —, else the
         //  long way, else the straight chord)
         // (no focus given and a wall on the straight way: round her then — ci/polish-road)
-        bl.clip = 1e9;
+        bl.clip = 1e9; bl.soft = true;
         if (!bl.focus && chordBlocked(camera.position)) bl.focus = whoNow;
         const fo = bl.focus ? (typeof bl.focus === "function" ? bl.focus() : bl.focus) : null;
         bl.arc = 0;
@@ -476,7 +476,10 @@ function applyBlend(dt) {
             //  off from a picture that never was of her, still cuts)
             if (lim < D - 0.3 && (lim < 1.3 || D - lim > 9)) { bl.on = false; camera.position.copy(_rig); st.pos.copy(_rig); CUT.f = ctx.frames; return; }
             const want = lim < D - 0.3 ? lim : D;
-            bl.clip = want < bl.clip ? want : Math.min(want, bl.clip + dt * 12);
+            // (the picture on screen was already behind something when the glide set off — her first step beside her wreck: 6 m in ONE frame.
+            //  Then it comes in fast, not at once; a wall that only turns up on the way still holds it at once)
+            if (bl.soft) { bl.clip = Math.max(want, Math.min(D, bl.clip) - AHEAD_MPS * dt); if (bl.clip <= want) bl.soft = false; }
+            else bl.clip = want < bl.clip ? want : Math.min(want, bl.clip + dt * 12);
             if (bl.clip < D) camera.position.copy(SEEF.piv).addScaledVector(_v, bl.clip / D);
         }
     }

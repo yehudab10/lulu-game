@@ -1,6 +1,7 @@
 // features/fivemin/bigwater.js — 6.3 THE RING OPENS (state "smWater", in waterset.js): a ring of a hundred cars on black water; Lulu drives into it, says hello, and turns out of it, and they come after her, in the line the player wrote (chapter 6). Names begin with bw….
 // Nobody speaks. She steers into the ring and out of it; whoever does nothing is nudged by the man in the minivan. The cars are one thread (waterpath.js), so nobody can be lost.
 // Behind her car; and when she turns out, one move of the lens without a cut (opening.js): a hand over the water beside her wheel, the others past it, up, and it stops raining.
+import { steady } from "./steady.js";
 import * as THREE from "three";
 import { ctx, registerState, setState } from "../../core/ctx.js";
 import { input, glyph, rumble, addTouchButton } from "../../input.js";
@@ -51,7 +52,7 @@ export function enter() {
     const gold = new Gold(way.coins.length, (u, v, o) => o.set(u, 0.02, v)); S.scene.add(gold.obj);
     N = { S, L, own, car, body, way, gold, low, M: X.mouth(), t: 0, ht: 0, phase: "come", head: AT.gap - 0.46, v: SPEED.ring, idle: 0, near: null, me: { x: 0, z: 0, h: 0 }, list: Array.from({ length: RING.cars + 1 }, () => ({ x: 0, z: 0, h: 0, lamp: 1, brake: 0, on: 1 })), beam: { a: 2.2, on: 1, lie: 0, ahead: 0 }, sy: 0, turn: 0, up: 0, next: 0, rung: 0, toot: null, hello: 0, pulse: [], cam: new V(), look: new V(), fov: 60, snap: true, box: null, runs: [] }; N.list[0].glass = !!glass;
     const r = RING.r + 27, a = AT.gap - 0.10; N.me.x = Math.cos(a) * r; N.me.z = -Math.sin(a) * r; N.me.h = Math.atan2(-N.me.x, -N.me.z) + 0.10; N.from = { ...N.me }; N.folk = ringFolk(S, low); N.sky = [CAR_U.uSkyHi, CAR_U.uSkyLo, CAR_U.uGround].map(u => [u, u.value.clone()]); CAR_U.uSkyHi.value.copy(STORM[0]); CAR_U.uSkyLo.value.copy(STORM[1]); CAR_U.uGround.value.copy(DEEP);
-    A.setMusic(null); faces(S.cam); setState("smWater");
+    A.setMusic(null); faces(S.cam); steady(S.scene, 1); setState("smWater");
 }
 registerState("smWater", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
