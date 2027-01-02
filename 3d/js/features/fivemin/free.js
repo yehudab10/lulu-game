@@ -14,12 +14,12 @@ export const FREE = { step: 3, sec: 8, held: 14, wide: 14, long: 24, rocks: 2.6,
 const N = { x: 1e9, z: 0, t: 0, wx: 1e9, wz: 0, wt: 0, v: 0, r: 0, rock: 0, lets: 0, way: -1, side: 1, push: 0, out: 0, gas: 0, n: 0, at: null }, LOG = [], B = document.body.classList;
 /** Every time it had to: { beat, x, z, t, n } */
 export const log = LOG, clock = N;
-/** The story has the car: a picture, or a stop of its own. */
-const theirs = (ctl, o) => o.hold || !thumbs.pedals || B.contains("sm-film") || ctl.hold && ctl.brake >= 1 && !ctl.throttle && !ctl.steer;
+/** The story has the car: a picture, or a stop of its own. (Between the rows her own brake looks just like such a stop. Where her gas got through a moment ago and led nowhere, it's hers, and backs her out) */
+const theirs = (ctl, o, own) => o.hold || !thumbs.pedals || B.contains("sm-film") || ctl.hold && ctl.brake >= 1 && !ctl.throttle && !ctl.steer && !(N.out > 0 && own.brake > 0.05 && !(own.throttle > 0.05));
 /** ctl: what the scene has made of it · own: her pedals, as they are · o: { hold: the story holds the car, wait: somebody is about to say that she can drive, beat, road: () => a place on a road without streets: { x, z, h } (i: the how manieth try) } */
 export function tick(ctl, dt, own, o) {
     const c = ctx.car; if (ctx.five && !ctx.five.freed) ctx.five.freed = () => LOG; if (ctx.paused) return; if (!(Math.hypot(c.pos.x - N.x, c.pos.z - N.z) < FREE.step)) { N.x = c.pos.x; N.z = c.pos.z; N.t = 0; } if (!(Math.hypot(c.pos.x - N.wx, c.pos.z - N.wz) < FREE.wide)) { N.wx = c.pos.x; N.wz = c.pos.z; N.wt = 0; }
-    if (theirs(ctl, o)) { N.r = N.rock = N.push = N.out = 0; return; }
+    if (theirs(ctl, o, own)) { N.r = N.rock = N.push = N.out = 0; return; }
     const gas = own.throttle > 0.05, hands = gas || own.brake > 0.05 || Math.abs(own.steer) > 0.1, v = c.speed, goes = ctl.throttle > 0.05 ? 1 : ctl.brake > 0.2 && !ctl.hold ? -1 : 0;
     N.gas = gas ? FREE.taps : N.gas - dt; if (N.gas > 0 || goes || ctl.yields || given() && !ctl.hold && !o.wait) { if (gas && Math.abs(own.steer) > 0.1 && v > 2) N.wt = 0; /* (round and round, because she likes it) */ else N.wt += dt; if ((N.t += dt) > (ctl.hold && !ctl.throttle ? FREE.held : FREE.sec) || N.wt > FREE.long) return free(o); }
     // her own hands, and the car stands against something: some scenes only ever let the brake stop it
