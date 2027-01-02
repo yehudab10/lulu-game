@@ -23,7 +23,7 @@ const INSTALL = stacks => `Promise.all([import("three"), import("./js/core/kept.
     Object.defineProperty(THREE.Texture.prototype, "needsUpdate", { configurable: true, get: d.get, set(v) { if (!K.made.has(this)) K.made.set(this, stack()); d.set.call(this, v); } });
   }
   const E = THREE.EventDispatcher.prototype, add = E.addEventListener, fire = E.dispatchEvent;
-  E.addEventListener = function (type) { if (type === "dispose") { const k = kindOf(this); if (k && !K.up.has(this.uuid)) K.up.set(this.uuid, { k, ref: new WeakRef(this), made: K.made.get(this) || "", at: "" }); } return add.apply(this, arguments); };
+  E.addEventListener = function (type) { if (type === "dispose") { const k = kindOf(this); if (k && !K.up.has(this.uuid)) K.up.set(this.uuid, { k, ref: new WeakRef(this), made: K.made.get(this) || "", at: "", is: k === "tex" ? " " + this.constructor.name + size(this) + (this.isRenderTargetTexture ? " target" : "") + " " + (this.name || "") + " " + (this.image && this.image.data ? this.image.data.constructor.name : "") : "" }); } return add.apply(this, arguments); };
   E.dispatchEvent = function (e) { if (e && e.type === "dispose" && this.uuid) K.up.delete(this.uuid); return fire.apply(this, arguments); };
   const size = x => { const im = x && x.image; return im && im.width ? " " + im.width + "×" + im.height : ""; };
   const bytes = x => { if (!x) return 0; if (x.isBufferGeometry) { let n = x.index ? x.index.array.byteLength : 0; for (const k in x.attributes) { const a = x.attributes[k]; n += (a.isInterleavedBufferAttribute ? a.data.array : a.array).byteLength; } return n; }
@@ -39,7 +39,7 @@ const INSTALL = stacks => `Promise.all([import("three"), import("./js/core/kept.
     for (const k of ["geo", "tex", "mat"]) out[k] = { all: 0, kb: 0, sceneKb: 0, scene: 0, held: 0, lost: 0, kept: {}, keptKb: {}, rows: {}, inScene: {} };
     for (const [u, e] of K.up) { const r = out[e.k], b = bytes(e.ref.deref()) / 1024; r.all++; r.kb += b; if (live.has(u)) { r.scene++; r.sceneKb += b; const sk = (e.at || "?").replace(/\\d{3,}/g, "#") + "|" + e.made; r.inScene[sk] = (r.inScene[sk] || 0) + 1; continue; }
       const x = e.ref.deref(), kept = x && (theirs.has(x) ? "figures" : K.keptAs(x)); if (kept) { r.kept[kept] = (r.kept[kept] || 0) + 1; r.keptKb[kept] = Math.round((r.keptKb[kept] || 0) + b); continue; }
-      const w = x ? "held" : "lost"; r[w]++; const key = [w, (e.at || "(never seen in the scene)" + (e.k === "tex" && x ? " " + x.constructor.name + size(x) + (x.isRenderTargetTexture ? " target" : "") + " " + (x.name || "") : "")).replace(/\\d{3,}/g, "#"), e.made].join("|"); const q = r.rows[key] || (r.rows[key] = [0, 0]); q[0]++; q[1] += b; }
+      const w = x ? "held" : "lost"; r[w]++; const key = [w, (e.at || "(never seen in the scene)" + e.is).replace(/\\d{3,}/g, "#"), e.made].join("|"); const q = r.rows[key] || (r.rows[key] = [0, 0]); q[0]++; q[1] += b; }
     for (const k in out) out[k].rows = Object.entries(out[k].rows).map(([a, [n, kb]]) => [n, ...a.split("|"), Math.round(kb)]).sort((a, b) => b[0] - a[0]);
     return out; };
   setInterval(() => K.scan(), 700);
