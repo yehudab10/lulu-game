@@ -4,6 +4,7 @@
 // THE HAND is on the horn. Halfway a wave lifts the car, the light slides off the road, and in the dark the five stand still; nothing else happens to them: nobody slips, nobody is in danger. ✋: long, short, short, and the light is back.
 // Whoever does nothing honks after WAY.hello seconds all the same.
 // One sees the start, the middle and the end. Between them the picture is up at the lamp, where time goes by: two small lights that don't move, and something dark that does.
+import { steady } from "./steady.js";
 import * as THREE from "three";
 import { carLamp, HOOK } from "./carlamp.js";
 import { ctx, registerState, setState } from "../../core/ctx.js";
@@ -86,7 +87,7 @@ function opens({ free = false, empty = null, from = "hump" } = {}, first = false
     N.who = {}; for (const k of FIVE) N.who[k] = person(k, CAST[k]); for (const k of AHEAD) N.who[k] = person(k, HOLD[k]); N.who.mirel = person("mirel", () => FOLK.mirel()); N.five = FIVE.map((k, i) => Object.assign(N.who[k], { slot: i, side: SIDE[i] })); N.held = AHEAD.map(k => N.who[k]);
     box(N.who.leibish); N.lamp = lamp(); N.knot = knot(); for (const p of N.five) p.f.feel(p.key === "bubbe" ? "worried" : p.f.def.mood);
     const R = { r: 0.012, colour: "#8d7a55", rough: 0.9 }; N.r1 = cord(Array.from({ length: 9 }, (_, i) => [0, 0, i]), { ...R, seg: 56, sag: 0.10 }); N.r2 = cord(Array.from({ length: 7 }, (_, i) => [0, 0, i]), { ...R, seg: 48, sag: 0.10 }); for (const r of [N.r1, N.r2]) { const q = r.m.geometry.index.array; for (let i = 0; i < q.length; i += 3) [q[i], q[i + 1]] = [q[i + 1], q[i]]; /* (cord.js winds them inward: thin ones don't show it, a rope in the light does) */ P.scene.add(r.m); P.set.own(r.m.geometry, r.m.material); r.m.visible = false; }
-    if (P.L.glasses) P.L.glasses(false); A.setMusic(null); faces(P.cam); setState("smRope"); void begins(N, free && q.get("from") || from);
+    if (P.L.glasses) P.L.glasses(false); A.setMusic(null); faces(P.cam); steady(P.scene, 3); setState("smRope"); void begins(N, free && q.get("from") || from);
 }
 /** The turn-off; and then the one way or the other. */
 async function begins(n, from) {

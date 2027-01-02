@@ -83,4 +83,17 @@ const tree = (name, { dev = "keys", hands = ["gas", "brake", "left", "nothing", 
     await t.until(`__stand.q.stand > 45 || __stand.q.all > 75 || __stand.q.far > 40`, `the tree, ${tag}`, 200000); const q = await t.L("({ ...__stand.q, s: __stand.most, now: __lulu3d.ctx.car.s, log: __lulu3d.ctx.five.talk.log.slice(-4) })"), b = q.most > MAY[who] || q.far < 40; say(t, `the tree ${tag}`, q, b); t.check(`the tree across the road, ${tag}: she gets away from it`, !b && q.now < 19605, `${q.most.toFixed(0)} s, ${q.far.toFixed(0)} m, said ${q.log.join(" ")}`); t.check(`${tag}: and never through it`, q.s < 19636, `${(19640 - q.s).toFixed(1)} m before it`);
   }
 }), ...page });
-module.exports = { list, sand, tree, base, begin, first, MAY };
+/** All the way: from where the scene begins the wrong way to the tree, and back past where it began; and somebody who turns round by herself on the way. What's said on it, and never the same line twice; whoever has turned round hears no more about it. */
+const wrongway = (name, beats = ["road", "ride"]) => base(name, async t => {
+  await first(t, 1); const about = ["wrongway", "lwotherway", "wwnohurry", "wwotherway", "tree"], up = `Math.cos(__lulu3d.ctx.car.h - __lulu3d.ctx.world.highway.at(__lulu3d.ctx.car.s, {}).h)`;
+  await t.page.evaluate(async () => { const { ctx, hook } = await import("/3d/js/core/ctx.js"); window.__wl = []; hook("tick", () => { if (ctx.paused || __stand.l0 == null) return; const L = ctx.five.talk.log, c = ctx.car; while (__stand.l0 < L.length) __wl.push([L[__stand.l0++], Math.round(c.s), Math.cos(c.h - ctx.world.highway.at(c.s, {}).h) > 0 ? "away" : "back"]); }, 998); });
+  const keys = (...on) => t.page.evaluate(on => { __stand.hand("nothing"); for (const k of on) { __stand.keys[k] = true; dispatchEvent(new KeyboardEvent("keydown", { code: k, key: k, bubbles: true })); } }, on);
+  for (const beat of only("STAND_BEAT", beats)) for (const own of [false, true]) {
+    const tag = `${beat}, ${own ? "she turns round by herself" : "to the tree"}`; await t.L("(__stand.clear(), 1)"); await begin(t, 1, beat); await t.frames(20); await keys("ArrowUp"); if (!await t.until(`__stand.mine > 1.5`, "the night road", 120000)) return;
+    await t.game(`(() => { const c = ctx.car, s = 18830, p = ctx.world.highway.point(s, 1.9, {}); c.place(p.x, p.z, p.h); c.s = s; c.d = 1.9; c.vx = c.vz = c.vF = 0; __stand.most = 0; __wl.length = 0; __stand.l0 = ctx.five.talk.log.length; return 1; })()`);
+    if (own) { if (!await t.until(`__lulu3d.ctx.car.s > 19250`, "on the wrong way", 90000)) return; await keys("ArrowDown"); if (!await t.until(`__lulu3d.ctx.car.speed < 5`, "she slows down", 60000)) return; await keys("ArrowUp", "ArrowLeft"); if (!await t.until(`${up} < -0.9`, "and turns round", 60000)) return; await keys("ArrowUp"); }
+    await t.until(`__lulu3d.ctx.car.s < 18800`, `${tag}: and back past where it began`, 200000); const q = await t.L("({ w: __wl, most: __stand.most, s: __lulu3d.ctx.car.s })"), ids = q.w.map(l => l[0]).filter(l => about.includes(l)); console.log(`    SAID ${tag}: ${q.w.map(l => l.join(" ")).join(" · ")} | as far as ${Math.round(q.most)}`);
+    t.check(`${tag}: no line about the way twice`, new Set(ids).size === ids.length, ids.join(" ")); t.check(`${tag}: nothing more about it once she drives back`, !q.w.some(l => l[2] === "back" && about.includes(l[0])), ids.join(" ")); t.check(own ? `${tag}: and nobody talks of the tree` : `${tag}: she was there, and not through it`, own ? !ids.includes("tree") : q.most > 19618 && q.most < 19636, `as far as ${Math.round(q.most)}`);
+  }
+});
+module.exports = { list, sand, tree, wrongway, base, begin, first, MAY };

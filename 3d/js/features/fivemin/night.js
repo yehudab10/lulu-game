@@ -26,6 +26,8 @@ export const LIGHT = { every: 10, first: 2.5, pass: 2.3, ring: 1.7, sleepy: 9 };
 export const WALK = { home: 1.5, stairs: 1.05, rain: 2.6, least: 0.3, alone: 26, again: 6 };
 /** What's still to be said before she may be at a place (the third step from the bottom, the car): she walks as long as it takes, and doesn't notice. */
 export const PACE = { step: ["shoes", "menow", "gooddriver", "whofor", "boats", "whatboats", "careful", "stayon", "imfine", "third"], car: ["ganz", "ganzyes", "ganzdress", "ganzchick"] };
+/** How much light goes along behind her out in the street, so that one sees whose hair that is (homeset.js › behind). */
+const BEHIND = 0.8;
 /** Who stands in the street: name, x, z, how they're turned (0 = all the same way: along the street, up, toward the water). */
 const STAND = [["fraidy", -5.4, 12.7, 0.05], ["bathrobe", -11.6, 11.2, -0.08], ["leibish", -18.4, 11.0, 0.04], [0, 1.2, 14.6, 0.03], [1, -2.6, 15.6, -0.05], [2, -26.4, 10.3, 0.02], [3, -13.5, 17.2, 0.06], [4, 6.4, 18.4, -0.04]];
 /** What they say when she stops beside one of them. */
@@ -204,7 +206,7 @@ function places(dt, use, stairs) {
 /** The lens goes behind her, low; it knows the corners before she does. */
 function view(dt, t9, stairs) {
     // (behind her, she's whom it's about and never fades; only at the window the lens goes past her, and she's out of its way until it's behind her again)
-    { const c = N.S.set.camera; if (N.win) { if (N.hers) { N.hers = false; faces(c); } } else if (!N.hers && N.c && !N.L.gone && distance(N.L, c.position) > 1) { N.hers = true; faces(c, N.L); } }
+    { const c = N.S.set.camera; if (N.win) { if (N.hers) { N.hers = false; faces(c); } } else if (!N.hers && N.c && !(N.L.gone > 0.1) && distance(N.L, c.position) > 0.85) /* (on the porch the lens stands 0.9 behind her as long as Bubbe talks: a few dots of her were missing all that time) */ { N.hers = true; faces(c, N.L); } }
     const S = N.S, p = N.p, U = N.y; let want = 0, back = t9 ? 2.5 : 2.2, h = t9 ? 1.72 : 1.62, ahead = 2.6, lookY = t9 ? 1.02 : 1.12, fov = t9 ? 74 : 60;
     if (N.out) { want = N.went || p.z > H.walk[0] - 0.4 ? N.side * Math.PI / 2 : 0; back = t9 ? 3.5 : 3.2; h = 1.75; ahead = 7; lookY = t9 ? 1.25 : 1.3; fov = t9 ? 70 : 56; } else if (N.win || N.lv && !N.seen) want = 0; else if (N.lv && p.z > HZ1 - 0.1 && p.x > 1) want = Math.PI; else if (N.lv && p.x > 0.28) want = -Math.PI / 2; else { want = 0; if (stairs) { h = 2.0; lookY = 0.55; ahead = 2.9; back = t9 ? 2.3 : 2.1; } }
     N.cy += wrap(want - N.cy) * (1 - Math.exp(-dt * (N.out ? 2.2 : 3.1))); N.peek = lerp(N.peek || 0, stairs && p.z > SZ0 + 2.2 && p.z < SZ1 - 0.1 || !N.lv && !N.out && p.z < -0.9 ? 1 : 0, 1 - Math.exp(-dt * 1.9)); const s = Math.sin(N.cy + N.peek * (t9 ? 0.78 : 0.55)), c = Math.cos(N.cy + N.peek * (t9 ? 0.78 : 0.55)), low = !N.lv && !N.out || stairs && p.z > SZ0 + 1.7; N.lk = lerp(N.lk || 0, low ? 1 : 0, 1 - Math.exp(-dt * 1.8));
@@ -221,6 +223,7 @@ function view(dt, t9, stairs) {
         N.toIma = lerp(N.toIma || 0, !N.out && !N.lv && N.imaT && N.t - N.imaT < 5.5 ? 1 : 0, 1 - Math.exp(-dt * 1.8)); if (N.toIma > 0.01) { N.look.lerp(_a.set(H.table[0] - 0.3, 1.05, H.table[1] + 0.6), N.toIma * (t9 ? 0.55 : 0.4)); } lens(fov, dt, N.snap ? 99 : 9);
     }
     // what's drawn: the street through the window and the open door, the house from outside only when she's out
+    { const q = S.behind, p = N.p, k = N.out && N.phase !== "car" ? BEHIND : 0; q.intensity = lerp(q.intensity, k, 1 - Math.exp(-dt * 3)); q.position.set(lerp(p.x, N.c.x, 0.6), floorY(p.x, p.z) + 2.3, lerp(p.z, N.c.z, 0.6)); }
     const cz = N.c.z, w = !!N.win || !N.seen && N.lv; S.out.visible = N.out || w || S.open > 0.03; const mine = S.out.getObjectByName("myhouse"); if (mine) mine.visible = N.out && cz > 0.2; S.inn.visible = !(N.out && cz > 0.3 && S.open < 0.1) ; S.inside = !N.out; S.U.uIn.value = N.out ? 2.2 : N.win ? 0.02 : 2.4; S.frame.visible = N.c.z < -0.15; S.wind = N.out ? 0.35 + 0.2 * Math.sin(N.t * 0.6) : 0.2;
 }
 
