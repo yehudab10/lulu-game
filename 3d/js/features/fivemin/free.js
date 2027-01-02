@@ -21,7 +21,7 @@ export function tick(ctl, dt, own, o) {
     const c = ctx.car; if (ctx.five && !ctx.five.freed) ctx.five.freed = () => LOG; if (ctx.paused) return; if (!(Math.hypot(c.pos.x - N.x, c.pos.z - N.z) < FREE.step)) { N.x = c.pos.x; N.z = c.pos.z; N.t = 0; } if (!(Math.hypot(c.pos.x - N.wx, c.pos.z - N.wz) < FREE.wide)) { N.wx = c.pos.x; N.wz = c.pos.z; N.wt = 0; }
     if (theirs(ctl, o)) { N.r = N.rock = N.push = N.out = 0; return; }
     const gas = own.throttle > 0.05, hands = gas || own.brake > 0.05 || Math.abs(own.steer) > 0.1, v = c.speed, goes = ctl.throttle > 0.2 ? 1 : ctl.brake > 0.2 && !ctl.hold ? -1 : 0;
-    N.gas = gas ? FREE.taps : N.gas - dt; if (N.gas > 0 || goes || given() && !ctl.hold && !o.wait) { N.wt += dt; if ((N.t += dt) > (ctl.hold && !ctl.throttle ? FREE.held : FREE.sec) || N.wt > FREE.long) return free(o); }
+    N.gas = gas ? FREE.taps : N.gas - dt; if (N.gas > 0 || goes || ctl.yields || given() && !ctl.hold && !o.wait) { N.wt += dt; if ((N.t += dt) > (ctl.hold && !ctl.throttle ? FREE.held : FREE.sec) || N.wt > FREE.long) return free(o); }
     // her own hands, and the car stands against something: some scenes only ever let the brake stop it
     if (hands) { N.r = N.rock = 0; N.push = gas && goes > 0 && v < 0.5 ? N.push + dt : gas ? 0 : N.push; if (N.push > FREE.push) { N.push = 0; N.out = FREE.out; } if (N.out > 0) { N.out -= dt; if (own.brake > 0.05 && !gas && ctl.brake > 0.05) ctl.hold = false; } return; } N.push = 0;
     // nobody's: the other way for a little, the wheel over, now to this side and now to that
