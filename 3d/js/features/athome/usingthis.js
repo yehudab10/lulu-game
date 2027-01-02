@@ -1,6 +1,7 @@
 // features/athome/usingthis.js — 7.8 C, "IS ANYBODY USING THIS?" (season 2, chapter 7; docs/next/home/cold.md): the door opens, Ima has a pot in her hands and a tablecloth over her arm, and behind her, up to the ceiling, there's all of Midwood with chairs. A cloth over a town. And then they eat.
 //     open(o) → the scene. storymode.html?storymode=1&athome=usingthis       o.from: "cloth" | "full": it begins there (a trial)
 // Who has a face and who's a back: tablefolk.js (twenty-one with names, one draw) and crowd.js (whoever stands behind them). Ima, Platz and Lulu are whole. The cloth: tablecloth.js.
+import { steady } from "../fivemin/steady.js";
 import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
 import { gfx } from "../../core/quality.js";
@@ -78,7 +79,7 @@ class UsingThis extends Scene {
             flat: this.of("lulu", { d: 1.30, y: 1.46, at: 0.94, up: 46, wide: 38, by: 0.03 }), platz: this.of("platz", { d: 1.30, y: 1.16, at: 1.06, up: 42, wide: 32, by: 0.020 }),
             both: this.of([this.ours], { d: 1.42, y: 1.42, at: 0.98, up: 64, wide: 40 }), corner: this.of("platz", { d: 0.95, y: 1.66, at: 0.84, up: 52, wide: 44, by: -0.07 }), page: { up: () => this.reads_(0), wide: () => this.reads_(1) },
             end: { up: [-0.20, 8.2, 3.0, -0.20, 0.55, -0.35, 56], wide: [-0.20, 3.20, 4.10, -0.20, 0.66, -0.10, 41], to: { up: [-0.20, 9.7, 3.3, -0.20, 0.55, -0.40, 58], wide: [-0.20, 4.30, 4.60, -0.20, 0.66, 0.00, 44] }, sec: 7 },
-        }; this.use(s, null); /* one sign, the one in the picture, and a finger anywhere will do */ this.only = true; if (typeof document !== "undefined" && document.addEventListener) { const down = e => { if (e.button <= 0 && !ctx.paused && this.asks && !(e.target.closest && e.target.closest("button, a, input, select, [role=button], .prompt"))) this.asks.hit = true; }; document.addEventListener("pointerdown", down); this.unhand = () => document.removeEventListener("pointerdown", down); } this.M = X.mouth(); this.loud = 0; this.reader = 0; this.turned = 0; const from = o.from || ""; this.show_(from || "door"); this.cut(from === "full" ? "above" : from === "cloth" ? "sail" : "door"); if (!from || o.go) this.go(() => this.runs(from));
+        }; steady(s.scene, 12); this.use(s, null); /* one sign, the one in the picture, and a finger anywhere will do */ this.only = true; if (typeof document !== "undefined" && document.addEventListener) { const down = e => { if (e.button <= 0 && !ctx.paused && this.asks && !(e.target.closest && e.target.closest("button, a, input, select, [role=button], .prompt"))) this.asks.hit = true; }; document.addEventListener("pointerdown", down); this.unhand = () => document.removeEventListener("pointerdown", down); } this.M = X.mouth(); this.loud = 0; this.reader = 0; this.turned = 0; const from = o.from || ""; this.show_(from || "door"); this.cut(from === "full" ? "above" : from === "cloth" ? "sail" : "door"); if (!from || o.go) this.go(() => this.runs(from));
     }
     /** what they've brought, up to the top of the door: bowls, pots and hats between the chairs' legs. And Ima's pot, and the cloth over her arm */
     hall(own) {
