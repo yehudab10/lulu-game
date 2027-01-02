@@ -146,7 +146,8 @@ module.exports = (name, who, ch, { dev = "touch", wide = false, from = "", to = 
       if (stuck === 1) { const i = way.indexOf(id), next = i < 0 ? null : way[i + 1]; if (!next) break; await play(next); if (!await t.until(`__odd.rows.length > ${k + 1}`, `${next}: it begins`, 120000)) return; } k++;
     }
     // (free.js: the car let go of whatever held it. Nobody who plays along may ever see that; for the others it's only printed)
-    { const f = await g("ctx.five.freed ? ctx.five.freed().map(q => [q.beat, Math.round(q.x), Math.round(q.z), q.n].join(' ')) : []"); if (f.length) console.log("    FREED " + f.join(" · ")); if (stands) t.check(`it stood for half a minute, and the car was let go of that, three times at most (${late})`, f.length >= 1 && f.length <= 3, f.join(" · ")); else if (who === "nobody" || who === "hand") t.check(`the car was never taken out of anything (${late})`, !f.length, f.join(" · "));      // (stands: a part that gets nowhere on purpose, fivelastspot.js; that's what free.js is for) }
+    // (stands: a part that gets nowhere on purpose, fivelastspot.js; that's what free.js is for)
+    { const f = await g("ctx.five.freed ? ctx.five.freed().map(q => [q.beat, Math.round(q.x), Math.round(q.z), q.n].join(' ')) : []"); if (f.length) console.log("    FREED " + f.join(" · ")); if (stands) t.check(`it stood for half a minute, and the car was let go of that, three times at most (${late})`, f.length >= 1 && f.length <= 3, f.join(" · ")); else if (who === "nobody" || who === "hand") t.check(`the car was never taken out of anything (${late})`, !f.length, f.join(" · ")); }
     await t.L("(__odd.off(), 0)"); t.check(`the scenes were played (${late})`, all.length > 0, all.map(b => b.id).join(" ")); console.log(`    played ${all.reduce((a, b) => a + b.t, 0).toFixed(0)} s of the story in ${Math.round((Date.now() - t0) / 1000)} s`);
   },
 });
