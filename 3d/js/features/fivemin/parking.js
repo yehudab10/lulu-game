@@ -113,7 +113,7 @@ function tick(dt) {
     T.t += dt; const c = ctx.car, p = at(), t = T.t; quiet(); near.visible = hero.visible = true; if (T.guest) return void T.guest.tick(dt, T);
     if (T.park) { thumbs.pedals(false); thumbs.stick("off"); }      // (it swings itself in, and stands: nothing under her thumbs does anything now)
     if (T.film) { thumbs.pedals(false); thumbs.stick("off"); } around(p); if (!T.park && onRow(p)) {
-        if (T.passes >= 3 && !T.told && p.z > gz() - PK.sees + 8 && !talk.speaking()) { T.told = true; talk.say("passedagain"); }
+        if (T.passes >= 2 && !T.told && p.z > gz() - PK.sees + 8 && !talk.speaking()) { T.told = true; talk.say("passedagain"); }
     }
     T.near = !T.park && onRow(p) && Math.abs(p.z - gz()) < PK.reach && T.t > 1; if (T.near && (input.pressed.interact || input.pressed.confirm)) { input.pressed.interact = false; begin(); }
     honking(dt, p); parked(dt); people(dt, p); T.row = lerp(T.row || 0, onRow(p) ? 1 : 0, tau(dt, 1.5)); T.ears.update({ t, v: c.speed, row: T.row, still: cl(((T.still ?? 0) - 0.35) / 0.8) });

@@ -21,7 +21,7 @@ module.exports = {
     }
     if (want("idle") && await start("nobody")) { if (await t.until(`${N}.near`, "nobody: she drives there by herself", 120000)) await parks("nobody", LINES); }
     if (want("past") && await start("drives by")) {
-      await t.L("(window.__put(-233.5, 40, 0), 0)"); await t.page.keyboard.down("ArrowUp"); if (!await t.until(`${N}.passes >= 3`, "drives by: three times", 120000)) return void await t.page.keyboard.up("ArrowUp"); await t.until(said("passedagain"), "drives by: Mirel says so", 60000); await t.page.keyboard.up("ArrowUp"); await t.until(`${N}.near`, "drives by: there it is again", 60000); await t.page.keyboard.press("KeyE");
+      await t.L("(window.__put(-233.5, 40, 0), 0)"); await t.page.keyboard.down("ArrowUp"); if (!await t.until(`${N}.passes >= 2`, "drives by: twice", 120000)) return void await t.page.keyboard.up("ArrowUp"); await t.until(said("passedagain"), "drives by: Mirel says so", 60000); await t.page.keyboard.up("ArrowUp"); await t.until(`${N}.near`, "drives by: there it is again", 60000); await t.page.keyboard.press("KeyE");
       await t.until(`${N}.still != null`, "drives by: it's in", 30000); await t.until(said("neverspot"), "drives by: NEVER", 30000); const l = (await log()).filter(x => x !== "makealeft" && !WAY.test(x)); t.check("drives by: every line once, and one more", l.length === LINES.length + 1 && new Set(l).size === l.length, l.join(" "));
     }
     if (want("away") && await start("turns off")) {
