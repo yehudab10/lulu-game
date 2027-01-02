@@ -52,6 +52,7 @@ function inView(scene, cam) {
 }
 function* send(q) {
     const v = ctx.view, scene = v ? v.scene : ctx.scene, cam = v ? v.camera : ctx.camera; if (!scene || !cam) return;
+    cam.updateMatrixWorld(); if (scene.userData.steady) scene.userData.steady.look(cam);          // (a set that keeps its number of lamps the same: fivemin/steady.js. A lamp hung up since is found first, or every shader would be made for one too many)
     const V = SCREEN(scene, () => cam), L = inView(scene, cam); yield "frame"; yield* q.shaders(L, V);
     yield* q.textures(L, V); const fresh = L.filter(o => { let n = 0; if (o.geometry) for (const k of kinds(o)) if (k && !HAD.has(k)) { HAD.add(k); n++; } return n || o.geometry && big(o); }); yield* q.draws(fresh, V, true);
     if (q.count.shaders) { yield* shadowsOf(q, L.filter(o => o.isSkinnedMesh), scene, cam); yield* shadowDraws(q, scene, cam); }          // (another number of lamps: then the shadows' shaders are new as well)
