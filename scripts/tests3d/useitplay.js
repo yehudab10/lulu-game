@@ -179,7 +179,8 @@ module.exports = {
         return L.some(tr => (D.nextStop(tr, by("AVENUE J")) || {}).name === "AVENUE M") && L.some(tr => (D.nextStop(tr, by("AVENUE M")) || {}).name === "AVENUE J"); })()`));
       // (the timetable moved on, a second at a time, until the Q for `to` stands at `from`: the offline clock is the test's)
       const bring = (from, to) => t.L(`import("./js/features/town/rail.js").then(R => { const D = __lulu3d.ctx.useit.debug.station, s = D.ST.list.find(s => s.name === "${from}");
-        for (let k = 0; k < 900; k++) { const q = D.qIn(s, true); if (q && q.to.name === "${to}") return true; R.railSkip(0.5); } return false; })`);
+        let gone = false;      // (not the one that stands there already: it may be about to leave, and was gone before she looked — the next one, as it pulls in)
+        for (let k = 0; k < 900; k++) { const q = D.qIn(s, true), on = !!q && q.to.name === "${to}"; if (on && gone) return true; if (!on) gone = true; R.railSkip(0.5); } return false; })`);
       const rideQ = async (from, to, first) => {
         if (!t.check(`the Q to ${to} pulls into ${from}`, await bring(from, to))) return false;
         await g(`(() => { const D = ctx.useit.debug.station, s = D.ST.list.find(s => s.name === "${from}"), F = ctx.foot.debug.F, x = s.door.x + Math.sin(s.face) * 1.5, z = s.door.z + Math.cos(s.face) * 1.5;

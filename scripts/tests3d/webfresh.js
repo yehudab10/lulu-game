@@ -139,6 +139,8 @@ module.exports = {
       .catch(e => { if (!/context was destroyed|navigation|Cannot find context/i.test(String(e && e.message))) throw e; });
     n0 = S.navs;
     await hide(true); await t.page.waitForTimeout(200); await hide(false);
+    // (the old page is on the title too while it asks the server: the load first, then the title)
+    for (let i = 0; i < 300 && S.navs === n0; i++) await t.page.waitForTimeout(100);
     await t.until(`window.__lulu3d && __lulu3d.state === "title" && !!document.querySelector("#screenCard #play")`, "reloads onto the title", 120000);
     await t.frames(30);
     t.check("hidden a long time, back on the title, newer version: one reload onto the TITLE (not into the game)", S.navs - n0 === 1 && (await state()) === "title", `${S.navs - n0} loads, ${await state()}`);

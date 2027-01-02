@@ -85,6 +85,14 @@ module.exports = {
       run("foot", ".fbub", (x, o) => F.bubble(o, x, 6)); run("wheel", ".bn-npc", (x, o) => B.npcBubble(x, o, { dur: 6 })); run("road", ".re-bub", (x, o) => R.bubble(x, o, { t: 6 })); F.clearBubbles(); return out; })`);
     for (const k of ["foot", "wheel", "road"]) { const r = kept[k]; t.check(`${k}: a rationed line leaves the shown one up, a real one takes its place (${JSON.stringify(r)})`, r.shown && !r.second && r.kept && r.next); }
 
+    // ── THE MINUTE (hud.js › AMBIENT): eight pop-ups in the last minute, and the street holds its tongue; what answers her still shows ──
+    await t.frames(40); await g(hush);
+    const full = await t.L(`Promise.all([import("three"), import("./js/hud.js"), import("./js/features/foot/bubbles.js")]).then(([T, H, F]) => { const o = () => { const q = new T.Object3D(); __lulu3d.ctx.scene.add(q); return q; };
+      const vis = w => [...document.querySelectorAll(".fbub")].some(e => !e.classList.contains("calm-off") && e.textContent.includes(w)), out = { foot: __lulu3d.state === "footRun" }, fill = n => { F.clearBubbles(); H.bubbleReset(); for (let i = 0; i < n; i++) H.popCount(); };
+      fill(7); F.bubble(o(), "The eighth one.", 3); out.eighth = vis("The eighth one"); fill(8); F.bubble(o(), "The ninth one.", 3); out.ninth = vis("The ninth one"); const n0 = H.notifyState().dropped; H.toast("🌇 A word about the sky", ""); out.sky = H.notifyState().dropped - n0;
+      F.bubble(o(), "You asked me.", 3, { own: true }); out.own = vis("You asked me"); F.clearBubbles(); H.bubbleReset(); return out; })`);
+    t.check("eight pop-ups in a minute on foot: the street and the sky say nothing more, an answer to her still shows", full.foot && full.eighth && !full.ninth && full.sky === 1 && full.own, JSON.stringify(full));
+
     const sizes = [[390, 844], [844, 390]];
     for (const [w, h] of sizes) {
       await t.page.setViewportSize({ width: w, height: h }); await t.frames(15); await g(hush);

@@ -106,7 +106,7 @@ function dogTick(D, dt) {
     if (D.modeT <= 0 && D.mode !== "trot") {
         const r = Math.random();
         if (r < 0.45) { const a = Math.random() * Math.PI * 2, d = 1.2 + Math.random() * 2.3; D.tx = D.cx + Math.cos(a) * d; D.tz = D.cz + Math.sin(a) * d; D.mode = "trot"; D.modeT = 6; }
-        else if (r < 0.75) { D.mode = "sniff"; D.modeT = 2 + Math.random() * 2; }
+        else if (D.mode === "sit" || D.mode !== "sniff" && r < 0.75) { D.mode = "sniff"; D.modeT = 2 + Math.random() * 2; }      // (never the same thing twice running: now and then he sniffed one spot for half a minute)
         else { D.mode = "sit"; D.modeT = 2.5 + Math.random() * 3; }
     }
     let v = 0;

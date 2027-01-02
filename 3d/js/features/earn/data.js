@@ -77,6 +77,7 @@ export function slope(x, full, unit, keep = SLOPE.keep, floor = SLOPE.floor) {
 }
 
 export const SHIFT = { perDay: 3, perPlace: 1, pay: [125, 175], reach: 3.5, carReach: 7,
+    boxReach: 1.8,        // a box is carried: the truck and the door are 4.7 m apart, and with a door's reach at both a step to the middle did the whole shift by itself, at the top pay
     callout: 40 };        // walking past within this many metres, the board bounces + glints for a few seconds, once a real day (silent — no bubble)
 export const SHIFTS = {
     pizza: {
@@ -90,7 +91,7 @@ export const SHIFTS = {
         spot: "makolet", emoji: "🛒", name: "Makolet shift", kind: "boxes", n: 4, secs: 110,
         blurb: "Carry 4 boxes from the truck into the shop.",
         ask: "The truck came early again. Four boxes from the curb to the door?",
-        go: "Four boxes. The truck's at the curb.", tick: "Box in!", done: "All four. He says you lift like his brother-in-law. It's a compliment.",
+        go: "Four boxes. The truck's at the curb.", done: "All four. He says you lift like his brother-in-law. It's a compliment.",
         late: "Too slow. The driver took the last box back. No pay this time.",
     },
     bakery: {
@@ -104,7 +105,7 @@ export const SHIFTS = {
         spot: "clothes", emoji: "👗", name: "Clothes shop shift", kind: "boxes", n: 3, secs: 90,
         blurb: "Carry the new stock in from the van.",
         ask: "The new season's here. In three boxes. On the sidewalk. Help?",
-        go: "Three boxes. Mind the hangers.", tick: "Box in!", done: "All in. She says the new season can start now.",
+        go: "Three boxes. Mind the hangers.", done: "All in. She says the new season can start now.",
         late: "Too slow. The van left with the last box. No pay this time.",
     },
     realty: {

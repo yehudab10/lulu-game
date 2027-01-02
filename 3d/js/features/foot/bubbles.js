@@ -4,7 +4,7 @@
 // camera on foot, the wedding set's camera at the chuppah).
 import * as THREE from "three";
 import { css, ctx } from "../../core/ctx.js";
-import { bubbleOk, popSrc, bubbleSpot, tailShift, phoneEdges } from "../../hud.js";
+import { bubbleOk, popCount, popSrc, bubbleSpot, tailShift, phoneEdges } from "../../hud.js";
 import { stage, fill } from "../../core/showit.js";
 
 css("foot-bubbles", `
@@ -47,7 +47,8 @@ export function bubble(anchor, text, secs = 2.4, { cls = "", y = 2.05, own = fal
     if (HUSH.length && HUSH.some(f => { try { return f(anchor, own); } catch (e) { return false; } })) return null;
     const el = document.createElement("div");
     // (own: the answer to a choice SHE just made at a ✋ — never rationed, whatever was said a moment ago; it still takes the turn)
-    const ok = bubbleOk(secs, { d: herDist(anchor), text, who: anchor.isVector3 ? null : anchor }) || own;
+    const turn = bubbleOk(secs, { d: herDist(anchor), text, who: anchor.isVector3 ? null : anchor }), ok = turn || own;
+    if (ok && !turn) popCount();
     // (a rationed line, which nobody sees, never takes down one that is on the screen: her answer to a press was gone after a
     //  frame when an idle remark of hers came right behind it — propsbag's chicken on Route 9)
     for (let i = live.length - 1; i >= 0; i--) if (live[i].anchor === anchor && !live[i].float && (ok || live[i].el.classList.contains("calm-off"))) kill(i);
@@ -68,6 +69,7 @@ export function bubble(anchor, text, secs = 2.4, { cls = "", y = 2.05, own = fal
 export function floater(anchor, text, color = "#FFE082", secs = 1.4, y = 2.3, opts = {}) {
     const el = document.createElement("div");
     el.className = "ffloat" + (opts.flavour && !bubbleOk(secs) ? " calm-off" : "");
+    if (!opts.flavour) popCount();
     fill(el, stage(text, null, { quiet: true }));
     popSrc(el);
     el.style.color = color;

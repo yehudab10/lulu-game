@@ -222,7 +222,7 @@ module.exports = {
     // ── the SPAWN_CONFIG scheduler fires on its own ─────────────────────
     if (part("scheduler")) {
       const dt0 = await g(`ctx.G.roadevents.driveThrus || 0`);
-      await g(`(() => { const r = ctx.roadevents; r.SPAWN_CONFIG.driveThru.chance = 1; r.timers.driveThru = 0.01; ctx.G.runTime = Math.max(ctx.G.runTime, 40); r.auto = true; return true; })()`);
+      await g(`(() => { const r = ctx.roadevents; const c = r.SPAWN_CONFIG.driveThru; c.chance = 1; c.every = [0.05, 0.05]; /* (a sure thing is 0.95 at most: one timer in twenty rolled nothing, and the next came a minute later) */ r.timers.driveThru = 0.01; ctx.G.runTime = Math.max(ctx.G.runTime, 40); r.auto = true; return true; })()`);
       // (its models load first — on a busy machine that's more than 20 frames: wait for it, up to 15 s)
       if (!await t.until(`(__lulu3d.ctx.G.roadevents.driveThrus || 0) > ${dt0}`, "the scheduler's drive-thru", 15000))
         console.log("   diag scheduler", JSON.stringify(await t.L(`import("./js/features/roadevents/state.js").then(m => { const ctx = __lulu3d.ctx, r = ctx.roadevents;

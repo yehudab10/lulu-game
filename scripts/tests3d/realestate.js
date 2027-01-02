@@ -422,10 +422,13 @@ module.exports = {
       t.check("out again", await leaveRoom());
     });
     await step("rent", async () => {
-      const R = await g(`(() => { const R = ctx.realestate, C = R.debug.CLOCK; C.offset = 0; R.debug.S.days.rent = null; const t = R.findTenant(${JSON.stringify(homeId)}); R.debug.RN.tick(); const d0 = R.rentPile(${JSON.stringify(homeId)}); C.offset = 1; R.debug.RN.tick(); const d1 = R.rentPile(${JSON.stringify(homeId)}); C.offset = 5; R.debug.RN.tick(); C.offset = 9; R.debug.RN.tick(); C.offset = 12; R.debug.RN.tick(); C.offset = 13; R.debug.RN.tick(); const pile = R.rentPile(${JSON.stringify(homeId)}); const one = R.rentToday()[0]; C.offset = 0; return { t: t && t.name, d0, d1, pile, one: one && one.n, value: R.valueOf(${JSON.stringify(homeId)}) }; })()`);
+      // (the played days: a day the tenant is away pays nothing, and which days those are goes by the calendar: the next day he's in. A home's value drifts from day to day, and its rent with it: three days' worth of the dearest day)
+      const R = await g(`(() => { const R = ctx.realestate, C = R.debug.CLOCK, id = ${JSON.stringify(homeId)}; C.offset = 0; R.debug.S.days.rent = null; const t = R.findTenant(id); R.debug.RN.tick(); const d0 = R.rentPile(id), rows = [];
+        const play = from => { for (let k = from; k < from + 30; k++) { C.offset = k; const r = R.rentToday().find(r => r.id === id); if (r && !r.vacant) { rows.push(r.n); break; } } R.debug.RN.tick(); return C.offset + 1; };
+        let k = play(1); const d1 = R.rentPile(id); for (const gap of [3, 3, 2, 0]) k = play(k + gap); const pile = R.rentPile(id); C.offset = 0; return { t: t && t.name, d0, d1, pile, days: rows, value: R.valueOf(id) }; })()`);
       if (await g(`!!(ctx.home && ctx.home.setStartAt)`)) t.check("…a tenant moving in sends her mornings back to Ima's", !(await g(`ctx.home.startAt`)));
       t.check("the realtor finds a tenant; rent starts the next PLAYED day (1 % of the value)", R.t && R.d0 === 0 && R.d1 > 0 && Math.abs(R.d1 - R.value * 0.01) <= 2, JSON.stringify(R));
-      t.check("uncollected rent piles up to 3 days at most", R.pile <= R.one * 3 + 3 && R.pile >= R.one * 2, JSON.stringify(R));
+      t.check("uncollected rent piles up to 3 days at most", R.days.length === 5 && R.pile <= Math.max(...R.days) * 3 && R.pile >= Math.min(...R.days) * 2, JSON.stringify(R));
       const c0 = await coins();
       const rec = await g(`ctx.realestate.home(${JSON.stringify(homeId)})`);
       const mb = await g(`ctx.realestate.debug.W.owned.find(r => r.id === ${JSON.stringify(homeId)}).mailbox`);

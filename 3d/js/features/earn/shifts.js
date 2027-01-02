@@ -13,6 +13,7 @@ import { ctx, on, emit, hook } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { choose, say } from "../../core/dialog.js";
 import * as H from "../../hud.js";
+import { sfxPop } from "../../audio.js";
 import { beacon, hideBeacon, beaconAt } from "../openworld/marks.js";
 import { JOB_EXTRAS } from "../phone/apps.js";
 import { jobPic } from "../phone/jobart.js";
@@ -312,12 +313,12 @@ hook("hud", dt => {
         if (SH.held.visible) SH.held.position.set(ctx.foot.pos.x, 1.95, ctx.foot.pos.z);
     }
     if (!t || !p) return;
-    const reach = onFoot() ? SHIFT.reach : SHIFT.carReach;
+    const reach = S.kind === "boxes" ? SHIFT.boxReach : onFoot() ? SHIFT.reach : SHIFT.carReach;
     if (S.kind === "boxes" && !onFoot()) return;           // (boxes are carried by hand)
     if (Math.hypot(t.x - p.x, t.z - p.z) > reach) return;
     if (S.kind === "doors") { cur.n++; H.toast(`${S.emoji} ${S.tick}`, "gold", { key: "earn:shiftTick" }); }
     else if (!cur.carrying) { cur.carrying = true; if (SH.boxes && SH.boxes.children.length) SH.boxes.remove(SH.boxes.children[SH.boxes.children.length - 1]); }
-    else { cur.carrying = false; cur.n++; H.toast(`${S.emoji} ${S.tick}`, "gold", { key: "earn:shiftTick" }); }
+    else { cur.carrying = false; cur.n++; sfxPop(0.7); }          // (no toast a box: it's out of her hands, and the chip counts them)
     if (cur.n >= S.n) end("done");
 });
 on("run:start", () => { if (SH.cur) end(null); });

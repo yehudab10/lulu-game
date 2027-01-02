@@ -181,7 +181,8 @@ module.exports = {
               const o = await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden").map(b => b.textContent)`);
               const k = o.findIndex(x => /coffee fund/.test(x));
               if (k >= 0) { await t.L(`[...document.querySelectorAll("#dialog .opt")].filter(b => b.style.visibility !== "hidden")[${k}].click()`); await t.frames(3); got = !await t.L(`[...document.querySelectorAll("#dialog .opt")].some(b => /coffee fund/.test(b.textContent))`); if (got) break; continue; }          // (a press in the first moment of a choice is ignored on purpose: press again)
-              if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3);
+              // (a choice whose line is still being written: a tap on the card hurries the words and answers nothing. The pad's ✕ took "I'll wait." when the last letter came between the look and the press)
+              if (await t.L(`!!document.querySelector("#dialog .opt")`)) await t.L(`document.getElementById("dialog").click()`); else if (await g(`ctx.dialogOpen`)) await t.tap(0); await t.frames(3);
             }
             await t.frames(6);
             t.check(`${id} ${label}: the closed window — the next clerk covers it "for the coffee fund" (−5; ${W0} → ${await coins()})`, got && await coins() === W0 - 5);

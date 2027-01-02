@@ -50,6 +50,10 @@ module.exports = {
       await t.frames(3);
       t.check("…one objective chip (the time + what's next)", await t.L(`/Makolet shift/.test((document.querySelector(".earn-chip") || {}).textContent || "")`));
       t.check("…a second shift can't start meanwhile", !(await g(`${SH}.start("pizza")`)));
+      // (half-way between the two she was "at" both: a whole shift in a fifth of a second, at the top pay)
+      { const q = await g(`(() => { const c = ${SH}.debug.SH.cur; return { x: (c.truck.x + c.door.x) / 2, z: (c.truck.z + c.door.z) / 2 }; })()`); await at(q.x, q.z); await t.frames(20);
+        t.check("…standing half-way between the truck and the door carries nothing", await g(`!!${SH}.cur && ${SH}.debug.SH.cur.n === 0 && !${SH}.cur.carrying`), JSON.stringify(await g(`({ n: (${SH}.debug.SH.cur || {}).n, paid: L3.wallet.coins - ${c0} })`))); }
+      const spots = await g(`(() => { const c = ${SH}.debug.SH.cur; return { truck: c.truck, door: c.door }; })()`);
       for (let k = 0; k < 4; k++) {
         const tr = await g(`${SH}.cur.target`);
         await at(tr.x, tr.z); await t.frames(3);
@@ -59,6 +63,8 @@ module.exports = {
       }
       const c1 = await coins();
       t.check(`…all 4 in: paid ${LO}–${HI} (+${c1 - c0})`, c1 - c0 >= LO && c1 - c0 <= HI && !(await g(`${SH}.cur`)));
+      // (…and both places can be stood at, with the town's cars and walls where they are: a carried box needs her close)
+      for (const k of ["truck", "door"]) { const q = spots[k]; await at(q.x, q.z); await t.frames(12); const d = await g(`(() => { const p = ctx.foot.pos; return Math.hypot(p.x - ${q.x}, p.z - ${q.z}); })()`); t.check(`…she can stand at the ${k}`, d < 1.5, d.toFixed(2)); }
       t.check("…the chip is gone", await t.L(`!document.querySelector(".earn-chip")`));
       t.check("…1 shift a day at this place", (await g(`${SH}.left("makolet")`)) === 0 && (await g(`${SH}.left()`)) === 2);
       t.check("…its sign now offers the back room at a little less pay (ci/limits: no wall — 0.8)", await g(`(() => { const s = ${SH}.debug.SH.signs.get("makolet"); ctx.foot.debug.F.pos.set(s.at.x, 0.05, s.at.z); return true; })()`) && /TAKE A SHIFT — 100–140/.test(await g(`(() => { const o = ctx.foot.debug.interactables(); return o && o.label; })()`) || ""));

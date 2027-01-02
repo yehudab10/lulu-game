@@ -1181,7 +1181,8 @@ yeshiva street, riders, ribbon cuttings…): one talker at a time on any screen,
 more than 12 m away (foot's `bubble` passes `{ d }`) waits 5 s longer so the nearest voice wins, and a bubble and a
 flavour toast (the weather, golden hour…) share one turn — a toast spends the street's speech turn, and neither lands
 within 4 s of the other; the same words never show again inside 30 s and one speaker never twice inside 6 s (pass
-`{ text, who }`; every helper does, anywhere, not only on foot); ✋ still makes anyone answer (`acted`). Anything ambient
+`{ text, who }`; every helper does, anywhere, not only on foot); ✋ still makes anyone answer (`acted`). Everything that shows is counted (`H.popCount`), and once the last minute
+had 8 (`AMBIENT`) the street and the flavour toasts are silent till it's quieter: one pickpocket is five by himself. Anything ambient
 that isn't a bubble asks **`ctx.calm.ambient({ text, who, d, dur })`** first (true = now, false = stay silent, never queue).
 **Driving** (ci/calmdrive — a town from the car read 13–17 a minute, the highway 15–23) is the same one shared turn, town or
 highway: one talker, ≥ 12 s apart while she's moving (9 s slow, 16 s quiet), flavour toasts (weather, time of day,

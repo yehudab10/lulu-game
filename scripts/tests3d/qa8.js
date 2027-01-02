@@ -79,7 +79,7 @@ module.exports = {
 
     // 4 · knocked out in the test car: it goes back, she's on her feet
     if (await startTest("knocked out")) {
-      await g(`(ctx.cameos && ctx.cameos.force ? (ctx.cameos.force.scene = false) : 0, ctx.G.invT = 0, ctx.G.invSoft = false, ctx.G.hearts = 1, L3.damage(5, "QA", "qa"), true)`);
+      await g(`(ctx.cameos && ctx.cameos.force ? (ctx.cameos.force.scene = false) : 0, ctx.G.invT = 0, ctx.G.invSoft = false, ctx.G.hearts = 1, ctx.law.clearHeat(), L3.damage(5, "QA", "qa"), true)`);      // (nobody after her: a wreck with a cruiser on her tail, called in by the Shomrim for a stop sign on the way, is an arrest, rightly)
       await t.until(`!__lulu3d.ctx.shops.debug.dealer.TD.on`, "the test drive ends with the wreck", 6000);
       await t.until(`__lulu3d.state === "footRun" && __lulu3d.ctx.foot.debug.F && __lulu3d.ctx.foot.debug.F.phase === "walk"`, "on her feet after the knock-out", 15000);
       t.check("knocked out in the test car: the drive ended, the red car isn't hers", await g(`!${D}.TD.on && ctx.car.skinKey !== "red"`), await own());

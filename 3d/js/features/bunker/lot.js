@@ -155,7 +155,7 @@ on("town:leave", drop); on("run:start", drop);
 // ── two people talking on the lot ──
 /** Both of them in the picture, from the side with the street behind. fn({ p, say, choose }). */
 export async function scene(id, person, home, fn) {
-    if (!person || S.talking || !ctx.foot.script) return; S.talking = id; let over = false, cam = null; if (ctx.foot.clearSay) try { ctx.foot.clearSay(person.obj); } catch (e) { /* nothing up */ } const him = world(home.x, 0, home.z), her = ctx.foot.pos.clone(); if (ctx.cam.blend) ctx.cam.blend(0.6);
+    if (!person || S.talking || S.busy || !ctx.foot.script) return; S.talking = id; let over = false, cam = null; if (ctx.foot.clearSay) try { ctx.foot.clearSay(person.obj); } catch (e) { /* nothing up */ } const him = world(home.x, 0, home.z), her = ctx.foot.pos.clone(); if (ctx.cam.blend) ctx.cam.blend(0.6);
     const ok = ctx.foot.script({
         update(dt, P, F) { F.lulu.face(him.x, him.z, dt, 8); F.lulu.update(dt, { walk: 0 }); return !over && !!S.group; },
         camera(dt) {

@@ -302,6 +302,14 @@ const FOOT_GAP = { normal: 8.5, quiet: 14, far: 5 }, FOOT_NEAR = 12;
 // longer while she's moving (she can't read at 25 mph) — townsfolk, storefronts, other drivers, hitchhikers, honks'
 // replies, her own small talk, the weather / time-of-day toasts…
 const DRIVE_GAP = { moving: 12, slow: 9, quiet: 16 };
+// THE MINUTE: one thing that happens to her (a pickpocket: his eyes, his "sorry", what he took, that he got away) is four or
+// five pop-ups nobody can ration, and the street went on talking round it: 13 in one minute. So on foot everything that
+// shows is counted, and once the last minute had AMBIENT of them the street holds its tongue till it's quieter: what
+// happens to her still says all it has to.
+const MINUTE = 60, AMBIENT = 8, shownAt = [];
+/** One pop-up more on the screen (bubbleOk counts its own; for what shows without asking: an own line, a floater). */
+export function popCount() { shownAt.push(NT.now); }
+const lastMinute = () => { while (shownAt.length && (NT.now - shownAt[0] >= MINUTE || shownAt[0] > NT.now)) shownAt.shift(); return shownAt.length; };
 const SAME_LINE = 30, SAME_WHO = 6;     // (s) the same words never again this soon; one speaker never twice inside this
 export function bubbleOk(dur = 2.4, opts = {}) {
     const c = NT.calm() || {};
@@ -315,16 +323,16 @@ export function bubbleOk(dur = 2.4, opts = {}) {
         const max = c.quiet || amb ? 1 : compact() ? 1 : 2;
         const gap = c.foot ? (c.quiet ? FOOT_GAP.quiet : FOOT_GAP.normal) + (opts.d > FOOT_NEAR ? FOOT_GAP.far : 0)
             : c.drive ? (c.quiet ? DRIVE_GAP.quiet : c.moving ? DRIVE_GAP.moving : DRIVE_GAP.slow) : (c.quiet ? 10 : 5);
-        if (c.chase || BUB.until.length >= max || NT.now - BUB.t < gap || amb && NT.now - NT.loT < 3) { BUB.dropped++; return false; }   // (on foot / in town: not on top of a flavour toast either)
+        if (c.chase || c.foot && lastMinute() >= AMBIENT || BUB.until.length >= max || NT.now - BUB.t < gap || amb && NT.now - NT.loT < 3) { BUB.dropped++; return false; }   // (on foot / in town: not on top of a flavour toast either)
     }
-    BUB.t = NT.now; BUB.until.push(NT.now + Math.min(4, dur)); BUB.shown++;
+    BUB.t = NT.now; BUB.until.push(NT.now + Math.min(4, dur)); BUB.shown++; popCount();
     if (opts.text) { BUB.said.set(opts.text, NT.now); if (BUB.said.size > 64) BUB.said.delete(BUB.said.keys().next().value); }
     if (opts.who && typeof opts.who === "object") BUB.who.set(opts.who, NT.now);
     return true;
 }
 export const bubbleStats = () => ({ shown: BUB.shown, dropped: BUB.dropped });
 /** Tests: forget the shared speech turn (its clock, who spoke, what was said) — "reset the throttle" means all of it. */
-export function bubbleReset() { BUB.until.length = 0; BUB.t = -99; BUB.said.clear(); BUB.who = new WeakMap(); NT.loT = -99; }
+export function bubbleReset() { BUB.until.length = 0; BUB.t = -99; BUB.said.clear(); BUB.who = new WeakMap(); NT.loT = -99; shownAt.length = 0; }
 /** Tests only (the calm test's sampler is on the page): tag a pop-up's element with WHO made it — the first two
  *  modules on the call stack past the pop-up plumbing — so a test over its budget can name whose line tipped it. */
 export function popSrc(el, src) {
@@ -414,7 +422,7 @@ export function toast(text, cls = "", opts = {}) {
     if (prio === 1) {
         // flavour: now or never — and not too often (much less with friends / strangers around)
         const up = NT.toasts.some(t => !t.out) || NT.waiting.length > 0;
-        if (c.busy || c.call || c.line || up || popupsBlocked() || NT.now - NT.loT < (c.quiet ? GAP.quiet : GAP.normal) || (c.foot || c.drive) && NT.now - BUB.t < 4) { NT.dropped++; return; }
+        if (c.busy || c.call || c.line || up || c.foot && lastMinute() >= AMBIENT || popupsBlocked() || NT.now - NT.loT < (c.quiet ? GAP.quiet : GAP.normal) || (c.foot || c.drive) && NT.now - BUB.t < 4) { NT.dropped++; return; }
         NT.loT = NT.now;
         if (c.foot || c.drive) BUB.t = NT.now;       // (on foot a flavour toast — the weather, golden hour… — spends the street's speech turn too)
     }
@@ -440,7 +448,7 @@ function pumpToasts() {
         if (w.age > TOAST_STALE && w.prio < 3) continue;      // stale: the moment has passed
         const lo = w.prio === 1;
         const t = { el: document.createElement("div"), key: w.key, text: w.text, cls: w.cls + (lo ? " lo" : ""), n: w.n, summed: w.summed, t: 0, out: false, life: lo ? TOAST_LIFE_LO : TOAST_LIFE, prio: w.prio };
-        NT.shown++;
+        NT.shown++; popCount();
         if (w.prio >= 2 && !EARNED.test(w.text) && !SPENT.test(w.text)) ui("toast");      // (money has the wallet's own sound)
         popSrc(t.el, w.src);
         paintToast(t);
@@ -509,7 +517,7 @@ function pumpBanners() {
         if (nx.age > (nx.prio >= 2 ? 6 : 3)) { NT.bq.shift(); continue; }        // stale
         if (nx.prio === 1 && compact() && (NT.calm() || {}).call) break;      // a phone call is up: flavour waits (or goes stale)
         const cur = NT.cur;
-        if (!cur || nx.prio > cur.prio || (nx.prio === cur.prio && cur.t >= MIN_SHOW)) { NT.bq.shift(); showBanner(nx); }
+        if (!cur || nx.prio > cur.prio || (nx.prio === cur.prio && cur.t >= MIN_SHOW)) { NT.bq.shift(); showBanner(nx); popCount(); }
         break;
     }
 }

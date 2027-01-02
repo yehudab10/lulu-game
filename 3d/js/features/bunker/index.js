@@ -35,8 +35,8 @@ export async function enter(show = false, drill = false) {
     try { const q = ctx.world.road.nearest(p.x, p.z, ctx.car.s, {}); door = { id: ROOM, s: q.s, d: q.d, side: Math.sign(q.d) || 1 }; } catch (e) { return false; }
     const who = drill ? Drill.need() : show ? [] : Drill.needStay(), M = who.length ? ensureModels(who).catch(() => { }) : null; if (!await Climb.down(n)) return false; if (M) await M; Room.dress({ show, n, drill, tail }); emit("bunker:down", { show }); if (ctx.foot.handoff && ctx.foot.handoff(ROOM, door)) return true; Climb.up(n); return false;
 }
-// back up: the picture returns with her on the ladder
-on("interior:exit", e => { if (e.id !== ROOM || !S.group) return; const n = Room.CUR.n; let tries = 0; const go = () => { if (ctx.state === "footRun" && S.group) { const o = ctx.foot.obj; if (o) o.position.y = -1.75; Climb.up(n); emit("bunker:up", {}); } else if (tries++ < 40) requestAnimationFrame(go); }; go(); });
+// back up: the picture returns with her on the ladder (busy from the moment she's out of the room: for the one frame before her ladder she was free, a talk begun then took the climb's place, and her hatch never opened again)
+on("interior:exit", e => { if (e.id !== ROOM || !S.group) return; const n = Room.CUR.n; let tries = 0; S.busy = true; const go = () => { if (ctx.state === "footRun" && S.group) { const o = ctx.foot.obj; if (o) o.position.y = -1.75; Climb.up(n); emit("bunker:up", {}); } else if (tries++ < 40) requestAnimationFrame(go); else S.busy = false; }; go(); });
 Talk.onGo(w => { if (w === "show") enter(true); if (w === "drill") enter(false, true); });
 
 const spots = [
