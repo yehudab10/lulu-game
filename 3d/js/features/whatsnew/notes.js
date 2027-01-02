@@ -18,6 +18,10 @@
 // landing; AGENTS.md's landing checklist). scripts/tests3d/whatsnew.js checks every entry.
 export const NOTES = [
     // ── 2027-01-01 ──
+    { id: "story-spot-spot", date: "2027-01-02", kind: "small", emoji: "🅿️", title: "Spot, spot, spot",
+      text: "Looking for a parking spot in Story Mode goes quicker now. Not sure where to turn? Listen to whoever's in the car." },
+    { id: "story-less-waiting", date: "2027-01-02", kind: "small", emoji: "⏱️", title: "Season two waits less",
+      text: "Season two of Story Mode moves along quicker. Play with everything you like: no scene gets stuck on it anymore." },
     { id: "tushla-sees-vans", date: "2027-01-01", kind: "small", emoji: "⚡", title: "The Tushla looks before it turns",
         text: "On autopilot she waits for the van at the corner now, all of it, from its nose to its back doors. The van is relieved." },
     { id: "story-season-two", date: "2027-01-01", kind: "big", emoji: "🌙", title: "Season two, to the end",

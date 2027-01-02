@@ -51,7 +51,7 @@ export class Wayword {
     spoken(dt, v) {
         const c = this.cur; if (!c) return; c.t += dt; if (talk.log.length < c.n) c.n = 0;
         if (talk.log.indexOf(c.id, c.n) >= 0) { this.cur = null; this.used[c.id] = this.t; this.lastId = c.id; this.last = this.t; const n = c.o.node; this.log.push({ id: c.id, kind: c.kind, t: this.t, right: n && n.turn ? n.right : null, far: n ? n.s - this.s : null, v, x: this.p.x, z: this.p.z, fx: this.p.fx, fz: this.p.fz, node: n ? [n.x, n.z] : null, a: n && n.a, b: n && n.b, touched: this.touched }); if (n) { this.toldAt[key(n)] = this.t; if (n.turn) this.point = { right: n.right, x: wx(n.x + n.b[0] * 9, n.z + n.b[1] * 9), z: wz(n.x + n.b[0] * 9, n.z + n.b[1] * 9), t: this.t }; } if (c.kind === "straight") this.leg = 1; }
-        else if (c.t > WW.stale || c.o.node && c.o.node.s - this.s < (this.stands > 0 ? -4 : 0.5)) { talk.drop(c.id); this.cur = null; }
+        else if (c.t > WW.stale || c.o.node && c.o.node.s - this.s < (this.stands > 0 ? -15 : 0.5)) { talk.drop(c.id); this.cur = null; }
     }
     /** Mirel beside her points, as long as it counts: only from where she sits with nothing else to do. */
     shows(m) { if (!m || !m.cur) return; const to = this.point ? (this.point.right ? "wayR" : "wayL") : ""; if (to) { if (m.cur.name === "sit") { m.pose(to, 0.28); this.arm = to; } } else if (this.arm) { if (m.cur.name === this.arm) m.pose("sit", 0.4); this.arm = ""; } }
@@ -62,12 +62,13 @@ export class Wayword {
         const g = this.see(dt); if (!g) return this.net; const { p, ahead } = g; this.p = p; this.s = g.s; this.spoken(dt, v);
         if (given() || this.idle > (this.touched ? Math.max(WW.net, this.first) : this.first)) this.net = true;
         if (this.head.tick(dt, g.left) > WW.lost && !this.led) this.led = true;
-        const next = ahead[0], far = next ? next.s - g.s : 1e9, lead = cl(v * WW.lead, WW.near, WW.most), since = this.t - this.last, turn = () => !!next && next.turn && c.vF > -0.5 && (this.stands > WW.stands ? far < 30 && far > -3 && !(this.t - this.toldAt[key(next)] < WW.gap) : v > 1.2 && far - this.before < lead && far - this.before > Math.max(2.5, v * WW.least) && !(this.t - this.toldAt[key(next)] < WW.gap * 3)) && since > WW.soon && this.say(next.right ? "right" : "left", { node: next });
+        const next = ahead[0], far = next ? next.s - g.s : 1e9, lead = cl(v * WW.lead, WW.near, WW.most), since = this.t - this.last, turn = () => !!next && next.turn && c.vF > -0.5 && (this.stands > WW.stands ? far < 30 && (far > -3 || far > -14 && p.fx * next.b[0] + p.fz * next.b[1] < 0.7) && !(this.t - this.toldAt[key(next)] < WW.gap) : v > 1.2 && far - this.before < lead && far - this.before > Math.max(2.5, v * WW.least) && !(this.t - this.toldAt[key(next)] < WW.gap * 3)) && since > WW.soon && this.say(next.right ? "right" : "left", { node: next });
         if (this.net) { this.at = this.owes = null; this.awayT = 0; if (!this.cur && !talk.speaking()) turn(); return true; }          // (she says it to a car that knows, too: so one sees that her word and the road are the same)
         this.stands = v < 0.8 && hands ? (this.stands || 0) + dt : 0; this.crossing(p, next, v);          // (she stands there with her foot on the gas: which way, once more)
         if (this.cur || talk.speaking()) return false;
         // going the other way: no crossing helps before she has turned round
-        this.awayT = g.away && v > 1.5 ? this.awayT + dt : 0; if (this.awayT > WW.away && since > WW.gap * (1 + Math.min(3, this.rounds))) { if (this.say("round")) { this.rounds++; this.leg = 0; } return false; } if (g.away) return false; if (v > 1.5) this.rounds = 0;          // (whoever goes on with it is told less and less often)
+        this.awayT = g.away && (v > 1.5 || this.stands > 0) ? this.awayT + dt : 0;          // (also where the street ends, and she stands there with her foot on the gas)
+        if (this.awayT > WW.away && since > WW.gap * (1 + Math.min(3, this.rounds))) { if (this.say("round")) { this.rounds++; this.leg = 0; } return false; } if (g.away) return false; if (v > 1.5) this.rounds = 0;          // (whoever goes on with it is told less and less often)
         if (this.owes) { const w = this.owes; if (this.t - w.t > 5) this.owes = null; else if (since > WW.soon && this.say(w.kind)) { this.owes = null; return false; } }
         if (turn()) return false; if (next && !next.turn && v > 1.2 && c.vF > 0 && !this.leg && far < lead + 6 && far > 4 && since > WW.gap && g.left > 45) { this.say("straight", { node: next }); return false; }
         if (this.stop && !next && v > 1 && !this.stopped && g.left < Math.max(12, v * WW.lead) && g.left > 3 && since > WW.soon && this.say("stop")) this.stopped = true;
@@ -89,7 +90,7 @@ export class Wayword {
         if (ctx.car.vF < -WW.back) ctl.brake = 0;          // (nobody backs down a dark street as fast as that; and it's less far to come back)
         const h = this.home_(); if (!this.touched || this.led) { h.steer(ctl, dt); return; }
         const c = ctx.car, p = this.p; if (!p) return; if (abs(ctl.steer) > 0.1) { this.rest = this.k = 0; this.lane = null; return; } this.rest += dt; if (this.rest < HW.rest || ctl.hold || c.vF < -0.3 || c.speed < 0.3 && ctl.throttle < 0.05) { this.k = 0; return; } const r = under(p); if (!r) { this.k = 0; h.steer(ctl, dt); this.slower(ctl, 6); return; }          // (off every street: back to one)
-        if (!this.lane || this.lane.st !== r.st || this.lane.dir !== r.dir) { const two = r.st.lanes > 1, b = !!r.st.boulevard; this.lane = { st: r.st, dir: r.dir, want: b && r.d > 11 ? 16.5 : two && r.d > 3.6 ? 5.2 : LANE }; }
+        if (!this.lane || this.lane.st !== r.st || this.lane.dir !== r.dir) { const two = r.st.lanes > 1, b = !!r.st.boulevard; this.lane = { st: r.st, dir: r.dir, want: b && abs(r.d) > 11 ? 16.5 * Math.sign(r.d) : two && r.d > 3.6 ? 5.2 : LANE }; }
         this.k = Math.min(1, this.k + dt / HW.soft); const { st, dir } = r, a = Math.asin(cl(-st.uz * dir * p.fx + st.ux * dir * p.fz, -1, 1)); const off = this.lane.want - r.d, most = cl(0.5 + (abs(off) - 3) * 0.12, 0.5, 0.9); ctl.steer = cl((cl(off * 0.16, -most, most) - a) * 2.4, -1, 1) * this.k;          // (far off the lane, on somebody's lawn: back to it by the shortest way)
         ctl.fine = false; ctl.analog = true; ctl.pull = 0; ctl.boost = false; if (abs(off) > 3.2 || abs(a) > 0.7) this.slower(ctl, WW.corner);
         // (a corner she's been told about comes no faster than it can be taken; and where the street ends the car stops, not in somebody's garden)
