@@ -2,7 +2,7 @@
 // One mouth at a time, for whichever of them is there. heard(name, how, or): the recording; as long as it isn't there yet, `or` (the tones it was built with), so nothing is ever silent.
 import { ctx, hook } from "../../core/ctx.js";
 import { LOOPS, TAKES, NEEDS, load, free, has, mouth } from "../fivemin/sound.js";
-LOOPS["slide-street"] = 10; Object.assign(TAKES, { "roof-creak": 3, "supper-slide": 3, "fork-clink": 4, "tub-slide": 2, "fringe-swing": 2, "pot-bounce": 3 });
+LOOPS["slide-street"] = 10;
 Object.assign(NEEDS, {
     hillrun: ["slide-street", "slide-off", "roof-creak", "roof-tock-brick", "roof-tock-wood", "roof-tock-tin", "awning-catch", "awning-throw", "pot-bounce", "cart-past", "look-back"],
     hillsupper: ["slide-street", "supper-slide", "supper-bump", "fork-clink", "fringe-swing"], hillbath: ["slide-street", "tub-slide", "tub-bump", "carp-plop", "fringe-swing"],

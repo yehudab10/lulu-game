@@ -1,7 +1,7 @@
 // features/athome/lineears.js — WHAT ONE HEARS IN 6.5 (chapter 6): down on the avenue (rollsears), and upstairs with the hydrant, the strip and the broom (lineears). Recordings; where one isn't there, a tone in its place.
 import * as X_ from "../fivemin/sound.js";
 import { tone, noise } from "./sound.js";
-Object.assign(X_.LOOPS, { "sea-laps": 9, "board-hum": 8 }); Object.assign(X_.TAKES, { "nail-tk": 3, "card-turn": 3, "car-bump": 4, "plate-soft": 5 });
+Object.assign(X_.LOOPS, { "sea-laps": 9, "board-hum": 8 });
 X_.NEEDS.rolls65 = ["sea-laps", "splash", "horn-puzzled", "street-day"];
 X_.NEEDS.line65 = ["nail-tk", "card-turn", "car-bump", "plate-soft", "broom-knock-3", "broom-knock-2", "horn-puzzled", "horn-resigned", "board-hum", "bell-two", "house-bell", "roar-twenty", "snort-lulu", "good-nights", "cup"];
 /** the knocks: at 0, 0.43, 0.86; the last one's cut off in the middle, when the broom's taken away */

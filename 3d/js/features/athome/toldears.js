@@ -2,7 +2,7 @@
 // No music. The night's the same one in every part of it (room-night); recordings, and whatever doesn't come has something in its place.
 import * as X from "../fivemin/sound.js";
 import { tone, noise } from "./sound.js";
-X.NEEDS.told = ["slippers", "slippers-come", "house-clack", "chains-click", "gull-wings", "front-opens", "pigeon", "more-chairs", "timer-wind", "timer-tick", "sleeve", "clasp", "plate-soft", "lamp-notch", "lamppost-steps", "handbag", "key-hand", "door-opens", "door-shuts", "window-on", "paper-off", "room-night", "night-out", "chair-out", "lace", "belt", "step-her", "little-door", "window-hum", "murmur-twenty"]; X.LOOPS["murmur-twenty"] = 14; X.LOOPS["night-out"] ||= 12; X.TAKES["lamp-notch"] = 3;
+X.NEEDS.told = ["slippers", "slippers-come", "house-clack", "chains-click", "gull-wings", "front-opens", "pigeon", "more-chairs", "timer-wind", "timer-tick", "sleeve", "plate-soft", "lamp-notch", "lamppost-steps", "handbag", "key-hand", "door-opens", "door-shuts", "window-on", "paper-off", "room-night", "night-out", "chair-out", "lace", "belt", "step-her", "little-door", "window-hum", "murmur-twenty"]; X.LOOPS["murmur-twenty"] = 14; X.LOOPS["night-out"] ||= 12;
 export function toldears() {
     void X.load("told"); const E = X.mouth(), or = (n, o, f) => { const h = E.play(n, o); if (!h && f) f(); return h; }, loud = { night: 0.12, room: 0, many: 0, tick: 0 }; return {
         // ── the lobby

@@ -2,7 +2,7 @@
 //     const E = ears68()   E.bell(), E.cut(): it's caught, right now · E.pulls() · E.clack() · E.wind(0 … 1) · E.bite() · E.puts(): the plate · E.feet() · E.tune(x: −1 … 1): what the houses play, begun wherever one touches them · E.tick() · E.stop()
 import * as X from "../fivemin/sound.js";
 import { tone, noise } from "./sound.js";
-X.NEEDS.leaf68 = ["bell-two", "table-opens", "leaf-clack", "long-street", "bite", "cup", "plate-soft"]; X.LOOPS["long-street"] = 12; Object.assign(X.TAKES, { "plate-soft": 5 });
+X.NEEDS.leaf68 = ["bell-two", "table-opens", "leaf-clack", "long-street", "bite", "cup", "plate-soft"]; X.LOOPS["long-street"] = 12;
 /** the wind never gets any louder and nothing in it changes: also not when the street outside gets too long */
 const WIND = 0.6;
 /** the houses' tune: half tones above C5 and how long each lasts (in eighths of 0.21 s) */
