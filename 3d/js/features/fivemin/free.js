@@ -8,10 +8,10 @@ import { PL, LANE, wx, wz, wH, toLocal, streetCoords, streetPoint } from "../tow
 import { thumbs } from "./thumbs.js";
 import { given, rest } from "./lap.js";
 import { lastWay } from "./homeward.js";
-/** step: so far is somewhere else (m) · sec: so long it may stand although it should go, held: the same where the scene itself stops it in front of something (a bus that moves after eleven seconds) · wide, long: back and forth in front of the same thing counts, too: no farther than that in so long (m, s) · rocks: so long against something before it tries the other way, back: for so long (s; homeward.js is quicker on its own lines, and goes round) · push: so long her own gas leads nowhere until the brake backs her out, out: for so long (s) · round: whoever is that near goes (m)
+/** step: so far is somewhere else (m) · sec: so long it may stand although it should go, held: the same where the scene itself stops it in front of something (a bus that moves after eleven seconds) · wide, long: back and forth in front of the same thing counts, too: no farther than that in so long (m, s) · rocks: so long against something before it tries the other way, back: for so long (s; homeward.js is quicker on its own lines, and goes round), lets: then it waits for whoever it ran into, he drives on: nobody's car breaks down in this story (s) · push: so long her own gas leads nowhere until the brake backs her out, out: for so long (s) · round: whoever is that near goes (m)
  *  again: within so many seconds and metres it's the same trouble, on: and then so much farther (m) · roll: how fast it goes on (m/s), lends: so long the scene drives (s) · taps: whoever only taps the gas is on it for so long (s) */
-export const FREE = { step: 3, sec: 8, held: 14, wide: 10, long: 24, rocks: 2.6, back: 1.4, push: 1, out: 3, round: 10, again: 60, near: 45, on: 14, roll: 4.5, lends: 1.6, taps: 1.5 };
-const N = { x: 1e9, z: 0, t: 0, wx: 1e9, wz: 0, wt: 0, v: 0, r: 0, rock: 0, way: -1, side: 1, push: 0, out: 0, gas: 0, n: 0, at: null }, LOG = [], B = document.body.classList;
+export const FREE = { step: 3, sec: 8, held: 14, wide: 14, long: 24, rocks: 2.6, back: 1.4, lets: 1.6, push: 1, out: 3, round: 10, again: 60, near: 45, on: 14, roll: 4.5, lends: 1.6, taps: 1.5 };
+const N = { x: 1e9, z: 0, t: 0, wx: 1e9, wz: 0, wt: 0, v: 0, r: 0, rock: 0, lets: 0, way: -1, side: 1, push: 0, out: 0, gas: 0, n: 0, at: null }, LOG = [], B = document.body.classList;
 /** Every time it had to: { beat, x, z, t, n } */
 export const log = LOG, clock = N;
 /** The story has the car: a picture, or a stop of its own. */
@@ -21,13 +21,15 @@ export function tick(ctl, dt, own, o) {
     const c = ctx.car; if (ctx.five && !ctx.five.freed) ctx.five.freed = () => LOG; if (ctx.paused) return; if (!(Math.hypot(c.pos.x - N.x, c.pos.z - N.z) < FREE.step)) { N.x = c.pos.x; N.z = c.pos.z; N.t = 0; } if (!(Math.hypot(c.pos.x - N.wx, c.pos.z - N.wz) < FREE.wide)) { N.wx = c.pos.x; N.wz = c.pos.z; N.wt = 0; }
     if (theirs(ctl, o)) { N.r = N.rock = N.push = N.out = 0; return; }
     const gas = own.throttle > 0.05, hands = gas || own.brake > 0.05 || Math.abs(own.steer) > 0.1, v = c.speed, goes = ctl.throttle > 0.05 ? 1 : ctl.brake > 0.2 && !ctl.hold ? -1 : 0;
-    N.gas = gas ? FREE.taps : N.gas - dt; if (N.gas > 0 || goes || ctl.yields || given() && !ctl.hold && !o.wait) { N.wt += dt; if ((N.t += dt) > (ctl.hold && !ctl.throttle ? FREE.held : FREE.sec) || N.wt > FREE.long) return free(o); }
+    N.gas = gas ? FREE.taps : N.gas - dt; if (N.gas > 0 || goes || ctl.yields || given() && !ctl.hold && !o.wait) { if (gas && Math.abs(own.steer) > 0.1 && v > 2) N.wt = 0; /* (round and round, because she likes it) */ else N.wt += dt; if ((N.t += dt) > (ctl.hold && !ctl.throttle ? FREE.held : FREE.sec) || N.wt > FREE.long) return free(o); }
     // her own hands, and the car stands against something: some scenes only ever let the brake stop it
     if (hands) { N.r = N.rock = 0; N.push = gas && goes > 0 && v < 0.5 ? N.push + dt : gas ? 0 : N.push; if (N.push > FREE.push) { N.push = 0; N.out = FREE.out; } if (N.out > 0) { N.out -= dt; if (own.brake > 0.05 && !gas && ctl.brake > 0.05) ctl.hold = false; } return; } N.push = 0;
     // nobody's: the other way for a little, the wheel over, now to this side and now to that
-    if (N.rock > 0) { N.rock -= dt; Object.assign(ctl, N.way < 0 ? { throttle: 0, brake: 0.7 } : { throttle: 0.45, brake: 0 }, { steer: N.side, hold: false, handbrake: false, fine: false, analog: true, boost: false, pull: 0 }); return; }
-    N.r = goes && v < 0.5 ? N.r + dt : 0; if (N.r > FREE.rocks) { N.r = 0; N.rock = FREE.back; N.way = -goes; N.side = Math.abs(ctl.steer) > 0.15 ? -Math.sign(ctl.steer) * goes : -N.side; }
+    if (N.rock > 0) { N.rock -= dt; if (N.rock < N.lets) return void Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0 }); Object.assign(ctl, N.way < 0 ? { throttle: 0, brake: 0.7 } : { throttle: 0.45, brake: 0 }, { steer: N.side, hold: false, handbrake: false, fine: false, analog: true, boost: false, pull: 0 }); return; }
+    N.r = goes && v < 0.5 ? N.r + dt : 0; if (N.r > FREE.rocks) { N.r = 0; N.lets = drivesOn() ? FREE.lets : 0; N.rock = FREE.back + N.lets; N.way = -goes; N.side = Math.abs(ctl.steer) > 0.15 ? -Math.sign(ctl.steer) * goes : -N.side; }
 }
+/** Whoever it ran into isn't a wreck. True if there's somebody. */
+function drivesOn() { const c = ctx.car; let any = false; for (const o of ctx.traffic ? ctx.traffic.cars : []) if (o.hit && Math.hypot(o.x - c.pos.x, o.z - c.pos.z) < 8) { o.hit = false; o.speed = o.spinV = 0; any = true; } return any; }
 const clear = p => !ctx.unstuck || !ctx.unstuck.normal(p.x, p.z, "car");
 /** The lane of the street she's in, so many metres on, the way her nose points. */
 function street(m) {
