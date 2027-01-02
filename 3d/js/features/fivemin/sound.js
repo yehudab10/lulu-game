@@ -9,12 +9,13 @@ import { save3d } from "../../core/save.js";
 import { far } from "../../core/far.js";
 import { synth } from "../interiors/fx.js";
 import { A as TA, B as TB, notes } from "./tune.js";
+import { TAKES } from "./takes.js";
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * clamp(k), rnd = (a, b) => a + Math.random() * (b - a);
 const BASE = new URL("../../../assets/fivemin/sound/", import.meta.url).href, PAD = 0.17;      // (a file that goes round has .35 s of itself before and behind the round)
 /** what goes round, and after how many seconds */
 export const LOOPS = { "rain-roof": 11, "rain-ground": 12, "rain-her": 9, "rain-glass": 10, "rain-umbrella": 8, "wind-low": 13, "wind-howl": 12, "sea-storm": 14, "tires-wet": 8, wipers: 2.9, "her-room": 8, ember: 6, "lamp-hum": 6, "lamp-turn": 5, motor: 4.8, "tires-dry": 9, radio: 36.923, line: 8, laundry: 6, "street-day": 12, "street-noon": 14, "engine-idle": 6, "wet-street": 20, "old-street": 24, "water-run": 6, "van-waits": 5, leaves: 16, "rain-canopy": 9, "rain-bench": 15, polish: 6.981, "room-full": 12, "street-full": 11, "truck-old": 9, "timer-tick": 8, "kitchen-day": 9, stove: 6, "room-night": 10, clock: 8, "hall-air": 11, "hall-town": 13, "window-hum": 8, "string-hum": 3, closet: 9, "lobby-air": 15, paper: 2, fridge: 10, "breath-a": 7.7, "breath-b": 6.7, "gray-dawn": 14 };
-/** what there are several of (never the same one twice in a row) */
-export const TAKES = { gust: 3, breaker: 4, "thunder-near": 3, "thunder-roll": 3, "thunder-far": 3, wipe: 2, pull: 6, slip: 2, creak: 5, pulley: 3, knock: 3, kick: 2, glass: 2, strap: 2, "gull-call": 2, "gull-wings": 2, "bulb-wrong": 3, "bulb-turn": 5, "lamp-joint": 3, window: 2, coin: 3, foil: 3, stair: 5, "crate-slide": 2, slippers: 3, "box-shuffle": 3, shoulder: 2, spoon: 4, "dish-tug": 2, curtain: 3, knuckle: 3, rub: 4, pigeon: 3, "ball-wall": 2, "bike-bell": 2, splash: 4, answer: 6, torch: 2, "step-her": 3, "step-lulu": 3, hey: 3, "hey-men": 3, "hey-all": 3, cheer: 4, "cheer-all": 3, laugh: 4, kids: 3, whistle: 3, "ring-hand": 4, stamp: 3, "stamp-run": 2, "stamp-all": 2, popper: 2, pushed: 4, flash: 2, beep: 3, "foil-coin": 2, "box-in": 2, "tower-lean": 3, "hall-step": 5, "hall-step-far": 5, string: 5, "string-tug": 2, "window-on": 3, "window-off": 2, "window-knock": 3, "window-voice": 6, snip: 4, "clock-hands": 2, "shutter-pull": 2, thick: 3, eye: 5, "lobby-step": 4, "glass-door": 2, lace: 5, "wind-tooth": 5, drip: 6, "screw-touch": 3, "screw-give": 6, "screw-slip": 3, "screw-wait": 3, "chair-sits": 2, "coat-sleeve": 2, "gold-drawer": 2, "coin-picked": 2, "reed-pump-D": 2, "reed-pump-Gm": 2, "reed-pump-Cm": 2, "reed-pump-D7": 2, "reed-62": 2, "reed-63": 2, "reed-66": 2, "reed-67": 2, "reed-69": 2, "reed-70": 2, "reed-72": 2, "reed-74": 2, "reed-75": 2 };
+/** what there are several of (never the same one twice in a row): counted from the files, never written by hand (takes.js) */
+export { TAKES };
 const WEATHER = ["wind-low", "wind-howl", "sea-storm", "rain-ground", "gust", "thunder-roll"];
 /** what each place fetches */
 export const NEEDS = {
@@ -214,8 +215,8 @@ export function lamp(W) {
 
 // ───────────────────────── chapter 5 ─────────────────────────
 // Its part of the tables above (made by docs/next/five/sound/trail.py). "write": 5.5, "hold": 5.7, on top of "lamp".
-Object.assign(LOOPS, { "sea-below": 22, "cart-roll": 6, "cart-tin": 7, "cart-push": 8, "car-inside": 14, sweeper: 10, "sweep-brush": 6, "road-far": 12, nobody: 17, "night-out": 19, "morning-water": 15 }); Object.assign(TAKES, { "cart-land": 6, "cart-squeak": 3, "cart-kick": 3, "far-horn": 30, "wind-comes": 3, "beam-back": 3, "his-laugh": 3 });
-NEEDS.write.push("sea-below", "cart-roll", "cart-tin", "cart-land", "cart-squeak", "cart-jam", "cart-kick", "cart-sigh", "beam-over"); NEEDS.ride = ["leaves", "up-laugh-mirel", "up-laugh-lulu", "sea-below", "ride-wind", "light-clunk"]; LOOPS["ride-wind"] = 8; TAKES["light-clunk"] = 2; NEEDS.sweeper = ["sweeper", "sweep-brush", "sweep-up", "sweep-down"]; NEEDS.minivan = ["his-laugh", "car-inside"]; NEEDS.push = ["night-out", "cart-push", "cart-land", "cart-squeak", "cart-jam", "cart-kick", "cart-sigh"]; NEEDS.hold = ["far-horn", "far-horn-his", "wind-comes", "beam-back", "on-brass", "steps-down", "road-far", "door-below", "his-leaves", "water-closes", "nobody", "morning-water", "cup", "gull-call"];
+Object.assign(LOOPS, { "sea-below": 22, "cart-roll": 6, "cart-tin": 7, "cart-push": 8, "car-inside": 14, sweeper: 10, "sweep-brush": 6, "road-far": 12, nobody: 17, "night-out": 19, "morning-water": 15 });
+NEEDS.write.push("sea-below", "cart-roll", "cart-tin", "cart-land", "cart-squeak", "cart-jam", "cart-kick", "cart-sigh", "beam-over"); NEEDS.ride = ["leaves", "up-laugh-mirel", "up-laugh-lulu", "sea-below", "ride-wind", "light-clunk"]; LOOPS["ride-wind"] = 8; NEEDS.sweeper = ["sweeper", "sweep-brush", "sweep-up", "sweep-down"]; NEEDS.minivan = ["his-laugh", "car-inside"]; NEEDS.push = ["night-out", "cart-push", "cart-land", "cart-squeak", "cart-jam", "cart-kick", "cart-sigh"]; NEEDS.hold = ["far-horn", "far-horn-his", "wind-comes", "beam-back", "on-brass", "steps-down", "road-far", "door-below", "his-leaves", "water-closes", "nobody", "morning-water", "cup", "gull-call"];
 for (const n of [...files(["far-horn"]), "far-horn-his", "road-far", "nobody", "water-closes", "his-leaves"]) FAR.add(n);      // (all of it far off: unpacked small)
 AT.hold = { roof: 0, ground: 0, her: 0, glass: 0.42, low: 0.20, howl: 0.10, sea: 0.26, far: 3, hz: 2000 };      // (behind the lamp's glass; they have to hear thirty small horns through it)
 
@@ -279,13 +280,13 @@ export function hold(W, L = null) {
 
 // ───────────────────────── chapter 6 · 6.3, the ring of cars ─────────────────────────
 // (made by docs/next/five/sound/water.py; a list of its own, on top of the scene's NEEDS.water)
-Object.assign(LOOPS, { engines: 9, "engines-far": 11, "lens-turns": 5 }); Object.assign(TAKES, { "near-horn": 10, pip: 5, "cart-wet": 3 });
+Object.assign(LOOPS, { engines: 9, "engines-far": 11, "lens-turns": 5 });
 NEEDS.ringcars = ["near-horn", "pip", "engines", "engines-far", "lens-turns", "tray-slides", "tray-lands", "cart-wet"]; FAR.add("engines-far"); for (const n of files(["pip"])) FAR.add(n);
 /** The big light over there, turning. v: 1 as fast as ever, 0 it stands · off: how far it points past her (rad). It goes by, and by again; and then it doesn't any more: that's all there is to hear of its stopping. */
 export const lens = (M, v, { vol = 1, off = 3.14 } = {}) => { v = clamp(v); const by = Math.exp(-((off / 0.55) ** 2)); M.to("lens-turns", vol * v ** 1.2 * (0.14 + 0.86 * by), { rate: 0.55 + 0.45 * v, hz: 300 + (500 + 1700 * by) * v, tc: 0.12 }); };
 
 // ───────────────────────── chapter 6 · 6.6, the way across ─────────────────────────
-Object.assign(LOOPS, { kettle: 4, "six-drink": 13 }); Object.assign(TAKES, { wade: 15, "wade-out": 3, "rope-creak": 3, "car-lifts": 3 });
+Object.assign(LOOPS, { kettle: 4, "six-drink": 13 });
 NEEDS.who = ["string-tug", "string-hum", "string-letgo", "rope-creak", "crate-slide", "dish-falls", "door-fall", "door-shut", "bus-goes", "bus-answers", "wade-out", "rain-ground"];      // (6.7, with "lobby")
 NEEDS.across = ["wade", "wade-out", "rope-tied", "rope-creak", "car-lifts", "kettle", "kettle-off", "lens-cracks", "window-bangs", "six-drink"];
 const WADES = ["zaidy", "leibish", "bubbe", "bathrobe", "fraidy"];
@@ -655,10 +656,10 @@ export function couch() {
 }
 
 // ───────────────────────── chapter 6 · 6.3, the bagel ─────────────────────────
-Object.assign(LOOPS, { "bagel-drifts": 8 }); Object.assign(TAKES, { brakes: 5, "chain-hook": 2, crumb: 3 });
+Object.assign(LOOPS, { "bagel-drifts": 8 });
 NEEDS.bagelsound = ["brakes", "bagel-drifts", "chain-up", "chain-hook", "chain-tight", "crumb"];
 // 6.4, a bowl of soup. soup-street goes round: forty people in slippers in a dark street, with bowls. soup-hug 1: a child on her neck, 2 and 3: neighbors · soup-wall: the bowl on the wall · soup-grip: up there, a hand closes round the brass
-LOOPS["soup-street"] = 14; Object.assign(TAKES, { "soup-hug": 3, "soup-sip": 5, "soup-step": 5 });
+LOOPS["soup-street"] = 14;
 NEEDS.soupsound = ["soup-street", "soup-hug", "soup-wool", "soup-given", "soup-sip", "soup-wall", "soup-step", "soup-grip"];
 /** A hundred cars stop, one after the other, all the way back. When car i (1 …) brakes, s after Lulu: at first one waits for each of them, then they run together. The last one of all hadn't noticed. */
 export const brakesAt = (i, n = 99) => (i >= n ? brakesAt(n - 1, n) + 1.15 : 0.55 + 0.34 * i ** 0.72 + 0.012 * ((i * 7) % 5));

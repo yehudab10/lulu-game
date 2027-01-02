@@ -15,7 +15,7 @@ import { R, BACK, G, HOW, LULU, stood, DOWN } from "./fullroom.js";
 import { HERS, FACE, needFound } from "./foundyours.js";
 import * as X from "../fivemin/sound.js";
 import "./fulllines.js";
-X.LOOPS["murmur-twenty"] = 14; Object.assign(X.TAKES, { "stop-tick": 3, "stop-steps": 5 }); X.NEEDS.putback = ["murmur-twenty", "stop-tick", "stop-thump", "stop-steps", "forks-twenty", "slippers-window", "clocks-300", "laugh-too-high", "chair-out", "chair-under", "spoon", "cup", "towel", "relay"];
+X.LOOPS["murmur-twenty"] = 14; X.NEEDS.putback = ["murmur-twenty", "stop-tick", "stop-thump", "stop-steps", "forks-twenty", "slippers-window", "clocks-300", "laugh-too-high", "chair-out", "chair-under", "spoon", "cup", "towel", "relay"];
 export const needPutback = () => Promise.all([needFound(), readyOutside()]);
 const PI = Math.PI, V = THREE.Vector3, { sin, cos } = Math, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = k => (k = cl(k), k * k * (3 - 2 * k)), lerp = (a, b, k) => a + (b - a) * k;
 /** THE SECONDS of it, in the page's order. forks: how long after the thump out there · nothing: after each of the three · look: the longest silence there is in this chapter (three have tried it, and nobody knows what to do with their eyes), held: and then all of them look, for so long */

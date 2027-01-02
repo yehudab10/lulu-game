@@ -22,7 +22,7 @@ import * as X from "../fivemin/sound.js";
 import { booklet } from "./notebook.js";
 import { ctx } from "../../core/ctx.js";
 import "./coldlines.js";
-Object.assign(X.TAKES, { "plate-soft": 5, "fork-clink": 4, "slippers-bunch": 3 }); Object.assign(X.LOOPS, { "board-hum": 8 });
+Object.assign(X.LOOPS, { "board-hum": 8 });
 X.NEEDS.usingthis = ["room-full", "front-opens", "cloth-shakes", "cloth-comes-down", "sleeve", "bowl", "plate-soft", "cups-in-air", "floor-jerks", "broom-knock-3", "board-hum", "chair-under", "sheet", "cup", "slippers-bunch", "fork-clink", "glasses"];
 /** THE SECONDS, in the page's order. quiet: she looks, and behind her it gets quiet · asks: the ✋, then it goes on by itself · wave: so long till the next plates come by themselves · read: she reads it, whoever taps · feel: the ✋ over the tablecloth */
 export const T78 = { quiet: 1.1, room: 1.2, table: 2.0, asks: 4, smooth: 1.3, wave: 1.9, look: 2.3, feel: 4.5, face: 2.2, page: 5.0, sees: 1.5, salt: 4.0, end: 3.6 };

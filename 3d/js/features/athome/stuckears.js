@@ -2,7 +2,7 @@
 //     const E = ears69()   E.tugs(k): she pulls, that hard · E.pot() · E.picks(): at the knot · E.lifts(), E.dials(i), E.below(): it rings, five floors down, and nobody comes · E.hangs() · E.cuts() · E.plate() · E.fork() · E.towel() · E.peg() · E.pats() · E.light() · E.slip() · E.tick() · E.stop()
 import * as X from "../fivemin/sound.js";
 import { tone, noise } from "./sound.js";
-X.NEEDS.stuck69 = ["creak", "string-tug", "ring-night", "hang-up", "plate-soft", "towel", "pat", "bulb-click", "slippers", "kitchen-far"]; X.LOOPS["kitchen-far"] = 12; Object.assign(X.TAKES, { "plate-soft": 5 });
+X.NEEDS.stuck69 = ["creak", "string-tug", "ring-night", "hang-up", "plate-soft", "towel", "pat", "bulb-click", "slippers", "kitchen-far"]; X.LOOPS["kitchen-far"] = 12;
 export function ears69() {
     void X.load("stuck69"); const E = X.mouth(); let far = null, wash = 1; const or = (n, o, f) => { const h = E.play(n, o); if (!h && f) f(); return h; };
     return {

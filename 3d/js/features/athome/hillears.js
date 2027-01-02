@@ -2,7 +2,7 @@
 import * as X_ from "../fivemin/sound.js";
 import { tone, noise } from "./sound.js";
 import { BELL } from "./bowears.js";
-Object.assign(X_.TAKES, { "card-turn": 3, "plate-soft": 5, "come-in": 3 }); Object.assign(X_.LOOPS, { "sea-laps": 9 }); X_.NEEDS.hill64 = ["paper", "card-turn", "sleeve", "house-lift", "receiver-hello-1", "receiver-hello-2", "hang-up", "houses-chord-1", "houses-chord-2", "washing-snap", "come-in", "leaves", "house-bell", "goodnights-room", "foil", "plate-soft", "cup", "ball-wall", "sea-laps"];
+Object.assign(X_.LOOPS, { "sea-laps": 9 }); X_.NEEDS.hill64 = ["paper", "card-turn", "sleeve", "house-lift", "receiver-hello-1", "receiver-hello-2", "hang-up", "houses-chord-1", "houses-chord-2", "washing-snap", "come-in", "leaves", "house-bell", "goodnights-room", "foil", "plate-soft", "cup", "ball-wall", "sea-laps"];
 /** blossom goes up the scale under the finger, lamps go down it */
 const UP = [523.3, 587.3, 659.3, 784, 880, 1046.5, 1174.7, 1318.5], DOWN = [987.8, 880, 784, 659.3, 587.3, 523.3, 440, 392];
 export function ears64() {
