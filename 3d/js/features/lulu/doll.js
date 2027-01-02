@@ -85,7 +85,7 @@ attribute vec4 luTint; attribute vec4 luKind; uniform vec3 luPal[9]; uniform vec
 }
 /** One Lulu: mesh = the skinned mesh of base.glb's skeleton. */
 export class Doll {
-    constructor(mesh, map, soft = false) { this.mesh = mesh; mesh.material = material(map, soft); this.U = mesh.material.userData.U; this.level = 1; this.g = null; this.look = null; this.n = 0; this.ref = new WeakRef(this); }
+    constructor(mesh, map, soft = false) { this.mesh = mesh; mesh.material = material(map, soft); this.U = mesh.material.userData.U; this.level = 1; this.g = null; this.look = null; this.n = 0; this.ref = typeof WeakRef === "function" ? new WeakRef(this) : { deref: () => this }; /* (very old phones haven't got it: there it's held, as it always was) */ }
     /** Dress her (lookOf's answer). Shapes still on their way: she keeps what she has on until they are here. → a promise when she's dressed */
     wear(look) {
         const t = ++this.n, need = look.parts.map(p => p[0]).filter(s => !has(s, this.level)), l = this.level, go = () => { if (t !== this.n) return; this.look = look; look.pal.forEach((c, i) => this.U.luPal.value[i + 1].set(c)); this.make(); };
