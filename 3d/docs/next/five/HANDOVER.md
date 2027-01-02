@@ -17,7 +17,8 @@ Lessons: a mend of the picture has to be measured in all four shapes (phone, iPa
 **Live: a241523be**, the one clock that always frees the car (`fivemin/free.js`, ci/story-unstuck, tests fivestand*); every new drive gets it through stage.js, and a scene that has to hold the car says so (`W.hold`). Next in line: ci/story-laststill, ci/land-first2, ci/story-hints-7 (the lighthouse), ci/story-lastpuddle-2, ci/home-small.
 **Live: 80dba4411**, the puddle with the green door (chapter 3, `lastpuddle.js`, film `past` in drive.js).
 **Every landing that touches light runs these:** cameras, coneyfirst, fivepeople, fiveflip1-4, gfxstep, homelast, homelastleak, homeseam, homesixseven, moonflight, moonlive, moonshared, moonthere, moonwhole, nolag, playfirst, roadster, roomkit, roomperf, roomslices, shaders, spaceride, spacesite, steadywarm, storymemory, worldkit; after the faster start also storyfirst, storydark1-4, storydarkp1-4, storyhard1-2; fivelamps* when a lamp is added or steady()'s number changes. moonthere sits on its limit (35/36 draws): a7d51c looks for the cause.
-**Under way:** ci/land-laststill (the still picture of 7.9), ci/land-first3 0088b912b (the faster start + main, big run, lands by itself), afc81a ci/story-light (6:comein's light per pixel, black heads in 1:night), ab7f3a the lighthouse, a22eae ci/home-small.
+**Live: 7f37a127d** (7.9 "told" builds nothing at the still picture any more) and **86f91a174, the faster start** (core/curtain.js, fivemin/ahead.js). fivelastspot's two parts that stand still on purpose have `stands: true` now: there the clock must free the car.
+**Under way:** ci/land-homesmall (2402ac1b1 + main, lands by itself), a22eae ci/story-small2 (six leftovers), afc81a ci/story-light (6:comein's light per pixel, black heads in 1:night), ab7f3a ci/story-hints-7 (lighthouse), a7d51c ci/moon-table (moonthere done, moonground).
 Accounts: still no answer from the owner.
 
 ## 2027-01-02, 00:45 UTC: where things stand
