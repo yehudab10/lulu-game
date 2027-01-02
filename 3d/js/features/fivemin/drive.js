@@ -30,12 +30,12 @@ import { facts } from "./state.js";
 import { glance } from "./glance.js";
 import { world, mirelTo, fade } from "./stage.js";
 import { hideTagged } from "../town/kit.js";
-import { toLocal, wx, wz, wH } from "../town/plan.js";
+import { toLocal, wx, wz, wH, movesFrom, blocked } from "../town/plan.js";
 import { again } from "./loading.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = cl(k); return k * k * (3 - 2 * k); }, tau = (dt, r) => 1 - Math.exp(-dt * r), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), PK = K.PK, G = PK.ground, Q90 = Math.PI / 2;
-/** Places in the town's own metres (x, z), speeds in metres a second, times in seconds. spot: the last car before the Parkway, which leaves · chair, man, gate: what stands in the other gaps · again: she hasn't come to it by then, so the next one beside her leaves · leaves: so far before her it begins to go, so that she needn't wait for it · astray: so long off the way round the block, and early: not before that, and one beside her leaves, too · late: from then on it hurries a little. idle: nobody's hands on anything. alone: so fast the car takes the cake home by itself then, and gives: so long the bus stands in its way (with a hand on something: until somebody honks, or much longer).
+/** Places in the town's own metres (x, z), speeds in metres a second, times in seconds. spot: the last car before the Parkway, which leaves · chair, man, gate: what stands in the other gaps · again: she hasn't come to it by then, so the next one beside her leaves · leaves: so far before her it begins to go, so that she needn't wait for it · astray: so long off the way round the block, and early: not before that, and one beside her leaves, too · late: from then on it hurries a little. clear: on that drive whoever is ahead of her, up to so far away, makes room (m). idle: nobody's hands on anything. alone: so fast the car takes the cake home by itself then, and gives: so long the bus stands in its way (with a hand on something: until somebody honks, or much longer).
  *  hole: the pothole on East 8th · waits: Getz stands there till she comes out between the houses · away: as long as she has no car he gets no farther · gap: then he is this far ahead of her, however fast she drives · stop: where the truck gives up · car: where hers comes to stand behind it · bus: across both lanes, just past the bench · door: the kitchen's. sky: the hour at each scene. */
-export const DR = { from: [-233.5, 118], spot: [-222.9, 40.4], chair: [-200.3, 149.7], man: [-72.2, 110], gate: [-134.1, 49.6], again: 56, idle: 5, net: 5, leaves: 84, astray: 7, early: 34, late: 45, top: { look: 13, after: 14, cake: 12.5 }, alone: 12.2, gives: 2, hole: [-166.7, 12], waits: 8.5, away: 85, gap: 17, stop: [-166.75, 229], car: [-166.75, 217.2], bus: [-247.2, 68, 2.2], door: [118.95, -67.5], here: [118.6, -59.4], timer: 300,
+export const DR = { from: [-233.5, 118], spot: [-222.9, 40.4], chair: [-200.3, 149.7], man: [-72.2, 110], gate: [-134.1, 49.6], again: 56, idle: 5, net: 5, leaves: 84, astray: 7, early: 34, late: 45, top: { look: 13, after: 14, cake: 12.5 }, alone: 12.2, gives: 2, clear: 150, hole: [-166.7, 12], waits: 8.5, away: 85, gap: 17, stop: [-166.75, 229], car: [-166.75, 217.2], bus: [-247.2, 68, 2.2], door: [118.95, -67.5], here: [118.6, -59.4], timer: 300,
     sky: { spot: 0.18, gold: 0.235, sheets: 0.265, chase: 0.36, getz: 0.405, minutes: 0.435, late: 0.487 } };
 /** Round the block, for somebody who does nothing. */
 const LOOP = [DR.from, [-233.5, 132], [-232.4, 141.2], [-227, 146.2], [-219, 146.75], [-93, 146.75], [-83.5, 145.2], [-77, 138.5], [-74.9, 129], [-74.9, 58], [-77.5, 48.5], [-84.5, 43.8], [-94, 43.25], [-214, 43.25]], AWAY = [DR.car, [-165.9, 220.2], [-164.0, 224.6], [-163.7, 230], [-164.6, 235.4], [-168.6, 241.2], [-176.5, 243.25], [-231, 243.25], [-240.5, 240.9], [-244.4, 233], [-244.8, 223], [-244.8, -40], [-243.4, -48.6], [-237, -52.6], [-229, -53.25], [108, -53.25]];
@@ -43,7 +43,7 @@ const LOOP = [DR.from, [-233.5, 132], [-232.4, 141.2], [-227, 146.2], [-219, 146
 const ROW1 = [[-228.6, 32.6], [-228.4, 30.6], [-228.2, 28.6], [-228.1, 26.6], [-228.1, 24.6], [-228.1, 22.6], [-228.1, 20.4], [-227.9, 17.6]], ROW2 = [[-226.4, 14.2], [-224, 12.6], [-221.2, 12.1], [-218.4, 12.3], [-215.7, 13.4], [-213.3, 14.8], [-210.6, 15.4], [-207.8, 15.3], [-205, 14.9], [-202.2, 14.1], [-199.4, 13], [-196.6, 11.8], [-193.4, 10.6], [-189.4, 9.9], [-184.4, 9.9], [-179.4, 9.9]], HOME = [[-172.4, 14], [-172.4, 18], [-172.4, 22], [-172.4, 26], [-172.6, 30], [-173.4, 34], [-176.4, 37], [-180.6, 37.7], [-184.8, 37.7], [-189, 37.7], [-193.2, 37.7], [-197.4, 37.7], [-201.6, 37.7], [-205.8, 37.7], [-210, 37.7], [-214.2, 37.7], [-218.4, 37.8]];
 const NA = TUNE.notes(TUNE.A), NB = TUNE.notes(TUNE.B), note = i => (i < 0 ? NA[0] : i < NA.length ? NA[i] : NB[(i - NA.length) % NB.length])[1];
 let N = null; export const now = () => N;
-const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _n = {};
+const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _look = new THREE.Vector3(), _n = {};
 const root = () => K.now().town.root, face = f => f.B.head, along = () => ["with", "back"].includes(facts().came);
 const who = (name, make_ = FOLK[name]) => { const f = make_(); root().add(f.obj); P.foot(f.obj); return f; }, pose = (f, ...names) => { for (const n of names) if (f.def.poses[n]) { f.pose(n); return; } };
 const CAST = ["getz", "spot", "accordion", "cook", "aprons"];
@@ -219,6 +219,14 @@ function holds(ctl, p, dt) {
         bends(ctl, R, g.s, q.h);
     }
 }
+/** (or it trails somebody who stops at every corner, for a minute and a half) Whoever drives ahead of her hurries a little and turns off at the next corner. Only whom she can't see is taken off the road: out of the picture, or behind the houses. */
+function makesRoom() {
+    const me = ctx.car, fx = Math.sin(me.h), fz = Math.cos(me.h), eye = ctx.camera.position, look = ctx.camera.getWorldDirection(_look); for (const o of ctx.traffic ? [...ctx.traffic.cars] : []) {
+        const T = o.data && o.data.town; if (!T || T.own || T.hazard || T.mode === "turn") continue; const dx = o.x - me.pos.x, dz = o.z - me.pos.z, f = dx * fx + dz * fz, d = Math.hypot(dx, dz); if (d > DR.clear) continue;
+        if (f > 0 && Math.abs(dx * fz - dz * fx) < 6 && Math.cos(o.h - me.h) > 0.7) { T.cruise = Math.max(T.cruise, 13); T.roll = true; if (T.node && (!T.pick || T.pick.node !== T.node || T.pick.m && T.pick.m.street === T.street)) { const m = movesFrom(T.node).find(m => m.node && m.street !== T.street && !blocked(m.street, m.dir, T.node)); if (m) T.pick = { node: T.node, m }; } }
+        const ex = o.x - eye.x, ez = o.z - eye.z; if (d > 30 && ((ex * look.x + ez * look.z) < 0.3 * Math.hypot(ex, ez) * Math.hypot(look.x, look.z) || ctx.town.blocksSight(eye.x, eye.z, o.x, o.z))) ctx.traffic.remove(o);
+    }
+}
 /** Before a corner it slows down in time. */
 function bends(ctl, R, s, h) { for (let d = 1; d < 22; d += 2) if (Math.abs(wrap(R.at(s + d + 5, _n).h - R.at(s + d, _n).h)) > 0.35 || d < 3 && Math.abs(wrap(R.at(s + 4, _n).h - h)) > 0.35) { slower(ctl, Math.sqrt(29 + 5 * d)); break; } }
 /** The bus takes its time over the turn: whoever is behind it, with or without a foot on the gas, stays behind it. */
@@ -231,6 +239,7 @@ function drives(ctl, p, dt) {
         // (round the block it only goes one way, or at the last spot the car stands there facing the wrong way: whoever comes from the Parkway goes up to Avenue K first)
         if (!on_) { const to = !l ? "Avenue M" : p.x < -140 ? "Avenue K" : "Avenue L"; if (!N.home || N.home.to !== to) { N.home = new Homeward(to, !l ? 112 : to === "Avenue K" ? -140 : -214); N.home.to = to; } }
     } else if (l && N.hand.rail && N.hand.s > N.hand.rail.len - 4 && (N.hand.end += dt) > 4) { N.hand = null; return; }          // (at the end, and no spot: once more round)
+    if (!l) makesRoom();
     if (inTheWay(N, ctl, dt)) return;
     if (!N.hand.rail) { N.home.drive(ctl, dt, late ? 9 : 7); if (N.t % 1 < dt) N.hand = null; return; } const b = N.bus && !N.bus.away && Math.abs(p.x + 247) < 8 && p.z > N.bus.g.position.z; if (b && p.z - N.bus.g.position.z < 13) return void Object.assign(ctl, { throttle: 0, brake: 0.7, hold: ctx.car.speed < 0.5, steer: 0 }); hands(ctl, N.hand, p, l ? (late ? 11 : 8.6) : DR.alone); if (late || !l) bends(ctl, N.hand.rail, N.hand.s, N.hand.rail.at(N.hand.s, _n).h);
 }
