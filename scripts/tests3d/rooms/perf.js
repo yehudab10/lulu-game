@@ -9,7 +9,7 @@
 //   • the 5th visit costs the same draws (± 3) and triangles as the 1st, from the same pose;
 //   • nothing piles up: geometries / textures / shader programs don't grow round after round (rounds 2 → 5: at most one
 //     step grows — something loads lazily once, its round depends on timing; a leak grows every round);
-//   • no person fell back to the per-part figures (ctx.lulu.npc.fallback 0) after 20 visits;
+//   • no person fell back to the per-part figures (ctx.lulu.npc.fallback 0) after ten visits;
 // roomperf3 goes through all four, once on MEDIUM and once on LOW in the same page:
 //   • LOW ≤ MEDIUM in draws and triangles in each room.
 // The picture is half as large each way as a phone's (nothing that's counted depends on it, and the software chip paints a quarter of the pixels). Whatever is over a limit is named.
