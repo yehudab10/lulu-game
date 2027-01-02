@@ -128,7 +128,7 @@ export class Corner {
             const there = R.k[2] >= 1; H.duck = R.k[2] < 1 ? 1 : 0; if (H.side !== s) { H.side = s; H.s0 = H.s; } if (H.s0 != null) { face(s > 0 ? 0 : PI); this.done = false; if (H.s - H.s0 > 0.5 && there && go(GAP + 0.15, side, 1.2)) { H.s0 = null; H.chased = (H.chased || 0) + 1; H.s = 0; if (H.chased >= 3) { getsIn(); C.st = "rides"; C.s = 0; } } }
             else { face(s > 0 ? 0.25 : PI - 0.25); this.done = H.s > 1.2; const Y = this.hyd; if (this.friends && H.s > 1.4) this.watches = true;
                 // THE LAST THING: somebody comes along for a walk, stops to have a look at how nicely he's parked; and beside him stops what's with him
-                if (!this.later && H.s > 1.6 && s < 0 && Y.on && Math.abs(Y.x - C.x) < 1.8 && Math.abs(Y.v) < 0.1 && this.man.st === "strolls" && this.man.rest) { H.st = "looks"; H.s = 0; } }
+                if (!this.notyet && H.s > 1.6 && s < 0 && Y.on && Math.abs(Y.x - C.x) < 1.8 && Math.abs(Y.v) < 0.1 && this.man.st === "strolls" && this.man.rest) { H.st = "looks"; H.s = 0; } }
         } else if (H.st === "looks") { face(PI * 0.66); /* (at it, once, long) */ this.calm = H.s > 0.4; if (H.s > LONG.looks) { getsIn(); this.on("sigh"); C.slot = false; C.st = "leaves"; C.s = 0; this.jokes = (this.jokes || 0) + 1; } }
         else if (H.st === "keeps") {
             // in the gap, with his arms crossed: it's his. The gap goes; and he's left standing in the road, for quite a while (and nothing else moves then)
