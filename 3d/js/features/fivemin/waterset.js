@@ -43,7 +43,7 @@ float F=.025+.90*pow(1.-max(0.,dot(n,V)),4.5);vec3 R=reflect(-V,n);
 vec3 sky=mix(vec3(.030,.041,.066),vec3(.007,.010,.018),smoothstep(0.,.38,R.y));
 #else
 vec3 sky=skyAt(R,.35+.3*w1);
-F=mix(F,min(1.,F*1.15+.10),uClear);/* (a star in it hardly wavers: with the whole wave it was a scratch) */ vec3 R2=reflect(-V,normalize(vec3(n.x*.16,1.,n.z*.30)));sky+=vec3(.80,.90,1.)*stars(R2,420.)*opened(max(R2.y,0.),.5)*1.25*smoothstep(3.,26.,D)*exp(-D*.0022);
+F=mix(F,min(1.,F*1.15+.10),uClear);/* (a star in it hardly wavers: with the whole wave it was a scratch) */ float lie=mix(1.,.07,smoothstep(.05,.20,V.y));/* (and from above hardly at all: there one star was a dozen white scratches) */ vec3 R2=reflect(-V,normalize(vec3(n.x*.16*lie,1.,n.z*.30*lie)));sky+=vec3(.80,.90,1.)*stars(R2,420.)*opened(max(R2.y,0.),.5)*1.25*smoothstep(3.,26.,D)*exp(-D*.0022);
 #endif
 vec3 c=mix(vec3(.0030,.0052,.0085)+vec3(.001,.004,.006)*uClear,sky,F);
 // the moon's road on it: where a small wave could turn it toward whoever looks
