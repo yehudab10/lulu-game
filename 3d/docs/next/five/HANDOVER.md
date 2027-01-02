@@ -14,6 +14,7 @@ Waiting to land, in this order:
 4. **ci/story-unstuck** (ad09e6): one clock for all drives (free.js). 5. **ci/story-lastpuddle** (afc81a): the puddle at the green door, chapter 3. 6. **ci/home-small** (a22eae): homeway's 158 to 170 draws, 7.9 C's bright lines on HIGH, 7.9 B from above.
 Lessons: a mend of the picture has to be measured in all four shapes (phone, iPad, each both ways) · a new test has to be seen RED without the mend (fivenames2's first version wasn't) · `livefiles.sh` needs the main from BEFORE the landing, or it compares too little.
 **homelast belongs to every landing that touches light or a set of season 2:** ci/land-lamps7 went live without it, and 7.9 "told" builds 23 shaders at the still picture since then (a7d51c mends it: ci/story-laststill, lands before the faster start, which is ci/story-first-ipad 05a1205b8; its big run 53245994811 was green but for that).
+**Live: a241523be**, the one clock that always frees the car (`fivemin/free.js`, ci/story-unstuck, tests fivestand*); every new drive gets it through stage.js, and a scene that has to hold the car says so (`W.hold`). Next in line: ci/story-laststill, ci/land-first2, ci/story-hints-7 (the lighthouse), ci/story-lastpuddle-2, ci/home-small.
 Accounts: still no answer from the owner.
 
 ## 2027-01-02, 00:45 UTC: where things stand
