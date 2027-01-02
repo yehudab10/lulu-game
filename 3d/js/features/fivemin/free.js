@@ -6,6 +6,7 @@
 // (There were four of these, each with a clock of its own: bank.js backed up for 1.3 s every 0.7 s, which set back the three seconds after which the car in the way would have gone, and with somebody behind her she backed against him for good.)
 import { ctx } from "../../core/ctx.js";
 import { PL, LANE, wx, wz, wH, toLocal, streetCoords, streetPoint } from "../town/plan.js";
+import { SHOULDER } from "../../world.js";
 import { thumbs } from "./thumbs.js";
 import { given, rest } from "./lap.js";
 import { lastWay } from "./homeward.js";
@@ -18,7 +19,7 @@ const N = { x: 1e9, z: 0, t: 0, wx: 1e9, wz: 0, wt: 0, v: 0, r: 0, rock: 0, lets
 export const log = LOG, clock = N;
 /** The story has the car: a picture, or a stop of its own. (Between the rows her own brake looks just like such a stop. Where her gas got through a moment ago and led nowhere, it's hers, and backs her out) */
 const theirs = (ctl, o, own) => o.hold || !thumbs.pedals || B.contains("sm-film") || ctl.hold && ctl.brake >= 1 && !ctl.throttle && !ctl.steer && !(N.out > 0 && own.brake > 0.05 && !(own.throttle > 0.05));
-/** ctl: what the scene has made of it · own: her pedals, as they are · o: { hold: the story holds the car, wait: somebody is about to say that she can drive, beat, road: () => a place on a road without streets: { x, z, h } (i: the how manieth try) } */
+/** ctl: what the scene has made of it · own: her pedals, as they are · o: { hold: the story holds the car, wait: somebody is about to say that she can drive, beat, night: the dark highway (by day the sand beside it has a way back of its own, bank.js), road: () => a place on a road without streets: { x, z, h } (i: the how manieth try) } */
 export function tick(ctl, dt, own, o) {
     const c = ctx.car; if (ctx.five && !ctx.five.freed) ctx.five.freed = () => LOG; if (ctx.paused) return; if (!(Math.hypot(c.pos.x - N.x, c.pos.z - N.z) < FREE.step)) { N.x = c.pos.x; N.z = c.pos.z; N.t = 0; } if (!(Math.hypot(c.pos.x - N.wx, c.pos.z - N.wz) < FREE.wide)) { N.wx = c.pos.x; N.wz = c.pos.z; N.wt = 0; }
     if (N.beat !== o.beat) { N.beat = o.beat; N.out_ = null; N.way_.length = N.lawn = 0; }
@@ -26,7 +27,7 @@ export function tick(ctl, dt, own, o) {
     crumbs(o); if (backs(ctl, dt, own)) return;
     const off = N.way_.length > 0 && N.way_[N.way_.length - 1].on < 1 && onStreet(here()) < 0, gas = own.throttle > 0.05; if (off && own.brake > 0.05 && !gas && ctl.brake > 0.05) ctl.hold = false;      // (beyond the kerb her brake always backs up)
     const hands = gas || own.brake > 0.05 || Math.abs(own.steer) > 0.1, v = c.speed, goes = ctl.throttle > 0.05 ? 1 : ctl.brake > 0.2 && !ctl.hold ? -1 : 0;
-    if (!off) N.lawn = 0; else if (goes && !(gas && Math.abs(own.steer) > 0.1)) N.lawn += dt;
+    if (!off && !(o.night && Math.abs(c.d) > SHOULDER)) N.lawn = 0; else if (goes && !(gas && Math.abs(own.steer) > 0.1)) N.lawn += dt;
     N.gas = gas ? FREE.taps : N.gas - dt; if (N.gas > 0 || goes || ctl.yields || ctl.lost || given() && !ctl.hold && !o.wait) { if (gas && Math.abs(own.steer) > 0.1 && v > 2) N.wt = 0; /* (round and round, because she likes it) */ else N.wt += dt; if ((N.t += dt) > (ctl.hold && !ctl.throttle ? FREE.held : FREE.sec) || N.wt > FREE.long || N.lawn > FREE.lawn) return free(o); }
     // her own hands, and the car stands against something: some scenes only ever let the brake stop it
     if (hands) { N.r = N.rock = 0; N.push = gas && goes > 0 && v < 0.5 ? N.push + dt : gas ? 0 : N.push; if (N.push > FREE.push) { N.push = 0; N.out = FREE.out; } if (N.out > 0) { N.out -= dt; if (own.brake > 0.05 && !gas && ctl.brake > 0.05) ctl.hold = false; } return; } N.push = 0;

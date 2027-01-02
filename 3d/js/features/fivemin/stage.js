@@ -129,7 +129,7 @@ function back(dt, c) {
 }
 /** On the highway: so many metres on, in the lane. By day the way they're going, at night towards the light (past it: back), and never into the tree. */
 const along = m => { const c = ctx.car, d = W.day ? 1 : c.s < AT.light - NIGHT.NEAR.light.stop ? 1 : -1, s = W.day ? c.s + m : Math.min(c.s, AT.tree - 30) + d * m, p = road().point(s, d * 1.8, {}); return { x: p.x, z: p.z, h: p.h + (d < 0 ? Math.PI : 0) }; };
-hook("controls", (ctl, dt) => { if (!W.on) return; W.waits = false; wheel(ctl, dt); FREE.tick(ctl, dt, input, { hold: W.hold, wait: W.waits, beat: S.beat, road: W.day || W.road ? along : null }); });
+hook("controls", (ctl, dt) => { if (!W.on) return; W.waits = false; wheel(ctl, dt); FREE.tick(ctl, dt, input, { hold: W.hold, wait: W.waits, beat: S.beat, night: !!W.road && !W.day, road: W.day || W.road ? along : null }); });
 function wheel(ctl, dt) {
     if (W.day) return W.day.controls(ctl, dt); if (W.place) W.place.controls(ctl, dt); if (W.hold) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; }
     if (W.road && !W.hold && NIGHT.tree(ctl, dt, AT.tree, () => { const l = facts().mirel === "car" ? ["wwnohurry", "wwotherway"] : ["lwotherway", "wrongway"]; if (talk.idle() && !l.some(q => talk.log.includes(q))) talk.say(l[0]); })) return;      // (a tree is a tree: she turns round)
