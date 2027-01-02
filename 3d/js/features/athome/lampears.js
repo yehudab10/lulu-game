@@ -2,7 +2,7 @@
 // Whoever talks goes first: while somebody does, everything here is turned down.
 import * as X from "../fivemin/sound.js";
 import * as talk from "../fivemin/talk.js";
-Object.assign(X.LOOPS, { "home-spins": 6, "curb-teeth": 5, "curb-flutter": 9, "curb-drags": 3 }); Object.assign(X.TAKES, { "home-nudge": 3, "home-sits": 3, "home-bare": 5, "curb-bed": 4 });
+Object.assign(X.LOOPS, { "home-spins": 6, "curb-teeth": 5, "curb-flutter": 9, "curb-drags": 3 });
 Object.assign(X.NEEDS, { homelamp: ["room-night", "home-spins", "home-nudge", "home-sits", "home-out", "home-bare", "home-door", "home-door-to", "home-wash", "home-basket"], homepaper: ["street-day", "one-bird", "curb-teeth", "curb-flutter", "curb-drags", "curb-snap", "curb-opens", "curb-gust", "curb-face", "curb-off", "curb-pot", "curb-seat", "curb-bed"] });
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const load = X.load, free = X.free;

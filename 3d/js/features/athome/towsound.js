@@ -1,8 +1,8 @@
 // features/athome/towsound.js — WHAT THE COLUMN SOUNDS LIKE: every surface its own, a note for every roof, and the tune that comes of it; the hooks; what's on the way. The files: docs/next/five/sound/tow.py, whose they are: CREDITS.md there.
 //   THE TUNE goes along with her, not she with it: eighths of BEAT seconds, and every landing is a "one". In step (she jumped herself) it goes on from roof to roof; out of step only the roof is heard. The longer in step, the more join in: the bass (3), the alarms behind her (5), and in the last third the man at the window up there with his trumpet.
-import { NEEDS, TAKES, LOOPS, load, free, mouth } from "../fivemin/sound.js";
+import { NEEDS, LOOPS, load, free, mouth } from "../fivemin/sound.js";
 NEEDS.tow = ["tow-roof", "tow-hood", "tow-glass", "tow-cab", "tow-seat", "tow-mat", "tow-note", "tow-bass", "tow-beep", "tow-horn", "tow-clack", "tow-lift", "tow-wash", "tow-boing", "tow-mint", "tow-clap", "engine-idle", "sleeve", "leaves", "foil", "truck-beep"];
-Object.assign(TAKES, { "tow-roof": 3, "tow-hood": 2, "tow-glass": 2, "tow-cab": 2, "tow-mat": 2, "tow-note": 4, "tow-horn": 4 }); Object.assign(LOOPS, { "tow-wash": 6, "tow-clap": 6 });
+Object.assign(LOOPS, { "tow-wash": 6, "tow-clap": 6 });
 /** the four recorded notes · eighths · four bars, half-steps from G: hers, and the roots under it (his part is in tow.py › HORN) */
 const AT = [55, 65, 72, 79], BEAT = 0.3, TUNE = [[0, 4, 7, 4, 9, 7, 4, 2], [4, 9, 4, 2, 6, 9, 6, 2], [0, 4, 7, 4, 12, 7, 4, 7], [6, 4, 2, 6, 7, 11, 7, 2]], ROOT = [[0, 7], [-3, 2], [0, -5], [2, -5]], FILE = { tail: "tow-hood", glass: "tow-glass", roof: "tow-roof", hood: "tow-hood", cab: "tow-cab", bonnet: "tow-hood", seat: "tow-seat", mattress: "tow-seat", road: "tow-seat" }, HOW = { tail: 1.12, bonnet: 0.86, road: 0.8 }, SIZE = { sedan: 1.14, wagon: 1, suv: 0.86, minivan: 0.76 };
 export const fetches = () => load("tow"), rnd = (a, b) => a + Math.random() * (b - a);
