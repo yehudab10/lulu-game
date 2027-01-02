@@ -7,7 +7,7 @@ export const SKY = { far: 700, high: 420, in: 5, out: 2.5 };
 export function skylight(color = "#fff1d6") {
     const c = new THREE.Color(color), u = { k: { value: 0 }, to: { value: new THREE.Vector2(0, 1) }, c: { value: c } }, m = new THREE.Mesh(new THREE.CylinderGeometry(SKY.far, SKY.far, SKY.high, 48, 1, true), new THREE.ShaderMaterial({ side: THREE.BackSide, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending, uniforms: u,
         vertexShader: "varying float v;varying vec2 p;void main(){v=uv.y;p=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-        fragmentShader: "varying float v;varying vec2 p;uniform float k;uniform vec2 to;uniform vec3 c;void main(){float q=max(0.,dot(normalize(p),to)),u=1.-v;gl_FragColor=vec4(c*k*(.34*pow(u,2.2)*pow(q,26.)+.16*pow(u,3.)*pow(q,5.)),1.);\n#include <colorspace_fragment>\n}" }));
+        fragmentShader: "varying float v;varying vec2 p;uniform float k;uniform vec2 to;uniform vec3 c;void main(){float q=max(0.,dot(normalize(p),to)),u=1.-v;gl_FragColor=vec4(c*k*(.52*pow(u,2.2)*pow(q,26.)+.16*pow(u,3.)*pow(q,5.)),1.);\n#include <colorspace_fragment>\n}" }));
     m.frustumCulled = false; m.renderOrder = -2; m.name = "smSkylight"; m.visible = false; ctx.scene.add(m);
     return { m, k: 0, tick(dt, k, x, z) { this.k += Math.max(-dt / SKY.out, Math.min(dt / SKY.in, k - this.k)); u.k.value = this.k * this.k * (3 - 2 * this.k); m.visible = this.k > 0.004; if (!m.visible) return; const l = Math.hypot(x, z) || 1; u.to.value.set(x / l, z / l); m.position.set(ctx.camera.position.x, SKY.high / 2 - 40, ctx.camera.position.z); }, free() { m.removeFromParent(); m.geometry.dispose(); m.material.dispose(); } };
 }

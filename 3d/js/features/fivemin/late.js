@@ -30,8 +30,8 @@ import { wx, wz, wH, toLocal } from "../town/plan.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = cl(k); return k * k * (3 - 2 * k); }, tau = (dt, r) => 1 - Math.exp(-dt * r), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), PK = K.PK, G = PK.ground;
 const _v = new THREE.Vector3(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _k = new THREE.Quaternion(), _n = {};
 /** The canopy (its middle, how long along the street, from … to across the pavement), where the car stands under it, where Lulu stands, her way round to her own door. Seconds: until she gets in by herself; until the bubby comes by, and if the car hasn't moved yet (sits); until the car finds the way by itself. Metres a second on the avenue, on the Parkway, near the light. */
-export const CT = { x: 128.25, long: 4.9, foot: { take: 5.2, by: [128.1, -60.9], secs: 13, max: 30, mall: [-239.0, 66], near: 6.6, idle: 9 }, from: -58.5, to: -67.6, high: 2.85, car: [128.2, -59.55], she: [125.35, -63.2], way: [[125.2, -60.4], [125.25, -58.2], [127.5, -57.85]], alone: 7, bubby: 90, sits: 31, self: 45, lost: 16, top: 12.5, row: 8.5, slow: 4.6 };
-/** (lost: seconds at the wheel and no nearer to it than before: then there's a little light over the roofs on that side, till she's there. Still nobody says anything) */
+export const CT = { x: 128.25, long: 4.9, foot: { take: 5.2, by: [128.1, -60.9], secs: 13, max: 30, mall: [-239.0, 66], near: 6.6, idle: 9 }, from: -58.5, to: -67.6, high: 2.85, car: [128.2, -59.55], she: [125.35, -63.2], way: [[125.2, -60.4], [125.25, -58.2], [127.5, -57.85]], alone: 7, bubby: 90, sits: 31, self: 45, lost: 16, net: 60, top: 12.5, row: 8.5, slow: 4.6 };
+/** (lost: seconds at the wheel and no nearer to it than before: then there's a little light over the roofs on that side, till she's there; net: and this long without getting nearer, the car takes them there. Still nobody says anything) */
 /** (foot: how far from the car before she has taken the coat along · where she stands for that · seconds on the avenue, at the most · where the mall begins again · this near the bench she's there · standing about this long, she walks on by herself) */
 /** The story's own name. */
 export const TITLE = ["BACK IN", "FIVE MINUTES"];
@@ -84,7 +84,7 @@ function tick(dt, T) {
 }
 /** How long she has been no nearer to the white lamp than she was before. */
 function lights(dt, p) {
-    const x = PK.bench[0] - p.x, z = K.gz() - p.z, d = Math.hypot(x, z), on = N.phase === "car", near = d < 70 || row(p); if (on && N.moved) { if (N.best == null || d < N.best - 4) { N.best = d; N.lost = 0; } else if (!N.self) N.lost = (N.lost || 0) + dt; }
+    const x = PK.bench[0] - p.x, z = K.gz() - p.z, d = Math.hypot(x, z), on = N.phase === "car", near = d < 22 || row(p); if (on && N.moved) { if (N.best == null || d < N.best - 4) { N.best = d; N.lost = 0; } else if (!N.self) N.lost = (N.lost || 0) + dt; if (row(p) && p.z < K.gz()) N.lost = 0; if (N.lost > CT.net) N.net = true; }
     if (near) N.lit = false; else if (on && N.lost > CT.lost) N.lit = true; const c = ctx.camera.position, tx = wx(PK.bench[0], K.gz()), tz = wz(PK.bench[0], K.gz()); N.sky.tick(dt, on && N.lit ? 1 : 0, tx - c.x, tz - c.z);
 }
 /** She comes by under her umbrella, whoever is standing there, says what she'd like to be true, and doesn't wait for the answer. */
@@ -126,7 +126,7 @@ function noseIn(u) { const a = N.from || { x: PK.lane, z: K.gz() - 9, h: 0 }, b 
 function controls(ctl, dt) {
     const c = ctx.car, p = K.at({}); ctl.boost = false; if (N.phase === "in") { const a = noseIn(cl(N.at / IN)), b = noseIn(cl((N.at + dt) / IN)), d = Math.max(dt, 1e-3), X = wx(b.x, b.z), Z = wz(b.x, b.z); c.vx = (X - wx(a.x, a.z)) / d; c.vz = (Z - wz(a.x, a.z)) / d; c.pos.x = X - c.vx * dt; c.pos.z = Z - c.vz * dt; const dh = b.x - a.x || b.z - a.z ? Math.atan2(b.x - a.x, b.z - a.z) : b.h; c.h = wH(N.at < IN ? lerp(dh, b.h, ease(N.at / IN)) : b.h); Object.assign(ctl, { throttle: 0, brake: 0, hold: N.at >= IN, steer: 0 }); return true; }
     if (N.phase !== "car") { Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0 }); c.vx = c.vz = 0; return true; }
-    const hands = ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1; if (hands) { N.idle = 0; if (N.self) { N.self = false; N.home.off(); } } else if (c.speed < 0.6 && !N.self) { N.idle += dt; if (N.at > CT.self && N.idle > 6) N.self = true; } else if (!N.self) N.idle = N.moved ? N.idle + dt : 0; if (c.speed > 3) N.moved = true; if (N.moved && N.idle > 14) N.self = true;
+    const hands = !N.net && (ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1); if (N.net) N.self = true; if (hands) { N.idle = 0; if (N.self) { N.self = false; N.home.off(); } } else if (c.speed < 0.6 && !N.self) { N.idle += dt; if (N.at > CT.self && N.idle > 6) N.self = true; } else if (!N.self) N.idle = N.moved ? N.idle + dt : 0; if (c.speed > 3) N.moved = true; if (N.moved && N.idle > 14) N.self = true;
     const bend = p.x < -217 && p.x > -240 && p.z > -64 && p.z < -36, on = row(p), g = K.gz(), here = on && p.z > g - 24 && p.z < g + PK.reach, top = here ? CT.slow : on ? CT.row : bend ? 6.5 : CT.top;
     if (N.self && inTheWay(N, ctl, dt)) return true;
     if (N.self) { if (!bend && !on && (Math.abs(p.z + 55) > 6 || Math.cos(p.h + Math.PI / 2) < 0.2)) N.home.drive(ctl, dt, 8); else K.follow(ctl, p, Math.min(top, bend || on ? 7.6 : 10)); if (N.near && p.z > g - 9) input.pressed.interact = true; return true; }
