@@ -29,6 +29,7 @@ function check() {
   if (now !== text(T)) bad.push("3d/js/features/fivemin/takes.js isn't what's in 3d/assets/fivemin/sound. Run node scripts/takes.js and commit it");
   for (const n of Object.keys(T)) if (there(n)) bad.push(`3d/assets/fivemin/sound: there's ${n}.mp3 and ${n}-1.mp3 as well: nobody would hear the first one`);
   const by = {}; for (const L of lists()) { if (L.made) (by[L.place] ||= []).push(L.file); for (const n of L.names) if (!T[n] && !there(n)) bad.push(`3d/js/features/${L.file}: NEEDS.${L.place} asks for "${n}", and there's no such recording`); }
+  for (const d of ["fivemin", "athome"]) for (const f of fs.readdirSync(path.join(ROOT, "3d/js/features", d))) if (f.endsWith(".js") && /assign\((\w+\.)?TAKES\b|\bTAKES(\.\w+|\[[^\]]+\]) *(\|\|)?=[^=]/.test(fs.readFileSync(path.join(ROOT, "3d/js/features", d, f), "utf8"))) bad.push(`3d/js/features/${d}/${f}: writes a count into TAKES by hand; take the line out and run node scripts/takes.js`);
   for (const [p, f] of Object.entries(by)) if (f.length > 1) bad.push(`NEEDS.${p} is written twice (${f.join(", ")}): whichever is loaded last takes the other one's sounds away`);
   return bad;
 }
