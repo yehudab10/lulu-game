@@ -4,15 +4,17 @@
 //   IT ROLLS: everything about her and the forty cars is counted along the column (w); the street is counted from its own beginning (s = w + how far the column has rolled). What stands in the street (STREET) comes toward them
 //   Over: around the runner (../fivemin/footrun.js): touch = jump, a push to a side = the other row, the mattress, the convertible, the branch, a miss. on(name, …) is what the picture and the sounds hear
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k;
-/** Meters. rows: where · unit: car + truck + gap · tilt: how far up the noses are (rad), axle: what they turn about · bed, cab, hood: [how long, how high] · tw: half a truck's width · near: a truck with nothing on its hook stands so much closer · n: how many in a row · hop: by herself she gets up to the first of these, what needs more than the second she only tries when she's alone · go: how fast the column rolls · rules: the runner's (footrun.js) */
-export const CO = { rows: [-1.5, 1.5], unit: 12.8, tilt: 0.19, axle: 1.44, bed: [2.3, 1.05], cab: [1.7, 2.32], hood: [1.15, 1.5], tw: 1.02, near: 2.3, n: 20, hop: [5.0, 6.6], go: 2.9,
+/** Meters. rows: where · unit: car + truck + gap · tilt: how far up the noses are (rad), axle: what they turn about · bed, cab, hood: [how long, how high] · tw: half a truck's width · near: a truck with nothing on its hook stands so much closer · hop: by herself she gets up to the first of these, what needs more than the second she only tries when she's alone · go: how fast the column rolls · rules: the runner's (footrun.js) */
+export const CO = { rows: [-1.5, 1.5], unit: 12.8, tilt: 0.19, axle: 1.44, bed: [2.3, 1.05], cab: [1.7, 2.32], hood: [1.15, 1.5], tw: 1.02, near: 2.3, hop: [5.0, 6.6], go: 2.9,
     rules: { speed: 3.2, g: 9.5, hop: 3.3, jump: 6.1, most: 7.6, floor: 0.5, pull: 0.55, near: 4.4, side: 6, sit: 0.6, alone: 10, aims: true, beat: 0.3 } };
 /** How long she stays where there's something: [at least, until she goes on by herself], seconds */
 export const STAY = { open: [0.7, 1.9], roof: [1.5, 2.9], hers: [0.5, 1.15], wash: [99, 99] };
 /** One thing at a time, seldom two: [left row, right row]. "" an ordinary car · bare: nothing on the hook (over to the other row, or into the mats) · mattress · open: a convertible · roof: its sunroof is just opening · hers: the pink one · none: not there (the minivan stands in front of both).  The empty hooks say which row she's in, so nearly everybody gets nearly everything */
 export const PLAN = [["", ""], ["", ""], ["bare", ""], ["", ""], ["", "open"], ["", ""], ["", "bare"], ["", ""], ["mattress", ""], ["", ""], ["", ""], ["roof", ""], ["bare", ""], ["", ""], ["", "mattress"], ["", ""], ["", "hers"], ["open", "bare"], ["", ""], ["", "none"]];
 /** What stands in the street, meters from where she started: low branches (over both rows) · the car wash at the corner, still running: from, how long · the red light at Coney Island Avenue: there the front of the column stops */
-export const STREET = { branch: [58, 180, 328], wash: [256, 15], stop: 548 };
+export const STREET = { branch: [112, 196, 336], wash: [256, 15], stop: 548 };
+/** The run begins after a cut. At the curb there are forty, and they stay forty; on the road nobody counts them, and these four rows, where there's nothing but roofs, aren't there · at: how far the column has rolled by then (the red light doesn't move) */
+export const RUN = { off: [3, 5, 7, 15], at: 66 };
 const KINDS = ["sedan", "minivan", "suv", "sedan", "wagon", "minivan", "sedan", "suv", "wagon"];
 
 /** Where the column goes, in the town's own meters (towns/midwood.js: Ocean Pkwy x = -250, Kings Hwy a slanting line). z: where she started, in front of her house · x: the middle between their two rows, on the lanes that go south · hwy: a point of Kings Highway's middle, and the way they turn: right, to where the shops are · lane: how far right of its middle they run then (left of it: they swing wide, or the inner row would go over the mall) · r: how wide the bend is */
@@ -32,7 +34,9 @@ export class Way {
 /** How high a car is, from its trunk to its nose, standing level (../town/carshape.js › SHAPES) */
 function profile(s) { const van = s.zD < -s.L + 0.2, P = van ? [[-s.L, s.roof - 0.06], [s.zC, s.roof], [s.zB, s.roof], [s.zA, s.belt], [s.L, s.noseY - 0.1]] : [[-s.L, s.tailY - 0.06], [s.zD, s.tailY + 0.04], [s.zC, s.roof], [s.zB, s.roof], [s.zA, s.belt], [s.L, s.noseY - 0.1]]; return z => { let i = 1; while (i < P.length - 1 && P[i][0] < z) i++; const [a, b] = [P[i - 1], P[i]]; return lerp(a[1], b[1], cl((z - a[0]) / (b[0] - a[0]))); }; }
 const partOf = (s, z) => s.zD < -s.L + 0.2 ? z < s.zB ? "roof" : z < s.zA ? "glass" : "hood" : z < s.zD ? "tail" : z < s.zC ? "glass" : z < s.zB ? "roof" : z < s.zA ? "glass" : "hood";
-export function column(SHAPES) {
+/** off: these rows aren't there, and those behind them have closed up */
+export function column(SHAPES, off = []) {
+    const plan = PLAN.filter((q, i) => !off.includes(i)), n = plan.length;
     const units = [], tops = [], sin = Math.sin(CO.tilt), cos = Math.cos(CO.tilt);
     const put = (i, r, x, w0, what) => {
         const van = what === "van", id = van ? "minivan" : what === "open" || what === "mattress" || what === "hers" || what === "roof" ? "sedan" : KINDS[(i * 4 + r * 5) % 9], s = SHAPES[id], h = profile(s), U = { i, r, x, w0, what, id, n: i * 2 + r, dip: 0, dv: 0 }, wall = van ? 0 : r ? 1 : -1, base = { x, vx: 0, vw: 0, wall, U }, y = z => h(z) * cos + (z + CO.axle) * sin; units.push(U); U.carW = w0 + s.L; U.half = s.L;
@@ -40,13 +44,13 @@ export function column(SHAPES) {
         const b0 = w0 + 2 * SHAPES.sedan.L + (van ? 0.45 : 0.12) - (what === "bare" ? CO.near : 0), c0 = b0 + CO.bed[0]; U.truckW = b0; U.cab = { ...base, kind: "cab", w: c0 + CO.cab[0] / 2, hw: CO.tw, hl: CO.cab[0] / 2, y: () => CO.cab[1] - U.dip, part: () => "cab", ledge: { d: CO.cab[1] - CO.bed[1] - 0.35, l: CO.bed[0] + (what === "bare" ? 0.6 : 0) } }; U.end = c0 + CO.cab[0] + CO.hood[0]; if (van) return U;
         tops.push(U.cab, { ...base, kind: "hood", w: c0 + CO.cab[0] + CO.hood[0] / 2, hw: CO.tw, hl: CO.hood[0] / 2, y: () => CO.hood[1] - U.dip, part: () => "bonnet" }); return U;
     };
-    for (let r = 0; r < 2; r++) for (let i = 0; i < CO.n; i++) { const what = PLAN[i][r]; if (what !== "none") put(i, r, CO.rows[r], (i + r * 0.5) * CO.unit, what); }
-    const van = put(CO.n, 0, 0, Math.max(...units.map(u => u.end)) + 0.9, "van"); return { units, tops, van, end: van.end };
+    for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) { const what = plan[i][r]; if (what !== "none") put(i, r, CO.rows[r], (i + r * 0.5) * CO.unit, what); }
+    const van = put(n, 0, 0, Math.max(...units.map(u => u.end)) + 0.9, "van"); return { units, tops, van, end: van.end };
 }
 
 export class Over {
-    constructor(Runner, C, { on = () => {}, lead = null } = {}) {
-        this.C = C; this.rows = CO.rows; this.on = on; this.t = 0; this.streak = 0; this.head = ""; this.headT = 0; this.miss = 0; this.press = 9; this.air = 0; this.lead = lead; this.there = false; this.roll = 0; this.go = 0; this.hold = null; this.seen = new Set();
+    constructor(Runner, C, { on = () => {}, lead = null, rolled = 0 } = {}) {
+        this.C = C; this.rows = CO.rows; this.on = on; this.t = 0; this.streak = 0; this.head = ""; this.headT = 0; this.miss = 0; this.press = 9; this.air = 0; this.lead = lead; this.there = false; this.roll = rolled; this.go = 0; this.hold = null; this.seen = new Set();
         const say = n => (...a) => this.told(n, ...a); this.r = new Runner({ tops: () => this.now, rules: CO.rules, on: Object.fromEntries(["hop", "jump", "land", "soft", "up", "bump", "step"].map(n => [n, say(n)])) }); this.r.edge = () => this.edge(); this.look(); this.r.put(lead || C.units[0].car, 0.1);
     }
     look() { const w = this.r ? this.r.w : 0; this.now = this.C.tops.filter(T => T.w > w - 9 && T.w < w + 26); if (this.lead && w < 9) this.now.push(this.lead); }
