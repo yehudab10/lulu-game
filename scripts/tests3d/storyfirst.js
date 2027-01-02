@@ -1,5 +1,5 @@
 // STORY MODE'S FIRST BUTTON WITHOUT A WAIT (ci/story-first): counted, not timed. What the first picture needs is on the graphics card while the first page stands there (features/fivemin/ahead.js),
-// a little a frame, and only the one chapter's; the rest goes over behind the closed curtain, a little at a time (core/curtain.js).  STORYFIRST=print: everything that is built or drawn first after the press
+// a little a frame, and only the one chapter's; the rest goes over behind the closed curtain, a little at a time (core/curtain.js).  STORYFIRST=print: everything that is built or drawn first after the press · STORYFIRST=on: only the third part
 const { HOOK, line } = require("../lib/frameprobe.js");
 const { WHO, look } = require("../lib/whofirst.js");
 const X = "__lulu3d.ctx.five", UP = `${X}.run && !${X}.run.dead && ${X}.S.t > 0.4 && __lulu3d.state !== "title"`;
@@ -17,6 +17,7 @@ module.exports = {
     const mem = () => t.L("(r => [r.info.programs.length, r.info.memory.geometries, r.info.memory.textures])(__lulu3d.renderer)");
     await p.addInitScript(HOOK); await p.evaluate(() => { for (const k of Object.keys(localStorage)) if (/storymode/.test(k)) localStorage.removeItem(k); });
 
+    if (process.env.STORYFIRST !== "on") {
     // 1. a new player: the beginning
     if (!await page(0, true)) return; const T = await p.evaluate(() => window.__fp.frames), A = await t.L("({ A: window.__ah.AHEAD, Q: window.__q.AHEAD })"), m0 = await mem(); await t.shot("storyfirst-page");
     // (her first shot looks back at the two of them: the gold along their edge has to belong to the lens that draws them, in every picture. fivemin/coast.js › light)
@@ -35,8 +36,9 @@ module.exports = {
     console.log("    pressed at once:", JSON.stringify(C.log), "· most built in one:", line(worst, G[0].f)); t.check("pressed at once: what's missing is built behind the curtain, and no picture builds many", C.times >= 1 && C.late === 0 && worst.prog <= 12, JSON.stringify(C.log) + " " + line(worst, G[0].f));
     t.check("…the page's own work has stopped with it", await t.L("!window.__ah.AHEAD.over"), JSON.stringify(await t.L("window.__ah.AHEAD"))); t.check("…and the game isn't held any more", await t.L("!__lulu3d.ctx.hold && !window.__cu.waiting()"));
 
+    }
     // 3. "Go on": her own chapter, a place with a lamp of its own
     if (!await page(4, true)) return; const B = await t.L("window.__ah.AHEAD"); if (!await press()) return; const D = await t.L("window.__cu.CURTAIN"), n = D.log.reduce((k, l) => k + l.shaders, 0);
-    console.log("    go on:", JSON.stringify(B), JSON.stringify(D.log)); t.check("\"Go on\" gets her own place ready, lamp and all: hardly a shader is left for the curtain", B.from && !B.from.day && n <= 8, n + " " + JSON.stringify(D.log)); await t.shot("storyfirst-on");
+    console.log("    go on:", JSON.stringify(B), JSON.stringify(D.log)); if (process.env.STORYFIRST === "print" || n > 5) for (const w of (await look(p)).all.filter(w => / built /.test(w))) console.log("      " + w.slice(0, 330)); t.check("\"Go on\" gets her own place ready, lamp and all: hardly a shader is left for the curtain", B.from && !B.from.day && n <= 8, n + " " + JSON.stringify(D.log)); await t.shot("storyfirst-on");
   },
 };
