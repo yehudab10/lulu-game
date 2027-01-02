@@ -4,7 +4,19 @@
 
 **Start here:** this page → `BRIEF.md` (season 1) → `../home/BRIEF.md` and `../home/the-four.md` (season 2) → "Where every piece stands" below. The agents of the old session can't be woken from another account; everything they made is on the branches named here.
 
-## 2027-01-01, 21:55 UTC: SEASON 2 IS LIVE TO ITS END (newest)
+## 2027-01-02, 00:45 UTC: where things stand (newest)
+
+Main d9e397af4. Live since season 2's end: 7.4's light, 6.10's room, 7.1's eye, 7.3 without a stop (4729e9063) · steady.js, the lamps of 1:night and 2:ima (ed533c29b; up to a third less time per frame) · the regular game's reds of the night (autopilot and vans, camera glide, a pet far off on its errand, price tiles).
+Waiting to land, in this order:
+1. **ci/next-drives 5ab03d7d5** (3.2, 3.6, season 2's tempo a to d, the one-tap rule; run 53220711598 green but for homeline2, a false alarm: it counts the town that's being prepared): needs ci/story-hints-6 on top (ab7f3a; the drive home from fiveodd58 is being made quicker).
+2. **ci/home-weak**, slice 2 (a22eae): 7.6 and 6.5 shorter, sheets accepted; then 6.5's triangles under 125,000, homeline2 counting its own things.
+3. **ci/story-lamps**, slice 2 (afc81a): thirtynine, bunim, bigwater, them; then the rest of `KNOWN` in five/lamps.js, both seasons.
+4. **ci/story-first** (a7d51c): the first button, being fitted to chapters 6 and 7.
+5. **ci/home-tempo-e** (af4431): chapter 7's seconds, hmhook, hmacross. 6. **ci/story-unstuck** (ad09e6): fiveodd17, the car that's stuck; one rule above all drives.
+Accounts (roadmap 122): a plan exists (ci-signin.md, only in the worktree /home/user/w/acctplan, NOT pushed: the push was refused, the owner has been asked). Nothing may be built before the owner has said yes to keeping saves on the server.
+If a GitHub job hangs and has no log: cancel, rerun the failed jobs (`scratch/rerunland.sh` does that and lands).
+
+## 2027-01-01, 21:55 UTC: SEASON 2 IS LIVE TO ITS END
 
 Main bd93a3b0d, `OPEN` = 13, with the kerb picture of 2.3. 371 files compared on the site; 6.2, 7.5 and the last picture opened there from the pack, no errors.
 - **Lesson:** a tool had rewritten `athome/voices.js` on a branch without chapter 5's 25 recordings; only fivevoice saw it. fivevoice, fivedoors, fivemin and fivequiet belong to EVERY join's run.
