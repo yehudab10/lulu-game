@@ -66,7 +66,7 @@ export function rest(sec = 1.8, still = 1.2) {
 // ── things in the world ──
 const put = (id, make, s, d, turn = 0, y = 0) => { drop(id); const g = make(), p = at(s, d); g.position.set(p.x, y, p.z); g.rotation.y = hAt(s) + turn; g.userData.sm = id; scene().add(g); W.things.push(g); return g; };
 const drop = id => { for (const g of W.things.filter(q => q.userData.sm === id)) { g.removeFromParent(); g.traverse(o => { if (o.isMesh && !o.userData.shared) { o.geometry.dispose(); } }); W.things.splice(W.things.indexOf(g), 1); } };
-export function clear(veiled = false) { for (const g of [...W.things]) drop(g.userData.sm); loadOff(); mirelTo("none"); if (veil && !veiled) { veil.style.opacity = 0; curtain.open(); } roadOff(); dayOff(); placeOff(); letGo(); CARD.clear(); W.fades = null; W.night = W.on = W.lit = W.itself = false; H.prompt(""); for (const f of W.off || []) f(); W.off = []; }
+export function clear(veiled = false) { for (const g of [...W.things]) drop(g.userData.sm); loadOff(); mirelTo("none"); if (veil && !veiled) { veil.style.opacity = 0; curtain.open(); } curtain.drop(); roadOff(); dayOff(); placeOff(); letGo(); CARD.clear(); W.fades = null; W.night = W.on = W.lit = W.itself = false; H.prompt(""); for (const f of W.off || []) f(); W.off = []; }
 
 // ── the load on the trunk ──
 function loadOn() { if (W.load) return; const g = W.load = P.load(); g.position.set(0, 0.98, -1.5); ctx.car.tilt.add(g); }

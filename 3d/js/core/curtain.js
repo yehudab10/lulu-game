@@ -5,6 +5,7 @@
 //   still()    the game stands still from now on (ctx.hold: no game time, no step, no draw: exactly what a frame that takes seconds does, and no clock notices).
 //              → { breath(), go() }: `await breath()` between two heavy things, go() at the end
 //   shut()     it's all black: nothing is drawn until behind() or open()
+//   drop()     whoever it was being done for has gone: enough, the game goes on at once (a new scene brings its own)
 //   behind()   the scene is complete: its next frame is got ready as ever and not drawn; then the game stands still while everything in view goes to the
 //              graphics card a few ms at a time (core/rehearse.js); then it goes on, and the first picture is an ordinary one
 // Nobody waits longer than before: the same work, and the shaders are built side by side. Never longer than MAX; what isn't there by then is made at its first draw.
@@ -21,7 +22,7 @@ const Q = typeof location !== "undefined" ? new URLSearchParams(location.search)
 export const CURTAIN = { on: Q !== "0" && (!TC.on || Q === "1"), times: 0, frames: 0, worst: 0, ms: 0, late: 0, log: [] };
 const frame = () => new Promise(r => { let did = 0; const go = () => { if (!did++) r(); }; requestAnimationFrame(go); setTimeout(go, 120); });      // (a page in the background draws no frames)
 const usable = () => CURTAIN.on && !ctx.skipping && !!ctx.rawRender && !!ctx.renderer;
-let armed = false, closed = false, mine = 0;
+let armed = false, closed = false, mine = 0, busy = 0;      // (busy: the one that's being got ready behind it right now)
 const stop = () => { if (ctx.hold) return false; ctx.hold = mine = { curtain: 1 }; return true; }, free = () => { if (mine && ctx.hold === mine) ctx.hold = null; mine = 0; };
 /** The game stands still until go(). Somebody else has stopped it already (an ad), or it's off: then everything goes on at once, as ever. */
 export function still() {
@@ -33,7 +34,10 @@ export function shut() { if (usable()) closed = true; }
 /** From the next frame on: not drawn before it's all there. (Only while nobody can see the picture!) */
 export function behind() { if (usable()) armed = true; }
 /** It's being seen again, or it has gone: nothing to wait for. */
-export function open() { armed = closed = false; }
+export function open() { closed = false; drop(); }
+export function drop() { armed = false; if (busy && mine === busy) free(); busy = 0; }
+/** What it's doing (the tests ask): still · armed · work · shut · "" */
+export const doing = () => (busy ? "work" : mine ? "still" : armed ? "armed" : closed ? "shut" : "");
 export const waiting = () => armed || !!mine;
 veil(() => armed || closed);
 
@@ -62,10 +66,10 @@ function* send(q) {
  *  no more than two parts ahead, and the last one is done before the first picture. */
 const mark = gl => { const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); return s; }, passed = (gl, s) => gl.isContextLost() || gl.getSyncParameter(s, gl.SYNC_STATUS) === gl.SIGNALED;
 async function work() {
-    const t0 = now(), q = new Rehearsal(send), log = { frames: 0, worst: 0, shaders: 0, draws: 0, ms: 0 }; q.blind = true; const gl = ctx.renderer.getContext(), M = [], behindBy = async n => { while (M.length && passed(gl, M[0])) gl.deleteSync(M.shift()); while (M.length > n && now() - t0 < MAX) { await frame(); while (M.length && passed(gl, M[0])) gl.deleteSync(M.shift()); } };
-    try { while (!q.done) { const t = now(); if (t - t0 > MAX) { CURTAIN.late++; q.end(); break; } q.tick(); log.frames++; log.worst = Math.max(log.worst, now() - t); M.push(mark(gl)); await behindBy(1); if (!q.done) await frame(); } await behindBy(0); }
+    const me = busy = mine, gone = () => mine !== me || gl.isContextLost(), t0 = now(), q = new Rehearsal(send), log = { frames: 0, worst: 0, shaders: 0, draws: 0, ms: 0 }; q.blind = true; const gl = ctx.renderer.getContext(), M = [], behindBy = async n => { while (M.length && passed(gl, M[0])) gl.deleteSync(M.shift()); while (M.length > n && now() - t0 < MAX && !gone()) { await frame(); while (M.length && passed(gl, M[0])) gl.deleteSync(M.shift()); } };
+    try { while (!q.done) { const t = now(); if (gone()) { log.left = true; q.end(); break; } if (t - t0 > MAX) { CURTAIN.late++; q.end(); break; } q.tick(); log.frames++; log.worst = Math.max(log.worst, now() - t); M.push(mark(gl)); await behindBy(1); if (!q.done) await frame(); } await behindBy(0); }
     catch (e) { console.error("[curtain]", e); }
-    finally { for (const s of M) gl.deleteSync(s); free(); log.shaders = q.count.shaders; log.draws = q.count.draws; log.ms = Math.round(now() - t0); log.worst = Math.round(log.worst); CURTAIN.times++; CURTAIN.frames += log.frames; CURTAIN.ms += log.ms; CURTAIN.worst = Math.max(CURTAIN.worst, log.worst); CURTAIN.log.push(log); if (CURTAIN.log.length > 60) CURTAIN.log.shift(); }
+    finally { for (const s of M) gl.deleteSync(s); if (mine === me) free(); if (busy === me) busy = 0; log.shaders = q.count.shaders; log.draws = q.count.draws; log.ms = Math.round(now() - t0); log.worst = Math.round(log.worst); CURTAIN.times++; CURTAIN.frames += log.frames; CURTAIN.ms += log.ms; CURTAIN.worst = Math.max(CURTAIN.worst, log.worst); CURTAIN.log.push(log); if (CURTAIN.log.length > 60) CURTAIN.log.shift(); }
 }
 /** (after everybody who gets the frame ready) */
 const ready = () => { if (!armed || ctx.view && ctx.view.hold) return; armed = closed = false; if (stop()) work(); };
