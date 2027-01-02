@@ -215,7 +215,7 @@ function view(dt, t9, stairs) {
     if (N.win) {
         // past her shoulder to the glass: first out there where it ought to be, then along the street
         const [wx] = H.win; if (!N.w) N.w = { t: 0, sea: 1, pan: 0 }; const w = N.w; w.t += dt; w.sea = lerp(w.sea, N.lookAt === "sea" ? 1 : 0, 1 - Math.exp(-dt * 1.7)); if (N.lookAt !== "sea") w.pan = Math.min(1, w.pan + dt / 7); const q = ease(w.pan);
-        N.cam.set(wx + lerp(lerp(-0.3, -0.09, q), 0.25, w.sea), H.up + 1.52, -0.34);      /* (before one pane or the other, so that the bar between them isn't a pillar in the picture) */ N.look.set(lerp(3.4, -6.6, q), 0.5, lerp(15.5, 12.6, q)).lerp(_a.set(wx + (t9 ? 15 : 9), H.up + 1.6, 26), w.sea); lens(t9 ? 42 + w.sea * 12 : 27 + w.sea * 9, dt, w.t < 1.2 ? 3 : 6); N.h += wrap(0.25 - N.h) * Math.min(1, dt * 5);
+        N.cam.set(wx + lerp(lerp(-0.3, -0.09, q), 0.25, w.sea), H.up + 1.52, t9 ? -0.34 : -0.31);      /* (before one pane or the other, so that the bar between them isn't a pillar in the picture) */ /* (sideways one sees more anyway, and any farther round there was the side of the window, pale and big) */ N.look.set(lerp(3.4, t9 ? -6.6 : -3.2, q), 0.5, lerp(15.5, 12.6, q)).lerp(_a.set(wx + (t9 ? 15 : 9), H.up + 1.6, 26), w.sea); lens(t9 ? 42 + w.sea * 12 : 27 + w.sea * 9, dt, w.t < 1.2 ? 3 : 6); N.h += wrap(0.25 - N.h) * Math.min(1, dt * 5);
     } else {
         N.w = null; const kit = N.lk; _a.set(p.x - s * back, U + h, p.z - c * back); if (N.out && p.z > 1.2) _a.z = Math.max(_a.z, 0.5); if (N.lv && p.x > RX0 && p.z > HZ1) _a.z = Math.min(_a.z, 0.7); 
         // out of her room and along the hall: the lens comes after her through the middle of the doorway while she walks on, so the post is never between them
