@@ -17,6 +17,7 @@ import * as ASK from "./choice.js";
 import * as CARD from "./card.js";
 import * as COAT from "./coat.js";
 import { lamps } from "./lamps.js";
+import { skylight } from "./skylight.js";
 import { wipers } from "./wipers.js";
 import { Walker } from "./drwalk.js";
 import { Homeward, turnBack } from "./homeward.js";
@@ -29,7 +30,8 @@ import { wx, wz, wH, toLocal } from "../town/plan.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = cl(k); return k * k * (3 - 2 * k); }, tau = (dt, r) => 1 - Math.exp(-dt * r), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), PK = K.PK, G = PK.ground;
 const _v = new THREE.Vector3(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _k = new THREE.Quaternion(), _n = {};
 /** The canopy (its middle, how long along the street, from … to across the pavement), where the car stands under it, where Lulu stands, her way round to her own door. Seconds: until she gets in by herself; until the bubby comes by, and if the car hasn't moved yet (sits); until the car finds the way by itself. Metres a second on the avenue, on the Parkway, near the light. */
-export const CT = { x: 128.25, long: 4.9, foot: { take: 5.2, by: [128.1, -60.9], secs: 13, max: 30, mall: [-239.0, 66], near: 6.6, idle: 9 }, from: -58.5, to: -67.6, high: 2.85, car: [128.2, -59.55], she: [125.35, -63.2], way: [[125.2, -60.4], [125.25, -58.2], [127.5, -57.85]], alone: 7, bubby: 90, sits: 31, self: 45, top: 12.5, row: 8.5, slow: 4.6 };
+export const CT = { x: 128.25, long: 4.9, foot: { take: 5.2, by: [128.1, -60.9], secs: 13, max: 30, mall: [-239.0, 66], near: 6.6, idle: 9 }, from: -58.5, to: -67.6, high: 2.85, car: [128.2, -59.55], she: [125.35, -63.2], way: [[125.2, -60.4], [125.25, -58.2], [127.5, -57.85]], alone: 7, bubby: 90, sits: 31, self: 45, lost: 16, net: 60, top: 12.5, row: 8.5, slow: 4.6 };
+/** (lost: seconds at the wheel and no nearer to it than before: then there's a little light over the roofs on that side, till she's there; net: and this long without getting nearer, the car takes them there. Still nobody says anything) */
 /** (foot: how far from the car before she has taken the coat along · where she stands for that · seconds on the avenue, at the most · where the mall begins again · this near the bench she's there · standing about this long, she walks on by herself) */
 /** The story's own name. */
 export const TITLE = ["BACK IN", "FIVE MINUTES"];
@@ -48,7 +50,7 @@ export const need = () => Promise.all([B.need(), COAT.need(), fetchHome("late")]
 /** o.at: "bench": the car stands by the bench already, they've begun to talk */
 export function make(W, o = {}) {
     const there = o.at === "bench", p = K.make(W, { sky: "night", weather: ["rain", 0.62], night: true, clear: pc => Math.abs(pc.z + 59.6) < 1 && pc.x > 106 && pc.x < 141, ...o, at: there ? ["Ocean Pkwy", 0, 0, 0, 1] : ["Avenue M", CT.car[0], CT.car[1] + 55, 0, -1] });
-    const T = K.now(), M = W.mirel || (mirelTo("wait"), W.mirel); mirelTo("none"); W.mode = "none"; N = { T, M, L: T.lulu, t: 0, phase: there ? "bench" : "out", at: 0, home: new Homeward("Avenue M", -150, n => n.x > EDGE[0] && n.z > EDGE[1] && n.x < EDGE[2] && n.z < EDGE[3]), idle: 0, x: canopy(), lamps: lamps(T.town.root, T.spot), wipe: wipers(), bub: null }; root().add(N.x); T.radio = null; T.toot = T.ans = null; T.moved = () => N && N.lamps.at(T.at_);
+    const T = K.now(), M = W.mirel || (mirelTo("wait"), W.mirel); mirelTo("none"); W.mode = "none"; N = { T, M, L: T.lulu, t: 0, phase: there ? "bench" : "out", at: 0, home: new Homeward("Avenue M", -150, n => n.x > EDGE[0] && n.z > EDGE[1] && n.x < EDGE[2] && n.z < EDGE[3]), idle: 0, x: canopy(), lamps: lamps(T.town.root, T.spot), sky: skylight(), wipe: wipers(), bub: null }; root().add(N.x); T.radio = null; T.toot = T.ans = null; T.moved = () => N && N.lamps.at(T.at_);
     T.spot.her.obj.visible = false; T.spot.red.visible = true; M.wear({ coat: false, bag: true, bakery: true }); M.soaked(true); F.knit(M); coins(T.spot.g);
     N.L.confetti(true); COAT.seat({ squashed: true, coin: true, wet: there }); T.guest = { tick, look, controls, dispose };
     if (there) { const c = ctx.car, q = noseIn(1); c.place(wx(q.x, q.z), wz(q.x, q.z), wH(q.h)); c.syncObject && c.syncObject(); arrive(true); } else { out(); film(true); if (ctx.cam) ctx.cam.snap(); } lightAt(0); return p;
@@ -66,7 +68,7 @@ function out() { const L = N.L; L.leave(); L.hand = null; ctx.car.showDriver(fal
 function inside() { const L = N.L; offFoot(); if (N.arm) { N.arm.free(); N.arm = null; COAT.seat({ squashed: true, coin: true, wet: true }); } ctx.car.showDriver(true); L.go = null; L.drive(ctx.car); L.look(null); N.out = false; cue("late.cardoor", () => A.sfxCarDoor("shut")); N.phase = "car"; N.at = 0; N.stay = 1; shot("stay"); film(false); H.prompt(""); if (ctx.cam) ctx.cam.snap(); }
 const row = p => Math.abs(p.x - PK.lane) < 3 && p.z > -46;
 function tick(dt, T) {
-    const p = K.at({}), c = ctx.car, says = talk.speaking(), L = N.L, M = N.M; if (!N.t) waits(); N.t += dt; N.at += dt; ASK.tick(dt); K.around(p); lightAt(dt); if (N.walker || N.take) onFoot(dt, says); if (N.later) for (const q of [...N.later]) if ((q.t -= dt) <= 0) { N.later.splice(N.later.indexOf(q), 1); q.fn(); if (!N) return; }
+    const p = K.at({}), c = ctx.car, says = talk.speaking(), L = N.L, M = N.M; if (!N.t) waits(); N.t += dt; N.at += dt; ASK.tick(dt); K.around(p); lightAt(dt); lights(dt, p); if (N.walker || N.take) onFoot(dt, says); if (N.later) for (const q of [...N.later]) if ((q.t -= dt) <= 0) { N.later.splice(N.later.indexOf(q), 1); q.fn(); if (!N) return; }
     if (N.phase === "out") { thumbs.pedals(false); const go = input.pressed.interact || input.pressed.confirm, by = nearCar(); if (!N.walker && !N.walks && !N.mall && N.at > 0.9 && Math.hypot(input.moveX, input.moveY) > 0.5) foot([L.obj.position.x, L.obj.position.z, L.obj.rotation.y]); if (!L.go && !N.take && !N.mall && !N.gone && N.at > 0.9 && (go && by || (N.walker ? N.walker.still > CT.alone && !N.arm && by : N.at > CT.alone))) { offFoot(); film(true); N.pic = null; input.pressed.interact = false; H.prompt(""); N.walks = true; B.go(L, CT.way, 1.75).then(() => N && N.phase === "out" && inside()); } if (N.walker && !by && N.asked) { N.asked = false; H.prompt(""); } if (!N.walks && !N.take && by && !ctx.paused && N.at > 0.9) { if (!N.asked) thumbs.under(true); N.asked = true; _v.set(wx(CT.car[0], CT.car[1]), 0.75, wz(CT.car[0], CT.car[1])); promptAt(glyph("interact"), _v, ctx.camera, 0); } }
     if (N.phase === "car") {
         const far = Math.hypot(p.x - CT.car[0], p.z - CT.car[1]); if (far > 4) N.x.visible = false;          // (the camera drives out behind her, right through the canvas)
@@ -79,6 +81,11 @@ function tick(dt, T) {
     if (N.arm && N.arm.parent !== T.town.root) N.arm.on(L);
     if (N.phase !== "back") M.update(dt, { talk: says === "mirel", walk: B.walk(M, dt) }); else M.update(dt, { talk: says === "mirel", sit: true });
     if (N.bub) { const b = N.bub; b.update(dt, { walk: B.walk(b, dt), talk: says === "bubby" }); } T.ears.update({ t: T.t, v: c.speed, row: N.mall ? 1 : N.row || 0, still: N.phase === "bench" ? 1 : 0, rain: 1 });
+}
+/** How long she has been no nearer to the white lamp than she was before. */
+function lights(dt, p) {
+    const x = PK.bench[0] - p.x, z = K.gz() - p.z, d = Math.hypot(x, z), on = N.phase === "car", near = d < 22 || row(p); if (on && N.moved) { if (N.best == null || d < N.best - 4) { N.best = d; N.lost = 0; } else if (!N.self) N.lost = (N.lost || 0) + dt; if (row(p) && p.z < K.gz()) N.lost = 0; if (N.lost > CT.net) N.net = true; }
+    if (near) N.lit = false; else if (on && N.lost > CT.lost) N.lit = true; const c = ctx.camera.position, tx = wx(PK.bench[0], K.gz()), tz = wz(PK.bench[0], K.gz()); N.sky.tick(dt, on && N.lit ? 1 : 0, tx - c.x, tz - c.z);
 }
 /** She comes by under her umbrella, whoever is standing there, says what she'd like to be true, and doesn't wait for the answer. */
 function passes(p) {
@@ -119,11 +126,12 @@ function noseIn(u) { const a = N.from || { x: PK.lane, z: K.gz() - 9, h: 0 }, b 
 function controls(ctl, dt) {
     const c = ctx.car, p = K.at({}); ctl.boost = false; if (N.phase === "in") { const a = noseIn(cl(N.at / IN)), b = noseIn(cl((N.at + dt) / IN)), d = Math.max(dt, 1e-3), X = wx(b.x, b.z), Z = wz(b.x, b.z); c.vx = (X - wx(a.x, a.z)) / d; c.vz = (Z - wz(a.x, a.z)) / d; c.pos.x = X - c.vx * dt; c.pos.z = Z - c.vz * dt; const dh = b.x - a.x || b.z - a.z ? Math.atan2(b.x - a.x, b.z - a.z) : b.h; c.h = wH(N.at < IN ? lerp(dh, b.h, ease(N.at / IN)) : b.h); Object.assign(ctl, { throttle: 0, brake: 0, hold: N.at >= IN, steer: 0 }); return true; }
     if (N.phase !== "car") { Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0 }); c.vx = c.vz = 0; return true; }
-    const hands = ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1; if (hands) { N.idle = 0; if (N.self) { N.self = false; N.home.off(); } } else if (c.speed < 0.6 && !N.self) { N.idle += dt; if (N.at > CT.self && N.idle > 6) N.self = true; } else if (!N.self) N.idle = N.moved ? N.idle + dt : 0; if (c.speed > 3) N.moved = true; if (N.moved && N.idle > 14) N.self = true;
+    const hands = !N.net && (ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1); if (N.net) N.self = true; if (hands) { N.idle = 0; if (N.self) { N.self = false; N.home.off(); } } else if (c.speed < 0.6 && !N.self) { N.idle += dt; if (N.at > CT.self && N.idle > 6) N.self = true; } else if (!N.self) N.idle = N.moved ? N.idle + dt : 0; if (c.speed > 3) N.moved = true; if (N.moved && N.idle > 14) N.self = true;
     const bend = p.x < -217 && p.x > -240 && p.z > -64 && p.z < -36, on = row(p), g = K.gz(), here = on && p.z > g - 24 && p.z < g + PK.reach, top = here ? CT.slow : on ? CT.row : bend ? 6.5 : CT.top;
     if (N.self && inTheWay(N, ctl, dt)) return true;
     if (N.self) { if (!bend && !on && (Math.abs(p.z + 55) > 6 || Math.cos(p.h + Math.PI / 2) < 0.2)) N.home.drive(ctl, dt, 8); else K.follow(ctl, p, Math.min(top, bend || on ? 7.6 : 10)); if (N.near && p.z > g - 9) input.pressed.interact = true; return true; }
     if (on || bend && Math.sin(p.h) < 0.3 && ctl.steer > -0.6 && !N.past) { N.lean = lerp(N.lean || 0, ctl.steer, tau(dt, 4)); K.follow(ctl, p, null, -N.lean * 0.32 * (on ? 1 : 0)); if (ctl.brake > 0 && c.vF < 0.4) { ctl.brake = 1; ctl.hold = true; } }
+    if (N.near && N.T.passes > 0 && p.z > g - 9) input.pressed.interact = true;      // (driven past it once, and there it is again: this time the car stops there, whatever her foot does)
     if (c.speed > top) { ctl.throttle = 0; if (c.speed > top + 1) ctl.brake = Math.max(ctl.brake, 0.4); }
     const X = EDGE; turnBack(N.home, ctl, dt, (dx, dz) => p.x < X[0] ? dx < -0.05 : p.x > X[2] ? dx > 0.05 : p.z < X[1] ? dz < -0.05 : p.z > X[3] ? dz > 0.05 : false); return true;      // (the town's edge)
 }
@@ -205,4 +213,4 @@ export const BEATS = [
         ["do", "ctclasp"], 2.0, "usedtothink", 1.0, ["do", "ctlooks", true], "nicegirl", ["do", "ctlooks", false], 2.0, "theysaidfive", 1.8, ["do", "cttitle"],
         ["do", "ctdoor"], "sitfront", "finehere", ["do", "ctback"], ["do", "ctseat"], 0.4, "cityhallplease", 1.6, ["beat", "end"]] },
 ];
-function dispose() { const n = N; N = null; if (!n) return; ASK.drop(); CARD.clear(); COAT.unseat(); if (n.walker) n.walker.dispose(); if (n.arm) n.arm.free(); for (const k of ["door", "back", "seat"]) view.shots[k] = SHOT[k]; film(false); n.wipe.free(); n.lamps.free(); n.x.removeFromParent(); n.x.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); if (n.L.carry) n.L.carry(null); if (n.held) n.held.removeFromParent(); n.L.confetti(false); if (n.bub) { n.bub.own.dispose(); n.bub.obj.removeFromParent(); } const M = n.M; M.wear({ coat: true, bakery: false, bag: true }); M.soaked(false); M.pose5(false); M.obj.removeFromParent(); const D = ctx.carDoors; if (D && D.has(ctx.car.model, -1)) D.set(ctx.car.model, -1, 0); ctx.car.showDriver(true); H.prompt(""); world.mode = "none"; }
+function dispose() { const n = N; N = null; if (!n) return; ASK.drop(); CARD.clear(); COAT.unseat(); if (n.walker) n.walker.dispose(); if (n.arm) n.arm.free(); for (const k of ["door", "back", "seat"]) view.shots[k] = SHOT[k]; film(false); n.wipe.free(); n.lamps.free(); n.sky.free(); n.x.removeFromParent(); n.x.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); if (n.L.carry) n.L.carry(null); if (n.held) n.held.removeFromParent(); n.L.confetti(false); if (n.bub) { n.bub.own.dispose(); n.bub.obj.removeFromParent(); } const M = n.M; M.wear({ coat: true, bakery: false, bag: true }); M.soaked(false); M.pose5(false); M.obj.removeFromParent(); const D = ctx.carDoors; if (D && D.has(ctx.car.model, -1)) D.set(ctx.car.model, -1, 0); ctx.car.showDriver(true); H.prompt(""); world.mode = "none"; }
