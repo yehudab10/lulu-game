@@ -94,7 +94,7 @@ export function enter(o = {}) {
     N.way = shortHall(S.set, { low }); N.way.g.position.set(HL.small[0], 0, HL.back); N.front = cityfront(S.set, { x: EX }); N.front.clock(50); N.T = string(); const own = g => { g.traverse(q => { if (q.isMesh) S.set.own(q.geometry, ...[].concat(q.material)); }); return g; };
     // (the bus and her car, once before the house and once as one sees them through the glass)
     N.bus = minibus(own); S.set.scene.add(N.bus.g); N.bus.g.scale.z = -1; N.bus.lamp.intensity = 5; N.bus.lamp.position.z = 0.2; N.bus.step.visible = false; N.car2 = S.car; N.lamp = hung(S.car, facts().went, 2.4);
-    for (const k in CAST) N.who[k].f.soaked && k !== "malka" && N.who[k].f.soaked(0.3); L.pose && L.pose("stand", 0); A.setMusic(null); faces(S.set.camera); steady(S.set.scene, 8); setState("smThirty"); const q = new URLSearchParams(location.search); void play(N, free && q.get("from") || "hall");
+    for (const k in CAST) N.who[k].f.soaked && k !== "malka" && N.who[k].f.soaked(0.3); L.pose && L.pose("stand", 0); A.setMusic(null); faces(S.set.camera); steady(S.set.scene, 10); setState("smThirty"); const q = new URLSearchParams(location.search); void play(N, free && q.get("from") || "hall");
 }
 registerState("smThirty", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
