@@ -3,10 +3,11 @@
 // `(name, ch, from, to)`: the scenes of a chapter from … to …, one after the other, and nobody touches anything. One that doesn't end by itself in PATIENCE is stepped over, and says so. Nothing is drawn for it (it's counted), so a minute of the story is a few seconds.
 // from "a,b,c": just these three (a way through the chapter that isn't the order of its list).
 const PATIENCE = 200 * 30, WALL = 14 * 60000;
+// shape: how the thing is held. Sideways one sees further to both sides, and more lamps may be wanted at once than upright: every set that has a pool (steady.js) is played again as a phone held sideways (fivelampsw*) and as an iPad (fivelampsp*). A new set with a pool belongs in there, too.
 /** Scenes that still change their lamps in the open picture: said, but not red. Whoever mends one takes it off. */
 const KNOWN = [];
-module.exports = (name, ch, from = "", to = "") => ({
-  name, byname: true, save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: "medium" } }, hasTouch: true, viewport: { width: 390, height: 844 },
+module.exports = (name, ch, from = "", to = "", shape = [390, 844]) => ({
+  name, byname: true, save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: "medium" } }, hasTouch: true, viewport: { width: shape[0], height: shape[1] },
   async run(t) {
     const p = t.page, origin = new URL(p.url()).origin, t0 = Date.now(); await p.goto(origin + "/3d/storymode.html?test&storymode=1"); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && __lulu3d.ctx.five`, "the story's page", 120000)) return;
     const all = await p.evaluate(async n => {
@@ -20,7 +21,7 @@ module.exports = (name, ch, from = "", to = "") => ({
       };
       hook("prerenderView", look); hook("prerender", look); W.jump = () => { at = null; }; return M["CH" + n].beats.map(b => [b.id, b.steps.some(s => s[0] !== "beat")]);
     }, ch);
-    const ids = all.map(b => b[0]), list = from.includes(",") ? from.split(",") : null, a = from && !list ? ids.indexOf(from) : 0, z = to ? ids.indexOf(to) : ids.length - 1, mine = list || ids.slice(a, z + 1), here = a >= 0 && z >= a && mine.every(b => ids.includes(b)); t.check("the scenes are there", here, ids.join(" ")); if (!here) return;
+    const ids = all.map(b => b[0]), list = from.includes(",") ? from.split(",").filter(Boolean) : null, a = from && !list ? ids.indexOf(from) : 0, z = to ? ids.indexOf(to) : ids.length - 1, mine = list || ids.slice(a, z + 1), here = a >= 0 && z >= a && mine.every(b => ids.includes(b)); t.check("the scenes are there", here, ids.join(" ")); if (!here) return;
     const shows = mine.filter(b => all.find(q => q[0] === b)[1]);      // (a scene that only leads on to another one has no picture, and nobody begins with it)
     const play = id => t.game(`(window.__lamps.jump(), ctx.five.open = ${ch}, ctx.five.begin(${ch}), ctx.five.play(${JSON.stringify(id)}), 0)`), over = [], ran = new Set();
     // from the first one to the last; then whatever has been left out on the way (a scene for somebody who does something), one by one
