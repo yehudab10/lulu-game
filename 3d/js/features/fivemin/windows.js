@@ -24,7 +24,7 @@ const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Ma
 /** v: along the string, by herself / when it pulls · more: whoever leaves it to the string is pulled faster and faster, so much on top · idle: seconds until it pulls · walk: off the string · reach: one hand's way · steps: how far back the lobby is, wherever she is · on, off: how far before a window its lamp goes on, how far behind it out · far: so far into the hall until all of them say it · enough: after so many knocks she passes two windows before there's a hand on one again (whoever knocks at each she comes to never got any farther) */
 export const GO = { v: 1.25, pull: 0.5, more: 1.5, idle: 2.6, walk: 1.45, reach: 0.62, steps: 6.3, on: 2.4, off: 2.0, far: 8.0, enough: 3 };
 /** How much light goes along behind her on the last stretch, where only the door is lit. */
-const BEHIND = 0.5;
+const BEHIND = 1.7;
 const FWD = PI, SX = 0.17;          // (she looks to -z · how far left of the string she goes)
 let N = null; export const now = () => N;
 const kind = () => ({ with: "with", back: "back" })[facts().came] || "late", SAYS = { late: "backinfive", back: "backinfive", with: "comeon" };
@@ -33,7 +33,7 @@ export const need = () => { fetchHome("windows"); return FOLK.ready("lulu"); };
 export function enter() {
     HUD.prompt(""); const low = !!ctx.gfx && ctx.gfx.tier === "low", S = hall({ low }), L = FOLK.lulu(), ph = new THREE.Group(); ph.add(P.box(0.070, 0.145, 0.010, "#23262f"), P.box(0.060, 0.128, 0.004, "#bcd4ff", 0, 0, 0.006)); ph.visible = false; S.set.scene.add(L.obj);
     N = { S, L, low, ph, t: 0, ht: 0, phase: "in", p: { x: H.string[0] - SX, z: -0.55 }, h: FWD, v: 0, idle: 0, hand: [0, 0], turn: 0, seen: new Set(), said: new Set(), out: new Set(), lit: 0, back: 0, yaw: FWD, off: { yaw: 0, up: 0 }, cam: new V3(), look: new V3(), snap: true, foot: 0, far: -0.55, log: [], ears: ears("windows"), torch: 0, shake: 0, kind: kind(), knocks: 0, done: new Set(), res: null };
-    L.socket("handL").add(ph); ph.position.set(0, 0.07, 0.03); L.feel("calm"); L.pose("stand", 0); string(); grip(true); S.back.position.z = 0; S.U.uBack.value = 0.02; place(); A.setMusic(null); N.behind = new THREE.PointLight("#9db4e6", 0, 4.6, 1.4); S.set.scene.add(N.behind); steady(S.set.scene, 5); setState("smWin");
+    L.socket("handL").add(ph); ph.position.set(0, 0.07, 0.03); L.feel("calm"); L.pose("stand", 0); string(); grip(true); S.back.position.z = 0; S.U.uBack.value = 0.02; place(); A.setMusic(null); N.behind = new THREE.PointLight("#cfc6dc", 0, 4.6, 1.4); S.set.scene.add(N.behind); steady(S.set.scene, 5); setState("smWin");
 }
 registerState("smWin", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
@@ -161,8 +161,8 @@ function tick(dt) {
     let near = 0, side = 0; for (let i = 0; i < H.n; i++) if (S.get(i, 1) > 0.4) { const w = at(i), d = Math.hypot(w.x - n.p.x, w.z - n.p.z), k = cl((4 - d) / 2.9); if (k > near) { near = k; side = w.side; } } if (S.at && S.get(S.N, 1) > 0.4) { near = cl((4 - Math.hypot(S.at.x - n.p.x, S.at.z - n.p.z)) / 2.9); side = S.at.side; }
     thumbs.stick(n.phase === "off" ? "on" : n.phase === "string" ? (n.opened && n.idle > 0.6 ? "soft" : "on") : n.phase === "all" ? "soft" : "off");
     n.ears.update({ t: n.t, near, pan: pan(side), open: n.opened && n.door == null ? cl(S.U.uOpen.value / 4) : 0, on: near > 0 ? 1 : 0 }); place(dt);
-    // behind the last window the only light is under the door before her: from behind she was a black spot. A little of the night goes along between her and the lens (1.1 has the same: night.js › INDOORS), so that one sees whose hair that is, and the hall stays dark
-    { const q = n.behind, c = S.set.camera.position, k = n.door != null && (n.phase === "string" || n.phase === "door") ? BEHIND : 0; q.intensity = k ? lerp(q.intensity, k, tau(dt, 2)) : 0; q.position.set(lerp(n.p.x, c.x, 0.6), 1.95, lerp(n.p.z, c.z, 0.6)); }
+    // behind the last window the only light is under the door before her: from behind she was a black spot. A little of the night goes along between her and the lens (as at home: night.js › INDOORS), so that one sees whose hair that is, and the hall stays dark
+    { const q = n.behind, c = S.set.camera.position, k = n.door != null && (n.phase === "string" || n.phase === "door") ? BEHIND : 0; q.intensity = k; q.position.set(lerp(n.p.x, c.x, 0.6), 1.95, lerp(n.p.z, c.z, 0.6)); }
 }
 
 export const COND = { wiin: () => !!N };
