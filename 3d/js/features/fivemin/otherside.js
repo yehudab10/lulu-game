@@ -70,6 +70,10 @@ const target = () => O.rt || (O.rt = new THREE.WebGLRenderTarget(4, 4, { minFilt
 const town = () => things(ctx.scene.children.filter(o => !keep(o))), _s = new THREE.Sphere(), _at = new THREE.Vector3();
 /** What of the town stands round where she comes up (over there; or `at`: back in today). */
 const round = (r, at) => { if (at) _at.copy(at); else _at.set(SIDE.in, 0, 0).applyMatrix4(O.T.here.matrixWorld); return town().filter(o => { const g = o.geometry; if (!g || !g.attributes.position) return false; if (!g.boundingSphere) g.computeBoundingSphere(); _s.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); return _s.center.distanceTo(_at) < _s.radius + r; }); };
+/** What has come into the street over there since (today() leaves it out of the puddles until then). */
+function* late(q) { const l = O && O.late; if (!l || !l.length) return; O.late = null; yield* q.shaders(l, PIC); yield* q.draws(l, PIC); }
+/** A long job, and every half a second whatever came meanwhile (not while a shader of the job's own is being built). */
+function* between(q, job) { let at = q.count.frames; for (const y of job) { yield y; if (y !== "frame" && q.count.frames - at > 30) { yield* late(q); at = q.count.frames; } } }
 function* getReady(q) {
     if (!q.hurry) yield 45; let l = town(); yield "frame"; yield* q.shaders(l, PIC); yield* q.draws(l, PIC);
     if (!O.two) { const t = O.T.o.twin(); yield* q.shaders(t.g.children, SCR); O.two = t; O.in.add(t.g); yield "frame"; } yield* q.draws([O.g.mesh, O.sky.mesh], SCR); yield* q.draws(O.two.g.children, SCR, true);
@@ -79,8 +83,8 @@ function* getReady(q) {
     // (and whatever else comes into the street until she's at the edge; the room for the picture only shortly before)
     while (O && O.side === "today" && !O.go) { if (O.px && (O.wait || O.T.tram || O.T.tramGone)) { const t = target(); if (t.width !== O.px[0] || t.height !== O.px[1]) { t.setSize(...O.px); ctx.renderer.initRenderTarget(t); yield "frame"; } } q.ready = true; yield O.wait ? 0 : 30; l = town(); yield "frame"; yield* q.shaders(l, PIC); yield* q.draws(l, PIC); }
     // over there: the way back
-    q.ready = true; while (O && (O.side !== "old" || O.go)) yield 5; if (!O || O.over) return; yield 60; q.ready = false;
-    { const s = street(LANE.street), p = streetPoint(s, LANE.zero + LANE.dir * dry.WAY.at, 0, {}), w = toWorld(p.x, p.z, {}), at = new THREE.Vector3(w.x, 0, w.z); l = round(130, at); yield "frame"; yield* q.shaders(l, PIC); yield* q.draws(l, PIC, true); l = town(); yield "frame"; yield* q.shaders(l, SCR); yield* q.draws(l, SCR); yield* dry.ahead(q, PIC, SCR); }
+    q.ready = true; while (O && (O.side !== "old" || O.go)) yield 5; if (!O || O.over) return; yield 60; O.sure = true; yield* late(q); q.ready = false;
+    yield* between(q, (function* () { const s = street(LANE.street), p = streetPoint(s, LANE.zero + LANE.dir * dry.WAY.at, 0, {}), w = toWorld(p.x, p.z, {}), at = new THREE.Vector3(w.x, 0, w.z); l = round(130, at); yield "frame"; yield* q.shaders(l, PIC); yield* q.draws(l, PIC, true); l = town(); yield "frame"; yield* q.shaders(l, SCR); yield* q.draws(l, SCR); yield* dry.ahead(q, PIC, SCR); })());
     while (O && !O.over) { q.ready = true; yield O.wait ? 0 : 30; if (O.go) continue; l = town(); yield "frame"; yield* q.shaders(l, PIC); yield* q.draws(l, PIC); }
 }
 /** (all of it at once: whatever isn't there yet) */
@@ -89,7 +93,7 @@ export function warm() { if (!O || O.over) return; if (!O.two) { O.two = O.T.o.t
 export const ready = () => (O && !O.q.ready && (O.side === "old" || !beside()) ? new Promise(res => { O.q.hurry = O.q.blind = true; O.wait = { t: 0, go: () => { if (O) O.q.blind = false; res(); }, dark: true }; }) : null);
 hook("prerender", () => { if (!O || !O.q || ctx.state !== "playing") return; O.q.tick(); }, 9000.5);
 /** Another graphics level: other shaders. */
-on("gfx", () => { if (!O || O.over || O.tier === (ctx.gfx && ctx.gfx.tier)) return; O.tier = ctx.gfx && ctx.gfx.tier; if (O.rt) { O.rt.dispose(); O.rt = null; target(); } O.q.end(); if (!O.go) { O.q = new Rehearsal(getReady); O.q.hurry = !!O.wait; } });
+on("gfx", () => { if (!O || O.over || O.tier === (ctx.gfx && ctx.gfx.tier)) return; O.tier = ctx.gfx && ctx.gfx.tier; O.sure = false; if (O.rt) { O.rt.dispose(); O.rt = null; target(); } O.q.end(); if (!O.go) { O.q = new Rehearsal(getReady); O.q.hurry = !!O.wait; } });
 /** Whoever begins in the sun afterwards needs none of it. */
 export function none() { O.q.end(); }
 /** She's back in today for good: nothing of it is needed any more. */
@@ -216,7 +220,8 @@ function light() {
 }
 /** Today, for the puddles over there: straight through the road while the two are feet to feet; and the same once the old street stands up: it hangs under it, turned over, no mirror picture. */
 function today(cam, size, fine) {
-    if (O.go && O.sure) for (const o of town()) if (o.visible && !O.q.knows(o, PIC)) { O.hid.push(o); o.visible = false; }      // (a flyer in the wind, somebody's poster: what comes into the street while it turns over has no shader yet, and isn't in the picture before it has turned)
+    // (a flyer in the wind, somebody's poster, the river farther on: what comes into the street once it turns over has no shader yet. It isn't in the picture before it has one, and getReady sees to that as soon as the street has turned)
+    if (O.sure && !O.q.done) for (const o of O.late = O.q.unseen(ctx.scene.children.filter(o => !keep(o)), PIC)) { O.hid.push(o); o.visible = false; }
     const r = ctx.renderer, v = O.cam, w = Math.max(4, Math.round(size.x * fine)), h = Math.max(4, Math.round(size.y * fine)), mir = O.side === "old"; const R = target(); if (R.width !== w || R.height !== h) R.setSize(w, h); cam.updateMatrixWorld(); const y = O.T.here.matrixWorld.elements[13] + 0.12;
     v.matrixWorld.copy(cam.matrixWorld); if (mir) { _p.set(0, SIDE.y, 0).applyMatrix4(O.T.here.matrixWorld); _d.set(1, 0, 0).transformDirection(O.T.here.matrixWorld); v.matrixWorld.premultiply(_r.makeTranslation(-_p.x, -_p.y, -_p.z)).premultiply(_r.makeRotationAxis(_d, PI)).premultiply(_r.makeTranslation(_p.x, _p.y, _p.z)); }
     // (upright one looks up the middle of the street, where today has only sky: the houses come nearer from both sides, and are a little taller)

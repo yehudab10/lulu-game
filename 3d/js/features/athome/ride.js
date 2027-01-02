@@ -4,16 +4,14 @@
 //     every(dt) { … R.tick(dt); this.M.to("motor", …R.hum); }                       this.L = { x, z, h, to, v }: where she stands (the scene puts her there, once a frame)
 //     await R.starts(l)     alone in there; the panel; ✋; up it goes. l: { p: the figure }           await R.doors(1)     they open. R.lights(true, near, far): the room's light is the cab's as long as she's in it; false: as it was
 //     R.shown = false: she's out
-//   ears: "ride" (NEEDS) or have its sounds among your own
+//   Its sounds are the scene's to fetch, among its own: "motor", "shutter-pull", "bulb-click" ("ride" is the name of season 1's, fivemin/sound.js)
 import * as THREE from "three";
 import { rumble } from "../../input.js";
 import { buildCab } from "../apartments/parts.js";
 import { LOBBYF, floorList, PENTHOUSE } from "../apartments/data.js";
-import { NEEDS } from "../fivemin/sound.js";
 import { Buttons } from "./lobbythings.js";
 import { isWide } from "./still.js";
 import { V3, PI, lerp, tau } from "./walkin.js";
-NEEDS.ride = ["motor", "shutter-pull", "bulb-click"];
 /** The cab's own metres (apartments/parts.js) → the room's; where the doors are */
 const Z0 = -1.10, W = (x, y, z) => [-x, y, Z0 - z]; export const DOORS = 2.9;
 /** where she stands: in the cab, at the buttons (upright, lying down), before the doors: x, z, turn */

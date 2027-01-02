@@ -24,7 +24,7 @@ import { layout61, shots61, things, SPOT, DISH, HER } from "./lampfolk.js";
 import { PLACES } from "./bow.js";
 import { hangs } from "./hairspoon.js";
 import "./turnlines.js";
-Object.assign(X.LOOPS, { "murmur-twenty": 14 }); Object.assign(X.TAKES, { "plate-soft": 5 }); X.NEEDS.lamp61 = ["murmur-twenty", "roar-twenty", "cheer-all", "stop-tick", "stop-thump", "lamp-off", "lamp-on", "stop-steps", "slippers", "dish-give", "plate-soft", "chair-out"];
+Object.assign(X.LOOPS, { "murmur-twenty": 14 }); X.NEEDS.lamp61 = ["murmur-twenty", "roar-twenty", "cheer-all", "stop-tick", "stop-thump", "lamp-off", "lamp-on", "stop-steps", "slippers", "dish-give", "plate-soft", "chair-out"];
 export const need = () => Promise.all([needFullroom(), readyOutside(), X.load("lamp61")]);
 export const open = async (o = {}) => { await need(); return new LampRoom(o); };
 /** how long nobody does anything before it happens by itself, seconds · how long it takes then */
