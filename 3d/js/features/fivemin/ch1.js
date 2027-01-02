@@ -35,8 +35,8 @@ export const CH1 = { n: 1, name: "THE BULB", beats: [
     { id: "ride", from: { car: { s: 17520 }, load: true, mirel: "car" }, steps: [
         0.9, ["go", "sweater"], "dry", "whomade", "mybubbe", 0.5, ["go", "lookdown"], 0.7, "stitch", 1.4,
         ["until", "moved", [[22, "drivenow"]]], 2.2, "whatbox", "bulb", "garage", "stuff", ["go", "lookaway"],
-        ["until", "curve"], "brake", "braking", "init", "justgot", 1.2, ["go", "wipe"],
-        ["until", "board"], "checkagain", ["go", "laugh"], 2.6, "sticks", "whenwhat", "watchroad",
+        ["until", "curve"], "brake", "braking", "init", "justgot", 1.2, ["go", "wipe"], 1.0, "sticks", "whenwhat", "watchroad",
+        ["until", "board"], "checkagain", ["go", "laugh"],
         ["until", "atlight"], ["beat", "foot"] ] },
     { id: "alone", from: { car: { s: 17300 }, load: true, mirel: "far" }, steps: [["until", "board"], "checkagain", ["until", "atlight"]] },
     // 1.6 · up the outside, and once round
