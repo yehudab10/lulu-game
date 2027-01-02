@@ -11,18 +11,19 @@ module.exports = { name: "glidewall", query: "&enable=world,foot,town,decor", sa
   await g(`L3.startRun({ mode: "cruise" })`);
   if (!await t.until(`__lulu3d.ctx.state === "footRun" && __lulu3d.ctx.foot.phase === "walk"`, "on foot at home", 60000)) return;
   await t.frames(60);
-  await t.L(`import("./js/core/ctx.js").then(({ ctx, hook }) => { const G = window.__gw = { rows: null }; let last = null; hook("tick", () => { if (G.spin) ctx.cam.free.yaw += 2.1 / 30; const p = ctx.camera.position; if (G.rows && last) G.rows.push(Math.hypot(p.x - last[0], p.y - last[1], p.z - last[2])); last = [p.x, p.y, p.z]; }); })`);
-  let late = 0, cuts = 0, glides = 0; const seen = [];
+  await t.L(`import("./js/core/ctx.js").then(({ ctx, hook }) => { const G = window.__gw = { rows: null }; let last = null; hook("tick", () => { if (G.spin) ctx.cam.free.yaw += 2.1 / 30; const p = ctx.camera.position; if (G.rows && last) { G.rows.push(Math.hypot(p.x - last[0], p.y - last[1], p.z - last[2])); G.cut = Math.max(G.cut || 0, ctx.cam.cutFrame || 0); } last = [p.x, p.y, p.z]; }); })`);
+  let late = 0, cuts = 0, glides = 0; const seen = [], hops = [];          // (hops: a first frame that leaps without being a cut to the rig's own place)
   for (const [side, back, dist] of SPOTS) {
     await g(`(() => { const h = ctx.home, p = ctx.foot.pos; if (!window.__gw.home) window.__gw.home = [p.x, p.z, ctx.foot.facing || 0]; const [x, z, f] = window.__gw.home; p.x = x + Math.cos(f) * ${side} + Math.sin(f) * ${back}; p.z = z - Math.sin(f) * ${side} + Math.cos(f) * ${back}; ctx.cam.snap(); return true; })()`);
     await t.frames(12);
     for (let i = 0; i < 16; i++) {
-      await g(`(() => { const p = ctx.foot.pos, a = ${i} / 16 * Math.PI * 2, c = ctx.camera; c.position.set(p.x + Math.sin(a) * ${dist}, 2.6, p.z + Math.cos(a) * ${dist}); c.lookAt(p.x, 1.4, p.z); ctx.cam.blend(0.8); window.__gw.rows = []; return true; })()`);
+      await g(`(() => { const p = ctx.foot.pos, a = ${i} / 16 * Math.PI * 2, c = ctx.camera; c.position.set(p.x + Math.sin(a) * ${dist}, 2.6, p.z + Math.cos(a) * ${dist}); c.lookAt(p.x, 1.4, p.z); ctx.cam.blend(0.8); window.__gw.rows = []; window.__gw.f0 = ctx.frames; window.__gw.cut = 0; return true; })()`);
       await t.frames(28);
-      const r = await g(`(() => { const r = window.__gw.rows; window.__gw.rows = null; return r; })()`);
+      const [r, said] = await g(`(() => { const G = window.__gw, r = G.rows; G.rows = null; return [r, G.cut >= G.f0]; })()`);
       // (r[0] is our own putting it there, r[1] the first frame after: a cut's place)
       const rest = r.slice(2), j = Math.max(0, ...rest), first = r[1] || 0;
       if (j > JUMP) { late++; seen.push(`${side}/${i}: ${j.toFixed(1)} m on frame ${rest.indexOf(j) + 3}`); } else if (first > JUMP) cuts++; else glides++;
+      if (first > JUMP && !said) hops.push(`${side}/${i}: ${first.toFixed(1)} m`);
     }
   }
   // a slow turn all the way round her (what the lens does by itself behind a walker, or under a thumb), at places with a wall on one side
@@ -54,5 +55,6 @@ module.exports = { name: "glidewall", query: "&enable=world,foot,town,decor", sa
   t.check("…and never in her hair", head >= 0.95, `nearest ${head} m from her head`);
   t.check("the lens comes in before a wall gets between, not in one frame when it has", Math.max(...pops) <= JUMP, `the longest step at each place: ${pops.join(", ")} m (in the first 8 frames ${popStart}); ${JSON.stringify(popHow)}`);
   t.check("no glide jumps on its way", late === 0, `${late} did: ${seen.slice(0, 6).join(", ")}`);
+  t.check("a picture that starts behind a wall comes in fast, not in one frame", hops.length === 0, `${hops.length} did: ${hops.slice(0, 8).join(", ")}`);
   t.check("where a wall stands between it cuts at once, where none does it glides", cuts > 0 && glides > 0, `${cuts} cut, ${glides} glided, ${late} jumped`);
 } };

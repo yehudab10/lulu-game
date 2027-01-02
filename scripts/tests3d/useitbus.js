@@ -157,13 +157,17 @@ async function body(t, pages) {
   await t.page.mouse.click(hop.x, hop.y);
   t.check("…and she's off, on the sidewalk side", await A.until(`!${BD}.B.riding && ctx.foot.debug.F.phase === "walk" && ctx.foot.debug.F.lulu.obj.visible`, "A hops off", 5000));
   // …and while it still stands where she got on (the ✋ said HOP OFF and did nothing till it drove)
-  let tried = false;
+  // (it stands 8 s by the clock on the wall, and her two seconds on board are the game's: at 12 frames a second it had driven off every time before she could ask. So that
+  //  clock waits for her at the stop, on her screen: how long a bus stands isn't what is asked here)
+  let tried = false; const wall = on => g(`(() => { const T = ctx.openworld.debug.TT; if (${on}) { const at = T.clock ? T.clock() : ctx.party.clock(); let was = T.clock; Object.defineProperty(T, "clock", { configurable: true, get: () => () => at, set: v => { was = v; } }); window.__wall = () => { delete T.clock; T.clock = was; window.__wall = null; }; } else if (window.__wall) window.__wall(); return true; })()`);
   for (let k = 0; k < 4 && !tried; k++) {
     if (!await A.until(`(() => { const b = ${BD}.busNow(); return !!b && b.stop >= 0 && b.wait > 5; })()`, "the bus at a stop", 400000)) return;
+    await wall(true);
     await g(`(() => { const b = ${BD}.busNow(), d = ${BD}.door(b.c), F = ctx.foot.debug.F, x = d.x - Math.sin(b.c.h) * 1.5, z = d.z - Math.cos(b.c.h) * 1.5; F.pos.set(x, 0, z); F.lulu.obj.position.set(x, 0, z); F.lulu.obj.rotation.y = Math.atan2(d.x - x, d.z - z); return true; })()`);
     await A.frames(4); await t.key("e"); if (!await A.until(`!!${BD}.B.riding && !!ctx.foot.debug.F.script && !!ctx.foot.debug.F.script.hand`, "on it: the ✋ says HOP OFF", 20000)) return;
     const t0 = await g(`ctx.time`); await A.until(`ctx.time > ${t0} + 2.2`, "two seconds on board", 20000);          // (not the words over the ✋: they came only once it drove, and this check passed by itself)
     const stood = await g(`${BD}.busNow().stop >= 0`); await t.key("e"); const offNow = await A.until(`!${BD}.B.riding && ctx.foot.debug.F.phase === "walk"`, "A steps off", 6000);
+    await wall(false);
     if (!stood) { console.log("   it drove before she asked"); continue; } tried = true; t.check("at the stop she got on at: HOP OFF lets her off there too", offNow);
   }
   if (!tried) t.check("she asked while the bus still stood", false);

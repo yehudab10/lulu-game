@@ -294,6 +294,9 @@ module.exports = {
   /** Ignore a known, explained case: kind + a regex source on the message. */
   async allow(t, kind, re) { return t.L(`(window.__qa.allow.push({ kind: ${JSON.stringify(kind)}, re: new RegExp(${JSON.stringify(re)}) }), true)`); },
   /** The test itself just moved her / the car (a debug teleport): that's a declared cut, not a glitch. */
+  // (CUT: the same, to write into the very step that moves her. As two messages the machine may run more than two frames between them, and the test's own teleport was
+  //  reported: "Lulu moved 200.7 m in one frame", one night)
+  CUT: `(window.__qa.cutF = ctx.frames + 2, window.__qa.last = null)`,
   async moved(t) { return t.L(`(window.__qa.cutF = __lulu3d.ctx.frames + 2, window.__qa.last = null, true)`); },
   async pause(t, on = false) { return t.L(`(window.__qa.on = ${!!on}, window.__qa.last = null, true)`); },
   /** One check per glitch kind in `kinds` (default: all) for a segment; prints every issue as detail. */

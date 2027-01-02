@@ -32,8 +32,7 @@ module.exports = {
       return null; })`);
     // park the car at a world point with a heading, standing still, and let the camera settle
     const park = async (x, z, h, frames = 24) => {
-      await W.moved(t);
-      await g(`(() => { const car = ctx.car, n = ctx.world.road.nearest(${x}, ${z}, car.s, {}); car.place(${x}, ${z}, ${h}); car.s = n.s; car.d = n.d; car.vx = car.vz = car.vF = 0; ctx.cam.snap(); return true; })()`);
+      await g(`(() => { ${W.CUT}; const car = ctx.car, n = ctx.world.road.nearest(${x}, ${z}, car.s, {}); car.place(${x}, ${z}, ${h}); car.s = n.s; car.d = n.d; car.vx = car.vz = car.vF = 0; ctx.cam.snap(); return true; })()`);
       await t.frames(frames);
     };
 

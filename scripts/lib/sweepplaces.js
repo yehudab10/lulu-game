@@ -333,8 +333,7 @@ function make(t) {
   /** Into a door from the street with the real ✋; → true when the room is up. */
   const enter = async (d, where) => {
     await onFoot();
-    await W.moved(t);
-    await g(`(() => { const F = ctx.foot.debug.F, a = ${JSON.stringify(d.at)}; F.peds.length = 0; F.pos.set(a.x + a.nx * 1.4, 0.05, a.z + a.nz * 1.4); F.vel.set(0, 0, 0); F.lulu.obj.rotation.y = Math.atan2(-a.nx, -a.nz); ctx.cam.snap(); return true; })()`);
+    await g(`(() => { ${W.CUT}; const F = ctx.foot.debug.F, a = ${JSON.stringify(d.at)}; F.peds.length = 0; F.pos.set(a.x + a.nx * 1.4, 0.05, a.z + a.nz * 1.4); F.vel.set(0, 0, 0); F.lulu.obj.rotation.y = Math.atan2(-a.nx, -a.nz); ctx.cam.snap(); return true; })()`);
     await t.frames(6);
     const pr = await g(`(() => { const pr = ctx.foot.debug.interactables(); return pr ? { label: pr.label, mine: pr.ent === ctx.foot.spots()[${d.i}] } : null; })()`);
     if (!pr || !pr.mine) { t.check(`${where}: at its door the ✋ is the door`, false, JSON.stringify(pr)); return false; }

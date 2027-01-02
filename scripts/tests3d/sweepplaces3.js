@@ -41,8 +41,7 @@ module.exports = {
       const pr = await g(`(() => { const pr = ctx.foot.debug.interactables(); return pr ? pr.label : "nothing"; })()`);
       t.check(`chased (${ch}): the shul's ✋ doesn't offer to go in («${pr}»)`, !/SHUL|ENTER|GO IN/i.test(pr) || !ch);
       if (front) {
-        await W.moved(t);
-        await g(`(() => { const F = ctx.foot.debug.F, a = ${JSON.stringify(front)}; F.pos.set(a.x + a.nx * 1.4, 0.05, a.z + a.nz * 1.4); F.vel.set(0, 0, 0); ctx.cam.snap(); return true; })()`);
+        await g(`(() => { ${W.CUT}; const F = ctx.foot.debug.F, a = ${JSON.stringify(front)}; F.pos.set(a.x + a.nx * 1.4, 0.05, a.z + a.nz * 1.4); F.vel.set(0, 0, 0); ctx.cam.snap(); return true; })()`);
         await t.frames(8);
         const lb = await g(`(() => { const pr = ctx.foot.debug.interactables(); if (pr && pr.ent && pr.ent.act) pr.ent.act(); return pr ? pr.label : "nothing"; })()`);
         await t.frames(20);
@@ -57,8 +56,7 @@ module.exports = {
     await t.L(`Promise.all([import("./js/features/realestate/house.js"), import("./js/features/realestate/market.js")]).then(([re, mk]) => { window.__dm = { re, mk }; return true; })`);
     {
       await S.onFoot();
-      await W.moved(t);
-      const ap = await g(`(() => { const F = ctx.foot.debug.F, s = ctx.foot.spots().find(s => s.short === "HOUSE"); if (!s || !ctx.homes || !ctx.homes.homes) return null;
+      const ap = await g(`(() => { ${W.CUT}; const F = ctx.foot.debug.F, s = ctx.foot.spots().find(s => s.short === "HOUSE"); if (!s || !ctx.homes || !ctx.homes.homes) return null;
         const h = ctx.homes.homes().filter(h => h.ap && h.ap.nx != null).find(h => { F.pos.set(h.ap.x + h.ap.nx * 0.6, 0.05, h.ap.z + h.ap.nz * 0.6); return !!s.pos(); });
         if (!h) return null; F.vel.set(0, 0, 0); ctx.cam.snap(); return { x: h.ap.x, z: h.ap.z, nx: h.ap.nx, nz: h.ap.nz, name: h.name }; })()`);
       if (t.check(`a stranger's front door to knock on (${ap && ap.name})`, !!ap)) {
