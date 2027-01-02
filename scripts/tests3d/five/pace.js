@@ -1,10 +1,11 @@
 // Story Mode: HOW LONG IT TAKES, for somebody who presses the hand when it's there, and for somebody who never does anything. A stretch of a chapter is played in one piece, once each way; every scene's seconds are printed.
 // What has to hold: both get to the end, by themselves; whoever does something is there sooner than whoever doesn't; and it takes no longer than `most` says (seconds, for the one who does).
-// (name, { ch, from: the scene it begins with, until: the one it stops before (left out: to the end of the chapter), facts, most, ways: ["tap", "nothing", "gas"], every: seconds between two pictures, wide })
+// (name, { ch, from: the scene it begins with, until: the one it stops before (left out: to the end of the chapter), facts, most, ways: ["tap", "nothing", "gas"], every: seconds between two pictures, for whoever asks for them (--shots; not at night: on GitHub's machines a picture of the last scene takes ten seconds), wide })
 //   tap: a finger on the hand, 0.8 s after it's there, and again every 2.5 s as long as it stays · gas: the pedal down in the scenes named in `drives`, else like tap · nothing: nothing
 module.exports = (name, { ch, from, until = "", facts = {}, most = 0, ways = ["tap", "nothing"], drives = [], every = 0, wide = false }) => ({
   name, save2d: { totalCoins: 777, ownedSkins: ["pink", "blue"], selectedSkin: "pink" }, save3d: { settings: { quality: process.env.FIVE_LOOK || "low" } }, hasTouch: true, viewport: wide ? { width: 844, height: 390 } : { width: 390, height: 844 },
   async run(t) {
+    if (!process.argv.includes("--shots")) every = 0;
     const p = t.page, origin = new URL(p.url()).origin, X = "__lulu3d.ctx.five", errors0 = t.errors.length, sum = {};
     await p.goto(origin + "/3d/storymode.html?test&storymode=1"); if (!await t.until(`window.__lulu3d && __lulu3d.state === "title" && ${X}`, "the story's page", 170000)) return;
     await p.evaluate(() => { window.__pace = { hand: () => { const e = [...document.querySelectorAll(".prompt")].find(e => e.checkVisibility() && +getComputedStyle(e).opacity > 0.5), r = e && e.getBoundingClientRect(); return r && r.width ? [r.left + r.width / 2, r.top + r.height / 2] : null; } }; });
