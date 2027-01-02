@@ -19,6 +19,7 @@ import * as HANDS from "./holdhand.js";
 import { horn } from "./holdhorn.js";
 import { looks } from "./holdcars.js";
 import * as ALOFT from "./aloft.js";
+import { padSign } from "./night.js";
 const V3 = THREE.Vector3, PI = Math.PI, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => (k = cl(k), k * k * (3 - 2 * k)), tau = (dt, r) => 1 - Math.exp(-dt * r);
 /** lead: one sees the wind come for so long · every: from one gust to the next · push: how far it moves the light (radians; empty: once nobody's there any more) · help: so long the cars wait, then she does it herself
  *  astray: a hand that keeps the light off the road for so long: while there's somebody to bring through she takes it back and holds it (keeps: how long, every time more: longer), after that it's a hand that has let go
@@ -52,7 +53,7 @@ const written = () => lines(facts().wrote, facts().own);
 registerState("smHold", {
     hud: true, touch: true, pausable: true, world: false, driving: false,
     enter() { if (!N) return; N.was = input.stick2d; input.stick2d = true; document.body.classList.add("lulu-interior"); for (const [k, f] of FINGER) addEventListener(k, f, true); A.updateEngine(0, 0, 0, 0, false, false); N.S.set.show(); },
-    exit() { if (!N) return; for (const [k, f] of FINGER) removeEventListener(k, f, true); input.stick2d = N.was; document.body.classList.remove("lulu-interior"); const n = N; N = null; n.W.stop(); n.S.dispose(); ctx.view = null; },
+    exit() { if (!N) return; HUD.prompt(""); for (const [k, f] of FINGER) removeEventListener(k, f, true); input.stick2d = N.was; document.body.classList.remove("lulu-interior"); const n = N; N = null; n.W.stop(); n.S.dispose(); ctx.view = null; },
     update(dt, Pr) { if (N) tick(dt, Pr); },
 });
 addTouchButton({ id: "hdHand", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && N.want) });
@@ -124,11 +125,13 @@ function lens(dt) {
     c.position.copy(_a); c.position.x += Math.sin(n.t * 0.5) * 0.010 * sway; c.position.y += Math.sin(n.t * 0.83) * 0.006 * sway; _b.x += (n.shot === "out" || n.shot === "stare" ? cl(n.th, -0.16, 0.16) * 0.9 : 0) + n.wind * 0.03 * Math.sin(n.t * 9) * sway; c.up.set(0, 1, 0); c.lookAt(_b); if (Math.abs(c.fov - f) > 1e-3) { c.fov = f; } c.updateProjectionMatrix();
 }
 const _a = new V3(), _b = new V3();
+/** When one sees which button it is: as long as her hand isn't on it yet; the first seconds, until somebody has used it; and whenever there's something to do, the wind coming or the light beside the road. Otherwise nothing says anything, and nothing says one may stop. */
+const asks = n => n.want && (!holding(n.phase) && n.phase !== "letting" || !n.touch && n.phase === "cars" || !!n.gust && n.gust.t < HOLD.lead && !(n.brace > 0) || Math.abs(n.th) > (n.phase === "empty" ? HOLD.hair : 0.02) && !n.coming);
 function tick(dt, Pr) {
     const n = N; n.t += dt; const use = !!(Pr && (Pr.interact || Pr.confirm)), tapped = n.tap; n.tap = false; if (n.want && (use || tapped)) n.hit = true; const on = holding(n.phase) || n.phase === "letting"; THUMBS.stick(on ? "soft" : "off");
     if (on) { if (use || tapped) nudge(); steer(dt); } wind(dt); if (N !== n) return; light(dt); if (n.phase === "letting" && n.lt > 0.5) hold(false); else if (!n.holds && n.phase !== "done") { n.armA = lerp(n.armA, n.th, tau(dt, 9)); if (Math.abs(n.armA - n.th) < 0.03) hold(true); } drive(dt); arms(dt);
     if (n.shut >= 1 && n.phase !== "done") { n.since = (n.since || 0) + dt; if (n.phase === "empty" && n.since > HOLD.five && n.two > 0.9 && n.still > 2.2) { n.phase = "done"; n.kind = n.fetched ? "again" : "five"; n.held = true; n.log.push(n.kind); } }
-    const U = n.S.U; n.W.update({ t: n.t, wind: 0.12 + n.wind * 0.8, windZ: 0, calm: n.calm }); U.uWind.value.x += (-2 - U.uWind.value.x) * (n.gust ? 0 : tau(dt, 0.8)); lens(dt); n.S.update(dt, n.t); if (n.U2) { n.U2.day(U.uDay.value); n.U2.tick(dt); }
+    const U = n.S.U; n.W.update({ t: n.t, wind: 0.12 + n.wind * 0.8, windZ: 0, calm: n.calm }); U.uWind.value.x += (-2 - U.uWind.value.x) * (n.gust ? 0 : tau(dt, 0.8)); lens(dt); n.S.update(dt, n.t); if (n.U2) { n.U2.day(U.uDay.value); n.U2.tick(dt); } padSign(n, asks(n) ? n.S.tiller.localToWorld(_a.set(0.16, 0, -1.50)) /* (beside the grip: right over it is the last car, just leaving) */ : null, n.S.set.camera);
     for (const q of [...n.w]) { q.t += dt; const r = q.fn(dt); if (r || q.t >= q.max) { n.w.splice(n.w.indexOf(q), 1); q.res(!!r); } }
 }
 /** Something runs from 0 to 1 in so many seconds. */
