@@ -140,7 +140,7 @@ export class Corner {
     }
     /** sitting in it, looking straight ahead, going wherever the row goes · and out of the gap, because of who's standing there now */
     sits(dt) {
-        const C = this.car, H = this.him; if (C.st === "rides") { const q = this.row.at(2); C.x = GAP; C.z = q.z; C.y = q.y; H.look += (0 - H.look) * tau(dt, 8); H.lean += (0 - H.lean) * tau(dt, 8); if (q.k < 1) C.s = 0; else C.s += dt; H.arm += ((q.k < 1 ? 1 : 0) - H.arm) * tau(dt, 12); if (C.s > 5) { C.st = "parked"; C.s = 0; H.chased = 0; } }
+        const C = this.car, H = this.him; if (C.st === "rides") { const q = this.row.at(2); C.x = GAP; C.z = q.z; C.y = q.y; H.look += (0 - H.look) * tau(dt, 8); H.lean += (0 - H.lean) * tau(dt, 8); if (q.k < 1) C.s = 0; else C.s += dt; H.arm += ((q.k < 1 ? 1 : 0) - H.arm) * tau(dt, 12); if (C.s > (this.hurry ? 1.2 : 5)) { C.st = "parked"; C.s = 0; H.chased = 0; } }
         if (C.st === "leaves") { C.s += dt; const m = this.mark; C.u = Math.max(0, 1 - Math.max(0, C.s - 0.5) / 1.5); const q = this.way(C.u); C.x = q[0]; C.z = q[1]; C.a = q[2]; C.blink = -m.dir; if (C.u <= 0) { C.v = 1.5; C.st = "goes"; this.watches = false; } }
         if (C.st === "goes") { const m = this.mark; C.v += (PACE.car - C.v) * tau(dt, 2); C.blink = 0; C.x += Math.cos(C.a) * C.v * dt; C.a += wrap((Math.cos(C.a) > 0 ? 0 : PI) - C.a) * tau(dt, 4); void m; if (Math.abs(C.x) > PLACE.far + 0.3) this.enters(1.2); }
     }
