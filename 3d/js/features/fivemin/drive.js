@@ -22,6 +22,7 @@ import { Rail, carOn, hands, inTheWay } from "./drrail.js";
 import { Walker } from "./drwalk.js";
 import { Headway, HEAD } from "./headway.js";
 import { Homeward, route } from "./homeward.js";
+import { Wayword } from "./wayword.js";
 import { lot } from "./lot.js";
 import { cue, promptAt } from "./night.js";
 import { fetchHome } from "./ears.js";
@@ -29,12 +30,12 @@ import { facts } from "./state.js";
 import { glance } from "./glance.js";
 import { world, mirelTo, fade } from "./stage.js";
 import { hideTagged } from "../town/kit.js";
-import { toLocal, wx, wz, wH } from "../town/plan.js";
+import { toLocal, wx, wz, wH, movesFrom, blocked } from "../town/plan.js";
 import { again } from "./loading.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), lerp = (a, b, k) => a + (b - a) * k, ease = k => { k = cl(k); return k * k * (3 - 2 * k); }, tau = (dt, r) => 1 - Math.exp(-dt * r), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), PK = K.PK, G = PK.ground, Q90 = Math.PI / 2;
-/** Places in the town's own metres (x, z), speeds in metres a second, times in seconds. spot: the last car before the Parkway, which leaves · chair, man, gate: what stands in the other gaps · again: she hasn't come to it by then, so the next one beside her leaves · idle: nobody's hands on anything.
+/** Places in the town's own metres (x, z), speeds in metres a second, times in seconds. spot: the last car before the Parkway, which leaves · chair, man, gate: what stands in the other gaps · again: she hasn't come to it by then, so the next one beside her leaves · leaves: so far before her it begins to go, so that she needn't wait for it · astray: so long off the way round the block, and early: not before that, and one beside her leaves, too · late: from then on it hurries a little. clear: on that drive whoever is ahead of her, up to so far away, makes room (m). idle: nobody's hands on anything. alone: so fast the car takes the cake home by itself then, and gives: so long the bus stands in its way (with a hand on something: until somebody honks, or much longer).
  *  hole: the pothole on East 8th · waits: Getz stands there till she comes out between the houses · away: as long as she has no car he gets no farther · gap: then he is this far ahead of her, however fast she drives · stop: where the truck gives up · car: where hers comes to stand behind it · bus: across both lanes, just past the bench · door: the kitchen's. sky: the hour at each scene. */
-export const DR = { from: [-233.5, 118], spot: [-222.9, 40.4], chair: [-200.3, 149.7], man: [-72.2, 96], gate: [-134.1, 49.6], again: 56, idle: 5, top: { look: 10.5, after: 14, cake: 12.5 }, hole: [-166.7, 12], waits: 8.5, away: 85, gap: 17, stop: [-166.75, 229], car: [-166.75, 217.2], bus: [-247.2, 68, 2.2], door: [118.95, -67.5], here: [118.6, -59.4], timer: 300,
+export const DR = { from: [-233.5, 118], spot: [-222.9, 40.4], chair: [-200.3, 149.7], man: [-72.2, 110], gate: [-134.1, 49.6], again: 56, idle: 5, net: 5, leaves: 84, astray: 7, early: 34, late: 45, top: { look: 13, after: 14, cake: 12.5 }, alone: 12.2, gives: 2, clear: 150, hole: [-166.7, 12], waits: 8.5, away: 85, gap: 17, stop: [-166.75, 229], car: [-166.75, 217.2], bus: [-247.2, 68, 2.2], door: [118.95, -67.5], here: [118.6, -59.4], timer: 300,
     sky: { spot: 0.18, gold: 0.235, sheets: 0.265, chase: 0.36, getz: 0.405, minutes: 0.435, late: 0.487 } };
 /** Round the block, for somebody who does nothing. */
 const LOOP = [DR.from, [-233.5, 132], [-232.4, 141.2], [-227, 146.2], [-219, 146.75], [-93, 146.75], [-83.5, 145.2], [-77, 138.5], [-74.9, 129], [-74.9, 58], [-77.5, 48.5], [-84.5, 43.8], [-94, 43.25], [-214, 43.25]], AWAY = [DR.car, [-165.9, 220.2], [-164.0, 224.6], [-163.7, 230], [-164.6, 235.4], [-168.6, 241.2], [-176.5, 243.25], [-231, 243.25], [-240.5, 240.9], [-244.4, 233], [-244.8, 223], [-244.8, -40], [-243.4, -48.6], [-237, -52.6], [-229, -53.25], [108, -53.25]];
@@ -42,7 +43,7 @@ const LOOP = [DR.from, [-233.5, 132], [-232.4, 141.2], [-227, 146.2], [-219, 146
 const ROW1 = [[-228.6, 32.6], [-228.4, 30.6], [-228.2, 28.6], [-228.1, 26.6], [-228.1, 24.6], [-228.1, 22.6], [-228.1, 20.4], [-227.9, 17.6]], ROW2 = [[-226.4, 14.2], [-224, 12.6], [-221.2, 12.1], [-218.4, 12.3], [-215.7, 13.4], [-213.3, 14.8], [-210.6, 15.4], [-207.8, 15.3], [-205, 14.9], [-202.2, 14.1], [-199.4, 13], [-196.6, 11.8], [-193.4, 10.6], [-189.4, 9.9], [-184.4, 9.9], [-179.4, 9.9]], HOME = [[-172.4, 14], [-172.4, 18], [-172.4, 22], [-172.4, 26], [-172.6, 30], [-173.4, 34], [-176.4, 37], [-180.6, 37.7], [-184.8, 37.7], [-189, 37.7], [-193.2, 37.7], [-197.4, 37.7], [-201.6, 37.7], [-205.8, 37.7], [-210, 37.7], [-214.2, 37.7], [-218.4, 37.8]];
 const NA = TUNE.notes(TUNE.A), NB = TUNE.notes(TUNE.B), note = i => (i < 0 ? NA[0] : i < NA.length ? NA[i] : NB[(i - NA.length) % NB.length])[1];
 let N = null; export const now = () => N;
-const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _n = {};
+const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _look = new THREE.Vector3(), _n = {};
 const root = () => K.now().town.root, face = f => f.B.head, along = () => ["with", "back"].includes(facts().came);
 const who = (name, make_ = FOLK[name]) => { const f = make_(); root().add(f.obj); P.foot(f.obj); return f; }, pose = (f, ...names) => { for (const n of names) if (f.def.poses[n]) { f.pose(n); return; } };
 const CAST = ["getz", "spot", "accordion", "cook", "aprons"];
@@ -138,8 +139,10 @@ const PHASE = {
     // 3.2: what's in the gaps
     look(dt, p) {
         N.to = Math.max(N.to, lerp(DR.sky.spot, DR.sky.gold, cl(N.t / 60)));
-        const near = (q, d) => Math.hypot(p.x - q[0], p.z - q[1]) < d; if (N.t > 0.9) once("spot", () => says("spotspot", ...(N.w ? ["leftonce"] : []))); if (near(DR.chair, 17)) once("chair", () => { N.no = (N.no || 0) + 1; says("achair"); }); if (near(DR.man, 21)) once("man", () => { N.no = (N.no || 0) + 1; says("brotherinlaw", "whencoming", "sunday", ...(N.w ? ["hascar"] : [])); }); if (near(DR.gate, 19) && (N.no || 0) < 2) once("gate", () => { N.no = (N.no || 0) + 1; says("mydriveway", "justlooking"); });          // (two are funny; the third would be one too many)
-        const S = N.spot, l = N.rows.last; if ((!S || !S.main && Math.hypot(S.x - p.x, S.z - p.z) > 25) && Math.abs(p.z - DR.spot[1]) < 7 && p.x - l.x > 0 && p.x - l.x < 46 && Math.sin(p.h) < 0) { if (l.off) N.spot = { x: l.x, z: l.z, h: l.h, main: true, o: null, free: true }; else leaves(l, true); } else if ((!S || S.free && !S.main_near) && !N.self && N.t > (N.next || DR.again) + (!l.off && Math.abs(p.z - DR.spot[1]) < 7 && p.x > l.x && p.x < -70 && Math.sin(p.h) < -0.7 ? 20 : 0)) {          // (already on the last stretch, behind somebody slow: then it's worth waiting for that one. And not while the car drives by itself: it went past the one that left, and because a spot was open somewhere behind it the last car never left, and it went round and round at the end of its way for good. If the last one has long gone, its spot is still there: whoever had missed it, and then another one, went round for good, too)
+        const near = (q, d) => Math.hypot(p.x - q[0], p.z - q[1]) < d; if (N.t > 1.5 && (N.t > 11 || N.ww && N.ww.turned && talk.idle())) once("spot", () => says("spotspot"));          // (the corner first: that one can't wait)
+        N.astray = N.astray || 0; { const R = (N.lines = N.lines || {}).look || (N.lines.look = new Rail(LOOP)); N.astray = R.near(p.x, p.z).d > 9 ? N.astray + dt : 0; if (N.astray > DR.astray && N.t > DR.early && !N.spot) N.next = Math.min(N.next || 1e9, N.t); }          // (no street is the wrong one to look for a spot in: wherever she has got to, somebody ahead of her puts his lights on and goes. But not before she would have come to the last one by the words: getting lost is no shortcut)
+        if (near(DR.chair, 17)) once("chair", () => { N.no = (N.no || 0) + 1; says("achair"); }); if (near(DR.man, 34)) once("man", () => { N.no = (N.no || 0) + 1; says("brotherinlaw", "whencoming", "sunday", ...(N.w ? ["hascar"] : [])); }); if (near(DR.gate, 19) && (N.no || 0) < 2) once("gate", () => { N.no = (N.no || 0) + 1; says("mydriveway", "justlooking"); });          // (two are funny; the third would be one too many)
+        const S = N.spot, l = N.rows.last; if ((!S || !S.main && Math.hypot(S.x - p.x, S.z - p.z) > 25) && Math.abs(p.z - DR.spot[1]) < 7 && p.x - l.x > 0 && p.x - l.x < DR.leaves && Math.sin(p.h) < 0) { if (l.off) N.spot = { x: l.x, z: l.z, h: l.h, main: true, o: null, free: true }; else leaves(l, true); } else if ((!S || S.free && !S.main_near) && !N.self && N.t > (N.next || DR.again) + (!l.off && Math.abs(p.z - DR.spot[1]) < 7 && p.x > l.x && p.x < -70 && Math.sin(p.h) < -0.7 ? 20 : 0)) {          // (already on the last stretch, behind somebody slow: then it's worth waiting for that one. And not while the car drives by itself: it went past the one that left, and because a spot was open somewhere behind it the last car never left, and it went round and round at the end of its way for good. If the last one has long gone, its spot is still there: whoever had missed it, and then another one, went round for good, too)
             const c = N.rows.ahead(p); if (c) leaves(c, c === l); }
         // a kerb that's really free is free: slow down beside it, and it can be had
         const T_ = N.T, v = ctx.car.speed; if (!N.spot || !N.spot.main) { const k = v < 6.5 && Math.hypot(p.x - PK.bench[0], p.z - PK.bench[1]) > 45 ? N.rows.free(p, T_.town, [DR.chair, DR.man, DR.gate]) : null; if (k && !(N.spot && N.spot.ready)) { N.ask = [k.x, 0.5, k.z]; N.still = v < 0.9 ? (N.still || 0) + dt : 0; if (pressed() || N.steerTo > 0.25 && v < 4.5 || N.still > 0.25 || ctx.car.vF < -0.3) { N.spot = { ...k, main: false, o: null, free: true }; return park(p); } return; } N.still = 0; if (!N.spot) N.ask = null; }
@@ -187,31 +190,58 @@ function comes(dt, p) {
 function controls(ctl, dt) {
     const c = ctx.car, p = K.at({}); if (!N) return true; ctl.boost = false; if (N.rail_) { const R = N.rail_, left = R.len - N.rs, push = Math.max(ctl.throttle, ctl.brake), V = N.rv ? N.rv(push) : 4; N.rspd = lerp(N.rspd ?? c.speed, Math.min(V, 0.5 + left * 1.5), tau(dt, 4)); N.rs = carOn(R, N.rs, N.rspd, ctl, dt); return true; }
     if (N.hold || !["look", "after", "cake"].includes(N.phase)) { Object.assign(ctl, { throttle: 0, brake: 1, hold: true, steer: 0 }); { const k = N.dim ? Math.exp(-dt * 6) : 0; c.vx *= k; c.vz *= k; } return true; }
-    N.steerTo = ctl.steer; const mine = ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1; if (mine) { N.idle = 0; N.self = false; N.hand = null; } else if ((N.idle += dt) > (N.phase === "cake" ? 3.5 : DR.idle) && N.phase !== "after") N.self = true;
+    N.steerTo = ctl.steer; const mine = ctl.throttle > 0.05 || ctl.brake > 0.05 || Math.abs(ctl.steer) > 0.1; if (mine) { N.idle = 0; N.self = false; N.hand = null; } else N.idle += dt;
+    if (N.phase !== "after") { const w = N.ww && N.ww.for === N.phase ? N.ww : (N.ww = leads(N.phase)); N.self = w.tick(ctl, dt); w.shows(N.w && N.W.mirel); }
     const top = N.phase === "look" ? DR.top.look : N.phase === "after" ? DR.top.after : DR.top.cake; if (N.self) { drives(ctl, p, dt); behind(ctl, p); return true; } keeps(ctl, p, dt); behind(ctl, p); if (c.speed > top) { ctl.throttle = 0; if (c.speed > top + 1.5) ctl.brake = Math.max(ctl.brake, 0.3); } return true;
+}
+/** Who says the way (wayword.js). For a spot it goes round the block: Mirel says so, or Lulu to herself. With the cake: down the Parkway, as Getz said, and the last corner at the hall; whoever is on some other street already goes straight there. */
+function leads(phase) {
+    const cake = phase === "cake", spot = new Homeward("Avenue L", -214), down = new Homeward("Ocean Pkwy", 60), hall = new Homeward("Avenue M", 112); let on = down;
+    const w = new Wayword({ home: () => { if (!cake) return spot; if (on === down) { const p = K.at({}); if (Math.abs(p.x + 250) < 20 && p.z < 205 || p.x > -120 || p.z < 40) { on = hall; on.off(); } } return on; }, who: () => (N.w ? "mirel" : cake ? "accordion" : "lulu"), first: cake ? DR.net : DR.idle, firstly: !cake && N.w ? { left: "leftonce" } : {} }); w.for = phase; return w;
 }
 /** The gas is hers, and the wheel is at rest: the car keeps to the street and takes the corners (as in chapter 2). While one looks for a spot that's round the block; after it, behind the truck; with the cake, down the Parkway. The moment she steers, she steers, and it begins again from where she is. */
 const LINES = { look: [() => LOOP, "Avenue L", -214], after: [() => AFTER, "E 8th St", 200], cake: [() => AWAY, "Avenue M", 112] }, AFTER = [[-226, 46.75], [-180, 46.75], [-171.5, 48], [-167.6, 53], [-166.75, 62], [-166.75, 217]];
 function keeps(ctl, p, dt) {
-    const c = ctx.car; if (Math.abs(ctl.steer) > 0.1) { N.rest = 0; N.guide = null; return; } N.rest = (N.rest || 0) + dt; if (N.rest < 0.3 || ctl.brake > 0.05 || c.vF < -0.3 || c.speed < 0.3 && ctl.throttle < 0.05) return; if (ctl.throttle > 0.05 && inTheWay(N, ctl, dt)) return;
-    let g = N.guide; const [line, street_, along_] = LINES[N.phase]; if (!g || g.phase !== N.phase || !g.rail && (g.t += dt) > 1) { const R = (N.lines = N.lines || {})[N.phase] || (N.lines[N.phase] = new Rail(line())), n = R.near(p.x, p.z), on_ = n.d < 7 && n.s < R.len - 4 && Math.cos(R.at(n.s, _n).h - p.h) > 0.4; g = N.guide = { phase: N.phase, rail: on_ ? R : null, s: n.s, t: 0, home: g && g.phase === N.phase && g.home || new Homeward(street_, along_) }; }
-    const s = N.spot; if (!g.rail) g.home.steer(ctl, dt); else {
-        const gas = ctl.throttle, R = g.rail; hands(ctl, g, p, 99); ctl.steer *= cl((N.rest - 0.3) / 0.7); ctl.throttle = gas; ctl.brake = 0; const q = R.at(g.s, _n); if (Math.hypot(q.x - p.x, q.z - p.z) > 7 || g.s > R.len - 4) { N.guide = null; return; }
-        const h = q.h; for (let d = 1; d < 22; d += 2) if (Math.abs(wrap(R.at(g.s + d + 5, _n).h - R.at(g.s + d, _n).h)) > 0.35 || d < 3 && Math.abs(wrap(R.at(g.s + 4, _n).h - h)) > 0.35) { slower(ctl, Math.sqrt(29 + 5 * d)); break; }
-    }
+    const c = ctx.car; if (Math.abs(ctl.steer) > 0.1) { N.rest = 0; N.guide = null; if (N.ww) { N.ww.k = 0; N.ww.lane = null; } return; } N.rest = (N.rest || 0) + dt; if (N.rest < 0.3 || ctl.brake > 0.05 || c.vF < -0.3 || c.speed < 0.3 && ctl.throttle < 0.05) return; if (ctl.throttle > 0.05 && inTheWay(N, ctl, dt)) return;
+    if (N.phase !== "after" && N.ww.touched && !N.ww.led) { N.ww.rest = 1; N.ww.assist(ctl, dt); } else holds(ctl, p, dt);          // (she has had the wheel in her hand: then the corners are hers)
+    const s = N.spot;
     // (a bus across both lanes: with her foot on the gas she stands behind it, too; it wants to be honked at)
     const b = N.phase === "cake" && N.bus && !N.bus.away ? N.bus.g.position : null; if (b && Math.abs(p.x - b.x) < 8 && Math.cos(p.h) < -0.5 && p.z > b.z + 4 && p.z < b.z + 60) { slower(ctl, Math.sqrt(5 * Math.max(0, p.z - b.z - 12))); if (p.z < b.z + 12.5) { ctl.throttle = 0; ctl.brake = Math.max(ctl.brake, c.speed > 0.5 ? 0.7 : 0); ctl.hold = c.speed < 0.5; } }
     // (somebody pulls out just ahead: she waits for that, as one does)
     if (N.phase === "look" && s && !s.in && s.o) { const f = (s.x - p.x) * Math.sin(s.h) + (s.z - p.z) * Math.cos(s.h); if (f > 0 && f < 40 && Math.cos(p.h - s.h) > 0.6) slower(ctl, 2.2 + Math.sqrt(4.4 * Math.max(0, f - 9))); }
 }
+/** The whole way, corners and all. */
+function holds(ctl, p, dt) {
+    const c = ctx.car;
+    let g = N.guide; const [line, street_, along_] = LINES[N.phase]; if (!g || g.phase !== N.phase || !g.rail && (g.t += dt) > 1) { const R = (N.lines = N.lines || {})[N.phase] || (N.lines[N.phase] = new Rail(line())), n = R.near(p.x, p.z), on_ = n.d < 7 && n.s < R.len - 4 && Math.cos(R.at(n.s, _n).h - p.h) > 0.4; g = N.guide = { phase: N.phase, rail: on_ ? R : null, s: n.s, t: 0, home: g && g.phase === N.phase && g.home || new Homeward(street_, along_) }; }
+    if (!g.rail) g.home.steer(ctl, dt); else {
+        const gas = ctl.throttle, R = g.rail; hands(ctl, g, p, 99); ctl.steer *= cl((N.rest - 0.3) / 0.7); ctl.throttle = gas; ctl.brake = 0; const q = R.at(g.s, _n); if (Math.hypot(q.x - p.x, q.z - p.z) > 7 || g.s > R.len - 4) { N.guide = null; return; }
+        bends(ctl, R, g.s, q.h);
+    }
+}
+/** (or it trails somebody who stops at every corner, for a minute and a half) Whoever drives ahead of her hurries a little and turns off at the next corner. Only whom she can't see is taken off the road: out of the picture, or behind the houses. */
+function makesRoom() {
+    const me = ctx.car, fx = Math.sin(me.h), fz = Math.cos(me.h), eye = ctx.camera.position, look = ctx.camera.getWorldDirection(_look); for (const o of ctx.traffic ? [...ctx.traffic.cars] : []) {
+        const T = o.data && o.data.town; if (!T || T.own || T.hazard || T.mode === "turn") continue; const dx = o.x - me.pos.x, dz = o.z - me.pos.z, f = dx * fx + dz * fz, d = Math.hypot(dx, dz); if (d > DR.clear) continue;
+        if (f > 0 && Math.abs(dx * fz - dz * fx) < 6 && Math.cos(o.h - me.h) > 0.7) { T.cruise = Math.max(T.cruise, 13); T.roll = true; if (T.node && (!T.pick || T.pick.node !== T.node || T.pick.m && T.pick.m.street === T.street)) { const m = movesFrom(T.node).find(m => m.node && m.street !== T.street && !blocked(m.street, m.dir, T.node)); if (m) T.pick = { node: T.node, m }; } }
+        const ex = o.x - eye.x, ez = o.z - eye.z; if (d > 30 && ((ex * look.x + ez * look.z) < 0.3 * Math.hypot(ex, ez) * Math.hypot(look.x, look.z) || ctx.town.blocksSight(eye.x, eye.z, o.x, o.z))) ctx.traffic.remove(o);
+    }
+}
+/** Before a corner it slows down in time. */
+function bends(ctl, R, s, h) { for (let d = 1; d < 22; d += 2) if (Math.abs(wrap(R.at(s + d + 5, _n).h - R.at(s + d, _n).h)) > 0.35 || d < 3 && Math.abs(wrap(R.at(s + 4, _n).h - h)) > 0.35) { slower(ctl, Math.sqrt(29 + 5 * d)); break; } }
 /** The bus takes its time over the turn: whoever is behind it, with or without a foot on the gas, stays behind it. */
 function behind(ctl, p) { const b = N.phase === "cake" && N.bus; if (!b || !b.away) return; const g = b.g.position, d = p.z - g.z; if (d > 0 && d < 50 && Math.cos(p.h) < -0.5 && Math.abs(p.x - g.x) < (b.s < 16 ? 7 : 2.7)) { slower(ctl, b.v + (d > 12 ? Math.sqrt(4 * (d - 12)) : (d - 12) * 0.8)); if (b.v < 0.5 && d < 12.5) ctl.throttle = 0; } }
 function slower(ctl, v) { const k = ctx.car.vF - v; if (k > -0.4) ctl.throttle *= cl((0.4 - k) / 0.8); if (k > 0.4) ctl.brake = Math.max(ctl.brake, cl(k * 0.25, 0, 0.6)); }
 /** Nobody's hands: she drives round the block, and later the cake to where it belongs, gently. */
 function drives(ctl, p, dt) {
-    const l = N.phase === "look"; if (!N.hand) { const R = new Rail(l ? LOOP : AWAY), n = R.near(p.x, p.z); N.hand = { rail: n.d < 9 ? R : null, s: n.s }; if (!N.hand.rail) N.home = new Homeward(l ? "Avenue L" : "Avenue M", l ? -214 : 112); }
+    const l = N.phase === "look", late = l && N.t > DR.late; if (!N.hand) {
+        const R = new Rail(l ? LOOP : AWAY), n = R.near(p.x, p.z), on_ = n.d < 9 && (!l || n.s < R.len - 10 && Math.cos(R.at(n.s, _n).h - p.h) > 0.3); N.hand = { rail: on_ ? R : null, s: n.s, end: 0 };
+        // (round the block it only goes one way, or at the last spot the car stands there facing the wrong way: whoever comes from the Parkway goes up to Avenue K first)
+        if (!on_) { const to = !l ? "Avenue M" : p.x < -140 ? "Avenue K" : "Avenue L"; if (!N.home || N.home.to !== to) { N.home = new Homeward(to, !l ? 112 : to === "Avenue K" ? -140 : -214); N.home.to = to; } }
+    } else if (l && N.hand.rail && N.hand.s > N.hand.rail.len - 4 && (N.hand.end += dt) > 4) { N.hand = null; return; }          // (at the end, and no spot: once more round)
+    if (!l) makesRoom();
     if (inTheWay(N, ctl, dt)) return;
-    if (!N.hand.rail) { N.home.drive(ctl, dt, 7); if (N.t % 1 < dt) N.hand = null; return; } const b = N.bus && !N.bus.away && Math.abs(p.x + 247) < 8 && p.z > N.bus.g.position.z; if (b && p.z - N.bus.g.position.z < 13) return void Object.assign(ctl, { throttle: 0, brake: 0.7, hold: ctx.car.speed < 0.5, steer: 0 }); hands(ctl, N.hand, p, l ? 8.6 : 7.8);
+    if (!N.hand.rail) { N.home.drive(ctl, dt, late ? 9 : 7); if (N.t % 1 < dt) N.hand = null; return; } const b = N.bus && !N.bus.away && Math.abs(p.x + 247) < 8 && p.z > N.bus.g.position.z; if (b && p.z - N.bus.g.position.z < 13) return void Object.assign(ctl, { throttle: 0, brake: 0.7, hold: ctx.car.speed < 0.5, steer: 0 }); hands(ctl, N.hand, p, l ? (late ? 11 : 8.6) : DR.alone); if (late || !l) bends(ctl, N.hand.rail, N.hand.s, N.hand.rail.at(N.hand.s, _n).h);
 }
 
 // ── 3.2: it fits ──
@@ -342,7 +372,7 @@ const AXLES = 6.4;
 /** Across both lanes, just past the bench. It doesn't know where it wants to go. */
 function busOn() { const g = models.foot_bus.clone(true), [x, z, h] = DR.bus; root().add(g); g.position.set(x, 0, z); g.rotation.y = h; P.lit(g, true); const town = N.T.town, S = town.smBus = town.smBus || [-3.9, -1.3, 1.3, 3.9].map(k => town.addCollider({ x: wx(x + Math.sin(h) * k, z + Math.cos(h) * k), z: wz(x + Math.sin(h) * k, z + Math.cos(h) * k), r: 1.45, kind: "car", off: true })); for (const q of S) q.off = false; N.bus = { g, S, t: 0, s: 0, v: 0, near: 0 }; }
 function bus(dt, p) {
-    const b = N.bus; if (!b) return; const o = b.g; if (!b.away) { const d = p.z - o.position.z; if (Math.abs(p.x + 247) < 8 && d > 0 && d < 27 || Math.hypot(p.x - o.position.x, d) < 11) { b.near += dt; if (b.near > 0.7 && (ctx.car.speed < 5 || d < 19)) once("comeon", () => says("comeonbus")); if (b.near > 11) moves(); } return; }          // (or right beside him, from wherever she comes)
+    const b = N.bus; if (!b) return; const o = b.g; if (!b.away) { const d = p.z - o.position.z; if (Math.abs(p.x + 247) < 8 && d > 0 && d < 27 || Math.hypot(p.x - o.position.x, d) < 11) { b.near += dt; if (b.near > 0.7 && (ctx.car.speed < 5 || d < 19)) once("comeon", () => says("comeonbus")); if (b.near > (N.self ? DR.gives : 11)) moves(); } return; }          // (or right beside him, from wherever she comes)
     b.t += dt; if (b.t < 0.7) return; for (const q of b.S) q.off = true; b.v = Math.min(12.5, b.v + (b.s < 16 ? 1.3 : 2.4) * dt); b.s += b.v * dt; const q = b.rail.at(b.s, _n), r = b.rear, dx = q.x - r[0], dz = q.z - r[1], l = Math.hypot(dx, dz); r[0] = q.x - dx / l * AXLES; r[1] = q.z - dz / l * AXLES; o.position.set((q.x + r[0]) / 2, 0, (q.z + r[1]) / 2); o.rotation.y = Math.atan2(dx, dz); if (b.s >= b.rail.len - 0.1) { o.removeFromParent(); N.bus = null; }
 }
 function moves() { const b = N.bus; if (!b || b.away) return; const [x, z, h] = DR.bus; b.away = true; const k = AXLES / 2, f = [x + Math.sin(h) * k, z + Math.cos(h) * k]; b.rear = [x - Math.sin(h) * k, z - Math.cos(h) * k]; b.rail = new Rail([f, [f[0] + 0.7, f[1] - 1.6], [f[0] + 0.7, f[1] - 5], [-245.1, z - 13], [-246.4, z - 27], [-246.4, 0], [-246.4, -120], [-246.4, -190]]); cue("drive.bus", () => { }); }

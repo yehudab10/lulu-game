@@ -1,5 +1,5 @@
 // features/athome/linesim.js — 6.5, WHAT GOES ON OUT THERE (chapter 6, docs/next/home/yourturn.md): the hydrant that follows somebody, and the row of parked cars that's on the other side now. Numbers only: no picture, no sound; so it can be played by a thousand hands without a screen (node).
-//     const C = new Corner(on)     on(what, x): "tk" (the bead on the table) · "card" (the strip on the table) · half a second later, out there: "hop" "thump" "row" (the first is in the air) "land" (each of them, i) · "steps" "door" "bowl" "glad" · "honk" "sigh" "park" "out" "in" "brake" "tick"
+//     const C = new Corner(on)     on(what, x): "tk" (the bead on the table) · "card" (the strip on the table) · half a second later, out there: "hop" "spurt" "thump" "row" (the first is in the air) "land" (each of them, i) · "steps" "door" "bowl" "glad" · "honk" "sigh" "park" "out" "in" "brake" "tick"
 //     C.flick(dir) · C.turn() · C.update(dt) · C.comes(): the car that honked turns up
 //     C.man { x, z, h, y, look, sees, inside, bowl } · C.hyd { x, z, y, h, legs, tilt, sq } · C.row.side, C.row.at(i): each of the parked cars, C.row.card: the strip on the table, 0 … 1 · C.car { x, z, a, y, ... } · C.him { inside, x, z, h, lean, look, arm }
 // THE HYDRANT goes where he goes. When he looks round it's a hydrant. It never does anything to him. · THE ROW hops over, one after the other, over whatever's in the road. · THE MAN IN THE CAR always wants the gap, wherever it is: nothing here is played off, he drives; so whoever turns the strip again and again makes him dance.
@@ -9,6 +9,8 @@ export const HALF = 0.5, FAR = -1, NEAR = 1, PI = Math.PI, cl = (x, a = 0, b = 1
 export const PLACE = { road: [-13.85, -10.35], row: { [FAR]: -13.10, [NEAR]: -11.10 }, lane: { [FAR]: -11.75, [NEAR]: -12.45 }, slots: [-6.6, -3.65, -0.7, 2.25, 5.2], bakery: 1.35, home: -3.95, walk: -14.75, wall: -16.5, out: 10.5, off: 7.4, far: 9.2 };
 /** how fast: him on foot (a little faster every time he's looked round) · the car: along the road, in a turn; how tight it turns · the row: so long a hop takes, so much later the next one hops, how high (over the roof of whoever's in the way) */
 export const PACE = { man: [1.15, 1.45, 1.85, 2.3], car: 3.4, turn: 2.6, round: 0.62, hop: 0.52, next: 0.075, high: 2.15 };
+/** NO TWO PRESSES ALIKE. The row, every time in another order (so much later the next one hops): from the left, from the middle outward, from the right, from both ends to the middle. The hydrant: hops · turns a somersault · a hop with a spurt of water · hops, and once more by itself */
+const ORDER = [i => i, i => Math.abs(i - 2) * 1.6, i => 4 - i, i => (2 - Math.abs(i - 2)) * 1.6], SOMERSAULT = 0.52;
 /** how long he keeps the gap · how long he stands there once it's gone · how long he looks at what's beside his car: each of them longer than feels right, and nothing else moves then */
 export const LONG = { keeps: 3.2, left: 2.6, looks: 3.4 };
 const SLOT = 2.95, GAP = PLACE.slots[2], TURNS = 2.2;
@@ -16,7 +18,7 @@ export class Corner {
     constructor(on = () => {}) {
         this.on = on; this.t = 0; this.line = []; this.flicks = 0; this.turns = 0;
         this.man = { x: PLACE.bakery, z: PLACE.wall, h: 0, y: 0, v: 0, look: 0, sees: false, inside: true, bowl: false, st: "in", s: 0, calm: 0, jump: 9, ph: 0 };
-        this.hyd = { x: PLACE.bakery + 1.25, z: PLACE.walk + 0.45, y: 0, h: 0, vy: 0, vx: 0, legs: 0, tilt: 0, sq: 0, ph: 0, on: false, v: 0, glad: 0, land: 9 };
+        this.hyd = { x: PLACE.bakery + 1.25, z: PLACE.walk + 0.45, y: 0, h: 0, vy: 0, vx: 0, legs: 0, tilt: 0, sq: 0, spin: 0, ph: 0, on: false, v: 0, glad: 0, land: 9 };
         const me = this; this.row = { side: FAR, card: 0, to: FAR, k: PLACE.slots.map(() => 1), from: FAR, wait: 0, at(i) { const k = me.row.k[i], a = PLACE.row[me.row.from], b = PLACE.row[me.row.side], u = cl(k); return { x: PLACE.slots[i], z: mix(a, b, u), y: 4 * PACE.high * u * (1 - u), k: u, roll: (me.row.side - me.row.from) / 2 * u }; } };
         this.car = { x: PLACE.out + 3, z: PLACE.lane[FAR], a: PI, v: 0, y: 0, st: "away", s: 0, u: 0, tip: 0, blink: 0, spun: 0, slot: false, turn: 0, ph: 0 };
         this.him = { inside: true, x: 0, z: 0, h: 0, v: 0, lean: 0, look: 0, arm: 0, ph: 0, st: "", s: 0 }; this.took = 0;
@@ -40,13 +42,13 @@ export class Corner {
 
     // ── the hydrant ──
     hops(dir) {
-        const H = this.hyd, M = this.man, far = M.inside || M.st === "gone" ? 0 : cl((M.x - H.x) * 0.5, -1.1, 1.1); H.on = true; H.vy = H.y > 0.05 ? Math.min(2.6, Math.sqrt(26 * Math.max(0.02, 1.7 - H.y))) : 3.4; /* (it can be kept up in the air, but not sent up over the roofs) */ H.vx = dir ? dir * 1.5 : far; if (M.side && M.st === "strolls") H.vx = cl((GAP + 1.48 - H.x) * 1.6, -1.5, 1.5); /* (it's meant to stand beside the car now: whoever goes on flicking it would otherwise send it to him over and over, and nobody would ever look at it) */ if (Math.abs(H.x) > 3.6) H.vx = -Math.sign(H.x) * 2.6; /* (whoever flicks it out there where one doesn't see it gets it back) */ H.sq = -0.35; H.legs = Math.max(H.legs, 0.6); this.on("hop"); if (M.st === "in") { M.st = "leaves"; M.s = 0; }
+        const H = this.hyd, M = this.man, far = M.inside || M.st === "gone" ? 0 : cl((M.x - H.x) * 0.5, -1.1, 1.1); H.on = true; H.vy = H.y > 0.05 ? Math.min(2.6, Math.sqrt(26 * Math.max(0.02, 1.7 - H.y))) : 3.4; /* (it can be kept up in the air, but not sent up over the roofs) */ H.vx = dir ? dir * 1.5 : far; if (M.side && M.st === "strolls") H.vx = cl((GAP + 1.48 - H.x) * 1.6, -1.5, 1.5); /* (it's meant to stand beside the car now: whoever goes on flicking it would otherwise send it to him over and over, and nobody would ever look at it) */ if (Math.abs(H.x) > 3.6) H.vx = -Math.sign(H.x) * 2.6; /* (whoever flicks it out there where one doesn't see it gets it back) */ H.sq = -0.35; H.legs = Math.max(H.legs, 0.6); { const k = this.hopped = ((this.hopped ?? -1) + 1) % 4; if (k === 1) H.spin = (H.vx < 0 ? -1 : 1) * 2 * PI; H.more = k === 3; if (k === 2) this.on("spurt"); } this.on("hop"); if (M.st === "in") { M.st = "leaves"; M.s = 0; }
         // (he hears it: he jumps a little himself, and looks round. If he saw it, he hurries)
         else if (!M.inside && ["walk", "stops", "looks"].includes(M.st)) { if (M.st === "looks" && M.look > 0.6) { M.calm = Math.min(3, M.calm + 1); M.saw = true; } }
     }
     hydrant(dt) {
-        const H = this.hyd, M = this.man; H.sq += (0 - H.sq) * tau(dt, 9); H.land += dt; H.glad = Math.max(0, H.glad - dt);
-        if (H.y > 0 || H.vy > 0) { H.vy -= 13 * dt; H.y += H.vy * dt; H.x += H.vx * dt; if (H.y <= 0) { H.y = 0; H.vy = H.vx = 0; H.sq = 0.45; H.land = 0; this.on("thump"); if (!M.inside && M.st !== "gone" && M.st !== "bowl" && M.st !== "strolls") { M.jump = 0; if (M.st === "walk" && Math.abs(M.x) < 4) { M.st = "stops"; M.s = 0; } } } H.tilt += (cl(H.vx * 0.12, -0.3, 0.3) - H.tilt) * tau(dt, 10); H.v = 0; return; }
+        const H = this.hyd, M = this.man; H.sq += (0 - H.sq) * tau(dt, 9); H.land += dt; H.glad = Math.max(0, H.glad - dt); if (H.spin) { const s = Math.sign(H.spin), r = Math.abs(H.spin) - 2 * PI / SOMERSAULT * dt; H.spin = r > 0 && (H.y > 0 || H.vy > 0) ? s * r : 0; }
+        if (H.y > 0 || H.vy > 0) { H.vy -= 13 * dt; H.y += H.vy * dt; H.x += H.vx * dt; if (H.y <= 0) { H.y = 0; H.vy = H.vx = 0; H.sq = 0.45; H.land = 0; if (H.more) { H.more = false; H.vy = 2.3; } this.on("thump"); if (!M.inside && M.st !== "gone" && M.st !== "bowl" && M.st !== "strolls") { M.jump = 0; if (M.st === "walk" && Math.abs(M.x) < 4) { M.st = "stops"; M.s = 0; } } } H.tilt += (cl(H.vx * 0.12, -0.3, 0.3) - H.tilt) * tau(dt, 10); H.v = 0; return; }
         if (!H.on) { H.legs += (0 - H.legs) * tau(dt, 12); return; }
         // (whoever's looked at is a hydrant: no legs, quite straight, and it's always stood there)
         if (M.sees) { H.legs += (0 - H.legs) * tau(dt, 26); H.v = 0; H.tilt += (0 - H.tilt) * tau(dt, 26); return; }
@@ -80,7 +82,7 @@ export class Corner {
 
     // ── the row ──
     crosses(to) {
-        const R = this.row; if (this.waits) { this.wish = true; return; } if (to === R.side) return; R.side = to; R.k = R.k.map((k, i) => (k < 1 ? 1 - k : 0) - 0); R.wait = 0; R.go = PLACE.slots.map((_, i) => i * PACE.next); R.from = -to; this.on("row"); const C = this.car; this.took++;
+        const R = this.row; if (this.waits) { this.wish = true; return; } if (to === R.side) return; R.side = to; R.k = R.k.map((k, i) => (k < 1 ? 1 - k : 0) - 0); R.wait = 0; R.go = PLACE.slots.map((_, i) => ORDER[this.took % 4](i) * PACE.next); R.from = -to; this.on("row"); const C = this.car; this.took++;
         this.stare = 0; if (C.st === "drive") { C.st = "sees"; C.s = 0; } else if (C.st === "beside" || C.st === "back" || C.st === "parked") { this.on("brake"); C.st = "stare"; C.s = 0; C.was = C.st; }
         C.blink = 0; const now = this.t; this.fast = (this.fast || []).filter(t => now - t < 4.2); this.fast.push(now);
     }
@@ -126,7 +128,7 @@ export class Corner {
             const there = R.k[2] >= 1; H.duck = R.k[2] < 1 ? 1 : 0; if (H.side !== s) { H.side = s; H.s0 = H.s; } if (H.s0 != null) { face(s > 0 ? 0 : PI); this.done = false; if (H.s - H.s0 > 0.5 && there && go(GAP + 0.15, side, 1.2)) { H.s0 = null; H.chased = (H.chased || 0) + 1; H.s = 0; if (H.chased >= 3) { getsIn(); C.st = "rides"; C.s = 0; } } }
             else { face(s > 0 ? 0.25 : PI - 0.25); this.done = H.s > 1.2; const Y = this.hyd; if (this.friends && H.s > 1.4) this.watches = true;
                 // THE LAST THING: somebody comes along for a walk, stops to have a look at how nicely he's parked; and beside him stops what's with him
-                if (H.s > 1.6 && s < 0 && Y.on && Math.abs(Y.x - C.x) < 1.8 && Math.abs(Y.v) < 0.1 && this.man.st === "strolls" && this.man.rest) { H.st = "looks"; H.s = 0; } }
+                if (!this.notyet && H.s > 1.6 && s < 0 && Y.on && Math.abs(Y.x - C.x) < 1.8 && Math.abs(Y.v) < 0.1 && this.man.st === "strolls" && this.man.rest) { H.st = "looks"; H.s = 0; } }
         } else if (H.st === "looks") { face(PI * 0.66); /* (at it, once, long) */ this.calm = H.s > 0.4; if (H.s > LONG.looks) { getsIn(); this.on("sigh"); C.slot = false; C.st = "leaves"; C.s = 0; this.jokes = (this.jokes || 0) + 1; } }
         else if (H.st === "keeps") {
             // in the gap, with his arms crossed: it's his. The gap goes; and he's left standing in the road, for quite a while (and nothing else moves then)
@@ -138,7 +140,7 @@ export class Corner {
     }
     /** sitting in it, looking straight ahead, going wherever the row goes · and out of the gap, because of who's standing there now */
     sits(dt) {
-        const C = this.car, H = this.him; if (C.st === "rides") { const q = this.row.at(2); C.x = GAP; C.z = q.z; C.y = q.y; H.look += (0 - H.look) * tau(dt, 8); H.lean += (0 - H.lean) * tau(dt, 8); if (q.k < 1) C.s = 0; else C.s += dt; H.arm += ((q.k < 1 ? 1 : 0) - H.arm) * tau(dt, 12); if (C.s > 5) { C.st = "parked"; C.s = 0; H.chased = 0; } }
+        const C = this.car, H = this.him; if (C.st === "rides") { const q = this.row.at(2); C.x = GAP; C.z = q.z; C.y = q.y; H.look += (0 - H.look) * tau(dt, 8); H.lean += (0 - H.lean) * tau(dt, 8); if (q.k < 1) C.s = 0; else C.s += dt; H.arm += ((q.k < 1 ? 1 : 0) - H.arm) * tau(dt, 12); if (C.s > (this.hurry ? 1.2 : 5)) { C.st = "parked"; C.s = 0; H.chased = 0; } }
         if (C.st === "leaves") { C.s += dt; const m = this.mark; C.u = Math.max(0, 1 - Math.max(0, C.s - 0.5) / 1.5); const q = this.way(C.u); C.x = q[0]; C.z = q[1]; C.a = q[2]; C.blink = -m.dir; if (C.u <= 0) { C.v = 1.5; C.st = "goes"; this.watches = false; } }
         if (C.st === "goes") { const m = this.mark; C.v += (PACE.car - C.v) * tau(dt, 2); C.blink = 0; C.x += Math.cos(C.a) * C.v * dt; C.a += wrap((Math.cos(C.a) > 0 ? 0 : PI) - C.a) * tau(dt, 4); void m; if (Math.abs(C.x) > PLACE.far + 0.3) this.enters(1.2); }
     }

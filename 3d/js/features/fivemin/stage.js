@@ -105,6 +105,7 @@ hook("tick", dt => {
         // (past the light: said as soon as it's behind her, and again only if she really drives on)
         if (c.s < AT.light - NIGHT.NEAR.light.over && W.run && c.s < (W.over || 1e9) - 600 && talk.idle()) { W.over = c.s; if (facts().mirel === "car") talk.say("drovebylight"); else talk.say("backlight"); } else if (c.s > AT.light - 20) W.over = 0;
         if (c.s > AT.tree - 22 && W.run && !W.stop) { W.stop = 1; talk.say("tree"); }
+        back(dt, c);
     }
     if (W.place && ctx.state === "playing") { W.says = talk.speaking(); W.place.tick(dt); }
     if (W.day && ctx.state === "playing") { W.day.tick(dt); day.later(); }
@@ -114,10 +115,17 @@ hook("tick", dt => {
 function belt() {
     if (!W.run || !facts() || S.beat !== "ride") { W.belt = null; return false; } const b = W.belt; if (!b) return true; if (b.ok) return false; return talk.log.indexOf("drivenow", b.n) < 0 || !!talk.speaking();
 }
+/** 1.5, and she drives it the other way: after three seconds of that whoever is in the car says so, and again much later. Not where she only goes back to somebody standing there, and not between a question and its answer (gap). */
+const BACK = { road: ["wrongway", "lwotherway"], ride: ["wwnohurry", "wwotherway"], alone: ["lwotherway", "wrongway"], after: 3, again: 22, gap: 0.3 };
+function back(dt, c) {
+    const say = BACK[S.beat], v = W.backS == null || dt <= 0 ? 0 : (c.s - W.backS) / dt; W.backS = c.s; if (!say || !W.run || !facts()) return; W.backT = Math.max(0, W.backT - dt);
+    W.back = v > 4 && v < 90 && c.s > AT.light + 40 && !(W.mirel && /walk|wait|path/.test(W.mode) && c.s < W.ms + 4) ? W.back + dt : 0;
+    W.backI = talk.idle() ? W.backI + dt : 0; if (W.back > BACK.after && !W.backT && W.backI > BACK.gap) { talk.say(say[W.backs++ % say.length]); W.backT = BACK.again; }
+}
 const JAM = new Jam();
 hook("controls", (ctl, dt) => {
     if (!W.on) return; const hands = Math.abs(input.steer) > 0.1 || input.throttle > 0.05 || input.brake > 0.05; if (W.day) { const r = W.day.controls(ctl, dt); JAM.tick(ctl, dt, ctx.car, hands, ctx.traffic, input); return r; } if (W.place) { W.place.controls(ctl, dt); JAM.tick(ctl, dt, ctx.car, hands, ctx.traffic, input); } if (W.hold) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; }
-    if (W.stop) { if (ctx.car.s > AT.tree - 22 && Math.cos(ctx.car.h - hAt(ctx.car.s)) > 0) { ctl.throttle = 0; ctl.brake = Math.max(ctl.brake, 1); ctl.hold = true; } }      // (a tree is a tree: she can turn round)
+    if (W.road && !W.hold && NIGHT.tree(ctl, dt, AT.tree, () => { const l = facts().mirel === "car" ? ["wwnohurry", "wwotherway"] : ["lwotherway", "wrongway"]; if (talk.idle() && !l.some(q => talk.log.includes(q))) talk.say(l[0]); })) return;      // (a tree is a tree: she turns round)
     // (whoever stops for her and keeps the foot on the brake stands there. The same pedal backs up, so the car left her again, and the story went on without her. Somebody who has gone too far still backs up to her: until they're beside her)
     if (ctl.brake > 0.05 && (S.beat === "road" || S.beat === "hitch") && W.mirel && (W.mode === "walk" || W.mode === "wait")) { const c = ctx.car, q = W.mirel.obj.position, x = q.x - c.pos.x, z = q.z - c.pos.z; if (Math.hypot(x, z) < 60 && x * Math.sin(c.h) + z * Math.cos(c.h) > -3) ctl.hold = true; }
     // (alone: she has driven past her. The car went back there by itself and stood beside her for good, because nobody gets in any more)
@@ -164,7 +172,7 @@ export async function setup(f) {
     const mine = W.run; fetchSounds(f.sounds || (f.place ? "town" : f.day ? "day" : f.set ? "home" : !f.tower ? "road" : f.tower === "rope" || f.tower === "yard" ? "rope" : "lamp")); if (f.day) await ensureModels(["journey_beachhouse", "npcKid", "npcMan"]).catch(() => { /* then nobody lives there */ }); const more = { pauses: [1200] }; await again(cast, more); if (f.set) await again(() => (SETS[f.set] || night).need(), more); if (f.place) await again(() => PLACES[f.place].need(), more); if (W.run !== mine) return;      // (she went back to the title meanwhile)
     clear(); fade(1, 0); W.on = true; W.off = []; W.hold = false; W.lit = !!f.lit; W.night = !f.day; from = f; if (f.day) coast.before();
     try { startRun({ mode: "cruise", s: f.car ? f.car.s : AT.park, quick: true }); } finally { from = null; }
-    sky(W.night); W.stop = W.saw185 = W.saw95 = W.over = 0; W.glare = false; NIGHT.reset(); if (W.night && !f.tower && !f.set && !f.place) { W.road = makeRoad(AT); dress(); W.road.set.show(); } if (f.place) W.place = PLACES[f.place].make(W); if (f.load) loadOn(); if (!f.tower) mirelTo(facts().mirel === "passed" && !f.place ? "none" : f.mirel || "none", f.mirelAt || {});
+    sky(W.night); W.stop = W.saw185 = W.saw95 = W.over = W.back = W.backT = W.backI = W.backs = 0; W.backS = null; W.glare = false; NIGHT.reset(); if (W.night && !f.tower && !f.set && !f.place) { W.road = makeRoad(AT); dress(); W.road.set.show(); } if (f.place) W.place = PLACES[f.place].make(W); if (f.load) loadOn(); if (!f.tower) mirelTo(facts().mirel === "passed" && !f.place ? "none" : f.mirel || "none", f.mirelAt || {});
     if (f.tower) enterTower(f.tower, W); if (f.set) { rainLoop(0); (SETS[f.set] || night).enter(f.set); }
     { const p = W.place && W.place.ready && W.place.ready(); if (p) { W.hold = true; await p; if (W.run !== mine) return; W.hold = false; } }      // (still dark: what it needs on the graphics card first)
     if (f.day) { W.lit = true; W.day = day.makeDay(); W.day.D.fadeIn = () => fade(0, 1.6); W.day.D.roundTrip = (s, then) => { fade(1, 0.5, "#ffdf9e").then(() => { if (!W.day) return; carAt(s, 1.75, 1); const c = ctx.car, v = 24; c.vx = Math.sin(c.h) * v; c.vz = Math.cos(c.h) * v; c.vF = v; if (ctx.cam) ctx.cam.snap(); then(); fade(0, 0.9, "#ffdf9e"); }); }; fade(1, 0); } else { A.setMusic(null); if (!W.itself) fade(0, 1.1); }
@@ -181,7 +189,7 @@ export const COND = {
     near: () => { const m = W.mirel; return !!m && (W.mode === "path" || W.mode === "car" || far(ctx.car.pos, m.obj.position) < 30); },
     incar: () => ctx.state === "playing", half: () => ctx.car.s < 16750 || ctx.car.s > AT.tree - 80, board: () => ctx.car.s < AT.board + 75, atlight: () => { const near = Math.abs(ctx.car.s - AT.light) < 48; W.stood = near ? Math.max(0, (W.stood || 0) + (ctx.car.speed < 1.2 ? 1 : -1) / 60) : 0; /* (a foot that taps on the gas doesn't begin it again each time) */ return W.stood > 0.4; },
     up: () => !!facts().up, hooked: () => down.hooked, bulbin: () => !!facts().bulb, lit: () => W.lit, outside: () => down.on, seen: () => down.seen(),
-    curve: () => ctx.car.s < 17000 && Math.abs(ctx.car.latAcc || 0) > 2.4 || ctx.car.s < 16500, wrong: () => ctx.car.s > AT.start + 60,
+    curve: () => ctx.car.s < 17000 && Math.abs(ctx.car.latAcc || 0) > 2.4 || ctx.car.s < 16500,
     close: () => down.near(), away: () => ctx.car.s < AT.light - 160,
 };
 export const cond = n => { const f = COND[n]; if (!f) throw new Error("no condition " + n); return !!f(); };

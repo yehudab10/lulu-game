@@ -11,7 +11,7 @@ const hash = i => { const q = Math.sin(i * 77.3 + 2.7) * 43758.5453; return q - 
 /** One kerb: [fixed coordinate, which axis it runs along, from, to, how they look, gaps [[from, to], …]]. In a gap nobody stands. */
 export const KERBS = [
     [149.6, "x", -223, -174, Math.PI / 2, [[-203.4, -197.2]]], [149.6, "x", -155, -91, Math.PI / 2, []], [140.4, "x", -223, -174, -Math.PI / 2, []], [140.4, "x", -155, -91, -Math.PI / 2, []],          // Avenue K
-    [-71.9, "z", 55, 134, Math.PI, [[92.6, 99.4]]], [-88.1, "z", 55, 134, 0, []],          // Coney Island Avenue
+    [-71.9, "z", 55, 134, Math.PI, [[106.6, 113.4]]], [-88.1, "z", 55, 134, 0, []],          // Coney Island Avenue
     [40.4, "x", -217.9, -174, -Math.PI / 2, []], [40.4, "x", -155, -91, -Math.PI / 2, []], [49.6, "x", -223, -174, Math.PI / 2, []], [49.6, "x", -155, -91, Math.PI / 2, [[-137, -131.2]]],          // Avenue L
     [-169.6, "z", 56, 134, 0, [[82, 109]]], [-160.4, "z", 56, 134, 0, []], [-169.6, "z", 155, 206, 0, []], [-160.4, "z", 155, 232, 0, []], [-160.4, "z", -44, 34, 0, []], [-169.6, "z", -44, 34, 0, [[4.8, 14.6]]],          // East 8th Street
 ];
