@@ -3,6 +3,7 @@
 //     wakes: she comes from the hook (closes.js): it's dark, and the light comes in through the window
 //     S.update(dt, P)   S.free()     S.done: she has said good night (one can go on all the same)
 // What feels like what: push.js (weights, how a finger holds on), sounds: SAYS here, places: apartments/stuff.js. The camera stands still (still.js); upright, where the picture is as narrow as a couch, it goes along with her (follows).
+import { steady } from "../fivemin/steady.js";
 import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
 import { gfx } from "../../core/quality.js";
@@ -47,7 +48,7 @@ export class Settle {
         Object.assign(this, { o, t: 0, idle: 0, touched: false, done: false, dusk: 0, evening: 0, dirty: 0, thumps: [], heard: 0, nth: 0, box_: 0, over: false, up: o.wakes ? 0 : null, own0: 0 }); const set = this.set = makeSet({ light: "indoor", sky: "#E9DCC6", shadows: gfx.T.shadows }); set.camera.near = 0.1; set.camera.far = 60; set.camera.updateProjectionMatrix(); light(set); const R = this.R = { own: x => { set.own(x); return x; }, add: q => set.add(q) };
         const A = this.flat = makeFlat(R, { id: o.id, has: o.has, decor: o.decor }), P = A.plan; this.fx = new Particles(set); this.pots();
         // (one lamp's light at a time is hers: the good one's, or whichever she has; another small one for a second lamp)
-        this.lights = [["#FFC66E", 13], ["#FFD9A8", 8]].map(([c, d]) => { const l = new THREE.PointLight(c, 0, d, 1.5); set.add(l); return l; });
+        this.lights = [["#FFC66E", 13], ["#FFD9A8", 8]].map(([c, d]) => { const l = new THREE.PointLight(c, 0, d, 1.5); set.add(l); return l; }); steady(set.scene, 3);
         const hit = e => this.hit(e); this.floor = new Floor({ walls: A.walls, gaps: A.gaps, zones: A.zones, on: { hit, give: b => this.give(b.T), rest: b => this.rest(b.T), no: b => { noise(0.2, 0.12, 520); tone(96, 0.12, "sine", 0.2, 60); if (A.door) this.ajar = 1; void b; } } }); this.rugs = new Floor({ walls: A.walls.filter(w => w.k === "wall"), on: { rest: b => this.rest(b.T), give: b => this.give(b.T) } });
         this.still = new Still({ camera: set.camera, scene: set.scene, stops: A.stops, places: [], push: "free", last: 0.5, glide: true, on: { touch: h => this.touch(h), pick: T => { if (T.person) this.life.fly = true; }, land: (T, q) => { if (T.quiet) { T.quiet = false; return; } if (!T.person) this.thump(T, q.hard ? 0.8 : 0.4); }, floor: (x, z) => this.life.send(x, z), room: (i, x) => { if (!this.still.wide) { this.mine = 5; this.far = 9; return; } if (Math.abs(this.life.p.x - x) > 3.4) this.life.wait = Math.min(this.life.wait, 0.4), this.life.t = Math.min(this.life.t, 0.6); } } });
         const L = this.L = F.lulu(); set.add(L.obj); const dz = P.z - 1.3; L.obj.position.set(-P.doorX, 0, -dz); L.obj.rotation.y = 0.2; this.life = new Home({ L, still: this.still, floor: this.floor, bounds: A.bounds, on: { use: T => this.used(T) } }); this.life.me = this.still.add({ id: "lulu", person: true, at: [0, 0, 0], obj: L.obj, box: new THREE.Box3(new V(-0.24, 0, -0.2), new V(0.24, 1.66, 0.24)) }); this.things = [];

@@ -3,6 +3,7 @@
 // ONE WORLD: her rooms as the still picture has them (flatroom.js, the window at +z), behind their door the regular game's hall (apartments/parts.js), before their window the house's front, thirty meters of air and Bulk Night (front.js, sidewalk.js). Only one side of the window is drawn at a time: out(true | false).
 // THE LIGHT: there's nothing in here but light, so it's worked out, not baked: every wall and floor asks whether the sun reaches it, through the four panes, past Lulu, and out in the hall through the door as far as it's open. The same on every device.
 // THE HANDS   the stick walks her, every step answers · ✋ at the stove: the pot · ✋ anywhere else: "Hello!" · ✋ at the window (both hands free) · ✋ the sash. Whoever does nothing: she does it all by herself, one after the other, and down there the couple gets up and takes the couch by its ends (they do that anyhow; then one sees it).
+import { steady } from "../fivemin/steady.js";
 import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
 import { gfx } from "../../core/quality.js";
@@ -64,7 +65,7 @@ export class Bare extends Scene {
         super(o); this.from = o.from || Q.get("from") || "door"; const h = FLAT.hers(), id = o.id || Q.get("id") || (h && h.id) || "midwood:9010:3"; this.id = parse(id) && parse(id).front ? id : "midwood:9010:3"; this.apt = parse(this.id); this.lit = [];
         const low = gfx.tier === "low", s = this.room = makeSet({ light: "day", shadows: gfx.T.shadows }), own = this.own = x => { s.own(x); return x; }; s.keyLevel = 0; Object.assign(s.sun.shadow.camera, { near: 5, far: 150, left: -17, right: 17, top: 17, bottom: -17 }); s.sun.shadow.camera.updateProjectionMatrix(); s.sun.shadow.bias = -0.0009; s.sun.shadow.normalBias = 0.04; s.camera.far = 480;
         this.U = { uSun: { value: SUN }, uWin: { value: new THREE.Vector4(0.15 - WIN.w / 2, WIN.w, WIN.y - WIN.h / 2, WIN.y + WIN.h / 2) }, uGap: { value: new THREE.Vector4(0, 0, 2.1, 0) }, uHer: { value: new V3(0, 0, 1) }, uRest: { value: 1 } };          // (uRest: how much of the sun gets into the side rooms)
-        this.rooms(); this.corridor(); this.below(low); this.people(); this.shots(); this.out(false); this.use(s, this.walls); this.go(() => this.plays());
+        this.rooms(); this.corridor(); this.below(low); this.people(); this.shots(); this.out(false); steady(s.scene, 3); this.use(s, this.walls); this.go(() => this.plays());
     }
     /** A copy of what it's made of that knows where the sun gets in */
     sunny(root, more = "") {
@@ -102,7 +103,7 @@ export class Bare extends Scene {
     }
     /** Which side of the window is on: the rooms, or what's below them */
     out(on) {
-        this.isOut = on; const s = this.room; this.house.g.visible = on; for (const o of this.front_) o.visible = !on; this.roof.visible = true;   this.hl.intensity = on || this.inside ? 0 : 1.6; this.glow.intensity = on ? 0 : 5; s.sun.color.set(on ? "#FFCB8C" : "#FFB870"); s.sun.intensity = on ? 3.3 : 5.2; s.hemi.color.set(on ? "#E9DEE6" : "#FFE9D2"); s.hemi.groundColor.set(on ? "#8A6E5C" : "#B08A66"); this.hemi = s.hemi.intensity = on ? 1.15 : 1.85; s.sun.castShadow = gfx.T.shadows && on; const t = on ? OUT : new V3(); s.sun.position.set(t.x + (on ? -21 : -3), t.y + (on ? 18 : 19), t.z + 66); s.sun.target.position.set(t.x, t.y + (on ? 1 : 0), t.z + (on ? 4 : 0)); s.sun.target.updateMatrixWorld(); this.snap = true;
+        this.isOut = on; const s = this.room; this.house.g.visible = on; for (const o of this.front_) o.visible = !on; this.roof.visible = true;   this.hl.intensity = on || this.inside ? 0 : 1.6; this.glow.intensity = on ? 0 : 5; s.sun.color.set(on ? "#FFCB8C" : "#FFB870"); s.sun.intensity = on ? 3.3 : 5.2; s.hemi.color.set(on ? "#E9DEE6" : "#FFE9D2"); s.hemi.groundColor.set(on ? "#8A6E5C" : "#B08A66"); this.hemi = s.hemi.intensity = on ? 1.15 : 1.85; /* (counted as one that throws shadows all the time, or every shader in here is made anew when she looks out: inside it only never does) */ { const q = s.sun.shadow; s.sun.castShadow = gfx.T.shadows; q.intensity = on ? 1 : 0; q.autoUpdate = on; q.needsUpdate = on; } const t = on ? OUT : new V3(); s.sun.position.set(t.x + (on ? -21 : -3), t.y + (on ? 18 : 19), t.z + 66); s.sun.target.position.set(t.x, t.y + (on ? 1 : 0), t.z + (on ? 4 : 0)); s.sun.target.updateMatrixWorld(); this.snap = true;
     }
     people() {
         const L = this.L = this.person("lulu", NB.lulu(), this.room); L.f.obj.traverse(q => { if (q.isMesh) q.castShadow = true; }); this.pot = pot(this.own); this.pot.traverse(o => { if (o.isMesh) { o.material = this.own(o.material.clone()); o.material.color.setRGB(0.70, 0.95, 1.38); } });          // (the evening is orange, the pot stays gray-blue)
