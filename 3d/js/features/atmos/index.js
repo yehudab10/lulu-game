@@ -27,9 +27,9 @@ import { ctx, on, hook } from "../../core/ctx.js";
 import { store, saveSoon } from "../../core/save.js";
 import { autoDrive } from "../../core/driving.js";
 import { S, quality, QMUL, worldVisible, say, said, smooth, clamp } from "./common.js";
-import { skyTick, skyVisuals, skyHide, skyRestore, skyKeep, skyInfo, TIMES, phaseName, skyShell } from "./sky.js";
+import { skyTick, skyVisuals, skyHide, skyRestore, skyKeep, skyInfo, TIMES, phaseName, skyShell, skyParts } from "./sky.js";
 import { lightsBoot, lightsFirst, lightsLevel, lightsTick, lightsHide, lightsInfo, syncLamps, addLamps } from "./lights.js";
-import { weatherBoot, weatherTick, weatherVisuals, weatherHide, weatherInfo, weatherReset, startWeather, strike, W } from "./weather.js";
+import { weatherBoot, weatherTick, weatherVisuals, weatherHide, weatherInfo, weatherReset, startWeather, strike, W, weatherParts } from "./weather.js";
 import { lifeTick, lifeClear, lifeHide, lifeShow, lifeInfo, spawnFlock, spawnPlane, spawnBalloon } from "./life.js";
 import * as sfx from "./sfx.js";
 import { advance as dayAdvance, clockFor } from "../../core/daytime.js";
@@ -141,6 +141,8 @@ function tick(dt) {
     const looking = S.clock !== real;
     try { lookedTick(st, mode, own, looking, real); } finally { S.clock = real; }
 }
+/** What the sky and the weather are drawn with: made by now, none of it to be seen by that (fivemin/ahead.js: Story Mode's first page shows none of it, and its first button waited for all ten shaders). */
+export const skyAndWeather = () => [...skyParts(), ...weatherParts()];
 const LOOK_EASE = 2.4;      // (lookpass6: the look is ≤ 1.5 h off the real hour now — a slow, small ease as the camera pushes in)
 const titleLk = { from: null, t: 0 };
 function lookedTick(st, mode, own, looking, real) {

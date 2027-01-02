@@ -25,7 +25,7 @@ const PARTS = {
 module.exports = { ...go("fivelastspot", "nobody", 3, {}), async run(t) {
   const only = process.env.FIVE || "", cap = process.env.FIVE_CAP;
   for (const [k, [who, dev, code, most]] of Object.entries(PARTS)) {
-    if (only && !only.split(",").includes(k)) continue; console.log(`  — ${k}`); process.env.FIVE_CAP = String(cap || most); try { await go("fivelastspot", who, 3, { dev, from: "spot", to: "spot", page: play(dev, code) }).run(t); } finally { if (cap) process.env.FIVE_CAP = cap; else delete process.env.FIVE_CAP; }
+    if (only && !only.split(",").includes(k)) continue; console.log(`  — ${k}`); process.env.FIVE_CAP = String(cap || most); try { await go("fivelastspot", who, 3, { dev, from: "spot", to: "spot", page: play(dev, code), stands: code.startsWith(NOWHERE) }).run(t); } finally { if (cap) process.env.FIVE_CAP = cap; else delete process.env.FIVE_CAP; }
     const q = JSON.parse(await t.L("(() => { const i = __odd.rows.findIndex(r => r.id === \"spot\"); return JSON.stringify([i < 0 ? 999 : __odd.rows[i].t, i >= 0 && __odd.rows.length > i + 1, window.__left || []]); })()")), s = JSON.stringify(q[2]); console.log(`    LEFT ${k}: ${s}`); t.check(`${k}: she has a spot`, q[1] && q[0] < most, `${q[0].toFixed(0)} s`);
     if (k === "nowhere") t.check("nowhere: for a car that drives by itself the last one leaves, and no other", q[2].length === 1 && q[2][0][1] === "main", s);
     if (k === "again") t.check("again: nobody before there's a hand on the wheel, and then somebody leaves for her", q[2].length >= 1 && q[2][0][0] > 70 && q[2][0][0] < 76 && q[2][0][1] === "other", s);

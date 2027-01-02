@@ -5,7 +5,8 @@ import * as THREE from "three";
 import { Builder, flood, solid } from "./build.js";
 
 const mesh = (B, mat, name, cast = true) => { const m = new THREE.Mesh(B.geometry(), mat); m.name = name; m.castShadow = cast; m.receiveShadow = mat.isMeshStandardMaterial === true; return m; };
-const LIT = () => new THREE.MeshBasicMaterial({ name: "landmarkLit", vertexColors: true, side: THREE.DoubleSide });
+export const LIT = () => new THREE.MeshBasicMaterial({ name: "landmarkLit", vertexColors: true, side: THREE.DoubleSide });
+export const FILM = map => new THREE.MeshBasicMaterial({ map, fog: false });
 /** Rings [radius, height] → a turned body round (x, z). */
 function lathe(B, x, z, rings, n, col) {
     const p = (r, y, k) => [x + Math.cos(k / n * Math.PI * 2) * r, y, z + Math.sin(k / n * Math.PI * 2) * r];
@@ -44,7 +45,7 @@ export function drivein(F, s, d) {
     const board = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 3.25), new THREE.MeshBasicMaterial({ map: mt })); board.position.set(mx + fx * 0.24, 4.8, mz + fz * 0.24); board.rotation.y = h; board.name = "landmark-marquee";
     // the movie
     const cv = document.createElement("canvas"); cv.width = 256; cv.height = 138; const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
-    const film = new THREE.Mesh(new THREE.PlaneGeometry(D.w, D.h), new THREE.MeshBasicMaterial({ map: tex, fog: false })); film.position.set(x - fx * 0.1, D.y + D.h / 2, z - fz * 0.1); film.rotation.y = h; film.name = "landmark-film";
+    const film = new THREE.Mesh(new THREE.PlaneGeometry(D.w, D.h), FILM(tex)); film.position.set(x - fx * 0.1, D.y + D.h / 2, z - fz * 0.1); film.rotation.y = h; film.name = "landmark-film";
     frameOf(cv.getContext("2d"), 0);
     return { meshes: [mesh(B, solid(), "landmark-drivein"), mesh(L, LIT(), "landmark-lit", false), board, film], film: { cv, tex, at: -1, x, z } };
 }

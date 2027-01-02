@@ -5,6 +5,7 @@
 // bursts. Three instanced meshes (leaves, piles, flyers): three draw calls, nothing allocated per frame.
 import * as THREE from "three";
 import { ctx, emit } from "../../core/ctx.js";
+import { needs } from "../../core/ahead.js";
 import { canvasTex } from "../../world.js";
 import { L, rand, clamp, stats, footLine, soundsOn } from "./common.js";
 import { play } from "./sounds.js";
@@ -238,6 +239,7 @@ function ensureFlyers() {
     ctx.scene.add(flyerMesh);
     return flyerMesh;
 }
+for (const f of [ensureLeaves, ensureFlyers]) needs("play", f);          // (a gust comes when it likes: its shaders and the flyers' picture were made in the frame it came)
 let flyerNext = 0;
 export function spawnFlyer(dirX, dirZ, idx = -1, latIn = null, at = null) {
     if (WS.flyers.length >= MAX_FLYERS) return null;

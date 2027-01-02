@@ -45,6 +45,7 @@ const MPH = 2.23694;
 function compileForPicture() {
     const compile = renderer.compile; let stand = null;
     renderer.compile = function (...a) {
+        { const sc = a[2] || a[0], q = sc && sc.userData && sc.userData.steady; if (q && a[1]) q.look(a[1]); }      // (a set that keeps its number of lamps the same, fivemin/steady.js: a lamp hung up since is one of those it speaks for, as in the picture itself. Else its shaders were made for one lamp too many, and all of them again at its first picture)
         if (!post || this.getRenderTarget()) return compile.apply(this, a);
         this.setRenderTarget(stand || (stand = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType })));      // (only "a target or the canvas" counts)
         try { return compile.apply(this, a); } finally { this.setRenderTarget(null); }

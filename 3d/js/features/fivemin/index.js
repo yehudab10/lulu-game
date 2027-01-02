@@ -15,6 +15,7 @@ import { CH1 } from "./ch1.js";
 import { wanted, start } from "./try.js";
 import { finish } from "./door.js";
 import "./held.js";
+import { soon } from "./ahead.js";
 import { again as anew, reload, renew, resumes, script, afresh } from "./loading.js";
 borrow();
 const CH = { 1: CH1 }, LATER = { 2: () => import("./ch2.js"), 3: () => import("./ch3.js"), 4: () => import("./ch4.js"), 5: () => import("./ch5.js"), 6: () => import("./ch6.js"), 7: () => import("./ch7.js"), 8: () => import("./ch8.js"), 9: () => import("./ch9.js"), 10: () => import("./ch10.js"), 11: () => import("./ch11.js"), 12: () => import("./ch12.js"), 13: () => import("./ch13.js") };      // (a chapter comes when she gets there)
@@ -64,6 +65,8 @@ registerState("title", Object.assign({}, T0, {
     },
     exit(to) { if (to !== "title") coming = false; document.body.classList.remove("title-mode"); H.hideScreen(); },
 }));
+/** What she gets when she presses the big button: her own place in it, or the beginning (other: in the other season · at: [chapter, beat], if it leads right there). */
+const hers = async (other, at) => { if (at) return ((await chapter(at[0])).beats.find(b => b.id === at[1]) || {}).from || {}; if (!other && newer()) return {}; /* (where, further() is finding out) */ const q = other ? S.at && S.at[other] || {} : S, c = await chapter(q.ch || FIRST[other || season()]), i = q.ch && q.beat ? whereIs(c, q.beat) : 0; return c.beats[Math.max(0, i)].from || {}; };
 /** There's more since she was here: that's certain from the numbers alone (where exactly she goes on, further() finds out, and it may have to fetch a chapter for it). */
 const newer = () => { const n = S.after ? S.after[0] : Math.max(0, ...S.done); return !S.ch && n > 0 && n < OPEN && seasonOf(n + 1) === seasonOf(n); };
 const midway = () => S.ch > FIRST[season()] || S.ch > 0 && !!S.beat || newer(), ended = () => S.done.length > 0 && !midway();
@@ -78,7 +81,7 @@ function page() {
     if (on_) put({ label: peek ? NAME[2] : "Go on", action: () => (S.ch ? onward() : further().catch(() => { sorry = true; }).then(() => (S.ch ? onward() : page()))) }, peek ? quiet : "alt"); if (on_ && aside()) put({ label: "Back to where you were", action: () => { back(); further().catch(() => 0).then(() => (S.ch ? onward() : page())); } }, "alt");
     if (there) put({ label: "Back to the curb", action: () => { curb(); onward(); } }, "alt");          /* (season two is over, and there's still soup: that's where it goes on for her, once season one is behind her too) */
     if (!(peek && on_)) put({ label: on_ ? "From the beginning" : !two ? (ended() ? "Play it again" : "Begin") : NAME[now] + (ended() ? " again" : ""), action: () => { again(); onward(); } }); if (two && !first) put(other); B.push({ label: "Back to the game", cls: "ghost", action: door });
-    H.showScreen(`<h2 class="sm-t">Story Mode</h2>${sad ? `<p class="sm-s">The connection dropped. Go on when you're ready.</p>` : ended() ? `<p class="sm-s">${there ? "There's still soup." : over1 ? "That was season one." : "That's as far as it goes for now."}${two && over1 || there ? "" : " When there's more, it goes on from here."}</p>` : two && on_ && S.ch && !peek ? `<p class="sm-s">${NAME[now]}, chapter ${S.ch - FIRST[now] + 1}</p>` : ""}`, B, { cls: "sm-title" });
+    H.showScreen(`<h2 class="sm-t">Story Mode</h2>${sad ? `<p class="sm-s">The connection dropped. Go on when you're ready.</p>` : ended() ? `<p class="sm-s">${there ? "There's still soup." : over1 ? "That was season one." : "That's as far as it goes for now."}${two && over1 || there ? "" : " When there's more, it goes on from here."}</p>` : two && on_ && S.ch && !peek ? `<p class="sm-s">${NAME[now]}, chapter ${S.ch - FIRST[now] + 1}</p>` : ""}`, B, { cls: "sm-title" }); soon(() => hers(first ? 3 - now : 0, there && !first ? SOUP : null));
 }
 addMenuItem("pause", { id: "title", order: 90, group: "exit", label: () => `${icon("home")} Story Mode's first page`, action: () => { ctx.paused = false; H.hideScreen(); setState("title"); } });
 addMenuItem("pause", { id: "restart", visible: () => false, label: "", action() { } });
