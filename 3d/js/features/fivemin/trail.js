@@ -192,6 +192,6 @@ function dispose() {
     if (n.gold.dispose) n.gold.dispose(); n.gold.obj.removeFromParent(); for (const k in n.shoes) n.shoes[k].traverse(o => { if (o.geometry) o.geometry.dispose(); }); for (const f of [n.L, n.M]) { f.hand = f.hand2 = null; f.obj.removeFromParent(); if (f.own) f.own.dispose(); } ctx.car.showDriver(true);
 }
 addTouchButton({ id: "smPush", emoji: "✋", label: "\u00a0", action: "interact", visible: () => !!(N && (N.push && N.push.near || N.asks)) });
-export const PLACES = { trail: { need, make: one }, push: { need, make: trying }, traillight: { need: need2, make: light } };
+export const PLACES = { trail: { need, lamps: 2, make: one }, push: { need, make: trying }, traillight: { need: need2, make: light } };
 /** By itself (try.js) */
 export async function enter() { stage.extend({ PLACES }); await stage.setup({ place: "push" }); }

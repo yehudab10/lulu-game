@@ -1,5 +1,5 @@
 // features/athome/keptima.js — IMA, TWICE (7.9 B, lastkept.js): as large as life in front of the awning, when the glass door swings open all by itself; and at the end of Lulu's hall, where somebody has laid two cloths. Nobody says a word.
-//     const D = new Door(): another picture (S.looks(D)): D.cut("door" | "up"), D.k { opens 0 … 1, up 0 … 1, x: how far in she's gone } · const E = endofhall(S, W): the last room in the small house; E.comes(k): she's at the door … she sits, E.lamp(k): 0 where it stood … 1 by the table, E.post: where a finger goes, E.eats
+//     const D = new Door(): another picture (S.looks(D)): D.cut("door" | "up"), D.k { opens 0 … 1, up 0 … 1: she looks up, turn 0: to the door … 1: to whoever looks down at her, x: how far in she's gone } · const E = endofhall(S, W): the last room in the small house; E.comes(k): she's at the door … she sits, E.lamp(k): 0 where it stood … 1 by the table, E.post: where a finger goes, E.eats
 import * as THREE from "three";
 import { makeSet } from "../../core/sets.js";
 import { gfx } from "../../core/quality.js";
@@ -24,17 +24,18 @@ export class Door {
         // the glass door's right half: behind it it's bright
         const basic = (c, o) => own(new THREE.MeshBasicMaterial({ color: c, ...o })), box = (w, h, d, m, to) => { const q = new THREE.Mesh(own(new THREE.BoxGeometry(w, h, d)), m); to.add(q); return q; }, in_ = this.in_ = box(1.20, 2.48, 0.012, basic("#ffe7b0"), s.scene); in_.position.set(0.70, 1.36, 0.345); const floor = box(1.20, 0.50, 0.012, basic("#c99a5c"), s.scene); floor.position.set(0.70, 0.37, 0.352);
         const leaf = this.leaf = new THREE.Group(); leaf.position.set(1.30, 1.36, 0.37); s.scene.add(leaf); const brass = own(new THREE.MeshStandardMaterial({ color: "#C99F45", roughness: 0.35, metalness: 0.4 })); for (const [x, y, w, h] of [[-0.60, 1.20, 1.20, 0.10], [-0.60, -1.20, 1.20, 0.16], [-0.03, 0, 0.07, 2.5], [-1.17, 0, 0.07, 2.5]]) box(w, h, 0.05, brass, leaf).position.set(x, y, 0); box(0.05, 0.9, 0.05, brass, leaf).position.set(-1.08, 0, 0.07); box(1.10, 2.3, 0.01, basic("#ffd48a", { transparent: true, opacity: 0.45, depthWrite: false }), leaf).position.set(-0.60, 0, 0);
-        const p = this.p = ima(); s.scene.add(p.obj); this.pot = pots(p, own); p.obj.traverse(o => { if (o.isMesh) o.castShadow = true; }); p.pose("pot9", 0); this.k = { opens: 0, up: 0, x: 0 }; this.shot = "door"; this.t = 0;
+        const p = this.p = ima(); s.scene.add(p.obj); this.pot = pots(p, own); p.obj.traverse(o => { if (o.isMesh) o.castShadow = true; }); p.pose("pot9", 0); this.k = { opens: 0, up: 0, turn: 0, x: 0 }; this.was = 0; this.shot = "door"; this.t = 0; this.lit = 0;
+        { const f = p.fade; p.fade = k => f.call(p, Math.max(k, this.lit)); }          // (fivemin/guard.js sets it before every picture, by how near the lens is)
     }
     get camera() { return this.set.camera; }
     show() { this.set.show(); }
     cut(n) { this.shot = n; this.t = 0; }
     update(dt) {
-        this.t += dt; const { opens, up, x } = this.k, p = this.p, w = isWide(), c = this.camera; this.leaf.rotation.y = 1.75 * opens; this.l.intensity = 9 + 16 * opens; const z = lerp(3.05, -0.35, x); p.obj.position.set(lerp(-0.05, 0.62, cl(x * 1.6)), x > 0.62 ? 0.02 : 0, z); p.obj.rotation.y = lerp(PI - 0.55, PI, soft(x * 4)); p.obj.visible = z > 0.1;
-        p.look(up > 0.5 ? this.camera.position : new V3(0.7, 1.45, 0.3)); p.update(dt, { walk: x > 0 && x < 1 ? 0.9 : 0 }); this.E.update(dt);
-        const S = this.shot === "up" ? (w ? { at: [0.9, 13.5, 8.6], to: [0.10, 0.9, 2.75], f: 16 } : { at: [0.9, 13.5, 8.2], to: [0.10, 0.85, 2.7], f: 22 }) : w ? { at: [-3.3, 1.55, 4.7], to: [0.30, 1.35, 1.6], f: 40 } : { at: [-2.5, 1.60, 7.0], to: [0.10, 1.42, 1.6], f: 42 }; c.position.set(...S.at); c.lookAt(...S.to); c.fov = S.f; c.updateProjectionMatrix(); c.updateMatrixWorld();
+        this.t += dt; const { opens, up, turn, x } = this.k, steps = dt > 0 && Math.abs(turn - this.was) / dt > 0.25, p = this.p, w = isWide(), c = this.camera; this.leaf.rotation.y = 1.75 * opens; this.l.intensity = 9 + 16 * opens; const z = lerp(3.05, -0.35, x); p.obj.position.set(lerp(-0.05, 0.62, cl(x * 1.6)), x > 0.62 ? 0.02 : 0, z); p.obj.rotation.y = lerp(lerp(PI - 0.55, PI, soft(x * 4)), 0.75, turn); this.was = turn; { /* (she goes into the light: gone before the bright pane behind the door could cut off her arms, then all but her skirt) */ this.lit = cl((0.80 - z) / 0.42); p.fade(0); p.obj.visible = this.lit < 1; }
+        p.look(up > 0.5 ? this.camera.position : new V3(0.7, 1.45, 0.3)); p.update(dt, { walk: x > 0 && x < 1 ? 0.9 : steps ? 0.4 : 0 }); this.E.update(dt);
+        const S = this.shot === "up" ? (w ? { at: [1.6, 7.4, 6.6], to: [0.0, 1.05, 3.0], f: 22 } : { at: [1.6, 7.4, 6.6], to: [0.0, 1.05, 3.0], f: 30 }) : w ? { at: [-3.3, 1.55, 4.7], to: [0.30, 1.35, 1.6], f: 40 } : { at: [-2.5, 1.60, 7.0], to: [0.10, 1.42, 1.6], f: 42 }; c.position.set(...S.at); c.lookAt(...S.to); c.fov = S.f; c.updateProjectionMatrix(); c.updateMatrixWorld();
     }
-    drops() { if (this.gone) return; this.gone = true; letsGo(this.p); this.set.scene.traverse(o => { if (o.geometry && !o.geometry.userData.kept) o.geometry.dispose(); }); this.set.dispose(); }
+    drops() { if (this.gone) return; this.gone = true; delete this.p.fade; this.p.fade(0); letsGo(this.p); this.set.scene.traverse(o => { if (o.geometry && !o.geometry.userData.kept) o.geometry.dispose(); }); this.set.dispose(); }
 }
 // ── the last room of her hall
 export function endofhall(S, W) {

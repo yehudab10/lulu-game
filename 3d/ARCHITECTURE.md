@@ -499,6 +499,14 @@ The line carries one thing at a time: the scripts → what the title's picture s
     `yield` after every few ms of work (the shore has thirty); a plain function goes in one. She's there before it's finished (map, yacht, "Go on"): what is
     left goes up in that one frame, as it always did. She gets off: all of it is let go of (a generator's `finally` is where a half-built piece tidies up).
     Until she's there `ctx.coney.root()` is null and nobody hears `coney:built`. Tests `coneyahead` (the same place, counted, all three ways), `coneyfirst`, `coneyleaks`.
+  * **A scene that comes up out of the black goes to the card behind it (`core/curtain.js`, ci/story-first).** `still()` → `await breath()` between the heavy parts of building it → `go()`: the game stands
+    still (`ctx.hold`: no game time passes) and the browser doesn't; `behind()`, while nobody can see the picture: the next frame is got ready and not drawn, then its shaders, pictures
+    and one draw of each kind go over a few ms at a time, never more than two parts ahead of the graphics card (a fence), and the first picture is an ordinary one. At most 6 s, then it's drawn as it
+    is. Used by every scene of Story Mode through `fivemin/stage.js › fade`. Before that its first page has got ready what the button leads to, that one beat only (`fivemin/ahead.js`, through
+    `rehearse(key, job, "now")`): a day says with `function* ahead()` what it's drawn with, a place how many lamps of its own it has (`PLACES[…].lamps`: a shader is made for a number of lamps).
+    `?curtain=0` = off; the tests' fast clock has neither, only with `?curtain=1`. Whoever leaves calls `drop()` (`stage.clear()` does): what was being got ready stops there and
+    holds nobody, and so it does when the graphics card is taken away. Tests `storyfirst`; `storydark1…4` (every scene of every chapter, read from the chapters' own lists: a new one is in it by itself;
+    `ONLY=<beat>`, `SHOTS=1`, `TIER=`; `storydarkp1…4` the same the way an iPad has it: MEDIUM, 1180 x 820); `storyhard1…2` (pause, the first page, the background, the card lost, straight on to another scene, each while it's being built and while it's being sent). In the open world `core/ahead.js` draws at most 20 things a frame, 4 while another picture is up.
   * **Shaders before first sight (`core/warm.js`).** three.js builds a program the first time it DRAWS a material it
     hasn't seen with these lights / fog, and that frame waits on the GPU: the #1 hitch (▶ PLAY → home ~0.7 s, a room
     ~0.5 s, a town ~0.3 s, unthrottled). `Object3D.add` is watched: whatever was added to a game scene (`userData.warm`:
@@ -8334,7 +8342,7 @@ and `copy-web.js` keeps all of it out of the iPhone app.
   any more, it drives by itself; `assist()` = the gas is hers and the wheel rests: whoever has never steered in this scene is taken round the corners as always, whoever has steered keeps her lane and takes them herself
   (45 s without getting nearer: the car takes them again). Missed, wrong street, turned away: it says so, then the next true one. Never over another line, never the same words twice running. Whoever comes along a boulevard's side road is on the boulevard (`homeward.js › SIDE`).
   In 3.2 nobody is quicker by going astray than by listening (`drive.js › DR.early`). Tests: `five/way.js` has a player who hears only the words (`fiveway1–7`).
-  The road at night isn't a town: there `stage.js › back` says it (the other way for three seconds; `fiveway8`). Hung behind a row of parked cars, `homeward.js` goes along it to the next gap (`fiveway9`).
+  The road at night isn't a town: there `stage.js › back` says it (the other way for three seconds; `fiveway8`). Hung behind a row of parked cars, `homeward.js` goes along it to the next gap (`fiveway9`). The place to stop at the light: two lanterns by the road and the keeper's window (`nightroad.js`), Mirel says it in time (`stage.js › STOP`), with the gas down it's passed slowly; whoever goes on all the same is taken back there (`nightdrive.js › home`; `fivebay`).
 - **Words** only in `lines.js`; a line that a scene's file says itself (not a step) stands in `spoken.js › ALSO`, or its voice comes late. **Sounds** through `sound.js`; what a scene fetches is its `NEEDS`.
 - **Hands:** one stick, one ✋. Everything one can tap is measured on three phones, both ways round (`scripts/tests3d/five/reach.js`). Whoever does nothing gets through as well.
 - **The save** is its own (`window.__luluSave`): the wallet, cars and everything else of the regular game are read at most, never written.

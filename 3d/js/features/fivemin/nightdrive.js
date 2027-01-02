@@ -2,18 +2,18 @@
 //   the wheel untouched      it stays in its lane, round the bends too (a gust still moves it)
 //   somebody at the roadside  nobody on the gas: it rolls out beside her. On the gas: Lulu goes past slowly, as one does. Whoever keeps the gas down has driven past
 //   nobody at all, for half a minute  it goes on, slowly, as it does by day
-//   the light                nobody on the gas: it follows the white line in, off the road, and stops at the tower. Past it, hands off: it stops, and backs up
+//   the light                nobody on the gas: it follows the white line in, off the road, and stops at the tower. On the gas: past it slowly, in her lane. Past it, hands off: it stops, and backs up. Past it and on and on: it turns round, and goes back there
 import { ctx } from "../../core/ctx.js";
 import { autoDrive } from "../../core/driving.js";
 import { across } from "./bank.js";
 import { given } from "./lap.js";
 const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), _a = {}, _p = {};
-/** her: from how far the car begins to roll out, where it stops (before her), how slowly one goes past (m/s), how close to the line it stops. light: the same for the tower; over: from how far behind it one has driven past. */
-export const NEAR = { her: { from: 150, stop: 5, by: 9, d: -5.3 }, light: { from: 130, stop: 27, d: 14, turn: 96, over: 52, back: 320 }, creep: 5, ease: 2.3, rest: 0.25, alone: 26, after: 4, slow: 14, turns: 3 };
+/** her: from how far the car begins to roll out, where it stops (before her), how slowly one goes past (m/s), how close to the line it stops. light: the same for the tower; over: from how far behind it one has driven past; on: so much farther with the foot on the gas, and the car turns round by itself (wheel: with a hand on the wheel, she may be at it herself), home: how fast it goes back there. */
+export const NEAR = { her: { from: 150, stop: 5, by: 9, d: -5.3 }, light: { from: 130, stop: 27, d: 14, turn: 96, by: 11, over: 52, back: 320, on: 200, wheel: 420, home: 24 }, creep: 5, ease: 2.3, rest: 0.25, alone: 26, after: 4, slow: 14, turns: 3 };
 /** The white line on the sea's side: along the road, and at the light it swings out round a piece of asphalt in front of the tower (nightroad.js draws it, its posts stand along it). */
 export const lineAt = (s, light) => 6.95 + 17 * Math.exp(-(((s - light - 22) / 25) ** 2));
-const N = { rest: 0, k: 0, d: -1.9, idle: 0, back: false, leg: 0, legT: 0, side: 0, met: false, stands: 0, turn: false, held: 0, rolls: 0 };
-export const reset = () => Object.assign(N, { rest: 0, k: 0, d: -1.9, idle: 0, back: false, leg: 0, legT: 0, side: 0, met: false, stands: 0, turn: false, held: 0, rolls: 0 });
+const N = { rest: 0, k: 0, d: -1.9, idle: 0, back: false, leg: 0, legT: 0, side: 0, met: false, stands: 0, turn: false, held: 0, rolls: 0, home: 0, hside: 1, hheld: 0 };
+export const reset = () => Object.assign(N, { rest: 0, k: 0, d: -1.9, idle: 0, back: false, leg: 0, legT: 0, side: 0, met: false, stands: 0, turn: false, held: 0, rolls: 0, home: 0, hside: 1, hheld: 0 });
 export const now = N;
 /** Across the road, its nose at the sea, and nobody's hands on anything: forward and back until it stands along it again, the way they were going. */
 function round(ctl, dt, c, h) {
@@ -33,6 +33,15 @@ export function tree(ctl, dt, at, says) {
     if (!N.turn) { if (c.speed > 1 || gas && far > TREE.here) return false; N.stands += dt; if (N.stands < (gas ? TREE.gas : TREE.alone)) { Object.assign(ctl, { throttle: 0, brake: 1, hold: true }); return true; } N.turn = true; N.leg = -1; N.legT = 0; N.side = up > 0.9 ? (across().d < 0 ? -1 : 1) : 0; says(); }
     round(ctl, dt, c, h); return true;
 }
+/** Past the light (said once: it's back there), and the foot stays on the gas. N.home: 1 it brakes, 2 it turns, 3 it drives back there and stops, as it does for whoever leaves the gas alone. Her brake (longer than a tap) ends it. from: where she had driven past it (s; 0: she hasn't) · says: it turns round now. True while the car does it all. */
+export function home(ctl, dt, light, from, says) {
+    const c = ctx.car, h = ctx.world.highway.at(c.s, _a).h, up = Math.cos(c.h - h), gas = ctl.throttle > 0.05;
+    if (!N.home) { const on = from ? from - c.s : 0; if (up > -0.45 || !gas || on < (N.rest > 1 ? NEAR.light.on : NEAR.light.wheel)) return false; N.home = 1; N.hheld = 0; N.hside = across().d < 0 ? 1 : -1; says(); }
+    N.hheld = ctl.brake > 0.05 ? N.hheld + dt : 0; if (N.hheld > TREE.tap || c.s > light + 20) { N.home = 0; return false; }
+    if (N.home === 1) { if (c.speed > 1) { Object.assign(ctl, { throttle: 0, brake: 0.9, hold: false }); return false; } N.home = 2; N.leg = -1; N.legT = 0; }
+    if (N.home === 2) { if (up < 0.8) { N.side = N.hside; round(ctl, dt, c, h + Math.PI); return true; } N.home = 3; N.side = N.leg = N.k = 0; }
+    ctl.brake = 0; ctl.throttle = light - c.s - NEAR.light.stop > NEAR.light.from && c.vF < NEAR.light.home ? 0.7 : 0; return false;
+}
 /** o: { her: s of somebody walking there (or null), light: s of the tower (or null), wait: somebody is about to say that she can drive now: not before it's said, and then soon } */
 export function controls(ctl, dt, o) {
     const c = ctx.car, h = ctx.world.highway.at(c.s, _a).h, up = Math.cos(c.h - h), dir = up < 0 ? -1 : 1, gas = ctl.throttle > 0.06, brake = ctl.brake > 0.06, wheel = Math.abs(ctl.steer) > 0.08;
@@ -49,5 +58,5 @@ export function controls(ctl, dt, o) {
     }
     // the wheel
     if (N.rest < NEAR.rest) { N.k = 0; return; } if (!N.k) N.d = dir * (q.d * dir > 3.5 ? 5.25 : 1.9); N.k = Math.min(1, N.k + dt * 1.7);
-    const to = d != null && (!gas || w.by) ? d : N.d, near = q.d + cl(to - q.d, -2.2, 2.2); ctl.steer = autoDrive(dt, near, 0, dir).steer * N.k; ctl.fine = false; ctl.analog = true;
+    const to = d != null && (!gas || w === NEAR.her) ? d : N.d, near = q.d + cl(to - q.d, -2.2, 2.2); ctl.steer = autoDrive(dt, near, 0, dir).steer * N.k; ctl.fine = false; ctl.analog = true;
 }

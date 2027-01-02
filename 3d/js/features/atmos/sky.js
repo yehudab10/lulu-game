@@ -347,6 +347,9 @@ function ensure() {
     if (worldCloudMat) cloudOrig = { c: worldCloudMat.color.clone(), e: worldCloudMat.emissive.clone(), ei: worldCloudMat.emissiveIntensity };
 }
 
+/** What the sky is drawn with, for whoever gets it ready before its first picture (core/ahead.js). Nothing of it is to be seen by that. */
+export function skyParts() { if (!shell) { ensure(); skyHide(); } return [shell, stars, clouds, bow]; }
+
 const FLASH_CLOUD = new THREE.Color("#d6dcff"), WHITE = new THREE.Color("#ffffff");
 const STORM = new THREE.Color("#7a828c"), STORM_E = new THREE.Color("#4a5058"), STORM_N = new THREE.Color("#262b38");
 let cloudSpin = 0;

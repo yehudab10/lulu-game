@@ -32,11 +32,14 @@ import { setSeasonPin, setColdPin } from "../life/common.js";
 import { WIND } from "../life/wind.js";
 import { LEAVES } from "../atmos/life.js";
 import { again } from "./loading.js";
+import * as curtain from "../../core/curtain.js";
 
 /** The light's place on the lap she plays (the sea is drawn only here), where the car stops for it, the board Midwood sees, the tree on the way ahead. */
 export const AT = { light: 15080, d: 40, park: 15066, board: 15520, walk: 17560, start: 18800, tree: 19640 };
 /** "Five minutes, I said.": only while Mirel is this far off (m); one that is still waiting for quiet hands nearer than `late` isn't said any more. */
 const ALONE = { from: 300, late: 220 };
+/** "Here. Stop here.": from so far before the light (m) to so far, or not at all. */
+const STOP = { from: 310, to: 130 };
 const W = { on: false, night: false, load: null, mirel: null, mode: "", lit: false, flash: 6, lag: 0, tail: 0, t: 0, honk: 0, things: [], road: null, day: null };
 export const world = W;
 const _p = {}, _v = new THREE.Vector3(), road = () => ctx.world.highway;
@@ -52,8 +55,9 @@ const far = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 let veil = null;
 export function fade(to, sec = 1, col = "#000") {
     if (!veil) { veil = document.createElement("div"); veil.id = "smVeil"; veil.style.cssText = "position:fixed;inset:0;pointer-events:none;opacity:0;z-index:25"; document.body.appendChild(veil); }
-    veil.dataset.to = to; veil.style.background = col; const from = +veil.style.opacity || 0; let t = 0; if (sec <= 0) { veil.style.opacity = to; return Promise.resolve(); }
-    return new Promise(res => { W.fades = { step(dt) { t += dt; const k = Math.min(1, t / sec); veil.style.opacity = from + (to - from) * k; if (k >= 1) { W.fades = null; res(); } } }; });
+    veil.dataset.to = to; veil.style.background = col; const from = +veil.style.opacity || 0; let t = 0; if (from >= 0.999 && to < 1 && sec > 0) curtain.behind(); else if (to < 1) curtain.open();      // (out of the dark: first everything onto the graphics card, core/curtain.js)
+    if (sec <= 0) { veil.style.opacity = to; if (to >= 1) curtain.shut(); return Promise.resolve(); }
+    return new Promise(res => { W.fades = { step(dt) { if (curtain.waiting()) return; t += dt; const k = Math.min(1, t / sec); veil.style.opacity = from + (to - from) * k; if (k >= 1) { W.fades = null; if (to >= 1) curtain.shut(); res(); } } }; });
 }
 /** From whatever colour the last picture went out in, slowly to black, and a breath there: between two chapters, and after the last scene there is. */
 export function rest(sec = 1.8, still = 1.2) {
@@ -64,7 +68,7 @@ export function rest(sec = 1.8, still = 1.2) {
 // ── things in the world ──
 const put = (id, make, s, d, turn = 0, y = 0) => { drop(id); const g = make(), p = at(s, d); g.position.set(p.x, y, p.z); g.rotation.y = hAt(s) + turn; g.userData.sm = id; scene().add(g); W.things.push(g); return g; };
 const drop = id => { for (const g of W.things.filter(q => q.userData.sm === id)) { g.removeFromParent(); g.traverse(o => { if (o.isMesh && !o.userData.shared) { o.geometry.dispose(); } }); W.things.splice(W.things.indexOf(g), 1); } };
-export function clear(veiled = false) { for (const g of [...W.things]) drop(g.userData.sm); loadOff(); mirelTo("none"); if (veil && !veiled) veil.style.opacity = 0; roadOff(); dayOff(); placeOff(); letGo(); CARD.clear(); W.fades = null; W.night = W.on = W.lit = W.itself = false; H.prompt(""); for (const f of W.off || []) f(); W.off = []; }
+export function clear(veiled = false) { for (const g of [...W.things]) drop(g.userData.sm); loadOff(); mirelTo("none"); if (veil && !veiled) { veil.style.opacity = 0; curtain.open(); } curtain.drop(); roadOff(); dayOff(); placeOff(); letGo(); CARD.clear(); W.fades = null; W.night = W.on = W.lit = W.itself = false; H.prompt(""); for (const f of W.off || []) f(); W.off = []; }
 
 // ── the load on the trunk ──
 function loadOn() { if (W.load) return; const g = W.load = P.load(); g.position.set(0, 0.98, -1.5); ctx.car.tilt.add(g); }
@@ -102,8 +106,9 @@ hook("tick", dt => {
     if (W.road && ctx.state === "playing") {
         const R = W.road, c = ctx.car, m = W.mirel && /walk|wait|path/.test(W.mode) ? W.mirel.obj.position : null, d = m ? far(c.pos, m) : 1e9; R.set.show(); R.update(dt, d < 25 ? m : null); R.find(W.mode === "walk" || W.mode === "wait" ? m : null, d, W.t);
         if (W.mode === "walk") for (const q of [185, 95]) if (d < q && d > q * 0.6 && !W["saw" + q]) { W["saw" + q] = 1; R.strike(0.75, q > 100 ? 0.3 : 0.55); }      // (twice in a flash: something yellow, by the road. The second time it has legs)
-        // (past the light: said as soon as it's behind her, and again only if she really drives on)
-        if (c.s < AT.light - NIGHT.NEAR.light.over && W.run && c.s < (W.over || 1e9) - 600 && talk.idle()) { W.over = c.s; if (facts().mirel === "car") talk.say("drovebylight"); else talk.say("backlight"); } else if (c.s > AT.light - 20) W.over = 0;
+        // (the light: said in time to stop for it. Past it: said as soon as it's behind her, once; whoever drives on all the same hears it once more, and the car turns round: NIGHT.home)
+        if (S.beat === "ride" && !W.here && c.s < AT.light + STOP.from && c.s > AT.light + STOP.to && Math.cos(c.h - hAt(c.s)) < 0 && talk.idle()) { W.here = 1; talk.say("wwhere"); }
+        if (c.s < AT.light - NIGHT.NEAR.light.over && W.run && !W.over) { W.over = c.s; if (!W.overs) { W.overs = 1; talk.say(facts().mirel === "car" ? "drovebylight" : "backlight"); } } else if (c.s > AT.light - 20) W.over = 0;
         if (c.s > AT.tree - 22 && W.run && !W.stop) { W.stop = 1; talk.say("tree"); }
         back(dt, c);
     }
@@ -128,6 +133,7 @@ hook("controls", (ctl, dt) => { if (!W.on) return; W.waits = false; wheel(ctl, d
 function wheel(ctl, dt) {
     if (W.day) return W.day.controls(ctl, dt); if (W.place) W.place.controls(ctl, dt); if (W.hold) { ctl.throttle = 0; ctl.brake = 1; ctl.hold = true; }
     if (W.road && !W.hold && NIGHT.tree(ctl, dt, AT.tree, () => { const l = facts().mirel === "car" ? ["wwnohurry", "wwotherway"] : ["lwotherway", "wrongway"]; if (talk.idle() && !l.some(q => talk.log.includes(q))) talk.say(l[0]); })) return;      // (a tree is a tree: she turns round)
+    if (W.road && !W.hold && NIGHT.home(ctl, dt, AT.light, W.over, () => { if (W.overs < 2) { W.overs = 2; talk.say(facts().mirel === "car" ? "wwnohurry" : "lwotherway"); } })) return;
     // (whoever stops for her and keeps the foot on the brake stands there. The same pedal backs up, so the car left her again, and the story went on without her. Somebody who has gone too far still backs up to her: until they're beside her)
     if (ctl.brake > 0.05 && (S.beat === "road" || S.beat === "hitch") && W.mirel && (W.mode === "walk" || W.mode === "wait")) { const c = ctx.car, q = W.mirel.obj.position, x = q.x - c.pos.x, z = q.z - c.pos.z; if (Math.hypot(x, z) < 60 && x * Math.sin(c.h) + z * Math.cos(c.h) > -3) ctl.hold = true; }
     // (alone: she has driven past her. The car went back there by itself and stood beside her for good, because nobody gets in any more)
@@ -141,7 +147,7 @@ hook("prerender", () => {
     if (!W.on) return; const L = ctx.landmarks && ctx.landmarks.debug.LIVE.get("lighthouse"); if (!L) return;
     if (L.sm !== W.lit) { L.sm = W.lit; L.group.traverse(o => { if (o.name === "landmark-lit") o.visible = W.lit; }); }
 }, 5);
-hook("prerender", (dt, cam) => { if (W.on && W.day && ctx.state === "playing") { day.ungild(); W.day.gild(); /* (behind the pause menu, too: without it the sky turned green there. Never twice without taking it off) */ W.day.view(ctx.paused ? 0 : dt, cam || ctx.camera); } }, -60);
+hook("prerender", (dt, cam) => { if (W.on && W.day && ctx.state === "playing") { day.ungild(); W.day.view(ctx.paused ? 0 : dt, cam || ctx.camera); W.day.gild(); /* (the lens first: the gold along an edge goes by where one looks from. Behind the pause menu, too: without it the sky turned green there. Never twice without taking it off) */ } }, -60);
 hook("tick", day.ungild, 1000);
 on("honk", () => { W.honk = W.t; if (W.day) W.day.honk(); });
 on("chunk:build", ({ chunk }) => { if (!W.on) return; chunk.coins.length = 0; if (chunk.hearts) for (const h of chunk.hearts) { h.taken = true; if (h.obj) h.obj.visible = false; } });
@@ -170,14 +176,20 @@ const placeOff = () => { if (W.place) { const p = W.place; W.place = null; p.dis
 /** Which sounds are fetched while she is where: the place itself and the one after it; everything else is let go. */
 const HEARD = { day: ["day", "home"], home: ["home", "road"], road: ["road", "tower"], rope: ["tower", "lamp"], lamp: ["lamp", "road"], town: ["town"], none: [] };
 export function fetchSounds(at) { for (const k in X.NEEDS) if (HEARD[at].includes(k)) X.load(k); else X.free(k); }
+/** How many lamps of its own a place puts into the world. */
+export const lampsOf = f => (f.place && PLACES[f.place] && PLACES[f.place].lamps) || 0;
+/** What a beat needs before it can begin. (quietly: ahead.js, while the first page stands there) */
+export async function needs(f, quietly = false) { const more = { pauses: [1200], quietly }; if (f.day) await ensureModels(["journey_beachhouse", "npcKid", "npcMan"]).catch(() => { /* then nobody lives there */ }); await again(cast, more); if (f.set) await again(() => (SETS[f.set] || night).need(), more); if (f.place) await again(() => PLACES[f.place].need(), more); }
 export async function setup(f) {
-    const mine = W.run; fetchSounds(f.sounds || (f.place ? "town" : f.day ? "day" : f.set ? "home" : !f.tower ? "road" : f.tower === "rope" || f.tower === "yard" ? "rope" : "lamp")); if (f.day) await ensureModels(["journey_beachhouse", "npcKid", "npcMan"]).catch(() => { /* then nobody lives there */ }); const more = { pauses: [1200] }; await again(cast, more); if (f.set) await again(() => (SETS[f.set] || night).need(), more); if (f.place) await again(() => PLACES[f.place].need(), more); if (W.run !== mine) return;      // (she went back to the title meanwhile)
-    clear(); fade(1, 0); W.on = true; W.off = []; W.hold = false; W.lit = !!f.lit; W.night = !f.day; from = f; if (f.day) coast.before();
+    const mine = W.run; fetchSounds(f.sounds || (f.place ? "town" : f.day ? "day" : f.set ? "home" : !f.tower ? "road" : f.tower === "rope" || f.tower === "yard" ? "rope" : "lamp")); await needs(f); if (W.run !== mine) return;      // (she went back to the title meanwhile)
+    // (a beat is heavy to build: in the dark the game stands still meanwhile, and the browser takes a breath between its parts)
+    const C = curtain.still(), part = async () => { if (!C.breath) return true; await C.breath(); return W.run === mine; }; try {
+    clear(); fade(1, 0); if (C.breath && !await part()) return; W.on = true; W.off = []; W.hold = false; W.lit = !!f.lit; W.night = !f.day; from = f; if (f.day) coast.before();
     try { startRun({ mode: "cruise", s: f.car ? f.car.s : AT.park, quick: true }); } finally { from = null; }
-    sky(W.night); W.stop = W.saw185 = W.saw95 = W.over = W.back = W.backT = W.backI = W.backs = 0; W.backS = null; W.glare = false; NIGHT.reset(); if (W.night && !f.tower && !f.set && !f.place) { W.road = makeRoad(AT); dress(); W.road.set.show(); } if (f.place) W.place = PLACES[f.place].make(W); if (f.load) loadOn(); if (!f.tower) mirelTo(facts().mirel === "passed" && !f.place ? "none" : f.mirel || "none", f.mirelAt || {});
-    if (f.tower) enterTower(f.tower, W); if (f.set) { rainLoop(0); (SETS[f.set] || night).enter(f.set); }
+    if (C.breath && !await part()) return; sky(W.night); if (C.breath && !await part()) return; W.stop = W.saw185 = W.saw95 = W.over = W.overs = W.here = W.back = W.backT = W.backI = W.backs = 0; W.backS = null; W.glare = false; NIGHT.reset(); if (W.night && !f.tower && !f.set && !f.place) { W.road = makeRoad(AT); dress(); W.road.set.show(); } if (f.place) W.place = PLACES[f.place].make(W); if (f.load) loadOn(); if (!f.tower) mirelTo(facts().mirel === "passed" && !f.place ? "none" : f.mirel || "none", f.mirelAt || {});
+    if (C.breath && !await part()) return; if (f.tower) enterTower(f.tower, W); if (f.set) { rainLoop(0); (SETS[f.set] || night).enter(f.set); } } finally { C.go(); } curtain.behind();
     { const p = W.place && W.place.ready && W.place.ready(); if (p) { W.hold = true; await p; if (W.run !== mine) return; W.hold = false; } }      // (still dark: what it needs on the graphics card first)
-    if (f.day) { W.lit = true; W.day = day.makeDay(); W.day.D.fadeIn = () => fade(0, 1.6); W.day.D.roundTrip = (s, then) => { fade(1, 0.5, "#ffdf9e").then(() => { if (!W.day) return; carAt(s, 1.75, 1); const c = ctx.car, v = 24; c.vx = Math.sin(c.h) * v; c.vz = Math.cos(c.h) * v; c.vF = v; if (ctx.cam) ctx.cam.snap(); then(); fade(0, 0.9, "#ffdf9e"); }); }; fade(1, 0); } else { A.setMusic(null); if (!W.itself) fade(0, 1.1); }
+    if (f.day) { W.lit = true; W.day = day.makeDay(); W.day.D.fadeIn = () => fade(0, 1.6); W.day.D.roundTrip = (s, then) => { fade(1, 0.5, "#ffdf9e").then(() => { if (!W.day) return; carAt(s, 1.75, 1); const c = ctx.car, v = 24; c.vx = Math.sin(c.h) * v; c.vz = Math.cos(c.h) * v; c.vF = v; if (ctx.cam) ctx.cam.snap(); then(); fade(0, 0.9, "#ffdf9e"); }); }; fade(1, 0); curtain.behind(); } else { A.setMusic(null); if (!W.itself) fade(0, 1.1); }
 }
 
 // ── questions ──

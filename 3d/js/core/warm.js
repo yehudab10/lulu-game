@@ -85,7 +85,7 @@ function collect(o, sc) {
 
 /** The start of a frame's draw (app.js present): compile what's new. */
 export function warmPass(renderer) {
-    if (OFF || (!fresh.length && !wait.length)) return;
+    if (OFF || (!fresh.length && !wait.length && !byScene.size)) return;
     const t0 = performance.now(), F = ctx.frames || 0;
     if (fresh.length) {
         for (const o of fresh) {
@@ -105,7 +105,7 @@ export function warmPass(renderer) {
         wait = keep;
     }
     stats.waiting = wait.length;
-    if (!byScene.size) return;
+    if (!byScene.size || closed && closed()) return;          // (nobody sees the picture: warmRest asks for them one at a time)
     const n0 = renderer.info.programs ? renderer.info.programs.length : 0;
     for (const [sc, list] of byScene) {
         const cam = ctx.view && ctx.view.scene === sc && ctx.view.camera ? ctx.view.camera : ctx.camera;
@@ -126,6 +126,11 @@ export function warmPass(renderer) {
 // (did it build? what are its uniforms, its attributes?) and each answer waits for everything the chip still has to do: a frame that shows
 // ten new things stood still ten times, even when the shaders had long been built. So the questions are put as soon as the driver says
 // "built" (that question never waits), between two frames, a few ms at a time; the first draw then has nothing left to ask.
+/** What the last pass found and hasn't asked for, a little at a time (core/curtain.js). */
+export function* warmRest(renderer) {
+    for (const [sc, list] of byScene) { const cam = ctx.view && ctx.view.scene === sc && ctx.view.camera ? ctx.view.camera : ctx.camera; stats.meshes += list.length;
+        while (list.length) { const o = list.pop(); try { renderer.compile({ traverse(cb) { cb(o); }, traverseVisible() { } }, cam, sc); } catch (e) { /* (its first draw compiles it) */ } yield; } byScene.delete(sc); }
+}
 const FINISH = !(typeof location !== "undefined" && /[?&]finish=0\b/.test(location.search)), BUDGET = 4;
 let open = [];
 // (the graphics were taken away and came back: what was built went with them, and a question about a program that is gone is never answered)
@@ -156,9 +161,13 @@ export function holdPicture(ms) { if (FINISH && !OFF && ms > 0) hold = { until: 
 export const pictureHeld = () => !!hold;
 /** The canvas has to change its shape: the next frame is drawn, whatever isn't built yet. */
 export function dropPicture() { hold = null; }
+/** fn() true = nobody can see the picture, and what's in it isn't on the card yet (core/curtain.js): the frame is got ready and not drawn. */
+let closed = null;
+export function veil(fn) { closed = fn; }
 /** The start of a frame's draw, after warmPass: may it be drawn? */
 export function mayDraw(renderer) {
     if (FINISH) finish(renderer);
+    if (closed && closed()) return false;
     if (!hold) return true;
     // (two clear looks in a row: the frame's own new things have just been asked for)
     hold.clear = open.length || NEWP.length ? 0 : hold.clear + 1;
