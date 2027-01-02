@@ -48,6 +48,7 @@ export function spawnDriver(kind, street, along, dir, opts = {}) {
     C.cars.push(c);
     if (T.patrol) C.patrol = c;
     lean(c);
+    freshDriver();
     return c;
 }
 
@@ -58,6 +59,7 @@ export function spawnHazard(street, along, d, kind = "town_van") {
     const c = ctx.traffic.add(kind, st.base + along, d, dir, 0, { ai: (dt, car) => { car.speed = 0; }, keep: true, data: { town: T, streetsHold: true }, noNearMiss: true });
     C.cars.push(c);
     lean(c);
+    freshDriver();
     C.hazards.push(c);
     return c;
 }
@@ -105,8 +107,14 @@ function lowMesh() {
     ctx.scene.add(lowIM);
     return lowIM;
 }
-export function lodDrivers(cam, far = 210, near = 45) {
-    if ((lodN = (lodN + 1) % 3) === 1) {
+/** A car's just been put on the road: nobody has looked yet whether it's in sight, and until then it would be drawn in full,
+ *  through houses, for up to three frames. So that's looked at before the next picture (index.js, "prerender"). */
+let fresh = false;
+export const freshDriver = () => { fresh = true; };
+export function lodFresh(cam) { if (fresh) lodDrivers(cam, undefined, undefined, true); }
+export function lodDrivers(cam, far = 210, near = 45, now = false) {
+    if (now || (lodN = (lodN + 1) % 3) === 1) {
+        fresh = false;
         toLocal(cam.x, cam.z, _cl);
         const im = lodMesh(), low = lowTier() && !!lowMesh();
         for (const c of C.cars) {
