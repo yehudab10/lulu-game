@@ -24,6 +24,7 @@ import { Headway, HEAD } from "./headway.js";
 import { Homeward, route } from "./homeward.js";
 import { Wayword } from "./wayword.js";
 import { lot } from "./lot.js";
+import { lastPuddle } from "./lastpuddle.js";
 import { cue, promptAt } from "./night.js";
 import { fetchHome } from "./ears.js";
 import { facts } from "./state.js";
@@ -83,7 +84,7 @@ function things(at) {
     const early = !at || at === "spot"; if (early) { thing(KIT.chair(), DR.chair[0], DR.chair[1], Math.PI + 0.3); N.win = who("window3", () => FOLK.neighbor(2)); N.win.obj.position.set(...WIN[0]); N.win.obj.rotation.y = WIN[1]; }
     N.man = who("spot"); stand(N.man, DR.man[0], DR.man[1], -Q90 + 0.5); arms(N.man, "stand");
     const w = KIT.wall(3.3); thing(w, -210.3, 15.35, Q90, 0); N.wash = [[-205.6, 15.4, "#f4f1ea", "#dfe9ef"], [-201.4, 14.2, "#f0d9dc", "#f4f1ea"], [-197.4, 12.6, "#f4f1ea", "#e6e0c9"]].map(([x, z, a, b], i) => { const q = KIT.washing(5.4, [[-2.45, -0.72, a], [-0.62, 1.05, b], [1.2, 2.5, a]]); thing(q.g, x, z, Q90 + 0.12 * (i - 1), 0); return q; });
-    N.lot = lot(); if (N.lot) { const c = document.createElement("canvas"); c.width = 256; c.height = 128; const x = c.getContext("2d"); x.fillStyle = "#b5352b"; x.fillRect(0, 0, 256, 128); x.fillStyle = "#fff"; x.textAlign = "center"; x.font = "900 96px Arial, sans-serif"; x.fillText("FULL", 128, 98); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const g = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.75), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 })); m.position.set(0, 1.75, -0.03); m.rotation.y = Math.PI; g.add(m, P.box(1.56, 0.81, 0.04, "#8f2a22", 0, 1.75, 0), P.cyl(0.035, 0.035, 1.5, "#8d8a84", 0, 0.75, 0.02, 8)); thing(g, -172.4, 86.6, 0); }
+    N.lot = lot(); if (N.lot) { N.last = lastPuddle(N.lot); const c = document.createElement("canvas"); c.width = 256; c.height = 128; const x = c.getContext("2d"); x.fillStyle = "#b5352b"; x.fillRect(0, 0, 256, 128); x.fillStyle = "#fff"; x.textAlign = "center"; x.font = "900 96px Arial, sans-serif"; x.fillText("FULL", 128, 98); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const g = new THREE.Group(), m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.75), new THREE.MeshStandardMaterial({ map: t, roughness: 0.6 })); m.position.set(0, 1.75, -0.03); m.rotation.y = Math.PI; g.add(m, P.box(1.56, 0.81, 0.04, "#8f2a22", 0, 1.75, 0), P.cyl(0.035, 0.035, 1.5, "#8d8a84", 0, 0.75, 0.02, 8)); thing(g, -172.4, 86.6, 0); }
     N.truck = KIT.truck(); N.truck.g.visible = false; root().add(N.truck.g); N.truck.v = 0; N.truck.s = 0;
 }
 /** In the window of the house by the driveway: where she stands, which way she looks. */
@@ -178,8 +179,15 @@ function lost(dt, me) {
 // ── back to her ──
 /** NOTHING HERE EVER SAYS THAT SHE'S WAITING; BUT SHE ALWAYS ANSWERS. Whoever is at the wheel and stops anywhere near the bench, on either side of the avenue, or honks there and slows down, or backs up to it, is there. (Not: whoever has to stop for the bus; whoever drives by; and nobody's hands.) */
 export const beside = () => !!N && !!N.beside;
+/** Behind the truck, past the parking lot: one look over at what's left of a house. Nobody says anything. */
+function passes(p) {
+    const q = N.last; if (!q || q.seen || N.phase !== "after" || N.walk || N.film) return; const a = q.at.getWorldPosition(_v), c = toLocal(a.x, a.z, _n), dx = c.x - p.x, dz = c.z - p.z, on_ = dx * Math.sin(p.h) + dz * Math.cos(p.h); if (on_ < 7 || on_ > LOOKS[0] || Math.hypot(dx, dz) > LOOKS[1]) return;
+    q.seen = true; const n = N; glance(q.at, 0.1, () => N === n && !N.film && !N.walk, { ...LOOKS.how, near: ctx.camera.aspect < 1 ? 0.9 : 0.82 });
+}
+const LOOKS = Object.assign([16, 30], { how: { sec: 2.0, turn: 0.45, eye: [3.3, 1.0], most: 2.1, at: 0.05, up: 0.1 } });          // (so far ahead along her way, and so far off in all: m; and how: from above the parked cars' roofs, glance.js)
 const BY = { across: 14, before: 26, past: 18, slow: 4.5, sec: 3.5 };
 function comes(dt, p) {
+    passes(p);
     N.beside = false; if (N.w || N.walk || N.rail_ || !["look", "after", "cake"].includes(N.phase)) return; const c = ctx.car, dz = p.z - PK.bench[1], b = N.bus; if (Math.hypot(p.x - PK.bench[0], dz) > 42) N.been = true;
     N.backs = c.vF < -0.4 ? (N.backs || 0) + dt : 0; if (Math.abs(p.x + 243) > BY.across || dz > BY.before || dz < -BY.past || N.self || !(N.been || N.phase === "cake") && Math.abs(dz) > 9) return;
     if (b && !b.away && p.z - b.g.position.z > 0 && p.z - b.g.position.z < 15 && !N.backs) return; const called = N.honked != null && N.t - N.honked < BY.sec;
@@ -402,7 +410,7 @@ const SHOTS = {
 function look(dt, cam) { if (!N) return; if (N.film) B.picture(N, dt, cam); else if (N.walk) N.walk.look(dt, cam); N.rows.draw(cam); }
 hook("prerender", (dt, cam) => { if (!N || !N.film && !N.walk) return; const w = N.walk, c = cam || ctx.camera, to = N.film || !w ? 0.9 : Math.max(0.9, Math.hypot(c.position.x - wx(w.x, w.z), c.position.z - wz(w.x, w.z)) - 1.6); COIN_U.uCoinNear.value.set(to * 0.5, to); }, -60);          // (a coin close to the lens dissolves, core/coin.js, as far as her CAR goes: that stands round the corner, and here the coins are what one is to see)
 function dispose() {
-    const n = N; if (!n) return; film(null); talk.quiet(false); N = null; H.prompt(""); if (n.walk) n.walk.dispose(); n.rows.dispose(); n.coins.dispose(); for (const f of n.cut || []) f(); for (const pc of n.gone) { pc.gone = false; hideTagged(pc.tag, false); for (const c of pc.cols) c.off = false; } if (n.bus) { n.bus.g.removeFromParent(); } for (const k of ["smBus", "smTruck"]) for (const q of n.T.town[k] || []) q.off = true; if (n.truck) n.truck.dispose(); for (const o of n.things) KIT.drop(o); if (n.lot) n.lot.dispose(); for (const f of [n.man, n.win, n.getz, n.fetch, n.acc && n.acc.f, ...(n.cooks || [])]) free(f); for (const k in n.kit) KIT.drop(n.kit[k]); if (n.co) n.co.dispose(); n.T.spot.her.obj.visible = true; COAT.unseat(); ctx.car.showDriver(true); world.mode = n.w ? world.mode : "none"; const tc = document.getElementById("touch"); if (tc) tc.style.opacity = ""; }
+    const n = N; if (!n) return; film(null); talk.quiet(false); N = null; H.prompt(""); if (n.walk) n.walk.dispose(); n.rows.dispose(); n.coins.dispose(); for (const f of n.cut || []) f(); for (const pc of n.gone) { pc.gone = false; hideTagged(pc.tag, false); for (const c of pc.cols) c.off = false; } if (n.bus) { n.bus.g.removeFromParent(); } for (const k of ["smBus", "smTruck"]) for (const q of n.T.town[k] || []) q.off = true; if (n.truck) n.truck.dispose(); for (const o of n.things) KIT.drop(o); if (n.last) n.last.dispose(); if (n.lot) n.lot.dispose(); for (const f of [n.man, n.win, n.getz, n.fetch, n.acc && n.acc.f, ...(n.cooks || [])]) free(f); for (const k in n.kit) KIT.drop(n.kit[k]); if (n.co) n.co.dispose(); n.T.spot.her.obj.visible = true; COAT.unseat(); ctx.car.showDriver(true); world.mode = n.w ? world.mode : "none"; const tc = document.getElementById("touch"); if (tc) tc.style.opacity = ""; }
 
 // ── for the script ──
 const enter = (id, f) => () => { if (!N) take(id); if (N.setup) N.setup(); N.scene = id; if (DR.sky[id] > N.to) N.to = DR.sky[id]; if (f) return f(); };
