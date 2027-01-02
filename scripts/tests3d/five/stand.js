@@ -24,7 +24,7 @@ const PAGE = `Promise.all(["core/ctx.js", "features/fivemin/lap.js", "features/f
     if (kind === "round") truck(p.x + Math.sin(c.h + o.at) * 4.6, p.z + Math.cos(c.h + o.at) * 4.6, c.h + o.turn); };
   Z.go = (who, o = {}) => { const p = ctx.car.pos; Z.q = { who, n: 0, t: 0, all: 0, stand: 0, most: 0, ax: p.x, az: p.z, wide: 0, most10: 0, bx: p.x, bz: p.z, x0: p.x, z0: p.z, far: 0, beat: ctx.five.S.beat, tr: {}, ...o }; };
   hook("tick", () => { if (Z.q && !ctx.paused) Z.hand(Z.q.who, Z.q.n++); }, 950);
-  hook("controls", ctl => { Object.assign(Z.ctl, { throttle: ctl.throttle, brake: ctl.brake, hold: !!ctl.hold, steer: ctl.steer }); const q = Z.q; if (!q) return; const d = st.world.day && st.world.day.D.bank, k = [d && d.home ? (d.home.back ? "home.back" : d.home.free ? "home.free" : "home") : d && d.on ? "sand" : "", lap.given() ? "lap" : "hand", ctl.throttle > 0.05 ? "gas" : ctl.brake > 0.05 ? (ctl.hold ? "stop" : "rev") : "none"].join("/"); q.tr[k] = (q.tr[k] || 0) + 1 / 30; }, 1e6);
+  hook("controls", ctl => { Object.assign(Z.ctl, { throttle: ctl.throttle, brake: ctl.brake, hold: !!ctl.hold, steer: ctl.steer }); const q = Z.q; if (!q) return; const d = st.world.day && st.world.day.D.bank, k = [d && d.home ? (d.home.back ? "home.back" : d.home.free ? "home.free" : "home") : d && d.on ? "sand" : "", lap.given() ? "lap" : "hand", ctl.throttle > 0.05 ? "gas" : ctl.brake > 0.05 ? (ctl.hold ? "stop" : "rev") : "none"].join("/"); q.tr[k] = (q.tr[k] || 0) + 1 / 30; }, -1e6);
   hook("tick", dt => { Z.t += dt; if (ctx.paused) return; const own = Z.hers(); Z.mine = own ? Z.mine + dt : 0; const q = Z.q; if (!q) return; q.all += dt; if (!own) return; q.t += dt; const p = ctx.car.pos, far = Math.hypot(p.x - q.x0, p.z - q.z0); q.far = Math.max(q.far, far); if (Math.hypot(p.x - q.ax, p.z - q.az) >= 3) { q.ax = p.x; q.az = p.z; q.stand = 0; } else { q.stand += dt; if (q.stand > q.most) { q.most = q.stand; q.at = [p.x, p.z]; } } if (Math.hypot(p.x - q.bx, p.z - q.bz) >= 10) { q.bx = p.x; q.bz = p.z; q.wide = 0; } else q.most10 = Math.max(q.most10, q.wide += dt); }, 999);
   Z.ok = true; })`;
 const say = (t, tag, q, bad) => { if (bad || process.env.STAND_ALL) console.log(`    ${bad ? "STOOD" : "row"} ${tag} | ${q.most.toFixed(0)} s (within ten metres ${q.most10.toFixed(0)}) of ${q.t.toFixed(0)} (${q.all.toFixed(0)}) | got ${q.far.toFixed(0)} m | ${Object.entries(q.tr).filter(e => e[1] > 1).map(e => e[0] + " " + e[1].toFixed(0)).join(", ")}${q.freed ? " | freed " + q.freed : ""}`); };
@@ -67,4 +67,13 @@ const sand = (name, hands = ["gas", "brake", "left", "right", "nothing", "hammer
     t.check(`the edge of the sand, ${who}: never for good (${n} places)`, !bad.length, `${bad.length} bad, the longest ${most.toFixed(0)} s: ${bad.slice(0, 8).join(", ")}`);
   }
 });
-module.exports = { list, sand, base, begin, first, MAY };
+/** The tree across the road at night, behind her: whoever drives the wrong way comes to it. None of her hands may end there. */
+const tree = (name, hands = ["gas", "brake", "left", "nothing", "hammering"]) => base(name, async t => {
+  await first(t, 1);
+  for (const who of only("STAND_WHO", hands)) {
+    await t.L("(__stand.clear(), 1)"); await begin(t, 1, "road"); await t.frames(20); await t.L(`(__stand.hand("gas"), 1)`); if (!await t.until(`__stand.mine > 1.5`, "the night road", 120000)) return;
+    await t.game(`(() => { const c = ctx.car, s = 19640 - 70, p = ctx.world.highway.point(s, 1.9, {}); c.place(p.x, p.z, p.h); c.s = s; c.d = 1.9; c.vx = c.vz = c.vF = 0; return 1; })()`); if (!await t.until(`__lulu3d.ctx.car.s > 19605 && __lulu3d.ctx.car.speed < 3`, "she comes to the tree", 60000)) return;
+    await t.L(`(__stand.go(${J(who)}), 1)`); await t.until(`__stand.q.stand > 45 || __stand.q.all > 75 || __stand.q.far > 40`, `the tree, ${who}`, 200000); const q = await t.L("({ ...__stand.q })"), b = q.most > MAY[who] || q.far < 40; say(t, `the tree ${who}`, q, b); t.check(`the tree across the road, ${who}: she gets away from it`, !b, `${q.most.toFixed(0)} s, ${q.far.toFixed(0)} m`);
+  }
+});
+module.exports = { list, sand, tree, base, begin, first, MAY };
