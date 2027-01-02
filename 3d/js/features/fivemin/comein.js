@@ -66,7 +66,7 @@ export function enter({ free = false, empty = null, from = free && new URLSearch
     N.gold = new Gold(40, (u, v, o) => o.set(u, 0.012, v)); N.gold.U.uSize.value = 0.42; root.add(N.gold.obj); root.add(N.cart.obj); N.cart.level(1); N.cart.on = null;
     N.glow = new THREE.PointLight("#ffb54a", 4, 5.5, 1.6); N.glow.position.set(0, 1.35, 0.1); N.cart.obj.add(N.glow); N.key = new THREE.PointLight("#c8d4ff", 0, 7, 1.3); sc.add(N.key); N.spill = new THREE.SpotLight("#ffc27a", 0, 16, 0.62, 0.5, 1.0); N.spill.position.set(-4.6, 2.5, 56); N.spill.target.position.set(1.4, 0, 56); sc.add(N.spill, N.spill.target);
     N.arm = FOLK.coatArm(); N.arm.visible = false;
-    N.wet = wetten(S); beam(); N.town = makeTown({ went: facts().went === "lulu" ? "lulu" : "them" }); A.setMusic(null); S.car.visible = false; steady(sc, 10); setState("smCome"); if (free) stage.fade(0, 0.9); void plays(N, from);
+    N.wet = wetten(S); beam(); N.town = makeTown({ went: facts().went === "lulu" ? "lulu" : "them" }); A.setMusic(null); S.car.visible = false; steady(sc, 12); setState("smCome"); if (free) stage.fade(0, 0.9); void plays(N, from);
 }
 registerState("smCome", {
     hud: true, touch: true, pausable: true, world: false, driving: false,

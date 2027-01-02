@@ -170,6 +170,6 @@ void main(){float a=pow(h,2.2)*.30*smoothstep(0.,.8,e);a*=.75+.5*vn(vec2(vW.x*3.
         },
         dispose() { S.snd.stop(); bolt.dispose(); set.dispose(); },
     };
-    S.sweep(0, 0); steady(set.scene, 5); return S;
+    S.sweep(0, 0); steady(set.scene, 6); return S;
 }
 const _m = new THREE.Matrix4(), _v = new THREE.Vector3();

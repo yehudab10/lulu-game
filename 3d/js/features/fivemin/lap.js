@@ -34,7 +34,7 @@ function news() {
     if (ctx.state === "playing" && ctx.car && ctx.car.speed > 3 || N.at.every(q => q.distanceTo(c) > LAP.ground)) y = true; if (y) { N.at.push(c.clone()); if (N.at.length > 300) N.at.shift(); } return y;
 }
 hook("input", (dt, P) => {
-    if (ctx.paused) return void clear(); if (lent > 0) { lent -= dt; if (S.beat && ctx.state === "playing") for (const k of KEYS) input[k] = 0; else lent = 0; } if (!S.beat || ctx.state === "smHold" || ctx.state !== "playing" && !/^sm|^athome$/.test(ctx.state)) return void clear();
+    if (ctx.paused) return void clear(); if (lent > 0) { lent -= dt; if (S.beat && ctx.state === "playing") for (const k of KEYS) input[k] = 0; else lent = 0; } if (!S.beat || ctx.state === "smHold" || ctx.state === "smBetween" || ctx.state !== "playing" && !/^sm|^athome$/.test(ctx.state)) return void clear();
     const v = KEYS.map(k => input[k] || 0), press = P.interact || P.confirm || input.interactHeld, stick = v.some(q => Math.abs(q) > 0.2);
     if (stick || press) N.up = 0; else if ((N.up += dt) > (N.thumb ? LAP.thumb : LAP.lift)) clear();
     if (stick) N.held = N.was ? N.held + dt : 0; N.was = stick; if (stick || press) N.thumb = N.held > LAP.lift && v.slice(0, 3).some(q => Math.abs(q) > 0.2);          // (a finger that taps where the stick is pushes it a little each time)
