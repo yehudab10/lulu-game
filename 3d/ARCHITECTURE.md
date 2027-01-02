@@ -1206,7 +1206,7 @@ Dialogue: `await say(name, text, {emoji, color})`, `await choose(name, text, [op
 leave `features/lulu`'s live budget at once (npc.js › `inDeadScene`; their bakes are freed past the 16 most recent), and frees
 each skinned mesh's bone texture + each light's shadow map. Before, a few rooms in one session filled the 40-person budget and
 every later room drew its people part by part (~2× the draw calls). One-by-one people are one draw each on EVERY level now —
-LOW too (LOW had per-part people, so LOW rooms cost more than MEDIUM). Test `roomperf`: the 5th visit = the 1st (± 3 draws),
+LOW too (LOW had per-part people, so LOW rooms cost more than MEDIUM). Tests `roomperf` (bank, police), `roomperf2` (hospital, city hall), `roomperf3` (all four on LOW): the 5th visit = the 1st (± 3 draws),
 nothing piles up, LOW ≤ MEDIUM.
 **An OUTDOOR set that follows a drive must match the world's sky:** after `set.show()` call `ctx.atmos && ctx.atmos.dress(set, { lamps: [[x, y, z]…] })` (see ctx.atmos) — never a fixed daytime preset at night or sunshine in a storm.
 
