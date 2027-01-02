@@ -192,9 +192,6 @@ export async function setup(f) {
     if (f.day) { W.lit = true; W.day = day.makeDay(); W.day.D.fadeIn = () => fade(0, 1.6); W.day.D.roundTrip = (s, then) => { fade(1, 0.5, "#ffdf9e").then(() => { if (!W.day) return; carAt(s, 1.75, 1); const c = ctx.car, v = 24; c.vx = Math.sin(c.h) * v; c.vz = Math.cos(c.h) * v; c.vF = v; if (ctx.cam) ctx.cam.snap(); then(); fade(0, 0.9, "#ffdf9e"); }); }; fade(1, 0); curtain.behind(); } else { A.setMusic(null); if (!W.itself) fade(0, 1.1); }
 }
 
-/** (the woman at the roadside, while the car goes past) */
-hook("prerender", (dt, cam) => { if (W.on && W.road && ctx.state === "playing") W.road.glance(ctx.paused ? 0 : dt, cam || ctx.camera, W.mode === "walk" && W.mirel ? W.mirel.obj.position : null); }, -60);
-
 // ── questions ──
 export const COND = {
     ...day.COND, ...night.COND, ...garage.COND, ...dish.COND,
