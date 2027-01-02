@@ -36,7 +36,7 @@ export function tree(ctl, dt, at, says) {
 /** Past the light (said once: it's back there), and the foot stays on the gas. N.home: 1 it brakes, 2 it turns, 3 it drives back there and stops, as it does for whoever leaves the gas alone. Her brake (longer than a tap) ends it. from: where she had driven past it (s; 0: she hasn't) · says: it turns round now. True while the car does it all. */
 export function home(ctl, dt, light, from, says) {
     const c = ctx.car, h = ctx.world.highway.at(c.s, _a).h, up = Math.cos(c.h - h), gas = ctl.throttle > 0.05;
-    if (!N.home) { const on = from ? from - c.s : 0; if (up > -0.45 || !gas || on < (N.rest > 1 ? NEAR.light.on : NEAR.light.wheel)) return false; N.home = 1; N.hheld = 0; N.hside = across().d < 0 ? -1 : 1; says(); }
+    if (!N.home) { const on = from ? from - c.s : 0; if (up > -0.45 || !gas || on < (N.rest > 1 ? NEAR.light.on : NEAR.light.wheel)) return false; N.home = 1; N.hheld = 0; N.hside = across().d < 0 ? 1 : -1; says(); }
     N.hheld = ctl.brake > 0.05 ? N.hheld + dt : 0; if (N.hheld > TREE.tap || c.s > light + 20) { N.home = 0; return false; }
     if (N.home === 1) { if (c.speed > 1) { Object.assign(ctl, { throttle: 0, brake: 0.9, hold: false }); return false; } N.home = 2; N.leg = -1; N.legT = 0; }
     if (N.home === 2) { if (up < 0.8) { N.side = N.hside; round(ctl, dt, c, h + Math.PI); return true; } N.home = 3; N.side = N.leg = N.k = 0; }
