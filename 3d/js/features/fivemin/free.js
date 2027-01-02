@@ -4,7 +4,7 @@
 // What counts: her foot on the gas · the scene at the wheel · a hand that has led nowhere for so long that it counts as none. What doesn't: a picture of the story's (no pedals), a foot on the brake that stops the car (until lap.js lets go of it), nobody there at all (every scene has its own patience for that).
 // (There were four of these, each with a clock of its own: bank.js backed up for 1.3 s every 0.7 s, which set back the three seconds after which the car in the way would have gone, and with somebody behind her she backed against him for good.)
 import { ctx } from "../../core/ctx.js";
-import { wx, wz, wH } from "../town/plan.js";
+import { PL, LANE, wx, wz, wH, toLocal, streetCoords, streetPoint } from "../town/plan.js";
 import { thumbs } from "./thumbs.js";
 import { given, rest } from "./lap.js";
 import { lastWay } from "./homeward.js";
@@ -20,7 +20,7 @@ const theirs = (ctl, o) => o.hold || !thumbs.pedals || B.contains("sm-film") || 
 export function tick(ctl, dt, own, o) {
     const c = ctx.car; if (ctx.five && !ctx.five.freed) ctx.five.freed = () => LOG; if (ctx.paused) return; if (!(Math.hypot(c.pos.x - N.x, c.pos.z - N.z) < FREE.step)) { N.x = c.pos.x; N.z = c.pos.z; N.t = 0; } if (!(Math.hypot(c.pos.x - N.wx, c.pos.z - N.wz) < FREE.wide)) { N.wx = c.pos.x; N.wz = c.pos.z; N.wt = 0; }
     if (theirs(ctl, o)) { N.r = N.rock = N.push = N.out = 0; return; }
-    const gas = own.throttle > 0.05, hands = gas || own.brake > 0.05 || Math.abs(own.steer) > 0.1, v = c.speed, goes = ctl.throttle > 0.2 ? 1 : ctl.brake > 0.2 && !ctl.hold ? -1 : 0;
+    const gas = own.throttle > 0.05, hands = gas || own.brake > 0.05 || Math.abs(own.steer) > 0.1, v = c.speed, goes = ctl.throttle > 0.05 ? 1 : ctl.brake > 0.2 && !ctl.hold ? -1 : 0;
     N.gas = gas ? FREE.taps : N.gas - dt; if (N.gas > 0 || goes || ctl.yields || given() && !ctl.hold && !o.wait) { N.wt += dt; if ((N.t += dt) > (ctl.hold && !ctl.throttle ? FREE.held : FREE.sec) || N.wt > FREE.long) return free(o); }
     // her own hands, and the car stands against something: some scenes only ever let the brake stop it
     if (hands) { N.r = N.rock = 0; N.push = gas && goes > 0 && v < 0.5 ? N.push + dt : gas ? 0 : N.push; if (N.push > FREE.push) { N.push = 0; N.out = FREE.out; } if (N.out > 0) { N.out -= dt; if (own.brake > 0.05 && !gas && ctl.brake > 0.05) ctl.hold = false; } return; } N.push = 0;
@@ -29,10 +29,19 @@ export function tick(ctl, dt, own, o) {
     N.r = goes && v < 0.5 ? N.r + dt : 0; if (N.r > FREE.rocks) { N.r = 0; N.rock = FREE.back; N.way = -goes; N.side = Math.abs(ctl.steer) > 0.15 ? -Math.sign(ctl.steer) * goes : -N.side; }
 }
 const clear = p => !ctx.unstuck || !ctx.unstuck.normal(p.x, p.z, "car");
-/** Where it goes on: along the way the scene has for her, else along the road without streets, else the nearest lane there is. */
+/** The lane of the street she's in, so many metres on, the way her nose points. */
+function street(m) {
+    const c = ctx.car, p = toLocal(c.pos.x, c.pos.z, {}), n = toLocal(c.pos.x + Math.sin(c.h), c.pos.z + Math.cos(c.h), {}), fx = n.x - p.x, fz = n.z - p.z; let st = null, best = 1e9; const q = {};
+    for (const s of PL.STREETS) { streetCoords(s, p.x, p.z, q); const off = Math.max(0, s.a0 - q.along, q.along - s.a1) + Math.abs(q.d) + Math.abs(fx * s.uz - fz * s.ux) * 9; if (off < best) { best = off; st = s; } }
+    if (!st) return null; const dir = fx * st.ux + fz * st.uz < 0 ? -1 : 1, at = streetCoords(st, p.x, p.z, {}).along + dir * m; if (at < st.a0 + 3 || at > st.a1 - 3) return null;
+    const e = streetPoint(st, at, 0, {}), x = e.x - st.uz * dir * LANE, z = e.z + st.ux * dir * LANE; return { x: wx(x, z), z: wz(x, z), h: wH(Math.atan2(st.ux * dir, st.uz * dir)) };
+}
+/** Where it goes on: along the way the scene has for her, else along the road without streets, else along the street, else the nearest lane there is. Never where it stood (walls all round leave a gap in the middle). */
 function place(o, n) {
-    const more = (n - 1) * FREE.on, W = lastWay(), P = []; if (o.road) for (let i = 0; i < 12; i++) P.push(o.road(5 + i * 4 + more)); else if (W) { const R = W.line.rail; for (let s = W.s + 4 + more; s < Math.min(W.line.end - 2, W.s + 60 + more); s += 3) { const q = R.at(s, {}); P.push({ x: wx(q.x, q.z), z: wz(q.x, q.z), h: wH(q.h) }); } for (let s = W.s; s > Math.max(0, W.s - 24); s -= 4) { const q = R.at(s, {}); P.push({ x: wx(q.x, q.z), z: wz(q.x, q.z), h: wH(q.h) }); } }
-    return P.find(clear) || ctx.unstuck && ctx.unstuck.spot("car") || P[0] || null;
+    const c = ctx.car, more = (n - 1) * FREE.on, W = lastWay(), P = [], rail = (R, s) => { const q = R.at(s, {}); P.push({ x: wx(q.x, q.z), z: wz(q.x, q.z), h: wH(q.h) }); };
+    if (o.road) for (let i = 0; i < 12; i++) P.push(o.road(5 + i * 4 + more)); else if (W) { const R = W.line.rail; for (let s = W.s + 4 + more; s < Math.min(W.line.end - 2, W.s + 60 + more); s += 3) rail(R, s); for (let s = W.s; s > Math.max(0, W.s - 24); s -= 4) rail(R, s); }
+    if (!o.road) for (let m = 8 + more; m < 60 + more; m += 4) P.push(street(m)); if (!o.road) for (let m = -8; m > -40; m -= 4) P.push(street(m)); const Q = P.filter(p => p && Math.hypot(p.x - c.pos.x, p.z - c.pos.z) > FREE.step * 1.5);
+    return Q.find(clear) || ctx.unstuck && ctx.unstuck.spot("car") || Q[0] || null;
 }
 function free(o) {
     const c = ctx.car, T = ctx.traffic, p0 = { x: c.pos.x, z: c.pos.z }, same = N.at && ctx.time - N.at.t < FREE.again && Math.hypot(p0.x - N.at.x, p0.z - N.at.z) < FREE.near + N.n * FREE.on; N.n = same ? N.n + 1 : 1; N.at = { ...p0, t: ctx.time }; N.t = N.wt = N.r = N.rock = N.push = N.out = 0;

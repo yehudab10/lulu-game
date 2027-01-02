@@ -12,13 +12,26 @@ const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), wrap = a => Math.at
 export const NEAR = { her: { from: 150, stop: 5, by: 9, d: -5.3 }, light: { from: 130, stop: 27, d: 14, turn: 96, over: 52, back: 320 }, creep: 5, ease: 2.3, rest: 0.25, alone: 26, after: 4, slow: 14, turns: 3 };
 /** The white line on the sea's side: along the road, and at the light it swings out round a piece of asphalt in front of the tower (nightroad.js draws it, its posts stand along it). */
 export const lineAt = (s, light) => 6.95 + 17 * Math.exp(-(((s - light - 22) / 25) ** 2));
-const N = { rest: 0, k: 0, d: -1.9, idle: 0, back: false, leg: 0, legT: 0 };
-export const reset = () => Object.assign(N, { rest: 0, k: 0, d: -1.9, idle: 0, back: false, leg: 0, legT: 0 });
+const N = { rest: 0, k: 0, d: -1.9, idle: 0, back: false, leg: 0, legT: 0, side: 0, met: false, stands: 0, turn: false };
+export const reset = () => Object.assign(N, { rest: 0, k: 0, d: -1.9, idle: 0, back: false, leg: 0, legT: 0, side: 0, met: false, stands: 0, turn: false });
 export const now = N;
 /** Across the road, its nose at the sea, and nobody's hands on anything: forward and back until it stands along it again, the way they were going. */
-export function round(ctl, dt, c, h) {
-    const da = wrap(h + Math.PI - c.h), side = Math.sign(da) || 1; if (!N.leg) { N.leg = 1; N.legT = 0; } N.legT += dt; if (N.legT > 1.1 && (c.speed < 0.5 || N.legT > 2.6)) { N.leg = -N.leg; N.legT = 0; } N.idle = Math.max(N.idle, NEAR.alone);
+function round(ctl, dt, c, h) {
+    const da = wrap(h + Math.PI - c.h), side = N.side || Math.sign(da) || 1; if (!N.leg) { N.leg = 1; N.legT = 0; } N.legT += dt; if (N.legT > 1.1 && (c.speed < 0.5 || N.legT > 2.6)) { N.leg = -N.leg; N.legT = 0; } N.idle = Math.max(N.idle, NEAR.alone);
     Object.assign(ctl, N.leg > 0 ? { throttle: c.vF < 4 ? 0.45 : 0, brake: 0, steer: -side } : { throttle: 0, brake: c.vF > -3 ? 0.7 : 0, steer: side }, { hold: false, fine: false, analog: true, pull: 0 });
+}
+/** The tree across the road (the wrong way): from how far the car begins to slow down for it, how hard, where it comes to stand, no farther than that; from here on it's about the tree, and away from it again; how long it stands there before it turns round: her foot on the gas, and nobody's on anything (m, m/s², s) */
+export const TREE = { from: 150, ease: 6, stop: 11, wall: 6.5, here: 22, gone: 60, gas: 0.7, alone: 5 };
+/** It was the brake, whatever she pressed, and she stood there for good. Now: her brake backs up, as anywhere. Her gas, or nobody's hand on anything: it backs up, turns round, and goes on the right way. at: where the tree lies · says: it turns round now. True while the car does it. */
+export function tree(ctl, dt, at, says) {
+    const c = ctx.car, hw = ctx.world.highway, far = at - c.s; if (far > TREE.from || N.met && far > TREE.gone) { N.met = N.turn = false; N.stands = N.side = 0; if (far > TREE.from) return false; }
+    const h = hw.at(c.s, _a).h, up = Math.cos(c.h - h); if (up < -0.45) { N.met = N.turn = false; N.stands = N.side = 0; return false; }
+    if (far < TREE.wall) { const fx = Math.sin(h), fz = Math.cos(h), v = c.vx * fx + c.vz * fz, over = Math.min(TREE.wall - far, 3); c.pos.x -= fx * over; c.pos.z -= fz * over; if (v > 0) { c.vx -= fx * v; c.vz -= fz * v; } }
+    const gas = ctl.throttle > 0.05, brake = ctl.brake > 0.05, most = Math.sqrt(2 * TREE.ease * Math.max(0, far - TREE.stop)); if (up > 0.2 && c.vF > 0.5 && c.vF > most - 1 && !N.turn) { ctl.throttle = 0; if (c.vF > most || far < TREE.here) ctl.brake = Math.max(ctl.brake, cl(0.5 + (c.vF - most) * 0.25)); }
+    if (far < TREE.here) N.met = true; if (!N.met) return false;
+    if (brake) { N.turn = false; return false; }
+    if (!N.turn) { if (c.speed > 1 || gas && far > TREE.here) return false; N.stands += dt; if (N.stands < (gas ? TREE.gas : TREE.alone)) { Object.assign(ctl, { throttle: 0, brake: 1, hold: true }); return true; } N.turn = true; N.leg = -1; N.legT = 0; N.side = up > 0.9 ? (across().d < 0 ? -1 : 1) : 0; says(); }
+    round(ctl, dt, c, h); return true;
 }
 /** o: { her: s of somebody walking there (or null), light: s of the tower (or null), wait: somebody is about to say that she can drive now: not before it's said, and then soon } */
 export function controls(ctl, dt, o) {

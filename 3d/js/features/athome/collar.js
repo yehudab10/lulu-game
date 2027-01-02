@@ -67,8 +67,8 @@ export class Collar {
         const H = L.B.head.getWorldPosition(this.v || (this.v = new V())), c = this.c || (this.c = new V()); if (got) { const q = L.obj; c.set(0, 0, -1).applyQuaternion(q.quaternion); c.multiplyScalar(0.07); c.add(H); c.y -= lerp(0.06, 0.02, lie); c.x += 0.06 * (1 - lie); c.z += lie * 0.13; I.hand = { x: c.x, y: c.y, z: c.z, w: ease(t / 0.12), left: false }; } else if (this.out_ && this.w - r.w < 1.6) I.hand = null; else I.hand = null;
         if (!got && this.cur !== "potarm") { I.pose("potarm", 0.2); this.cur = "potarm"; } if (got) this.cur = "potbend"; I.look(H); I.update(dt, { walk: got ? 0 : this.walks, talk: talk.speaking() === "ima" }); this.potAt();
     }
-    /** ✋ where hers will be */
-    hand_() { if (!this.asks) { if (promptAt.q === this.sign) promptAt.q = null; return void (this.shown && (HUD.prompt(""), this.shown = false)); } this.shown = true; promptAt.q = this.sign; const o = this.N.L.obj, v = this.hv || (this.hv = new V()); v.set(o.position.x - this.side * 0.18, 0.55, o.position.z - 2.1); promptAt(glyph("interact"), v, this.N.cam, 0); }
+    /** ✋ beside the two of them, on the side of the hand she puts out: between them it lay on her back */
+    hand_() { if (!this.asks) { if (promptAt.q === this.sign) promptAt.q = null; return void (this.shown && (HUD.prompt(""), this.shown = false)); } this.shown = true; promptAt.q = this.sign; const o = this.N.L.obj, v = this.hv || (this.hv = new V()); v.set(o.position.x - this.side * (innerHeight < innerWidth ? 1.25 : 0.95), 0.75, o.position.z - 1.5); promptAt(glyph("interact"), v, this.N.cam, 0); }
     /** Behind her, low: over her one sees Ima coming. Then from above, both of them, and behind them all of it, down to the edge */
     cam(C, dt, w) {
         const N = this.N, r = N.run, got = this.phase === "got", A = N.A || (N.A = new V()), to = this.to || (this.to = new V()); if (this.back) { const z = -this.feet, d = w ? 2.5 : 3.0, s = 0.06 * ease(this.t2 / 3.4); C.position.set(-0.06, (w ? 1.55 : 1.85) + s, z - d - s * 3); A.set(-0.06, w ? 1.45 : 1.25, z + 4); C.up.set(0, 1, 0); C.lookAt(A); return; }
